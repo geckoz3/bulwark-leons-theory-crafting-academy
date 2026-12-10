@@ -540,6 +540,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local spec = {{"sec", "Defense"}}
     local dr = t.dr or 0
     table.insert(spec, {"row", "Armor", pct(dr) .. " damage reduction vs boss", n0(t.armor)})
+    table.insert(spec, {"pair", "Effective HP", n0(t.ehp), "Vs spells", n0(x.ehpSpell), nil, nil})
+    table.insert(spec, {"note", "Effective HP: health ÷ the share of a boss's physical hit that gets through your armor. Vs spells: the same for your best-resisted school."})
     local cap = 5 * (r.level or 60)
     local over = t.def - cap
     table.insert(spec, {"bar", "Defense skill", string.format("%d/%d", t.def, cap), math.min(1, t.def / math.max(1, cap)), nil,
@@ -643,7 +645,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   end
 
   function TAB.gear(x)
-    local spec = {{"sec", "Your items give"}}
+    local spec = {{"sec", "Summary"}}
+    table.insert(spec, {"pair", "Item level", x.ilvl and f1(x.ilvl) or nil, "Durability", pct(x.durability, 0), nil, x.durability < 25 and C.red or nil})
+    table.insert(spec, {"row", "Weapon", x.minD and string.format("%d-%d damage  ·  %.2fs swing", x.minD, x.maxD, x.speed or 0) or nil, x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil})
+    table.insert(spec, {"sec", "Your items give"})
     local sum = {}
     for _, s in ipairs(NS.SLOTS) do
       local l = GetInventoryItemLink("player", s.inv)
@@ -771,25 +776,20 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       roleBtns.auto:SetLabel(pick == "auto" and ("Auto: " .. rl) or "Auto")
       local t, r = x.t, x.r
       st:SetText(string.upper((t.stale and "some numbers hidden in combat: last reading" or "live from the game") .. " · vs level " .. x.boss .. " boss"))
-      -- headline tiles speak to the role
-      if tab == "heal" or (tab == "over" and rl == "healer") then
+      -- headline tiles speak to the role you show the sheet as, on every tab
+      if rl == "healer" then
         tile(1, "Healing", "+" .. (n0(r.heal) or "0"), "+" .. (n0(r.holy) or "0") .. " spell damage", C.green)
         tile(2, "Heal crit", pct(r.scrit, 2), "crits heal 50% more")
         tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "")
-      elseif tab == "off" or (tab == "over" and rl == "melee") then
-        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, "on the sheet", C.gold)
-        tile(2, "Swing", x.speed and string.format("%.2fs", x.speed) or nil, x.minD and string.format("%d-%d damage", x.minD, x.maxD) or "")
-        tile(3, "Hit", pct(t.hit), "of " .. t.hitCap .. "% vs a boss", t.hit >= t.hitCap and C.gold or nil)
-      elseif tab == "gear" then
-        tile(1, "Item level", x.ilvl and f1(x.ilvl) or nil, "equipped average")
-        tile(2, "Durability", pct(x.durability, 0), x.durability >= 99.5 and "nothing worn" or "lowest piece", x.durability < 25 and C.red or nil)
-        local wd = GetInventoryItemLink("player", 16)
-        local ws = wd and NS.Live.itemStats(wd)
-        tile(3, "Weapon", x.paperDPS and f1(x.paperDPS) or nil, "DPS on the sheet")
-      elseif tab == "over" and rl == "caster" then
-        tile(1, "Spell power", "+" .. (n0(r.holy) or "0"), "+" .. (n0(r.heal) or "0") .. " healing  ·  " .. (pct(r.scrit) or "") .. " crit", C.gold)
-        tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0))
-        tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1})
+      elseif rl == "melee" then
+        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d per %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold)
+        tile(2, "Hit", pct(t.hit), "of " .. t.hitCap .. "% vs a boss", t.hit >= t.hitCap and C.gold or nil)
+        tile(3, "Expertise", pct(t.ex), "of 6.5%  ·  crit " .. (pct(r.mcrit) or "-"), t.ex >= 6.5 and C.gold or nil)
+      elseif rl == "caster" then
+        local sh = r.spellHit or 0
+        tile(1, "Spell power", "+" .. (n0(r.holy) or "0"), "+" .. (n0(r.heal) or "0") .. " healing", C.gold)
+        tile(2, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil)
+        tile(3, "Spell crit", pct(r.scrit, 2), "mana " .. (n0(r.mana) or "-"), {0.55, 0.6, 1})
       else
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
         local sub = string.format("%s with block, vs level %d", pct(x.sBoss.avoid, 2), x.boss)
@@ -799,8 +799,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         end
         tile(1, "Avoidance", pct(mdp, 2), sub, C.line)
         tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})
-        if tab == "def" then tile(3, "Vs spells", n0(x.ehpSpell), "best school " .. pct(x.bestRes, 0))
-        else tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1}) end
+        local short = t.target - t.def
+        tile(3, "Defense", t.def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(t.crit)) or "crit immune", short > 0 and nil or C.gold)
       end
       layout(TAB[tab](x, rl))
     end)

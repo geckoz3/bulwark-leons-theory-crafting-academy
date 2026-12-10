@@ -1,7 +1,8 @@
 -- Leon's Academy: talent trees, your spec, and the Talents page (current and plan).
--- Forever's talents are one C_Traits tree per class. Everything here is read from it: talent names, icons, ranks,
--- descriptions at your rank, and where each sits. The three specs are told apart by the tree's sub-trees when the
--- game has them, otherwise by where the talents sit (three columns of talents, left to right).
+-- Forever's talents are one C_Traits tree per class holding the three vanilla trees as trait groups
+-- (C_Traits.GetGroupDisplayInfoByTreeID: name and order; each node's groupIDs says which). Everything here is read
+-- from the game: talent names, icons, ranks, descriptions at your rank, and where each sits (posX/posY on a grid).
+-- Without groups, sub-trees or three columns of positions tell the trees apart.
 local ADDON, NS = ...
 NS = NS or {}
 
@@ -21,6 +22,36 @@ NS.CLASS_TREES = {
 }
 
 local function className() return select(2, UnitClass("player")) or "PALADIN" end
+
+-- one axis of a tree's grid: first line, step (the smallest gap that's more than a quarter of the median gap), last line
+function NS.gridAxis(values)
+  local v = {}
+  for i, x in ipairs(values) do v[i] = x end
+  table.sort(v)
+  local gaps = {}
+  for i = 2, #v do local d = v[i] - v[i - 1]; if d > 0 then table.insert(gaps, d) end end
+  local first = v[1] or 0
+  if #gaps == 0 then return {first = first, step = 1, last = first} end
+  table.sort(gaps)
+  local least = gaps[math.floor(#gaps / 2) + 1] / 4
+  local step = gaps[#gaps]
+  for _, d in ipairs(gaps) do if d > least then step = d; break end end
+  local last = first
+  for i = 2, #v do
+    if v[i] - v[i - 1] > 4 * step then break end
+    last = v[i]
+  end
+  return {first = first, step = step, last = last}
+end
+function NS.gridLine(x, a)
+  if x > a.last + 4 * a.step then
+    local t = x / 10
+    local k = (t - a.first) / a.step
+    local r = math.floor(k + 0.5)
+    if r >= 0 and t <= a.last + a.step / 4 and math.abs(k - r) < 0.25 then x = t end
+  end
+  return math.max(0, math.floor((x - a.first) / a.step + 0.5))
+end
 
 -- ---------------------------------------------------------------- reading the tree
 local cache, cacheAt = nil, -10
@@ -49,7 +80,8 @@ function NS.talentTree(force)
         local rank = info.activeRank or info.currentRank or info.ranksPurchased or 0
         if active and active ~= entryID then rank = 0 end
         local n = {id = nodeID, entryID = entryID, spell = spell, rank = rank, max = info.maxRanks or 1,
-          x = info.posX, y = info.posY, sub = info.subTreeID or (type(entry) == "table" and entry.subTreeID) or nil}
+          x = info.posX, y = info.posY, sub = info.subTreeID or (type(entry) == "table" and entry.subTreeID) or nil,
+          groups = type(info.groupIDs) == "table" and info.groupIDs or nil, edges = info.visibleEdges}
         n.name = (C_Spell and C_Spell.GetSpellName and V(C_Spell.GetSpellName, spell)) or (GetSpellInfo and V(GetSpellInfo, spell)) or ("Talent " .. nodeID)
         n.icon = (C_Spell and C_Spell.GetSpellTexture and V(C_Spell.GetSpellTexture, spell)) or 134400
         T.nodes[nodeID] = n
@@ -62,7 +94,22 @@ function NS.talentTree(force)
   local bySub = {}
   for _, n in ipairs(T.list) do if n.sub then bySub[n.sub] = true end end
   local groups = {}
-  if next(bySub) then
+  local tg = treeID and C_Traits.GetGroupDisplayInfoByTreeID and V(C_Traits.GetGroupDisplayInfoByTreeID, treeID)
+  if type(tg) == "table" and #tg > 0 then
+    -- the game's own trees: trait groups in their order
+    table.sort(tg, function(a, b) return (a.orderIndex or 0) < (b.orderIndex or 0) end)
+    local byGroup = {}
+    for i, gi in ipairs(tg) do
+      groups[i] = {key = gi.groupID, name = gi.displayName or (trees[i] and trees[i][1]) or ("Tree " .. i), nodes = {}}
+      byGroup[gi.groupID] = groups[i]
+    end
+    for _, n in ipairs(T.list) do
+      for _, gid in ipairs(n.groups or {}) do
+        local g = byGroup[gid]
+        if g then table.insert(g.nodes, n); break end
+      end
+    end
+  elseif next(bySub) then
     local subs = {}
     for id in pairs(bySub) do table.insert(subs, id) end
     table.sort(subs)
@@ -97,18 +144,16 @@ function NS.talentTree(force)
     g.role = trees[i] and trees[i][2] or "melee"
     g.points = 0
     for _, n in ipairs(g.nodes) do n.group = i; g.points = g.points + n.rank end
-    -- a grid: columns from x, rows from y
-    local cx, cy = {}, {}
-    for _, n in ipairs(g.nodes) do cx[n.x or 0] = true; cy[n.y or 0] = true end
-    local lx, ly = {}, {}
-    for v in pairs(cx) do table.insert(lx, v) end
-    for v in pairs(cy) do table.insert(ly, v) end
-    table.sort(lx); table.sort(ly)
-    local ix, iy = {}, {}
-    for i2, v in ipairs(lx) do ix[v] = i2 end
-    for i2, v in ipairs(ly) do iy[v] = i2 end
-    g.cols, g.rows = #lx, #ly
-    for _, n in ipairs(g.nodes) do n.col, n.row = ix[n.x or 0], iy[n.y or 0] end
+    -- a grid from the positions: talents a few units off their line stay on it, and a position with an extra zero
+    -- (some trees have one) is read at a tenth
+    local xs, ys = {}, {}
+    for _, n in ipairs(g.nodes) do table.insert(xs, n.x or 0); table.insert(ys, n.y or 0) end
+    local ax, ay = NS.gridAxis(xs), NS.gridAxis(ys)
+    g.cols, g.rows = 1, 1
+    for _, n in ipairs(g.nodes) do
+      n.col, n.row = NS.gridLine(n.x or 0, ax) + 1, NS.gridLine(n.y or 0, ay) + 1
+      g.cols, g.rows = math.max(g.cols, n.col), math.max(g.rows, n.row)
+    end
   end
   T.groups = groups
   -- points you can spend

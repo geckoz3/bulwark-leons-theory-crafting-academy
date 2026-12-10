@@ -314,7 +314,7 @@ local function addPage(key, name, icon)
   return p
 end
 
--- sidebar summary: Defense now and with your plan
+-- sidebar summary: now and with your plan, for your goal (Defense, hit or healing)
 local sum = card(side, SBW - 24, 176, C.card)
 sum:SetPoint("BOTTOMLEFT", 12, 14)
 local sumRows = {}
@@ -330,9 +330,10 @@ end
 
 -- ---------------------------------------------------------------- stats: what you wear, and your plan projected from it
 local function projected(live, m)
-  if m ~= "plan" then return live end
-  local eq = NS.equippedKeys()
-  local a, b = NS.itemTotals(eq), NS.itemTotals(NS.DB().plan)
+  -- "wear": your live numbers as they are (no swaps), with the same fields filled in
+  local wear = m ~= "plan"
+  local a, b = {}, {}
+  if not wear then a, b = NS.itemTotals((NS.equippedKeys())), NS.itemTotals(NS.DB().plan) end
   local function d(k) return (b[k] or 0) - (a[k] or 0) end
   local t = {}
   for k, v in pairs(live) do t[k] = v end
@@ -352,6 +353,12 @@ local function projected(live, m)
   t.dr = NS.Live.armorDR(t.armor, L)
   t.ehp = math.floor(t.hp / (1 - t.dr / 100))
   t.holy = live.holy + d("sp") + d("hd")
+  local L = live.live or {}
+  t.spellHit = (L.spellHit or live.hit or 0) + d("hi")
+  t.heal = (L.heal or 0) + d("hl")
+  t.mana = (L.mana or 0) + d("in") * 15
+  t.mcrit = (L.mcrit or 0) + d("cr") + d("ag") / 19.8
+  t.scrit = (L.scrit or 0) + d("cr") + d("in") / 59.9
   return t
 end
 local function swingOf(t)
@@ -914,14 +921,15 @@ local tg = {
   toggle(c3, -200, "Small Defense panel on screen", function() return cfg().panel end, function(v) cfg().panel = v; NS.refreshPanel() end),
   toggle(c3, -228, "Minimap button", function() return cfg().minimap ~= false end, function(v) cfg().minimap = v; NS.ui.minimap() end),
   toggle(c3, -256, "Compare items with what you wear", function() return cfg().cmp end, function(v) cfg().cmp = v end),
-  toggle(c3, -284, "Stat sheet beside the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
+  toggle(c3, -284, "Stat sheet in the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
+  toggle(c3, -312, "...in place of the game's stats (off: beside it)", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
 }
-local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -326); thL:SetText("Theme")
-local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -344)
+local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -354); thL:SetText("Theme")
+local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -372)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
-local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -344)
-local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -372); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
-local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -394); thReload:Hide()
+local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -372)
+local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -400); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
+local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -422); thReload:Hide()
 thReload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
 local function themeIndex() local k = cfg().theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
 local function showTheme()
@@ -957,13 +965,31 @@ local function drawChrome()
   hwho:SetText(UnitName("player") or "")
   local live = NS.liveStats()
   hwho2:SetText(string.format("LEVEL %d  ·  VS LEVEL %d BOSS", UnitLevel("player") or 60, NS.DB().cfg.boss))
+  -- what the summary shows follows your goal: Defense for tanking, hit for damage, healing for Healing
+  local goal = NS.W.current()
+  local G = D.goals[goal]
+  local kind = (G and G.role == "heal") and "heal" or (G and G.hitKind == "spell") and "spell" or (G and G.role == "dps") and "melee" or "tank"
   for i, t in ipairs({live, projected(live, "plan")}) do
     local r = sumRows[i]
-    local short = t.target - t.def
-    r.v:SetText(tostring(t.def)); r.v:SetTextColor(unpack(short > 0 and C.text or C.gold))
-    r.cap:SetText("/ " .. t.target)
-    r.b:Set((t.def - 300) / (t.target - 300), short > 0 and C.line or C.gold)
-    r.vd:SetText(verdict(t))
+    if kind == "tank" then
+      local short = t.target - t.def
+      r.v:SetText(tostring(t.def)); r.v:SetTextColor(unpack(short > 0 and C.text or C.gold))
+      r.cap:SetText("/ " .. t.target .. " Defense")
+      r.b:Set((t.def - 300) / (t.target - 300), short > 0 and C.line or C.gold)
+      r.vd:SetText(verdict(t))
+    elseif kind == "melee" or kind == "spell" then
+      local h, cap = kind == "spell" and (t.spellHit or t.hit) or t.hit, kind == "spell" and 16 or t.hitCap
+      r.v:SetText(NS.f1(h) .. "%"); r.v:SetTextColor(unpack(h >= cap and C.gold or C.text))
+      r.cap:SetText("/ " .. cap .. "% " .. (kind == "spell" and "spell hit" or "hit"))
+      r.b:Set(h / cap, h >= cap and C.gold or C.line)
+      r.vd:SetText(kind == "spell" and string.format("spell crit %s%%  ·  spell power %d", NS.f1(t.scrit or 0), t.holy or 0)
+        or string.format("expertise %s%% / 6.5%%  ·  crit %s%%", NS.f1(t.ex or 0), NS.f1(t.mcrit or 0)))
+    else
+      r.v:SetText(num(t.heal or 0)); r.v:SetTextColor(unpack(C.text))
+      r.cap:SetText("healing")
+      r.b:Set(math.min(1, (t.heal or 0) / 800), C.line)
+      r.vd:SetText(string.format("mana %s  ·  spell crit %s%%", num(t.mana or 0), NS.f1(t.scrit or 0)))
+    end
   end
 end
 local function refresh()
@@ -1068,21 +1094,48 @@ tab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT
 tab:SetScript("OnLeave", hideTip)
 sheet:HookScript("OnShow", function() tab:Hide() end)
 sheet:HookScript("OnHide", function() tab:Show() end)
-local hsb = button(head, "Stat sheet", 92, 24)
-hsb:SetPoint("RIGHT", close, "LEFT", -230, 0)
-hsb:SetScript("OnClick", function() setSheet(not sheet:IsShown()) end)
 win:HookScript("OnShow", function() if NS.DB().cfg.sheet then sheet:Show() end end)
--- beside the character screen, in place of StatSheet
+-- in the character screen: in place of the game's stats (its Character Stats pane), or beside the window
+-- The game's pane is hidden only while ours covers it, and comes back when you turn this off.
 local dock
+local DK = {}
+local function statsPane() return _G.CharacterStatsPane end
+local function placeDock()
+  local cfg = NS.DB().cfg
+  if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet) then
+    if dock then dock.frame:Hide() end
+    if DK.hidden and statsPane() then DK.hidden = nil; statsPane():SetAlpha(1) end
+    return
+  end
+  local pane = statsPane()
+  dock.frame:ClearAllPoints()
+  if cfg.charReplace ~= false and pane then
+    if not pane:IsVisible() then dock.frame:Hide(); return end
+    dock.frame:SetParent(pane:GetParent() or CharacterFrame)
+    dock.frame:SetFrameStrata("HIGH")
+    dock.frame:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+    dock.frame:SetHeight(math.max(420, (pane:GetHeight() or 0)))
+    pane:SetAlpha(0); DK.hidden = true
+  else
+    dock.frame:SetParent(UIParent)
+    dock.frame:SetFrameStrata("HIGH")
+    dock.frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
+    if DK.hidden and pane then DK.hidden = nil; pane:SetAlpha(1) end
+  end
+  dock.frame:Show()
+end
 local function dockSheet()
   if not CharacterFrame then return end
   if not dock then
-    dock = makeSheet(UIParent, 372, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", onClose = function() NS.DB().cfg.charSheet = false; dock.frame:Hide() end})
-    dock.frame:SetFrameStrata("HIGH")
-    CharacterFrame:HookScript("OnShow", function() if NS.DB().cfg.charSheet then dock.frame:ClearAllPoints(); dock.frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0); dock.frame:Show() end end)
-    CharacterFrame:HookScript("OnHide", function() dock.frame:Hide() end)
+    local pane = statsPane()
+    local w = math.max(330, math.min(372, pane and pane:GetWidth() or 372))
+    dock = makeSheet(UIParent, w, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", onClose = function() NS.DB().cfg.charSheet = false; placeDock() end})
+    CharacterFrame:HookScript("OnShow", placeDock)
+    CharacterFrame:HookScript("OnHide", placeDock)
+    -- the pane hides when you switch to the character screen's other tabs (equipment, titles); follow it
+    if pane then pane:HookScript("OnShow", placeDock); pane:HookScript("OnHide", function() if dock then dock.frame:Hide() end end) end
   end
-  if CharacterFrame:IsShown() and NS.DB().cfg.charSheet then dock.frame:ClearAllPoints(); dock.frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0); dock.frame:Show() else dock.frame:Hide() end
+  placeDock()
 end
 pcall(dockSheet)
 

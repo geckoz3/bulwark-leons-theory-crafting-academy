@@ -170,6 +170,8 @@ local T = NS.talentTree(true)
 local names = {}
 for i, g in ipairs(T.groups) do names[i] = g.name .. "=" .. g.points end
 local S = NS.spec()
+local pg = T.groups[2]
+names[#names + 1] = "grid" .. pg.cols .. "x" .. pg.rows
 local prot = {}
 for _, e in ipairs(NS.W.forSpec("protection")) do table.insert(prot, e[1]) end
 local ret = {}
@@ -188,7 +190,7 @@ NS.DB().cfg.spec = nil
 return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(ret, ","), S3.name, cur3, #T.list
 """, ns)
 groups, spec, prot, ret, s3, cur3, nnodes = r
-check("talents: three trees named by position", groups == "Holy=5,Protection=15,Retribution=2", groups)
+check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=15,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
 check("goals per spec: Protection has EHP, Threat, Dungeon, Avoid, Custom", prot == "ehp,threat,dungeon,avoid,custom", prot)
 check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
@@ -218,6 +220,26 @@ snap = L.execute("local NS = ...; local x = NS.sheetSnapshot(); return x.paperDP
 check("paper DPS from both of UnitDamage's numbers", snap[0] is not None and abs(snap[0] - 79.7) < 0.1, str(snap))
 check("durability and item level read in full", snap[1] == 30 and snap[2] == 56.8, str(snap))
 check("another class: Warrior trees", wname in ("Arms", "Fury", "Protection"), wname)
+
+# 4g. the stat sheet in the character screen, in place of the game's stats pane, and beside it when that's off
+r = L.execute("""local NS = ...
+CharacterFrame = CharacterFrame or CreateFrame("Frame", "CharacterFrame")
+CharacterStatsPane = CreateFrame("Frame", "CharacterStatsPane", CharacterFrame)
+CharacterStatsPane.SetAlpha = function(self, a) self.alpha = a end
+CharacterStatsPane.IsVisible = function() return true end
+CharacterStatsPane.GetWidth = function() return 340 end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show()
+NS.ui.dock()
+local replaced = CharacterStatsPane.alpha == 0 and _G.BulwarkCharacterSheet and _G.BulwarkCharacterSheet:IsShown()
+NS.DB().cfg.charReplace = false
+NS.ui.dock()
+local restored = CharacterStatsPane.alpha == 1
+CharacterFrame:Hide(); NS.ui.dock()
+return replaced and true or false, restored
+""", ns)
+check("stat sheet replaces the character screen's stats", r[0], str(r))
+check("turning that off gives the game's stats back", r[1], str(r))
 
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")

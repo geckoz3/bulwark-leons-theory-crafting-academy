@@ -24,7 +24,7 @@ function GetManaRegen() return 12.3, 2.1 end
 local SP = {[1]="Redoubt", [2]="Iron Creed", [3]="Improved Righteous Fury", [4]="Holy Shield", [5]="Anticipation", [6]="Reckoning",
   [7]="Divine Strength", [8]="Divine Intellect", [9]="Benediction"}
 -- where each talent sits: Holy on the left, Protection in the middle, Retribution on the right
-local POS = {[1]={2000,300}, [2]={2300,300}, [3]={2000,900}, [4]={2300,900}, [5]={2000,1500}, [6]={2300,1500},
+local POS = {[1]={2000,300}, [2]={2303,300}, [3]={2000,900}, [4]={2300,900}, [5]={2000,1500}, [6]={2300,1500},
   [7]={100,300}, [8]={400,300}, [9]={4100,300}}
 local RANK = {[6]=0, [7]=5, [8]=0, [9]=2}
 local DESC = {[1]="Damaging melee attacks against you have a 10% chance to increase your chance to block by 30%. Lasts 10 sec or 5 blocks.",
@@ -34,7 +34,11 @@ C_ClassTalents = {GetActiveConfigID = function() return 7 end}
 C_Traits = {
   GetConfigInfo = function() return {treeIDs = {11}} end,
   GetTreeNodes = function() return {1,2,3,4,5,6,7,8,9} end,
-  GetNodeInfo = function(_, n) return {entryIDs = {n}, currentRank = RANK[n] or 3, maxRanks = 5, posX = POS[n][1], posY = POS[n][2]} end,
+  GetNodeInfo = function(_, n) return {entryIDs = {n}, currentRank = RANK[n] or 3, maxRanks = 5, posX = POS[n][1], posY = POS[n][2], isVisible = true,
+    groupIDs = {(n == 7 or n == 8) and 101 or (n == 9) and 103 or 102}} end,
+  -- the class's three trees as trait groups, out of order (the addon sorts by orderIndex)
+  GetGroupDisplayInfoByTreeID = function() return {{groupID = 103, displayName = "Retribution", orderIndex = 3},
+    {groupID = 101, displayName = "Holy", orderIndex = 1}, {groupID = 102, displayName = "Protection", orderIndex = 2}} end,
   GetTreeCurrencyInfo = function() return {{maxQuantity = 51, quantity = 29, spent = 22}} end,
   GetEntryInfo = function(_, e) return {definitionID = e} end,
   GetDefinitionInfo = function(d) return {spellID = d} end,
