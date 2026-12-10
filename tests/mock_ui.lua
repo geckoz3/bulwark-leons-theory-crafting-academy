@@ -45,6 +45,13 @@ C_Traits = {
   GetTraitDescription = function(e) return DESC[e] end,
 }
 C_Spell = {GetSpellName = function(id) return SP[id] end, GetSpellTexture = function() return 135880 end}
+-- the spells you know: by name, the rank's id and its cast time in ms (Data.lua has each rank's numbers)
+__spells = {["Holy Light"] = {25292, 2500}, ["Flash of Light"] = {19943, 1500}, ["Holy Shock"] = {20930, 0}, ["Lay on Hands"] = {10310, 0},
+  ["Exorcism"] = {10314, 0}, ["Consecration"] = {20924, 0}, ["Hammer of Wrath"] = {24239, 1000}}
+C_Spell.GetSpellInfo = function(n) local s = __spells[n]; return s and {name = n, spellID = s[1], castTime = s[2], iconID = 135920} end
+IsPlayerSpell = function(id) for _, s in pairs(__spells) do if s[1] == id then return true end end return false end
+function UnitRangedDamage() return 3.0, 120, 180, 0, 0, 1 end
+function GetRangedCritChance() return 5.5 end
 __auras = {["Righteous Fury"] = {applications = 0}, ["Holy Shield"] = {applications = 4, expirationTime = 1006}}
 C_UnitAuras = {GetAuraDataBySpellName = function(_, n) return __auras[n] end}
 Minimap = CreateFrame("Frame", "Minimap")

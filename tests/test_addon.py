@@ -114,6 +114,88 @@ errs = list(L.eval("__sheetErr").values())
 check("stat sheet: every tab and role draws", not errs, "; ".join(errs)[:600])
 check("stat sheet frame exists", bool(L.eval("_G.BulwarkStatSheet")), "")
 
+# 4c2. the stat sheet's expanded numbers: heals and spells worked out from Data.lua's spells, fights, both procs
+import json
+SPELLS = json.load(open(os.path.join(ROOT, "data", "spells.json")))["spells"]
+hl = SPELLS["25292"]["fx"][0]  # Holy Light rank 9
+hl_top = hl["b"] + abs(hl["b"]) * hl["v"] / 2 + 180 * hl["c"]  # healing 180 in the mock
+r = L.execute("""local NS = ...
+local SM = NS.spellMath
+local x = NS.sheetSnapshot()
+local L = SM.list("heal", x)
+local by = {}
+for _, w in ipairs(L) do by[w.name] = w end
+local hl, loh = by["Holy Light"], by["Lay on Hands"]
+local b1 = SM.sim(L, 10, x.r.mana, x.r.regenIn, false)
+local s1 = SM.sim(L, 60, x.r.mana, x.r.regenIn, true)
+local s5 = SM.sim(L, 300, x.r.mana, x.r.regenIn, true)
+return hl and hl.hi, hl and hl.hiCrit, loh and loh.whole, x.r.hp, b1, s1, s5, #L""", ns)
+check("Holy Light's top heal from the game's spell data", r[0] is not None and abs(r[0] - hl_top) < 0.5, f"{r[0]} vs {hl_top}")
+check("a crit heals 150%", r[1] is not None and abs(r[1] - 1.5 * r[0]) < 0.01, str(r[:2]))
+check("Lay on Hands heals for full health", r[2] == r[3] and r[2], str(r[2:4]))
+check("burst HPS above sustained, a short fight above a long one", r[4] > r[5] >= r[6] > 0, str(r[4:7]))
+r = L.execute("""local NS = ...
+__sheetErr = {}
+NS.report = function(where, err) table.insert(__sheetErr, where .. ": " .. tostring(err)) end
+local function rows(tab)
+  NS.DB().cfg.sheetTab = tab; NS.ui.refresh()
+  local out = {}
+  for _, e in ipairs(_G.BulwarkStatSheet.spec or {}) do
+    if e[1] == "row" or e[1] == "grid" then out[e[2]] = e end
+  end
+  return out
+end
+NS.DB().cfg.sheetRole = "auto"
+local h, o, t = rows("heal"), rows("off"), rows("tal")
+NS.DB().cfg.fightLen = 60
+local h1 = rows("heal")
+NS.DB().cfg.fightLen = nil; NS.DB().cfg.sheetTab = "over"; NS.ui.refresh()
+local both, neither = t["Both up"], t["Neither up"]
+local function num(s) return tonumber((tostring(s or ""):gsub("[^%d.]", ""))) end
+return h["Without a crit"] and h["Without a crit"][4], h["With a crit"] and h["With a crit"][4], h["Burst HPS"] ~= nil, h["Sustained HPS"] and h["Sustained HPS"][3] or "",
+  h1["Sustained HPS"] and h1["Sustained HPS"][3] or "", o["From behind"] and num(o["From behind"][4]), o["From the front"] and num(o["From the front"][4]), o["On paper"] and num(o["On paper"][4]),
+  both and num(both[3][1]), neither and num(neither[3][1]), both and both[3][3] or "", o["Burst DPS"] ~= nil, #__sheetErr, __sheetErr[1] or ''""", ns)
+check("Healing tab: biggest heal with and without a crit", r[0] == "1793" and r[1] == "2690", str(r[:2]))
+check("Healing tab: burst and sustained HPS, by fight length", r[2] and "3 min" in r[3] and "1 min" in r[4], str(r[2:5]))
+check("Offense tab: melee DPS from behind and the front, below paper", r[5] and r[6] and r[7] and r[6] < r[5] < r[7], str(r[5:8]))
+check("Offense tab: spell burst DPS", r[11], str(r[11]))
+check("Talents tab: Holy Shield and Redoubt both up", r[8] is not None and r[9] is not None and abs(r[8] - r[9] - 60) < 0.01, str(r[8:11]))
+check("expanded sheet draws without errors", r[12] == 0, str(r[13]))
+# every class with spells: each spell's numbers work out and every tab draws
+r = L.execute("""local NS = ...
+local errs, counts = {}, {}
+NS.report = function(where, err) table.insert(errs, where .. ": " .. tostring(err)) end
+local uc, keep = UnitClass, __spells
+for _, cls in ipairs({"PRIEST", "DRUID", "SHAMAN", "MAGE", "WARLOCK", "HUNTER", "ROGUE", "WARRIOR"}) do
+  UnitClass = function() return cls, cls end
+  NS.talentsDirty = true
+  -- you know the highest rank of each of your class's spells up to level 60
+  __spells = {}
+  local best = {}
+  for id, d in pairs(Bulwark_Data.spells) do
+    if d.cls == cls and d.lvl <= 60 and (not best[d.n] or d.lvl > best[d.n].lvl) then best[d.n] = {lvl = d.lvl, id = id, cast = d.cast} end
+  end
+  for n, b in pairs(best) do __spells[n] = {b.id, b.cast} end
+  local x = NS.sheetSnapshot()
+  local n, bad = 0, nil
+  for _, kind in ipairs({"heal", "damage"}) do
+    for _, w in ipairs(NS.spellMath.list(kind, x)) do
+      n = n + 1
+      if not (w.whole or (w.per and w.per > 0 and w.per < 1e6 and w.time >= 1.5)) then bad = w.name end
+    end
+  end
+  counts[cls] = n
+  if bad then table.insert(errs, cls .. " " .. bad .. " has no sensible numbers") end
+  for _, rl in ipairs({"auto", "caster", "healer", "melee"}) do
+    for _, tab in ipairs({"over", "off", "heal", "tal"}) do NS.DB().cfg.sheetRole = rl; NS.DB().cfg.sheetTab = tab; NS.ui.refresh() end
+  end
+end
+UnitClass, __spells = uc, keep
+NS.talentsDirty = true
+NS.DB().cfg.sheetRole = "auto"; NS.DB().cfg.sheetTab = "over"; NS.ui.refresh()
+return #errs, errs[1] or "", counts.PRIEST, counts.MAGE, counts.WARLOCK, counts.DRUID, counts.SHAMAN""", ns)
+check("every caster and healer class: spells work out and the sheet draws", r[0] == 0 and all(c and c >= 4 for c in r[2:]), str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I

@@ -6,7 +6,9 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 ## Layout and flow
 
 - `tools/build_items.py` turns the WoWSims Forever database into `data/items.json`.
-- `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
+- `tools/build_spells.py` turns WoWSims Forever's copy of the game's spell files into `data/spells.json`, for the spells
+  listed in `tools/spells.json` (the stat sheet's heals and damage spells).
+- `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
