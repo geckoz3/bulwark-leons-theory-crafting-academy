@@ -103,5 +103,75 @@
     "what": "which calls exist on Forever 1.60.x",
     "licence": "CC BY-SA",
     "checked": "2026-12-10"
+  },
+  {
+    "name": "Forever Leveling BiS",
+    "url": "https://www.curseforge.com/wow/addons/forever-leveling-bis",
+    "what": "leveling BiS from its own model; no published weights, no API",
+    "licence": "All rights reserved",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "StatPriority",
+    "url": "https://www.curseforge.com/wow/addons/statpriority",
+    "what": "weights from ElliotWood/Forever (rough, per its README)",
+    "licence": "MIT",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "GearQuest Forever",
+    "url": "https://www.curseforge.com/wow/addons/gearquest-forever",
+    "what": "best upgrade per slot 1-60; source of Pawn Companion scales",
+    "licence": "unknown",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "BISGuide Forever",
+    "url": "https://www.curseforge.com/wow/addons/bisguide-forever",
+    "what": "level 60 BiS lists, 28 specs",
+    "licence": "unknown",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "AtlasLoot Classic Forever",
+    "url": "https://www.curseforge.com/wow/addons/atlasloot-forever",
+    "what": "loot tables, BiS, tank threat vs mitigation notes",
+    "licence": "unknown",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "ConquestCapped Retribution",
+    "url": "https://conquestcapped.com/guides/wow-forever/wow-forever-retribution-paladin-stat-priority/",
+    "what": "priority",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "ConquestCapped Holy Paladin",
+    "url": "https://conquestcapped.com/guides/wow-forever/wow-forever-holy-paladin-stat-priority/",
+    "what": "priority",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "method.gg Retribution",
+    "url": "https://www.method.gg/wow-forever/class-guides/retribution-paladin/bis-gear-and-stats",
+    "what": "priority",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "method.gg Holy Paladin",
+    "url": "https://www.method.gg/wow-forever/class-guides/holy-paladin/bis-gear-and-stats",
+    "what": "priority; 60 Int per 1% spell crit",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "Icy Veins Forever",
+    "url": "https://www.icy-veins.com/wow-forever/",
+    "what": "priorities; class deep dives",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
   }
 ]

@@ -66,7 +66,7 @@ C_Item = {GetItemStats = function(link) return __itemstats[link:match("item:(%d+
 C_TooltipInfo = {GetHyperlink = function(link) local L = {}; for _, t in ipairs(__tiplines[link:match("item:(%d+)")] or {}) do table.insert(L, {leftText = t}) end; return {lines = L} end}
 LibStub = function(name) if name == "LibDataBroker-1.1" then return {NewDataObject = function(_, n, o) __ldb = o; return o end} end end
 __ofa = {}
-OneForAll_API = {version = 1, RegisterPanel = function(spec) table.insert(__ofa, spec); if spec.create then spec.create(CreateFrame("Frame")) end; return true end, RefreshPanel = function() end}
+OneForAll_API = {version = 1, GetBisRank = function(id) if id == 276397 or id == 11784 then return {{class = "PALADIN", spec = "Protection", slot = "weapon", rank = 2}, {class = "WARRIOR", spec = "Arms", slot = "weapon", rank = 1}} end return {} end, RegisterPanel = function(spec) table.insert(__ofa, spec); if spec.create then spec.create(CreateFrame("Frame")) end; return true end, RefreshPanel = function() end}
 -- a tooltip with lines
 TT = CreateFrame("Frame", "TT"); TT.n = 0
 function TT:GetItem() return "x", __tiplink end

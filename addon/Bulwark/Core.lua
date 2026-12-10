@@ -333,6 +333,8 @@ local function onTooltip(tt)
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(src, 0.8, 0.8, 0.8, true)
+    local xr = NS.crossRef and NS.crossRef(link)
+    if xr then tt:AddLine(xr, 0.8, 0.8, 0.8, true) end
     local w = wanted()
     if DB.owned[key] then
       tt:AddLine(GREEN .. "Collected|r" .. (w[key] and " · in your plan" or ""))
@@ -342,6 +344,8 @@ local function onTooltip(tt)
     end
   else
     tt:AddLine(PINK .. "Bulwark|r")
+    local xr = DB.cfg.tips and NS.crossRef and NS.crossRef(link)
+    if xr then tt:AddLine(xr, 0.8, 0.8, 0.8, true) end
   end
   if cmp and cmp.d then
     local d = cmp.d

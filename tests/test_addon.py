@@ -95,6 +95,7 @@ lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
 check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
+check("tooltip: OneForAll BiS rank for your class only", "OneForAll pre-raid BiS: #2 Protection" in txt and "Arms" not in txt, txt[:300])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
 
 # 4c. the stat sheet: every tab in every role draws without an error

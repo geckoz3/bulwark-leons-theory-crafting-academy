@@ -163,6 +163,8 @@ Hover any item (bags, links, vendors, loot):
 
 - **Ranks**: its best three ranks among the goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
 - **Source**: where it comes from, with kill counts for drops, and whether you've collected it or it's in your plan.
+- **OneForAll pre-raid BiS** (if you use OneForAll): the item's rank on OneForAll's BiS lists for your class's specs,
+  read live through its public API.
 - **Instead of ...**: what changes if you put it on instead of what you wear in that slot: Defense (and how far from
   crit immune), avoidance against your boss, health, armor, effective health (and %), block value, spell power, hit and
   expertise. A two-hander is compared with both hands, and anything that takes your shield off loses the shield's
@@ -271,10 +273,11 @@ Leon's Academy never writes to another addon's frames or saved data.
 ## Research and keeping it current
 
 - [`docs/STATS.md`](docs/STATS.md): every conversion, cap and the game call that reads it.
-- [`docs/research/`](docs/research/): the stat weight research (summary, full report, raw notes, sources and their
-  licences, corrections log) and the last snapshot of WoWSims Forever's weights and constants.
+- [`docs/research/`](docs/research/): the stat weight research in our own words (summary, every reference, sources
+  and their licences, corrections log) and the last snapshot of WoWSims Forever's weights and constants.
 - `python tools/research_check.py` rechecks it all against WoWSims Forever and lists guides to reread; `--write` saves
-  the new snapshot. What to do with each kind of change is in [`docs/research/README.md`](docs/research/README.md).
+  the new snapshot; `--compare --addons "<AddOns folder>"` lines our weights up with WoWSims', OneForAll's and any
+  other tool's, read on your machine. What to do with each kind of change is in [`docs/research/README.md`](docs/research/README.md).
 
 ## Development
 

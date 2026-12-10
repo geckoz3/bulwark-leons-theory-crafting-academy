@@ -7,11 +7,13 @@ recheck it. Start with [`stat-weights.md`](stat-weights.md) (verdicts, sources, 
 | Path | What it is |
 |---|---|
 | `stat-weights.md` | The summary: verdicts, sources and licences, why weights differ, expertise units, **corrections log** |
-| `reports/stat-weights-report.md` | The full report (2026-12-10): per-spec weight tables, rating table, recommendation, licensing |
-| `notes/` | The raw research notes behind the report, one per topic, with every source cited |
-| `sources.json` | Every source we rely on: URL, what it's for, licence, date last checked |
-| `snapshots/wowsims.json` | What WoWSims Forever said at the last check: commit, rating constants, every spec's shipped weights |
-| `licenses/GPL-3.0.txt` | The licence for the Geared Forever / OneForAll numbers quoted in the report and notes |
+| `references.md` | Every source, what we take from it, and whether it's default, cross-check, live or reference only |
+| `sources.json` | The same sources with URL, licence and date last checked (the recheck script reads it) |
+| `snapshots/wowsims.json` | What WoWSims Forever said at the last check: commit, rating constants, every spec's shipped weights (MIT) |
+| `local/` (git-ignored) | Other tools' values you copy in for `--compare`; never committed |
+
+Only our own text and WoWSims Forever's MIT data live here. Other tools' numbers stay with them: the recheck script
+reads them on your machine for a side-by-side and keeps them out of git.
 
 ## Recheck and update
 
@@ -35,14 +37,24 @@ When something changed:
    `sources.json`.
 4. **We got something wrong**: add a line to the corrections log in `stat-weights.md`, and a banner on the note or
    report that says it.
-5. For a deep rerun (new classes, a big patch), use the `deep-research` skill with these notes as the starting point,
-   and save the new report under `reports/` with the date.
+5. For a deep rerun (new classes, a big patch), use the `deep-research` skill with `stat-weights.md` and
+   `references.md` as the starting point; fold what it finds into them in our own words.
 
 Then `python tools/research_check.py --write` and commit.
 
-## Licences of what's quoted here
+## Cross-reference other tools
 
-Our own writing here is MIT, like the rest of the repo. The report and notes also quote other projects' numbers for
-comparison, with credit: Geared Forever / OneForAll weights are GPL-3.0 (text in `licenses/`); timesaver.gg's are
-quoted from its public pages for comparison only. None of those numbers ship in the addon: `.pkgmeta` leaves `docs/`
-out of the release, and the addon's own weights are ours or WoWSims Forever's (MIT).
+```bash
+python tools/research_check.py --compare --addons "F:\World of Warcraft\_forever_\Interface\AddOns"
+```
+
+Prints each goal next to the same spec in WoWSims Forever (the default), OneForAll / Geared Forever (read from your
+installed OneForAll), and any tool in `local/crossref.json`, all per 1% and scaled to the goal's reference stat.
+`local/crossref.json` looks like `{"timesaver (2026-12-01)": {"PALADIN/Protection": {"hi": 21, "st": 2, ...}}}` with
+Leon's Academy's weight keys (see the main README). Forever Leveling BiS doesn't publish its weights, so it can't be
+compared by number.
+
+## Licences
+
+Everything here is ours (MIT) or WoWSims Forever's (MIT, credited). The full research report and raw notes from
+2026-12-10 quoted other tools' numbers, so they live outside the repo; `references.md` keeps their sources.

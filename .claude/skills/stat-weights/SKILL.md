@@ -5,11 +5,12 @@ description: Model-invoked. What's known about stat weight sources for WoW Forev
 
 # Stat weights
 
-Read `docs/research/stat-weights.md` first (full report and notes: `docs/research/reports/`, `docs/research/notes/`): it has the verdicts, the sources table, why they differ, and a corrections
+Read `docs/research/stat-weights.md` first (every source: `docs/research/references.md`): it has the verdicts, the sources table, why they differ, and a corrections
 log. Don't re-research what's there; check only what's dated and may have changed (new WoWSims presets, hotfixes).
 
 Rules:
-- Embed only MIT or our own numbers. WoWSims Forever is MIT (credit it in `THIRD_PARTY.md` and the goal's `source`).
+- WoWSims Forever is the default source; sim it (its site's Stat Weights) for specs it ships none for.
+- Embed only MIT or our own numbers; keep other tools' numbers out of the repo (`docs/research/local/` is git-ignored). WoWSims Forever is MIT (credit it in `THIRD_PARTY.md` and the goal's `source`).
   Geared Forever / OneForAll (GPL-3.0) and timesaver (proprietary): cross-check only. Players may paste any string.
 - WoWSims presets are per rating point with a reference stat = 1. Convert to Forever's per-1% item units:
   hit, haste, expertise x10; crit x14; dodge x12; parry x15; block x5.

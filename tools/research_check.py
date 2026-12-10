@@ -1,7 +1,9 @@
-"""Recheck the stat research against its sources.
+r"""Recheck the stat research against its sources.
 
     python tools/research_check.py            # report what changed since the last check
     python tools/research_check.py --write    # ...and save the new snapshot (docs/research/snapshots/wowsims.json)
+    python tools/research_check.py --compare [--addons "<WoW>\_forever_\Interface\AddOns"]
+                                              # our default weights side by side with other tools'
 
 What it checks:
   1. WoWSims Forever (MIT): fetches github.com/wowsims/forever into a cache folder, then reads
@@ -10,6 +12,11 @@ What it checks:
      - new evidence notes and Paladin sim changes since the last checked commit (mechanics and hotfixes).
   2. tools/goals.json: goals whose weights come from a WoWSims preset ("wowsims" in the goal) against that preset now.
   3. docs/research/sources.json: the guide pages and addons to reread by hand, oldest check first.
+
+--compare lines up each goal against the same spec in other tools, all scaled to the goal's reference stat: WoWSims
+Forever (from the snapshot), OneForAll / Geared Forever (read from your installed OneForAll with --addons), and anything
+in docs/research/local/crossref.json (values you copy from a tool's page; that folder is git-ignored, because those
+numbers aren't ours to publish). Nothing from --compare is written to the repo.
 
 It only reads public sources and this repo. It prints; with --write it updates the snapshot and the checked dates
 of the WoWSims entries. Guide pages stay a manual reread: update their "checked" date in sources.json when done.
@@ -116,8 +123,89 @@ def per_percent(w):
     return out
 
 
+# ---------------------------------------------------------------- --compare
+LOCAL = os.path.join(ROOT, "docs", "research", "local", "crossref.json")
+# OneForAll's keys -> ours, and the factor to per 1% (its expertise is per 0.25% point)
+OFA = {"agi": ("ag", 1), "ap": ("ap", 1), "armor": ("ar", 1), "block": ("bl", 1), "bv": ("bv", 1), "crit": ("cr", 1),
+       "def": ("df", 1), "dodge": ("dg", 1), "exp": ("ex", 4), "hit": ("hi", 1), "holy": ("hd", 1), "int": ("in", 1),
+       "parry": ("pa", 1), "sp": ("sp", 1), "sta": ("st", 1), "str": ("sr", 1), "heal": ("hl", 1), "mp5": ("mp", 1),
+       "spi": ("sv", 1)}
+# which spec each goal is compared with, and the stat everything is scaled to
+COMPARE = {"ehp": ("PALADIN", "Protection", "paladin/protection", "st"),
+           "threat": ("PALADIN", "Protection", "paladin/protection", "sp"),
+           "holy": ("PALADIN", "Holy", "paladin/holy", "hl"),
+           "ret": ("PALADIN", "Retribution", "paladin/retribution", "ap")}
+
+
+def oneforall(addons):
+    path = os.path.join(addons, "OneForAll", "Data", "GearWeights.lua")
+    if not os.path.exists(path):
+        return {}
+    out, cls = {}, None
+    for line in open(path, encoding="utf-8", errors="replace"):
+        m = re.match(r"^  ([A-Z]+) = \{", line)
+        if m:
+            cls = m.group(1)
+        m = re.search(r'name = "([^"]+)", raid = \{([^}]*)\}', line)
+        if m and cls:
+            w = {}
+            for k, v in re.findall(r"(\w+)=(-?[\d.]+)", m.group(2)):
+                if k in OFA:
+                    key, f = OFA[k]
+                    w[key] = float(v) * f
+            out[(cls, m.group(1))] = w
+    return out
+
+
+def goal_weights(G):
+    w = dict(G["w"])
+    if G.get("hit"):
+        w["hi"] = w.get("hi", 0) + G["hit"]
+    if G.get("keepDef"):
+        w["df"] = 1
+    return w
+
+
+def scaled(w, ref):
+    r = w.get(ref) or 0
+    return {k: v / r for k, v in w.items()} if r else None
+
+
+def compare(snapshot, addons):
+    goals = json.load(open(GOALS))["goals"]
+    ofa = oneforall(addons) if addons else {}
+    local = json.load(open(LOCAL)) if os.path.exists(LOCAL) else {}
+    stats = ["st", "ar", "df", "dg", "pa", "bl", "bv", "sr", "ag", "ap", "hi", "cr", "ex", "sp", "hd", "hl", "in", "sv", "mp"]
+    for g, (cls, spec, wspec, ref) in COMPARE.items():
+        if g not in goals:
+            continue
+        cols = [("Leon's Academy", scaled(goal_weights(goals[g]), ref))]
+        for name, w in (snapshot.get("specs", {}).get(wspec, {}).get("presets") or {}).items():
+            cols.append(("WoWSims " + name, scaled(per_percent(w), ref)))
+        if (cls, spec) in ofa:
+            cols.append(("OneForAll/GF", scaled(ofa[(cls, spec)], ref)))
+        for tool, specs in local.items():
+            w = specs.get(f"{cls}/{spec}")
+            if w:
+                cols.append((tool, scaled(w, ref)))
+        cols = [(n, w) for n, w in cols if w]
+        print(f"\n{goals[g]['name']} vs {cls.title()} {spec} (per 1% for ratings; {ref} = 1)")
+        print("  " + "stat".ljust(6) + "".join(n[:16].rjust(17) for n, _ in cols))
+        for k in stats:
+            if any(w.get(k) for _, w in cols):
+                print("  " + k.ljust(6) + "".join((f"{w[k]:.3g}" if w.get(k) else "-").rjust(17) for _, w in cols))
+    if not ofa and addons:
+        print("\n(OneForAll not found under --addons)")
+    if not local:
+        print(f"\n(no {os.path.relpath(LOCAL, ROOT)}: add other tools' values there to compare them too)")
+
+
 def main():
     write = "--write" in sys.argv
+    if "--compare" in sys.argv:
+        addons = sys.argv[sys.argv.index("--addons") + 1] if "--addons" in sys.argv else None
+        compare(json.load(open(SNAP)) if os.path.exists(SNAP) else {}, addons)
+        return
     today = datetime.date.today().isoformat()
     old = json.load(open(SNAP)) if os.path.exists(SNAP) else {}
     sha, date = fetch()

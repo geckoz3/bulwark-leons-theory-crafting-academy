@@ -3,3 +3,6 @@ web/lib.wasm
 *.zip
 __pycache__/
 .release/
+
+# research values pulled from other tools for local cross-checks (not ours to redistribute)
+docs/research/local/

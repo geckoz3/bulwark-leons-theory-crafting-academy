@@ -1,8 +1,9 @@
 # Stat weights for WoW Forever: what's known (2026-12-10)
 
-The short version of the research behind the Stat weights page. The full report is
-[`reports/stat-weights-report.md`](reports/stat-weights-report.md), the raw notes are in [`notes/`](notes/), and how to
-recheck everything is in [`README.md`](README.md). Conversions and API calls are in [`docs/STATS.md`](../STATS.md).
+What we found about stat weights, in our own words. Every source is listed with its link in
+[`references.md`](references.md); how to recheck it all is in [`README.md`](README.md). Conversions and API calls are in
+[`docs/STATS.md`](../STATS.md). Other tools' numbers aren't kept here: `python tools/research_check.py --compare` pulls
+them for a local side-by-side (see the README).
 
 ## Verdicts
 
@@ -16,12 +17,17 @@ recheck everything is in [`README.md`](README.md). Conversions and API calls are
 
 ## Sources
 
+**WoWSims Forever is the default** wherever it has weights: it simulates Forever's own mechanics, it's current with the
+hotfixes, and it's MIT, so its numbers (and numbers we sim with it) can ship. Everything else is a cross-check.
+
 | Source | What it is | Paladin coverage | Licence | Use it for |
 |---|---|---|---|---|
-| WoWSims Forever (wowsims.com/forever, github.com/wowsims/forever) | Simulator; computes weights for any spec on its page | Sims for Holy, Protection, Retribution. Shipped weights: **Retribution** (Unsealed Wrath, Holy Shock). None shipped for Protection or Holy | MIT (keep the notice and a visible link) | Mechanics, game tables, weights we can embed |
+| WoWSims Forever (wowsims.com/forever, github.com/wowsims/forever) | Simulator; computes weights for any spec on its page | Sims for Holy, Protection, Retribution. Shipped weights: **Retribution** (Unsealed Wrath, Holy Shock). Protection and Holy: we run its Stat Weights ourselves | MIT (keep the notice and a visible link) | **Default**: mechanics, game tables, weights we ship |
 | Geared Forever 1.4 (CurseForge 1741641) | Hand-built weights, checked against guides; OneForAll ships them | Holy, Protection, Retribution | GPL-3.0 | Cross-check only: don't embed |
 | timesaver.gg Upgrade Finder | Rounded weights, dated 2026-12-01 | Holy, Protection, Retribution | Proprietary | Cross-check only |
 | Pawn Companion (CurseForge 1792442) | Pawn scales from GearQuest Forever | Claims a Shockadin scale | MIT wrapper, upstream unknown | Players can paste its strings |
+| OneForAll | Ships Geared Forever's weights; pre-raid BiS lists with a public read API | All | GPL-3.0 | Cross-check; BiS ranks live in game through its API |
+| Forever Leveling BiS (Timearc) | Leveling BiS by level, from its own leveling model; weights editable in game, not published | All, while leveling | All rights reserved | Reference only |
 | method.gg, ConquestCapped, Icy Veins, Warcraft Tavern | Ordered lists, no numbers | All | Proprietary | Orderings and caps; prefer December-dated pages |
 
 WoWSims Forever's shipped weights by spec (checked on master fec824a; the live list is in `snapshots/wowsims.json`): Retribution 2, Warrior DPS 3, Protection Warrior 2,
@@ -31,19 +37,19 @@ stat weights yourself.
 
 ## Why the sources differ
 
-1. **Goal.** Tank weights blend threat and survival. timesaver leans to survival (dodge and parry 2.4-2.7x Geared
-   Forever's), Geared Forever doesn't say. Hit, crit and haste agree within ~10% between them.
+1. **Goal.** Tank weights blend threat and survival. timesaver leans to survival (it values dodge and parry roughly 2.5x
+   what Geared Forever does); Geared Forever doesn't say. On hit, crit and haste the two agree within about 10%.
 2. **Gear point and caps.** A weight is measured at one gear set; past a cap it's zero. WoWSims measures hit 2% under
    the cap for that reason. A source that doesn't say its gear can't say when its hit weight stops being true.
 3. **Method.** Sim (WoWSims) vs hand-tuned from guides (Geared Forever) vs hand-ordered lists (guides).
 4. **Units.** Per rating point vs per 1% vs per 0.25% expertise point, with AP, SP, Strength or Healing as 1. OneForAll
-   labels expertise "per 1%" but its numbers are per 0.25% point: read that way, the 5x gap with timesaver on
-   Protection expertise is really 1.35x.
+   labels expertise "per 1%" but its numbers are per 0.25% point (multiply by 4 for per 1%): read that way, its gap
+   with timesaver on Protection expertise shrinks from about 5x to about 1.35x.
 5. **Patch date.** Anything before 2026-12-01 undervalues Stamina (10 HP, not 15). Nothing published includes the
    Dec 4/7 Righteous Fury change (33% to 80% threat), which makes threat easier and survival relatively worth more.
 
-Cross-check that worked: Retribution hit, crit and expertise per 1% from WoWSims (77.6, 38.4, 54.5 at AP = 1) and from
-Geared Forever read in the right unit (67, 37.8, 48) are within ~15%.
+Cross-check that worked: Retribution hit, crit and expertise per 1% from WoWSims (77.6, 38.4, 54.5 at AP = 1) agree with
+Geared Forever's, read in the right unit, within about 15%.
 
 ## Corrections log
 

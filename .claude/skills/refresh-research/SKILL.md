@@ -14,6 +14,9 @@ description: User- or model-invoked. Recheck the stat research (WoWSims Forever 
 3. Anything we had wrong: a line in the corrections log (`stat-weights.md`) and a banner on the affected note.
 4. `python tools/research_check.py --write`, run the tests, commit ("Recheck research: ...").
 
-Don't start a new deep research unless the notes can't answer the question. If one is needed, give the researchers
-`docs/research/notes/` and `stat-weights.md` as the starting point, and save the report to `docs/research/reports/`
-with the date in its name.
+Side by side with other tools: `python tools/research_check.py --compare --addons "<AddOns folder>"` (their values
+are read locally and never committed; see `docs/research/README.md`).
+
+Don't start a new deep research unless `stat-weights.md` and `references.md` can't answer the question. If one is
+needed, start the researchers from those two, and fold the findings back in our own words: no other tool's numbers in
+the repo.

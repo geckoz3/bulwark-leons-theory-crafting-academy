@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2 (2026-12-10)
+- Item tooltips show OneForAll's pre-raid BiS ranks for your class (read live through OneForAll's public API).
+- Research docs keep only our own text and references; other tools' numbers are compared locally with `tools/research_check.py --compare`.
+
 ## 2.5.1 (2026-12-10)
 - Expertise and hit in both units: the stat sheet shows percent and rating (and expertise points: 1 point = 0.25% = 2.5 rating); the Stat weights page shows each rating weight per 1% and per rating. Pawn strings may use ExpertisePoint.
 - Detailed README; research folder (`docs/research/`: summary, full report, notes, sources, snapshot) and `tools/research_check.py` to recheck it; `refresh-research` skill.
