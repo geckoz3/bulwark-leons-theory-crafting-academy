@@ -20,6 +20,9 @@ Stat conversions, caps and the full call-to-field chart: `docs/STATS.md` (and th
   Forever talent window reads them.
 - Talents are a `C_Traits` tree: config from `C_ClassTalents.GetActiveConfigID()`, nodes from `C_Traits.GetTreeNodes`,
   numbers from `C_Traits.GetTraitDescription(entryID, rank)`. Read numbers from descriptions: hotfixes change them.
+- Two specs (Primary, Secondary): `C_SpecializationInfo.GetNumSpecGroups`, `GetActiveSpecGroup`,
+  `GetCombatConfigIDForSpecGroup(g)`; read the other spec's ranks with `C_Traits.GetNodeInfo(thatConfigID, nodeID)`.
+  Arrows between talents are each node's `visibleEdges` (`targetNode`). Gear sets: `C_EquipmentSet.GetItemIDs(setID)`.
 - Item stats: `C_Item.GetItemStats(link)`; Equip lines and a shield's own block come from `C_TooltipInfo.GetHyperlink(link)`.
 - Tooltips: `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, fn)`.
 - `RegisterEvent` errors on an unknown event: wrap it in `pcall`.

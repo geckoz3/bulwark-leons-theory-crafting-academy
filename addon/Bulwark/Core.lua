@@ -117,6 +117,10 @@ local function wanted()
   local w = {}
   for slot, key in pairs(DB.plan) do if key and I[key] then w[key] = DB.pri[key] or "h" end end
   for key in pairs(DB.stars) do if I[key] and not w[key] then w[key] = DB.pri[key] or "l" end end
+  -- your other specs' gear (Talents: Primary, Secondary, saved specs) is wanted too, at low priority unless set
+  for _, g in pairs(DB.specGear or {}) do
+    if type(g) == "table" then for _, key in pairs(g) do if key and I[key] and not w[key] then w[key] = DB.pri[key] or "l" end end end
+  end
   return w
 end
 
@@ -348,6 +352,13 @@ local function onTooltip(tt)
       local p = PRI[w[key]]
       tt:AddLine(p[3] .. "In your plan: " .. p[1] .. "|r")
     end
+    -- the specs whose gear holds it: yours in the game and saved ones (Talents page), have or still need
+    local sw = NS.specsWithItem and NS.specsWithItem(key)
+    if sw and #sw > 0 then
+      local parts = {}
+      for _, x in ipairs(sw) do table.insert(parts, "|cffffffff" .. x.name .. "|r" .. (x.have and (GREEN .. " have|r") or (RED .. " need|r"))) end
+      tt:AddLine(GREY .. "Specs  |r" .. table.concat(parts, GREY .. ",  |r"), 0.85, 0.85, 0.85, true)
+    end
   else
     tt:AddLine(PINK .. "Leon's Academy|r")
     local xr = DB.cfg.tips and NS.crossRef and NS.crossRef(link)
@@ -465,12 +476,12 @@ local boxBtn = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
 boxBtn:SetSize(120, 24)
 boxBtn:SetPoint("BOTTOMRIGHT", -14, 12)
 
-local function openBox(mode, title, help, body, onImport)
+local function openBox(mode, title, help, body, onImport, btnLabel)
   if mode == "paste" then
     box.title:SetText(title or "Leon's Academy")
     box.help:SetText(help or "Paste with Ctrl+V.")
     edit:SetText(body or "")
-    boxBtn:SetText("Import")
+    boxBtn:SetText(btnLabel or "Import")
     boxBtn:SetScript("OnClick", function()
       local ok, msg = onImport(edit:GetText())
       say(ok and (GREEN .. msg .. "|r") or (RED .. msg .. "|r"))
@@ -747,6 +758,7 @@ NS.W = W
 NS.f1, NS.now, NS.say = f1, now, say
 NS.keyFromLink, NS.equippedKeys, NS.itemTotals, NS.liveStats = keyFromLink, equippedKeys, itemTotals, liveStats
 NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
+NS.findInBags = findInBags
 NS.refreshPanel, NS.refreshAll, NS.issecret = refreshPanel, refreshAll, issecret
 
 -- ---------------------------------------------------------------- events
@@ -754,7 +766,8 @@ local ev = CreateFrame("Frame")
 -- pcall: some clients don't have every event, and an unknown one is an error
 for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "UNIT_STATS",
     "UNIT_MAXHEALTH", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "ENCOUNTER_END", "BOSS_KILL",
-    "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED"}) do
+    "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED",
+    "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED"}) do
   pcall(ev.RegisterEvent, ev, e)
 end
 local pending = false
@@ -800,7 +813,8 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     bossDown(a2)
   elseif event == "UNIT_INVENTORY_CHANGED" or event == "UNIT_STATS" or event == "UNIT_MAXHEALTH" or event == "UNIT_AURA" then
     if a1 == "player" then soon() end
-  elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "CHARACTER_POINTS_CHANGED" then
+  elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "CHARACTER_POINTS_CHANGED"
+      or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_SPECIALIZATION_CHANGED" then
     NS.talentsDirty = true
     soon()
   else
