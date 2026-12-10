@@ -1,0 +1,746 @@
+-- Leon's Academy (Bulwark): the stat sheet.
+-- Tabs: Overview, Defense, Offense, Healing, Gear, Talents. "Show as" picks the role the headline tiles speak to.
+-- Every number is read live from the game (Live.lua); where the game hides a value in combat, the last reading stands.
+-- Talents are read from your own talent tree, with numbers from each talent's description at your rank.
+local ADDON, NS = ...
+NS = NS or {}
+
+local PINKH, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
+local issecret = issecretvalue or function() return false end
+local function V(f, ...) return NS.Live and NS.Live.V(f, ...) end
+
+-- ---------------------------------------------------------------- talents and auras
+local TANK = {
+  {n = "Anticipation"}, {n = "Deflection"}, {n = "Toughness"}, {n = "Precision"},
+  {n = "Redoubt", aura = "Redoubt", pat = {"block[^%d]-(%d+)%%"}},
+  {n = "Holy Shield", aura = "Holy Shield", pat = {"block[^%d]-(%d+)%%"}},
+  {n = "Shield Specialization"},
+  {n = "Improved Righteous Fury", needs = "Righteous Fury", pat = {"reduced by (%d+)%%", "(%d+)%%"}},
+  {n = "Iron Creed", aura = "Iron Creed", pat = {"damage taken by (%d+)%%", "reduces[^%d]-(%d+)%%"}},
+  {n = "Reckoning", aura = "Reckoning"},
+  {n = "Shieldsworn"},
+  {n = "Templar's Bulwark", aura = "Templar's Bulwark"},
+  {n = "Sacred Duty"}, {n = "Stoicism"}, {n = "Guardian's Favor"},
+}
+local WANT = {}
+for _, t in ipairs(TANK) do WANT[t.n] = t end
+local talentCache
+local function spellName(id)
+  if C_Spell and C_Spell.GetSpellName then return (V(C_Spell.GetSpellName, id)) end
+  if GetSpellInfo then return (V(GetSpellInfo, id)) end
+end
+local function spellIcon(id)
+  if C_Spell and C_Spell.GetSpellTexture then return (V(C_Spell.GetSpellTexture, id)) end
+  if GetSpellTexture then return (V(GetSpellTexture, id)) end
+end
+local function readTalents()
+  if talentCache and not NS.talentsDirty then return talentCache end
+  local out = {}
+  local configID = C_ClassTalents and V(C_ClassTalents.GetActiveConfigID)
+  if not configID and C_SpecializationInfo then
+    local g = V(C_SpecializationInfo.GetActiveSpecGroup)
+    configID = g and V(C_SpecializationInfo.GetCombatConfigIDForSpecGroup, g)
+  end
+  local config = configID and C_Traits and V(C_Traits.GetConfigInfo, configID)
+  local treeID = type(config) == "table" and type(config.treeIDs) == "table" and config.treeIDs[1]
+  local nodes = treeID and V(C_Traits.GetTreeNodes, treeID)
+  for _, nodeID in ipairs(type(nodes) == "table" and nodes or {}) do
+    local node = V(C_Traits.GetNodeInfo, configID, nodeID)
+    if type(node) == "table" then
+      for _, entryID in ipairs(node.entryIDs or {}) do
+        local entry = V(C_Traits.GetEntryInfo, configID, entryID)
+        local def = type(entry) == "table" and entry.definitionID and V(C_Traits.GetDefinitionInfo, entry.definitionID)
+        local sid = type(def) == "table" and def.spellID
+        local name = sid and spellName(sid)
+        if name and WANT[name] then
+          local rank = node.currentRank or node.activeRank or 0
+          local active = node.activeEntry and node.activeEntry.entryID
+          if active and active ~= entryID then rank = 0 end
+          local desc = C_Traits.GetTraitDescription and V(C_Traits.GetTraitDescription, entryID, math.max(rank, 1))
+          if not desc or desc == "" then desc = C_Spell and C_Spell.GetSpellDescription and V(C_Spell.GetSpellDescription, sid) end
+          out[name] = {rank = rank, max = node.maxRanks or 1, spell = sid, desc = desc or "", icon = spellIcon(sid)}
+        end
+      end
+    end
+  end
+  if not next(out) and GetNumTalentTabs then
+    for tab = 1, (V(GetNumTalentTabs) or 0) do
+      for i = 1, (V(GetNumTalents, tab) or 0) do
+        local name, icon, _, _, rank, max = V(GetTalentInfo, tab, i)
+        if name and WANT[name] then out[name] = {rank = rank or 0, max = max or 1, desc = "", icon = icon} end
+      end
+    end
+  end
+  talentCache = out
+  NS.talentsDirty = nil
+  return out
+end
+local function pctFrom(t, def)
+  local info = readTalents()[t.n]
+  if not info or info.rank == 0 or not t.pat then return nil end
+  for _, p in ipairs(t.pat) do
+    local v = tonumber((info.desc or ""):match(p))
+    if v then return v end
+  end
+  return def
+end
+-- an aura on you: table, false, or "hidden" (kept from addons in combat)
+local function auraOf(name)
+  local by = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName
+  local a
+  if by then
+    local ok, r = pcall(by, "player", name, "HELPFUL")
+    if not ok or (r ~= nil and issecret(r)) then return "hidden" end
+    a = r
+  elseif AuraUtil and AuraUtil.FindAuraByName then
+    local n, _, count, _, dur, exp = V(AuraUtil.FindAuraByName, name, "player", "HELPFUL")
+    a = n and {applications = count, duration = dur, expirationTime = exp} or nil
+  end
+  if a then return a end
+  if InCombatLockdown() and C_Secrets then return "hidden" end
+  return false
+end
+NS.readTalents, NS.auraOf = readTalents, auraOf
+
+-- ---------------------------------------------------------------- numbers the sheet shows
+local CLASS_AP_STR = {WARRIOR = 2, PALADIN = 2, SHAMAN = 2, DRUID = 2, ROGUE = 1, HUNTER = 1}
+local CLASS_AP_AGI = {ROGUE = 1, HUNTER = 1}
+local BLOCKERS = {WARRIOR = true, PALADIN = true, SHAMAN = true}
+local function pct(v, d) if not v then return nil end return string.format("%." .. (d or 1) .. "f%%", v) end
+local function f1(v) return NS.f1 and NS.f1(v) or string.format("%.1f", v) end
+local function n0(v) if not v then return nil end v = math.floor(v + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v) end
+
+-- What a swing does against you: miss, dodge, parry, block, crit, crush, hit, for an enemy `over` levels above you.
+local function swingTable(r, over)
+  local lvl = r.level or 60
+  local skillGap = r.def - 5 * (lvl + over)
+  local drop = over * 5 * 0.04
+  local s = {}
+  s.miss = math.max(0, 5 + skillGap * 0.04)
+  s.dodge = math.max(0, (r.dodgeSheet or 0) - drop)
+  s.parry = (r.parrySheet or 0) > 0 and math.max(0, r.parrySheet - drop) or 0
+  s.block = (r.blockSheet or 0) > 0 and math.max(0, r.blockSheet - drop) or 0
+  s.crit = math.max(0, 5 - skillGap * 0.04)
+  local used = s.miss + s.dodge + s.parry + s.block + s.crit
+  s.crush = over >= 3 and math.max(0, math.min(15, 100 - used)) or 0
+  s.hit = math.max(0, 100 - used - s.crush)
+  s.avoid = s.miss + s.dodge + s.parry + s.block
+  return s
+end
+
+local function snapshot()
+  local t = NS.liveStats()
+  local r = t.live or {}
+  local cls = select(2, UnitClass("player")) or "PALADIN"
+  local x = {t = t, r = r, cls = cls, boss = NS.DB().cfg.boss}
+  x.str, x.agi, x.sta, x.int, x.spi = r.str or 0, r.agi or 0, r.sta or 0, r.int or 0, r.spi or 0
+  x.perSta = V(UnitHPPerStamina, "player") or 10
+  local dfa = V(GetDodgeChanceFromAttribute)
+  x.dodgeFromAgi = dfa and dfa * 100 or x.agi / 20
+  x.critFromAgi = V(GetCritChanceFromAgility, "player") or V(GetCritChanceFromStat, 2, x.agi) or x.agi / 20
+  x.scritFromInt = V(GetSpellCritChanceFromIntellect, "player") or x.int / 60
+  x.manaFromInt = math.min(20, x.int) + math.max(0, x.int - 20) * 15
+  x.hpFromSta = math.min(20, x.sta) + math.max(0, x.sta - 20) * x.perSta
+  x.apFromStr = x.str * (CLASS_AP_STR[cls] or 1)
+  x.apFromAgi = x.agi * (CLASS_AP_AGI[cls] or 0)
+  x.bvFromStr = BLOCKERS[cls] and math.floor(x.str / 20) or 0
+  local spMana = V(GetManaRegenFromSpirit)
+  x.mp5FromSpi = spMana and spMana * 5 or x.spi / 4 + 3
+  local spHp = V(GetUnitHealthRegenRateFromSpirit, "player")
+  x.hp5FromSpi = spHp and spHp * 5 or x.spi * 0.75
+  -- offense
+  local minD, maxD = V(UnitDamage, "player")
+  local speed = V(UnitAttackSpeed, "player")
+  x.minD, x.maxD, x.speed = minD, maxD, speed
+  x.paperDPS = (minD and maxD and speed and speed > 0) and ((minD + maxD) / 2 / speed) or nil
+  local wb, wm = V(UnitAttackBothHands, "player")
+  x.wskill = wb and (wb + (wm or 0)) or nil
+  x.haste = V(GetMeleeHaste) or 0
+  -- defense extras
+  x.s60, x.sBoss = swingTable(r, 0), swingTable(r, x.boss - (r.level or 60))
+  local res = {}
+  local bestRes = 0
+  for i, k in ipairs({"rFire", "rNature", "rFrost", "rShadow", "rArcane"}) do
+    local v = r[k] or 0
+    local m = math.min(75, v / (5 * x.boss) * 75)
+    res[i] = {v, m}
+    if m > bestRes then bestRes = m end
+  end
+  x.res, x.bestRes = res, bestRes
+  x.ehpSpell = (t.hp or 0) / (1 - bestRes / 100)
+  -- gear
+  local _, ilvl = V(GetAverageItemLevel)
+  x.ilvl = ilvl
+  local low = 1
+  for inv = 1, 18 do
+    local cur, max = V(GetInventoryItemDurability, inv)
+    if cur and max and max > 0 then low = math.min(low, cur / max) end
+  end
+  x.durability = low * 100
+  return x
+end
+
+local function role(x, pick)
+  if pick and pick ~= "auto" then return pick end
+  local ohLink = GetInventoryItemLink("player", 17)
+  local shield = (x.r.blockSheet or 0) > 0 and ohLink
+  if auraOf("Righteous Fury") == true or (type(auraOf("Righteous Fury")) == "table") or (shield and (x.cls == "WARRIOR" or x.cls == "PALADIN")) then return "tank" end
+  local heal, sp, ap = x.r.heal or 0, x.r.holy or 0, x.r.ap or 0
+  if heal > sp + 30 then return "healer" end
+  if sp > ap / 2 then return "caster" end
+  return "melee"
+end
+
+-- ---------------------------------------------------------------- the sheet
+function NS.makeSheet(K, parent, W0, H0, opts)
+  local C = K.C
+  local o = {}
+  local f = CreateFrame("Frame", opts.name, parent)
+  f:SetSize(W0, H0)
+  f:EnableMouse(true)
+  f:Hide()
+  o.frame = f
+  local bg = K.tex(f, "BACKGROUND", C.bg); bg:SetAllPoints()
+  K.border(f, C.line, 0.55, "OVERLAY")
+  local top = K.tex(f, "BACKGROUND", C.head, 1)
+  top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(58)
+  local tt = K.text(f, 22, C.text, "", K.TITLEFONT); tt:SetPoint("TOPLEFT", 16, -10); tt:SetText(opts.title or "Stat sheet")
+  local st = K.text(f, 10, C.mute); st:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 1, -2)
+  if opts.onClose then
+    local xb = CreateFrame("Button", nil, f)
+    xb:SetSize(24, 24); xb:SetPoint("TOPRIGHT", -10, -10)
+    xb.t = K.text(xb, 14, C.mute); xb.t:SetPoint("CENTER"); xb.t:SetText(opts.closeText or "x")
+    xb:SetScript("OnClick", opts.onClose)
+  end
+  local IW = W0 - 24
+  -- tabs
+  local TABS = {{"over", "Overview"}, {"def", "Defense"}, {"off", "Offense"}, {"heal", "Healing"}, {"gear", "Gear"}, {"tal", "Talents"}}
+  local tabBtns = {}
+  local tw = IW / #TABS
+  for i, tb in ipairs(TABS) do
+    local b = CreateFrame("Button", nil, f)
+    b:SetSize(tw, 24); b:SetPoint("TOPLEFT", 12 + (i - 1) * tw, -62)
+    b.t = K.text(b, 11, C.mute); b.t:SetPoint("CENTER"); b.t:SetText(tb[2])
+    b.u = K.tex(b, "OVERLAY", C.line); b.u:SetPoint("BOTTOMLEFT", 6, 0); b.u:SetPoint("BOTTOMRIGHT", -6, 0); b.u:SetHeight(2); b.u:Hide()
+    local hl = K.tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+    b:SetScript("OnClick", function() NS.DB().cfg.sheetTab = tb[1]; o.draw() end)
+    tabBtns[tb[1]] = b
+  end
+  -- show as
+  local sa = K.text(f, 10, C.mute); sa:SetPoint("TOPLEFT", 14, -96); sa:SetText("SHOW AS")
+  local ROLES = {{"auto", "Auto"}, {"tank", "Tank"}, {"melee", "Melee"}, {"caster", "Caster"}, {"healer", "Healer"}}
+  local roleBtns = {}
+  local rw = (IW - 62) / #ROLES
+  for i, rl in ipairs(ROLES) do
+    local b = K.button(f, rl[2], rw - 1, 20)
+    b.t:SetFont(K.FONT, 10, "")
+    b:SetPoint("TOPLEFT", 74 + (i - 1) * rw, -92)
+    b:SetScript("OnClick", function() NS.DB().cfg.sheetRole = rl[1]; o.draw() end)
+    roleBtns[rl[1]] = b
+  end
+  -- three headline tiles
+  local tiles = {}
+  local tW = (IW - 8) / 3
+  for i = 1, 3 do
+    local c = K.card(f, tW, 66, C.card2)
+    c:SetPoint("TOPLEFT", 12 + (i - 1) * (tW + 4), -120)
+    c.l = K.text(c, 9, C.mute); c.l:SetPoint("TOPLEFT", 8, -7)
+    c.v = K.text(c, 20, C.text); c.v:SetPoint("TOPLEFT", 8, -20)
+    c.s = K.text(c, 9, C.mute); c.s:SetPoint("TOPLEFT", 8, -44); c.s:SetWidth(tW - 14); c.s:SetWordWrap(true)
+    if c.s.SetMaxLines then c.s:SetMaxLines(2) end
+    tiles[i] = c
+  end
+  local list = K.scroller(f, W0 - 16, H0 - 196)
+  list:SetPoint("TOPLEFT", 10, -192)
+  local SR = W0 - 30
+  local body = list.child
+
+  -- widget pools: every draw lays the tab out again, reusing frames
+  local pools, used = {}, {}
+  local function get(kind, make)
+    local p = pools[kind] or {}; pools[kind] = p
+    used[kind] = (used[kind] or 0) + 1
+    local w = p[used[kind]]
+    if not w then w = make(); p[used[kind]] = w end
+    w:ClearAllPoints(); w:Show()
+    return w
+  end
+  local MAKE = {}
+  function MAKE.sec()
+    local h = CreateFrame("Button", nil, body); h:SetSize(SR, 26)
+    h.a = K.text(h, 12, C.line); h.a:SetPoint("BOTTOMLEFT", 2, 5)
+    h.l = K.text(h, 13, C.text); h.l:SetPoint("LEFT", h.a, "RIGHT", 5, 0)
+    local ln = K.tex(h, "ARTWORK", C.line, 0.3); ln:SetPoint("BOTTOMLEFT"); ln:SetPoint("BOTTOMRIGHT"); ln:SetHeight(1)
+    h:SetScript("OnClick", function(self) local fo = NS.DB().cfg.sheetFold or {}; NS.DB().cfg.sheetFold = fo; fo[self.key] = not fo[self.key] or nil; o.draw() end)
+    return h
+  end
+  function MAKE.row()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
+    r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 4, 0)
+    r.v = K.text(r, 12, C.text); r.v:SetPoint("RIGHT", -4, 0); r.v:SetJustifyH("RIGHT")
+    r.l:SetPoint("RIGHT", r.v, "LEFT", -6, 0)
+    return r
+  end
+  function MAKE.pair()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
+    r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+    r.l1 = K.text(r, 12, C.text); r.l1:SetPoint("LEFT", 4, 0)
+    r.v1 = K.text(r, 12, C.text); r.v1:SetPoint("RIGHT", r, "CENTER", -8, 0); r.v1:SetJustifyH("RIGHT")
+    r.l2 = K.text(r, 12, C.text); r.l2:SetPoint("LEFT", r, "CENTER", 8, 0)
+    r.v2 = K.text(r, 12, C.text); r.v2:SetPoint("RIGHT", -4, 0); r.v2:SetJustifyH("RIGHT")
+    return r
+  end
+  function MAKE.bar()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 34)
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -2)
+    r.v = K.text(r, 12, C.text); r.v:SetPoint("TOPRIGHT", -4, -2); r.v:SetJustifyH("RIGHT")
+    r.b = K.bar(r, SR - 8, 4); r.b:SetPoint("TOPLEFT", 4, -19)
+    r.n = K.text(r, 10, C.mute); r.n:SetPoint("TOPLEFT", 4, -26); r.n:SetWidth(SR - 8); r.n:SetWordWrap(true)
+    return r
+  end
+  function MAKE.stack()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 70)
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -2)
+    r.v = K.text(r, 12, C.text); r.v:SetPoint("TOPRIGHT", -4, -2); r.v:SetJustifyH("RIGHT")
+    r.track = CreateFrame("Frame", nil, r); r.track:SetSize(SR - 8, 12); r.track:SetPoint("TOPLEFT", 4, -20)
+    r.segs, r.leg = {}, {}
+    for i = 1, 8 do
+      r.segs[i] = K.tex(r.track, "ARTWORK", {1, 1, 1})
+      local lg = CreateFrame("Frame", nil, r); lg:SetSize((SR - 8) / 3, 13)
+      lg.d = K.tex(lg, "ARTWORK", {1, 1, 1}); lg.d:SetSize(8, 8); lg.d:SetPoint("LEFT")
+      lg.t = K.text(lg, 10, C.text); lg.t:SetPoint("LEFT", 12, 0)
+      r.leg[i] = lg
+    end
+    return r
+  end
+  function MAKE.chip()
+    local c = CreateFrame("Frame", nil, body); c:SetSize(40, 20)
+    c.bg = K.tex(c, "BACKGROUND", C.card2); c.bg:SetAllPoints()
+    K.border(c, C.line, 0.25)
+    c.t = K.text(c, 11, C.text); c.t:SetPoint("CENTER")
+    return c
+  end
+  function MAKE.card()
+    local c = CreateFrame("Frame", nil, body); c:SetSize(SR, 44)
+    c.bg = K.tex(c, "BACKGROUND", C.card); c.bg:SetAllPoints()
+    K.border(c, C.line, 0.15)
+    c.i = K.itemIcon(c, 28); c.i:SetPoint("TOPLEFT", 6, -6); c.i:EnableMouse(true)
+    c.i:SetScript("OnEnter", function(self) if self.link then GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink(self.link); GameTooltip:Show() end end)
+    c.i:SetScript("OnLeave", K.hideTip)
+    c.t = K.text(c, 12, C.text); c.t:SetPoint("TOPLEFT", 42, -6); c.t:SetPoint("RIGHT", -90, 0)
+    c.r = K.text(c, 11, C.mute); c.r:SetPoint("TOPRIGHT", -8, -7); c.r:SetJustifyH("RIGHT")
+    c.s = K.text(c, 10, C.mute); c.s:SetPoint("TOPLEFT", 42, -22); c.s:SetWidth(SR - 50); c.s:SetWordWrap(true)
+    return c
+  end
+  function MAKE.note()
+    local n = K.text(body, 10, C.mute); n:SetWidth(SR - 8); n:SetWordWrap(true)
+    return n
+  end
+  function MAKE.btn() return K.button(body, "", 110, 22) end
+
+  -- one layout pass: a list of entries, stacked top to bottom
+  local function layout(spec)
+    used = {}
+    local y, folded = 0, false
+    local fold = NS.DB().cfg.sheetFold or {}
+    for _, e in ipairs(spec) do
+      local k = e[1]
+      if k == "sec" then
+        local h = get("sec", MAKE.sec)
+        h.key = e[2]; folded = fold[e[2]] and true or false
+        h.a:SetText(folded and ">" or "v"); h.l:SetText(e[2])
+        h:SetPoint("TOPLEFT", 0, -y); y = y + 30
+      elseif folded then
+        -- skipped
+      elseif k == "row" then
+        local r = get("row", MAKE.row)
+        r.l:SetText(e[2] .. (e[3] and e[3] ~= "" and ("  " .. GREY .. e[3] .. "|r") or ""))
+        r.v:SetText(e[4] or (GREY .. "-|r"))
+        local c = e[5] or C.text; r.v:SetTextColor(c[1], c[2], c[3])
+        r:SetPoint("TOPLEFT", 0, -y); y = y + 21
+      elseif k == "pair" then
+        local r = get("pair", MAKE.pair)
+        r.l1:SetText(e[2]); r.v1:SetText(e[3] or "-"); r.l2:SetText(e[4] or ""); r.v2:SetText(e[5] or "")
+        local c1, c2 = e[6] or C.text, e[7] or C.text
+        r.v1:SetTextColor(c1[1], c1[2], c1[3]); r.v2:SetTextColor(c2[1], c2[2], c2[3])
+        r:SetPoint("TOPLEFT", 0, -y); y = y + 21
+      elseif k == "bar" then
+        local r = get("bar", MAKE.bar)
+        r.l:SetText(e[2]); r.v:SetText(e[3] or "-")
+        local col = e[5] or C.line
+        r.b:Set(e[4] or 0, col)
+        r.n:SetText(e[6] or "")
+        local h = 26 + ((e[6] and e[6] ~= "") and math.max(12, r.n:GetStringHeight() or 12) + 2 or 0)
+        r:SetHeight(h)
+        r:SetPoint("TOPLEFT", 0, -y); y = y + h + 4
+      elseif k == "stack" then
+        local r = get("stack", MAKE.stack)
+        r.l:SetText(e[2]); r.v:SetText(e[3] or "")
+        local x, W = 0, SR - 8
+        for i, sg in ipairs(e[4]) do
+          local w = W * math.max(0, sg[2]) / 100
+          local s = r.segs[i]
+          s:ClearAllPoints()
+          if w >= 0.5 then s:Show(); s:SetColorTexture(sg[3][1], sg[3][2], sg[3][3], 1); s:SetPoint("TOPLEFT", r.track, "TOPLEFT", x, 0); s:SetSize(w, 12) else s:Hide() end
+          x = x + w
+          local lg = r.leg[i]
+          lg:ClearAllPoints(); lg:Show()
+          lg:SetPoint("TOPLEFT", 4 + ((i - 1) % 3) * (W / 3), -38 - math.floor((i - 1) / 3) * 14)
+          lg.d:SetColorTexture(sg[3][1], sg[3][2], sg[3][3], 1)
+          lg.t:SetText(sg[1] .. " " .. f1(sg[2]) .. "%")
+        end
+        for i = #e[4] + 1, 8 do r.segs[i]:Hide(); r.leg[i]:Hide() end
+        local h = 40 + math.ceil(#e[4] / 3) * 14
+        r:SetHeight(h)
+        r:SetPoint("TOPLEFT", 0, -y); y = y + h + 6
+      elseif k == "chips" then
+        local x = 0
+        for _, s in ipairs(e[2]) do
+          local c = get("chip", MAKE.chip)
+          c.t:SetText(s)
+          local w = math.floor((c.t:GetStringWidth() or (#s * 6)) + 16)
+          if x + w > SR then x = 0; y = y + 24 end
+          c:SetSize(w, 20); c:SetPoint("TOPLEFT", x, -y)
+          x = x + w + 4
+        end
+        y = y + 26
+      elseif k == "card" then
+        local c = get("card", MAKE.card)
+        c.i:SetItem(e[2], e[3]); c.i.link = e[8]
+        if e[9] ~= nil then c.i.icon:SetDesaturated(e[9]) else c.i.icon:SetDesaturated(false) end
+        c.t:SetText(e[4] or ""); c.r:SetText(e[5] or "")
+        local col = e[6] or C.mute; c.r:SetTextColor(col[1], col[2], col[3])
+        c.s:SetText(e[7] or "")
+        local h = math.max(40, 26 + math.min(c.s:GetStringHeight() or 12, 52))
+        c:SetHeight(h)
+        c:SetPoint("TOPLEFT", 0, -y); y = y + h + 4
+      elseif k == "note" then
+        local n = get("note", MAKE.note)
+        n:SetText(e[2]); n:SetPoint("TOPLEFT", 4, -y)
+        y = y + (n:GetStringHeight() or 14) + 8
+      elseif k == "btns" then
+        local x = 0
+        for _, bd in ipairs(e[2]) do
+          local b = get("btn", MAKE.btn)
+          b:SetLabel(bd[1]); b:SetOn(bd[3] and true or false)
+          b:SetScript("OnClick", bd[2])
+          b:SetPoint("TOPLEFT", x, -y)
+          x = x + 114
+        end
+        y = y + 28
+      elseif k == "gap" then
+        y = y + (e[2] or 8)
+      end
+    end
+    for kind, p in pairs(pools) do for i = (used[kind] or 0) + 1, #p do p[i]:Hide() end end
+    list:SetContentHeight(y + 12)
+  end
+
+  local function tile(i, l, v, s, col)
+    local c = tiles[i]
+    c.l:SetText(string.upper(l)); c.v:SetText(v or "-"); c.s:SetText(s or "")
+    local cc = col or C.text; c.v:SetTextColor(cc[1], cc[2], cc[3])
+  end
+
+  -- ---------------------------------------------------------------- tabs
+  local SW = K.SWING
+  local function swingSegs(s)
+    return {{"Miss", s.miss, SW[1][3]}, {"Dodge", s.dodge, SW[2][3]}, {"Parry", s.parry, SW[3][3]}, {"Block", s.block, SW[4][3]},
+      {"Crit", s.crit, SW[5][3]}, {"Crush", s.crush, SW[6][3]}, {"Hit", s.hit, SW[7][3]}}
+  end
+
+  local TAB = {}
+  function TAB.over(x, rl)
+    local t, r = x.t, x.r
+    local spec = {{"sec", "Attributes"}}
+    local blockNote = x.bvFromStr > 0 and string.format("  ·  +%d block value", x.bvFromStr) or ""
+    table.insert(spec, {"row", "Strength", string.format("+%d AP%s", x.apFromStr, blockNote), n0(x.str), nil})
+    table.insert(spec, {"row", "Agility", string.format("+%s crit  ·  +%s dodge  ·  +%d armor", pct(x.critFromAgi), pct(x.dodgeFromAgi), x.agi * 2), n0(x.agi)})
+    table.insert(spec, {"row", "Stamina", string.format("+%s HP", n0(x.hpFromSta)), n0(x.sta)})
+    table.insert(spec, {"row", "Intellect", string.format("+%s mana  ·  +%s spell crit", n0(x.manaFromInt), pct(x.scritFromInt)), n0(x.int)})
+    table.insert(spec, {"row", "Spirit", string.format("+%d hp5  ·  +%d mp5", math.floor(x.hp5FromSpi + 0.5), math.floor(x.mp5FromSpi + 0.5)), n0(x.spi)})
+    table.insert(spec, {"sec", "What +10 of each gets you"})
+    local ehpNow = t.ehp or 0
+    local function ehpWith(dhp, darmor)
+      local hp, armor = (t.hp or 0) + dhp, (t.armor or 0) + darmor
+      return hp / (1 - NS.Live.armorDR(armor, x.boss) / 100)
+    end
+    local items = {}
+    local d10sta = 10 * x.perSta
+    if rl == "tank" or rl == "melee" then
+      local e1 = ehpWith(d10sta, 0) - ehpNow
+      table.insert(items, {"+10 Stamina", "+" .. n0(d10sta) .. " HP", e1, string.format("%s%% more effective health", f1(e1 / math.max(1, ehpNow) * 100))})
+    end
+    if rl == "tank" then
+      local need = t.target - t.def
+      table.insert(items, {"+10 Defense", "+1.6% avoid", 1.6 * 160, string.format("+0.4%% each of miss, dodge, parry, block  ·  0.4%% fewer crits%s", need > 0 and string.format("  ·  %d more stops boss crits", math.max(0, need - 10)) or "")})
+      local dAgi = 10 * x.dodgeFromAgi / math.max(1, x.agi)
+      table.insert(items, {"+10 Agility", "+" .. pct(dAgi, 2) .. " dodge", dAgi * 160, string.format("+20 armor  ·  +%s crit", pct(10 * x.critFromAgi / math.max(1, x.agi), 2))})
+      if BLOCKERS[x.cls] then table.insert(items, {"+10 Strength", "+" .. (10 * (CLASS_AP_STR[x.cls] or 1)) .. " AP", 40, "+0.5 block value"}) end
+    elseif rl == "melee" then
+      table.insert(items, {"+10 Strength", "+" .. (10 * (CLASS_AP_STR[x.cls] or 1)) .. " AP", 60, string.format("about +%s DPS", f1(10 * (CLASS_AP_STR[x.cls] or 1) / 14))})
+      table.insert(items, {"+10 Agility", "+" .. pct(10 * x.critFromAgi / math.max(1, x.agi), 2) .. " crit", 50, x.apFromAgi > 0 and "+10 AP too" or "+20 armor"})
+      table.insert(items, {"+1% hit", "fewer misses", 70, string.format("hit %s of %d%% vs a boss", pct(t.hit), t.hitCap)})
+    else
+      table.insert(items, {"+10 Intellect", "+150 mana", 60, string.format("%s%% more mana  ·  +%s spell crit", f1(150 / math.max(1, r.mana or 1) * 100), pct(10 * x.scritFromInt / math.max(1, x.int), 2))})
+      table.insert(items, {"+10 Spirit", "+" .. f1(10 * x.mp5FromSpi / math.max(1, x.spi)) .. " mp5", 40, "faster mana regen while not casting"})
+      table.insert(items, {"+10 Stamina", "+" .. n0(d10sta) .. " HP", 30, ""})
+      if rl == "healer" then table.insert(items, {"+10 healing", "bigger heals", 50, "about +10 on each heal, more on long casts"})
+      else table.insert(items, {"+10 spell power", "bigger spells", 50, "Holy Shield, Consecration, Judgement and Holy Strike hit harder"}) end
+    end
+    local mx = 1
+    for _, it in ipairs(items) do mx = math.max(mx, it[3]) end
+    for _, it in ipairs(items) do table.insert(spec, {"bar", it[1], it[2], it[3] / mx, nil, it[4]}) end
+    table.insert(spec, {"sec", "Plan check"})
+    local pt = NS.planStats and NS.planStats() or nil
+    if pt then
+      table.insert(spec, {"pair", "Defense now", tostring(t.def), "With your plan", tostring(pt.def), nil, pt.def >= pt.target and C.gold or nil})
+      table.insert(spec, {"pair", "Uncrushable", pct(t.avoid), "With your plan", pct(pt.avoid), nil, pt.avoid >= 102.4 and C.gold or nil})
+    end
+    return spec
+  end
+
+  function TAB.def(x)
+    local t, r = x.t, x.r
+    local spec = {{"sec", "Defense"}}
+    local dr = t.dr or 0
+    table.insert(spec, {"row", "Armor", pct(dr) .. " damage reduction vs boss", n0(t.armor)})
+    local cap = 5 * (r.level or 60)
+    local over = t.def - cap
+    table.insert(spec, {"bar", "Defense skill", string.format("%d/%d", t.def, cap), math.min(1, t.def / math.max(1, cap)), nil,
+      over > 0 and string.format("+%s avoidance (%s each to miss, dodge%s), %s fewer crits taken", pct(over * 0.04 * (2 + ((r.parrySheet or 0) > 0 and 1 or 0) + ((r.blockSheet or 0) > 0 and 1 or 0)), 2), pct(over * 0.04, 2), ((r.parrySheet or 0) > 0 and ", parry" or "") .. ((r.blockSheet or 0) > 0 and ", block" or ""), pct(over * 0.04, 2)) or string.format("%d short of your level's cap", -over)})
+    local short = t.target - t.def
+    table.insert(spec, {"bar", "Crit immune vs level " .. x.boss, string.format("%d/%d", t.def, t.target), (t.def - 300) / math.max(1, t.target - 300),
+      short > 0 and C.line or C.gold, short > 0 and string.format("%d short: bosses crit you %s of the time", short, pct(t.crit)) or "Bosses can't crit you"})
+    table.insert(spec, {"pair", "Dodge", pct(r.dodgeSheet, 2), "Parry", pct(r.parrySheet, 2)})
+    table.insert(spec, {"pair", "Block", pct(r.blockSheet, 2), "Block value", n0(r.bv)})
+    local names = {"Fire", "Nat", "Frost", "Shad", "Arc"}
+    local rs, rm = {}, {}
+    for i, v in ipairs(x.res) do table.insert(rs, names[i] .. " " .. v[1]); table.insert(rm, names[i] .. " " .. f1(v[2]) .. "%") end
+    table.insert(spec, {"row", "Resist", nil, table.concat(rs, "  ")})
+    table.insert(spec, {"row", "Resisted (boss)", "average, of spell damage", table.concat(rm, "  ")})
+    table.insert(spec, {"row", "Health regen", "out of combat", (x.hp5FromSpi and (math.floor(x.hp5FromSpi + 0.5) .. " per 5s")) or nil})
+    table.insert(spec, {"sec", "When you're swung at"})
+    table.insert(spec, {"stack", "Level " .. (r.level or 60) .. " enemy", "avoid " .. pct(x.s60.avoid), swingSegs(x.s60)})
+    table.insert(spec, {"stack", "Raid boss (level " .. x.boss .. ")", "avoid " .. pct(x.sBoss.avoid), swingSegs(x.sBoss)})
+    table.insert(spec, {"bar", "Uncrushable", pct(x.sBoss.avoid) .. " / 102.4%", x.sBoss.avoid / 102.4, x.sBoss.avoid >= 102.4 and C.gold or nil,
+      x.sBoss.avoid >= 102.4 and "No crushing blows" or string.format("%s short: a boss's swing can still crush you (150%% damage)", pct(102.4 - x.sBoss.avoid))})
+    return spec
+  end
+
+  function TAB.off(x)
+    local t, r = x.t, x.r
+    local spec = {{"sec", "Melee"}}
+    table.insert(spec, {"row", "Attack power", x.paperDPS and string.format("+%s DPS", f1((r.ap or 0) / 14)) or nil, n0(r.ap)})
+    table.insert(spec, {"pair", "Crit", pct(r.mcrit), "Haste", pct(x.haste)})
+    if x.minD then table.insert(spec, {"row", "Weapon", string.format("%d-%d damage  ·  %.2fs swing", x.minD, x.maxD, x.speed or 0), x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil}) end
+    table.insert(spec, {"sec", "Caps"})
+    local cap = 5 * (r.level or 60)
+    if x.wskill then table.insert(spec, {"bar", "Weapon skill", string.format("%d/%d", x.wskill, cap), x.wskill / cap, x.wskill >= cap and C.gold or nil, "Short of the enemy's defense, you miss and glance more"}) end
+    table.insert(spec, {"bar", "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
+      t.hitLive and "Melee hit from the game: gear, talents and buffs" or "From your gear (the game gave no hit number)"})
+    table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil, "Takes the boss's dodge chance off your swings"})
+    local miss = math.max(0, t.hitCap - t.hit)
+    local dodge = math.max(0, 6.5 - t.ex)
+    local critCap = 100 - 40 - miss - dodge
+    table.insert(spec, {"bar", "Crit cap (boss)", pct(r.mcrit) .. " of " .. pct(critCap), (r.mcrit or 0) / math.max(1, critCap), nil,
+      string.format("%s more crit before white hits stop gaining (40%% glance, %s miss, %s dodge)", pct(math.max(0, critCap - (r.mcrit or 0))), pct(miss), pct(dodge))})
+    table.insert(spec, {"sec", "Where your swings go (boss, from behind)"})
+    local glance = 40
+    local crit = math.min(r.mcrit or 0, critCap)
+    local hit = math.max(0, 100 - miss - dodge - glance - crit)
+    table.insert(spec, {"stack", "Level " .. x.boss .. " boss", x.paperDPS and (f1(x.paperDPS * (hit / 100 + glance / 100 * 0.65 + crit / 100 * 2)) .. " real DPS") or "",
+      {{"Miss", miss, SW[1][3]}, {"Dodge", dodge, SW[2][3]}, {"Glance", glance, {0.75, 0.6, 0.3}}, {"Crit", crit, SW[5][3]}, {"Hit", hit, SW[7][3]}}})
+    table.insert(spec, {"sec", "Spells and threat"})
+    table.insert(spec, {"pair", "Holy damage", n0(r.holy), "Spell crit", pct(r.scrit)})
+    table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
+    return spec
+  end
+
+  local HEALS = {"Holy Light", "Flash of Light", "Holy Shock", "Lay on Hands"}
+  function TAB.heal(x)
+    local r = x.r
+    local spec = {{"sec", "Healing"}}
+    table.insert(spec, {"pair", "Mana", n0(r.mana), "Healing", n0(r.heal)})
+    table.insert(spec, {"row", "Regen", string.format("%d mp5 resting  ·  %d while casting", math.floor((r.regenOut or 0) * 5 + 0.5), math.floor((r.regenIn or 0) * 5 + 0.5)), (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " in combat" or nil})
+    table.insert(spec, {"sec", "Your heals"})
+    local any = false
+    for _, name in ipairs(HEALS) do
+      local info = C_Spell and C_Spell.GetSpellInfo and V(C_Spell.GetSpellInfo, name)
+      local id = type(info) == "table" and info.spellID
+      if id and (not IsPlayerSpell or V(IsPlayerSpell, id)) then
+        any = true
+        local cast = (info.castTime or 0) / 1000
+        local desc = C_Spell.GetSpellDescription and V(C_Spell.GetSpellDescription, id) or ""
+        local lo, hi = desc:match("(%d+) to (%d+)")
+        lo, hi = tonumber(lo), tonumber(hi)
+        local cost
+        local pc = C_Spell.GetSpellPowerCost and V(C_Spell.GetSpellPowerCost, id)
+        if type(pc) == "table" and pc[1] then cost = pc[1].cost end
+        local coeff = math.min(3.5, math.max(1.5, cast)) / 3.5
+        local avg = lo and hi and ((lo + hi) / 2 + (r.heal or 0) * coeff) or nil
+        local sub = {}
+        if cast > 0 then table.insert(sub, string.format("%.1fs cast", cast)) else table.insert(sub, "instant") end
+        if cost then table.insert(sub, n0(cost) .. " mana") end
+        if avg then
+          table.insert(sub, string.format("%s a heal", n0(avg)))
+          if cast > 0 then table.insert(sub, string.format("%s a second", n0(avg / cast))) end
+          if cost and cost > 0 then table.insert(sub, string.format("%s per mana", f1(avg / cost))) end
+          if cost and cost > 0 and r.mana then table.insert(sub, string.format("%d casts from full", math.floor(r.mana / cost))) end
+        end
+        table.insert(spec, {"card", info.iconID or 134400, 1, name, avg and n0(avg) or "", C.gold, table.concat(sub, "  ·  ")})
+      end
+    end
+    if not any then table.insert(spec, {"note", "No healing spells known yet."}) end
+    table.insert(spec, {"note", "A heal's size is its tooltip's base plus your healing times its cast-time share (cast time / 3.5s, 1.5s at least)."})
+    return spec
+  end
+
+  function TAB.gear(x)
+    local spec = {{"sec", "Your items give"}}
+    local sum = {}
+    for _, s in ipairs(NS.SLOTS) do
+      local l = GetInventoryItemLink("player", s.inv)
+      for k, v in pairs(l and NS.Live.itemStats(l) or {}) do if type(v) == "number" then sum[k] = (sum[k] or 0) + v end end
+    end
+    local chips = {}
+    local ORDER = {{"sr", "Str"}, {"ag", "Agi"}, {"st", "Sta"}, {"in", "Int"}, {"sv", "Spi"}, {"sp", "SP"}, {"hd", "Holy"}, {"hl", "Healing"},
+      {"hi", "Hit", true}, {"cr", "Crit", true}, {"ex", "Exp", true}, {"df", "Def"}, {"dg", "Dodge", true}, {"pa", "Parry", true}, {"bl", "Block", true}, {"bv", "Block value"}, {"mp5", "MP5"}, {"ar", "Armor"}}
+    for _, o2 in ipairs(ORDER) do
+      local v = sum[o2[1]]
+      if v and v ~= 0 then table.insert(chips, (o2[3] and (string.format("+%.1f%%", v)) or ("+" .. n0(v))) .. " " .. o2[2]) end
+    end
+    table.insert(spec, {"chips", chips})
+    table.insert(spec, {"note", "Enchants and buffs aren't included."})
+    table.insert(spec, {"sec", "Weakest pieces"})
+    local pieces = {}
+    for _, s in ipairs(NS.SLOTS) do
+      local l = GetInventoryItemLink("player", s.inv)
+      if l then
+        local il = (C_Item and C_Item.GetDetailedItemLevelInfo and V(C_Item.GetDetailedItemLevelInfo, l)) or select(4, V(GetItemInfo, l)) or 0
+        table.insert(pieces, {s = s, l = l, il = il, q = V(GetInventoryItemQuality, "player", s.inv) or 1, tex = V(GetInventoryItemTexture, "player", s.inv)})
+      end
+    end
+    table.sort(pieces, function(a, b) return a.il < b.il end)
+    local QN = {[0] = "grey", "white", "green", "blue", "purple", "orange"}
+    for i = 1, math.min(4, #pieces) do
+      local p = pieces[i]
+      local plan = NS.DB().plan[p.s.k]
+      local pit = plan and NS.I[plan]
+      table.insert(spec, {"card", p.tex, p.q, K.qhex(p.q) .. (p.l:match("%[(.-)%]") or "?") .. "|r", "item level " .. p.il, nil,
+        p.s.n .. "  ·  " .. (QN[p.q] or "") .. (pit and ("  ·  plan: " .. pit.n) or ""), p.l})
+    end
+    table.insert(spec, {"sec", "Accuracy check"})
+    table.insert(spec, {"note", "Every item you wear: the game's own item data against Bulwark's database, and your character sheet against your gear."})
+    table.insert(spec, {"btns", {{"Check my gear", function() o.report = NS.Live.report(); o.draw() end, true},
+      {"Copy report", function() NS.openBox("text", "Bulwark: accuracy check", "Ctrl+C to copy.", o.report or NS.Live.report()) end}}})
+    if o.report then
+      for line in o.report:gmatch("[^\n]+") do table.insert(spec, {"note", line}) end
+    end
+    return spec
+  end
+
+  function TAB.tal(x)
+    local t = x.t
+    local tal = readTalents()
+    local spec = {{"sec", "Procs and what they add"}}
+    local hsInfo, hsA = tal["Holy Shield"], auraOf("Holy Shield")
+    local hsP = pctFrom(WANT["Holy Shield"], 30)
+    if hsInfo and hsInfo.rank > 0 then
+      local add = (type(hsA) == "table") and 0 or (hsP or 0)
+      table.insert(spec, {"bar", "With Holy Shield up", pct(x.sBoss.avoid + add) .. " / 102.4%", (x.sBoss.avoid + add) / 102.4, (x.sBoss.avoid + add) >= 102.4 and C.gold or nil,
+        type(hsA) == "table" and "Up now: already in your block chance" or string.format("+%d%% block while it's up", hsP or 0)})
+    end
+    local rdInfo, rdA = tal["Redoubt"], auraOf("Redoubt")
+    local rdP = pctFrom(WANT["Redoubt"])
+    if rdInfo and rdInfo.rank > 0 and rdP then
+      local add = (type(rdA) == "table") and 0 or rdP
+      table.insert(spec, {"bar", "With a Redoubt proc", pct(x.sBoss.avoid + add) .. " / 102.4%", (x.sBoss.avoid + add) / 102.4, nil,
+        type(rdA) == "table" and "Proc active: already in your block chance" or string.format("+%d%% block for a short while after it procs", rdP)})
+    end
+    local irfP = pctFrom(WANT["Improved Righteous Fury"])
+    local icP = pctFrom(WANT["Iron Creed"])
+    local rf = auraOf("Righteous Fury")
+    if irfP then table.insert(spec, {"row", "Improved Righteous Fury", rf == "hidden" and "while Righteous Fury is on" or (type(rf) == "table" and "Righteous Fury is on" or RED .. "Righteous Fury is OFF|r"), "-" .. irfP .. "%", type(rf) == "table" and C.green or nil}) end
+    if icP then table.insert(spec, {"row", "Iron Creed", "after Holy Strike, in Righteous Fury", "-" .. icP .. "%"}) end
+    local mult = 1 - (t.dr or 0) / 100
+    local mult2 = mult * (1 - (irfP or 0) / 100) * (1 - (icP or 0) / 100)
+    table.insert(spec, {"row", "Physical damage taken", string.format("%s from armor alone", pct(mult * 100)), pct(mult2 * 100)})
+    table.insert(spec, {"pair", "Physical EHP", n0(t.ehp), "With talents up", n0((t.hp or 0) / math.max(0.05, mult2)), nil, C.gold})
+    table.insert(spec, {"sec", "Talents"})
+    for _, tt2 in ipairs(TANK) do
+      local info = tal[tt2.n]
+      local rank = info and info.rank or 0
+      local state, col = "", C.mute
+      if rank == 0 then state = "not taken"
+      elseif tt2.aura then
+        local a = auraOf(tt2.aura)
+        if a == "hidden" then state = "hidden in combat"
+        elseif type(a) == "table" then
+          local left = a.expirationTime and not issecret(a.expirationTime) and a.expirationTime > 0 and (a.expirationTime - GetTime()) or nil
+          local stacks = a.applications and not issecret(a.applications) and a.applications > 1 and a.applications or nil
+          state = "ACTIVE" .. (stacks and (" x" .. stacks) or "") .. (left and string.format("  %ds", math.floor(left + 0.5)) or ""); col = C.green
+        else state = "ready" end
+      elseif tt2.needs then
+        local a = auraOf(tt2.needs)
+        state = type(a) == "table" and "on" or (a == "hidden" and "" or tt2.needs .. " off"); col = type(a) == "table" and C.green or C.red
+      else state = "passive" end
+      table.insert(spec, {"card", info and info.icon or 134400, rank > 0 and 5 or 0,
+        (rank > 0 and "|cffffffff" or GREY) .. tt2.n .. "|r  " .. GREY .. (info and (rank .. "/" .. info.max) or "") .. "|r",
+        state, col, info and info.desc or "", nil, rank == 0})
+    end
+    table.insert(spec, {"note", "The game's character sheet counts talents and any proc that's up right now. Damage-taken reductions like Improved Righteous Fury and Iron Creed never show on it."})
+    return spec
+  end
+
+  -- ---------------------------------------------------------------- draw
+  function o.draw()
+    if not f:IsShown() then return end
+    local DB = NS.DB()
+    local tab = DB.cfg.sheetTab or "over"
+    if not TAB[tab] then tab = "over" end
+    local pick = DB.cfg.sheetRole or "auto"
+    for k, b in pairs(tabBtns) do
+      local on = k == tab
+      b.u:SetShown(on); local c = on and C.text or C.mute; b.t:SetTextColor(c[1], c[2], c[3])
+    end
+    for k, b in pairs(roleBtns) do b:SetOn(k == pick) end
+    local ok, err = pcall(function()
+      local x = snapshot()
+      local rl = role(x, pick)
+      roleBtns.auto:SetLabel(pick == "auto" and ("Auto: " .. rl) or "Auto")
+      local t, r = x.t, x.r
+      st:SetText(string.upper((t.stale and "some numbers hidden in combat: last reading" or "live from the game") .. " · vs level " .. x.boss .. " boss"))
+      -- headline tiles speak to the role
+      if tab == "heal" or (tab == "over" and rl == "healer") then
+        tile(1, "Healing", "+" .. (n0(r.heal) or "0"), "+" .. (n0(r.holy) or "0") .. " spell damage", C.green)
+        tile(2, "Heal crit", pct(r.scrit, 2), "crits heal 50% more")
+        tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "")
+      elseif tab == "off" or (tab == "over" and rl == "melee") then
+        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, "on the sheet", C.gold)
+        tile(2, "Swing", x.speed and string.format("%.2fs", x.speed) or nil, x.minD and string.format("%d-%d damage", x.minD, x.maxD) or "")
+        tile(3, "Hit", pct(t.hit), "of " .. t.hitCap .. "% vs a boss", t.hit >= t.hitCap and C.gold or nil)
+      elseif tab == "gear" then
+        tile(1, "Item level", x.ilvl and f1(x.ilvl) or nil, "equipped average")
+        tile(2, "Durability", pct(x.durability, 0), x.durability >= 99.5 and "nothing worn" or "lowest piece", x.durability < 25 and C.red or nil)
+        local wd = GetInventoryItemLink("player", 16)
+        local ws = wd and NS.Live.itemStats(wd)
+        tile(3, "Weapon", x.paperDPS and f1(x.paperDPS) or nil, "DPS on the sheet")
+      elseif tab == "over" and rl == "caster" then
+        tile(1, "Spell power", "+" .. (n0(r.holy) or "0"), "+" .. (n0(r.heal) or "0") .. " healing  ·  " .. (pct(r.scrit) or "") .. " crit", C.gold)
+        tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0))
+        tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1})
+      else
+        tile(1, "Avoidance", pct(x.sBoss.avoid, 2), string.format("vs a level %d boss  ·  +%s blocked", x.boss, pct(x.sBoss.block, 2)), C.line)
+        tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})
+        if tab == "def" then tile(3, "Vs spells", n0(x.ehpSpell), "best school " .. pct(x.bestRes, 0))
+        else tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1}) end
+      end
+      layout(TAB[tab](x, rl))
+    end)
+    if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Bulwark stat sheet: " .. tostring(err)) end
+  end
+  f:HookScript("OnShow", o.draw)
+  return o
+end

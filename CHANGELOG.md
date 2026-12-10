@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 (2026-12-10)
+- New stat sheet (Sheet.lua) with tabs: Overview, Defense, Offense, Healing, Gear, Talents, and a "Show as" role (Auto, Tank, Melee, Caster, Healer) that picks the headline tiles.
+- Overview: what each attribute gives you, what +10 of each gets you, and your plan against what you wear.
+- Defense: armor reduction, Defense skill and crit-immune bars, resistances and what a boss's spells lose to them, and where a level 60 enemy's and a raid boss's swings land.
+- Offense: paper DPS, swing, weapon skill, hit, expertise and crit caps, and where your swings go against a boss.
+- Healing: mana and regen, and each heal you know: cast, mana, size, per second, per mana, casts from full.
+- Gear: item level, durability, what your items add up to, your weakest pieces, and the accuracy check.
+- Item comparison: two-handers are compared with both hands, and losing your shield costs its block chance and block value.
+- New file: restart the game (not just /reload) after updating.
+
 ## 2.2.0 (2026-12-10)
 - Goals rebuilt: EHP, Threat, Aggressive Threat, Dungeon (DevTanks-style), plus Holy (healer), Retribution and Shockadin (previews), and Avoidance in the addon.
 - Web planner: "Maintain Defense" picker (goal decides, 440, 435, off); EHP aims for 188 spell power.

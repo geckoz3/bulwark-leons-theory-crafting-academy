@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Sheet.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -96,6 +96,22 @@ txt = " ".join(lines)
 check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
+
+# 4c. the stat sheet: every tab in every role draws without an error
+L.execute("""local NS = ...
+__sheetErr = {}
+NS.report = function(where, err) table.insert(__sheetErr, tostring(err)) end
+NS.ui.sheet()
+for _, role in ipairs({"auto", "tank", "melee", "caster", "healer"}) do
+  for _, tab in ipairs({"over", "def", "off", "heal", "gear", "tal"}) do
+    NS.DB().cfg.sheetRole = role; NS.DB().cfg.sheetTab = tab; NS.ui.refresh()
+  end
+end
+NS.DB().cfg.sheetTab = "over"; NS.DB().cfg.sheetRole = "auto"
+""", ns)
+errs = list(L.eval("__sheetErr").values())
+check("stat sheet: every tab and role draws", not errs, "; ".join(errs)[:600])
+check("stat sheet frame exists", bool(L.eval("_G.BulwarkStatSheet")), "")
 
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
