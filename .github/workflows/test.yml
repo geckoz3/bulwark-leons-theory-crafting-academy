@@ -6,3 +6,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install lupa && python tests/test_addon.py
+      - run: python tests/test_selfcheck.py

@@ -16,6 +16,7 @@ jobs:
         run: |
           pip install lupa
           python tests/test_addon.py
+          python tests/test_selfcheck.py
       - uses: BigWigsMods/packager@v2
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}

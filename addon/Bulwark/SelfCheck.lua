@@ -1,0 +1,576 @@
+-- Leon's Academy self-check. /lab selftest runs the addon's own checks inside the game and saves the results in
+-- BulwarkCheckDB, which the game writes to WTF\Account\<account>\SavedVariables\Bulwark.lua on /reload or logout.
+-- tools/read_selfcheck.py finds that file and prints the report.
+-- It also keeps the Lua errors Leon's Academy raises (or reports in chat) while you play, so they're in the file too.
+-- Each check guards on the feature it tests: a feature this build doesn't have is skipped, not failed.
+-- The checks only read, open pages and switch goals or specs for a moment; your settings are put back when it ends.
+local ADDON, NS = ...
+NS = NS or {}
+local PINK, GREEN, RED, GOLD, GREY = "|cfff48cba", "|cff4fe0a0", "|cffff6b7f", "|cffffd35a", "|cffaaaaaa"
+local MAXERR, MAXRUNS = 40, 10
+
+local SC = {buf = {}, checks = {}}
+NS.selfCheck = SC
+local function now() return (GetServerTime and GetServerTime()) or (time and time()) or 0 end
+local dateFn = date or (os and os.date)
+local function stamp() return dateFn and dateFn("%Y-%m-%d %H:%M:%S") or "" end
+SC.session = now() -- errors raised since this load are "this session"
+local function plain(s) return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+local function say(msg) -- our own lines aren't errors, whatever words they hold
+  if not DEFAULT_CHAT_FRAME then return end
+  SC.inChat = true
+  pcall(DEFAULT_CHAT_FRAME.AddMessage, DEFAULT_CHAT_FRAME, PINK .. "Leon's Academy|r " .. msg)
+  SC.inChat = false
+end
+
+-- ---------------------------------------------------------------- saved results
+-- BulwarkCheckDB = {v = 1, runs = {newest last}, errors = {newest last}}. Saved variables arrive with ADDON_LOADED,
+-- so anything caught before that waits in SC.buf.
+local function db()
+  if not SC.loaded then return nil end
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  local d = BulwarkCheckDB
+  d.v = 1
+  d.runs = type(d.runs) == "table" and d.runs or {}
+  d.errors = type(d.errors) == "table" and d.errors or {}
+  return d
+end
+local function trim(list, n) while #list > n do table.remove(list, 1) end end
+
+-- ---------------------------------------------------------------- catching errors
+local function record(kind, msg)
+  msg = plain(msg):sub(1, 700)
+  local e = {when = now(), date = stamp(), kind = kind, msg = msg, step = SC.step, session = SC.session, count = 1}
+  if SC.run then table.insert(SC.run.errs, e) end
+  local d = db()
+  local list = d and d.errors or SC.buf
+  for _, o in ipairs(list) do
+    if o.msg == msg and o.session == SC.session then o.count = (o.count or 1) + 1; o.when, o.date = e.when, e.date; return end
+  end
+  table.insert(list, e)
+  trim(list, MAXERR)
+end
+SC.record = record
+
+-- errors the addon catches itself and reports in chat ("Leon's Academy error in ...", "couldn't ...")
+local function onChat(_, msg)
+  if SC.inChat or type(msg) ~= "string" then return end
+  local p = plain(msg)
+  local ours = p:find("^Leon's Academy") or p:find("^Bulwark")
+  if ours and (p:find(" error in ", 1, true) or p:find("couldn't", 1, true) or p:find("failed to load", 1, true)
+      or p:find("didn't finish loading", 1, true) or p:find("^Leon's Academy stat sheet: ")) then
+    SC.inChat = true
+    pcall(record, "reported", p)
+    SC.inChat = false
+  end
+end
+if hooksecurefunc and type(DEFAULT_CHAT_FRAME) == "table" then pcall(hooksecurefunc, DEFAULT_CHAT_FRAME, "AddMessage", onChat) end
+
+-- Lua errors from the addon's own files that nothing caught. The game's handler (or BugSack's) still runs after ours.
+if seterrorhandler and geterrorhandler then
+  local prev = geterrorhandler()
+  pcall(seterrorhandler, function(msg, ...)
+    if type(msg) == "string" and msg:find("AddOns[\\/]" .. ADDON .. "[\\/]") then pcall(record, "lua", msg) end
+    if prev then return prev(msg, ...) end
+  end)
+end
+
+local ev = CreateFrame("Frame")
+for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN"}) do pcall(ev.RegisterEvent, ev, e) end
+ev:SetScript("OnEvent", function(_, event, a1, a2)
+  if (event == "ADDON_LOADED" and a1 == ADDON) or (event == "PLAYER_LOGIN" and not SC.loaded) then
+    SC.loaded = true
+    local d = db()
+    for _, e in ipairs(SC.buf) do table.insert(d.errors, e) end
+    SC.buf = {}
+    trim(d.errors, MAXERR)
+  elseif (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN") and a1 == ADDON then
+    record("blocked", event .. ": " .. tostring(a2))
+  end
+end)
+
+-- ---------------------------------------------------------------- checks
+-- A check returns status, detail ("pass", "warn", "fail" or "skip"), or later(seconds, fn) to finish after a delay.
+-- need(cond, why) skips the check when this build or this character doesn't have what it tests.
+local SKIP = {}
+local function need(cond, why) if not cond then error({[SKIP] = why}, 0) end return cond end
+local function later(sec, fn) return {later = sec, fn = fn} end
+local function add(id, name, fn) table.insert(SC.checks, {id = id, name = name, fn = fn}) end
+local function count(t) local n = 0 for _ in pairs(t or {}) do n = n + 1 end return n end
+local function cfg() return NS.DB().cfg end
+local function cls() return select(2, UnitClass("player")) end
+local function f1(x) return string.format("%.1f", (tonumber(x) or 0) + 0.0) end
+
+add("load", "Addon loaded", function()
+  if not (NS.W and NS.DB and NS.DB()) then return "fail", "Core.lua didn't finish loading; type /lab to see why" end
+  return "pass", string.format("version %s", SC.version or "?")
+end)
+
+add("data", "Item data", function()
+  local D = need(Bulwark_Data, "Data.lua didn't load")
+  local n = count(D.items)
+  if n < 500 then return "fail", n .. " items in Data.lua" end
+  local extra = D.classes and (", rules for " .. count(D.classes) .. " classes") or ""
+  return "pass", string.format("%d items, %d goals%s", n, #(D.goalOrder or {}), extra)
+end)
+
+add("window", "Window builds", function()
+  if NS.uiError then return "fail", NS.uiError end
+  if not NS.ui then return "fail", "the window wasn't built" end
+  return "pass", ""
+end)
+
+add("pages", "Every page opens", function()
+  need(NS.ui, "no window")
+  local n = 0
+  for _, t in ipairs({"char", "talents", "weights", "runs", "gear", "settings"}) do
+    local ok, err = pcall(NS.ui.open, t)
+    if not ok then return "fail", t .. ": " .. tostring(err) end
+    n = n + 1
+  end
+  pcall(NS.ui.refresh)
+  return "pass", n .. " pages opened"
+end)
+
+add("sheet", "Stat sheet, every tab", function()
+  need(NS.ui and NS.ui.sheet, "no stat sheet in this build")
+  NS.ui.sheet()
+  local tabs = {"over", "def", "off", "heal", "gear", "tal"}
+  for _, t in ipairs(tabs) do
+    cfg().sheetTab = t
+    local ok, err = pcall(NS.ui.refresh)
+    if not ok then return "fail", t .. ": " .. tostring(err) end
+  end
+  local f = _G.BulwarkStatSheet
+  if not f then return "fail", "the sheet frame wasn't made" end
+  local snap = NS.sheetSnapshot and NS.sheetSnapshot()
+  return "pass", #tabs .. " tabs drew" .. (type(snap) == "table" and (", " .. tostring(snap.cls or "")) or "")
+end)
+
+add("charscreen", "Stat sheet in the character screen", function()
+  need(CharacterFrame, "no character screen")
+  need(not (InCombatLockdown and InCombatLockdown()), "in combat")
+  local open = type(ToggleCharacter) == "function" and function() ToggleCharacter("PaperDollFrame") end
+    or (ShowUIPanel and function() ShowUIPanel(CharacterFrame) end)
+  local close = HideUIPanel and function() HideUIPanel(CharacterFrame) end or open
+  need(open, "can't open the character screen from here")
+  local was = CharacterFrame:IsShown()
+  if not was then open() end
+  return later(0.4, function()
+    local ok, st, det = pcall(function()
+      if not CharacterFrame:IsShown() then return "fail", "the character screen didn't open" end
+      local btn = NS.charButton and "Leon's Academy button there" or "no Leon's Academy button"
+      if cfg().charSheet == false then return NS.charButton and "pass" or "fail", btn .. "; the sheet is turned off in settings" end
+      local f = _G.BulwarkCharacterSheet
+      if not (f and f:IsShown()) then return "fail", "the sheet didn't show; " .. btn end
+      local _, rel = f:GetPoint(1)
+      local beside = rel == nil or rel == CharacterFrame
+      local where = beside and "beside the character screen" or ("over " .. tostring(rel.GetName and rel:GetName() or "the stats list"))
+      if beside and cfg().charReplace ~= false then return "warn", "no stats list found, so it sits " .. where .. "; " .. btn end
+      return NS.charButton and "pass" or "fail", "shown " .. where .. "; " .. btn
+    end)
+    if not was and CharacterFrame:IsShown() then pcall(close) end
+    if not ok then error(st, 0) end
+    return st, det
+  end)
+end)
+
+add("live", "Live stats", function()
+  need(NS.liveStats, "no live stats")
+  local t = need(NS.liveStats(), "no reading yet")
+  local bits = {}
+  for _, k in ipairs({"def", "dodge", "parry", "block", "hit", "hp", "armor"}) do
+    if type(t[k]) == "number" then table.insert(bits, k .. " " .. f1(t[k])) end
+  end
+  if #bits == 0 then return "fail", "no numbers read" end
+  if UnitDefenseSkill and type(t.def) == "number" then
+    local base, mod = UnitDefenseSkill("player")
+    if type(base) == "number" and math.abs((base + (mod or 0)) - t.def) > 0.5 then
+      return "fail", string.format("Defense %s, the game says %s", f1(t.def), f1(base + (mod or 0)))
+    end
+  end
+  if t.stale then return "warn", "some values hidden in combat; " .. table.concat(bits, ", ") end
+  return "pass", table.concat(bits, ", ")
+end)
+
+add("accuracy", "Item data matches the game", function()
+  need(NS.Live and NS.Live.accuracy, "no accuracy check")
+  local a = NS.Live.accuracy()
+  if a.ok + a.bad + a.missing == 0 then return "skip", "nothing equipped" end
+  local d = string.format("%d match, %d differ, %d not in the list", a.ok, a.bad, a.missing)
+  if a.bad + a.missing > 0 then
+    local l = {}
+    for i = 1, math.min(3, #a.lines) do l[i] = a.lines[i] end
+    return "warn", d .. ": " .. table.concat(l, " | ")
+  end
+  return "pass", d
+end)
+
+add("talents", "Talents read", function()
+  need(NS.talentTree, "no Talents in this build")
+  need((UnitLevel("player") or 0) >= 10, "below level 10")
+  local T = NS.talentTree(true)
+  if not T.configID then return "fail", "no talent config from the game" end
+  if #T.list == 0 then return "fail", "no talents read from the tree" end
+  local g = {}
+  for _, x in ipairs(T.groups or {}) do table.insert(g, tostring(x.name or "?") .. " " .. tostring(x.points or 0)) end
+  if T.budget and T.spent > T.budget then return "fail", string.format("%d points spent of %d", T.spent, T.budget) end
+  return "pass", string.format("%d talents, %d of %s points (%s)", #T.list, T.spent, tostring(T.budget), table.concat(g, " / "))
+end)
+
+add("specgroups", "Both talent specs read", function()
+  local SI = need(C_SpecializationInfo, "no dual spec in this client")
+  need(SI.GetCombatConfigIDForSpecGroup and C_Traits, "no dual spec in this client")
+  local n = (SI.GetNumSpecGroups and SI.GetNumSpecGroups()) or (GetNumTalentGroups and GetNumTalentGroups())
+  need(type(n) == "number" and n >= 2, "one talent spec on this character")
+  local active = SI.GetActiveSpecGroup and SI.GetActiveSpecGroup()
+  local out = {}
+  for g = 1, n do
+    local id = SI.GetCombatConfigIDForSpecGroup(g)
+    local info = id and C_Traits.GetConfigInfo(id)
+    local tree = type(info) == "table" and type(info.treeIDs) == "table" and info.treeIDs[1]
+    local nodes = tree and C_Traits.GetTreeNodes(tree)
+    if type(nodes) ~= "table" or #nodes == 0 then return "fail", "spec " .. g .. " didn't read" end
+    local pts = 0
+    for _, nd in ipairs(nodes) do
+      local ni = C_Traits.GetNodeInfo(id, nd)
+      if type(ni) == "table" then pts = pts + (ni.activeRank or ni.currentRank or ni.ranksPurchased or 0) end
+    end
+    table.insert(out, string.format("spec %d: %d points%s", g, pts, g == active and " (active)" or ""))
+  end
+  return "pass", table.concat(out, ", ")
+end)
+
+add("spec", "Spec picks follow your trees", function()
+  need(NS.spec, "no spec reading")
+  local S = NS.spec()
+  local c = cls()
+  local trees = S.trees or (NS.CLASS_TREES and NS.CLASS_TREES[c]) or {}
+  need(#trees > 0, "no trees for " .. tostring(c))
+  local auto = S.name .. (S.auto and " (from your points)" or " (picked)")
+  cfg().spec = cfg().spec or {}
+  local keep = cfg().spec[c]
+  local bad = {}
+  for i = 1, #trees do
+    cfg().spec[c] = i
+    NS.talentsDirty = true
+    local s = NS.spec()
+    if s.index ~= i then table.insert(bad, "tree " .. i .. " gave " .. tostring(s.index)) end
+    if NS.canPlay and not NS.canPlay(s.role, c) then table.insert(bad, s.name .. " role " .. tostring(s.role) .. " not playable") end
+  end
+  cfg().spec[c] = keep
+  NS.talentsDirty = true
+  if #bad > 0 then return "fail", table.concat(bad, "; ") end
+  return "pass", string.format("%s, role %s; %d trees", auto, tostring(S.role), #trees)
+end)
+
+add("goals", "Goals switch weights and gear", function()
+  local W = need(NS.W, "no weights engine")
+  local g0, list = W.current()
+  need(list and #list > 0, "no goals for your spec")
+  local slots = {}
+  for _, s in ipairs(NS.SLOTS or {}) do
+    local t = NS.slotType and NS.slotType(s.k) or s.k
+    if not slots[t] then slots[t] = true; table.insert(slots, t) end
+  end
+  local weightsSeen, gearSeen, bad = {}, {}, {}
+  local follow = NS.ui and NS.ui.bisNote and NS.weightsPage -- the goal-driven Stat weights page
+  for _, e in ipairs(list) do
+    local g = e[1]
+    W.pick(g)
+    if (W.current()) ~= g then table.insert(bad, "picking " .. g .. " didn't stick") end
+    local w = W.get(g) or {}
+    local ws = {}
+    for k, v in pairs(w) do if type(v) == "number" and v ~= 0 then table.insert(ws, k .. "=" .. v) end end
+    table.sort(ws)
+    if #ws == 0 and g ~= "avoid" then table.insert(bad, g .. " has no weights") end
+    weightsSeen[table.concat(ws, ",")] = true
+    local keys = {}
+    for _, sl in ipairs(slots) do
+      local ok, top = pcall(W.top, g, sl)
+      if not ok then table.insert(bad, g .. " " .. sl .. ": " .. tostring(top)) break end
+      for i = 1, math.min(3, #(top or {})) do table.insert(keys, top[i].key) end
+    end
+    if #keys == 0 then table.insert(bad, g .. " picks no gear") end
+    gearSeen[table.concat(keys, ",")] = true
+    if follow then
+      NS.ui.open("weights")
+      if NS.weightsPage.draw then pcall(NS.weightsPage.draw) end
+      if NS.weightsPage.sel ~= g then table.insert(bad, "Stat weights page shows " .. tostring(NS.weightsPage.sel) .. " for " .. g) end
+    end
+  end
+  W.pick(g0)
+  if #bad > 0 then return "fail", table.concat(bad, "; ") end
+  if #list > 1 and count(gearSeen) == 1 then return "fail", "every goal picks the same gear" end
+  return "pass", string.format("%d goals, %d weight sets, %d gear lists%s", #list, count(weightsSeen), count(gearSeen),
+    follow and ", Stat weights page follows" or "")
+end)
+
+add("classgear", "Picks fit your class", function()
+  need(NS.canUse and NS.W, "item data for one class only in this build")
+  local W, I, c = NS.W, NS.I, cls()
+  local g = W.current()
+  local bad, n = {}, 0
+  for _, s in ipairs(NS.SLOTS or {}) do
+    for _, e in ipairs(W.top(g, NS.slotType(s.k)) or {}) do
+      n = n + 1
+      local it = I[e.key]
+      if it and not NS.canUse(it, c) then table.insert(bad, tostring(it.n)) end
+    end
+  end
+  if #bad > 0 then return "fail", #bad .. " picks your class can't use: " .. table.concat(bad, ", ", 1, math.min(5, #bad)) end
+  return "pass", n .. " picks checked for " .. tostring(c)
+end)
+
+add("equipped", "Equipped gear is in the list", function()
+  need(NS.equippedKeys, "no gear reading")
+  local known, unknown, names = 0, 0, {}
+  for _, s in ipairs(NS.SLOTS or {}) do
+    local link = GetInventoryItemLink("player", s.inv)
+    if link then
+      if NS.keyFromLink(link) then known = known + 1
+      else unknown = unknown + 1; table.insert(names, (link:match("%[(.-)%]") or "?")) end
+    end
+  end
+  if known + unknown == 0 then return "skip", "nothing equipped" end
+  if unknown > 0 then return "warn", string.format("%d known, %d not in the list: %s", known, unknown, table.concat(names, ", ")) end
+  return "pass", known .. " items known"
+end)
+
+add("gearsets", "Gear sets from the Equipment Manager", function()
+  need(NS.Live and NS.Live.gearSets, "the gear set line isn't in this build")
+  need(C_EquipmentSet and C_EquipmentSet.GetEquipmentSetIDs, "no Equipment Manager in this client")
+  local sets = NS.Live.gearSets()
+  if type(sets) ~= "table" then return "fail", "couldn't read the sets" end
+  local ids = C_EquipmentSet.GetEquipmentSetIDs()
+  if type(ids) == "table" and #ids ~= #sets then return "fail", string.format("%d sets read of %d", #sets, #ids) end
+  if #sets == 0 then return "pass", "none saved" end
+  local names = {}
+  for _, s in ipairs(sets) do table.insert(names, s.name .. (s.on and " (worn)" or "") .. ((s.lost or 0) > 0 and (" " .. s.lost .. " missing") or "")) end
+  return "pass", table.concat(names, ", ")
+end)
+
+add("slotfilter", "Gear list follows the selected slot", function()
+  need(NS.ui and NS.ui.listed and NS.ui.suggest, "the slot filter isn't in this build")
+  local _, prev = NS.ui.listed()
+  local bad = {}
+  for _, want in ipairs({{"head", {head = true}}, {"finger1", {finger1 = true, finger2 = true}}, {"chest", {chest = true}}}) do
+    NS.ui.suggest(want[1]); NS.ui.refresh()
+    local l = NS.ui.listed()
+    if #l == 0 then table.insert(bad, want[1] .. ": empty")
+    else for _, k in ipairs(l) do if not want[2][k] then table.insert(bad, want[1] .. " listed " .. tostring(k)) break end end end
+  end
+  if prev then NS.ui.suggest(prev) end
+  if #bad > 0 then return "fail", table.concat(bad, "; ") end
+  return "pass", "head, rings and chest"
+end)
+
+add("hit", "Dual-wield and ranged hit", function()
+  need(NS.DW_PENALTY, "dual-wield hit isn't in this build")
+  local t = need(NS.liveStats and NS.liveStats(), "no reading yet")
+  local oh = UnitAttackSpeed and select(2, UnitAttackSpeed("player"))
+  local dw = oh ~= nil and oh > 0
+  if t.dw ~= nil and (t.dw and true or false) ~= dw then return "fail", "dual wield read as " .. tostring(t.dw) .. ", off hand swings " .. tostring(oh) end
+  local d = dw and ("dual wield, white hit cap " .. f1(t.dwCap)) or "one weapon"
+  if NS.Live.hasRangedWeapon and NS.Live.hasRangedWeapon() then d = d .. ", ranged hit " .. f1(t.rangedHit) end
+  return "pass", d
+end)
+
+add("tooltip", "Item tooltips", function()
+  need(cfg().tips, "tooltips are turned off (/lab tips)")
+  need(GameTooltip and GameTooltip.SetInventoryItem, "no tooltip")
+  local inv
+  for _, s in ipairs(NS.SLOTS or {}) do
+    local link = GetInventoryItemLink("player", s.inv)
+    if link and NS.keyFromLink(link) then inv = s.inv break end
+  end
+  need(inv, "nothing equipped that's in the list")
+  GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+  GameTooltip:SetInventoryItem("player", inv)
+  local n = GameTooltip:NumLines() or 0
+  local found = false
+  for i = 1, n do
+    local l = _G["GameTooltipTextLeft" .. i]
+    if l and plain(l:GetText()):find("Leon's Academy", 1, true) then found = true break end
+  end
+  GameTooltip:Hide()
+  need(n > 0, "the tooltip didn't fill")
+  if not found then return "fail", "no Leon's Academy lines on your " .. tostring(inv) .. " slot's tooltip" end
+  return "pass", ""
+end)
+
+add("brand", "Title font", function()
+  need(NS.BRAND and NS.brandFont, "the new title isn't in this build")
+  local fs = UIParent:CreateFontString(nil, "OVERLAY")
+  local ok = fs:SetFont(NS.BRAND.font, 36, "")
+  fs:Hide()
+  if ok == false then return "warn", "the script font file didn't load, so the title uses Morpheus (a new font needs a full game restart)" end
+  return "pass", "script font loaded"
+end)
+
+add("minimap", "Minimap button", function()
+  need(cfg().minimap ~= false, "turned off in settings")
+  need(Minimap, "no minimap")
+  local b = _G.BulwarkMinimapButton
+  if not b then return "fail", "the button wasn't made" end
+  if not b:IsShown() then return "warn", "made but hidden (a minimap addon may hide it)" end
+  return "pass", ""
+end)
+
+add("integrations", "OneForAll", function()
+  local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  need(loaded and loaded("OneForAll"), "OneForAll isn't loaded")
+  if not NS.crossRef then return "warn", "OneForAll is loaded but its BiS ranks aren't read" end
+  return "pass", "BiS ranks read"
+end)
+
+add("saved", "Saved data", function()
+  local d = NS.DB and NS.DB()
+  if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end
+  return "pass", count(d.plan) .. " slots planned"
+end)
+
+add("errors", "No Lua errors this session", function()
+  local list = {}
+  local d = db()
+  for _, e in ipairs((d and d.errors) or SC.buf) do if e.session == SC.session then table.insert(list, e) end end
+  if #list == 0 then return "pass", "" end
+  local l = {}
+  for i = math.max(1, #list - 2), #list do l[#l + 1] = (list[i].count or 1) .. "x " .. list[i].msg:sub(1, 200) end
+  return "fail", #list .. " errors: " .. table.concat(l, " | ")
+end)
+
+-- ---------------------------------------------------------------- the run
+local function deep(t)
+  if type(t) ~= "table" then return t end
+  local o = {}
+  for k, v in pairs(t) do o[k] = deep(v) end
+  return o
+end
+
+local function info(r)
+  local v, build, _, toc = nil, nil, nil, nil
+  if GetBuildInfo then v, build, _, toc = GetBuildInfo() end
+  r.client = v and (tostring(v) .. " (" .. tostring(build) .. ")") or "?"
+  r.toc = toc
+  r.addon = SC.version or "?"
+  r.char = tostring(UnitName and UnitName("player") or "?") .. "-" .. tostring(GetRealmName and GetRealmName() or "?")
+  local ok, cn, c = pcall(UnitClass, "player")
+  r.className, r.class = ok and cn or "?", ok and c or "?"
+  r.level = UnitLevel and UnitLevel("player")
+  local sok, S = pcall(function() return NS.spec and NS.spec() end)
+  if sok and S then r.spec, r.role = S.name, S.role end
+  local gok, g = pcall(function() return NS.W and (NS.W.current()) end)
+  if gok then r.goal = g end
+end
+
+local function report(r)
+  local out = {string.format("Leon's Academy self-check  %s", r.date),
+    string.format("%s, %s %s, %s; addon %s, client %s", r.char, tostring(r.spec or ""), tostring(r.className or ""), tostring(r.goal or ""), r.addon, r.client),
+    string.format("%d passed, %d failed, %d warnings, %d skipped", r.counts.pass, r.counts.fail, r.counts.warn, r.counts.skip), ""}
+  local order = {fail = 1, warn = 2, pass = 3, skip = 4}
+  local list = {}
+  for i, c in ipairs(r.checks) do list[i] = c end
+  table.sort(list, function(a, b) if order[a.status] ~= order[b.status] then return order[a.status] < order[b.status] end return a.n < b.n end)
+  for _, c in ipairs(list) do
+    table.insert(out, string.format("%-5s %s%s", c.status:upper(), c.name, c.detail ~= "" and ("  " .. c.detail) or ""))
+  end
+  table.insert(out, "")
+  table.insert(out, "/reload saves this to your SavedVariables; tools/read_selfcheck.py prints it on your PC.")
+  return table.concat(out, "\n")
+end
+
+local function finish(ctx)
+  local r = SC.run
+  -- put back what the checks touched
+  local DB = NS.DB and NS.DB()
+  if DB and ctx.cfg then
+    for k in pairs(DB.cfg) do DB.cfg[k] = nil end
+    for k, v in pairs(ctx.cfg) do DB.cfg[k] = v end
+    NS.talentsDirty = true
+  end
+  if NS.ui then
+    local sf = _G.BulwarkStatSheet
+    if sf and sf.SetShown then pcall(sf.SetShown, sf, DB and DB.cfg.sheet and true or false) end
+    if NS.ui.shown and NS.ui.shown() ~= ctx.shown then pcall(NS.ui.toggle) end
+  end
+  if NS.refreshAll then pcall(NS.refreshAll) end
+  r.counts = {pass = 0, fail = 0, warn = 0, skip = 0}
+  for _, c in ipairs(r.checks) do r.counts[c.status] = (r.counts[c.status] or 0) + 1 end
+  r.errs = nil
+  r.running = nil
+  SC.run, SC.step = nil, nil
+  local d = db()
+  if d then
+    table.insert(d.runs, r)
+    trim(d.runs, MAXRUNS)
+    d.last = r.when
+  end
+  SC.last = r
+  local col = r.counts.fail > 0 and RED or (r.counts.warn > 0 and GOLD or GREEN)
+  say(string.format("self-check: %s%d passed, %d failed, %d warnings|r, %d skipped. /reload to save the results for your PC.",
+    col, r.counts.pass, r.counts.fail, r.counts.warn, r.counts.skip))
+  for _, c in ipairs(r.checks) do
+    if c.status == "fail" then say(RED .. "failed|r " .. c.name .. ": " .. c.detail) end
+  end
+  if NS.openBox then pcall(NS.openBox, "text", "Leon's Academy: self-check", "Ctrl+C to copy. /reload saves it for tools/read_selfcheck.py.", report(r)) end
+  if SC.onDone then SC.onDone(r) end
+end
+
+local function runOne(ctx, i)
+  local c = SC.checks[i]
+  if not c then return finish(ctx) end
+  local fn = ctx.cont or c.fn
+  ctx.cont = nil
+  SC.step = c.name
+  local n0 = #SC.run.errs
+  local ok, st, det = pcall(fn, ctx)
+  if ok and type(st) == "table" and st.later then
+    ctx.cont = st.fn
+    C_Timer.After(st.later, function() runOne(ctx, i) end)
+    return
+  end
+  local status, detail
+  if not ok then
+    if type(st) == "table" and st[SKIP] then status, detail = "skip", st[SKIP]
+    else status, detail = "fail", "error: " .. plain(st) end
+  else
+    status, detail = st or "pass", det or ""
+  end
+  if status ~= "fail" and status ~= "skip" and #SC.run.errs > n0 and c.id ~= "errors" then
+    status, detail = "fail", "raised: " .. SC.run.errs[#SC.run.errs].msg:sub(1, 300)
+  end
+  table.insert(SC.run.checks, {id = c.id, name = c.name, status = status, detail = plain(detail):sub(1, 500), n = i})
+  return runOne(ctx, i + 1)
+end
+
+function SC.start(onDone)
+  if SC.run then say("the self-check is already running.") return end
+  if InCombatLockdown and InCombatLockdown() then say("run /lab selftest out of combat.") return end
+  local r = {when = now(), date = stamp(), session = SC.session, checks = {}, errs = {}, running = true}
+  pcall(info, r)
+  SC.run, SC.onDone = r, onDone
+  local DB = NS.DB and NS.DB()
+  local ctx = {cfg = DB and deep(DB.cfg), shown = NS.ui and NS.ui.shown and NS.ui.shown()}
+  say("running the self-check...")
+  runOne(ctx, 1)
+end
+
+do
+  local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  local ok, v = pcall(function() return meta and meta(ADDON, "Version") end)
+  SC.version = ok and v or nil
+end
+
+-- /lab selftest (and /lab test); every other command goes to Core.lua's handler
+local base = SlashCmdList.BULWARK
+SlashCmdList.BULWARK = function(msg)
+  local cmd = (msg or ""):lower():match("^%s*(%S*)")
+  if cmd == "selftest" or cmd == "test" then
+    local ok, err = pcall(SC.start)
+    if not ok then say(RED .. "the self-check stopped: " .. tostring(err) .. "|r"); SC.run = nil end
+    return
+  end
+  if base then base(msg) end
+  if cmd == "help" then say("/lab selftest  check the addon in game; /reload saves the results for tools/read_selfcheck.py") end
+end

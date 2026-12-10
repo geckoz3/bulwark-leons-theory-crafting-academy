@@ -9,7 +9,7 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
-- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
+- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`, `SelfCheck.lua`. Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
   (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
 
@@ -26,5 +26,6 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 ## Feedback loop
 
-1. `python tests/test_addon.py` after every addon change. It must print `all passed`.
-2. In game, the player is the last check: ask for a screenshot.
+1. `python tests/test_addon.py` and `python tests/test_selfcheck.py` after every addon change. Both must print `all passed`.
+2. In game: the player runs `/lab selftest` and `/reload`; `python tools/read_selfcheck.py` on their PC prints what passed or broke.
+   A new feature gets a check in `SelfCheck.lua`, guarded with `need()` so a build without it skips. Layout and overlap: ask for a screenshot.

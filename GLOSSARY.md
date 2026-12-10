@@ -25,5 +25,6 @@
 | **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`, edits in `DB.weights`. |
 | **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |
 | **Best run** | The dungeon (or wing) with the most expected wanted drops per clear. |
+| **Self-check** | `/lab selftest`: the addon's own checks run in the game (`SelfCheck.lua`); pass, warn, fail or skip, saved to `BulwarkCheckDB` for `tools/read_selfcheck.py`. |
 | **Accuracy check** | `/blw check`: the game's own item stats against Bulwark's database, for what you wear. |
 | **Theme** | The window's accent colour and tint: a class colour or a Forever theme. |
