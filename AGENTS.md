@@ -8,6 +8,8 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - `tools/build_items.py` turns the WoWSims Forever database into `data/items.json`.
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
+- `tools/build_dungeon_sets.py` turns `tools/dungeon_sets.json` + the WoWSims database into `addon/Bulwark/DungeonSetsData.lua`
+  (the Dungeon sets page, built by `DungeonSets.lua`). Never edit it by hand. Sources: `docs/research/dungeon-sets.md`.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec

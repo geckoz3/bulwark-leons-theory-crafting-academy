@@ -1,0 +1,131 @@
+{
+  "about": "Tier 0 (Dungeon Set 1) and Tier 0.5 (Dungeon Set 2) for WoW Forever, and the quest chain that turns one into the other. Facts gathered from Method.gg's guide (Jurdi, 2026-12-07) and written in our words; item ids, stats and drop sources come from the WoWSims Forever database when tools/build_dungeon_sets.py runs. Set bonuses: WoWSims Forever's set code, guildorder.com's Forever set pages and wow.gg's set bonus guide. See docs/research/dungeon-sets.md for what is and isn't confirmed.",
+  "classes": [
+    {"class": "WARRIOR", "name": "Warrior", "t0": "Battlegear of Valor", "t05": "Battlegear of Heroism",
+     "versions": [
+       {"name": "Arms and Fury", "specs": ["Arms", "Fury"], "pieces": ["Bracers of Heroism", "Belt of Heroism", "Gauntlets of Heroism", "Battleboots of Heroism", "Legplates of Heroism", "Spaulders of Heroism", "Crown of Heroism", "Breastplate of Heroism"]},
+       {"name": "Protection", "specs": ["Protection"], "pieces": ["Wristguards of Heroism", "Waistguard of Heroism", "Handguards of Heroism", "Sabatons of Heroism", "Legguards of Heroism", "Pauldrons of Heroism", "Faceguard of Heroism", "Chestguard of Heroism"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 4 health every 5 sec"], [4, "Melee hits can heal you for 88 to 132 and give you 10 Rage (chance not published)"], [5, "When struck, can free you from a disarm"], [6, "+20 Strength"]]},
+    {"class": "PALADIN", "name": "Paladin", "t0": "Lightforge Armor", "t05": "Soulforge Armor",
+     "versions": [
+       {"name": "Holy", "specs": ["Holy"], "pieces": ["Soulforge Bindings", "Soulforge Cord", "Soulforge Fists", "Soulforge Treads", "Soulforge Leggings", "Soulforge Epaulets", "Soulforge Crown", "Soulforge Embrace"]},
+       {"name": "Protection", "specs": ["Protection"], "pieces": ["Soulforge Wristguards", "Soulforge Waistguard", "Soulforge Handguards", "Soulforge Sabatons", "Soulforge Legguards", "Soulforge Pauldrons", "Soulforge Faceguard", "Soulforge Chestguards"]},
+       {"name": "Retribution", "specs": ["Retribution"], "pieces": ["Soulforge Bracers", "Soulforge Belt", "Soulforge Gauntlets", "Soulforge Warboots", "Soulforge Legplates", "Soulforge Spaulders", "Soulforge Greathelm", "Soulforge Breastplate"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Melee swings and spells (5%) can raise your spell damage and healing by up to 95 for 10 sec"], [5, "When a spell hits you, can silence its caster"], [6, "+23 spell damage and healing"]]},
+    {"class": "HUNTER", "name": "Hunter", "t0": "Beaststalker Armor", "t05": "Beastmaster Armor",
+     "versions": [
+       {"name": "Every spec", "specs": [], "pieces": ["Beastmaster's Bindings", "Beastmaster's Belt", "Beastmaster's Gauntlets", "Beastmaster's Treads", "Beastmaster's Pants", "Beastmaster's Mantle", "Beastmaster's Cap", "Beastmaster's Tunic"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Melee and ranged swings can restore 300 mana (chance not published)"], [5, "When struck, can free you from a root"], [6, "+40 attack power"]]},
+    {"class": "ROGUE", "name": "Rogue", "t0": "Shadowcraft Armor", "t05": "Darkmantle Armor",
+     "versions": [
+       {"name": "Every spec", "specs": [], "pieces": ["Darkmantle Bracers", "Darkmantle Belt", "Darkmantle Grips", "Darkmantle Footpads", "Darkmantle Pants", "Darkmantle Spaulders", "Darkmantle Cap", "Darkmantle Tunic"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores health over time (amount not confirmed)"], [4, "Melee hits can restore Energy (amount not confirmed)"], [5, "When struck, can free you from a snare"], [6, "+40 attack power"]]},
+    {"class": "PRIEST", "name": "Priest", "t0": "Vestments of the Devout", "t05": "Vestments of the Virtuous",
+     "versions": [
+       {"name": "Holy and Discipline", "specs": ["Holy", "Discipline"], "pieces": ["Virtuous Bracers", "Virtuous Belt", "Virtuous Mitts", "Virtuous Sandals", "Virtuous Skirt", "Virtuous Mantle", "Virtuous Crown", "Virtuous Robe"]},
+       {"name": "Shadow", "specs": ["Shadow"], "pieces": ["Virtuous Wraps", "Virtuous Cord", "Virtuous Hands", "Virtuous Slippers", "Virtuous Leggings", "Virtuous Epaulets", "Virtuous Cowl", "Virtuous Gown"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Spells you cast can restore mana (chance and amount not confirmed)"], [5, "When struck, can shield you"], [6, "+23 spell damage and healing"]]},
+    {"class": "SHAMAN", "name": "Shaman", "t0": "The Elements", "t05": "The Five Thunders",
+     "versions": [
+       {"name": "Elemental", "specs": ["Elemental"], "pieces": ["Bindings of The Five Thunders", "Cord of The Five Thunders", "Gauntlets of The Five Thunders", "Slippers of The Five Thunders", "Kilt of The Five Thunders", "Pauldrons of The Five Thunders", "Coif of The Five Thunders", "Vest of The Five Thunders"]},
+       {"name": "Enhancement", "specs": ["Enhancement"], "pieces": ["Bands of The Five Thunders", "Girdle of The Five Thunders", "Fists of The Five Thunders", "Treads of The Five Thunders", "Legplates of The Five Thunders", "Spaulders of The Five Thunders", "Face of The Five Thunders", "Chain of The Five Thunders"]},
+       {"name": "Restoration", "specs": ["Restoration"], "pieces": ["Bracers of The Five Thunders", "Sash of The Five Thunders", "Grasp of The Five Thunders", "Greaves of The Five Thunders", "Leggings of The Five Thunders", "Mantle of The Five Thunders", "Crown of The Five Thunders", "Tunic of The Five Thunders"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Main-hand swings and spells (5%) can raise your spell damage and healing by up to 95 for 10 sec"], [5, "When struck, can disarm the attacker"], [6, "+23 spell damage and healing"]]},
+    {"class": "MAGE", "name": "Mage", "t0": "Magister's Regalia", "t05": "Sorcerer's Regalia",
+     "versions": [
+       {"name": "Every spec", "specs": [], "pieces": ["Sorcerer's Bindings", "Sorcerer's Belt", "Sorcerer's Gauntlets", "Sorcerer's Sandals", "Sorcerer's Leggings", "Sorcerer's Mantle", "Sorcerer's Crown", "Sorcerer's Robes"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Spells you cast can restore 300 mana (chance not published)"], [5, "When struck, can freeze the attacker in place for 3 sec"], [6, "+23 spell damage and healing"]]},
+    {"class": "WARLOCK", "name": "Warlock", "t0": "Dreadmist Raiment", "t05": "Deathmist Raiment",
+     "versions": [
+       {"name": "Every spec", "specs": [], "pieces": ["Deathmist Bracers", "Deathmist Belt", "Deathmist Wraps", "Deathmist Sandals", "Deathmist Leggings", "Deathmist Mantle", "Deathmist Mask", "Deathmist Robe"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Melee swings and spells can heal you for 270 to 330 (chance not published)"], [5, "When struck, can make the attacker flee in fear for 2 sec"], [6, "+23 spell damage and healing"]]},
+    {"class": "DRUID", "name": "Druid", "t0": "Wildheart Raiment", "t05": "Feralheart Raiment",
+     "versions": [
+       {"name": "Balance", "specs": ["Balance"], "pieces": ["Feralheart Wraps", "Feralheart Sash", "Feralheart Hands", "Feralheart Galoshes", "Feralheart Kilt", "Feralheart Spaulders", "Feralheart Cowl", "Feralheart Vest"]},
+       {"name": "Feral damage", "specs": ["Feral", "Feral Combat"], "role": "melee", "pieces": ["Feralheart Bands", "Feralheart Girdle", "Feralheart Fists", "Feralheart Walkers", "Feralheart Trousers", "Feralheart Epaulets", "Feralheart Cap", "Feralheart Tunic"]},
+       {"name": "Feral tank", "specs": ["Feral", "Feral Combat", "Guardian"], "role": "tank", "pieces": ["Feralheart Wristguards", "Feralheart Waistguard", "Feralheart Grips", "Feralheart Treads", "Feralheart Legguards", "Feralheart Pauldrons", "Feralheart Faceguard", "Feralheart Armor"]},
+       {"name": "Restoration", "specs": ["Restoration"], "pieces": ["Feralheart Bindings", "Feralheart Cord", "Feralheart Gauntlets", "Feralheart Sandals", "Feralheart Pants", "Feralheart Mantle", "Feralheart Headdress", "Feralheart Embrace"]}
+     ],
+     "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Spells: 3% to restore 300 mana. Melee swings: 7% to restore Energy. Melee hits taken: 4% to give you 10 Rage"], [5, "When struck, 5% to raise your movement speed by 10% for 8 sec (once a minute)"], [6, "+40 attack power and +23 spell damage and healing"]]}
+  ],
+  "slotPart": {"wrist": 1, "waist": 2, "hands": 2, "feet": 3, "legs": 3, "shoulder": 3, "head": 4, "chest": 4},
+  "notes": [
+    "Each class has one 8-piece Tier 0.5 set. Where a class has more than one version, every version is the same item set in the game's data, so pieces from different versions count toward the same bonuses.",
+    "The 3-piece bonus opens up after Part 2 and the 6-piece bonus after Part 3.",
+    "Tier 0 bracers, belts and gloves bind when equipped, so the Auction House may have them. Boots, legs and shoulders bind when picked up and have to be farmed.",
+    "The whole chain costs roughly 600 to 700 gold and takes 12 to 20 hours, by Method's estimate.",
+    "Finishing the chain also counts toward the Lord Valthalak Laid to Rest challenge (a Legacy Point)."
+  ],
+  "components": {
+    "sword": ["Brilliant Sword of Zealotry", "Tyr's Hand, Eastern Plaguelands"],
+    "ashes": ["Soul Ashes of the Banished", "Purgation Isle, Hillsbrad Foothills"],
+    "relic": ["Starbreeze Village Relic", "Frostwhisper Gorge, Winterspring"],
+    "remains": ["Druidical Remains", "Hive'Regal, Silithus"]
+  },
+  "summons": {
+    "jarien": ["Jarien and Sothos", "Stratholme (Living), in Balnazzar's room"],
+    "kormok": ["Kormok", "Scholomance, in Ras Frostwhisper's room"],
+    "mor": ["Mor Grayhoof", "Lower Blackrock Spire, in War Master Voone's room"],
+    "isalien": ["Isalien", "Dire Maul East, in Alzzin the Wildshaper's room"]
+  },
+  "part4": {
+    "first": {"HUNTER": ["sword", "jarien"], "ROGUE": ["sword", "jarien"], "PALADIN": ["ashes", "kormok"], "PRIEST": ["ashes", "kormok"], "SHAMAN": ["ashes", "kormok"], "WARRIOR": ["remains", "mor"], "MAGE": ["remains", "mor"], "WARLOCK": ["relic", "isalien"], "DRUID": ["relic", "isalien"]},
+    "second": {"WARRIOR": ["relic", "isalien"], "ROGUE": ["relic", "isalien"], "PALADIN": ["remains", "mor"], "DRUID": ["remains", "mor"], "SHAMAN": ["remains", "mor"], "PRIEST": ["sword", "jarien"], "MAGE": ["sword", "jarien"], "HUNTER": ["ashes", "kormok"], "WARLOCK": ["ashes", "kormok"]}
+  },
+  "parts": [
+    {"n": 1, "name": "Wrists", "level": "Level 58", "cost": "20 gold",
+     "needs": "Your Tier 0 bracers",
+     "steps": [
+       {"q": "An Earnest Proposition", "ids": [8906, 8914], "where": "Deliana (Ironforge) or Mokvar (Orgrimmar)",
+        "do": "Alliance: bring 15 Winterspring Blood Samples, taken from Frostsabers and other beasts in Winterspring. Horde: bring 15 Silithus Venom Samples, taken from Stonelash scorpids, Sand Skitterers and Rock Stalkers in Silithus. Hand in your Tier 0 bracers with them."}
+     ]},
+    {"n": 2, "name": "Belt and gloves", "cost": "80 gold",
+     "needs": "Your Tier 0 belt and gloves; 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash",
+     "unlocks": "3-piece bonus",
+     "steps": [
+       {"q": "A Supernatural Device", "ids": [8922, 8923], "where": "Mux Manascrambler, Gadgetzan (Tanaris)", "do": "Deliana or Mokvar sends you to Mux."},
+       {"q": "The Ectoplasmic Distiller", "ids": [8921], "where": "Mux Manascrambler", "do": "Pay Mux 40 gold with the converter, the essences, the oil and the Volcanic Ash (gathered in the Burning Steppes)."},
+       {"q": "Hunting for Ectoplasm", "ids": [8924], "where": "Eastern Plaguelands, Winterspring, Silithus", "do": "Use the distiller on ghosts for 12 each of Stable Ectoplasm (Eastern Plaguelands: Unseen Servants, Hate Shriekers, Eyeless Watchers, Death Singers), Frozen Ectoplasm (Winterspring: Anguished and Suffering Highborne) and Scorched Ectoplasm (Silithus: Tortured Sentinels and Druids). Each use burns 1 Goblin Rocket Fuel and lasts 5 minutes; you start with 8."},
+       {"q": "A Portable Power Source", "where": "Burning Steppes, the lava pool west of the Pillar of Ash", "do": "Kill Magma Lord Bokk for the Magma Core."},
+       {"q": "A Shifty Merchant", "where": "Vi'el, Darkwhisper Gorge (Winterspring)", "do": "Buy the Fel Elemental Rod for 40 gold and give it to Mux."},
+       {"q": "Return to Deliana or Mokvar", "ids": [8977, 8978], "where": "Ironforge or Orgrimmar", "do": "Report back."},
+       {"q": "Just Compensation", "ids": [8931, 8938], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 belt and gloves for the Tier 0.5 ones."}
+     ]},
+    {"n": 3, "name": "Boots, legs and shoulders", "cost": "About 300 gold, mostly materials",
+     "needs": "Honored with the Argent Dawn; your Tier 0 boots, legs and shoulders; 20 Enchanted Leather, 3 Mooncloth, 3 Dark Iron Bars, 4 Cured Rugged Hides, 4 Dark Runes, 8 Large Brilliant Shards",
+     "unlocks": "6-piece bonus",
+     "steps": [
+       {"q": "In Search of Anthion", "ids": [8929, 8930], "where": "Outside Stratholme's Living entrance", "do": "Find Anthion Harmon. You need the Extra-Dimensional Ghost Revealer to see him."},
+       {"q": "Dead Man's Plea, then Proof of Life", "ids": [8945, 8946], "where": "Stratholme (Undead side)", "do": "Kill Baron Rivendare within 45 minutes of opening the first gate to save Ysida Harmon. Dying or using an immunity clears the timer debuff but doesn't fail the run."},
+       {"q": "Anthion's Strange Request", "ids": [8947], "where": "Anthion Harmon", "do": "Bring the Enchanted Leather, Mooncloth, Dark Iron Bars and Cured Rugged Hides (about 280 to 300 gold at Method's prices)."},
+       {"q": "Anthion's Old Friend", "ids": [8948], "where": "Falrin Treeshaper, the Library in Dire Maul (between North and West)", "do": "Open the Library door with a Crescent Key from Pusillin in Dire Maul East."},
+       {"q": "Falrin's Vendetta", "ids": [8949], "where": "Dire Maul North (or Blackrock Spire)", "do": "Collect 25 Ogre Warbeads from ogres."},
+       {"q": "The Instigator's Enchantment", "ids": [8950], "where": "Dire Maul West", "do": "Take a Jeering Spectre's Essence from the ghosts, and bring the Dark Runes and Large Brilliant Shards."},
+       {"q": "The Challenge", "ids": [9015], "where": "Ring of Law, Blackrock Depths", "do": "Plant the Banner of Provocation before High Justice Grimstone appears (otherwise the normal arena starts and you have to reset the dungeon). Kill Theldren for the Top Piece of Lord Valthalak's Amulet and bring it to Anthion."},
+       {"q": "Anthion's Parting Words", "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 boots, legs and shoulders for the Tier 0.5 ones."}
+     ]},
+    {"n": 4, "name": "Helm and chest", "cost": "About 140 gold: the Hallowed Brazier (120) and a Flask of Supreme Power",
+     "needs": "Honored with the Argent Dawn; your Tier 0 helm and chest; 1 Flask of Supreme Power; 40 Blackrock Bracers; 20 Bloodkelp",
+     "steps": [
+       {"q": "Bodley's Unfortunate Fate", "where": "Outside Blackrock Spire (32.2, 25.6)", "do": "Find Bodley's ghost. You need the Extra-Dimensional Ghost Revealer."},
+       {"q": "Three Kings of Flame", "ids": [8961], "where": "Blackrock Depths, Upper Blackrock Spire, Burning Steppes", "do": "Kill Lord Incendius at the Black Anvil (enter with the Shadowforge Key from Dark Iron Legacy), Pyroguard Emberseer in Upper Blackrock Spire, and Executor Asharell in the cave near the Redridge entrance of the Burning Steppes (new in Forever, bring 5 or more). Buy the Hallowed Brazier (120 gold) from an Argent Dawn quartermaster: Miranda Breechlock (Eastern Plaguelands 71.6, 50.2), Lightspark (Western Plaguelands 42.8, 83.8) or Hasana (Tirisfal Glades 83.2, 68.2)."},
+       {"q": "Components of Importance", "pick": "first.component", "ids": [8962, 8963, 8964, 8965]},
+       {"q": "Left Piece of Lord Valthalak's Amulet", "pick": "first.summon", "ids": [8966, 8967, 8968, 8969]},
+       {"q": "I See Alcaz Island In Your Future", "ids": [8970], "where": "Alcaz Island, Dustwallow Marsh", "do": "Collect 20 Bloodkelp from the elite naga. Bring a group."},
+       {"q": "More Components of Importance", "pick": "second.component", "ids": [8985, 8986, 8987, 8988]},
+       {"q": "Right Piece of Lord Valthalak's Amulet", "pick": "second.summon", "ids": [8989, 8990, 8991, 8992]},
+       {"q": "Final Preparations", "ids": [8994], "where": "Bodley", "do": "Bring a Flask of Supreme Power and 40 Blackrock Bracers, which drop from orcs in Lower and Upper Blackrock Spire."},
+       {"q": "Mea Culpa, Lord Valthalak", "ids": [8995], "where": "The Beast's room, Upper Blackrock Spire (10 players)", "do": "Summon and kill Lord Valthalak. He casts Shadow Bolt Volley and Shadow Staff and summons Spectral Assassins: ranged spread out, and everyone kills the adds as they come. Use Lord Valthalak's Amulet on his body afterwards."},
+       {"q": "Return to Bodley", "ids": [8996], "where": "Bodley", "do": "He gives you the Brazier of Invocation, which can summon every Tier 0.5 boss from then on."},
+       {"q": "Back to the Beginning, then Saving the Best for Last", "ids": [8997, 9000], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 helm and chest for the last two Tier 0.5 pieces."}
+     ]}
+  ]
+}

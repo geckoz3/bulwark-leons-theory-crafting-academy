@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Dungeon sets** tab: every class's Tier 0 to Tier 0.5 set, piece by piece (where Tier 0 drops, the Tier 0.5
+  stats, which part upgrades it, set bonuses), and the four-part upgrade chain with your class's Part 4 steps.
+  Facts from Method.gg's guide, checked against the WoWSims Forever database. New files: needs a full game restart.
 - Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
   Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
   or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.

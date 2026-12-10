@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "DungeonSets.lua", "UI.lua", "Integrations.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -25,6 +25,7 @@ def boot(saved="nil"):
     L.execute("__msgs = {}; DEFAULT_CHAT_FRAME = {AddMessage = function(_, m) table.insert(__msgs, m) end}")
     L.execute("GameTooltip.HasScript = function() return true end; TT.bulwarkDivider = false; ReloadUI = function() end")
     L.execute(open(os.path.join(ADDON, "Data.lua")).read())
+    L.execute(open(os.path.join(ADDON, "DungeonSetsData.lua")).read())
     L.execute("BulwarkDB = " + saved)
     ns = L.eval("{}")
     for f in FILES:
@@ -314,6 +315,39 @@ NS.simsFly.frame:Hide()
 return #errs, errs[1] or "", NS.D.sims and NS.D.sims.prot and #NS.D.sims.prot.stats or 0
 """, ns)
 check("Sims tab draws the WoWSims data", r[0] == 0 and r[2] > 10, str(r))
+
+# 4j. Dungeon sets: every class, every version, both views; your class and spec first
+r = L.execute("""local NS = ...
+local S, errs = Bulwark_DungeonSets, {}
+NS.DB().cfg.dsets = nil
+NS.ui.open("dsets")
+local o = NS.__dsets
+local pieces, t0, versions = 0, 0, 0
+for _, cls in ipairs(S.order) do
+  local c = S.classes[cls]
+  t0 = t0 + #c.t0pieces
+  for i, v in ipairs(c.versions) do
+    versions = versions + 1
+    pieces = pieces + #v.pieces
+    for _, view in ipairs({"pieces", "chain"}) do
+      o.cls, o.ver, o.view = cls, i, view
+      local ok, e = pcall(o.draw); if not ok then table.insert(errs, cls .. " " .. v.name .. " " .. view .. ": " .. tostring(e)) end
+    end
+  end
+end
+-- Part 4's class steps: a Warrior and a Paladin go to different summons
+local p4 = S.parts[4].steps
+local left
+for _, st in ipairs(p4) do if st.by then left = st.by.WARRIOR["where"] ~= st.by.PALADIN["where"]; break end end
+return #errs, errs[1] or "", "", pieces, t0, versions, left and true or false, #S.parts
+""", ns)
+L4, ns4 = boot()  # a fresh login: the page opens on your class and spec
+first = L4.execute("""local NS = ...; NS.ui.open("dsets"); local o = NS.__dsets
+return o.cls .. ":" .. Bulwark_DungeonSets.classes[o.cls].versions[o.ver].name""", ns4)
+check("Dungeon sets: every class, version and view draws", r[0] == 0, str(r[1]))
+check("Dungeon sets: opens on your class and spec (Protection Paladin)", first == "PALADIN:Protection", first)
+check("Dungeon sets: 144 Tier 0.5 pieces in 18 versions, 72 Tier 0 pieces", (r[3], r[5], r[4]) == (144, 18, 72), str(r[3:6]))
+check("Dungeon sets: 4 parts, Part 4 picks your class's components and summons", r[7] == 4 and r[6], str(r[6:]))
 
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")

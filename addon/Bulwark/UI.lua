@@ -1048,6 +1048,12 @@ function P3:Refresh()
   runList:SetContentHeight(y)
 end
 
+-- ---------------------------------------------------------------- Dungeon sets (DungeonSets.lua builds it; a new file needs a full restart)
+if NS.makeDungeonSetsPage then
+  local pd = addPage("dsets", "Dungeon sets", "Interface\\Icons\\INV_Shoulder_10")
+  NS.makeDungeonSetsPage(kit, pd, MW, MH)
+end
+
 -- ---------------------------------------------------------------- Gear & settings
 navHeader("Tools")
 do
