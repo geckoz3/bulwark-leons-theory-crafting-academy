@@ -44,7 +44,11 @@ KEY = {"StatStrength": "sr", "StatAgility": "ag", "StatStamina": "st", "StatInte
        "StatSpellDamage": "sp", "StatHolyDamage": "hd", "StatHealingPower": "hl", "StatAttackPower": "ap",
        "StatHitRating": "hi", "StatCritRating": "cr", "StatExpertiseRating": "ex", "StatDefenseRating": "df",
        "StatDodgeRating": "dg", "StatParryRating": "pa", "StatBlockRating": "bl", "StatBlockValue": "bv",
-       "StatArmor": "ar", "StatBonusArmor": "ba", "StatMP5": "mp", "StatHP5": "h5"}
+       "StatArmor": "ar", "StatBonusArmor": "ba", "StatMP5": "mp", "StatHP5": "h5",
+       "StatHasteRating": "hs", "StatSpellPiercing": "spn", "StatArcaneDamage": "ad", "StatFireDamage": "fd",
+       "StatFrostDamage": "frd", "StatNatureDamage": "nd", "StatShadowDamage": "shd", "StatRangedAttackPower": "rap",
+       "StatFeralAttackPower": "fap", "PseudoStatMainHandDps": "dps", "PseudoStatOffHandDps": "odps",
+       "PseudoStatRangedDps": "rdps", "PseudoStatRangedHitPercent": "rhi", "PseudoStatFeralCombatSkill": "fsk"}
 
 
 def git(*args, cwd=CACHE):
@@ -120,6 +124,10 @@ def per_percent(w):
         k = KEY.get(stat)
         if k:
             out[k] = round(v * PER.get(stat, 1), 3)
+    # our "ap" is attack power that counts for melee and ranged alike (items carry both), so it is worth both weights;
+    # "rap" is only the ranged attack power an item adds on top
+    if "ap" in out and "rap" in out:
+        out["ap"] = round(out["ap"] + out["rap"], 3)
     return out
 
 
@@ -175,7 +183,8 @@ def compare(snapshot, addons):
     goals = json.load(open(GOALS))["goals"]
     ofa = oneforall(addons) if addons else {}
     local = json.load(open(LOCAL)) if os.path.exists(LOCAL) else {}
-    stats = ["st", "ar", "df", "dg", "pa", "bl", "bv", "sr", "ag", "ap", "hi", "cr", "ex", "sp", "hd", "hl", "in", "sv", "mp"]
+    stats = ["st", "ar", "df", "dg", "pa", "bl", "bv", "sr", "ag", "ap", "rap", "hi", "cr", "hs", "ex", "dps", "odps", "rdps",
+             "sp", "hd", "ad", "fd", "frd", "nd", "shd", "spn", "hl", "in", "sv", "mp"]
     for g, (cls, spec, wspec, ref) in COMPARE.items():
         if g not in goals:
             continue

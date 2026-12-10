@@ -212,7 +212,11 @@ The **Stat weights** page lists every goal on the left; pick one to see and edit
 Weight keys, for strings: `st` Stamina, `hp` health, `ar` armor, `ba` bonus armor, `df` Defense to the cap, `dfx` Defense
 past it, `dg` dodge, `pa` parry, `bl` block, `bv` block value, `sr` Strength, `ag` Agility, `ap` attack power, `hi` hit to
 the cap, `cr` crit, `ex` expertise to 6.5%, `ex2` expertise 6.5-14%, `sp` spell damage, `hd` holy damage, `hl` healing,
-`in` Intellect, `sv` Spirit, `mp` mana per 5, `h5` health per 5.
+`in` Intellect, `sv` Spirit, `mp` mana per 5, `h5` health per 5, `hs` haste, `rap` ranged attack power, `fap` feral
+attack power, `rhi` ranged hit, `scr` spell crit, `fsk` feral combat skill, `dps` main hand weapon DPS, `odps` off hand
+weapon DPS, `rdps` ranged weapon DPS, `ad` `fd` `frd` `nd` `shd` arcane, fire, frost, nature and shadow damage, `spn`
+spell penetration. Pawn's `HasteRating`, `MainHandDps`, `OffHandDps`, `RangedDps`, school damage and
+`SpellPenetration` import too.
 
 ## Item tooltips
 

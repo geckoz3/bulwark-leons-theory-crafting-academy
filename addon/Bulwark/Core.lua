@@ -29,7 +29,7 @@ local SLOTBYKEY = {}
 for _, s in ipairs(SLOTS) do SLOTBYKEY[s.k] = s end
 local TYPEOF = {finger1 = "finger", finger2 = "finger", trinket1 = "trinket", trinket2 = "trinket"}
 local function slotType(k) return TYPEOF[k] or k end
-local PCT = {hi = true, ex = true, dg = true, pa = true, bl = true, cr = true}
+local PCT = {hi = true, ex = true, dg = true, pa = true, bl = true, cr = true, hs = true, rhi = true, scr = true}
 local LAB = {df = "Def", st = "Sta", hi = "Hit", ex = "Exp", sp = "Spell dmg", hd = "Holy dmg", dg = "Dodge", pa = "Parry", bl = "Block", bv = "Block value", sr = "Str", ag = "Agi"}
 local LABORDER = {"df", "st", "hi", "ex", "sp", "hd", "dg", "pa", "bl", "bv", "sr", "ag"}
 local SETS = {
@@ -543,12 +543,19 @@ end
 -- per 1%, the rest per point). Defaults come from tools/goals.json; your edits (DB.weights) replace a goal's table.
 -- Item rankings are worked out here from whichever weights are in force, so an edit re-ranks everything.
 local W = {}
+-- Weapon DPS is per 1 damage per second of the weapon: "dps" in the main hand (or a two-hander), "odps" for a weapon
+-- in the off hand, "rdps" for a ranged weapon (bows, guns, crossbows, thrown, wands).
 W.STATS = {
   {"st", "Stamina"}, {"hp", "Health"}, {"ar", "Armor"}, {"ba", "Bonus armor"}, {"df", "Defense to the cap", "per point"},
   {"dg", "Dodge", "per 1%"}, {"pa", "Parry", "per 1%"}, {"bl", "Block", "per 1%"}, {"bv", "Block value"},
   {"dfx", "Defense past the cap", "per point"},
-  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit to the cap", "per 1%"}, {"cr", "Crit", "per 1%"},
-  {"ex", "Expertise to 6.5%", "per 1%"}, {"ex2", "Expertise 6.5-14%", "per 1%"}, {"sp", "Spell damage"}, {"hd", "Holy damage"},
+  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"rap", "Ranged attack power"}, {"fap", "Feral attack power"},
+  {"hi", "Hit to the cap", "per 1%"}, {"rhi", "Ranged hit", "per 1%"}, {"cr", "Crit", "per 1%"}, {"hs", "Haste", "per 1%"},
+  {"ex", "Expertise to 6.5%", "per 1%"}, {"ex2", "Expertise 6.5-14%", "per 1%"},
+  {"dps", "Main hand DPS", "per 1 DPS"}, {"odps", "Off hand DPS", "per 1 DPS"}, {"rdps", "Ranged DPS", "per 1 DPS"},
+  {"fsk", "Feral combat skill", "per point"},
+  {"sp", "Spell damage"}, {"hd", "Holy damage"}, {"ad", "Arcane damage"}, {"fd", "Fire damage"}, {"frd", "Frost damage"},
+  {"nd", "Nature damage"}, {"shd", "Shadow damage"}, {"spn", "Spell penetration"}, {"scr", "Spell crit", "per 1%"},
   {"hl", "Healing"}, {"in", "Intellect"}, {"sv", "Spirit"}, {"mp", "Mana per 5"}, {"h5", "Health per 5"},
 }
 W.KNOWN = {}
@@ -637,14 +644,18 @@ local function band(start, amount, from, upto)
   local lo, hi = math.max(start, from), math.min(start + amount, upto)
   return math.max(0, hi - lo)
 end
-function W.score(it, g, b)
+-- W.CAPPED: weights the loop leaves to the caps and hands below. off: score a weapon as it would be in the off hand
+-- (its DPS counts at the off-hand weight); items whose slot is the off hand always score that way.
+W.CAPPED = {hi = true, ex = true, ex2 = true, df = true, dfx = true, dps = true, odps = true}
+function W.score(it, g, b, off)
   local s = it and it.st
   if not s then return 0 end
   local w = W.get(g)
   local v = 0
   for k, x in pairs(w) do
-    if k ~= "hi" and k ~= "ex" and k ~= "ex2" and k ~= "df" and k ~= "dfx" then v = v + x * (s[k] or 0) end
+    if not W.CAPPED[k] then v = v + x * (s[k] or 0) end
   end
+  if s.dps then v = v + ((off or it.s == "oh") and (w.odps or 0) or (w.dps or 0)) * s.dps end
   local hi, ex, df = s.hi or 0, s.ex or 0, s.df or 0
   if not b then
     return v + (w.hi or 0) * hi + (w.ex or 0) * ex + (w.df or 0) * df
@@ -737,6 +748,51 @@ function W.top(g, slot)
   wcache[g][slot] = {sig = sig, l = l}
   return l
 end
+-- Each slot's best item for a goal, as the BiS list shows it: {slot key = {key, v}}. Ring 2 and trinket 2 are the best
+-- that isn't ring 1 or trinket 1. The hands are whichever scores more: the best two-hander alone (out.twoHand, the off
+-- hand left empty) or the best one-hander with the best off hand, where a class that dual wields can put a one-hander
+-- (scored at its off-hand DPS weight) and only one copy of the main hand's weapon is assumed.
+function W.bis(g)
+  local out = {}
+  for _, sl in ipairs(SLOTS) do
+    if sl.k ~= "mh" and sl.k ~= "oh" then
+      local tl = W.top(g, slotType(sl.k))
+      local e = tl[1]
+      if sl.k == "finger2" or sl.k == "trinket2" then
+        local first = out[sl.k == "finger2" and "finger1" or "trinket1"]
+        local fid = first and I[first.key].id
+        e = nil
+        for _, x in ipairs(tl) do if I[x.key].id ~= fid then e = x; break end end
+      end
+      out[sl.k] = e
+    end
+  end
+  local b = W.caps() and W.base("mh") or nil
+  local function best(slot, ok, off, skipId)
+    local bk, bv
+    for key, it in pairs(I) do
+      if it.s == slot and (not ok or ok(it)) and it.id ~= skipId and eligible(it, g) then
+        local v = W.score(it, g, b, off)
+        if v > 0 and (not bv or v > bv or (v == bv and key < bk)) then bk, bv = key, v end
+      end
+    end
+    return bk and {key = bk, v = bv} or nil
+  end
+  local two = best("mh", function(it) return it.h == 4 end)
+  local one = best("mh", function(it) return it.h ~= 4 end)
+  local oh = best("oh", nil, true)
+  local c = NS.classInfo()
+  if c and c.dw and one then
+    local o2 = best("mh", function(it) return it.h == 1 end, true, I[one.key].id)
+    if o2 and (not oh or o2.v > oh.v) then oh = o2 end
+  end
+  if two and two.v > (one and one.v or 0) + (oh and oh.v or 0) then
+    out.mh, out.twoHand = two, true
+  else
+    out.mh, out.oh = one, oh
+  end
+  return out
+end
 function W.rank(key, g)
   local it = I[key]
   if not it then return nil end
@@ -753,6 +809,11 @@ local PAWN = {
   defenserating = {"df"}, defense = {"df"}, hitrating = {"hi", 10}, hit = {"hi"}, critrating = {"cr", 14}, crit = {"cr"},
   expertiserating = {"ex", 10}, expertise = {"ex"}, expertisepoint = {"ex", 4}, dodgerating = {"dg", 12}, dodge = {"dg"}, parryrating = {"pa", 15}, parry = {"pa"},
   blockrating = {"bl", 5}, block = {"bl"}, blockchance = {"bl"},
+  hasterating = {"hs", 10}, haste = {"hs"}, spellpenetration = {"spn"}, spellcrit = {"scr"}, spellcritrating = {"scr", 14},
+  arcanespelldamage = {"ad"}, firespelldamage = {"fd"}, frostspelldamage = {"frd"}, naturespelldamage = {"nd"},
+  shadowspelldamage = {"shd"}, arcanedamage = {"ad"}, firedamage = {"fd"}, frostdamage = {"frd"}, naturedamage = {"nd"},
+  shadowdamage = {"shd"}, rap = {"rap"}, rangedattackpower = {"rap"}, feralap = {"fap"}, feralattackpower = {"fap"},
+  dps = {"dps"}, meleedps = {"dps"}, mainhanddps = {"dps"}, offhanddps = {"odps"}, rangeddps = {"rdps"},
 }
 local function num(v) local x = math.floor(v * 1000 + 0.5) / 1000; return (x == math.floor(x)) and tostring(math.floor(x)) or tostring(x) end
 function W.export(g)

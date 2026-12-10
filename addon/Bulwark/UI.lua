@@ -811,12 +811,10 @@ local function drawRight()
     local ofa, ofaSpec = CH.ofaBis()
     CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or "")
     local y, i = 0, 0
-    local twice = {}
+    -- the hands: a two-hander alone or a one-hander with an off hand, whichever the goal scores higher
+    local bis = NS.W.bis(goal)
     for _, sl in ipairs(NS.SLOTS) do
-      local ty = NS.slotType(sl.k)
-      local tl = NS.W.top(goal, ty)
-      local n = (sl.k == "finger2" or sl.k == "trinket2") and 2 or 1
-      local e = tl[n]
+      local e = bis[sl.k]
       if e then
         i = i + 1
         local it = I[e.key]
@@ -824,7 +822,7 @@ local function drawRight()
         r:SetPoint("TOPLEFT", 0, -y)
         r.id = it.id
         r.icon:SetItem(iconOf(it.id), it.q)
-        r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r")
+        r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r" .. ((sl.k == "mh" and bis.twoHand) and (GREY .. "  · two-hander, off hand empty|r") or ""))
         local state = eq[sl.k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
         local of = ofa and ofa[OFASLOT[sl.k] or sl.k]
         local ofid = type(of) == "table" and of[1]

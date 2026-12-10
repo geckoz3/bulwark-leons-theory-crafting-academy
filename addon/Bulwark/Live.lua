@@ -102,6 +102,7 @@ local MOD = {
   ITEM_MOD_SPELL_POWER_SHORT = "sp", ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "sp", ITEM_MOD_SPELL_HEALING_DONE_SHORT = "hl",
   ITEM_MOD_HEALTH_SHORT = "hp", ITEM_MOD_MANA_REGENERATION_SHORT = "mp", ITEM_MOD_POWER_REGEN0_SHORT = "mp",
   ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = "df", ITEM_MOD_DEFENSE_SKILL_SHORT = "df",
+  ITEM_MOD_SPELL_PENETRATION_SHORT = "spn", ITEM_MOD_RANGED_ATTACK_POWER_SHORT = "rap", ITEM_MOD_FERAL_ATTACK_POWER_SHORT = "fap",
 }
 -- ratings, turned into percent with the game's own conversion at your level when it has one
 local RATING = {
@@ -109,6 +110,7 @@ local RATING = {
   ITEM_MOD_BLOCK_RATING_SHORT = {"bl", "CR_BLOCK", 5}, ITEM_MOD_HIT_RATING_SHORT = {"hi", "CR_HIT_MELEE", 10},
   ITEM_MOD_HIT_MELEE_RATING_SHORT = {"hi", "CR_HIT_MELEE", 10}, ITEM_MOD_CRIT_RATING_SHORT = {"cr", "CR_CRIT_MELEE", 14},
   ITEM_MOD_CRIT_MELEE_RATING_SHORT = {"cr", "CR_CRIT_MELEE", 14}, ITEM_MOD_EXPERTISE_RATING_SHORT = {"ex", "CR_EXPERTISE", 10},
+  ITEM_MOD_HASTE_RATING_SHORT = {"hs", "CR_HASTE_MELEE", 10}, ITEM_MOD_HASTE_MELEE_RATING_SHORT = {"hs", "CR_HASTE_MELEE", 10},
 }
 local function perPoint(crName, default)
   local cr = _G[crName]
@@ -128,7 +130,12 @@ local LINES = {
   {"^%+([%d%.]+)%% hit$", "hi"}, {"chance to hit by ([%d%.]+)%%", "hi"},
   {"^%+([%d%.]+)%% expertise$", "ex"}, {"^%+([%d%.]+)%% crit", "cr"}, {"critical strike by ([%d%.]+)%%", "cr"},
   {"^%+(%d+) spell damage$", "sp"}, {"^%+(%d+) spell power$", "sp"}, {"magical spells and effects by up to (%d+)", "sp"},
-  {"holy spells and effects by up to (%d+)", "hd"}, {"^%+(%d+) holy damage$", "hd"},
+  {"holy spells and effects by up to (%d+)", "hd"}, {"^%+(%d+) holy damage$", "hd"}, {"^%+(%d+) holy spell damage$", "hd"},
+  {"arcane spells and effects by up to (%d+)", "ad"}, {"^%+(%d+) arcane spell damage$", "ad"}, {"^%+(%d+) arcane damage$", "ad"},
+  {"fire spells and effects by up to (%d+)", "fd"}, {"^%+(%d+) fire spell damage$", "fd"}, {"^%+(%d+) fire damage$", "fd"},
+  {"frost spells and effects by up to (%d+)", "frd"}, {"^%+(%d+) frost spell damage$", "frd"}, {"^%+(%d+) frost damage$", "frd"},
+  {"nature spells and effects by up to (%d+)", "nd"}, {"^%+(%d+) nature spell damage$", "nd"}, {"^%+(%d+) nature damage$", "nd"},
+  {"shadow spells and effects by up to (%d+)", "shd"}, {"^%+(%d+) shadow spell damage$", "shd"}, {"^%+(%d+) shadow damage$", "shd"},
   {"^(%d+) armor$", "ar"}, {"^%+(%d+) stamina$", "st"}, {"^%+(%d+) strength$", "sr"}, {"^%+(%d+) agility$", "ag"},
   {"^%+(%d+) intellect$", "in"}, {"^%+(%d+) spirit$", "sv"},
 }
@@ -155,6 +162,10 @@ function Live.itemStats(link)
   for k, v in pairs(type(raw) == "table" and raw or {}) do
     if MOD[k] then s[MOD[k]] = (s[MOD[k]] or 0) + v
     elseif RATING[k] then local r = RATING[k]; s[r[1]] = (s[r[1]] or 0) + v * perPoint(r[2], r[3])
+    elseif k == "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" then
+      -- a weapon's damage per second: ranged weapons ("rdps") apart from melee ones ("dps")
+      local _, _, _, loc = V((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, link)
+      if v and v > 0 then s[(loc == "INVTYPE_RANGED" or loc == "INVTYPE_RANGEDRIGHT" or loc == "INVTYPE_THROWN") and "rdps" or "dps"] = v end
     elseif v ~= 0 then unknown[k] = v end
   end
   -- anything the stats call left out, from the tooltip (skipping enchants, set bonuses and sockets)
