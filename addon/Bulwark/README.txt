@@ -2,8 +2,8 @@ Leon's Academy (Bulwark) for WoW: Forever (interface 16001)
 Theorycrafting in game: live stat sheet, talents now and planned, gear goals by spec, editable stat weights,
 item comparisons, farm list. Full guide: https://github.com/geckoz3/bulwark-leons-theory-crafting-academy#readme
 
-Install: put the Bulwark folder in World of Warcraft\_forever_\Interface\AddOns\ and restart the game
-(after updates that add a file, restart again; otherwise /reload is enough).
+Install: put the Bulwark folder in World of Warcraft\_forever_\Interface\AddOns\ and type /reload
+(if it isn't in the AddOns list after that, restart the game).
 
 Commands (/lab; /blw and /bulwark also work):
   /lab                open or close the window (or click the minimap button; right-click opens the stat sheet)
