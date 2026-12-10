@@ -4,6 +4,21 @@ local ADDON, NS = ...
 NS = NS or {}
 local PINKC = "|cfff48cba"
 
+-- The window title: "Leon's Academy" in a script font over "Bulwark - Theory Crafting".
+-- The font ships in the addon (Fonts\GreatVibes-Regular.ttf, SIL Open Font License, Fonts\GreatVibes-OFL.txt).
+NS.BRAND = {
+  name = "Leon's Academy",
+  sub = "Bulwark - Theory Crafting",
+  font = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Fonts\\GreatVibes-Regular.ttf",
+  fallback = "Fonts\\MORPHEUS.TTF",
+}
+-- Puts the title font on a font string. SetFont returns false when the file isn't there yet (a new file in the
+-- addon folder needs a full game restart, not /reload); then the title uses the game's Morpheus instead.
+function NS.brandFont(s, size)
+  local B = NS.BRAND
+  if s:SetFont(B.font, size, "") == false then s:SetFont(B.fallback, math.floor(size * 0.8 + 0.5), "") end
+end
+
 -- A fallback /blw that reports why loading failed, replaced by the real one at the end of main()
 local LOADERR
 SLASH_BULWARK1, SLASH_BULWARK2, SLASH_BULWARK3 = "/lab", "/blw", "/bulwark"

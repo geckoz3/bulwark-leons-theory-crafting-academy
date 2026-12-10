@@ -59,6 +59,7 @@ character.
 
 ## The window
 
+The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over **Bulwark - Theory Crafting**.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Gear, Settings), and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
@@ -351,7 +352,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll); `Fonts/` (the title's script font and its license) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` → `Data.lua`), `goals.json` (goals and default weights), `research_check.py` |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
@@ -384,6 +385,8 @@ Releases and, once set up, CurseForge:
 - Item, enchant and set data, the Retribution weights and the sim engine:
   [WoWSims Forever](https://github.com/wowsims/forever) (MIT).
 - Drop chances: Wowhead loot data.
+- Title font: [Great Vibes](https://github.com/googlefonts/great-vibes) by Robert Leuschke (SIL Open Font License 1.1,
+  `addon/Bulwark/Fonts/GreatVibes-OFL.txt`).
 - Ideas and cross-checks: DevTanks (goals), StatSheet (the stat sheet's depth), OneForAll and Geared Forever (weights,
   cross-check only; none of their numbers ship).
 - Made by geckoz3 (Leon).

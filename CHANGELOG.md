@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New title: **Leon's Academy** in a script font (Great Vibes, bundled with its open license) over **Bulwark - Theory Crafting**,
+  in the window and on OneForAll's page. The font is a new file: restart the game once after updating.
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).
