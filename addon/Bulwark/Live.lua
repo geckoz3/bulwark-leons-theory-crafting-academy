@@ -199,6 +199,27 @@ end
 
 -- What wearing `link` instead of what's in its slot changes, worked out on your live numbers.
 -- Returns nil when it isn't gear, or {against = name or nil, slot = inv, d = {...}, after = {...}}.
+-- What a set of item stats adds up to (two items for a two-hander replacing both hands).
+local function sumStats(links)
+  local out, names = {}, {}
+  for _, l in ipairs(links) do
+    for k, v in pairs(Live.itemStats(l) or {}) do if type(v) == "number" then out[k] = (out[k] or 0) + v end end
+    table.insert(names, l:match("%[(.-)%]") or "?")
+  end
+  return out, names
+end
+local function sameItem(a, b) return a and b and a:match("item:[%-%d:]+") == b:match("item:[%-%d:]+") end
+
+-- Per-point conversions, live where the game says (Forever has these calls), Classic's rules otherwise.
+local function hpPerStamina() return V(UnitHPPerStamina, "player") or 10 end
+local function dodgePerAgility(agi)
+  local d = V(GetDodgeChanceFromAttribute)
+  if d and agi and agi > 0 then return d * 100 / agi end
+  return 1 / 20
+end
+
+-- What wearing `link` instead of what it would replace changes, on your live numbers. A two-hander replaces
+-- both hands; an off-hand that isn't a shield takes your shield's blocks away. Returns nil when it isn't gear.
 function Live.compare(link, bossLevel)
   local loc = equipLoc(link)
   local slots = loc and SLOTS_FOR[loc]
@@ -206,29 +227,56 @@ function Live.compare(link, bossLevel)
   local new = Live.itemStats(link)
   if not new then return nil end
   local t = Live.read(bossLevel)
-  local shield = (equipLoc(GetInventoryItemLink("player", 17) or "") == "INVTYPE_SHIELD") or loc == "INVTYPE_SHIELD"
+  local ohLink = GetInventoryItemLink("player", 17)
+  local wearsShield = ohLink and equipLoc(ohLink) == "INVTYPE_SHIELD" and (t.blockSheet or 0) > 0
+  local parries = (t.parrySheet or 0) > 0
   local kings = (hasAura("Blessing of Kings") or hasAura("Greater Blessing of Kings")) and 1.1 or 1
+  local perSta, perAgi = hpPerStamina(), dodgePerAgility(t.agi)
+  -- the choices: each slot it can go in; a two-hander goes in both hands at once
+  local choices = {}
+  if loc == "INVTYPE_2HWEAPON" then
+    choices[1] = {16, 17}
+  else
+    for _, inv in ipairs(slots) do choices[#choices + 1] = {inv} end
+  end
   local best
-  for _, inv in ipairs(slots) do
-    local cur = GetInventoryItemLink("player", inv)
-    if cur and cur:match("item:(%d+)") == link:match("item:(%d+)") and cur:match("item:[%-%d:]+") == link:match("item:[%-%d:]+") then
-      return {equipped = true}
+  for _, invs in ipairs(choices) do
+    local links = {}
+    for _, inv in ipairs(invs) do
+      local cur = GetInventoryItemLink("player", inv)
+      if cur then table.insert(links, cur) end
     end
-    local old = cur and Live.itemStats(cur) or {}
+    if #invs == 1 and sameItem(links[1], link) then return {equipped = true} end
+    -- a one-hander replacing a two-hander: the off hand is empty already
+    local old, names = sumStats(links)
     local function d(k) return (new[k] or 0) - (old[k] or 0) end
-    local r = {against = cur and cur:match("%[(.-)%]"), slot = inv, d = {}}
+    local offHand = invs[#invs] == 17
+    local losesShield = wearsShield and offHand and loc ~= "INVTYPE_SHIELD"
+    local gainsShield = not wearsShield and loc == "INVTYPE_SHIELD"
+    local blocks = wearsShield and not losesShield
+    local r = {against = #names > 0 and table.concat(names, " + ") or nil, slot = invs[1], d = {}}
     local D = r.d
     D.def = d("df")
-    D.avoid = D.def * 0.04 * (shield and 4 or 3) + d("dg") + d("pa") + (shield and d("bl") or 0) + d("ag") / 20
-    D.hp = (d("st") * 10 + d("hp")) * kings
+    -- each Defense point: 0.04% more misses and dodges, and parries and blocks when you have them
+    D.avoid = D.def * 0.04 * (2 + (parries and 1 or 0) + (blocks and 1 or 0))
+      + d("dg") + (parries and d("pa") or 0) + (blocks and d("bl") or 0) + d("ag") * perAgi
+    if losesShield then D.avoid = D.avoid - (t.block or 0) end
+    D.hp = (d("st") * perSta + d("hp")) * kings
     D.armor = d("ar") + d("ag") * 2
-    D.bv = d("bv") + d("sr") * kings / 20
+    if losesShield then
+      D.bv = -(t.bv or 0); D.noShield = true
+    elseif blocks or gainsShield then
+      D.bv = d("bv") + math.floor(((t.str or 0) + d("sr") * kings) / 20) - math.floor((t.str or 0) / 20)
+    else
+      D.bv = 0
+    end
     D.sp = d("sp") + d("hd")
     D.hit, D.ex, D.crit = d("hi"), d("ex"), d("cr")
     local hp, armor = (t.hp or 0) + D.hp, (t.armor or 0) + D.armor
-    local L = t.boss
-    local dr = Live.armorDR(armor, L)
-    D.ehp = math.floor(hp / (1 - dr / 100)) - (t.ehp or 0)
+    local dr = Live.armorDR(armor, t.boss)
+    local ehpNow = t.ehp or 0
+    D.ehp = math.floor(hp / (1 - dr / 100)) - ehpNow
+    D.ehpPct = ehpNow > 0 and (D.ehp / ehpNow * 100) or nil
     r.after = {def = t.def + D.def, target = t.target}
     r.score = D.def * 10 + D.ehp / 50
     if not best or r.score > best.score then best = r end

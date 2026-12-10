@@ -88,6 +88,15 @@ lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 check("tooltip divider", L.eval("TT.bulwarkDivider ~= false"))
 check("tooltip compares with the worn shield", any("Instead of" in l for l in lines) and any("+10" in l for l in lines), str(lines))
 
+# 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
+L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
+fn(L.eval("TT"))
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+txt = " ".join(lines)
+check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
+check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
+check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

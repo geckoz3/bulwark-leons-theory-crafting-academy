@@ -349,8 +349,9 @@ local function onTooltip(tt)
     local short = cmp.after.target - cmp.after.def
     row("Defense", signed(d.def), d.def ~= 0 and (short > 0 and (short .. " short of crit immune") or "crit immune") or nil)
     row("Avoidance (boss)", signed(d.avoid, true, true))
-    row("Health", signed(d.hp)); row("Armor", signed(d.armor)); row("Effective health", signed(d.ehp))
-    row("Block value", signed(d.bv)); row("Spell power", signed(d.sp))
+    row("Health", signed(d.hp)); row("Armor", signed(d.armor))
+    row("Effective health", signed(d.ehp), d.ehpPct and string.format("(%+.0f%%)", d.ehpPct) or nil)
+    row("Block value", signed(d.bv), d.noShield and "no shield" or nil); row("Spell power", signed(d.sp))
     row("Hit", signed(d.hit, true, true)); row("Expertise", signed(d.ex, true, true))
     if #rows == 0 then tt:AddLine(GREY .. "  no change to your tank numbers|r") end
     for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end

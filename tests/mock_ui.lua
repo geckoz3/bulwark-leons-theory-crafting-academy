@@ -78,3 +78,10 @@ function TT:HasScript() return true end
 function UnitDefenseSkill() return 300, 18 end
 UnitDefense = nil
 C_PaperDollInfo = {GetArmorEffectiveness = function(armor, lvl) return armor / (armor + 400 + 85 * lvl) - 0.01 end}
+-- a two-hander and an item cache for the comparison tests
+__itemstats["276397"] = {ITEM_MOD_STAMINA_SHORT = 22, ITEM_MOD_INTELLECT_SHORT = 16, ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = 68}
+__itemstats["11784"] = {ITEM_MOD_STAMINA_SHORT = 8, ITEM_MOD_INTELLECT_SHORT = 5, ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = 60}
+local _ii = C_Item.GetItemInfoInstant
+C_Item.GetItemInfoInstant = function(link) if link:match("item:276397") then return 276397, "Weapon", "x", "INVTYPE_2HWEAPON" end; if link:match("item:11784") then return 11784, "Weapon", "x", "INVTYPE_WEAPONMAINHAND" end; return _ii(link) end
+function GetShieldBlock() return 89 end
+function UnitHPPerStamina() return 10 end
