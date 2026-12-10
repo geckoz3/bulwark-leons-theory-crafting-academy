@@ -1,0 +1,17 @@
+# BigWigs packager: builds the CurseForge / GitHub release zip from a tag (see .github/workflows/release.yml).
+# The zip holds one folder, Bulwark (the folder name keeps players' saved data).
+package-as: Bulwark
+
+move-folders:
+  Bulwark/addon/Bulwark: Bulwark
+
+ignore:
+  - web
+  - tools
+  - tests
+  - .claude
+  - "*.md"
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

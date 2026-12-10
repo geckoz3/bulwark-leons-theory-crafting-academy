@@ -1,0 +1,30 @@
+# Working on Leon's Academy (Bulwark)
+
+Read `GLOSSARY.md` first: use its words in code, commits and conversation.
+
+## Layout and flow
+
+- `tools/build_items.py` turns the WoWSims Forever database into `web/items.json`, `web/enchants.json`, `web/simdb.json`.
+- `tools/build_addon_data.py` turns `web/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
+  Never edit `Data.lua` by hand: change the tools and rebuild.
+- `tools/goals.json` defines the optimiser goals for both the web planner (copied into `web/index.html` as `GOALDEF`)
+  and the addon (ranks in `Data.lua`). Change it, then rebuild `Data.lua` and re-inject `GOALDEF` into the page.
+- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
+  table (`NS`, the TOC's second vararg). `Core.lua` owns saved data and events; `UI.lua` builds the window once at login.
+
+## Rules that bite
+
+- **Adding a file or changing the TOC needs a full game restart.** Editing existing files needs only `/reload`.
+- **Read live numbers through `Live.lua`.** Forever uses `UnitDefenseSkill`, not `UnitDefense`, and
+  `C_PaperDollInfo.GetArmorEffectiveness` for armor. Combat can hide values ("secret values"): every read goes through
+  `Live.V`, which returns nil for a hidden value, and the last reading is kept.
+- **Talent numbers come from the game** (`C_Traits` descriptions at your rank). Forever's numbers change with hotfixes.
+- Lua 5.1 limits: 200 locals and 60 upvalues per function. `UI.lua` and `Core.lua` wrap their bodies in one function,
+  so keep new state in tables, not new top-level locals.
+- Never write to another addon's frames or saved data. Integrations use public APIs only (OneForAll_API, LibDataBroker).
+
+## Feedback loop
+
+1. `python tests/test_addon.py` after every addon change. It must print `all passed`.
+2. For page changes, load `web/index.html` headlessly (Playwright) and check the console is clean.
+3. In game, the player is the last check: ask for a screenshot.

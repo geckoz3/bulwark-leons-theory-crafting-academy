@@ -1,0 +1,22 @@
+# Push a tag like v2.2.0 and this packages the addon and uploads it to CurseForge and GitHub Releases.
+# Needs repo secrets: CF_API_KEY (CurseForge > My API Tokens). GITHUB_TOKEN is provided by GitHub.
+# Needs the CurseForge project ID in addon/Bulwark/Bulwark.toc as "## X-Curse-Project-ID: 123456".
+name: Release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Addon tests
+        run: |
+          pip install lupa
+          python tests/test_addon.py
+      - uses: BigWigsMods/packager@v2
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

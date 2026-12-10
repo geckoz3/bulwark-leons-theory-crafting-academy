@@ -1,0 +1,21 @@
+---
+name: wow-forever-api
+description: Model-invoked. Facts about WoW Forever's client API (1.60.x, TOC 16001) to check before writing addon code that reads stats, talents, auras or items.
+---
+
+# WoW Forever API notes
+
+- Defense: `UnitDefenseSkill("player")` returns base, bonus. `UnitDefense` doesn't exist.
+- Armor reduction: `C_PaperDollInfo.GetArmorEffectiveness(armor, level)` (a fraction). Classic's formula is only a fallback.
+- Hit: `GetCombatRatingBonus(CR_HIT_MELEE) + GetHitModifier()`; spell hit with `CR_HIT_SPELL` + `GetSpellHitModifier()`.
+- Secret values: in combat (inside instances especially) stats and auras can be secret. Test with `issecretvalue(v)`;
+  `C_Secrets.ShouldSpellAuraBeSecret(spellID)` says if an aura will be hidden. A hidden aura reads as missing.
+  Never do arithmetic or comparisons on a secret value.
+- Talents are a `C_Traits` tree: config from `C_ClassTalents.GetActiveConfigID()`, nodes from `C_Traits.GetTreeNodes`,
+  numbers from `C_Traits.GetTraitDescription(entryID, rank)`. Read numbers from descriptions: hotfixes change them.
+- Item stats: `C_Item.GetItemStats(link)`; Equip lines and a shield's own block come from `C_TooltipInfo.GetHyperlink(link)`.
+- Tooltips: `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, fn)`.
+- `RegisterEvent` errors on an unknown event: wrap it in `pcall`.
+- A new file or a TOC change needs a full game restart; `/reload` only re-runs existing files.
+- Forever Protection talents that matter: Anticipation, Redoubt (block proc), Holy Shield, Improved Righteous Fury
+  (damage taken), Iron Creed (damage taken after Holy Strike), Reckoning, Shieldsworn (Holy Strike with the shield).

@@ -1,0 +1,60 @@
+-- Minimal WoW API mock for smoke-testing Bulwark outside the game.
+local log = {}
+_G.__log = log
+local function noop() end
+local Obj = {}
+local DATA = {scripts=1, hooks=1, events=1, lines=1, text=1, shown=1, onClick=1, kind=1, name=1, GetItem=1}
+Obj.__index = function(t, k)
+  local v = rawget(Obj, k); if v then return v end
+  if DATA[k] then return nil end
+  return function(self, ...) return nil end
+end
+function Obj:SetScript(name, fn) self.scripts = self.scripts or {}; self.scripts[name] = fn end
+function Obj:HookScript(name, fn) self.hooks = self.hooks or {}; self.hooks[name] = fn end
+function Obj:GetScript(name) return self.scripts and self.scripts[name] end
+function Obj:SetText(t) self.text = t end
+function Obj:GetText() return self.text or "" end
+function Obj:Show() self.shown = true; if self.scripts and self.scripts.OnShow then self.scripts.OnShow(self) end end
+function Obj:Hide() self.shown = false end
+function Obj:IsShown() return self.shown end
+function Obj:RegisterEvent(e) self.events = self.events or {}; self.events[e] = true end
+function Obj:CreateFontString() return setmetatable({}, Obj) end
+function Obj:GetPoint() return "CENTER", nil, "CENTER", 0, 0 end
+function Obj:AddLine(t) self.lines = self.lines or {}; table.insert(self.lines, t) end
+function Obj:AddDoubleLine(a, b) self.lines = self.lines or {}; table.insert(self.lines, a .. " || " .. b) end
+local frames = {}
+function CreateFrame(kind, name, parent, template) local f = setmetatable({kind = kind, name = name}, Obj); table.insert(frames, f); if name then _G[name] = f end; return f end
+_G.__frames = frames
+UIParent = setmetatable({}, Obj); UISpecialFrames = {}; BackdropTemplateMixin = {}
+ChatFontNormal = {}
+DEFAULT_CHAT_FRAME = {AddMessage = function(_, m) table.insert(log, m) end}
+GameTooltip = setmetatable({}, Obj); ItemRefTooltip = setmetatable({}, Obj)
+C_Timer = {After = function(_, fn) fn() end}
+SlashCmdList = {}
+function GetServerTime() return 1797000000 end
+function GetQuestResetTime() return 3600 end
+function UnitDefense() return 320, 120 end
+function GetDodgeChance() return 9.5 end
+function GetParryChance() return 15.6 end
+function GetBlockChance() return 10.6 end
+function UnitRace() return "Human", "Human" end
+function UnitArmor() return 6000, 6646 end
+function UnitHealthMax() return 5056 end
+function GetSpellBonusDamage() return 173 end
+function InCombatLockdown() return false end
+function ClearCursor() end
+function GetInstanceInfo() return "Scholomance" end
+_G.__equipped = {}
+_G.__bags = {[0] = {}}
+local function link(key, ench)
+  local it = Bulwark_Data.items[key]; local id = key:match("^(%d+)")
+  return string.format("|cff0070dd|Hitem:%s:%s:::::::60:::::|h[%s]|h|r", id, ench or "", it.n)
+end
+_G.__link = link
+function GetInventoryItemLink(_, inv) local e = __equipped[inv]; return e and link(e[1], e[2]) end
+C_Container = {
+  GetContainerNumSlots = function(bag) return __bags[bag] and 16 or 0 end,
+  GetContainerItemLink = function(bag, slot) local k = __bags[bag] and __bags[bag][slot]; return k and link(k) end,
+  PickupContainerItem = function(bag, slot) _G.__cursor = __bags[bag][slot]; __bags[bag][slot] = nil end,
+}
+function EquipCursorItem(inv) __equipped[inv] = {__cursor}; _G.__cursor = nil end
