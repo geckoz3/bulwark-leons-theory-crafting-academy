@@ -1,18 +1,130 @@
 # Leon's Academy
+### Bulwark - Theory Crafting
 
-**Theorycrafting for WoW: Forever, in game, built around the Protection Paladin.** Leon's Academy reads your character live from the
-game, shows every tank number with what it means, ranks gear for the goal you pick, tells you where to farm it, and
-compares any item with what you're wearing. It reads your talent spec and shows that spec's goals: Protection,
-Retribution and Holy (with Shockadin) today, more classes to come.
+Ever wondered how strong your tank really is when your procs go off? How much Crit you have for heals? What your max healing per second is? Wonder no longer, my friend.
 
-The command is **`/lab`**. The project's code name is **Bulwark**: the addon folder and the saved data (`BulwarkDB`);
-`/lab` and `/bulwark` still work.
+**Leon's Academy** is a theorycrafting addon for WoW: Forever. It reads your character live from the game, explains every number on your sheet, ranks gear for the goal you pick, tells you which dungeon drops what you still need, and shows what any item would change before you put it on. Type **/lab** in game.
+
+Built around the Protection Paladin, with Retribution and Holy too. More classes are on the way.
+
+## What it does
+
+**A stat sheet that explains every number**
+- Everything is read live from the game: Defense, armor, dodge, parry, block, hit, expertise, crit, spell power, healing and regen.
+- How far you are from crit immune (440 Defense against a level 63 boss) and from uncrushable (102.4%).
+- Where a boss's swings land on you: miss, dodge, parry, block, crit, crush and hit.
+- Procs and what they add, like your avoidance with Holy Shield up or after a Redoubt proc.
+- Your heals: cast time, mana, average heal, heal per second, heal per mana and casts from full.
+- Show it as Tank, Melee, Caster or Healer. Open it with the STATS tab, `/lab stats`, or right in your character screen.
+
+**Gear for the goal you pick**
+- Protection: DPS, EHP, Threat, Avoid and 440 Defense. Retribution: DPS, Holy Shock and 440 Defense. Holy: Healing, Shockadin and 440 Defense.
+- Click any slot for its top 15 picks, with where each one drops and how it compares with your plan.
+- BiS list: your goal's best item for every slot at once.
+- Set view: try on any item set (Lightforge, Soulforge, Deathbone and more), owned or not, and see your numbers change.
+- Plan your set, then equip it from your bags in one click.
+
+**Know where to farm**
+- Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
+- Mark a dungeon cleared and it stays hidden until the daily reset.
+
+**Try it before you equip it**
+- Hover any item anywhere to see its ranks for your goals, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.
+
+**Plan your talents**
+- Your class's trees, read from the game, with each talent's description at your rank, so hotfixes show up on their own.
+- Plan ranks with a click, check your points and export the plan as text.
+
+**Stat weights you can see and change**
+- Default weights come from WoWSims Forever's sims where they exist, and the SIMS tab shows where every number comes from.
+- Hit and expertise stop counting once you're capped.
+- Edit any weight, share your own string, or import a Pawn string.
+
+**Works with your other addons**
+- Its own page in OneForAll, with OneForAll's BiS picks in tooltips, a LibDataBroker launcher (EllesmereUI and others) and a minimap button.
+- It never touches another addon's frames or saved data.
+
+## Getting started
+1. Install it, then type **/reload** (or restart the game if it doesn't show up).
+2. Type **/lab** or click the minimap button.
+3. Check your spec at the top right and pick a goal.
+4. Click a slot on the paper doll to see your top picks.
+
+`/lab help` lists every command.
+
+## Coming soon
+- Every class and spec, with item data, goals, talents and heals for each
+- Dual wield and ranged hit
+- Stat weights and the BiS list that follow the goal you pick
+- A gear list that follows the slot you select, and your equipment set shown on Character
+- A new title: "Leon's Academy" in script over "Bulwark - Theory Crafting"
+
+## Good to know
+- Made for WoW: Forever (client 1.60.x). Gear rankings are Paladin only for now; the stat sheet and Talents work for every class.
+- Addons can't reach the internet in game, so item data, drop chances and weights are built in with each release.
+- Item and set data and the Retribution weights come from WoWSims Forever (MIT). Drop chances come from Wowhead.
+
+I'm a wizard.
+
+## Dev changelog
+
+What changed, version by version, from the commit history. The player-facing notes are in
+[`CHANGELOG.md`](CHANGELOG.md). Everything below landed on 2026-12-10.
+
+### In review (branches on GitHub, not merged into main)
+
+- **`rebrand-title`**: new title, "Leon's Academy" in a script font over "Bulwark - Theory Crafting".
+- **`all-class-items`**: item data for every class, filtered by what each class can wear and wield; the test
+  workflow checks out with git itself (the repo uses SHA-256 commit ids).
+- **`class-aware-talents-healing-roles`**: Talents, Healing and roles follow your class.
+- **`goal-driven-weights-and-gear`**: the goal you pick drives the Stat weights page and the BiS list's OneForAll line.
+- **`hit-dual-wield-ranged`**: dual-wield and ranged hit.
+- **`slot-filtered-gear-list`**: the gear list follows the slot you select.
+- **`gear-set-line`**: a Gear set line on Character shows your equipped Equipment Manager set.
+
+### Planned (not on GitHub yet)
+
+- Goals for every spec from WoWSims' weight sets, with Mage, Warlock and both Restoration specs simmed
+- Talents reworked into saved theory specs
+- WoWSims raw data under Tools
+- A Dungeons tab
+- An in-game self-check
+
+### On main, not released yet
+
+- Character screen: the stat sheet finds WoW: Forever's own stats list, and a **Leon's Academy** button under the
+  character screen opens the window.
+
+### Released
+
+- **2.7.1**: addon only. The web planner, its sims and local server are gone; the Sync page is now Gear;
+  `items.json` moved to `data/`.
+- **2.7.0**: Set view, BiS list, goal strip under the doll, SIMS tab, colour-coded tooltip sections; Protection goals
+  are now DPS (was Dungeon), EHP, Threat, Avoid and 440 Defense (was Custom).
+- **2.6.1**: stat sheet in the character screen, Show as on every tab, a sidebar summary that follows your goal,
+  Forever's own talent groups.
+- **2.6.0**: specs with their own goals, the Talents page (current and plan), the `/lab` command, a split sidebar.
+- **2.5.x**: WoWSims Forever as the default source (simmed EHP and Threat for Protection); research docs with a
+  recheck and `--compare` script; OneForAll BiS in tooltips; weights drop at caps; WoWSims Retribution weights;
+  expertise in both units; the detailed README. Stamina gives 15 health (1 December 2026 server change), and
+  expertise is read from the rating.
+- **2.4.0**: editable stat weights page with export and import.
+- **2.3.0**: tabbed stat sheet (`Sheet.lua`).
+- **2.2.0**: first import (web gear planner, addon and data tools), then tests, docs, release packaging, project
+  skills, and a fix for comparing two-handers and shields.
+
+## About this repo
+
+The command is **`/lab`** (`/blw` and `/bulwark` also work). The project's code name is **Bulwark**: the addon folder
+and the saved data (`BulwarkDB`).
 
 - Game: WoW: Forever, client 1.60.x (interface 16001)
 - Version: see `addon/Bulwark/Bulwark.toc` and [`CHANGELOG.md`](CHANGELOG.md)
 - Licence: MIT ([`LICENSE`](LICENSE)); third-party data in [`THIRD_PARTY.md`](THIRD_PARTY.md)
 
 ## Contents
+
+- [Dev changelog](#dev-changelog)
 
 1. [Install](#install)
 2. [Quick start](#quick-start)
@@ -33,10 +145,12 @@ The command is **`/lab`**. The project's code name is **Bulwark**: the addon fol
 
 ## Install
 
-1. Get the zip from CurseForge or GitHub Releases, or copy `addon/Bulwark` from this repo.
+1. Get it from CurseForge (the CurseForge app or the zip), or copy `addon/Bulwark` from this repo. GitHub Releases
+   start with the first tagged release.
 2. Put the `Bulwark` folder in `World of Warcraft\_forever_\Interface\AddOns\` so you have
    `...\AddOns\Bulwark\Bulwark.toc`.
-3. **Restart the game** the first time, and whenever an update adds a file. Otherwise `/reload` is enough.
+3. If the game is running, type `/reload`. Since the 2020 pre-patch, WoW reads new addon folders and new files on a
+   reload. If Leon's Academy isn't in the AddOns list after that, restart the game.
 
 Your settings, plan, weights and collection are saved per character in
 `WTF\Account\<account>\<realm>\<character>\SavedVariables\Bulwark.lua`. Deleting that file resets the addon for that
@@ -83,7 +197,6 @@ spell hit for Shockadin, healing and mana for Healing.
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an
   item for the farm list.
 - **Equip plan** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
-- The strip under the doll: Defense, dodge, parry, block and health for what you wear or your plan.
 
 ### Talents
 
@@ -116,7 +229,7 @@ Equip your plan from your bags, or make what you wear your new plan. `/lab gear`
 Boss level, Precision, tooltips, the small Defense panel, the minimap button, item comparison, the stat sheet beside the
 character screen, and the theme. See [Settings](#settings).
 
-## The WoWSims tab
+### The SIMS tab
 
 The **SIMS** tab under STATS on the window's edge: where your goal's weights come from (and each weight per 1% and per
 rating point), WoWSims Forever's Protection run (threat, survival and spike weights per stat), the Retribution presets,
@@ -151,18 +264,6 @@ Click a section heading to fold it; folds are remembered.
 
 ## Goals
 
-Why do Leon's Academy's picks differ from OneForAll's (or another tool's)? Four reasons, usually together:
-
-1. **The goal.** OneForAll's "Protection" is one blend; here DPS, EHP, Threat, Avoid and 440 Defense each rank
-   differently. Compare like with like (Threat is the closest to OneForAll's Protection).
-2. **The weights.** OneForAll uses Geared Forever's hand-built numbers; Leon's Academy uses WoWSims Forever's sims
-   (see the SIMS tab). They agree on hit and crit and disagree on how much avoidance and expertise are worth.
-3. **Caps.** Leon's Academy stops counting hit past 8% and expertise past 6.5% (14% for tanks) for your gear;
-   OneForAll counts every point.
-4. **What it compares with.** OneForAll shows the gain over what you wear; the top picks here show points against your
-   plan's item for the slot (with Plan selected) or the item's own score.
-
-
 A goal is what the optimiser gears for. Each has weights (points per stat) that you can change on the Stat weights page.
 
 | Spec | Goal | What it values | Weights from |
@@ -177,13 +278,27 @@ A goal is what the optimiser gears for. Each has weights (points per stat) that 
 | Holy | **Shockadin** | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
 | every spec | **440 Defense** | Crit immune first: Defense 10 a point until 440, then EHP's survival weights. Yours to change or replace with an imported string | you |
 
-The old Aggressive Threat goal is gone: it was Threat with nothing for survival, which Custom can do if you want it.
+The old Aggressive Threat goal is gone: it was Threat with nothing for survival, which you can build on the 440 Defense goal if you want it.
 WoWSims Forever is the default source: Retribution's two goals use its shipped weights, and EHP and Threat come from
 its Stat Weights tool run on its default pre-raid Protection set (`docs/research/snapshots/`). Intellect isn't simmed
-for Protection, so those goals keep a small weight for mana. Healing, Dungeon and Shockadin are still Leon's Academy's own
+for Protection, so those goals keep a small weight for mana. Healing, DPS (Protection) and Shockadin are still Leon's Academy's own
 until WoWSims has weights for them. Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank only the best armor your class
-wears (plate for paladins and warriors, leather for druids); Custom has a switch for that. Rankings hold only items your
-class can wear and wield, and a class that carries a shield skips two-handers for tank and healing goals and tanks with a shield. Raid and PvP-only items are left out of the rankings.
+wears (plate for paladins and warriors, leather for druids); the 440 Defense goal has a switch for that ("Custom: best armor only"
+on the Stat weights page). Rankings hold only items your class can wear and wield, and a class that carries a shield skips
+two-handers for tank and healing goals and tanks with a shield. Raid and PvP-only items are left out of the rankings.
+
+### Why the picks differ from other tools
+
+Leon's Academy's picks can differ from OneForAll's (or another tool's) for four reasons, usually together:
+
+1. **The goal.** OneForAll's "Protection" is one blend; here DPS, EHP, Threat, Avoid and 440 Defense each rank
+   differently. Compare like with like (Threat is the closest to OneForAll's Protection).
+2. **The weights.** OneForAll uses Geared Forever's hand-built numbers; Leon's Academy uses WoWSims Forever's sims
+   (see the SIMS tab). They agree on hit and crit and disagree on how much avoidance and expertise are worth.
+3. **Caps.** Leon's Academy stops counting hit past 8% and expertise past 6.5% (14% for tanks) for your gear;
+   OneForAll counts every point.
+4. **What it compares with.** OneForAll shows the gain over what you wear; the top picks here show points against your
+   plan's item for the slot (with Plan selected) or the item's own score.
 
 ## Stat weights
 
@@ -266,7 +381,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |
 | `/lab weights` | Open Stat weights |
-| `/lab gear`, `/lab settings` | Open Gear, or Settings |
+| `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |
 | `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
 | `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |
 | `/lab equip` | Put on your plan from your bags |
@@ -276,7 +391,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab tips` | Item tooltip lines on or off |
 | `/lab mini` | The small on-screen Defense panel on or off (drag to move) |
 | `/lab reset` | Move the window and the panel back to the middle |
-| `/lab help` | List the commands in chat |
+| `/lab help` | List the commands in chat (so does anything it doesn't know) |
 
 `/blw` and `/bulwark` do the same as `/lab`.
 
@@ -326,10 +441,11 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 - **Wrong spec.** Auto takes the tree with the most talent points. Pick one at the top of Character or on Talents, or
   `/lab spec 2`.
-- **Other classes.** The stat sheet and Talents work for every class; gear goals and item data are Paladin-only for now.
+- **Other classes.** The stat sheet and Talents work for every class; gear goals are Paladin-only for now, though the item data covers every class.
 
-- **The window or stat sheet doesn't open after an update.** An update that adds a file needs a full game restart, not
-  `/reload` (2.6.0 added `Talents.lua`). If it still fails, the chat shows the error: send it with a screenshot.
+- **The window or stat sheet doesn't open after an update.** Try `/reload` first; if an update added a file (2.6.0
+  added `Talents.lua`) and it still fails, restart the game. If it fails after that, the chat shows the error: send it
+  with a screenshot.
 - **Defense shows 300 or "+0 from talents".** You're on a very old version: update and restart.
 - **Slot labels like "+14 Str / +20 Stam" beside your character's items** come from EllesmereUI (its character sheet's
   "show item stats" option), not from Leon's Academy.
@@ -356,6 +472,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 |---|---|
 | `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
+| `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
 | `data/` | `items.json`, the item list built from the WoWSims Forever database |
@@ -379,9 +496,11 @@ Tag a version (`git tag v2.5.1 && git push --tags`). GitHub Actions runs the tes
 builds the zip (just the `Bulwark` folder; `docs`, `tools`, `tests` and `data` stay out) and uploads it to GitHub
 Releases and, once set up, CurseForge:
 
-1. Create the project on CurseForge (World of Warcraft > Addons), name "Leon's Academy".
-2. Add its ID to `addon/Bulwark/Bulwark.toc`: `## X-Curse-Project-ID: 123456`.
+1. The CurseForge project exists: "Leon's Academy", ID 1866211.
+2. Add its ID to `addon/Bulwark/Bulwark.toc`: `## X-Curse-Project-ID: 1866211` (not there yet).
 3. Create an API token (CurseForge > My API Tokens) and add it to this repo as the secret `CF_API_KEY`.
+
+The packager uploads files only: the CurseForge project description is edited on CurseForge's site.
 
 ## Credits
 
