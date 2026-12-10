@@ -268,6 +268,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   end
   local list = K.scroller(f, W0 - 16, opts.sims and (H0 - 70) or (H0 - 196))
   list:SetPoint("TOPLEFT", 10, opts.sims and -66 or -192)
+  -- a sheet whose height changes (the character screen's) lets its list follow the bottom edge
+  if opts.fill then list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -6, 8) end
   if opts.sims then
     for _, b in pairs(tabBtns) do b:Hide() end
     for _, b in pairs(roleBtns) do b:Hide() end

@@ -126,8 +126,9 @@ the rating table, which specs WoWSims has no weights for yet, and when it was la
 
 Open it with the **STATS** tab on the window's right edge, or `/lab stats`. It also takes the place of the game's own
 stats in your character screen (Settings: "Stat sheet in the character screen"; turn "...in place of the game's
-stats" off to have it beside the window instead). When the character screen's stats pane is folded away (EllesmereUI
-can fold it), the sheet sits beside the window.
+stats" off to have it beside the window instead). In WoW: Forever it covers the stats list on the right pane's
+Character tab, and sits beside the window on Equipment and Titles or when that pane is folded away. The **Leon's
+Academy** button under the character screen's bottom right corner opens the whole window.
 
 Every number is read live from the game. In combat the game hides some values from addons ("secret values"); the
 sheet then keeps the last reading and says so in its subtitle.
