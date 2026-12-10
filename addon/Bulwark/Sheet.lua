@@ -107,6 +107,20 @@ NS.readTalents, NS.auraOf = readTalents, auraOf
 local CLASS_AP_STR = {WARRIOR = 2, PALADIN = 2, SHAMAN = 2, DRUID = 2, ROGUE = 1, HUNTER = 1}
 local CLASS_AP_AGI = {ROGUE = 1, HUNTER = 1}
 local BLOCKERS = {WARRIOR = true, PALADIN = true, SHAMAN = true}
+-- what +spell power makes hit harder, by class
+local SPELLS_HIT = {
+  PALADIN = "Holy Shield, Consecration, Judgement and Holy Strike",
+  MAGE = "Frostbolt, Fireball, Arcane Missiles and Arcane Explosion",
+  WARLOCK = "Shadow Bolt, Corruption, Immolate and Searing Pain",
+  PRIEST = "Mind Blast, Mind Flay, Shadow Word: Pain and Smite",
+  DRUID = "Wrath, Starfire, Moonfire and Insect Swarm",
+  SHAMAN = "Lightning Bolt, Chain Lightning, Earth Shock and Flame Shock",
+}
+-- spell schools (GetSpellBonusDamage's index) each caster spec casts in, then each class's
+local SCHOOL_NAME = {[2] = "Holy", [3] = "Fire", [4] = "Nature", [5] = "Frost", [6] = "Shadow", [7] = "Arcane"}
+local SPEC_SCHOOL = {fire = 3, frost = 5, arcane = 7, affliction = 6, demonology = 6, destruction = 6, shadow = 6, balance = 7, elemental = 4,
+  holy = 2, protection = 2, retribution = 2, discipline = 2}
+local CLASS_SCHOOLS = {PALADIN = {2}, MAGE = {5, 3, 7}, WARLOCK = {6, 3}, PRIEST = {6, 2}, DRUID = {7, 4}, SHAMAN = {4, 3, 5}}
 local function pct(v, d) if not v then return nil end return string.format("%." .. (d or 1) .. "f%%", v) end
 local function f1(v) return NS.f1 and NS.f1(v) or string.format("%.1f", v) end
 local function n0(v) if not v then return nil end v = math.floor(v + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v) end
@@ -149,6 +163,17 @@ local function snapshot()
   x.apFromStr = x.apFromStrLive or x.str * (CLASS_AP_STR[cls] or 1)
   x.apFromAgi = x.agi * (CLASS_AP_AGI[cls] or 0)
   x.bvFromStr = BLOCKERS[cls] and math.floor(x.str / 20) or 0
+  -- spell power in the school your spec casts in (your class's best school if the spec has none); holy for the rest
+  local S = NS.spec and NS.spec() or {}
+  local school = (S.class == cls and SPEC_SCHOOL[S.key or ""]) or nil
+  if cls ~= "PALADIN" and school == 2 and cls ~= "PRIEST" then school = nil end
+  local best, bestSchool = nil, nil
+  for _, i in ipairs(school and {school} or CLASS_SCHOOLS[cls] or {2}) do
+    local v = V(GetSpellBonusDamage, i)
+    if type(v) == "number" and (not best or v > best) then best, bestSchool = v, i end
+  end
+  x.sp = best or r.holy or 0
+  x.spSchool = SCHOOL_NAME[bestSchool or school or 2] or "Holy"
   local spMana = V(GetManaRegenFromSpirit)
   x.mp5FromSpi = spMana and spMana * 5 or x.spi / 4 + 3
   -- per second; standing regen is a quarter lower than sitting
@@ -188,24 +213,19 @@ end
 
 NS.sheetSnapshot = snapshot -- for tests and /lab check
 local function role(x, pick)
-  if pick and pick ~= "auto" then return pick end
+  -- a role you picked, if your class can play it (a Mage's sheet never shows as Tank)
+  if pick and pick ~= "auto" and (not NS.canPlay or NS.canPlay(pick, x.cls)) then return pick end
   -- your spec's role (from talent points, or the spec you picked); a Feral druid tanks in Bear Form
   local S = NS.spec and NS.spec()
   if S and (S.points > 0 or not S.auto) then
-    if x.cls == "DRUID" and S.role == "melee" then
-      local form = GetShapeshiftFormID and V(GetShapeshiftFormID)
-      if form == 5 or form == 8 then return "tank" end
-    end
+    if x.cls == "DRUID" and S.role == "melee" and NS.inTankStance and NS.inTankStance("DRUID") then return "tank" end
     return S.role
   end
-  local ohLink = GetInventoryItemLink("player", 17)
-  local shield = (x.r.blockSheet or 0) > 0 and ohLink
-  if auraOf("Righteous Fury") == true or (type(auraOf("Righteous Fury")) == "table") or (shield and (x.cls == "WARRIOR" or x.cls == "PALADIN")) then return "tank" end
-  local heal, sp, ap = x.r.heal or 0, x.r.holy or 0, x.r.ap or 0
-  if heal > sp + 30 then return "healer" end
-  if sp > ap / 2 then return "caster" end
+  -- no talents yet: your stance and gear, among the roles your class plays
+  if NS.guessRole then return NS.guessRole(x.r, x.cls) end
   return "melee"
 end
+NS.sheetRole = role -- for tests
 
 -- ---------------------------------------------------------------- the sheet
 function NS.makeSheet(K, parent, W0, H0, opts)
@@ -253,6 +273,20 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     b:SetPoint("TOPLEFT", 74 + (i - 1) * rw, -92)
     b:SetScript("OnClick", function() NS.DB().cfg.sheetRole = rl[1]; o.draw() end)
     roleBtns[rl[1]] = b
+  end
+  -- only the roles your class can play: a Mage sees Auto and Caster, a Warrior Auto, Tank and Melee
+  local function layRoles(cls)
+    local shown = {}
+    for _, rl in ipairs(ROLES) do
+      local ok = rl[1] == "auto" or not NS.canPlay or NS.canPlay(rl[1], cls)
+      roleBtns[rl[1]]:SetShown(ok and not opts.sims)
+      if ok then table.insert(shown, rl[1]) end
+    end
+    local w = rw
+    for i, k in ipairs(shown) do
+      local b = roleBtns[k]
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 74 + (i - 1) * w, -92); b:SetWidth(w - 1)
+    end
   end
   -- three headline tiles
   local tiles = {}
@@ -512,7 +546,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       table.insert(items, {"+10 Spirit", "+" .. f1(10 * x.mp5FromSpi / math.max(1, x.spi)) .. " mp5", 40, "faster mana regen while not casting"})
       table.insert(items, {"+10 Stamina", "+" .. n0(d10sta) .. " HP", 30, ""})
       if rl == "healer" then table.insert(items, {"+10 healing", "bigger heals", 50, "about +10 on each heal, more on long casts"})
-      else table.insert(items, {"+10 spell power", "bigger spells", 50, "Holy Shield, Consecration, Judgement and Holy Strike hit harder"}) end
+      else table.insert(items, {"+10 spell power", "bigger spells", 50, (SPELLS_HIT[x.cls] or "your spells") .. " hit harder"}) end
     end
     local mx = 1
     for _, it in ipairs(items) do mx = math.max(mx, it[3]) end
@@ -601,7 +635,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"stack", "Level " .. x.boss .. " boss", x.paperDPS and (f1(x.paperDPS * (hit / 100 + glance / 100 * 0.65 + crit / 100 * 2)) .. " real DPS") or "",
       {{"Miss", miss, SW[1][3]}, {"Dodge", dodge, SW[2][3]}, {"Glance", glance, {0.75, 0.6, 0.3}}, {"Crit", crit, SW[5][3]}, {"Hit", hit, SW[7][3]}}})
     table.insert(spec, {"sec", "Spells and threat"})
-    table.insert(spec, {"pair", "Holy damage", n0(r.holy), "Spell crit", pct(r.scrit)})
+    table.insert(spec, {"pair", x.spSchool .. " damage", n0(x.sp), "Spell crit", pct(r.scrit)})
     table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
     return spec
   end
@@ -629,25 +663,43 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local desc = C_Spell.GetSpellDescription and V(C_Spell.GetSpellDescription, id) or ""
         local lo, hi = desc:match("(%d+) to (%d+)")
         lo, hi = tonumber(lo), tonumber(hi)
+        -- a heal over time ("45 damage over 15 sec": Renew, Rejuvenation) gets duration / 15 of your healing, all of it at 15s or more;
+        -- on a heal that lands at once too (Regrowth) only the part that lands at once is counted
+        local hot, dur = desc:match("(%d+) [%a ]-over (%d+) sec")
+        hot, dur = tonumber(hot), tonumber(dur)
+        local absorb = tonumber(desc:match("[Aa]bsorb[^%d]-(%d+) damage") or "")
+        local whole = desc:find("maximum health") and r.hp or nil
         local cost
         local pc = C_Spell.GetSpellPowerCost and V(C_Spell.GetSpellPowerCost, id)
         if type(pc) == "table" and pc[1] then cost = pc[1].cost end
         local coeff = math.min(3.5, math.max(1.5, cast)) / 3.5
         local avg = lo and hi and ((lo + hi) / 2 + (r.heal or 0) * coeff) or nil
+        local over = false
+        if not avg and hot and dur and dur > 0 then avg, over = hot + (r.heal or 0) * math.min(1, dur / 15), true end
+        if not avg then avg = whole end
         local sub = {}
         if cast > 0 then table.insert(sub, string.format("%.1fs cast", cast)) else table.insert(sub, "instant") end
         if cost then table.insert(sub, n0(cost) .. " mana") end
-        if avg then
-          table.insert(sub, string.format("%s a heal", n0(avg)))
-          if cast > 0 then table.insert(sub, string.format("%s a second", n0(avg / cast))) end
+        if absorb and not avg then
+          table.insert(sub, string.format("absorbs %s", n0(absorb)))
+        elseif avg then
+          table.insert(sub, over and string.format("%s over %ds", n0(avg), dur) or string.format("%s a heal", n0(avg)))
+          if lo and hot and dur then table.insert(sub, string.format("then %s over %ds", n0(hot), dur)) end
+          if over then table.insert(sub, string.format("%s a second", n0(avg / dur)))
+          elseif cast > 0 then table.insert(sub, string.format("%s a second", n0(avg / cast))) end
           if cost and cost > 0 then table.insert(sub, string.format("%s per mana", f1(avg / cost))) end
           if cost and cost > 0 and r.mana then table.insert(sub, string.format("%d casts from full", math.floor(r.mana / cost))) end
         end
-        table.insert(spec, {"card", info.iconID or 134400, 1, name, avg and n0(avg) or "", C.gold, table.concat(sub, "  ·  ")})
+        table.insert(spec, {"card", info.iconID or 134400, 1, name, (avg and n0(avg)) or (absorb and n0(absorb)) or "", C.gold, table.concat(sub, "  ·  ")})
       end
     end
-    if not any then table.insert(spec, {"note", "No healing spells known yet."}) end
-    table.insert(spec, {"note", "A heal's size is its tooltip's base plus your healing times its cast-time share (cast time / 3.5s, 1.5s at least)."})
+    if not HEALSBY[x.cls] then
+      local mana = x.cls ~= "WARRIOR" and x.cls ~= "ROGUE"
+      table.insert(spec, {"note", string.format("%ss have no healing spells%s", (UnitClass("player")) or "Your class", mana and "; your mana and its regen are above." or ".")})
+    elseif not any then table.insert(spec, {"note", "No healing spells known yet."})
+    else
+      table.insert(spec, {"note", "A heal's size is its tooltip's base plus your healing times its cast-time share (cast time / 3.5s, 1.5s at least). A heal over time gets its duration / 15s of your healing."})
+    end
     return spec
   end
 
@@ -729,14 +781,14 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return spec
   end
 
-  function TAB.tal(x)
-    if x.cls ~= "PALADIN" then
-      local spec = {}
-      return TAB.talList(x, spec)
-    end
+  function TAB.tal(x, rl)
     local t = x.t
     local tal = readTalents()
-    local spec = {{"sec", "Procs and what they add"}}
+    -- the tanking section: for a tank, or anyone with a tanking talent the sheet reads (Holy Shield, Redoubt and the rest)
+    local any = false
+    for _, w in ipairs(TANK) do if w.pat and tal[w.n] and tal[w.n].rank > 0 then any = true end end
+    if rl ~= "tank" and not any then return TAB.talList(x, {}) end
+    local spec = {{"sec", any and "Procs and what they add" or "Damage taken"}}
     local hsInfo, hsA = tal["Holy Shield"], auraOf("Holy Shield")
     local hsP = pctFrom(WANT["Holy Shield"], 30)
     if hsInfo and hsInfo.rank > 0 then
@@ -761,7 +813,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"row", "Physical damage taken", string.format("%s from armor alone", pct(mult * 100)), pct(mult2 * 100)})
     table.insert(spec, {"pair", "Physical EHP", n0(t.ehp), "With talents up", n0((t.hp or 0) / math.max(0.05, mult2)), nil, C.gold})
     TAB.talList(x, spec)
-    table.insert(spec, {"note", "The game's character sheet counts talents and any proc that's up right now. Damage-taken reductions like Improved Righteous Fury and Iron Creed never show on it."})
+    if irfP or icP then
+      table.insert(spec, {"note", "The game's character sheet counts talents and any proc that's up right now. Damage-taken reductions like Improved Righteous Fury and Iron Creed never show on it."})
+    end
     return spec
   end
 
@@ -832,6 +886,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local tab = DB.cfg.sheetTab or "over"
     if not TAB[tab] then tab = "over" end
     local pick = DB.cfg.sheetRole or "auto"
+    local cls = select(2, UnitClass("player")) or "PALADIN"
+    if pick ~= "auto" and NS.canPlay and not NS.canPlay(pick, cls) then pick = "auto" end
+    layRoles(cls)
     for k, b in pairs(tabBtns) do
       local on = k == tab
       b.u:SetShown(on); local c = on and C.text or C.mute; b.t:SetTextColor(c[1], c[2], c[3])
@@ -857,7 +914,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         tile(3, "Expertise", pct(t.ex), "of 6.5%  ·  crit " .. (pct(r.mcrit) or "-"), t.ex >= 6.5 and C.gold or nil)
       elseif rl == "caster" then
         local sh = r.spellHit or 0
-        tile(1, "Spell power", "+" .. (n0(r.holy) or "0"), "+" .. (n0(r.heal) or "0") .. " healing", C.gold)
+        tile(1, "Spell power", "+" .. (n0(x.sp) or "0"), x.spSchool .. "  ·  +" .. (n0(r.heal) or "0") .. " healing", C.gold)
         tile(2, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil)
         tile(3, "Spell crit", pct(r.scrit, 2), "mana " .. (n0(r.mana) or "-"), {0.55, 0.6, 1})
       else

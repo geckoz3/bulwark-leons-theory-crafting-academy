@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- Talents, Healing and roles follow your class, not just Paladin:
+  - With no talent points, your spec comes from your stance and gear (Righteous Fury, Defensive Stance, Bear Form, healing or spell power), not always Protection. A Paladin with nothing else to go on still starts on Protection.
+  - `NS.spec()` also gives `id`, the class and tree together (`priest_holy`, `paladin_holy`), so a Holy Priest and a Holy Paladin can be told apart.
+  - Show as only offers the roles your class plays (a Mage: Auto and Caster; a Warrior: Auto, Tank and Melee).
+  - Caster tiles and the Offense tab show spell power in your spec's school (Fire, Frost, Shadow and so on), not always Holy.
+  - "+10 spell power" names your own class's spells.
+  - Talents tab: the damage-taken section shows for any tank or anyone with a tanking talent, not only Paladins; every class gets its talent list.
+  - Healing tab: heals over time (Renew, Rejuvenation) count duration / 15s of your healing; absorbs and Lay on Hands show their size; classes with no heals say so.
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).
