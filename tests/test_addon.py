@@ -182,6 +182,7 @@ page.mode = "plan"; page.draw()
 NS.DB().talentPlan = {}
 local n7 = T.nodes[7]
 local before = NS.DB().talentPlan[7]
+NS.DB().cfg.goals = {} -- earlier clicks (Stat weights' goal buttons pick goals) may have left Retribution a goal of its own
 NS.setSpec(3)
 local S3 = NS.spec()
 local cur3 = NS.W.current()
@@ -276,6 +277,30 @@ NS.DB().cfg.charView = "top"
 return #errs, errs[1] or ""
 """, ns)
 check("BiS list draws with OneForAll's picks", r[0] == 0, str(r))
+# 4j. the goal you pick drives the BiS list's OneForAll line and the Stat weights page
+r = L.execute("""local NS = ...
+local out = {}
+local function click(label) for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == label and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f); return true end end end
+NS.DB().cfg.spec = nil; NS.DB().cfg.charView = "bis"
+for _, g in ipairs({"threat", "dungeon", "avoid", "custom"}) do NS.W.pick(g); NS.ui.open("char"); NS.ui.refresh(); out[#out + 1] = NS.ui.bisNote() end
+NS.DB().cfg.spec = {PALADIN = 3}
+for _, g in ipairs({"ret", "retshock"}) do NS.W.pick(g); NS.ui.refresh(); out[#out + 1] = NS.ui.bisNote() end
+NS.DB().cfg.spec = nil; NS.DB().cfg.charView = "top"
+-- the weights page opens on your goal, follows it, and picks it back
+NS.W.pick("ehp"); NS.ui.open("weights"); out[#out + 1] = NS.weightsPage.sel
+NS.weightsPage.sel = "holy"; NS.weightsPage.draw(); out[#out + 1] = NS.weightsPage.sel
+NS.W.pick("threat"); NS.weightsPage.draw(); out[#out + 1] = NS.weightsPage.sel
+NS.W.pick("avoid"); NS.ui.open("char"); NS.ui.open("weights"); out[#out + 1] = NS.weightsPage.sel
+out[#out + 1] = tostring(NS.DB().weights.avoid)
+click("DPS (dungeon tanking)"); out[#out + 1] = (NS.W.current())
+click("Healing"); out[#out + 1] = (NS.W.current()) .. "/" .. NS.weightsPage.sel
+return table.concat(out, "|")
+""", ns)
+r = r.split("|")
+check("BiS list: OneForAll's list only for a goal it matches", r[:6] == ["blue: OneForAll's Protection BiS", "OneForAll has no DPS list", "blue: OneForAll's Protection BiS",
+      "OneForAll has no 440 Def list", "blue: OneForAll's Retribution BiS", "OneForAll has no Holy Shock list"], str(r[:6]))
+check("Stat weights opens on your goal and follows it", r[6:10] == ["ehp", "holy", "threat", "avoid"], str(r[6:10]))
+check("Stat weights: Avoid is fixed, picking a goal there picks it on Character", r[10:] == ["nil", "dungeon", "dungeon/holy"], str(r[10:]))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end

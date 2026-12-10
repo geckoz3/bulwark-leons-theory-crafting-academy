@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- The goal you pick drives everything: the **Stat weights** page opens on it and follows it (picking one of your
+  spec's goals there picks it on Character), and Avoid's fixed weights show there too.
+- **BiS list**: OneForAll's blue picks show only for a goal OneForAll has a list for (`oneForAll` in `goals.json`);
+  DPS, 440 Defense and Holy Shock say OneForAll has no list instead of showing Protection's or Retribution's.
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).

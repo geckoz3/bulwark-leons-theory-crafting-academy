@@ -882,12 +882,26 @@ end
 
 -- ---------------------------------------------------------------- the stat weights page
 -- Every goal's weights, editable. Edits re-rank every item at once (the planner, the tooltips).
+-- The page opens on the goal you picked on Character and follows it; picking one of your spec's goals here picks it there too.
+-- Avoid (with Protection) is built in: its weights show here but can't be edited.
 -- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string.
 -- rating per 1% at level 60, to show each weight per rating point too
 local RPER = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
 function NS.makeWeightsPage(K, P, W0, H0)
   local C, W, D = K.C, NS.W, NS.D
-  local o = {sel = "custom"}
+  local o = {sel = W.current()}
+  o.goal = o.sel
+  local AVOID = {name = "Avoidance", short = "Avoid", role = "tank", spec = "protection",
+    desc = "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility. Built in: these weights are fixed."}
+  local function goalOf(g) return g == "avoid" and AVOID or D.goals[g] end
+  -- the goals listed: every editable goal, with Avoid after Threat
+  local LIST = {}
+  for _, g in ipairs(W.EDITABLE) do
+    table.insert(LIST, g)
+    if g == "threat" then table.insert(LIST, "avoid") end
+  end
+  -- is g one of the goals your spec shows (so picking it here picks it on Character)?
+  local function inSpec(g) for _, e in ipairs(select(2, W.current())) do if e[1] == g then return true end end end
   local LW = 250
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT", 0, 0)
@@ -895,18 +909,22 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
   ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: the planner's top picks and the ranks in item tooltips.")
   local gb = {}
-  for i, g in ipairs(W.EDITABLE) do
-    local G = D.goals[g]
+  for i, g in ipairs(LIST) do
+    local G = goalOf(g)
     local b = K.button(left, "", LW - 32, 24)
     b:SetPoint("TOPLEFT", 16, -110 - (i - 1) * 27)
     b.g = g
-    b:SetScript("OnClick", function() o.sel = g; o.draw() end)
+    b:SetScript("OnClick", function()
+      o.sel = g
+      if inSpec(g) and g ~= W.current() then W.pick(g); o.goal = g; if NS.refreshAll then NS.refreshAll() end end
+      o.draw()
+    end)
     b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(G.name); GameTooltip:AddLine(G.desc or "", 1, 1, 1, true); GameTooltip:Show() end)
     b:SetScript("OnLeave", K.hideTip)
     gb[g] = b
   end
   local plate = K.button(left, "", LW - 32, 24)
-  plate:SetPoint("TOPLEFT", 16, -110 - #W.EDITABLE * 27 - 10)
+  plate:SetPoint("TOPLEFT", 16, -110 - #LIST * 27 - 10)
   plate:SetScript("OnClick", function() W.setPlate(NS.DB().cfg.customPlate == false); o.draw() end)
   local pn = K.text(left, 10, C.mute); pn:SetPoint("TOPLEFT", plate, "BOTTOMLEFT", 0, -6); pn:SetWidth(LW - 32); pn:SetWordWrap(true)
   pn:SetText("Custom ranks plate only for tanks; turn it off to rank any armor for another role.")
@@ -947,6 +965,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     K.border(e, C.line, 0.35)
     e.k = st[1]
     local function apply(self)
+      if o.sel == "avoid" then o.draw() return end
       local v = tonumber(((self:GetText() or ""):gsub(",", ".")))
       local cur = W.get(o.sel)[self.k] or 0
       if v and v ~= cur then W.set(o.sel, self.k, v) end
@@ -970,38 +989,48 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local bRes = K.button(right, "Reset to default", 140, 26); bRes:SetPoint("LEFT", bImp, "RIGHT", 8, 0)
   local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 8, 0)
   local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 36); status:SetWidth(RW - 32); status:SetWordWrap(true)
-  local function nameOf(g) return D.goals[g] and D.goals[g].name or g end
+  local function nameOf(g) return goalOf(g) and goalOf(g).name or g end
   bExp:SetScript("OnClick", function()
     NS.openBox("text", "Leon's Academy: " .. nameOf(o.sel) .. " weights", "Ctrl+C to copy. Anyone with Leon's Academy can paste it into Stat weights, Import.", W.export(o.sel))
   end)
   bImp:SetScript("OnClick", function()
     local g = o.sel
+    if g == "avoid" then return end
     NS.openBox("paste", "Leon's Academy: import into " .. nameOf(g), "Paste a Leon's Academy weights string or a Pawn string (Ctrl+V). It replaces the " .. nameOf(g) .. " weights; Reset to default brings them back.", "",
       function(str) local ok, msg = W.import(g, str); o.draw(); return ok, msg end)
   end)
-  bRes:SetScript("OnClick", function() W.reset(o.sel); status:SetText(nameOf(o.sel) .. " is back to its default weights."); o.draw() end)
+  bRes:SetScript("OnClick", function() if o.sel == "avoid" then return end; W.reset(o.sel); status:SetText(nameOf(o.sel) .. " is back to its default weights."); o.draw() end)
   bCopy:SetScript("OnClick", function()
+    if o.sel == "avoid" then return end
     local src = o.sel == "ehp" and "threat" or "ehp"
     W.setAll(o.sel, W.get(src)); status:SetText(nameOf(o.sel) .. " now starts from " .. nameOf(src) .. "'s weights."); o.draw()
   end)
 
   function o.draw()
     local DB = NS.DB()
-    if not D.goals[o.sel] then o.sel = W.EDITABLE[1] end
-    local G = D.goals[o.sel]
+    -- follow your goal: when it changes (on Character, or your spec changes), show it
+    local cur = W.current()
+    if cur ~= o.goal then o.goal = cur; o.sel = cur end
+    if not goalOf(o.sel) then o.sel = W.EDITABLE[1] end
+    local G = goalOf(o.sel)
+    local fixed = o.sel == "avoid"
     for g, b in pairs(gb) do
-      b:SetLabel((D.goals[g].name or g) .. (W.edited(g) and "  |cffffd35a(edited)|r" or ""))
+      b:SetLabel((goalOf(g).name or g) .. (W.edited(g) and "  |cffffd35a(edited)|r" or ""))
       b:SetOn(g == o.sel)
     end
     plate:SetLabel("Custom: plate only " .. (DB.cfg.customPlate ~= false and "ON" or "OFF"))
     plate:SetOn(DB.cfg.customPlate ~= false)
     capsB:SetLabel("Drop weights at caps: " .. (W.caps() and "ON" or "OFF")); capsB:SetOn(W.caps())
     rt:SetText(G.name)
-    rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. (W.edited(o.sel) and "your weights" or "default weights")))
+    -- whether this is the goal your gear is ranked by now, or another spec's
+    local whose = o.sel == cur and "your goal" or inSpec(o.sel) and "not picked" or (G.spec and G.spec ~= "any" and (G.spec .. " spec")) or "not picked"
+    rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. whose .. "  ·  " .. (fixed and "fixed weights" or W.edited(o.sel) and "your weights" or "default weights")))
     rd:SetText(G.desc or "")
     local w, def = W.get(o.sel), W.defaults(o.sel)
     for _, r in ipairs(rows) do
       local v, d = w[r.e.k], def[r.e.k]
+      if fixed and r.e:HasFocus() then r.e:ClearFocus() end
+      r.e:EnableMouse(not fixed)
       if not r.e:HasFocus() then r.e:SetText(v and tostring(math.floor(v * 1000 + 0.5) / 1000) or "") end
       local rp = RPER[r.e.k]
       r.l:SetText(r.st[2] .. "  |cff8a8a8a" .. (rp and ("/1%" .. (v and v ~= 0 and string.format(" · %s/rating", tostring(math.floor(v / rp * 1000 + 0.5) / 1000)) or "")) or (r.st[3] or "")) .. "|r")
@@ -1011,9 +1040,11 @@ function NS.makeWeightsPage(K, P, W0, H0)
     end
     bCopy:SetLabel(o.sel == "ehp" and "Start from Threat" or "Start from EHP")
     bRes:SetEnabled(W.edited(o.sel))
+    bImp:SetEnabled(not fixed); bCopy:SetEnabled(not fixed)
   end
   P.Refresh = function() o.draw() end
-  P:HookScript("OnShow", o.draw)
+  -- opening the page shows the goal you picked, even after browsing another
+  P:HookScript("OnShow", function() o.goal = W.current(); o.sel = o.goal; o.draw() end)
   NS.weightsPage = o
   return o
 end
