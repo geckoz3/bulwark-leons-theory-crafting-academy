@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
+  Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
+  or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.
+- A **Leon's Academy** button under the character screen's bottom right corner opens the whole window.
+- The sheet's x turned it off for good with no hint; it now says how to turn it back on, and it's switched back on once.
 - **Gear set** line on Character, under your name: the Equipment Manager set you have on (green), then your other
   sets (red when some of their items can't be reached). Hover it for each set's pieces worn, in bags and missing.
 

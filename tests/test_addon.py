@@ -241,6 +241,35 @@ return replaced and true or false, restored
 check("stat sheet replaces the character screen's stats", r[0], str(r))
 check("turning that off gives the game's stats back", r[1], str(r))
 
+# 4g2. WoW: Forever has no CharacterStatsPane: its stats are a list in the right pane, hidden on Equipment and Titles
+r = L.execute("""local NS = ...
+_G.CharacterStatsPane = nil
+local box = CreateFrame("Frame", "CharacterStatsPaneScrollBox", CharacterFrame)
+local vis = true
+box.SetAlpha = function(self, a) self.alpha = a end
+box.IsVisible = function() return vis end
+box.GetWidth = function() return 270 end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show()
+NS.ui.dock()
+local s = _G.BulwarkCharacterSheet
+local over = box.alpha == 0 and s:IsShown()
+vis = false; box.hooks.OnHide(box)
+local beside = box.alpha == 1 and s:IsShown()
+local btn = NS.charButton ~= nil
+_G.BulwarkWindow:Hide()
+if btn then NS.charButton.scripts.OnClick(NS.charButton) end
+local opened = _G.BulwarkWindow:IsShown()
+CharacterFrame:Hide(); NS.ui.dock()
+return over and true or false, beside and true or false, btn, opened and true or false, s:IsShown() and true or false
+""", ns)
+check("Forever: stat sheet covers the stats list on the Character tab", r[0], str(r))
+check("Forever: beside the window on Equipment and Titles, game's list back", r[1], str(r))
+check("Leon's Academy button on the character screen opens the window", r[2] and r[3], str(r))
+check("stat sheet hides with the character screen", not r[4], str(r))
+L3, ns3 = boot("{cfg = {charSheet = false}}")
+check("stat sheet turned back on once after the update", L3.execute("local NS = ...; return NS.DB().cfg.charSheet", ns3) is True)
+
 # 4h. the strip under the doll shows the goal's top five stats
 r = L.execute("""local NS = ...
 NS.DB().cfg.spec = nil
