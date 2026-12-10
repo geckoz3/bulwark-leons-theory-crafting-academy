@@ -38,11 +38,7 @@ Built around the Protection Paladin, with Retribution and Holy too. More classes
 **Stat weights you can see and change**
 - Default weights come from WoWSims Forever's sims where they exist, and the SIMS tab shows where every number comes from.
 - Hit and expertise stop counting once you're capped.
-- Edit any weight, share your own string, or import a Pawn string.
-
-**Works with your other addons**
-- Its own page in OneForAll, with OneForAll's BiS picks in tooltips, a LibDataBroker launcher (EllesmereUI and others) and a minimap button.
-- It never touches another addon's frames or saved data.
+- Edit any weight, and export or import weight strings to share them.
 
 ## Getting started
 1. Install it, then type **/reload** (or restart the game if it doesn't show up).
@@ -77,7 +73,7 @@ What changed, version by version, from the commit history. The player-facing not
 - **`all-class-items`**: item data for every class, filtered by what each class can wear and wield; the test
   workflow checks out with git itself (the repo uses SHA-256 commit ids).
 - **`class-aware-talents-healing-roles`**: Talents, Healing and roles follow your class.
-- **`goal-driven-weights-and-gear`**: the goal you pick drives the Stat weights page and the BiS list's OneForAll line.
+- **`goal-driven-weights-and-gear`**: the goal you pick drives the Stat weights page and the BiS list.
 - **`hit-dual-wield-ranged`**: dual-wield and ranged hit.
 - **`slot-filtered-gear-list`**: the gear list follows the slot you select.
 - **`gear-set-line`**: a Gear set line on Character shows your equipped Equipment Manager set.
@@ -105,7 +101,7 @@ What changed, version by version, from the commit history. The player-facing not
   Forever's own talent groups.
 - **2.6.0**: specs with their own goals, the Talents page (current and plan), the `/lab` command, a split sidebar.
 - **2.5.x**: WoWSims Forever as the default source (simmed EHP and Threat for Protection); research docs with a
-  recheck and `--compare` script; OneForAll BiS in tooltips; weights drop at caps; WoWSims Retribution weights;
+  recheck and `--compare` script; weights drop at caps; WoWSims Retribution weights;
   expertise in both units; the detailed README. Stamina gives 15 health (1 December 2026 server change), and
   expertise is read from the rating.
 - **2.4.0**: editable stat weights page with export and import.
