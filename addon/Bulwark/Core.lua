@@ -51,7 +51,8 @@ local function copy(t) local o = {} for k, v in pairs(t) do o[k] = v end return 
 local function initDB()
   BulwarkDB = BulwarkDB or {}
   DB = BulwarkDB
-  DB.plan = DB.plan or copy(D.preset)
+  -- the starter plan is Protection Paladin gear: other classes start empty
+  DB.plan = DB.plan or ((NS.playerClass() == "PALADIN") and copy(D.preset) or {})
   DB.ench = DB.ench or {}
   DB.stars = DB.stars or {}
   DB.pri = DB.pri or {}
@@ -83,8 +84,9 @@ local function keyFromLink(link)
   local id = tonumber(link:match("item:(%d+)"))
   local ench = tonumber(link:match("item:%d+:(%d+)"))
   local name = link:match("|h%[(.-)%]|h") or link:match("%[(.-)%]")
-  if name and BYNAME[name] then return BYNAME[name], ench, id end
+  -- the id first: some names are shared (class versions of one item); random suffixes are found by name
   if id and I[tostring(id)] then return tostring(id), ench, id end
+  if name and BYNAME[name] then return BYNAME[name], ench, id end
   return nil, ench, id
 end
 
@@ -652,18 +654,71 @@ function W.score(it, g, b)
   v = v + (w.df or 0) * band(b.def, df, -1e9, b.target) + (w.dfx or 0) * band(b.def, df, b.target, 1e9)
   return v
 end
+-- What each class can wear and wield (Data.lua's classes, from WoWSims Forever), as sets, built once per class
+NS.classSets = {}
+function NS.playerClass() return select(2, UnitClass("player")) or "PALADIN" end
+function NS.classInfo(cls)
+  cls = cls or NS.playerClass()
+  local c = NS.classSets[cls]
+  if c then return c end
+  local src = D.classes and D.classes[cls]
+  if not src then return nil end
+  c = {armor = {}, ranged = {}, weapons = {}, dw = src.dw, best = 0}
+  for _, a in ipairs(src.armor) do c.armor[a] = true; if a > c.best then c.best = a end end
+  for _, r in ipairs(src.ranged) do c.ranged[r] = true end
+  for _, w in ipairs(src.weapons) do c.weapons[w[1]] = w[2] end
+  c.shield = c.weapons[7] ~= nil
+  NS.classSets[cls] = c
+  return c
+end
+-- whether a class (yours if none given) can use an item: its class list, then its armor, weapon and ranged types.
+-- Weapon types: 5 held in off hand, 7 shield; hands: 3 off hand only, 4 two-hand.
+function NS.canUse(it, cls)
+  cls = cls or NS.playerClass()
+  local c = NS.classInfo(cls)
+  if not c or not it then return true end
+  if it.c then
+    local ok = false
+    for _, x in ipairs(it.c) do if x == cls then ok = true; break end end
+    if not ok then return false end
+  end
+  if it.a and it.s ~= "back" and not c.armor[it.a] then return false end
+  if it.wt then
+    local hands = c.weapons[it.wt]
+    if not hands or (it.h == 4 and hands < 2) then return false end
+    if it.h == 3 and it.wt ~= 5 and it.wt ~= 7 and not c.dw then return false end
+  end
+  if it.rt and not c.ranged[it.rt] then return false end
+  return true
+end
+-- the off hand and ranged slots are named for what your class puts there
+do
+  local c = NS.classInfo()
+  if c then
+    SLOTBYKEY.oh.n = (c.shield and not c.dw) and "Shield" or "Off hand"
+    SLOTBYKEY.relic.n = c.ranged[7] and "Libram" or c.ranged[8] and "Totem" or c.ranged[6] and "Idol" or "Ranged"
+  end
+end
+-- what a goal ranks: items your class can use, outside raids and PvP; tank goals (and Custom with "best armor only")
+-- take only the best armor your class wears; a class that carries a shield keeps its off hand for it when tanking or
+-- healing, so its tank and healing goals skip two-handers, and its tank goals rank only shields in the off hand
 local function eligible(it, g)
   if it.raid or it.g == "PvP" then return false end
+  if not NS.canUse(it) then return false end
   local G = D.goals and D.goals[g]
-  local plateOnly = g == "avoid" or (G and G.role == "tank")
-  if g == "custom" then plateOnly = DB.cfg.customPlate ~= false end
-  if plateOnly and ARMORSLOT[it.s] and it.a and it.a ~= 4 then return false end
+  local role = (g == "avoid") and "tank" or (G and G.role)
+  local bestOnly = role == "tank"
+  if g == "custom" then bestOnly = DB.cfg.customPlate ~= false end
+  local c = NS.classInfo()
+  if c and bestOnly and ARMORSLOT[it.s] and it.a and it.a ~= c.best then return false end
+  if c and c.shield and it.h == 4 and (role == "tank" or role == "heal") then return false end
+  if c and c.shield and role == "tank" and it.s == "oh" and it.wt ~= 7 then return false end
   return true
 end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
 function W.top(g, slot)
   local b = W.caps() and W.base(slot) or nil
-  local sig = b and string.format("%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.ex, b.def, b.target) or "off"
+  local sig = NS.playerClass() .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end

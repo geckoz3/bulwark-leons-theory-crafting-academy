@@ -26,14 +26,28 @@ def wing(zone, who):
         if any(who.startswith(n) or n.startswith(who) for n in names if who):
             return {'Stratholme':'Stratholme '+k,'Dire Maul':'Dire Maul '+k,'Blackrock Spire':('Lower' if k=='Lower' else 'Upper')+' Blackrock Spire'}[zone]
     return zone
-def usable(x):
-    ca = x.get('classAllowlist')
-    if ca and 2 not in ca: return False
+# what each class can wear and wield (tools/classes.json, from WoWSims Forever)
+CLASSES = json.load(open(os.path.join(HERE, 'classes.json')))['classes']
+def users(x):
+    """The class ids that can use an item: its class allowlist, then armor, weapon and ranged types."""
     t = x.get('type') or 0
-    if 1 <= t <= 12: return True
-    if t == 13: return x.get('weaponType') in (1,4,9,7) and x.get('handType') in (1,2,3) and not (x.get('weaponType') != 7 and x.get('handType') == 3)
-    if t == 14: return x.get('rangedWeaponType') == 7
-    return False
+    if not 1 <= t <= 14: return []
+    ca = x.get('classAllowlist')
+    out = []
+    for c in CLASSES.values():
+        if ca and c['id'] not in ca: continue
+        if x.get('armorType') and t != 4 and x['armorType'] not in c['armor']: continue
+        if t == 13:
+            wt, h = x.get('weaponType'), x.get('handType')
+            hands = c['weapons'].get(str(wt))
+            if not hands or h not in (1, 2, 3, 4): continue
+            if h == 4 and hands < 2: continue
+            # an off-hand-only weapon needs dual wield; shields and held-in-off-hand items don't
+            if h == 3 and wt not in (5, 7) and not c['dualWield']: continue
+        if t == 14 and x.get('rangedWeaponType') not in c['ranged']: continue
+        out.append(c['id'])
+    return out
+def usable(x): return bool(users(x))
 SLOT = {1:'head',2:'neck',3:'shoulder',4:'back',5:'chest',6:'wrist',7:'hands',8:'waist',9:'legs',10:'feet',11:'finger',12:'trinket'}
 MAP = {0:'sr',1:'ag',2:'st',3:'in',4:'hl',5:'sp',9:'hd',13:'sv',14:'ap',27:'ar',28:'ba',29:'hp',31:'mp',24:'bv',22:'df',32:'rA',33:'rF',34:'rR',35:'rN',36:'rS',39:'h5'}
 RATE = {17:('hi',10),18:('cr',14),21:('ex',10),23:('bl',5),25:('dg',12),26:('pa',15),19:('hs',10)}
@@ -49,12 +63,16 @@ DROPS = json.load(open(os.path.join(HERE, 'drops.json')))
 recs = []
 def add(x, name, stats, suffix=None):
     t = x['type']
-    slot = SLOT.get(t) or ('oh' if t == 13 and x.get('weaponType') == 7 else 'mh' if t == 13 else 'relic')
+    slot = SLOT.get(t) or ('oh' if t == 13 and x.get('handType') == 3 else 'mh' if t == 13 else 'relic')
     so = x.get('scalingOptions', {}).get('0', {})
     r = {'i': x['id'], 'n': name, 'q': x.get('quality', 0), 's': slot, 'l': so.get('ilvl', 0), 'st': stats}
     if x.get('icon'): r['ic'] = x['icon']
     if suffix: r['x'] = suffix[0]; r['xs'] = suffix[1]
     if x.get('armorType') and t not in (4,): r['a'] = x['armorType']
+    # class allowlist (WoWSims class ids), weapon type and hands, ranged type: the addon filters by your class
+    if x.get('classAllowlist'): r['c'] = sorted(x['classAllowlist'])
+    if t == 13: r['wt'] = x.get('weaponType'); r['h'] = x.get('handType')
+    if t == 14: r['rt'] = x.get('rangedWeaponType')
     if x.get('reqLvl'): r['r'] = x['reqLvl']
     if x.get('phase', 1) != 1: r['p'] = x['phase']
     if x.get('factionRestriction'): r['f'] = x['factionRestriction']
@@ -98,6 +116,7 @@ def add(x, name, stats, suffix=None):
 SUF = {s['id']: s for s in d['randomSuffixes']}
 # items the player owns or wears are kept even below the level/quality cut
 EXTRA = set(json.load(open(os.path.join(HERE, 'extra_ids.json'))))
+USERS = {}
 for x in d['items']:
     if not usable(x): continue
     so = x.get('scalingOptions', {}).get('0', {})
@@ -105,6 +124,7 @@ for x in d['items']:
     keep = x['id'] in EXTRA
     if not keep and not (x.get('reqLvl', 0) >= 50 or (not x.get('reqLvl') and lvl >= 55)): continue
     if not keep and not (x.get('quality', 0) >= 3 or (x.get('quality') == 2 and x['type'] in (12, 14))): continue
+    USERS[x['id']] = users(x)
     base = stats_of(so.get('stats', {}))
     if x.get('randomSuffixOptions'):
         rp = so.get('randPropPoints', 0)
@@ -113,7 +133,6 @@ for x in d['items']:
             if not sf: continue
             add_s = {i: v / 10000 * rp for i, v in enumerate(sf['stats']) if v}
             st = dict(base); st.update({k: st.get(k, 0) + v for k, v in stats_of(add_s).items()})
-            if not any(k in st for k in ('df', 'st', 'rF', 'rN', 'rS', 'rR', 'rA')): continue
             add(x, f"{x['name']} {sf['name']}", st, (sf['name'], sid))
     else:
         add(x, x['name'], base)
@@ -122,3 +141,4 @@ c = collections.Counter(r['s'] for r in recs)
 print(len(recs), dict(c))
 zc = collections.Counter(s[1] for r in recs for s in r['src'] if s[0] == 'drop' and s[3])
 print(zc.most_common(60))
+print('per class', {k: sum(1 for r in recs if c['id'] in USERS[r['i']]) for k, c in CLASSES.items()})

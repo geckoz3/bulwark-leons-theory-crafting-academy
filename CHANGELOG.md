@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- Item data for every class: cloth, leather and mail, every weapon type including two-handers and held-in-off-hand
+  items, wands, bows, guns, thrown, totems and idols, and every random suffix ("of the Owl" and the rest). 3,749 items, up from 1,905.
+- Rankings, the BiS list and the Set view show only what your class can wear and wield (WoWSims Forever's class rules).
+  Tank goals rank the best armor your class wears; a class that carries a shield skips two-handers for tank and healing goals and tanks with a shield.
+- The off-hand and ranged slots are named for your class (Shield, Off hand, Libram, Totem, Idol, Ranged), and only
+  paladins start with the Protection starter plan.
+- Custom's switch is now "best armor only" (was "plate only").
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).
