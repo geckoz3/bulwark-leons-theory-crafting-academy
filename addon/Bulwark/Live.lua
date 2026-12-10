@@ -34,6 +34,25 @@ local function crBonus(name)
   return V(GetCombatRatingBonus, cr)
 end
 
+-- The Equipment Manager's sets (the character screen's Equipment tab), in the game's order.
+-- Each: name, icon, id, on (every slot of it is worn), n (items in it), worn, bags, lost (can't be reached now).
+-- nil when the client has no Equipment Manager; an empty table when you've saved no sets.
+function Live.gearSets()
+  local ES = C_EquipmentSet
+  if not (ES and ES.GetEquipmentSetIDs and ES.GetEquipmentSetInfo) then return nil end
+  local ids = V(ES.GetEquipmentSetIDs)
+  if type(ids) ~= "table" then return nil end
+  local out = {}
+  for _, id in ipairs(ids) do
+    local name, icon, setID, on, n, worn, bags, lost = V(ES.GetEquipmentSetInfo, id)
+    if name then
+      table.insert(out, {name = name, icon = icon, id = setID or id, on = on and true or false,
+        n = n or 0, worn = worn or 0, bags = bags or 0, lost = lost or 0})
+    end
+  end
+  return out
+end
+
 -- The share of a physical hit armor takes off against an enemy of `level`, in percent: Forever works it out itself
 -- (C_PaperDollInfo.GetArmorEffectiveness); Classic's rule is the fallback.
 function Live.armorDR(armor, level)
