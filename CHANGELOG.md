@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0 (2026-12-10)
+- Weights drop at the caps: hit counts to 8% (16% spell for Shockadin), expertise to 6.5% (tanks: half to 14%), Defense to the crit-immune target, then its past-cap value. Items are judged against your stats without what you wear in their slot. Switch on the Stat weights page.
+- Retribution weights now come from WoWSims Forever's Unsealed Wrath sim (MIT).
+- Stat sheet: Avoidance shows miss + dodge + parry, with block and with Holy Shield up underneath; "Now and with your plan" on the Overview; resistances as coloured chips; empty swing-table entries hidden.
+- The Defense page is gone: the stat sheet (side tab) has all of it. `/blw stats` opens the sheet.
+- Fixes: Agility crit and Intellect spell crit read through the client's real calls; plan Health uses 15 per Stamina; plan expertise includes talents.
+- Docs: `docs/STATS.md` (conversions, caps, API calls), `docs/research/stat-weights.md`; skills `forever-stats` and `stat-weights`.
+
 ## 2.4.0 (2026-12-10)
 - Stat weights page (`/blw weights`): edit any goal's weights, Export a string to share, Import a Leon's Academy or Pawn string, Reset to default.
 - New Custom goal for your own or imported weights, with a plate-only switch.

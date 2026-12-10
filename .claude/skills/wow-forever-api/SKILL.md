@@ -5,9 +5,13 @@ description: Model-invoked. Facts about WoW Forever's client API (1.60.x, TOC 16
 
 # WoW Forever API notes
 
+Stat conversions, caps and the full call-to-field chart: `docs/STATS.md` (and the `forever-stats` skill).
+
 - Defense: `UnitDefenseSkill("player")` returns base, bonus. `UnitDefense` doesn't exist.
 - Armor reduction: `C_PaperDollInfo.GetArmorEffectiveness(armor, level)` (a fraction). Classic's formula is only a fallback.
 - Hit: `GetCombatRatingBonus(CR_HIT_MELEE) + GetHitModifier()`; spell hit with `CR_HIT_SPELL` + `GetSpellHitModifier()`.
+- Conversions return fractions: `GetCritChanceFromStat(2, agi)`, `GetSpellCritChanceFromStat(4, int)`, `GetDodgeChanceFromAttribute()`.
+  `GetExpertisePercent`, `GetCritChanceFromAgility` and `GetSpellCritChanceFromIntellect` don't exist here.
 - Secret values: in combat (inside instances especially) stats and auras can be secret. Test with `issecretvalue(v)`;
   `C_Secrets.ShouldSpellAuraBeSecret(spellID)` says if an aura will be hidden. A hidden aura reads as missing.
   Never do arithmetic or comparisons on a secret value.

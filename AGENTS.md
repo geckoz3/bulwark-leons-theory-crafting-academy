@@ -1,6 +1,7 @@
 # Working on Leon's Academy (Bulwark)
 
-Read `GLOSSARY.md` first: use its words in code, commits and conversation.
+Read `GLOSSARY.md` first: use its words in code, commits and conversation. Stat numbers and API calls: `docs/STATS.md`.
+Stat weight sources and research: `docs/research/stat-weights.md`. Read those before searching or researching.
 
 ## Layout and flow
 

@@ -137,17 +137,22 @@ local function snapshot()
   x.perSta = V(UnitHPPerStamina, "player") or 15
   local dfa = V(GetDodgeChanceFromAttribute)
   x.dodgeFromAgi = dfa and dfa * 100 or x.agi / 20
-  x.critFromAgi = V(GetCritChanceFromAgility, "player") or V(GetCritChanceFromStat, 2, x.agi) or x.agi / 20
-  x.scritFromInt = V(GetSpellCritChanceFromIntellect, "player") or x.int / 60
+  -- the client's conversions give fractions (GetCritChanceFromStat(2, agi) = 0.041 for 4.1%)
+  local cfa = V(GetCritChanceFromStat, 2, x.agi)
+  x.critFromAgi = cfa and cfa * 100 or x.agi / 19.8
+  local sfi = V(GetSpellCritChanceFromStat, 4, x.int)
+  x.scritFromInt = sfi and sfi * 100 or x.int / 59.9
+  x.apFromStrLive = V(GetAttackPowerForStat, 1, x.str)
   x.manaFromInt = math.min(20, x.int) + math.max(0, x.int - 20) * 15
   x.hpFromSta = math.min(20, x.sta) + math.max(0, x.sta - 20) * x.perSta
-  x.apFromStr = x.str * (CLASS_AP_STR[cls] or 1)
+  x.apFromStr = x.apFromStrLive or x.str * (CLASS_AP_STR[cls] or 1)
   x.apFromAgi = x.agi * (CLASS_AP_AGI[cls] or 0)
   x.bvFromStr = BLOCKERS[cls] and math.floor(x.str / 20) or 0
   local spMana = V(GetManaRegenFromSpirit)
   x.mp5FromSpi = spMana and spMana * 5 or x.spi / 4 + 3
-  local spHp = V(GetUnitHealthRegenRateFromSpirit, "player")
-  x.hp5FromSpi = spHp and spHp * 5 or x.spi * 0.75
+  -- per second; standing regen is a quarter lower than sitting
+  local spHp = V(GetHealthRegenFromSpirit)
+  x.hp5FromSpi = spHp and spHp * 0.75 * 5 or x.spi * 0.75
   -- offense
   local minD, maxD = V(UnitDamage, "player")
   local speed = V(UnitAttackSpeed, "player")
@@ -378,6 +383,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local r = get("stack", MAKE.stack)
         r.l:SetText(e[2]); r.v:SetText(e[3] or "")
         local x, W = 0, SR - 8
+        local segs = {}
+        for _, sg in ipairs(e[4]) do if sg[2] > 0.005 then table.insert(segs, sg) end end
+        e = {e[1], e[2], e[3], segs}
         for i, sg in ipairs(e[4]) do
           local w = W * math.max(0, sg[2]) / 100
           local s = r.segs[i]
@@ -492,11 +500,26 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local mx = 1
     for _, it in ipairs(items) do mx = math.max(mx, it[3]) end
     for _, it in ipairs(items) do table.insert(spec, {"bar", it[1], it[2], it[3] / mx, nil, it[4]}) end
-    table.insert(spec, {"sec", "Plan check"})
     local pt = NS.planStats and NS.planStats() or nil
     if pt then
-      table.insert(spec, {"pair", "Defense now", tostring(t.def), "With your plan", tostring(pt.def), nil, pt.def >= pt.target and C.gold or nil})
-      table.insert(spec, {"pair", "Uncrushable", pct(t.avoid), "With your plan", pct(pt.avoid), nil, pt.avoid >= 102.4 and C.gold or nil})
+      table.insert(spec, {"sec", "Now and with your plan"})
+      local function line(name, a, b, good, fmt, better)
+        local up = b > a + 0.001
+        local down = b < a - 0.001
+        local col = (up == better and up) and C.green or ((down == better and down) and C.green) or ((up or down) and C.red) or nil
+        if not up and not down then col = nil end
+        table.insert(spec, {"row", name, nil, fmt(a) .. "  |cff8a8a8a>|r  " .. fmt(b), (good and good(b)) and C.gold or col})
+      end
+      local P2 = function(v) return pct(v, 2) end
+      line("Defense", t.def, pt.def, function(v) return v >= pt.target end, function(v) return tostring(math.floor(v)) .. "/" .. pt.target end, true)
+      line("Boss crits you", t.crit, pt.crit, function(v) return v <= 0 end, P2, false)
+      line("Miss + dodge + parry", t.miss + t.dodge + t.parry, pt.miss + pt.dodge + pt.parry, nil, P2, true)
+      line("With block (uncrushable 102.4%)", t.avoid, pt.avoid, function(v) return v >= 102.4 end, P2, true)
+      line("Hit", t.hit, pt.hit, function(v) return v >= t.hitCap end, P2, true)
+      line("Expertise", t.ex, pt.ex, function(v) return v >= 6.5 end, P2, true)
+      line("Health", t.hp, pt.hp, nil, n0, true)
+      line("Effective health", t.ehp, pt.ehp, nil, n0, true)
+      table.insert(spec, {"note", "Your plan: your character sheet with the plan's items swapped in (Wearing / Plan on the Character page)."})
     end
     return spec
   end
@@ -515,15 +538,18 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       short > 0 and C.line or C.gold, short > 0 and string.format("%d short: bosses crit you %s of the time", short, pct(t.crit)) or "Bosses can't crit you"})
     table.insert(spec, {"pair", "Dodge", pct(r.dodgeSheet, 2), "Parry", pct(r.parrySheet, 2)})
     table.insert(spec, {"pair", "Block", pct(r.blockSheet, 2), "Block value", n0(r.bv)})
-    local names = {"Fire", "Nat", "Frost", "Shad", "Arc"}
-    local rs, rm = {}, {}
-    for i, v in ipairs(x.res) do table.insert(rs, names[i] .. " " .. v[1]); table.insert(rm, names[i] .. " " .. f1(v[2]) .. "%") end
-    table.insert(spec, {"row", "Resist", nil, table.concat(rs, "  ")})
-    table.insert(spec, {"row", "Resisted (boss)", "average, of spell damage", table.concat(rm, "  ")})
+    local RC = {"|cffff7d3a", "|cff5ee05e", "|cff7ec8ff", "|cffb47cff", "|cfff2a8ff"}
+    local FULL = {"Fire", "Nature", "Frost", "Shadow", "Arcane"}
+    local chips = {}
+    for i, v in ipairs(x.res) do table.insert(chips, RC[i] .. FULL[i] .. "|r " .. v[1] .. "  |cff8a8a8a" .. f1(v[2]) .. "%|r") end
+    table.insert(spec, {"row", "Resistances", "points, and the average a boss's spells lose to them", ""})
+    table.insert(spec, {"chips", chips})
     table.insert(spec, {"row", "Health regen", "out of combat", (x.hp5FromSpi and (math.floor(x.hp5FromSpi + 0.5) .. " per 5s")) or nil})
     table.insert(spec, {"sec", "When you're swung at"})
-    table.insert(spec, {"stack", "Level " .. (r.level or 60) .. " enemy", "avoid " .. pct(x.s60.avoid), swingSegs(x.s60)})
-    table.insert(spec, {"stack", "Raid boss (level " .. x.boss .. ")", "avoid " .. pct(x.sBoss.avoid), swingSegs(x.sBoss)})
+    local function av(s2) return string.format("avoid %s  |cff8a8a8a%s with block|r", pct(s2.miss + s2.dodge + s2.parry), pct(s2.avoid)) end
+    table.insert(spec, {"stack", "Level " .. (r.level or 60) .. " enemy", av(x.s60), swingSegs(x.s60)})
+    table.insert(spec, {"stack", "Raid boss (level " .. x.boss .. ")", av(x.sBoss), swingSegs(x.sBoss)})
+    table.insert(spec, {"note", "Avoid is miss, dodge and parry: those swings do nothing. A block still lands, less your block value, so it's counted apart. Other stat sheets often show avoid against an enemy your own level; a level " .. x.boss .. " boss takes " .. pct((x.boss - (r.level or 60)) * 0.2, 1) .. " off each of miss, dodge, parry and block."})
     table.insert(spec, {"bar", "Uncrushable", pct(x.sBoss.avoid) .. " / 102.4%", x.sBoss.avoid / 102.4, x.sBoss.avoid >= 102.4 and C.gold or nil,
       x.sBoss.avoid >= 102.4 and "No crushing blows" or string.format("%s short: a boss's swing can still crush you (150%% damage)", pct(102.4 - x.sBoss.avoid))})
     return spec
@@ -732,7 +758,13 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0))
         tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1})
       else
-        tile(1, "Avoidance", pct(x.sBoss.avoid, 2), string.format("vs a level %d boss  ·  +%s blocked", x.boss, pct(x.sBoss.block, 2)), C.line)
+        local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
+        local sub = string.format("%s with block, vs level %d", pct(x.sBoss.avoid, 2), x.boss)
+        local hsInfo = readTalents()["Holy Shield"]
+        if hsInfo and hsInfo.rank > 0 and type(auraOf("Holy Shield")) ~= "table" then
+          sub = sub .. string.format("\n%s with Holy Shield up", pct(x.sBoss.avoid + (pctFrom(WANT["Holy Shield"], 30) or 30), 2))
+        end
+        tile(1, "Avoidance", pct(mdp, 2), sub, C.line)
         tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})
         if tab == "def" then tile(3, "Vs spells", n0(x.ehpSpell), "best school " .. pct(x.bestRes, 0))
         else tile(3, "Mana", n0(r.mana), "", {0.55, 0.6, 1}) end
@@ -773,6 +805,11 @@ function NS.makeWeightsPage(K, P, W0, H0)
   plate:SetScript("OnClick", function() W.setPlate(NS.DB().cfg.customPlate == false); o.draw() end)
   local pn = K.text(left, 10, C.mute); pn:SetPoint("TOPLEFT", plate, "BOTTOMLEFT", 0, -6); pn:SetWidth(LW - 32); pn:SetWordWrap(true)
   pn:SetText("Custom ranks plate only for tanks; turn it off to rank any armor for another role.")
+  local capsB = K.button(left, "", LW - 32, 24)
+  capsB:SetPoint("TOPLEFT", pn, "BOTTOMLEFT", 0, -14)
+  capsB:SetScript("OnClick", function() W.setCaps(not W.caps()); o.draw() end)
+  local cn = K.text(left, 10, C.mute); cn:SetPoint("TOPLEFT", capsB, "BOTTOMLEFT", 0, -6); cn:SetWidth(LW - 32); cn:SetWordWrap(true)
+  cn:SetText("On: hit stops counting at the cap (8% melee, 16% spell), expertise at 6.5% (14% for tanks) and Defense drops to its past-cap value at 440. Items are judged against your stats without what you wear in that slot.")
 
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)
@@ -791,8 +828,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local perCol = math.ceil(#W.STATS / 2)
   for i, st in ipairs(W.STATS) do
     local col, rr = math.floor((i - 1) / perCol), (i - 1) % perCol
-    local x, y = 16 + col * (colW + 16), -114 - rr * 25
-    local r = CreateFrame("Frame", nil, right); r:SetSize(colW, 23); r:SetPoint("TOPLEFT", x, y)
+    local x, y = 16 + col * (colW + 16), -114 - rr * 23
+    local r = CreateFrame("Frame", nil, right); r:SetSize(colW, 21); r:SetPoint("TOPLEFT", x, y)
     r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
     r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 6, 0)
     r.l:SetText(st[2] .. (st[3] and ("  |cff8a8a8a" .. st[3] .. "|r") or ""))
@@ -817,9 +854,9 @@ function NS.makeWeightsPage(K, P, W0, H0)
     r.d = K.text(r, 10, C.mute); r.d:SetPoint("RIGHT", -4, 0); r.d:SetJustifyH("RIGHT")
     rows[i] = r
   end
-  local by = -114 - perCol * 25 - 14
+  local by = -114 - perCol * 23 - 10
   local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
-  note:SetText("Hit, crit, expertise, dodge, parry and block are per 1%, as items show them in Forever. Hit counts up to your cap. Tank goals give Defense 1 a point because they hold the crit cap. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
+  note:SetText("Hit, crit, expertise, dodge, parry and block are per 1%, as items show them in Forever. Each goal's scale is its own: only the ratios inside a goal matter. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
   local btnY = by - 52
   local bExp = K.button(right, "Export", 110, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY)
   local bImp = K.button(right, "Import", 110, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 8, 0)
@@ -851,6 +888,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     end
     plate:SetLabel("Custom: plate only " .. (DB.cfg.customPlate ~= false and "ON" or "OFF"))
     plate:SetOn(DB.cfg.customPlate ~= false)
+    capsB:SetLabel("Drop weights at caps: " .. (W.caps() and "ON" or "OFF")); capsB:SetOn(W.caps())
     rt:SetText(G.name)
     rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. (W.edited(o.sel) and "your weights" or "default weights")))
     rd:SetText(G.desc or "")

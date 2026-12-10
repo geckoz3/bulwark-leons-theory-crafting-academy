@@ -345,8 +345,8 @@ local function projected(live, m)
   t.block = live.block > 0 and math.max(0, live.block + dd * 0.04 + d("bl")) or 0
   t.avoid = t.miss + t.dodge + t.parry + t.block
   t.hit = live.hit + d("hi")
-  t.ex = b.ex or 0
-  t.hp = live.hp + d("st") * 10 + d("hp")
+  t.ex = (live.ex or 0) + d("ex")
+  t.hp = live.hp + d("st") * ((UnitHPPerStamina and UnitHPPerStamina("player")) or 15) + d("hp")
   t.armor = live.armor + d("ar") + d("ba")
   local L = NS.DB().cfg.boss
   t.dr = NS.Live.armorDR(t.armor, L)
@@ -683,90 +683,8 @@ bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh() end)
 bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh() end)
 
 -- ---------------------------------------------------------------- Defense: what you wear vs your plan
-local P2 = addPage("defense", "Defense", "Interface\\Icons\\Spell_Holy_DevotionAura")
-local function statPanel(x, ttl)
-  local CWD = (MW - 14) / 2
-  local SWD = CWD - 32
-  local c = card(P2, CWD, MH)
-  c:SetPoint("TOPLEFT", x, 0)
-  local o = {}
-  local t0 = text(c, 18, C.text, "", TITLEFONT); t0:SetPoint("TOPLEFT", 16, -12); t0:SetText(ttl)
-  o.def = text(c, 38, C.text, "OUTLINE"); o.def:SetPoint("TOPLEFT", 14, -40)
-  o.cap = text(c, 15, C.mute); o.cap:SetPoint("BOTTOMLEFT", o.def, "BOTTOMRIGHT", 6, 6)
-  o.vd = text(c, 12, C.gold); o.vd:SetPoint("TOPLEFT", o.def, "BOTTOMLEFT", 2, -4)
-  o.bar = bar(c, SWD, 10); o.bar:SetPoint("TOPLEFT", 16, -114)
-  o.mark = tex(o.bar, "OVERLAY", C.gold); o.mark:SetSize(2, 18)
-  local a = text(c, 9, C.mute); a:SetPoint("TOPLEFT", o.bar, "BOTTOMLEFT", 0, -4); a:SetText("300")
-  local b = text(c, 9, C.mute); b:SetPoint("TOPRIGHT", o.bar, "BOTTOMRIGHT", 0, -4); b:SetText("470")
-  o.markT = text(c, 9, C.gold)
-  o.swL = label(c, "Boss swing table"); o.swL:SetPoint("TOPLEFT", 16, -150)
-  o.sw = CreateFrame("Frame", nil, c); o.sw:SetSize(SWD, 14); o.sw:SetPoint("TOPLEFT", 16, -166)
-  o.swT, o.leg = {}, {}
-  for i, s in ipairs(SWING) do
-    o.swT[i] = tex(o.sw, "ARTWORK", s[3])
-    local lg = CreateFrame("Frame", nil, c)
-    lg:SetSize(SWD / 2, 14)
-    lg:SetPoint("TOPLEFT", 16 + ((i - 1) % 2) * (SWD / 2), -190 - math.floor((i - 1) / 2) * 17)
-    local dot = tex(lg, "ARTWORK", s[3]); dot:SetSize(8, 8); dot:SetPoint("LEFT")
-    lg.t = text(lg, 11, C.text); lg.t:SetPoint("LEFT", 13, 0)
-    o.leg[i] = lg
-  end
-  local cl = label(c, "Caps"); cl:SetPoint("TOPLEFT", 16, -268)
-  o.caps = {}
-  for i, n in ipairs({"Hit", "Expertise", "Uncrushable"}) do
-    local y = -286 - (i - 1) * 32
-    local l = text(c, 12, C.text); l:SetPoint("TOPLEFT", 16, y); l:SetText(n)
-    local v = text(c, 12, C.text); v:SetPoint("TOPRIGHT", -16, y); v:SetJustifyH("RIGHT")
-    local bb = bar(c, SWD, 4); bb:SetPoint("TOPLEFT", 16, y - 18)
-    o.caps[i] = {v = v, b = bb}
-  end
-  local tl = label(c, "Totals"); tl:SetPoint("TOPLEFT", 16, -390)
-  o.tot = {}
-  for i, n in ipairs({"Health", "Physical EHP", "Armor", "Avoidance (miss, dodge, parry)"}) do
-    local tx, ty = 16 + ((i - 1) % 2) * (SWD / 2), -408 - math.floor((i - 1) / 2) * 44
-    local v = text(c, 18, C.text); v:SetPoint("TOPLEFT", tx, ty)
-    local l = text(c, 10, C.mute); l:SetPoint("TOPLEFT", tx, ty - 22); l:SetText(n)
-    o.tot[i] = v
-  end
-  o.foot = text(c, 10, C.mute); o.foot:SetPoint("BOTTOMLEFT", 16, 12); o.foot:SetPoint("RIGHT", -16, 0)
-  function o:Draw(t, foot)
-    local short = t.target - t.def
-    self.def:SetText(tostring(t.def)); self.def:SetTextColor(unpack(short > 0 and C.text or C.gold))
-    self.cap:SetText("/ " .. t.target .. " Defense")
-    self.vd:SetText(verdict(t))
-    self.bar:Set((t.def - 300) / 170, short > 0 and C.line or C.gold)
-    self.mark:ClearAllPoints(); self.mark:SetPoint("CENTER", self.bar, "LEFT", SWD * (t.target - 300) / 170, 0)
-    self.markT:ClearAllPoints(); self.markT:SetPoint("TOP", self.mark, "BOTTOM", 0, -1); self.markT:SetText(t.target)
-    self.swL:SetText(string.upper("Boss swing table · level " .. NS.DB().cfg.boss))
-    local sw, x = swingOf(t), 0
-    for i, s in ipairs(SWING) do
-      local v = sw[s[1]] or 0
-      local w = SWD * v / 100
-      self.swT[i]:ClearAllPoints()
-      if w >= 0.5 then self.swT[i]:Show(); self.swT[i]:SetPoint("TOPLEFT", self.sw, "TOPLEFT", x, 0); self.swT[i]:SetSize(w, 14) else self.swT[i]:Hide() end
-      x = x + w
-      self.leg[i].t:SetText(string.format("%s  |cffffffff%s%%|r", s[2], NS.f1(v)))
-    end
-    local cv = {{t.hit, t.hitCap}, {t.ex, 6.5}, {t.avoid, 102.4}}
-    for i, cc in ipairs(self.caps) do
-      local v, cap = cv[i][1], cv[i][2]
-      cc.v:SetText(string.format("%s%s|r / %s%%", v >= cap and GOLD or "|cffffffff", NS.f1(v), NS.f1(cap)))
-      cc.b:Set(v / cap, v >= cap and C.gold or C.line)
-    end
-    self.tot[1]:SetText(num(t.hp)); self.tot[2]:SetText(num(t.ehp))
-    self.tot[3]:SetText(string.format("%s |cff9a8a96%s%%|r", num(t.armor), NS.f1(t.dr)))
-    self.tot[4]:SetText(NS.f1(t.miss + t.dodge + t.parry) .. "%")
-    self.foot:SetText(foot)
-  end
-  return o
-end
-local spWear = statPanel(0, "What you wear")
-local spPlan = statPanel((MW - 14) / 2 + 14, "Your plan")
-function P2:Refresh()
-  local live = NS.liveStats()
-  spWear:Draw(live, "Live from your character sheet.")
-  spPlan:Draw(projected(live, "plan"), "Your sheet with the plan's items swapped in.")
-end
+-- the plan's numbers for the stat sheet (what you'd have with the plan's items swapped in)
+NS.planStats = function() return projected(NS.liveStats(), "plan") end
 
 -- ---------------------------------------------------------------- Best runs
 local P3 = addPage("runs", "Best runs", "Interface\\Icons\\INV_Misc_Map_01")
@@ -1151,10 +1069,10 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", settings = "sync", stats = "defense", weight = "weights", ep = "weights"}
+local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", settings = "sync", weight = "weights", ep = "weights"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
-  open = function(tab) win:Show(); tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
+  open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
   suggest = function(slot) if slot and NS.SLOTBYKEY[slot] then sel = slot end; win:Show(); showPage("char") end,
   refresh = refresh,
   minimap = minimapButton,

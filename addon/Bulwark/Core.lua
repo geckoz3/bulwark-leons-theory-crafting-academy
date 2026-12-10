@@ -597,31 +597,39 @@ end
 -- Item rankings are worked out here from whichever weights are in force, so an edit re-ranks everything.
 local W = {}
 W.STATS = {
-  {"st", "Stamina"}, {"hp", "Health"}, {"ar", "Armor"}, {"ba", "Bonus armor"}, {"df", "Defense", "per point"},
+  {"st", "Stamina"}, {"hp", "Health"}, {"ar", "Armor"}, {"ba", "Bonus armor"}, {"df", "Defense to the cap", "per point"},
   {"dg", "Dodge", "per 1%"}, {"pa", "Parry", "per 1%"}, {"bl", "Block", "per 1%"}, {"bv", "Block value"},
-  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit", "per 1%"}, {"cr", "Crit", "per 1%"},
-  {"ex", "Expertise", "per 1%"}, {"sp", "Spell damage"}, {"hd", "Holy damage"}, {"hl", "Healing"}, {"in", "Intellect"},
-  {"sv", "Spirit"}, {"mp", "Mana per 5"}, {"h5", "Health per 5"},
+  {"dfx", "Defense past the cap", "per point"},
+  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit to the cap", "per 1%"}, {"cr", "Crit", "per 1%"},
+  {"ex", "Expertise to 6.5%", "per 1%"}, {"ex2", "Expertise 6.5-14%", "per 1%"}, {"sp", "Spell damage"}, {"hd", "Holy damage"},
+  {"hl", "Healing"}, {"in", "Intellect"}, {"sv", "Spirit"}, {"mp", "Mana per 5"}, {"h5", "Health per 5"},
 }
 W.KNOWN = {}
 for _, st in ipairs(W.STATS) do W.KNOWN[st[1]] = st end
 W.EDITABLE = {}
 for _, k in ipairs(D.goalOrder or {}) do if D.goals[k] then table.insert(W.EDITABLE, k) end end
 local ARMORSLOT = {head = true, shoulder = true, chest = true, wrist = true, hands = true, waist = true, legs = true, feet = true}
+-- Caps: hit is worth its weight up to the hit cap and nothing after; expertise is worth "ex" to 6.5% (no more dodges),
+-- "ex2" from 6.5% to 14% (fewer parries, which only matter from the front) and nothing after; Defense is worth "df" up
+-- to the crit-immune target and "dfx" after. An item is valued against your stats without what you wear in its slot.
 function W.defaults(g)
-  if g == "avoid" then return {df = 0.16, dg = 1, pa = 1, bl = 1, ag = 0.05} end
+  if g == "avoid" then return {df = 0.16, dfx = 0.16, dg = 1, pa = 1, bl = 1, ag = 0.05} end
   local G = D.goals and D.goals[g]
   if not G then return {} end
   local w = copy(G.w or {})
   if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
-  local df = G.keepDef and 1 or (G.defAfter or 0)
-  if df ~= 0 then w.df = (w.df or 0) + df end
+  local after = G.defAfter or 0
+  local df = G.keepDef and 1 or after
+  if df ~= 0 then w.df = df end
+  if after ~= 0 then w.dfx = after end
+  if w.ex and G.role == "tank" then w.ex2 = w.ex / 2 end
   return w
 end
 function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
 function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
+function W.caps() return DB.cfg.caps ~= false end
 local wcache = {}
-local function changed(g) wcache[g] = nil; if NS.refreshAll then NS.refreshAll() end end
+local function changed(g) if g then wcache[g] = nil else wcache = {} end; if NS.refreshAll then NS.refreshAll() end end
 function W.set(g, k, v)
   local c = DB.weights[g] or W.defaults(g)
   c[k] = (v and v ~= 0) and v or nil
@@ -631,11 +639,50 @@ end
 function W.setAll(g, w) DB.weights[g] = w; changed(g) end
 function W.reset(g) DB.weights[g] = nil; changed(g) end
 function W.setPlate(on) DB.cfg.customPlate = on; changed("custom") end
-function W.score(it, g)
+function W.setCaps(on) DB.cfg.caps = on; changed() end
+-- spell hit counts for Shockadin; melee hit for the rest
+local function spellGoal(g) local G = D.goals and D.goals[g]; return G and G.hitKind == "spell" end
+-- your hit, expertise and Defense without what you wear in a slot type (read once a second at most)
+local baseAt, baseLive = -1, nil
+local INVOF = {head = 1, neck = 2, shoulder = 3, chest = 5, waist = 6, legs = 7, feet = 8, wrist = 9, hands = 10, finger = 11,
+  trinket = 13, back = 15, mainhand = 16, onehand = 16, twohand = 16, shield = 17, offhand = 17, holdable = 17, relic = 18, ranged = 18}
+function W.base(slot)
+  local tnow = GetTime and GetTime() or 0
+  if not baseLive or tnow - baseAt > 1 then baseLive = liveStats(); baseAt = tnow end
+  local t = baseLive
+  local b = {hit = t.hit or 0, shit = (t.live and t.live.spellHit) or t.hit or 0, ex = t.ex or 0, def = t.def or 300,
+    hitCap = t.hitCap or 8, target = t.target or 440}
+  local inv = INVOF[slot]
+  local link = inv and GetInventoryItemLink("player", inv)
+  if link then
+    local k = keyFromLink(link)
+    local st = (k and I[k] and I[k].st) or (NS.Live and NS.Live.itemStats(link)) or {}
+    b.hit = b.hit - (st.hi or 0); b.shit = b.shit - (st.hi or 0); b.ex = b.ex - (st.ex or 0); b.def = b.def - (st.df or 0)
+  end
+  return b
+end
+-- the share of `amount` that lands between `from` and `upto`, starting at `start`
+local function band(start, amount, from, upto)
+  local lo, hi = math.max(start, from), math.min(start + amount, upto)
+  return math.max(0, hi - lo)
+end
+function W.score(it, g, b)
   local s = it and it.st
   if not s then return 0 end
+  local w = W.get(g)
   local v = 0
-  for k, w in pairs(W.get(g)) do v = v + w * (s[k] or 0) end
+  for k, x in pairs(w) do
+    if k ~= "hi" and k ~= "ex" and k ~= "ex2" and k ~= "df" and k ~= "dfx" then v = v + x * (s[k] or 0) end
+  end
+  local hi, ex, df = s.hi or 0, s.ex or 0, s.df or 0
+  if not b then
+    return v + (w.hi or 0) * hi + (w.ex or 0) * ex + (w.df or 0) * df
+  end
+  local hb = spellGoal(g) and b.shit or b.hit
+  local hcap = spellGoal(g) and 16 or b.hitCap
+  v = v + (w.hi or 0) * band(hb, hi, -1e9, hcap)
+  v = v + (w.ex or 0) * band(b.ex, ex, -1e9, 6.5) + (w.ex2 or 0) * band(b.ex, ex, 6.5, 14)
+  v = v + (w.df or 0) * band(b.def, df, -1e9, b.target) + (w.dfx or 0) * band(b.def, df, b.target, 1e9)
   return v
 end
 local function eligible(it, g)
@@ -646,22 +693,24 @@ local function eligible(it, g)
   if plateOnly and ARMORSLOT[it.s] and it.a and it.a ~= 4 then return false end
   return true
 end
--- the best 15 items for a slot type under a goal: {key, v, n}
+-- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
 function W.top(g, slot)
+  local b = W.caps() and W.base(slot) or nil
+  local sig = b and string.format("%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.ex, b.def, b.target) or "off"
   wcache[g] = wcache[g] or {}
-  local l = wcache[g][slot]
-  if l then return l end
-  l = {}
+  local c = wcache[g][slot]
+  if c and c.sig == sig then return c.l end
+  local l = {}
   for key, it in pairs(I) do
     if it.s == slot and eligible(it, g) then
-      local v = W.score(it, g)
+      local v = W.score(it, g, b)
       if v > 0 then table.insert(l, {key = key, v = v, df = it.st and it.st.df or 0}) end
     end
   end
-  table.sort(l, function(a, b) if a.v ~= b.v then return a.v > b.v end; if a.df ~= b.df then return a.df > b.df end; return a.key < b.key end)
+  table.sort(l, function(a, c2) if a.v ~= c2.v then return a.v > c2.v end; if a.df ~= c2.df then return a.df > c2.df end; return a.key < c2.key end)
   for i = #l, 16, -1 do l[i] = nil end
   for i, e in ipairs(l) do e.n = i end
-  wcache[g][slot] = l
+  wcache[g][slot] = {sig = sig, l = l}
   return l
 end
 function W.rank(key, g)
@@ -715,6 +764,8 @@ end
 function W.import(g, str)
   local w, name, skipped = W.parse(str)
   if not w then return false, name end
+  -- a string without past-cap values (Pawn has none): tank goals keep half the expertise weight from 6.5% to 14%
+  if w.ex and w.ex2 == nil and D.goals[g] and D.goals[g].role == "tank" then w.ex2 = w.ex / 2 end
   W.setAll(g, w)
   local msg = string.format("%s weights now from %s", D.goals[g] and D.goals[g].name or g, (name and name ~= "") and ('"' .. name .. '"') or "your string")
   if skipped and #skipped > 0 then msg = msg .. " (skipped: " .. table.concat(skipped, ", ") .. ")" end

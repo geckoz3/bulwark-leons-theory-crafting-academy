@@ -116,6 +116,7 @@ check("stat sheet frame exists", bool(L.eval("_G.BulwarkStatSheet")), "")
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
+W.setCaps(false)
 local same, total = 0, 0
 for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
   for _, slot in ipairs({"head", "chest", "finger", "trinket", "shield"}) do
@@ -139,6 +140,17 @@ local w = W.get("custom")
 local pawn = ok2 and w.st == 1 and w.hi == 20 and w.cr == 14 and msg2:find("Foo") ~= nil
 local bad = W.import("custom", "hello")
 W.reset("custom")
+W.setCaps(true)
+-- caps: 1% hit is worth the hit weight below the cap and nothing at it; expertise halves past 6.5% for tanks
+local it = {st = {hi = 1, ex = 1, df = 10}}
+local low = {hit = 2, shit = 2, ex = 2, def = 400, hitCap = 8, target = 440}
+local high = {hit = 8, shit = 8, ex = 7, def = 445, hitCap = 8, target = 440}
+local half = {hit = 7.5, shit = 7.5, ex = 2, def = 400, hitCap = 8, target = 440}
+local w = W.get("threat")
+local capsOk = math.abs(W.score(it, "threat", low) - W.score(it, "threat", high) - (w.hi + (w.ex - w.ex2) + 10 * (w.df - (w.dfx or 0)))) < 1e-6
+  and math.abs(W.score(it, "threat", low) - W.score(it, "threat", half) - w.hi / 2) < 1e-6
+  and W.score({st = {hi = 1}}, "shock", {hit = 8, shit = 3, ex = 0, def = 300, hitCap = 8, target = 440}) > 0
+NS.__capsOk = capsOk
 return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad, W.edited("custom")
 """, ns)
 same, total, spTop, moved, rt, pawn, rejects, still = r
@@ -147,6 +159,7 @@ check("weights: an edit re-ranks items", spTop and moved, f"{spTop} {moved}")
 check("weights: export and import round-trip", rt, "")
 check("weights: Pawn strings scale ratings to percent", pawn, "")
 check("weights: junk strings are refused, reset clears edits", rejects and not still, "")
+check("weights: hit, expertise and Defense drop at their caps", L.execute("local NS = ...; return NS.__capsOk", ns), "")
 L.execute("local NS = ...; NS.ui.open('weights'); NS.weightsPage.sel = 'holy'; NS.weightsPage.draw()", ns)
 
 # 5. hidden combat values keep the last reading, no errors

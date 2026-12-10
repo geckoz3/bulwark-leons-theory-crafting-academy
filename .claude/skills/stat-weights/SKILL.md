@@ -1,0 +1,21 @@
+---
+name: stat-weights
+description: Model-invoked. What's known about stat weight sources for WoW Forever (WoWSims Forever, Geared Forever, timesaver, Pawn), their licences, why they differ, and how to refresh weights. Read before researching weights again or changing goals.json weights.
+---
+
+# Stat weights
+
+Read `docs/research/stat-weights.md` first: it has the verdicts, the sources table, why they differ, and a corrections
+log. Don't re-research what's there; check only what's dated and may have changed (new WoWSims presets, hotfixes).
+
+Rules:
+- Embed only MIT or our own numbers. WoWSims Forever is MIT (credit it in `THIRD_PARTY.md` and the goal's `source`).
+  Geared Forever / OneForAll (GPL-3.0) and timesaver (proprietary): cross-check only. Players may paste any string.
+- WoWSims presets are per rating point with a reference stat = 1. Convert to Forever's per-1% item units:
+  hit, haste, expertise x10; crit x14; dodge x12; parry x15; block x5.
+- OneForAll's `exp` weights are per 0.25% expertise point, not per 1% as labelled.
+- Verify claims about WoWSims against the code, not a summary:
+  `git -C /tmp/wsf fetch origin` (clone `https://github.com/wowsims/forever` to /tmp/wsf if missing), then
+  `git -C /tmp/wsf show FETCH_HEAD:ui/specs/<class>/<spec>/presets.ts` and `spec.ts` (`epWeights: new Stats()` = none shipped).
+
+After changing weights: edit `tools/goals.json`, run the `rebuild-data` skill, then `test-addon`.
