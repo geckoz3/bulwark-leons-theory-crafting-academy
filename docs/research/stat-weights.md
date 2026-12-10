@@ -12,7 +12,11 @@ them for a local side-by-side (see the README).
   2026-12-01.
 - **Weights are choices**: each is a blend of goals (threat, survival, damage, healing) at one gear point, and it falls
   to zero at a cap. No two sources make the same choice, so their numbers differ even when they agree on the mechanics.
-- **Leon's Academy's own weights** live in `tools/goals.json`. Ret's are WoWSims Forever's (MIT); the rest are ours.
+- **Leon's Academy's weights** live in `tools/goals.json`. Retribution's are WoWSims Forever's shipped preset. EHP,
+  Threat and Aggressive Threat come from WoWSims Forever's Stat Weights run on its default Protection set
+  (`snapshots/wowsims-protection-paladin-run.json`): EHP = TMI (Stamina = 1), Aggressive Threat = TPS (spell power = 1),
+  Threat = the two added one to one; negative values count as 0, Intellect isn't simmed. Holy, Dungeon and Shockadin
+  are still ours.
   The addon drops hit, expertise and Defense at their caps (`NS.W` in `Core.lua`).
 
 ## Sources
@@ -57,6 +61,18 @@ Geared Forever's, read in the right unit, within about 15%.
   Wrong: all three Paladin specs have sim pages, and Retribution ships two weight sets (Unsealed Wrath, Holy Shock).
   It also said the presets for Mage, Warlock and the Restoration specs were missing: right for shipped weights, but
   their sim pages exist and can compute weights.
+
+## What the Protection run says (2026-12-10)
+
+- **Threat**: expertise is worth about twice crit per 1%, and crit a bit more than hit. Spell power 1.96 Strength.
+  Dodge, parry and Defense *lower* threat slightly (likely because an avoided swing triggers none of the on-hit
+  effects).
+- **Survival (TMI)**: Stamina, expertise (Seal of Fury now absorbs 100% of its damage, so more landed swings means
+  more absorb), dodge and parry, Defense, Agility. Block chance barely matters for spikes; hit doesn't.
+- **Caveat**: WoWSims measures hit and expertise only upward from the set's own value. If that set is at the hit cap,
+  the hit weight is the past-cap value and understates hit below the cap (guides put hit above crit). Next run: drop
+  the set 2% under the cap for the hit and expertise rows, as WoWSims does for its Retribution preset.
+- Large spreads on the survival side (dodge ±20, parry ±26, expertise ±13 on TMI): treat those weights as roughly right.
 
 ## Expertise: both units
 

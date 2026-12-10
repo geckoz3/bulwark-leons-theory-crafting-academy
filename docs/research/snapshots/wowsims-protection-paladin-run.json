@@ -1,0 +1,172 @@
+{
+ "run": "wowsims.com/forever/paladin/protection, Stat Weights, default settings (pre-raid gear, default talents, APL, raid buffs, single level 63 target)",
+ "date": "2026-12-10",
+ "wowsims": "fec824a (site build of that day)",
+ "references": {
+  "DPS/TPS": "Strength = 1",
+  "DTPS/TMI/Death": "Armor = 1"
+ },
+ "units": "hit, crit, haste, expertise, dodge, parry, block per 1%; the rest per point. Hit and expertise measured +1% above the set's value only; others +/-.",
+ "notMeasured": [
+  "Intellect",
+  "Spirit",
+  "MP5"
+ ],
+ "ep": {
+  "Strength": [
+   1,
+   1,
+   0.2,
+   0.08,
+   0.29
+  ],
+  "Agility": [
+   0.53,
+   0.62,
+   12.71,
+   3.33,
+   6.18
+  ],
+  "Stamina": [
+   0,
+   0,
+   0.62,
+   17.0,
+   10.0
+  ],
+  "Spell Damage": [
+   1.21,
+   1.96,
+   0.53,
+   0.38,
+   0.59
+  ],
+  "Holy Spell Damage": [
+   1.21,
+   1.96,
+   0.53,
+   0.38,
+   0.59
+  ],
+  "Attack Power": [
+   0.45,
+   0.45,
+   0,
+   0,
+   0
+  ],
+  "Hit": [
+   9.95,
+   15.84,
+   0.55,
+   -2.87,
+   0
+  ],
+  "Crit": [
+   15.71,
+   21.19,
+   3.62,
+   0.82,
+   -2.94
+  ],
+  "Haste": [
+   12.73,
+   19.07,
+   -3.22,
+   -15.22,
+   5.88
+  ],
+  "Armor Penetration": [
+   0.08,
+   0.06,
+   0,
+   0,
+   0
+  ],
+  "Expertise": [
+   31.52,
+   44.05,
+   63.33,
+   75.72,
+   29.41
+  ],
+  "Defense": [
+   -0.43,
+   -0.71,
+   28.52,
+   16.37,
+   11.47
+  ],
+  "Block": [
+   4.45,
+   6.97,
+   2.95,
+   4.32,
+   -52.94
+  ],
+  "Block Value": [
+   0,
+   -0.02,
+   5.12,
+   2.23,
+   5.0
+  ],
+  "Dodge": [
+   -4.21,
+   -6.8,
+   192.53,
+   42.45,
+   -20.59
+  ],
+  "Parry": [
+   -2.72,
+   -4.88,
+   195.63,
+   39.46,
+   29.41
+  ],
+  "Armor": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "Bonus Armor": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "Armor (No Mods)": [
+   0,
+   0,
+   0.9,
+   0.92,
+   1
+  ],
+  "HP5": [
+   0,
+   -0.01,
+   0,
+   0.8,
+   1.76
+  ],
+  "Main Hand DPS": [
+   6.09,
+   5.82,
+   0,
+   0,
+   0
+  ],
+  "Main Hand Weapon Skill": [
+   8.91,
+   8.14,
+   -0.03,
+   -0.97,
+   -11.76
+  ]
+ },
+ "stdev_note": "TMI standard deviations are large for dodge (20.4), parry (25.8), haste (13.4) and expertise (13.5); TPS ones are small."
+}

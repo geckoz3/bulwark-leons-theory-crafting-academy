@@ -115,9 +115,9 @@ A goal is what the optimiser gears for. Each has weights (points per stat) that 
 
 | Goal | Role | What it values | Weights from |
 |---|---|---|---|
-| **EHP** | tank | Physical effective health: Stamina, armor, avoidance, some Intellect; aims for 188 spell power | Leon's Academy |
-| **Threat** | tank | Single-target threat: spell power, hit, crit, expertise, Intellect | Leon's Academy |
-| **Aggressive Threat** | tank | Threat harder: more spell power, crit and expertise, little Stamina | Leon's Academy |
+| **EHP** | tank | Survival: Stamina, dodge, parry, expertise (Seal of Fury absorbs), armor; Defense held at the cap | WoWSims Forever sim (TMI) |
+| **Threat** | tank | Balanced: threat and survival one to one | WoWSims Forever sim (TPS + TMI) |
+| **Aggressive Threat** | tank | Threat only: spell power, expertise, crit, hit, block | WoWSims Forever sim (TPS) |
 | **Dungeon** | tank | Fast pulls: spell power, Intellect, mana per 5; Defense not held | Leon's Academy |
 | **Avoid** | tank | Miss, dodge, parry and block against a boss, in % | the game's formulas |
 | **Holy** | healer | Healing, Intellect, crit, mana per 5 | Leon's Academy |
@@ -125,7 +125,10 @@ A goal is what the optimiser gears for. Each has weights (points per stat) that 
 | **Shockadin** | damage | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
 | **Custom** | your choice | Starts as EHP; for your own or shared weights | you |
 
-Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank plate only; Custom has
+WoWSims Forever is the default source: Retribution uses its shipped weights, and the three Protection goals come from
+its Stat Weights tool run on its default pre-raid Protection set (`docs/research/snapshots/`). Intellect isn't simmed
+for Protection, so those goals keep a small weight for mana. Holy, Dungeon and Shockadin are still Leon's Academy's own
+until WoWSims has weights for them. Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank plate only; Custom has
 a switch for that. Raid and PvP-only items are left out of the rankings.
 
 ## Stat weights

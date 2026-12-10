@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.5.2 (2026-12-10)
+- WoWSims Forever is the default: EHP, Threat and Aggressive Threat now use WoWSims' simmed Protection weights (survival, both, threat), Retribution its shipped preset.
 - Item tooltips show OneForAll's pre-raid BiS ranks for your class (read live through OneForAll's public API).
 - Research docs keep only our own text and references; other tools' numbers are compared locally with `tools/research_check.py --compare`.
 
