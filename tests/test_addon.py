@@ -86,7 +86,7 @@ L.execute('__tiplink = "|cff0070dd|Hitem:12602::::::::60:::::|h[Draconian Deflec
 fn(L.eval("TT"))
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 check("tooltip divider", L.eval("TT.bulwarkDivider ~= false"))
-check("tooltip compares with the worn shield", any("Instead of" in l for l in lines) and any("+10" in l for l in lines), str(lines))
+check("tooltip compares with the worn shield", any("instead of" in l for l in lines) and any("+10" in l for l in lines), str(lines))
 
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
@@ -95,7 +95,7 @@ lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
 check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
-check("tooltip: OneForAll BiS rank for your class only", "OneForAll pre-raid BiS: #2 Protection" in txt and "Arms" not in txt, txt[:300])
+check("tooltip: OneForAll BiS rank for your class only", "OneForAll BiS" in txt and "#2 Protection" in txt and "Arms" not in txt, txt[:300])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
 
 # 4c. the stat sheet: every tab in every role draws without an error
@@ -192,7 +192,7 @@ return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(r
 groups, spec, prot, ret, s3, cur3, nnodes = r
 check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=15,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
-check("goals per spec: Protection has EHP, Threat, Dungeon, Avoid, Custom", prot == "ehp,threat,dungeon,avoid,custom", prot)
+check("goals per spec: Protection has DPS, EHP, Threat, Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
 check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
 
@@ -241,6 +241,51 @@ return replaced and true or false, restored
 check("stat sheet replaces the character screen's stats", r[0], str(r))
 check("turning that off gives the game's stats back", r[1], str(r))
 
+# 4h. the strip under the doll shows the goal's top five stats
+r = L.execute("""local NS = ...
+NS.DB().cfg.spec = nil
+NS.W.pick("ehp"); NS.ui.open("char")
+local a = NS.ui.strip()
+NS.W.pick("custom"); NS.ui.refresh()
+local b = NS.ui.strip()
+return table.concat(a, ","), table.concat(b, ",")
+""", ns)
+check("strip: EHP's top stats are Defense and Stamina", set(r[0].split(",")[:2]) == {"STAMINA", "DEFENSE"}, r[0])
+check("strip: 440 Defense leads with Defense", r[1].startswith("DEFENSE"), r[1])
+
+# 4i. the Set view: an item set on you, its numbers, and planning it
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.ui.open("char")
+for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == "Set" and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) end end
+NS.DB().cfg.viewSet = 1; NS.ui.refresh()
+local before = 0
+for _ in pairs(NS.DB().plan) do before = before + 1 end
+for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == "Plan this set" and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) end end
+local hasSet = false
+for _, key in pairs(NS.DB().plan) do if NS.I[key] and NS.I[key].set then hasSet = true end end
+return #errs, errs[1] or "", hasSet
+""", ns)
+check("Set view draws and plans a set", r[0] == 0 and r[2], str(r))
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.DB().cfg.charView = "bis"; NS.W.pick("threat"); NS.ui.open("char"); NS.ui.refresh()
+NS.DB().cfg.charView = "top"
+return #errs, errs[1] or ""
+""", ns)
+check("BiS list draws with OneForAll's picks", r[0] == 0, str(r))
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.ui.open("char"); NS.simsFly.frame:Show(); NS.simsFly.draw()
+for _, g in ipairs({"ehp", "threat", "ret", "holy", "custom"}) do NS.W.pick(g); NS.simsFly.draw() end
+NS.simsFly.frame:Hide()
+return #errs, errs[1] or "", NS.D.sims and NS.D.sims.prot and #NS.D.sims.prot.stats or 0
+""", ns)
+check("Sims tab draws the WoWSims data", r[0] == 0 and r[2] > 10, str(r))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)
@@ -253,7 +298,7 @@ for theme in ("paladin", "naxxramas", "scourge", "undermine"):
     L2, ns2 = boot("{cfg = {theme = '%s', goal = 'holy'}}" % theme)
     check("theme %s builds" % theme, ns2.uiError is None, str(ns2.uiError))
 goals = list(L.eval("Bulwark_Data.goalOrder").values())
-check("goals in Data.lua", goals[:4] == ["ehp", "threat", "dungeon", "custom"] and "aggr" not in goals, str(goals))
+check("goals in Data.lua", goals[:4] == ["dungeon", "ehp", "threat", "custom"] and "aggr" not in goals, str(goals))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

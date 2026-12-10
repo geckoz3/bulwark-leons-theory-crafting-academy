@@ -266,8 +266,14 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if c.s.SetMaxLines then c.s:SetMaxLines(2) end
     tiles[i] = c
   end
-  local list = K.scroller(f, W0 - 16, H0 - 196)
-  list:SetPoint("TOPLEFT", 10, -192)
+  local list = K.scroller(f, W0 - 16, opts.sims and (H0 - 70) or (H0 - 196))
+  list:SetPoint("TOPLEFT", 10, opts.sims and -66 or -192)
+  if opts.sims then
+    for _, b in pairs(tabBtns) do b:Hide() end
+    for _, b in pairs(roleBtns) do b:Hide() end
+    sa:Hide()
+    for _, c in ipairs(tiles) do c:Hide() end
+  end
   local SR = W0 - 30
   local body = list.child
 
@@ -610,7 +616,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local r = x.r
     local spec = {{"sec", "Healing"}}
     table.insert(spec, {"pair", "Mana", n0(r.mana), "Healing", n0(r.heal)})
-    table.insert(spec, {"row", "Regen", string.format("%d mp5 resting  ·  %d while casting", math.floor((r.regenOut or 0) * 5 + 0.5), math.floor((r.regenIn or 0) * 5 + 0.5)), (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " in combat" or nil})
+    table.insert(spec, {"pair", "Regen resting", math.floor((r.regenOut or 0) * 5 + 0.5) .. " mp5", "Casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5"})
+    table.insert(spec, {"note", string.format("While casting (the five-second rule) you keep %s of your resting regen: Spirit stops, mana per 5 from gear keeps going.", (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) or "-")})
     table.insert(spec, {"sec", "Your heals"})
     local any = false
     for _, name in ipairs(HEALSBY[x.cls] or {}) do
@@ -758,10 +765,70 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return spec
   end
 
+  -- the WoWSims data: where your goal's weights come from, the Protection run, the Retribution presets
+  local SIMNAME = {Strength = "sr", Agility = "ag", Stamina = "st", Intellect = "in", Spirit = "sv", ["Spell Damage"] = "sp",
+    ["Holy Spell Damage"] = "hd", ["Attack Power"] = "ap", Hit = "hi", Crit = "cr", Expertise = "ex", Defense = "df",
+    Block = "bl", ["Block Value"] = "bv", Dodge = "dg", Parry = "pa", Armor = "ar", ["Bonus Armor"] = "ba", HP5 = "h5"}
+  local function g2(v) return v and (math.abs(v) >= 10 and string.format("%.1f", v) or string.format("%.2f", v)) or "-" end
+  function TAB.sims()
+    local D = NS.D
+    local SM = D.sims or {}
+    local goal = NS.W.current()
+    local G = D.goals[goal]
+    local spec = {{"sec", "Your goal: " .. (G and G.name or "Avoidance")}}
+    if G then
+      table.insert(spec, {"note", G.desc or ""})
+      table.insert(spec, {"note", "|cff8cc8ffSource|r  " .. (G.source or "Leon's Academy's own weights (WoWSims has none for this yet).")})
+      local w = NS.W.get(goal)
+      local order = {}
+      for k, v in pairs(w) do table.insert(order, {k, v}) end
+      table.sort(order, function(a, b) return a[2] > b[2] end)
+      local RP = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
+      for _, e in ipairs(order) do
+        local st = NS.W.KNOWN[e[1]]
+        local name = st and st[2] or e[1]
+        local unit = RP[e[1]] and string.format("per 1%%  ·  %s per rating", g2(e[2] / RP[e[1]])) or "per point"
+        table.insert(spec, {"row", name, unit, g2(e[2])})
+      end
+      table.insert(spec, {"note", NS.W.edited(goal) and "|cffffd35aYou've edited these weights|r (Stat weights page)." or "Default weights. Edit them on the Stat weights page."})
+    end
+    if SM.prot then
+      local P = SM.prot
+      table.insert(spec, {"sec", "WoWSims Protection run (" .. P.date .. ")"})
+      table.insert(spec, {"note", P.run .. ". " .. P.units})
+      table.insert(spec, {"row", "Stat", "threat (TPS)  ·  survival (TMI)", "spikes (DTPS)"})
+      for _, r in ipairs(P.stats) do
+        if SIMNAME[r[1]] then
+          table.insert(spec, {"row", r[1], string.format("%s  ·  %s", g2(r[3]), g2(r[5])), g2(r[4])})
+        end
+      end
+      table.insert(spec, {"note", "Threat is per Strength = 1, survival per Armor = 1. EHP = survival scaled to Stamina = 1; Threat = threat (spell power = 1) plus survival, one to one. Not measured: " .. table.concat(P.notMeasured or {}, ", ") .. "."})
+    end
+    for _, ps in ipairs(SM.presets or {}) do
+      table.insert(spec, {"sec", "WoWSims " .. ps.name .. " (shipped)"})
+      for _, r in ipairs(ps.stats) do table.insert(spec, {"row", r[1], "per rating point, AP = 1", g2(r[2])}) end
+    end
+    table.insert(spec, {"sec", "WoWSims Forever"})
+    if SM.ratings then
+      local rr = {}
+      for _, r in ipairs(SM.ratings) do table.insert(rr, r[1]:gsub("RatingPer.*", "") .. " " .. r[2]) end
+      table.insert(spec, {"note", "Rating per 1% (or per Defense point): " .. table.concat(rr, ", ") .. "."})
+    end
+    if SM.noWeights and #SM.noWeights > 0 then table.insert(spec, {"note", "Specs with a sim but no shipped weights: " .. table.concat(SM.noWeights, ", ") .. "."}) end
+    table.insert(spec, {"note", "Checked " .. (SM.checked or "?") .. " at commit " .. (SM.commit or "?") .. ". Recheck: python tools/research_check.py. Sim it yourself: wowsims.com/forever, Stat Weights."})
+    return spec
+  end
+
   -- ---------------------------------------------------------------- draw
   function o.draw()
     if not f:IsShown() then return end
     local DB = NS.DB()
+    if opts.sims then
+      st:SetText(string.upper("WoWSims Forever data behind your goals"))
+      local ok, err = pcall(function() layout(TAB.sims()) end)
+      if not ok and NS.report then NS.report("the Sims tab", err) end
+      return
+    end
     local tab = DB.cfg.sheetTab or "over"
     if not TAB[tab] then tab = "over" end
     local pick = DB.cfg.sheetRole or "auto"
@@ -773,7 +840,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local ok, err = pcall(function()
       local x = snapshot()
       local rl = role(x, pick)
-      roleBtns.auto:SetLabel(pick == "auto" and ("Auto: " .. rl) or "Auto")
+      for k, b in pairs(roleBtns) do
+        local c = (pick == "auto" and k == rl) and C.gold or C.text
+        b.t:SetTextColor(c[1], c[2], c[3])
+      end
       local t, r = x.t, x.r
       st:SetText(string.upper((t.stale and "some numbers hidden in combat: last reading" or "live from the game") .. " · vs level " .. x.boss .. " boss"))
       -- headline tiles speak to the role you show the sheet as, on every tab
@@ -792,10 +862,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         tile(3, "Spell crit", pct(r.scrit, 2), "mana " .. (n0(r.mana) or "-"), {0.55, 0.6, 1})
       else
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
-        local sub = string.format("%s with block, vs level %d", pct(x.sBoss.avoid, 2), x.boss)
+        local sub = string.format("%s with block", pct(x.sBoss.avoid, 2))
         local hsInfo = readTalents()["Holy Shield"]
         if hsInfo and hsInfo.rank > 0 and type(auraOf("Holy Shield")) ~= "table" then
-          sub = sub .. string.format("\n%s with Holy Shield up", pct(x.sBoss.avoid + (pctFrom(WANT["Holy Shield"], 30) or 30), 2))
+          sub = sub .. string.format("\n%s with Holy Shield", pct(x.sBoss.avoid + (pctFrom(WANT["Holy Shield"], 30) or 30), 1))
         end
         tile(1, "Avoidance", pct(mdp, 2), sub, C.line)
         tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})

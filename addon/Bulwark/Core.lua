@@ -329,17 +329,21 @@ local function onTooltip(tt)
       if n and n <= 10 then table.insert(ranked, {n, g}) end
     end
     table.sort(ranked, function(a, b) return a[1] < b[1] end)
+    -- ranks: gold for a top 3, white for the rest of the top 10
     local rk = {}
-    for i = 1, math.min(3, #ranked) do table.insert(rk, string.format("#%d %s", ranked[i][1], GOALNAME[ranked[i][2]])) end
-    tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, " · ") or GREY .. "not in any goal's top 10|r")
+    for i = 1, math.min(3, #ranked) do
+      local n = ranked[i][1]
+      table.insert(rk, (n <= 3 and GOLD or "|cffffffff") .. "#" .. n .. "|r " .. (GOALNAME[ranked[i][2]] or ranked[i][2]))
+    end
+    tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
-    tt:AddLine(src, 0.8, 0.8, 0.8, true)
+    tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
     local xr = NS.crossRef and NS.crossRef(link)
-    if xr then tt:AddLine(xr, 0.8, 0.8, 0.8, true) end
+    if xr then tt:AddLine("|cff8cc8ffOneForAll BiS  |r" .. xr, 0.85, 0.85, 0.85, true) end
     local w = wanted()
     if DB.owned[key] then
-      tt:AddLine(GREEN .. "Collected|r" .. (w[key] and " · in your plan" or ""))
+      tt:AddLine(GREEN .. "Collected|r" .. (w[key] and GREY .. "  ·  in your plan|r" or ""))
     elseif w[key] then
       local p = PRI[w[key]]
       tt:AddLine(p[3] .. "In your plan: " .. p[1] .. "|r")
@@ -347,11 +351,12 @@ local function onTooltip(tt)
   else
     tt:AddLine(PINK .. "Leon's Academy|r")
     local xr = DB.cfg.tips and NS.crossRef and NS.crossRef(link)
-    if xr then tt:AddLine(xr, 0.8, 0.8, 0.8, true) end
+    if xr then tt:AddLine("|cff8cc8ffOneForAll BiS  |r" .. xr, 0.85, 0.85, 0.85, true) end
   end
   if cmp and cmp.d then
     local d = cmp.d
-    tt:AddLine(GREY .. "Instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. ":|r")
+    tt:AddLine(" ")
+    tt:AddLine("|cffffd35aIf you wear it|r" .. GREY .. "  instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. "|r", 1, 1, 1, true)
     local rows = {}
     local function row(label, v, note) if v then table.insert(rows, {label, v .. (note and (GREY .. "  " .. note .. "|r") or "")}) end end
     local short = cmp.after.target - cmp.after.def
@@ -362,14 +367,14 @@ local function onTooltip(tt)
     row("Block value", signed(d.bv), d.noShield and "no shield" or nil); row("Spell power", signed(d.sp))
     row("Hit", signed(d.hit, true, true)); row("Expertise", signed(d.ex, true, true))
     if #rows == 0 then tt:AddLine(GREY .. "  no change to your tank numbers|r") end
-    for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end
+    for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.72, 0.68, 0.70) end
   end
   -- compare with the plan's item for this slot
   if DB.cfg.tips and it then
     for _, s in ipairs(SLOTS) do
       if slotType(s.k) == it.s and DB.plan[s.k] and DB.plan[s.k] ~= key and I[DB.plan[s.k]] then
         local dd = statDiff(it, I[DB.plan[s.k]])
-        if dd ~= "" then tt:AddLine("vs plan's " .. I[DB.plan[s.k]].n .. ": " .. dd, 1, 1, 1, true) end
+        if dd ~= "" then tt:AddLine(" "); tt:AddLine("|cffffd35aAgainst your plan's|r " .. I[DB.plan[s.k]].n .. GREY .. ":|r " .. dd, 1, 1, 1, true) end
         break
       end
     end
@@ -638,7 +643,7 @@ function W.forSpec(specKey)
     local G = D.goals[k]
     if G and (G.spec == specKey or G.spec == "any" or not G.spec) then
       table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
-      if specKey == "protection" and k == "dungeon" then table.insert(out, {"avoid", "Avoid"}) end
+      if specKey == "protection" and k == "threat" then table.insert(out, {"avoid", "Avoid"}) end
     end
   end
   for _, e in ipairs(last) do table.insert(out, e) end
@@ -804,7 +809,7 @@ end
 
 -- ---------------------------------------------------------------- shared with UI.lua
 NS.D, NS.I, NS.SLOTS, NS.SLOTBYKEY, NS.slotType = D, I, SLOTS, SLOTBYKEY, slotType
-NS.LAB, NS.LABORDER, NS.PCT, NS.PRI = LAB, LABORDER, PCT, PRI
+NS.LAB, NS.LABORDER, NS.PCT, NS.PRI, NS.SETBONUS = LAB, LABORDER, PCT, PRI, SETS
 NS.DB = function() return DB end
 NS.W = W
 NS.f1, NS.now, NS.say = f1, now, say

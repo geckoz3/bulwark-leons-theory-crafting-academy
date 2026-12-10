@@ -46,8 +46,8 @@ character.
 
 1. Type `/lab` (or click the minimap button). The window opens on **Character**.
 2. At the top right, check your **spec** (Auto reads it from your talent points; click a tree to pick one), then pick
-   a **goal** for it. Protection: EHP, Threat, Dungeon, Avoid, Custom. Retribution: DPS, Holy Shock, Custom. Holy:
-   Healing, Shockadin, Custom.
+   a **goal** for it. Protection: DPS, EHP, Threat, Avoid, 440 Defense. Retribution: DPS, Holy Shock, 440 Defense.
+   Holy: Healing, Shockadin, 440 Defense.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
    drops and how it compares with what you have planned. Click a pick to plan it; click **Farm** to add it to your
    farm list.
@@ -67,11 +67,17 @@ spell hit for Shockadin, healing and mana for Healing.
 ### Character
 
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Plan** shows
-  the set you're working towards, each planned item green when you have it and gold while you still need it.
+  the set you're working towards, each planned item green when you have it and gold while you still need it. **Set**
+  puts any item set on you (Lightforge, Soulforge, Deathbone, Justice...), owned or not: `<` `>` pick the set, its
+  pieces replace what you wear in their slots, the numbers update, and **Plan this set** puts its pieces in your plan.
+- **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now, with your
+  plan or with the set; green or red where they differ from what you wear.
 - **Spec**: Auto (the tree with the most talent points) or a tree you pick, to plan for another spec. Each spec
   remembers its own goal.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
+- **Top picks / BiS list**: **BiS list** shows your goal's best item for every slot at once (and, if you use
+  OneForAll, its BiS pick for your spec in blue). Click a row to plan it.
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an
@@ -112,11 +118,18 @@ Edit, export and import the weights behind every goal. See [Stat weights](#stat-
 Boss level, Precision, tooltips, the small Defense panel, the minimap button, item comparison, the stat sheet beside the
 character screen, and the theme. See [Settings](#settings).
 
+## The WoWSims tab
+
+The **SIMS** tab under STATS on the window's edge: where your goal's weights come from (and each weight per 1% and per
+rating point), WoWSims Forever's Protection run (threat, survival and spike weights per stat), the Retribution presets,
+the rating table, which specs WoWSims has no weights for yet, and when it was last checked.
+
 ## The stat sheet
 
 Open it with the **STATS** tab on the window's right edge, or `/lab stats`. It also takes the place of the game's own
 stats in your character screen (Settings: "Stat sheet in the character screen"; turn "...in place of the game's
-stats" off to have it beside the window instead).
+stats" off to have it beside the window instead). When the character screen's stats pane is folded away (EllesmereUI
+can fold it), the sheet sits beside the window.
 
 Every number is read live from the game. In combat the game hides some values from addons ("secret values"); the
 sheet then keeps the last reading and says so in its subtitle.
@@ -139,19 +152,31 @@ Click a section heading to fold it; folds are remembered.
 
 ## Goals
 
+Why do Leon's Academy's picks differ from OneForAll's (or another tool's)? Four reasons, usually together:
+
+1. **The goal.** OneForAll's "Protection" is one blend; here DPS, EHP, Threat, Avoid and 440 Defense each rank
+   differently. Compare like with like (Threat is the closest to OneForAll's Protection).
+2. **The weights.** OneForAll uses Geared Forever's hand-built numbers; Leon's Academy uses WoWSims Forever's sims
+   (see the SIMS tab). They agree on hit and crit and disagree on how much avoidance and expertise are worth.
+3. **Caps.** Leon's Academy stops counting hit past 8% and expertise past 6.5% (14% for tanks) for your gear;
+   OneForAll counts every point.
+4. **What it compares with.** OneForAll shows the gain over what you wear; the top picks here show points against your
+   plan's item for the slot (with Plan selected) or the item's own score.
+
+
 A goal is what the optimiser gears for. Each has weights (points per stat) that you can change on the Stat weights page.
 
 | Spec | Goal | What it values | Weights from |
 |---|---|---|---|
 | Protection | **EHP** | Survival: Stamina, dodge, parry, expertise (Seal of Fury absorbs), armor; Defense held at the cap | WoWSims Forever sim (TMI) |
 | Protection | **Threat** | Threat while staying alive: threat and survival one to one | WoWSims Forever sim (TPS + TMI) |
-| Protection | **Dungeon** | Fast pulls: spell power, Intellect, mana per 5; Defense not held | Leon's Academy |
+| Protection | **DPS** | Damage and fast pulls while tanking dungeons: spell power, Intellect, mana per 5; Defense not held | Leon's Academy |
 | Protection | **Avoid** | Miss, dodge, parry and block against a boss, in % | the game's formulas |
 | Retribution | **DPS** | Two-handed melee, Unsealed Wrath: hit, expertise, crit, Strength, spell damage | WoWSims Forever (MIT) |
 | Retribution | **Holy Shock** | Two-handed melee with Holy Shock: more spell damage and crit | WoWSims Forever (MIT) |
 | Holy | **Healing** | Healing, Intellect, crit, mana per 5 | Leon's Academy |
 | Holy | **Shockadin** | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
-| every spec | **Custom** | Starts as **440 Defense**: Defense first (10 a point) until you're crit immune, then EHP's survival weights. Yours to change or replace with an imported string | you |
+| every spec | **440 Defense** | Crit immune first: Defense 10 a point until 440, then EHP's survival weights. Yours to change or replace with an imported string | you |
 
 The old Aggressive Threat goal is gone: it was Threat with nothing for survival, which Custom can do if you want it.
 WoWSims Forever is the default source: Retribution's two goals use its shipped weights, and EHP and Threat come from
@@ -192,6 +217,9 @@ the cap, `cr` crit, `ex` expertise to 6.5%, `ex2` expertise 6.5-14%, `sp` spell 
 ## Item tooltips
 
 Hover any item (bags, links, vendors, loot):
+
+Sections are colour-coded and separated: **Leon's Academy** (pink) with the ranks (gold for a top 3), then **Source**,
+**OneForAll BiS** (blue), your plan, then **If you wear it** (gold) with each change green or red.
 
 - **Ranks**: its best three ranks among your spec's goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
 - **Source**: where it comes from, with kill counts for drops, and whether you've collected it or it's in your plan.

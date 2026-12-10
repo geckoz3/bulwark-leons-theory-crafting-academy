@@ -2,7 +2,7 @@
 ## Title: |cfff48cbaLeon's Academy|r
 ## Notes: Theorycrafting in game (/lab): live stat sheet, talents now and planned, gear goals by spec, stat weights, item comparisons, farm list.
 ## Author: geckoz3
-## Version: 2.6.1
+## Version: 2.7.0
 ## SavedVariablesPerCharacter: BulwarkDB
 ## OptionalDeps: OneForAll, EllesmereUI
 ## X-Credits: Item data from the WoWSims Forever database (MIT, github.com/wowsims/forever); drop chances from Wowhead loot data.

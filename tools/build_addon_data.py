@@ -116,6 +116,8 @@ def lua_val(v):
         return repr(round(v, 2)) if isinstance(v, float) else str(v)
     if isinstance(v, str):
         return lua_str(v)
+    if isinstance(v, (list, tuple)):
+        return "{" + ",".join(lua_val(x) for x in v) + "}"
     if isinstance(v, dict):
         import re as _re
         return "{" + ",".join((f"{k}=" if (_re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(k)) and str(k) not in ("and","break","do","else","elseif","end","false","for","function","if","in","local","nil","not","or","repeat","return","then","true","until","while")) else f"[{lua_str(k)}]=") + lua_val(x) for k, x in v.items()) + "}"
@@ -163,5 +165,26 @@ lines.append(f'Bulwark_Data.version = "{__import__("datetime").date.today().isof
 GJ = json.load(open(os.path.join(HERE, "goals.json")))
 lines.append("Bulwark_Data.goals = " + lua_val({k: {kk: vv for kk, vv in v.items() if kk != "desc"} | {"desc": v["desc"]} for k, v in GJ["goals"].items()}))
 lines.append("Bulwark_Data.goalOrder = {" + ",".join(lua_str(k) for k in GJ["order"]) + "}")
+# WoWSims Forever data for the addon's Sims tab (MIT): the Protection run and the shipped presets we use
+SNAPS = os.path.join(HERE, "..", "docs", "research", "snapshots")
+sims = {}
+run_p = os.path.join(SNAPS, "wowsims-protection-paladin-run.json")
+if os.path.exists(run_p):
+    run = json.load(open(run_p))
+    sims["prot"] = {"date": run["date"], "run": run["run"], "units": run["units"], "notMeasured": run["notMeasured"],
+                    "stats": [[k] + [round(x, 2) for x in v] for k, v in run["ep"].items()]}
+snap_p = os.path.join(SNAPS, "wowsims.json")
+if os.path.exists(snap_p):
+    snap = json.load(open(snap_p))
+    sims["commit"] = snap.get("commit", "")[:9]
+    sims["checked"] = snap.get("checked", "")
+    sims["ratings"] = [[k, v] for k, v in sorted(snap.get("ratings", {}).items())]
+    presets = []
+    for spec in ("paladin/retribution",):
+        for name, w in snap.get("specs", {}).get(spec, {}).get("presets", {}).items():
+            presets.append({"spec": spec, "name": name, "stats": [[k.replace("PseudoStat", "").replace("Stat", ""), round(v, 2)] for k, v in w.items()]})
+    sims["presets"] = presets
+    sims["noWeights"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("page") and not e.get("presets")]
+lines.append("Bulwark_Data.sims = " + lua_val(sims))
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

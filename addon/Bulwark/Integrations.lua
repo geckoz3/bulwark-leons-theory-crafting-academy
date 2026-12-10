@@ -200,7 +200,7 @@ function NS.crossRef(link)
       if r.class == cls and #parts < 3 then table.insert(parts, string.format("#%d %s", r.rank or 0, r.spec or "?")) end
     end
   end
-  local txt = #parts > 0 and ("OneForAll pre-raid BiS: " .. table.concat(parts, " · ")) or false
+  local txt = #parts > 0 and (table.concat(parts, "  ·  ") .. " |cff8a8a8a(pre-raid)|r") or false
   xrCache[id] = txt
   return txt or nil
 end

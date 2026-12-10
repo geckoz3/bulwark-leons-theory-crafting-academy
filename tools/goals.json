@@ -1,9 +1,9 @@
 {
   "_note": "Optimiser goals, shared by the web planner (index.html) and the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which talent spec shows the goal (any = every spec). defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef).",
   "order": [
+    "dungeon",
     "ehp",
     "threat",
-    "dungeon",
     "custom",
     "ret",
     "retshock",
@@ -11,6 +11,25 @@
     "shock"
   ],
   "goals": {
+    "dungeon": {
+      "name": "DPS (dungeon tanking)",
+      "role": "tank",
+      "keepDef": false,
+      "short": "DPS",
+      "desc": "Damage and fast pulls while tanking dungeons: spell power and Intellect first (Consecration, Holy Shield, Judgement), mana per 5 to keep going. Defense isn't held at the cap.",
+      "w": {
+        "sp": 1,
+        "hd": 1,
+        "in": 0.6,
+        "mp": 2,
+        "sv": 0.1,
+        "st": 0.3,
+        "cr": 4
+      },
+      "hit": 4,
+      "defAfter": 0.01,
+      "spec": "protection"
+    },
     "ehp": {
       "name": "EHP",
       "role": "tank",
@@ -71,31 +90,12 @@
       "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0",
       "spec": "protection"
     },
-    "dungeon": {
-      "name": "Dungeon",
-      "role": "tank",
-      "keepDef": false,
-      "short": "Dungeon",
-      "desc": "Favours spell power and Intellect for fast pulls.",
-      "w": {
-        "sp": 1,
-        "hd": 1,
-        "in": 0.6,
-        "mp": 2,
-        "sv": 0.1,
-        "st": 0.3,
-        "cr": 4
-      },
-      "hit": 4,
-      "defAfter": 0.01,
-      "spec": "protection"
-    },
     "custom": {
-      "name": "Custom (440 Defense)",
+      "name": "440 Defense",
       "role": "tank",
       "keepDef": true,
-      "short": "Custom",
-      "desc": "Your own weights. Starts as 440 Defense: Defense first until you're crit immune (10 points each), then survival (EHP's weights). Change it in Stat weights, or import a string someone shared (Leon's Academy or Pawn).",
+      "short": "440 Def",
+      "desc": "Crit immune first: Defense counts 10 a point until 440 (435 vs level 62), then survival (EHP's weights). Yours to edit in Stat weights or replace with an imported string.",
       "w": {
         "sr": 0.005,
         "ag": 0.196,

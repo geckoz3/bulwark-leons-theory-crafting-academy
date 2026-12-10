@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0 (2026-12-10)
+- Protection goals: **DPS** (was Dungeon) first, then EHP, Threat, Avoid, **440 Defense** (was Custom).
+- **Set** view on Character (Wearing, Plan, Set): any item set on you, owned or not, with its numbers; Plan this set.
+- **BiS list**: your goal's best item for every slot, with OneForAll's BiS pick for your spec when you use it.
+- The strip under the doll shows your goal's five most valuable stats, now / plan / set.
+- **SIMS** side tab: the WoWSims Forever data behind your goals (the Protection run, the Retribution presets, ratings).
+- Tooltips: colour-coded, separated sections (ranks, source, OneForAll BiS, plan, "If you wear it").
+- Labels fit: Auto shows the tree or role it picked in gold; shorter tile lines; regen split into resting and casting.
+- Character screen: when its stats pane is folded, the stat sheet sits beside it instead of hiding.
+
 ## 2.6.1 (2026-12-10)
 - The stat sheet takes the place of the game's stats in your character screen (Settings: "...in place of the game's stats"; off puts it beside the window). The header's Stat sheet button is gone: the STATS tab opens it.
 - "Show as" changes the headline tiles on every tab (Tank: avoidance, effective health, Defense; Melee: paper DPS, hit, expertise; Caster: spell power, spell hit, spell crit; Healer: healing, heal crit, regen).

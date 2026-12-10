@@ -329,11 +329,12 @@ for i, s in ipairs({"Wearing", "Your plan"}) do
 end
 
 -- ---------------------------------------------------------------- stats: what you wear, and your plan projected from it
+local CH = {} -- the Character page's Set view (filled in below)
 local function projected(live, m)
   -- "wear": your live numbers as they are (no swaps), with the same fields filled in
   local wear = m ~= "plan"
   local a, b = {}, {}
-  if not wear then a, b = NS.itemTotals((NS.equippedKeys())), NS.itemTotals(NS.DB().plan) end
+  if not wear then a, b = NS.itemTotals((NS.equippedKeys())), NS.itemTotals(m == "set" and CH.map() or NS.DB().plan) end
   local function d(k) return (b[k] or 0) - (a[k] or 0) end
   local t = {}
   for k, v in pairs(live) do t[k] = v end
@@ -354,6 +355,10 @@ local function projected(live, m)
   t.ehp = math.floor(t.hp / (1 - t.dr / 100))
   t.holy = live.holy + d("sp") + d("hd")
   local L = live.live or {}
+  t.sta, t.str, t.agi, t.int, t.spi = (L.sta or 0) + d("st"), (L.str or 0) + d("sr"), (L.agi or 0) + d("ag"), (L.int or 0) + d("in"), (L.spi or 0) + d("sv")
+  t.ap = (L.ap or 0) + d("ap") + 2 * d("sr")
+  t.bv = (L.bv or 0) + d("bv") + math.floor(((L.str or 0) + d("sr")) / 20) - math.floor((L.str or 0) / 20)
+  t.mp5 = (L.regenIn or 0) * 5 + d("mp")
   t.spellHit = (L.spellHit or live.hit or 0) + d("hi")
   t.heal = (L.heal or 0) + d("hl")
   t.mana = (L.mana or 0) + d("in") * 15
@@ -392,10 +397,65 @@ local who = text(doll, 16, C.line, "", TITLEFONT)
 who:SetPoint("TOPLEFT", 16, -12)
 local who2 = text(doll, 11, C.mute)
 who2:SetPoint("TOPLEFT", who, "BOTTOMLEFT", 0, -3)
-local bPlan = button(doll, "Plan", 62, 22)
-bPlan:SetPoint("TOPRIGHT", -14, -14)
-local bWear = button(doll, "Wearing", 72, 22)
+local bSet = button(doll, "Set", 48, 22)
+bSet:SetPoint("TOPRIGHT", -14, -14)
+local bPlan = button(doll, "Plan", 56, 22)
+bPlan:SetPoint("RIGHT", bSet, "LEFT", -1, 0)
+local bWear = button(doll, "Wearing", 70, 22)
 bWear:SetPoint("RIGHT", bPlan, "LEFT", -1, 0)
+-- Set: an item set on you (what you wear, with the set's pieces in their slots), owned or not
+CH.prev = button(doll, "<", 22, 18); CH.prev:SetPoint("TOPRIGHT", -40, -38)
+CH.next = button(doll, ">", 22, 18); CH.next:SetPoint("TOPRIGHT", -14, -38)
+CH.bonus = text(doll, 10, C.gold); CH.bonus:SetPoint("TOPLEFT", 76, -66); CH.bonus:SetWidth(300); CH.bonus:SetJustifyH("CENTER"); CH.bonus:SetWordWrap(true)
+function CH.list()
+  if CH.sets then return CH.sets end
+  local by = {}
+  for key, it in pairs(I) do
+    if it.set then
+      local e = by[it.set] or {name = it.set, slots = {}, best = 0}
+      by[it.set] = e
+      local cur = e.slots[it.s]
+      if not cur or (I[cur].l or 0) < (it.l or 0) then e.slots[it.s] = key end
+      e.best = math.max(e.best, it.l or 0)
+    end
+  end
+  local out = {}
+  for _, e in pairs(by) do
+    e.n = 0
+    for _ in pairs(e.slots) do e.n = e.n + 1 end
+    if e.n >= 2 then table.insert(out, e) end
+  end
+  table.sort(out, function(a, b) if a.best ~= b.best then return a.best > b.best end return a.name < b.name end)
+  CH.sets = out
+  return out
+end
+function CH.current()
+  local L = CH.list()
+  local DB = NS.DB()
+  local i = DB.cfg.viewSet or 1
+  if i > #L then i = 1 end
+  return L[i], i, #L
+end
+-- what you wear, with the set's pieces in their slots
+function CH.map()
+  local m = {}
+  for k, v in pairs(NS.equippedKeys()) do m[k] = v end
+  local e = CH.current()
+  if e then
+    for sl, key in pairs(e.slots) do
+      if sl == "finger" then m.finger1 = key elseif sl == "trinket" then m.trinket1 = key
+      else for _, s in ipairs(NS.SLOTS) do if NS.slotType(s.k) == sl then m[s.k] = key; break end end end
+    end
+  end
+  return m
+end
+function CH.isSet(k)
+  local e = CH.current()
+  local key = CH.map()[k]
+  return e and key and I[key] and I[key].set == e.name
+end
+CH.prev:SetScript("OnClick", function() local _, i, n = CH.current(); NS.DB().cfg.viewSet = (i - 2) % math.max(1, n) + 1; P1:Refresh() end)
+CH.next:SetScript("OnClick", function() local _, i, n = CH.current(); NS.DB().cfg.viewSet = i % math.max(1, n) + 1; P1:Refresh() end)
 
 -- model stage
 local stage = CreateFrame("Frame", nil, doll)
@@ -415,17 +475,18 @@ local function updateModel(force)
   if not model then return end
   local DB = NS.DB()
   local sig = mode
-  if mode == "plan" then for _, s in ipairs(NS.SLOTS) do sig = sig .. (DB.plan[s.k] or "-") end
+  local src = mode == "set" and CH.map() or DB.plan
+  if mode ~= "wear" then for _, s in ipairs(NS.SLOTS) do sig = sig .. (src[s.k] or "-") end
   else for _, s in ipairs(NS.SLOTS) do sig = sig .. (GetInventoryItemLink("player", s.inv) or "-") end end
   if sig == modelSig and not force then return end
   modelSig = sig
   pcall(function()
     model:SetUnit("player")
-    if mode == "plan" and model.Undress and model.TryOn then
+    if mode ~= "wear" and model.Undress and model.TryOn then
       model:Undress()
       for _, inv in ipairs({4, 19}) do local l = GetInventoryItemLink("player", inv); if l then model:TryOn(l) end end
       for _, s in ipairs(NS.SLOTS) do
-        local key = DB.plan[s.k]
+        local key = src[s.k]
         if key and I[key] then model:TryOn("item:" .. I[key].id) end
       end
     end
@@ -445,6 +506,11 @@ if model then
   end)
   model:SetScript("OnShow", function() updateModel(true) end)
 end
+-- the set's bonuses sit over the model, on a layer above it
+CH.over = CreateFrame("Frame", nil, stage)
+CH.over:SetAllPoints()
+CH.over:SetFrameLevel((stage:GetFrameLevel() or 1) + 20)
+CH.bonus:SetParent(CH.over); CH.bonus:ClearAllPoints(); CH.bonus:SetPoint("TOP", CH.over, "TOP", 0, -6); CH.bonus:SetWidth(300)
 local hint = text(stage, 10, C.mute)
 hint:SetPoint("BOTTOM", 0, 8)
 hint:SetText("drag to turn")
@@ -478,7 +544,7 @@ local function slotButton(k, x, y)
   b.k, b.inv, b.s, b.extra = k, s.inv, s, EXTRA[k] and true
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    if mode == "wear" or self.extra then
+    if (mode == "wear" or self.extra) or (mode == "set" and not self.id) then
       if not GameTooltip:SetInventoryItem("player", self.inv) then GameTooltip:SetText(self.s.n) end
     elseif self.id then GameTooltip:SetHyperlink("item:" .. self.id)
     else GameTooltip:SetText(self.s.n .. ": nothing planned") end
@@ -498,7 +564,15 @@ for i, k in ipairs({"hands", "waist", "legs", "feet", "finger1", "finger2", "tri
 for i, k in ipairs({"mh", "oh", "relic"}) do slotButton(k, 226 - 70 + (i - 1) * (SZ + 10), -452) end
 local bEquip = button(doll, "Equip plan", 92, 22, true)
 bEquip:SetPoint("TOPRIGHT", -14, -461)
-bEquip:SetScript("OnClick", function() NS.equipPlan() end)
+bEquip:SetScript("OnClick", function()
+  if mode ~= "set" then NS.equipPlan() return end
+  -- put the set's pieces in your plan
+  local DB, m, e = NS.DB(), CH.map(), CH.current()
+  local n = 0
+  for _, sl in ipairs(NS.SLOTS) do if CH.isSet(sl.k) then DB.plan[sl.k] = m[sl.k]; n = n + 1 end end
+  NS.say(string.format("%s: %d pieces put in your plan.", e and e.name or "set", n))
+  NS.refreshAll()
+end)
 
 -- stat strip
 local strip = CreateFrame("Frame", nil, doll)
@@ -506,12 +580,47 @@ strip:SetPoint("BOTTOMLEFT", 14, 10)
 strip:SetSize(424, 40)
 local sbg2 = tex(strip, "BACKGROUND", {1, 1, 1}, 0.04); sbg2:SetAllPoints()
 border(strip, C.line, 0.15)
+-- the strip: your goal's five most valuable stats (weight per point of item budget), now / plan / set
 local cells = {}
-for i, n in ipairs({"Defense", "Dodge", "Parry", "Block", "Health"}) do
+for i = 1, 5 do
   local x = (i - 1) * (424 / 5)
   local v = text(strip, 14, C.text); v:SetPoint("TOP", strip, "TOPLEFT", x + 424 / 10, -5); v:SetJustifyH("CENTER")
-  local l = text(strip, 9, C.mute); l:SetPoint("TOP", v, "BOTTOM", 0, -2); l:SetText(string.upper(n)); l:SetJustifyH("CENTER")
+  local l = text(strip, 9, C.mute); l:SetPoint("TOP", v, "BOTTOM", 0, -2); l:SetJustifyH("CENTER")
+  v.l = l
   cells[i] = v
+end
+-- each stat: label, how to read it from a projected sheet (t), and whether it's a percent
+NS.STRIP = {
+  df = {"Defense", function(t) return t.def end}, st = {"Stamina", function(t) return t.sta end},
+  dg = {"Dodge", function(t) return t.dodge end, true}, pa = {"Parry", function(t) return t.parry end, true},
+  bl = {"Block", function(t) return t.block end, true}, bv = {"Block value", function(t) return t.bv end},
+  hi = {"Hit", function(t) return t.hit end, true}, ex = {"Expertise", function(t) return t.ex end, true},
+  cr = {"Crit", function(t) return t.mcrit end, true}, sp = {"Spell power", function(t) return t.holy end},
+  hd = {"Spell power", function(t) return t.holy end}, hl = {"Healing", function(t) return t.heal end},
+  ["in"] = {"Intellect", function(t) return t.int end}, sv = {"Spirit", function(t) return t.spi end},
+  sr = {"Strength", function(t) return t.str end}, ag = {"Agility", function(t) return t.agi end},
+  ap = {"Attack power", function(t) return t.ap end}, ar = {"Armor", function(t) return t.armor end},
+  ba = {"Armor", function(t) return t.armor end}, mp = {"Mana per 5", function(t) return t.mp5 end},
+  hp = {"Health", function(t) return t.hp end},
+}
+-- what a point of each stat costs on an item (item budget: rating per 1% for percent stats), so stats rank by what the
+-- goal gets per point of item budget: a priority list, not "how big is the number"
+local BUDGET = {st = 1, sr = 1, ag = 1, ["in"] = 1, sv = 1, df = 1, hi = 10, cr = 14, ex = 10, dg = 12, pa = 15, bl = 5,
+  bv = 0.65, sp = 0.86, hd = 0.86, hl = 0.45, ap = 0.5, ar = 0.1, ba = 0.1, mp = 2.5}
+local function topStats(goal, t)
+  local w = NS.W.get(goal)
+  local list, seen = {}, {}
+  local order = {}
+  for k, wt in pairs(w) do if NS.STRIP[k] and BUDGET[k] and wt > 0 then table.insert(order, {k, wt / BUDGET[k]}) end end
+  table.sort(order, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
+  for _, o in ipairs(order) do
+    local S = NS.STRIP[o[1]]
+    if not seen[S[1]] then
+      seen[S[1]] = true
+      table.insert(list, {k = o[1], s = S, v = S[2](t) or 0})
+    end
+  end
+  return list
 end
 
 -- suggestions for the selected slot
@@ -569,6 +678,29 @@ for i, l in ipairs({"Wearing", "Plan"}) do
 end
 local rTopL = label(right, "Top picks")
 rTopL:SetPoint("TOPLEFT", 14, -152)
+rTopL:Hide()
+-- Top picks for the selected slot, or the BiS list: your goal's best item for every slot
+CH.vTop = button(right, "Top picks", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146)
+CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH.vBis:SetPoint("LEFT", CH.vTop, "RIGHT", 2, 0)
+CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
+CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
+CH.vNote = text(right, 10, C.mute); CH.vNote:SetPoint("LEFT", CH.vBis, "RIGHT", 8, 0); CH.vNote:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+-- OneForAll's BiS list for your spec, read live through its public API (never copied)
+function CH.ofaBis()
+  local api = _G.OneForAll_API
+  if not (api and api.GetBisSpecs and api.GetBisList) then return nil end
+  local cls = select(2, UnitClass("player"))
+  local ok, specs = pcall(api.GetBisSpecs, cls)
+  if not ok or type(specs) ~= "table" then return nil end
+  local goal = NS.W.current()
+  local want = (goal == "shock") and "shock" or NS.spec().key
+  local pick
+  for _, n in ipairs(specs) do if n:lower():gsub("[^%a]", ""):find(want, 1, true) then pick = n; break end end
+  if not pick then return nil end
+  local ok2, list = pcall(api.GetBisList, cls, pick)
+  return ok2 and type(list) == "table" and list or nil, pick
+end
+local OFASLOT = {finger1 = "finger1", finger2 = "finger2", trinket1 = "trinket1", trinket2 = "trinket2", mh = "weapon", oh = "offhand", relic = "ranged"}
 local rList = scroller(right, RW - 16, MH - 174)
 rList:SetPoint("TOPLEFT", 8, -168)
 local rows = {}
@@ -607,16 +739,24 @@ local function drawSlots()
   for k, b in pairs(slotBtns) do
     b.glow:SetShown(k == sel)
     b.id = nil
-    if mode == "wear" or b.extra then
+    if mode == "set" and not b.extra and CH.isSet(k) then
+      local it = I[CH.map()[k]]
+      b.icon:SetItem(iconOf(it.id), it.q)
+      b.id = it.id
+      b.icon.icon:SetDesaturated(false)
+      b.dot:Show()
+      local c = (eq[k] == CH.map()[k] or DB.owned[CH.map()[k]]) and C.green or C.gold
+      b.dot:SetColorTexture(c[1], c[2], c[3], 1)
+    elseif mode == "wear" or b.extra or mode == "set" then
       local l = GetInventoryItemLink("player", b.inv)
       if l then
         b.icon:SetItem(GetInventoryItemTexture("player", b.inv), GetInventoryItemQuality and GetInventoryItemQuality("player", b.inv) or 1)
       else
         b.icon:SetItem(emptyTex(k)); b.icon.icon:SetAlpha(0.5)
       end
-      b.icon.icon:SetDesaturated(b.extra and mode == "plan")
+      b.icon.icon:SetDesaturated((b.extra and mode ~= "wear") or (mode == "set"))
       local pk = DB.plan[k]
-      b.dot:SetShown(not b.extra and pk ~= nil and eq[k] ~= pk)
+      b.dot:SetShown(mode == "wear" and not b.extra and pk ~= nil and eq[k] ~= pk)
       b.dot:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
     else
       local key = DB.plan[k]
@@ -642,8 +782,12 @@ local function drawRight()
   for i = 0, 3 do
     local b = specBtns[i]
     local tr = S.trees[i]
-    if i == 0 then b:SetLabel(S.auto and ("Auto: " .. S.name) or "Auto"); b:SetOn(S.auto); b:Show()
-    elseif tr then b:SetLabel(tr[1]); b:SetOn(not S.auto and S.index == i); b:Show()
+    -- short labels that fit; the tree Auto found shows in gold
+    if i == 0 then b:SetLabel("Auto"); b:SetOn(S.auto); b:Show()
+    elseif tr then
+      b:SetLabel(tr[1]); b:SetOn(not S.auto and S.index == i); b:Show()
+      local c = (S.auto and S.index == i) and C.gold or C.text
+      b.t:SetTextColor(c[1], c[2], c[3])
     else b:Hide() end
   end
   for i, b in ipairs(goalBtns) do
@@ -660,6 +804,45 @@ local function drawRight()
   local pit = pk and I[pk]
   rLines[2].ic:SetTexture(pit and iconOf(pit.id) or emptyTex(sel))
   rLines[2].t:SetText(pit and (qhex(pit.q) .. pit.n .. "|r") or (GREY .. "nothing planned|r"))
+  local view = DB.cfg.charView or "top"
+  CH.vTop:SetOn(view == "top"); CH.vBis:SetOn(view == "bis")
+  if view == "bis" then
+    -- every slot: your goal's best item (two for rings and trinkets), and OneForAll's BiS when you use it
+    local ofa, ofaSpec = CH.ofaBis()
+    CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or "")
+    local y, i = 0, 0
+    local twice = {}
+    for _, sl in ipairs(NS.SLOTS) do
+      local ty = NS.slotType(sl.k)
+      local tl = NS.W.top(goal, ty)
+      local n = (sl.k == "finger2" or sl.k == "trinket2") and 2 or 1
+      local e = tl[n]
+      if e then
+        i = i + 1
+        local it = I[e.key]
+        local r = row(i)
+        r:SetPoint("TOPLEFT", 0, -y)
+        r.id = it.id
+        r.icon:SetItem(iconOf(it.id), it.q)
+        r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r")
+        local state = eq[sl.k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
+        local of = ofa and ofa[OFASLOT[sl.k] or sl.k]
+        local ofid = type(of) == "table" and of[1]
+        local ofn = ofid and (ofid == it.id and "same" or ((C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(ofid)) or (GetItemInfo and GetItemInfo(ofid)) or ("item " .. ofid)))
+        r.src:SetText(state .. (ofn and ("|cff8cc8ffOneForAll: " .. ofn .. "|r  ·  ") or "") .. it.src)
+        r.delta:SetText(DB.plan[sl.k] == e.key and (PINK .. "planned|r") or "")
+        r.mark:SetShown(DB.plan[sl.k] == e.key)
+        r.farm:SetOn(DB.stars[e.key] and true or false)
+        r.farm:SetScript("OnClick", function() DB.stars[e.key] = (not DB.stars[e.key]) and true or nil; NS.refreshAll() end)
+        r:SetScript("OnClick", function() DB.plan[sl.k] = e.key; NS.say(string.format("planned %s for %s.", it.n, sl.n)); NS.refreshAll() end)
+        y = y + 50
+      end
+    end
+    for j = i + 1, #rows do rows[j]:Hide() end
+    rList:SetContentHeight(y)
+    return
+  end
+  CH.vNote:SetText("")
   local list = NS.W.top(goal, NS.slotType(sel))
   local base = gscore(pit, goal)
   local y = 0
@@ -695,22 +878,52 @@ local function drawRight()
 end
 
 function P1:Refresh()
-  bWear:SetOn(mode == "wear"); bPlan:SetOn(mode == "plan")
+  bWear:SetOn(mode == "wear"); bPlan:SetOn(mode == "plan"); bSet:SetOn(mode == "set")
   local name = UnitName("player") or "?"
   who:SetText(name)
-  who2:SetText(string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", mode == "plan" and "showing your plan" or "showing what you wear"))
+  local e, si, sn = CH.current()
+  local showing = mode == "plan" and "showing your plan" or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
+  who2:SetText(string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
+  CH.prev:SetShown(mode == "set"); CH.next:SetShown(mode == "set"); CH.bonus:SetShown(mode == "set")
+  if mode == "set" and e then
+    local have, parts = 0, {}
+    for _, key in pairs(e.slots) do if NS.DB().owned[key] then have = have + 1 end end
+    for _, b in ipairs(NS.SETBONUS[e.name] or {}) do
+      local st = {}
+      for k, v in pairs(b[2]) do table.insert(st, "+" .. v .. " " .. (NS.LAB[k] or k)) end
+      table.insert(parts, b[1] .. ": " .. table.concat(st, ", "))
+    end
+    CH.bonus:SetText(string.format("%d pieces, %d collected%s", e.n, have, #parts > 0 and ("\n" .. table.concat(parts, "  ·  ")) or "\nHover a piece for its set bonuses"))
+  end
+  bEquip:SetLabel(mode == "set" and "Plan this set" or "Equip plan")
   drawSlots()
   drawRight()
-  local t = projected(NS.liveStats(), mode)
-  cells[1]:SetText((t.def >= t.target and GOLD or "|cffffffff") .. t.def .. "|r")
-  cells[2]:SetText(NS.f1(t.dodge) .. "%")
-  cells[3]:SetText(NS.f1(t.parry) .. "%")
-  cells[4]:SetText(NS.f1(t.block) .. "%")
-  cells[5]:SetText(num(t.hp))
+  local live = NS.liveStats()
+  local t = projected(live, mode)
+  local goal = NS.W.current()
+  local top = topStats(goal == "avoid" and "ehp" or goal, t)
+  local base = mode ~= "wear" and projected(live, "wear") or nil
+  for i = 1, 5 do
+    local e = top[i]
+    local c = cells[i]
+    if e then
+      local v = e.v
+      local txt = e.s[3] and (NS.f1(v) .. "%") or num(v)
+      if e.k == "df" then txt = (t.def >= t.target and GOLD or "") .. t.def .. (t.def >= t.target and "|r" or "") end
+      if base then
+        local b0 = e.s[2](base) or 0
+        if v > b0 + 0.001 then txt = GREEN .. txt .. "|r" elseif v < b0 - 0.001 then txt = RED .. txt .. "|r" end
+      end
+      c:SetText(txt); c.l:SetText(string.upper(e.s[1]))
+    else
+      c:SetText(""); c.l:SetText("")
+    end
+  end
   updateModel()
 end
 bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh() end)
 bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh() end)
+bSet:SetScript("OnClick", function() mode = "set"; P1:Refresh() end)
 
 -- ---------------------------------------------------------------- Defense: what you wear vs your plan
 -- the plan's numbers for the stat sheet (what you'd have with the plan's items swapped in)
@@ -1092,8 +1305,27 @@ tab.t:SetText("S\nT\nA\nT\nS")
 tab:SetScript("OnClick", function() setSheet(not sheet:IsShown()) end)
 tab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Stat sheet"); GameTooltip:AddLine("Every tank number live from the game, your talents and what your procs add.", 1, 1, 1, true); GameTooltip:Show() end)
 tab:SetScript("OnLeave", hideTip)
-sheet:HookScript("OnShow", function() tab:Hide() end)
-sheet:HookScript("OnHide", function() tab:Show() end)
+-- a second edge tab: the WoWSims data behind your goals
+local simsFly = makeSheet(win, SHW, H - 24, {name = "BulwarkSimsSheet", title = "WoWSims", closeText = "<", sims = true, onClose = function() NS.DB().cfg.sims = false; _G.BulwarkSimsSheet:Hide() end})
+simsFly.frame:SetPoint("TOPLEFT", win, "TOPRIGHT", -2, -12)
+simsFly.frame:SetFrameLevel((win:GetFrameLevel() or 1) + 22)
+local stab = CreateFrame("Button", nil, win)
+stab:SetSize(22, 92)
+stab:SetPoint("TOP", tab, "BOTTOM", 0, -6)
+stab.bg = tex(stab, "BACKGROUND", C.head); stab.bg:SetAllPoints()
+border(stab, C.line, 0.55)
+local stabHl = tex(stab, "HIGHLIGHT", {1, 1, 1}, 0.08); stabHl:SetAllPoints()
+stab.t = text(stab, 11, C.gold)
+stab.t:SetPoint("CENTER"); stab.t:SetJustifyH("CENTER"); stab.t:SetWordWrap(true); stab.t:SetWidth(14)
+stab.t:SetText("S\nI\nM\nS")
+stab:SetScript("OnClick", function() local on = not simsFly.frame:IsShown(); NS.DB().cfg.sims = on; if on then sheet:Hide() end; simsFly.frame:SetShown(on) end)
+stab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("WoWSims"); GameTooltip:AddLine("The simulator data behind your goal's weights: the Protection run, the Retribution presets, the rating table.", 1, 1, 1, true); GameTooltip:Show() end)
+stab:SetScript("OnLeave", hideTip)
+sheet:HookScript("OnShow", function() tab:Hide(); stab:Hide(); simsFly.frame:Hide() end)
+sheet:HookScript("OnHide", function() tab:Show(); stab:Show() end)
+simsFly.frame:HookScript("OnShow", function() tab:Hide(); stab:Hide() end)
+simsFly.frame:HookScript("OnHide", function() if not sheet:IsShown() then tab:Show(); stab:Show() end end)
+NS.simsFly = simsFly
 win:HookScript("OnShow", function() if NS.DB().cfg.sheet then sheet:Show() end end)
 -- in the character screen: in place of the game's stats (its Character Stats pane), or beside the window
 -- The game's pane is hidden only while ours covers it, and comes back when you turn this off.
@@ -1109,8 +1341,9 @@ local function placeDock()
   end
   local pane = statsPane()
   dock.frame:ClearAllPoints()
-  if cfg.charReplace ~= false and pane then
-    if not pane:IsVisible() then dock.frame:Hide(); return end
+  -- in place of the game's stats while that pane is showing; beside the window when it isn't (another tab, or a
+  -- character screen that keeps its stats pane folded away)
+  if cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50 then
     dock.frame:SetParent(pane:GetParent() or CharacterFrame)
     dock.frame:SetFrameStrata("HIGH")
     dock.frame:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
@@ -1133,7 +1366,7 @@ local function dockSheet()
     CharacterFrame:HookScript("OnShow", placeDock)
     CharacterFrame:HookScript("OnHide", placeDock)
     -- the pane hides when you switch to the character screen's other tabs (equipment, titles); follow it
-    if pane then pane:HookScript("OnShow", placeDock); pane:HookScript("OnHide", function() if dock then dock.frame:Hide() end end) end
+    if pane then pane:HookScript("OnShow", placeDock); pane:HookScript("OnHide", placeDock) end
   end
   placeDock()
 end
@@ -1142,7 +1375,7 @@ pcall(dockSheet)
 local baseRefresh = refresh
 refresh = function()
   baseRefresh()
-  if win:IsShown() then flyout.draw() end
+  if win:IsShown() then flyout.draw(); simsFly.draw() end
   if dock and dock.frame:IsShown() then dock.draw() end
 end
 
@@ -1157,6 +1390,7 @@ NS.ui = {
   shown = function() return win:IsShown() end,
   sheet = function() win:Show(); setSheet(true) end,
   dock = function() pcall(dockSheet) end,
+  strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
 }
 end -- build
 
