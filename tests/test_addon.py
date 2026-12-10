@@ -286,6 +286,45 @@ return #errs, errs[1] or "", NS.D.sims and NS.D.sims.prot and #NS.D.sims.prot.st
 """, ns)
 check("Sims tab draws the WoWSims data", r[0] == 0 and r[2] > 10, str(r))
 
+# 4j. dual-wield and ranged hit: white hits cap 19% higher with a weapon in each hand; ranged hit has its own reading
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local uc, uas, gcrb = UnitClass, UnitAttackSpeed, GetCombatRatingBonus
+UnitClass = function() return "Hunter", "HUNTER" end
+UnitAttackSpeed = function() return 2.6, 1.8 end
+CR_HIT_RANGED = 7
+GetCombatRatingBonus = function(cr) if cr == 7 then return 3.0 end return gcrb(cr) end
+local t = NS.liveStats()
+local dw, dwCap, rh, hit = t.dw, t.dwCap, t.rangedHit, t.hit
+for _, tab in ipairs({"over", "off"}) do NS.DB().cfg.sheetTab = tab; NS.DB().cfg.sheetRole = "melee"; NS.ui.refresh() end
+local texts = {}
+for _, row in ipairs(NS.sheetSpec("off")) do texts[#texts + 1] = tostring(row[2]) end
+local all = table.concat(texts, "|")
+local sawDW, sawRanged = all:find("Dual-wield white hits", 1, true) ~= nil, all:find("Ranged hit vs a boss", 1, true) ~= nil
+-- the weights engine: a dual-wield goal's hi2 counts from 8% to 27%; a ranged goal reads ranged hit
+local W, D = NS.W, NS.D
+D.goals.__dw = {name = "DW test", role = "dps", w = {ap = 1}, hit = 20, hitDW = 5, defAfter = 0, keepDef = false}
+D.goals.__rng = {name = "Ranged test", role = "dps", w = {ap = 1}, hit = 20, hitKind = "ranged", defAfter = 0, keepDef = false}
+local it = {st = {hi = 1}}
+local function b(h, r2) return {hit = h, shit = h, rhit = r2, ex = 0, def = 300, hitCap = 8, target = 440} end
+local wd = W.get("__dw")
+local okDW = wd.hi2 == 5 and math.abs(W.score(it, "__dw", b(3, 3)) - 20) < 1e-6 and math.abs(W.score(it, "__dw", b(10, 10)) - 5) < 1e-6
+  and math.abs(W.score(it, "__dw", b(7.5, 7.5)) - (10 + 2.5)) < 1e-6 and W.score(it, "__dw", b(27, 27)) == 0
+  and W.score(it, "threat", b(10, 10)) == 0
+local okRng = math.abs(W.score(it, "__rng", b(8, 3)) - 20) < 1e-6 and W.score(it, "__rng", b(3, 8)) == 0
+D.goals.__dw, D.goals.__rng = nil, nil
+UnitClass, UnitAttackSpeed, GetCombatRatingBonus, CR_HIT_RANGED = uc, uas, gcrb, nil
+NS.DB().cfg.sheetTab = "over"; NS.DB().cfg.sheetRole = "auto"; NS.ui.refresh()
+local after = NS.liveStats()
+return #errs, errs[1] or "", dw, dwCap - t.hitCap, rh, hit, sawDW, sawRanged, okDW, okRng, after.dw
+""", ns)
+nerr, first, dw, dwCap, rh, hit, sawDW, sawRanged, okDW, okRng, dwAfter = r
+check("dual wield: read from the off hand's swing speed, white cap 19% higher", dw is True and dwCap == 19 and dwAfter is False, str(r))
+check("ranged hit: CR_HIT_RANGED plus the hit modifier", rh == 6 and hit == 5, str(r))
+check("stat sheet: dual-wield and ranged hit draw", nerr == 0 and sawDW and sawRanged, str(r))
+check("weights: dual-wield hit counts to 27%, ranged goals read ranged hit", okDW and okRng, str(r))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

@@ -181,10 +181,14 @@ local function readStats()
   local _, race = UnitRace("player")
   -- hit and expertise from the game when it says; otherwise from your gear's item data
   local hit = t.hit or ((g.hi or 0) + (c.prec or 0) + (race == "Dwarf" and 1 or 0))
+  -- caps (WoWSims Forever's attack table): 8% vs a level 63 boss (6% vs 62) for specials and ranged; a dual-wielder's
+  -- white swings miss 19% more, so their cap is 27% (25%). Heroic Strike and Cleave don't take the penalty.
+  local hitCap = L >= 63 and 8 or 6
   return {
     def = t.def, base = t.defBase or 300, defMod = t.defMod or 0, target = t.target, crit = t.crit,
     miss = t.miss, dodge = t.dodge, parry = t.parry, block = t.block, avoid = t.avoid,
-    hit = hit, hitLive = t.hit ~= nil, hitCap = L >= 63 and 8 or 6, ex = t.ex or g.ex or 0, exLive = t.ex ~= nil,
+    hit = hit, hitLive = t.hit ~= nil, hitCap = hitCap, ex = t.ex or g.ex or 0, exLive = t.ex ~= nil,
+    rangedHit = t.rangedHit or hit, rangedLive = t.rangedHit ~= nil, dw = t.dualWield and true or false, dwCap = hitCap + NS.DW_PENALTY,
     hp = t.hp or 0, ehp = t.ehp or 0, armor = t.armor or 0, dr = t.dr, holy = t.holy or 0,
     stale = t.stale and true or nil, live = t,
   }
@@ -200,7 +204,7 @@ local function liveStats()
     return o
   end
   return {def = 300, base = 300, defMod = 0, target = 440, crit = 5.6, miss = 4.4, dodge = 0, parry = 0, block = 0, avoid = 4.4,
-    hit = 0, hitCap = 8, ex = 0, hp = 0, ehp = 0, armor = 0, dr = 0, holy = 0, stale = true}
+    hit = 0, hitCap = 8, rangedHit = 0, dw = false, dwCap = 8 + NS.DW_PENALTY, ex = 0, hp = 0, ehp = 0, armor = 0, dr = 0, holy = 0, stale = true}
 end
 
 -- ---------------------------------------------------------------- the panel
@@ -543,7 +547,7 @@ W.STATS = {
   {"st", "Stamina"}, {"hp", "Health"}, {"ar", "Armor"}, {"ba", "Bonus armor"}, {"df", "Defense to the cap", "per point"},
   {"dg", "Dodge", "per 1%"}, {"pa", "Parry", "per 1%"}, {"bl", "Block", "per 1%"}, {"bv", "Block value"},
   {"dfx", "Defense past the cap", "per point"},
-  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit to the cap", "per 1%"}, {"cr", "Crit", "per 1%"},
+  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit to the cap", "per 1%"}, {"hi2", "Hit past it (dual-wield)", "per 1%"}, {"cr", "Crit", "per 1%"},
   {"ex", "Expertise to 6.5%", "per 1%"}, {"ex2", "Expertise 6.5-14%", "per 1%"}, {"sp", "Spell damage"}, {"hd", "Holy damage"},
   {"hl", "Healing"}, {"in", "Intellect"}, {"sv", "Spirit"}, {"mp", "Mana per 5"}, {"h5", "Health per 5"},
 }
@@ -552,7 +556,8 @@ for _, st in ipairs(W.STATS) do W.KNOWN[st[1]] = st end
 W.EDITABLE = {}
 for _, k in ipairs(D.goalOrder or {}) do if D.goals[k] then table.insert(W.EDITABLE, k) end end
 local ARMORSLOT = {head = true, shoulder = true, chest = true, wrist = true, hands = true, waist = true, legs = true, feet = true}
--- Caps: hit is worth its weight up to the hit cap and nothing after; expertise is worth "ex" to 6.5% (no more dodges),
+-- Caps: hit is worth "hi" up to the hit cap (8% melee and ranged, 16% spell); a dual-wield goal's "hi2" counts from
+-- there to the white-hit cap (19% more) and nothing after; expertise is worth "ex" to 6.5% (no more dodges),
 -- "ex2" from 6.5% to 14% (fewer parries, which only matter from the front) and nothing after; Defense is worth "df" up
 -- to the crit-immune target and "dfx" after. An item is valued against your stats without what you wear in its slot.
 function W.defaults(g)
@@ -561,6 +566,7 @@ function W.defaults(g)
   if not G then return {} end
   local w = copy(G.w or {})
   if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
+  if (G.hitDW or 0) ~= 0 then w.hi2 = G.hitDW end
   local after = G.defAfter or 0
   local df = G.keepDef and (G.defToCap or 1) or after
   if df ~= 0 then w.df = df end
@@ -607,8 +613,9 @@ function W.setAll(g, w) DB.weights[g] = w; changed(g) end
 function W.reset(g) DB.weights[g] = nil; changed(g) end
 function W.setPlate(on) DB.cfg.customPlate = on; changed("custom") end
 function W.setCaps(on) DB.cfg.caps = on; changed() end
--- spell hit counts for Shockadin; melee hit for the rest
-local function spellGoal(g) local G = D.goals and D.goals[g]; return G and G.hitKind == "spell" end
+-- which hit a goal counts (goals.json hitKind): "spell" (16% cap, Shockadin), "ranged" (ranged hit, 8%), melee otherwise
+local function hitKind(g) local G = D.goals and D.goals[g]; return (G and G.hitKind) or "melee" end
+W.hitKind = hitKind
 -- your hit, expertise and Defense without what you wear in a slot type (read once a second at most)
 local baseAt, baseLive = -1, nil
 local INVOF = {head = 1, neck = 2, shoulder = 3, chest = 5, waist = 6, legs = 7, feet = 8, wrist = 9, hands = 10, finger = 11,
@@ -617,14 +624,14 @@ function W.base(slot)
   local tnow = GetTime and GetTime() or 0
   if not baseLive or tnow - baseAt > 1 then baseLive = liveStats(); baseAt = tnow end
   local t = baseLive
-  local b = {hit = t.hit or 0, shit = (t.live and t.live.spellHit) or t.hit or 0, ex = t.ex or 0, def = t.def or 300,
-    hitCap = t.hitCap or 8, target = t.target or 440}
+  local b = {hit = t.hit or 0, shit = (t.live and t.live.spellHit) or t.hit or 0, rhit = t.rangedHit or t.hit or 0,
+    ex = t.ex or 0, def = t.def or 300, hitCap = t.hitCap or 8, target = t.target or 440}
   local inv = INVOF[slot]
   local link = inv and GetInventoryItemLink("player", inv)
   if link then
     local k = keyFromLink(link)
     local st = (k and I[k] and I[k].st) or (NS.Live and NS.Live.itemStats(link)) or {}
-    b.hit = b.hit - (st.hi or 0); b.shit = b.shit - (st.hi or 0); b.ex = b.ex - (st.ex or 0); b.def = b.def - (st.df or 0)
+    b.hit = b.hit - (st.hi or 0); b.shit = b.shit - (st.hi or 0); b.rhit = b.rhit - (st.hi or 0); b.ex = b.ex - (st.ex or 0); b.def = b.def - (st.df or 0)
   end
   return b
 end
@@ -639,15 +646,18 @@ function W.score(it, g, b)
   local w = W.get(g)
   local v = 0
   for k, x in pairs(w) do
-    if k ~= "hi" and k ~= "ex" and k ~= "ex2" and k ~= "df" and k ~= "dfx" then v = v + x * (s[k] or 0) end
+    if k ~= "hi" and k ~= "hi2" and k ~= "ex" and k ~= "ex2" and k ~= "df" and k ~= "dfx" then v = v + x * (s[k] or 0) end
   end
   local hi, ex, df = s.hi or 0, s.ex or 0, s.df or 0
   if not b then
     return v + (w.hi or 0) * hi + (w.ex or 0) * ex + (w.df or 0) * df
   end
-  local hb = spellGoal(g) and b.shit or b.hit
-  local hcap = spellGoal(g) and 16 or b.hitCap
+  local kind = hitKind(g)
+  local hb = (kind == "spell" and b.shit) or (kind == "ranged" and (b.rhit or b.hit)) or b.hit
+  local hcap = kind == "spell" and 16 or b.hitCap
   v = v + (w.hi or 0) * band(hb, hi, -1e9, hcap)
+  -- a dual-wielder's white swings keep missing past the cap: "hi2" counts from there to 19% more
+  if kind == "melee" then v = v + (w.hi2 or 0) * band(hb, hi, hcap, hcap + NS.DW_PENALTY) end
   v = v + (w.ex or 0) * band(b.ex, ex, -1e9, 6.5) + (w.ex2 or 0) * band(b.ex, ex, 6.5, 14)
   v = v + (w.df or 0) * band(b.def, df, -1e9, b.target) + (w.dfx or 0) * band(b.def, df, b.target, 1e9)
   return v
@@ -663,7 +673,7 @@ end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
 function W.top(g, slot)
   local b = W.caps() and W.base(slot) or nil
-  local sig = b and string.format("%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.ex, b.def, b.target) or "off"
+  local sig = b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off"
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end

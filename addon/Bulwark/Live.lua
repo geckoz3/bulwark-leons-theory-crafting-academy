@@ -7,6 +7,8 @@ local ADDON, NS = ...
 NS = NS or {}
 local Live = {}
 NS.Live = Live
+-- a dual-wielder's white swings miss this much more (percent): WoWSims Forever, sim/core/spell_outcome.go
+NS.DW_PENALTY = 19
 
 local issecret = issecretvalue or function() return false end
 Live.issecret = issecret
@@ -56,6 +58,12 @@ function Live.read(bossLevel)
   put("dodgeSheet", V(GetDodgeChance)); put("parrySheet", V(GetParryChance)); put("blockSheet", V(GetBlockChance))
   local mh, mhPct = crBonus("CR_HIT_MELEE"), V(GetHitModifier)
   put("hit", (mh or mhPct) and ((mh or 0) + (mhPct or 0)) or nil)
+  -- ranged: the same rating (Forever shares hit across melee, ranged and spells); CR_HIT_RANGED when the client has it
+  local rh = crBonus("CR_HIT_RANGED")
+  put("rangedHit", (rh or mh or mhPct) and ((rh or mh or 0) + (mhPct or 0)) or nil)
+  -- dual wielding: the game gives an off-hand swing speed only when the off hand holds a weapon
+  local mhSpeed, ohSpeed = V(UnitAttackSpeed, "player")
+  if mhSpeed == nil then put("dualWield", nil) else put("dualWield", (ohSpeed or 0) > 0) end
   local sh, shPct = crBonus("CR_HIT_SPELL"), V(GetSpellHitModifier)
   put("spellHit", (sh or shPct) and ((sh or 0) + (shPct or 0)) or nil)
   put("ex", crBonus("CR_EXPERTISE") or V(GetExpertise))
@@ -192,6 +200,12 @@ local function equipLoc(link)
   local _, _, _, loc = V(f, link)
   return loc
 end
+-- a bow, gun, crossbow, wand or thrown weapon in the ranged slot (a relic, libram or totem doesn't count)
+local RANGEDLOC = {INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true}
+function Live.hasRangedWeapon()
+  local link = GetInventoryItemLink and GetInventoryItemLink("player", 18)
+  return link ~= nil and RANGEDLOC[equipLoc(link) or ""] == true
+end
 local function hasAura(name)
   local by = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName
   return by and V(by, "player", name, "HELPFUL") ~= nil or false
@@ -238,6 +252,8 @@ function Live.compare(link, bossLevel)
     choices[1] = {16, 17}
   else
     for _, inv in ipairs(slots) do choices[#choices + 1] = {inv} end
+    -- dual-wielding: a one-hander can go in the off hand too
+    if loc == "INVTYPE_WEAPON" and t.dualWield then choices[#choices + 1] = {17} end
   end
   local best
   for _, invs in ipairs(choices) do

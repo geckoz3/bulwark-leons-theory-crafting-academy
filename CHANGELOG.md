@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- **Dual wield**: with a weapon in each hand, the Offense tab shows a second hit bar for white hits, which miss 19% more
+  and cap at 27% vs a level 63 boss (specials, Heroic Strike and Cleave still cap at 8%). Where your swings go counts
+  the extra misses, and the Melee tiles show both caps.
+- **Ranged hit**: read from the game (`CR_HIT_RANGED`), shown on the Offense tab when you carry a ranged weapon or play
+  a Hunter, against its 8% cap.
+- Stat weights: **Hit past it (dual-wield)** (`hi2`) counts from 8% to 27%; goals can set `hitDW` for it and
+  `hitKind: "ranged"` to rank on ranged hit. Item tooltips compare a one-hander with your off hand too while you dual wield.
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).

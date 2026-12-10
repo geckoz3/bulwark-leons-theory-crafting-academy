@@ -162,6 +162,7 @@ local function snapshot()
   local wb, wm = V(UnitAttackBothHands, "player")
   x.wskill = wb and (wb + (wm or 0)) or nil
   x.haste = V(GetMeleeHaste) or 0
+  x.ranged = NS.Live.hasRangedWeapon and NS.Live.hasRangedWeapon() or false
   -- defense extras
   x.s60, x.sBoss = swingTable(r, 0), swingTable(r, x.boss - (r.level or 60))
   local res = {}
@@ -476,6 +477,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   end
 
   local TAB = {}
+  NS.sheetSpec = function(name) return TAB[name](snapshot()) end -- for tests
   function TAB.over(x, rl)
     local t, r = x.t, x.r
     local spec = {{"sec", "Attributes"}}
@@ -506,7 +508,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     elseif rl == "melee" then
       table.insert(items, {"+10 Strength", "+" .. (10 * (CLASS_AP_STR[x.cls] or 1)) .. " AP", 60, string.format("about +%s DPS", f1(10 * (CLASS_AP_STR[x.cls] or 1) / 14))})
       table.insert(items, {"+10 Agility", "+" .. pct(10 * x.critFromAgi / math.max(1, x.agi), 2) .. " crit", 50, x.apFromAgi > 0 and "+10 AP too" or "+20 armor"})
-      table.insert(items, {"+1% hit", "fewer misses", 70, string.format("hit %s of %d%% vs a boss", pct(t.hit), t.hitCap)})
+      table.insert(items, {"+1% hit", "fewer misses", 70, string.format("hit %s of %d%% vs a boss", pct(t.hit), t.hitCap) .. (t.dw and string.format("  ·  white hits to %d%%", t.dwCap) or "")})
     else
       table.insert(items, {"+10 Intellect", "+150 mana", 60, string.format("%s%% more mana  ·  +%s spell crit", f1(150 / math.max(1, r.mana or 1) * 100), pct(10 * x.scritFromInt / math.max(1, x.int), 2))})
       table.insert(items, {"+10 Spirit", "+" .. f1(10 * x.mp5FromSpi / math.max(1, x.spi)) .. " mp5", 40, "faster mana regen while not casting"})
@@ -585,21 +587,34 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if x.wskill then table.insert(spec, {"bar", "Weapon skill", string.format("%d/%d", x.wskill, cap), x.wskill / cap, x.wskill >= cap and C.gold or nil, "Short of the enemy's defense, you miss and glance more"}) end
     -- both units: percent (as the sheet and items show it) and rating (10 hit or expertise rating per 1%)
     local function rating(cr, p2) local v = _G[cr] and V(GetCombatRating, _G[cr]); return math.floor((v or (p2 or 0) * 10) + 0.5) end
-    table.insert(spec, {"bar", "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
+    table.insert(spec, {"bar", t.dw and "Hit vs a boss (specials)" or "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
       t.hitLive and "Melee hit from the game: gear, talents and buffs" or "From your gear (the game gave no hit number)"})
+    if t.dw then
+      local need = math.max(0, t.dwCap - t.hit)
+      table.insert(spec, {"bar", "Dual-wield white hits", pct(t.hit) .. " of " .. t.dwCap .. "%  |cff8a8a8a" .. math.floor(need * 10 + 0.5) .. " rating to go|r", t.hit / t.dwCap, t.hit >= t.dwCap and C.gold or nil,
+        string.format("With a weapon in each hand your auto attacks miss %d%% more, so they cap at %d%%. Specials, Heroic Strike and Cleave don't: hit past %d%% only helps white swings.", NS.DW_PENALTY, t.dwCap, t.hitCap)})
+    end
     table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%  |cff8a8a8a" .. rating("CR_EXPERTISE", t.ex) .. " rating|r", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil,
       string.format("10 rating = 1%%: takes the boss's dodge off your swings up to 6.5%% (65 rating); past that, parries from the front, to 14%% (140). Some sheets count expertise in points: 1 point = 0.25%% = 2.5 rating, so you have %s points.", f1(t.ex * 4))})
-    local miss = math.max(0, t.hitCap - t.hit)
+    -- white swings: a dual-wielder's miss more
+    local miss = math.max(0, (t.dw and t.dwCap or t.hitCap) - t.hit)
     local dodge = math.max(0, 6.5 - t.ex)
     local critCap = 100 - 40 - miss - dodge
     table.insert(spec, {"bar", "Crit cap (boss)", pct(r.mcrit) .. " of " .. pct(critCap), (r.mcrit or 0) / math.max(1, critCap), nil,
       string.format("%s more crit before white hits stop gaining (40%% glance, %s miss, %s dodge)", pct(math.max(0, critCap - (r.mcrit or 0))), pct(miss), pct(dodge))})
-    table.insert(spec, {"sec", "Where your swings go (boss, from behind)"})
+    table.insert(spec, {"sec", t.dw and "Where your white swings go (boss, from behind, both hands)" or "Where your swings go (boss, from behind)"})
     local glance = 40
     local crit = math.min(r.mcrit or 0, critCap)
     local hit = math.max(0, 100 - miss - dodge - glance - crit)
     table.insert(spec, {"stack", "Level " .. x.boss .. " boss", x.paperDPS and (f1(x.paperDPS * (hit / 100 + glance / 100 * 0.65 + crit / 100 * 2)) .. " real DPS") or "",
       {{"Miss", miss, SW[1][3]}, {"Dodge", dodge, SW[2][3]}, {"Glance", glance, {0.75, 0.6, 0.3}}, {"Crit", crit, SW[5][3]}, {"Hit", hit, SW[7][3]}}})
+    if x.ranged or x.cls == "HUNTER" then
+      local rh = t.rangedHit or t.hit or 0
+      table.insert(spec, {"sec", "Ranged"})
+      table.insert(spec, {"bar", "Ranged hit vs a boss", pct(rh) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_RANGED", rh) .. " rating|r", rh / t.hitCap, rh >= t.hitCap and C.gold or nil,
+        t.rangedLive and "Ranged hit from the game. Hit rating counts for melee and ranged alike; a few talents add ranged hit only." or "Same as your melee hit (the game gave no ranged number)"})
+      table.insert(spec, {"pair", "Ranged misses", pct(math.max(0, t.hitCap - rh)), "Shots that land", pct(100 - math.max(0, t.hitCap - rh))})
+    end
     table.insert(spec, {"sec", "Spells and threat"})
     table.insert(spec, {"pair", "Holy damage", n0(r.holy), "Spell crit", pct(r.scrit)})
     table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
@@ -783,7 +798,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local order = {}
       for k, v in pairs(w) do table.insert(order, {k, v}) end
       table.sort(order, function(a, b) return a[2] > b[2] end)
-      local RP = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
+      local RP = {hi = 10, hi2 = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
       for _, e in ipairs(order) do
         local st = NS.W.KNOWN[e[1]]
         local name = st and st[2] or e[1]
@@ -853,7 +868,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "")
       elseif rl == "melee" then
         tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d per %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold)
-        tile(2, "Hit", pct(t.hit), "of " .. t.hitCap .. "% vs a boss", t.hit >= t.hitCap and C.gold or nil)
+        tile(2, "Hit", pct(t.hit), t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss"), t.hit >= t.hitCap and C.gold or nil)
         tile(3, "Expertise", pct(t.ex), "of 6.5%  ·  crit " .. (pct(r.mcrit) or "-"), t.ex >= 6.5 and C.gold or nil)
       elseif rl == "caster" then
         local sh = r.spellHit or 0
@@ -914,7 +929,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   capsB:SetPoint("TOPLEFT", pn, "BOTTOMLEFT", 0, -14)
   capsB:SetScript("OnClick", function() W.setCaps(not W.caps()); o.draw() end)
   local cn = K.text(left, 10, C.mute); cn:SetPoint("TOPLEFT", capsB, "BOTTOMLEFT", 0, -6); cn:SetWidth(LW - 32); cn:SetWordWrap(true)
-  cn:SetText("On: hit stops counting at the cap (8% melee, 16% spell), expertise at 6.5% (14% for tanks) and Defense drops to its past-cap value at 440. Items are judged against your stats without what you wear in that slot.")
+  cn:SetText("On: hit stops counting at the cap (8% melee and ranged, 16% spell; a dual-wield goal's white hits to 27%), expertise at 6.5% (14% for tanks) and Defense drops to its past-cap value at 440. Items are judged against your stats without what you wear in that slot.")
 
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)
