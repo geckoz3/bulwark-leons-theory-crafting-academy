@@ -1,0 +1,722 @@
+-- Bulwark: Protection Paladin pre-raid companion for WoW: Forever.
+-- Pairs with the Bulwark web planner. Item data: WoWSims Forever database (MIT); drop chances: Wowhead loot data.
+local ADDON, NS = ...
+NS = NS or {}
+local PINKC = "|cfff48cba"
+
+-- A fallback /blw that reports why loading failed, replaced by the real one at the end of main()
+local LOADERR
+SLASH_BULWARK1, SLASH_BULWARK2 = "/bulwark", "/blw"
+SlashCmdList.BULWARK = function()
+  print(PINKC .. "Bulwark|r didn't finish loading: " .. tostring(LOADERR or "unknown error"))
+end
+
+local function main()
+if not Bulwark_Data then error("Data.lua didn't load (is it in the Bulwark folder?)") end
+local D = Bulwark_Data
+local I = D.items
+local PINK, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
+
+local SLOTS = {
+  {k = "head", inv = 1, n = "Head"}, {k = "neck", inv = 2, n = "Neck"}, {k = "shoulder", inv = 3, n = "Shoulder"},
+  {k = "back", inv = 15, n = "Back"}, {k = "chest", inv = 5, n = "Chest"}, {k = "wrist", inv = 9, n = "Wrist"},
+  {k = "hands", inv = 10, n = "Hands"}, {k = "waist", inv = 6, n = "Waist"}, {k = "legs", inv = 7, n = "Legs"},
+  {k = "feet", inv = 8, n = "Feet"}, {k = "finger1", inv = 11, n = "Ring 1"}, {k = "finger2", inv = 12, n = "Ring 2"},
+  {k = "trinket1", inv = 13, n = "Trinket 1"}, {k = "trinket2", inv = 14, n = "Trinket 2"}, {k = "mh", inv = 16, n = "Main hand"},
+  {k = "oh", inv = 17, n = "Shield"}, {k = "relic", inv = 18, n = "Libram"},
+}
+local SLOTBYKEY = {}
+for _, s in ipairs(SLOTS) do SLOTBYKEY[s.k] = s end
+local TYPEOF = {finger1 = "finger", finger2 = "finger", trinket1 = "trinket", trinket2 = "trinket"}
+local function slotType(k) return TYPEOF[k] or k end
+local PCT = {hi = true, ex = true, dg = true, pa = true, bl = true, cr = true}
+local LAB = {df = "Def", st = "Sta", hi = "Hit", ex = "Exp", sp = "Spell dmg", hd = "Holy dmg", dg = "Dodge", pa = "Parry", bl = "Block", bv = "Block value", sr = "Str", ag = "Agi"}
+local LABORDER = {"df", "st", "hi", "ex", "sp", "hd", "dg", "pa", "bl", "bv", "sr", "ag"}
+local SETS = {
+  ["Soulforge Armor"] = {{6, {sp = 23}}},
+  ["Deathbone Guardian"] = {{2, {df = 3}}, {5, {ex = 2}}},
+  ["Justice Battleplate"] = {{2, {df = 7}}, {4, {ex = 1.2}}},
+  ["Lightforge Armor"] = {{3, {sp = 18}}},
+}
+local PRI = {h = {"High priority", 3, GREEN}, l = {"Low priority", 1, GOLD}, d = {"Above vendor/DE", 0.3, GREY}}
+local GOALNAME = {avoid = "avoidance"}
+for k, g in pairs(D.goals or {}) do GOALNAME[k] = g.short or g.name end
+local GOALKEYS = {}
+for _, k in ipairs(D.goalOrder or {}) do table.insert(GOALKEYS, k) end
+table.insert(GOALKEYS, "avoid")
+
+-- ---------------------------------------------------------------- saved data
+local DB
+local function copy(t) local o = {} for k, v in pairs(t) do o[k] = v end return o end
+local function initDB()
+  BulwarkDB = BulwarkDB or {}
+  DB = BulwarkDB
+  DB.plan = DB.plan or copy(D.preset)
+  DB.ench = DB.ench or {}
+  DB.stars = DB.stars or {}
+  DB.pri = DB.pri or {}
+  DB.owned = DB.owned or {}
+  DB.cleared = DB.cleared or {}
+  DB.cfg = DB.cfg or {}
+  if not DB.cfg.ui2 then DB.cfg.ui2 = 1; DB.cfg.panel = false; DB.cfg.firstOpen = true end
+  local c = DB.cfg
+  if c.boss == nil then c.boss = 63 end
+  if c.prec == nil then c.prec = 3 end
+  if c.panel == nil then c.panel = false end
+  if c.tips == nil then c.tips = true end
+  if c.cmp == nil then c.cmp = true end
+  if c.charSheet == nil then c.charSheet = true end
+end
+
+local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Bulwark|r " .. msg) end
+local function f1(x) return string.format("%.1f", x + 0.0) end
+local function now() return (GetServerTime and GetServerTime()) or time() end
+
+-- ---------------------------------------------------------------- item keys
+local BYNAME = {}
+for k, v in pairs(I) do BYNAME[v.n] = k end
+
+-- Returns the Bulwark key, enchant id and item id for an item link.
+local function keyFromLink(link)
+  if type(link) ~= "string" then return nil end
+  local id = tonumber(link:match("item:(%d+)"))
+  local ench = tonumber(link:match("item:%d+:(%d+)"))
+  local name = link:match("|h%[(.-)%]|h") or link:match("%[(.-)%]")
+  if name and BYNAME[name] then return BYNAME[name], ench, id end
+  if id and I[tostring(id)] then return tostring(id), ench, id end
+  return nil, ench, id
+end
+
+local function equippedKeys()
+  local eq, en = {}, {}
+  for _, s in ipairs(SLOTS) do
+    local key, ench = keyFromLink(GetInventoryItemLink("player", s.inv))
+    eq[s.k] = key
+    if ench and ench > 0 then en[s.k] = ench end
+  end
+  return eq, en
+end
+
+-- ---------------------------------------------------------------- owned items
+local bankOpen = false
+local GetNumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+local GetSlotLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+local PickupSlot = (C_Container and C_Container.PickupContainerItem) or PickupContainerItem
+
+local function bagList()
+  local list = {0, 1, 2, 3, 4}
+  if bankOpen then
+    table.insert(list, -1)
+    for b = 5, 5 + (NUM_BANKBAGSLOTS or 6) do table.insert(list, b) end
+  end
+  return list
+end
+
+local function wanted()
+  local w = {}
+  for slot, key in pairs(DB.plan) do if key and I[key] then w[key] = DB.pri[key] or "h" end end
+  for key in pairs(DB.stars) do if I[key] and not w[key] then w[key] = DB.pri[key] or "l" end end
+  return w
+end
+
+local function scanOwned(announce)
+  local seen, newly = {}, {}
+  for _, bag in ipairs(bagList()) do
+    local n = GetNumSlots and GetNumSlots(bag) or 0
+    for slot = 1, n do
+      local key = keyFromLink(GetSlotLink(bag, slot))
+      if key then seen[key] = true end
+    end
+  end
+  for _, s in ipairs(SLOTS) do
+    local key = keyFromLink(GetInventoryItemLink("player", s.inv))
+    if key then seen[key] = true end
+  end
+  local w = wanted()
+  for key in pairs(seen) do
+    if not DB.owned[key] then
+      DB.owned[key] = true
+      if w[key] then table.insert(newly, key) end
+    end
+  end
+  if announce then
+    for _, key in ipairs(newly) do
+      local it = I[key]
+      local p = PRI[w[key]]
+      say(string.format("collected %s|cffffffff%s|r (%s%s|r). Farm list updated.", "", it.n, p[3], p[1]))
+    end
+  end
+  return #newly
+end
+
+-- ---------------------------------------------------------------- stats
+local function itemTotals(eq)
+  local g, sets = {}, {}
+  for _, s in ipairs(SLOTS) do
+    local it = eq[s.k] and I[eq[s.k]]
+    if it then
+      for k, v in pairs(it.st) do g[k] = (g[k] or 0) + v end
+      if it.set then sets[it.set] = (sets[it.set] or 0) + 1 end
+    end
+  end
+  for name, n in pairs(sets) do
+    for _, b in ipairs(SETS[name] or {}) do
+      if n >= b[1] then for k, v in pairs(b[2]) do g[k] = (g[k] or 0) + v end end
+    end
+  end
+  return g
+end
+
+-- Midnight-era clients hide some combat values from addons ("secret values"): they can't be compared
+-- or used in sums. A hidden reading keeps the last one we could see.
+local issecret = issecretvalue or function() return false end
+local function N(v) if v ~= nil and issecret(v) then error("hidden", 0) end return v end
+local lastStats
+local function readStats()
+  local c = DB.cfg
+  local L = c.boss
+  local t = NS.Live.read(L)
+  local g = itemTotals((equippedKeys()))
+  local _, race = UnitRace("player")
+  -- hit and expertise from the game when it says; otherwise from your gear's item data
+  local hit = t.hit or ((g.hi or 0) + (c.prec or 0) + (race == "Dwarf" and 1 or 0))
+  return {
+    def = t.def, base = t.defBase or 300, defMod = t.defMod or 0, target = t.target, crit = t.crit,
+    miss = t.miss, dodge = t.dodge, parry = t.parry, block = t.block, avoid = t.avoid,
+    hit = hit, hitLive = t.hit ~= nil, hitCap = L >= 63 and 8 or 6, ex = t.ex or g.ex or 0, exLive = t.ex ~= nil,
+    hp = t.hp or 0, ehp = t.ehp or 0, armor = t.armor or 0, dr = t.dr, holy = t.holy or 0,
+    stale = t.stale and true or nil, live = t,
+  }
+end
+local function liveStats()
+  local ok, t = pcall(readStats)
+  if ok and not t.stale then lastStats = t end
+  if ok then return t end
+  if lastStats then
+    local o = {}
+    for k, v in pairs(lastStats) do o[k] = v end
+    o.stale = true
+    return o
+  end
+  return {def = 300, base = 300, defMod = 0, target = 440, crit = 5.6, miss = 4.4, dodge = 0, parry = 0, block = 0, avoid = 4.4,
+    hit = 0, hitCap = 8, ex = 0, hp = 0, ehp = 0, armor = 0, dr = 0, holy = 0, stale = true}
+end
+
+-- ---------------------------------------------------------------- the panel
+local panel = CreateFrame("Frame", "BulwarkPanel", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+panel:SetSize(236, 176)
+panel:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
+panel:SetFrameStrata("HIGH")
+if panel.SetBackdrop then
+  panel:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
+  panel:SetBackdropColor(0.055, 0.033, 0.05, 0.94)
+  panel:SetBackdropBorderColor(0.96, 0.55, 0.73, 0.6)
+end
+panel:SetMovable(true)
+panel:EnableMouse(true)
+panel:RegisterForDrag("LeftButton")
+panel:SetClampedToScreen(true)
+panel:SetScript("OnDragStart", panel.StartMoving)
+panel:SetScript("OnDragStop", function(self)
+  self:StopMovingOrSizing()
+  local p, _, rp, x, y = self:GetPoint()
+  DB.cfg.pos = {p, rp, x, y}
+end)
+local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+title:SetPoint("TOPLEFT", 10, -9)
+title:SetText(PINK .. "Bulwark|r")
+local big = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
+big:SetPoint("TOPLEFT", 10, -26)
+local verdict = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+verdict:SetPoint("TOPLEFT", 10, -48)
+local rowsText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+rowsText:SetPoint("TOPLEFT", 10, -66)
+rowsText:SetJustifyH("LEFT")
+rowsText:SetSpacing(2)
+local hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+hint:SetPoint("BOTTOMLEFT", 10, 8)
+hint:SetText("/blw opens Bulwark")
+
+local function capLine(label, v, cap, unit)
+  local col = v >= cap and GOLD or "|cffffffff"
+  return string.format("%s  %s%s|r / %s%s", label, col, f1(v), f1(cap), unit or "")
+end
+
+local drawPanel
+local lastErr
+local function report(where, err)
+  if err ~= lastErr then lastErr = err; DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Bulwark|r error in " .. where .. ": " .. tostring(err)) end
+end
+local function refreshPanel()
+  local ok, err = pcall(drawPanel)
+  if not ok then report("the Defense panel", err) end
+end
+drawPanel = function()
+  if not DB or not DB.cfg.panel then panel:Hide() return end
+  panel:Show()
+  local t = liveStats()
+  local short = t.target - t.def
+  big:SetText(string.format("%s%d|r / %d Defense", short > 0 and RED or GOLD, t.def, t.target))
+  if short > 0 then
+    verdict:SetText(string.format("%s%d short:|r bosses crit you %s%%", RED, short, f1(t.crit)))
+  else
+    verdict:SetText(GOLD .. "Crit immune|r" .. (short < 0 and string.format(", %d spare", -short) or ""))
+  end
+  local lines = {
+    capLine("Hit", t.hit, t.hitCap, "%"),
+    capLine("Expertise", t.ex, 6.5, "%"),
+    capLine("Uncrushable", t.avoid, 102.4, "%"),
+    string.format("Miss %s  Dodge %s  Parry %s  Block %s", f1(t.miss), f1(t.dodge), f1(t.parry), f1(t.block)),
+    string.format("Health %d   Phys EHP %d", t.hp, t.ehp),
+    string.format("Armor %d (%s%%)   Holy dmg %d", t.armor, f1(t.dr), t.holy),
+  }
+  rowsText:SetText(table.concat(lines, "\n"))
+end
+
+-- ---------------------------------------------------------------- tooltips
+local function statDiff(a, b)
+  local parts = {}
+  for _, k in ipairs(LABORDER) do
+    local d = ((a and a.st[k]) or 0) - ((b and b.st[k]) or 0)
+    if math.abs(d) >= 0.05 then
+      table.insert(parts, string.format("%s%s%s%s|r %s", d > 0 and GREEN or RED, d > 0 and "+" or "", PCT[k] and f1(d) or tostring(math.floor(d + 0.5)), PCT[k] and "%" or "", LAB[k]))
+    end
+  end
+  return table.concat(parts, "  ")
+end
+
+-- a thin line across the tooltip, on the blank line before Bulwark's block
+local function divider(tt)
+  tt:AddLine(" ")
+  local name = tt.GetName and tt:GetName()
+  local fs = name and _G[name .. "TextLeft" .. tt:NumLines()]
+  if not fs then return end
+  local d = tt.bulwarkDivider
+  if not d then
+    d = tt:CreateTexture(nil, "ARTWORK")
+    d:SetColorTexture(0.96, 0.55, 0.73, 0.55)
+    d:SetHeight(1)
+    tt.bulwarkDivider = d
+    if tt.HookScript and tt.HasScript and tt:HasScript("OnTooltipCleared") then tt:HookScript("OnTooltipCleared", function(self) self.bulwarkDivider:Hide() end) end
+    if tt.HookScript then tt:HookScript("OnHide", function(self) self.bulwarkDivider:Hide() end) end
+  end
+  d:ClearAllPoints()
+  d:SetPoint("LEFT", fs, "LEFT", 0, 0)
+  d:SetPoint("RIGHT", tt, "RIGHT", -10, 0)
+  d:Show()
+end
+local function signed(v, pct, dec)
+  if math.abs(v) < (dec and 0.005 or 0.5) then return nil end
+  local s = dec and string.format("%.2f", v) or tostring(math.floor(v + 0.5))
+  return (v > 0 and GREEN .. "+" or RED) .. s .. (pct and "%" or "") .. "|r"
+end
+local function onTooltip(tt)
+  if not DB or not tt or not tt.GetItem then return end
+  local _, link = tt:GetItem()
+  if not link then return end
+  local key = keyFromLink(link)
+  local it = key and I[key]
+  local cmp = DB.cfg.cmp and NS.Live and NS.Live.compare(link, DB.cfg.boss)
+  if not (DB.cfg.tips and it) and not (cmp and cmp.d) then return end
+  divider(tt)
+  if DB.cfg.tips and it then
+    local ranked = {}
+    for _, g in ipairs(GOALKEYS) do
+      if it.r and it.r[g] and it.r[g] <= 10 then table.insert(ranked, {it.r[g], g}) end
+    end
+    table.sort(ranked, function(a, b) return a[1] < b[1] end)
+    local rk = {}
+    for i = 1, math.min(3, #ranked) do table.insert(rk, string.format("#%d %s", ranked[i][1], GOALNAME[ranked[i][2]])) end
+    tt:AddDoubleLine(PINK .. "Bulwark|r", #rk > 0 and table.concat(rk, " · ") or GREY .. "not in any goal's top 10|r")
+    local src = it.src
+    if it.k then src = src .. string.format(" (%s kills)", it.k) end
+    tt:AddLine(src, 0.8, 0.8, 0.8, true)
+    local w = wanted()
+    if DB.owned[key] then
+      tt:AddLine(GREEN .. "Collected|r" .. (w[key] and " · in your plan" or ""))
+    elseif w[key] then
+      local p = PRI[w[key]]
+      tt:AddLine(p[3] .. "In your plan: " .. p[1] .. "|r")
+    end
+  else
+    tt:AddLine(PINK .. "Bulwark|r")
+  end
+  if cmp and cmp.d then
+    local d = cmp.d
+    tt:AddLine(GREY .. "Instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. ":|r")
+    local rows = {}
+    local function row(label, v, note) if v then table.insert(rows, {label, v .. (note and (GREY .. "  " .. note .. "|r") or "")}) end end
+    local short = cmp.after.target - cmp.after.def
+    row("Defense", signed(d.def), d.def ~= 0 and (short > 0 and (short .. " short of crit immune") or "crit immune") or nil)
+    row("Avoidance (boss)", signed(d.avoid, true, true))
+    row("Health", signed(d.hp)); row("Armor", signed(d.armor)); row("Effective health", signed(d.ehp))
+    row("Block value", signed(d.bv)); row("Spell power", signed(d.sp))
+    row("Hit", signed(d.hit, true, true)); row("Expertise", signed(d.ex, true, true))
+    if #rows == 0 then tt:AddLine(GREY .. "  no change to your tank numbers|r") end
+    for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end
+  end
+  -- compare with the plan's item for this slot
+  if DB.cfg.tips and it then
+    for _, s in ipairs(SLOTS) do
+      if slotType(s.k) == it.s and DB.plan[s.k] and DB.plan[s.k] ~= key and I[DB.plan[s.k]] then
+        local dd = statDiff(it, I[DB.plan[s.k]])
+        if dd ~= "" then tt:AddLine("vs plan's " .. I[DB.plan[s.k]].n .. ": " .. dd, 1, 1, 1, true) end
+        break
+      end
+    end
+  end
+  tt:Show()
+end
+
+local function hookTooltips()
+  if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+    pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tt) pcall(onTooltip, tt) end)
+  else
+    for _, tt in ipairs({GameTooltip, ItemRefTooltip, ShoppingTooltip1, ShoppingTooltip2}) do
+      if tt and tt.HookScript and tt.HasScript and tt:HasScript("OnTooltipSetItem") then
+        pcall(tt.HookScript, tt, "OnTooltipSetItem", onTooltip)
+      end
+    end
+  end
+end
+
+-- ---------------------------------------------------------------- farm list and best run
+local function lastReset()
+  if GetQuestResetTime then
+    local left = GetQuestResetTime()
+    if left and left > 0 then return now() + left - 86400 end
+  end
+  local t = now()
+  return t - ((t - 15 * 3600) % 86400)
+end
+
+local NONDUNGEON = {["World drops"] = true, Quests = true, Crafting = true, Vendors = true, Reputation = true, PvP = true}
+local function farmGroups()
+  local w, groups = wanted(), {}
+  for key, p in pairs(w) do
+    local it = I[key]
+    local g = groups[it.g]
+    if not g then g = {n = it.g, inst = not NONDUNGEON[it.g], items = {}, ev = 0, exp = 0, high = 0, need = 0}; groups[it.g] = g end
+    table.insert(g.items, {key = key, it = it, p = p})
+    if not DB.owned[key] then
+      local chance = it.p and math.max(it.p, 0.05) / 100 or nil
+      g.ev = g.ev + PRI[p][2] * (chance or 0.15)
+      g.exp = g.exp + (chance or 0)
+      g.need = g.need + 1
+      if p == "h" then g.high = g.high + 1 end
+    end
+  end
+  local lr, list = lastReset(), {}
+  for _, g in pairs(groups) do
+    g.cleared = g.inst and (DB.cleared[g.n] or 0) >= lr
+    table.insert(list, g)
+  end
+  table.sort(list, function(a, b)
+    if a.inst ~= b.inst then return a.inst end
+    if a.cleared ~= b.cleared then return not a.cleared end
+    if a.ev ~= b.ev then return a.ev > b.ev end
+    return a.n < b.n
+  end)
+  return list
+end
+
+local function refreshFarm() if NS.ui then NS.ui.refresh() end end
+local function refreshAll() refreshPanel(); if NS.ui then NS.ui.refresh() end; if NS.integrationsRefresh then NS.integrationsRefresh() end end
+
+-- ---------------------------------------------------------------- import and export
+-- Format shared with the Bulwark page:
+-- BLW1;e=slot:key[:enchant],...;s=key:h|l|d,...;o=key,key,...   (key = itemId, or itemId~randomSuffixId)
+local function exportString()
+  local eq, en = equippedKeys()
+  local e = {}
+  for _, s in ipairs(SLOTS) do
+    if eq[s.k] then table.insert(e, s.k .. ":" .. eq[s.k] .. (en[s.k] and (":" .. en[s.k]) or "")) end
+  end
+  scanOwned(false)
+  local o = {}
+  for key in pairs(DB.owned) do if I[key] then table.insert(o, key) end end
+  table.sort(o)
+  return "BLW1;e=" .. table.concat(e, ",") .. ";o=" .. table.concat(o, ",")
+end
+
+local function importString(str)
+  str = (str or ""):gsub("%s", "")
+  if not str:find("^BLW1;") then return false, "that isn't a Bulwark string (it should start with BLW1;)" end
+  local plan, ench, stars, pri, owned, got = {}, {}, {}, {}, {}, {}
+  for part in str:gmatch("[^;]+") do
+    local tag, body = part:match("^(%a)=(.*)$")
+    if tag then
+      got[tag] = true
+      for entry in body:gmatch("[^,]+") do
+        local a, b, c = entry:match("^([^:]+):?([^:]*):?([^:]*)$")
+        if tag == "e" and SLOTBYKEY[a] and I[b] then
+          plan[a] = b
+          if tonumber(c) then ench[a] = tonumber(c) end
+        elseif tag == "s" and I[a] then
+          stars[a] = true
+          if PRI[b] then pri[a] = b end
+        elseif tag == "o" and I[a] then
+          owned[a] = true
+        end
+      end
+    end
+  end
+  if got.e then DB.plan, DB.ench = plan, ench end
+  if got.s then DB.stars = stars end
+  for k, v in pairs(pri) do DB.pri[k] = v end
+  for k in pairs(owned) do DB.owned[k] = true end
+  local n = 0
+  for _ in pairs(plan) do n = n + 1 end
+  return true, string.format("imported a plan with %d slots, %d farm extras and %d collected items.", n, (function() local c = 0 for _ in pairs(stars) do c = c + 1 end return c end)(), (function() local c = 0 for _ in pairs(owned) do c = c + 1 end return c end)())
+end
+
+local box = CreateFrame("Frame", "BulwarkSync", UIParent, "BasicFrameTemplateWithInset")
+box:SetSize(460, 260)
+box:SetPoint("CENTER", 0, 60)
+box:SetFrameStrata("DIALOG")
+box:Hide()
+table.insert(UISpecialFrames, "BulwarkSync")
+box.title = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+box.title:SetPoint("TOP", 0, -6)
+box.help = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+box.help:SetPoint("TOPLEFT", 14, -32)
+box.help:SetWidth(430)
+box.help:SetJustifyH("LEFT")
+local boxScroll = CreateFrame("ScrollFrame", "BulwarkSyncScroll", box, "UIPanelScrollFrameTemplate")
+boxScroll:SetPoint("TOPLEFT", 14, -62)
+boxScroll:SetPoint("BOTTOMRIGHT", -34, 44)
+local edit = CreateFrame("EditBox", nil, boxScroll)
+edit:SetMultiLine(true)
+edit:SetFontObject(ChatFontNormal)
+edit:SetWidth(400)
+edit:SetAutoFocus(false)
+edit:SetMaxLetters(0)
+edit:SetScript("OnEscapePressed", function() box:Hide() end)
+boxScroll:SetScrollChild(edit)
+local boxBtn = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
+boxBtn:SetSize(120, 24)
+boxBtn:SetPoint("BOTTOMRIGHT", -14, 12)
+
+local function openBox(mode, title, help, body)
+  if mode == "text" then
+    box.title:SetText(title or "Bulwark")
+    box.help:SetText(help or "Press Ctrl+C to copy.")
+    edit:SetText(body or "")
+    boxBtn:SetText("Done")
+    boxBtn:SetScript("OnClick", function() box:Hide() end)
+    box:Show()
+    edit:SetFocus()
+    edit:HighlightText()
+    return
+  end
+  if mode == "export" then
+    box.title:SetText("Bulwark: copy to the web planner")
+    box.help:SetText("Press Ctrl+C to copy, then paste it into Bulwark on the web (Talents & setup, Addon sync). It holds your equipped gear and every planned item you've collected.")
+    edit:SetText(exportString())
+    boxBtn:SetText("Done")
+    boxBtn:SetScript("OnClick", function() box:Hide() end)
+    box:Show()
+    edit:SetFocus()
+    edit:HighlightText()
+  else
+    box.title:SetText("Bulwark: paste from the web planner")
+    box.help:SetText("In Bulwark on the web, press Copy for the addon (Talents & setup, Addon sync), then paste here with Ctrl+V.")
+    edit:SetText("")
+    boxBtn:SetText("Import")
+    boxBtn:SetScript("OnClick", function()
+      local ok, msg = importString(edit:GetText())
+      say(ok and (GREEN .. msg .. "|r") or (RED .. msg .. "|r"))
+      if ok then box:Hide(); scanOwned(false); refreshAll() end
+    end)
+    box:Show()
+    edit:SetFocus()
+  end
+end
+
+-- ---------------------------------------------------------------- equip the plan
+local function findInBags(key)
+  for _, bag in ipairs(bagList()) do
+    local n = GetNumSlots and GetNumSlots(bag) or 0
+    for slot = 1, n do
+      if keyFromLink(GetSlotLink(bag, slot)) == key then return bag, slot end
+    end
+  end
+end
+
+local function equipPlan()
+  if InCombatLockdown and InCombatLockdown() then say(RED .. "can't change gear in combat.|r") return end
+  local eq = equippedKeys()
+  local todo, missing = {}, {}
+  for _, s in ipairs(SLOTS) do
+    local key = DB.plan[s.k]
+    if key and I[key] and eq[s.k] ~= key then
+      local bag, slot = findInBags(key)
+      if bag then table.insert(todo, {s = s, bag = bag, slot = slot}) else table.insert(missing, I[key].n) end
+    end
+  end
+  local i = 0
+  local function step()
+    i = i + 1
+    local t = todo[i]
+    if not t then
+      say(string.format("equipped %d item%s from your plan.%s", #todo, #todo == 1 and "" or "s", #missing > 0 and (" Not in your bags: " .. table.concat(missing, ", ")) or ""))
+      return
+    end
+    ClearCursor()
+    local bag, slot = findInBags(DB.plan[t.s.k])
+    if bag then PickupSlot(bag, slot); EquipCursorItem(t.s.inv) end
+    C_Timer.After(0.25, step)
+  end
+  if #todo == 0 then
+    say(#missing > 0 and ("nothing to swap. Not in your bags: " .. table.concat(missing, ", ")) or "you're already wearing your plan.")
+    return
+  end
+  step()
+end
+
+-- ---------------------------------------------------------------- shared with UI.lua
+NS.D, NS.I, NS.SLOTS, NS.SLOTBYKEY, NS.slotType = D, I, SLOTS, SLOTBYKEY, slotType
+NS.LAB, NS.LABORDER, NS.PCT, NS.PRI = LAB, LABORDER, PCT, PRI
+NS.DB = function() return DB end
+NS.f1, NS.now, NS.say = f1, now, say
+NS.keyFromLink, NS.equippedKeys, NS.itemTotals, NS.liveStats = keyFromLink, equippedKeys, itemTotals, liveStats
+NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
+NS.refreshPanel, NS.refreshAll, NS.issecret = refreshPanel, refreshAll, issecret
+
+-- ---------------------------------------------------------------- events
+local ev = CreateFrame("Frame")
+-- pcall: some clients don't have every event, and an unknown one is an error
+for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "UNIT_STATS",
+    "UNIT_MAXHEALTH", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "ENCOUNTER_END", "BOSS_KILL",
+    "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED"}) do
+  pcall(ev.RegisterEvent, ev, e)
+end
+local pending = false
+local function soon()
+  if pending then return end
+  pending = true
+  C_Timer.After(0.3, function() pending = false; refreshAll() end)
+end
+local function bossDown(name)
+  local wing = name and D.final[name]
+  if not wing then return end
+  DB.cleared[wing] = now()
+  say(string.format("%s marked cleared for today.", wing))
+  refreshFarm()
+end
+ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
+  if event == "ADDON_LOADED" and a1 == ADDON then
+    initDB()
+  elseif event == "PLAYER_LOGIN" then
+    if not DB then initDB() end
+    if DB.cfg.pos then
+      panel:ClearAllPoints()
+      panel:SetPoint(DB.cfg.pos[1], UIParent, DB.cfg.pos[2], DB.cfg.pos[3], DB.cfg.pos[4])
+    end
+    pcall(hookTooltips)
+    scanOwned(false)
+    if NS.buildUI and NS.buildUI() then
+      pcall(NS.ui.minimap)
+      if DB.cfg.firstOpen then DB.cfg.firstOpen = nil; NS.ui.open("loadout") end
+    end
+    say("loaded. /blw opens Bulwark (or click the shield on your minimap).")
+    refreshPanel()
+  elseif event == "BAG_UPDATE_DELAYED" then
+    if scanOwned(true) > 0 then refreshFarm() end
+  elseif event == "BANKFRAME_OPENED" then
+    bankOpen = true
+    scanOwned(true)
+  elseif event == "BANKFRAME_CLOSED" then
+    bankOpen = false
+  elseif event == "ENCOUNTER_END" then
+    if a5 == 1 then bossDown(a2) end
+  elseif event == "BOSS_KILL" then
+    bossDown(a2)
+  elseif event == "UNIT_INVENTORY_CHANGED" or event == "UNIT_STATS" or event == "UNIT_MAXHEALTH" or event == "UNIT_AURA" then
+    if a1 == "player" then soon() end
+  elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "CHARACTER_POINTS_CHANGED" then
+    NS.talentsDirty = true
+    soon()
+  else
+    soon()
+  end
+end)
+
+-- ---------------------------------------------------------------- slash commands
+SLASH_BULWARK1, SLASH_BULWARK2 = "/bulwark", "/blw"
+local slash
+SlashCmdList.BULWARK = function(msg)
+  local ok, err = pcall(slash, msg)
+  if not ok then report("/bulwark", err) end
+end
+slash = function(msg)
+  if not DB then initDB() end
+  local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+  if cmd == "" or cmd == "show" or cmd == "open" then
+    if NS.ui then NS.ui.toggle() else say(RED .. "the window didn't build: " .. tostring(NS.uiError) .. "|r") end
+  elseif cmd == "mini" or cmd == "panel" then
+    DB.cfg.panel = not DB.cfg.panel
+    refreshPanel()
+    say(DB.cfg.panel and "small Defense panel shown (drag to move)." or "small Defense panel hidden.")
+  elseif cmd == "check" or cmd == "accuracy" then
+    local txt = NS.Live.report()
+    openBox("text", "Bulwark: accuracy check", "Bulwark's item data against the game's, for what you're wearing. Ctrl+C to copy.", txt)
+  elseif cmd == "stats" or cmd == "sheet" then
+    if NS.ui then NS.ui.sheet() end
+  elseif cmd == "suggest" or cmd == "sync" or cmd == "loadout" then
+    if NS.ui then NS.ui.open(cmd) end
+  elseif cmd == "reset" then
+    DB.cfg.pos, DB.cfg.winpos = nil, nil
+    panel:ClearAllPoints(); panel:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
+    if NS.ui then NS.ui.open() end
+    refreshPanel(); say("window and panel moved back to the middle of the screen.")
+  elseif cmd == "farm" or cmd == "runs" then
+    if NS.ui then NS.ui.open("runs") end
+  elseif cmd == "import" then
+    openBox("import")
+  elseif cmd == "export" then
+    openBox("export")
+  elseif cmd == "equip" then
+    equipPlan()
+  elseif cmd == "cleared" then
+    local zone = arg ~= "" and arg or (GetInstanceInfo and GetInstanceInfo()) or ""
+    for _, g in ipairs(farmGroups()) do
+      if g.inst and g.n:lower():find(zone:lower(), 1, true) then
+        if (DB.cleared[g.n] or 0) >= lastReset() then DB.cleared[g.n] = nil; say(g.n .. " unmarked.") else DB.cleared[g.n] = now(); say(g.n .. " marked cleared for today.") end
+        refreshFarm()
+        return
+      end
+    end
+    say("no dungeon in your farm list matches \"" .. zone .. "\".")
+  elseif cmd == "boss" and (arg == "62" or arg == "63") then
+    DB.cfg.boss = tonumber(arg)
+    say("Defense target set for level " .. arg .. " bosses (" .. (arg == "63" and "440" or "435") .. ").")
+    refreshPanel()
+  elseif cmd == "precision" and tonumber(arg) then
+    DB.cfg.prec = tonumber(arg)
+    say("Precision set to " .. arg .. "% hit.")
+    refreshPanel()
+  elseif cmd == "tips" then
+    DB.cfg.tips = not DB.cfg.tips
+    say("item tooltips " .. (DB.cfg.tips and "on." or "off."))
+  else
+    say("commands:")
+    say("/bulwark  open or close the Bulwark window")
+    say("/bulwark farm, suggest, sync  open the window on that tab; /bulwark stats opens the stat sheet")
+    say("/bulwark mini  show or hide the small Defense panel; /bulwark reset recentres both")
+    say("/bulwark import  paste your plan from the web planner")
+    say("/bulwark export  copy your gear and collection to the web planner")
+    say("/bulwark equip  put on your plan's gear from your bags")
+    say("/bulwark cleared [dungeon]  toggle today's clear (default: where you are)")
+    say("/bulwark boss 62 or 63, /bulwark precision 0-3, /bulwark tips")
+  end
+end
+end -- main
+
+local ok, err = xpcall(main, function(e) return tostring(e) .. (debugstack and ("\n" .. debugstack(2, 3, 0)) or "") end)
+if not ok then
+  LOADERR = err
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("PLAYER_LOGIN")
+  f:SetScript("OnEvent", function() print(PINKC .. "Bulwark|r failed to load: " .. tostring(err)) end)
+end

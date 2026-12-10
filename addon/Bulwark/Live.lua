@@ -1,0 +1,292 @@
+-- Bulwark: live numbers from the game.
+-- Every stat here comes from the game's own API at the moment you look. On this client some values can be
+-- hidden from addons in combat ("secret values"): a hidden value keeps the last one we could read.
+-- Item stats come from the game too (GetItemStats, then the item's own tooltip lines for anything it leaves out),
+-- so the tooltip comparison works for any item, and Bulwark's database can be checked against the game.
+local ADDON, NS = ...
+NS = NS or {}
+local Live = {}
+NS.Live = Live
+
+local issecret = issecretvalue or function() return false end
+Live.issecret = issecret
+
+-- call f; nil when it's missing, errors or hands back a hidden value
+local function check(ok, ...)
+  if not ok then return nil end
+  for i = 1, select("#", ...) do
+    local v = select(i, ...)
+    if v ~= nil and issecret(v) then return nil end
+  end
+  return ...
+end
+local function V(f, ...)
+  if type(f) ~= "function" then return nil end
+  return check(pcall(f, ...))
+end
+Live.V = V
+
+-- ---------------------------------------------------------------- your character
+local last = {}
+local function crBonus(name)
+  local cr = _G[name]
+  if not cr then return nil end
+  return V(GetCombatRatingBonus, cr)
+end
+
+-- The share of a physical hit armor takes off against an enemy of `level`, in percent: Forever works it out itself
+-- (C_PaperDollInfo.GetArmorEffectiveness); Classic's rule is the fallback.
+function Live.armorDR(armor, level)
+  local api = C_PaperDollInfo and C_PaperDollInfo.GetArmorEffectiveness
+  local r = api and V(api, armor, level)
+  if type(r) == "number" then return math.min(75, math.max(0, r * 100)) end
+  return math.min(75, 100 * armor / (armor + 400 + 85 * level))
+end
+
+-- level: the boss's level. Returns a table of numbers; t.stale lists what had to come from the last reading.
+function Live.read(bossLevel)
+  local t, stale = {}, {}
+  local function put(k, v) if v == nil then t[k] = last[k]; if last[k] ~= nil then stale[k] = true end else t[k] = v; last[k] = v end end
+  local lvl = V(UnitLevel, "player") or 60
+  put("level", lvl)
+  -- Forever: UnitDefenseSkill (base, bonus from gear and talents); UnitDefense on older clients
+  local b, m = V(UnitDefenseSkill, "player")
+  if b == nil then b, m = V(UnitDefense, "player") end
+  put("defBase", b); put("defMod", m)
+  put("dodgeSheet", V(GetDodgeChance)); put("parrySheet", V(GetParryChance)); put("blockSheet", V(GetBlockChance))
+  local mh, mhPct = crBonus("CR_HIT_MELEE"), V(GetHitModifier)
+  put("hit", (mh or mhPct) and ((mh or 0) + (mhPct or 0)) or nil)
+  local sh, shPct = crBonus("CR_HIT_SPELL"), V(GetSpellHitModifier)
+  put("spellHit", (sh or shPct) and ((sh or 0) + (shPct or 0)) or nil)
+  put("ex", V(GetExpertisePercent) or crBonus("CR_EXPERTISE"))
+  put("mcrit", V(GetCritChance)); put("scrit", V(GetSpellCritChance, 2))
+  local _, eff = V(UnitArmor, "player"); put("armor", eff)
+  put("bv", V(GetShieldBlock))
+  put("hp", V(UnitHealthMax, "player")); put("mana", V(UnitPowerMax, "player", 0))
+  put("holy", V(GetSpellBonusDamage, 2)); put("heal", V(GetSpellBonusHealing))
+  local apB, apP, apN = V(UnitAttackPower, "player")
+  put("ap", apB and (apB + (apP or 0) + (apN or 0)) or nil)
+  local r1, r2 = V(GetManaRegen)
+  put("regenOut", r1); put("regenIn", r2)
+  for i, k in ipairs({"str", "agi", "sta", "int", "spi"}) do
+    local base, effS, pos, neg = V(UnitStat, "player", i)
+    put(k, effS); put(k .. "Buff", (pos or 0) + (neg or 0))
+  end
+  for i, k in ipairs({"rFire", "rNature", "rFrost", "rShadow", "rArcane"}) do
+    local _, total = V(UnitResistance, "player", i + 1)
+    put(k, total)
+  end
+  -- against the boss: the sheet's chances are against an enemy of your own level
+  local L = bossLevel or 63
+  t.boss = L
+  t.def = (t.defBase or 300) + (t.defMod or 0)
+  local skillGap = t.def - 5 * L
+  local toBoss = (5 * (t.level or 60) - 5 * L) * 0.04
+  t.miss = math.max(0, 5 + skillGap * 0.04)
+  t.dodge = math.max(0, (t.dodgeSheet or 0) + toBoss)
+  t.parry = math.max(0, (t.parrySheet or 0) + toBoss)
+  t.block = (t.blockSheet or 0) > 0 and math.max(0, t.blockSheet + toBoss) or 0
+  t.crit = math.max(0, 5 - skillGap * 0.04)
+  t.avoid = t.miss + t.dodge + t.parry + t.block
+  t.target = L >= 63 and 440 or 435
+  t.dr = Live.armorDR(t.armor or 0, L)
+  t.ehp = t.hp and math.floor(t.hp / (1 - t.dr / 100)) or nil
+  t.stale = next(stale) and stale or nil
+  return t
+end
+
+-- ---------------------------------------------------------------- an item's stats, from the game
+local MOD = {
+  ITEM_MOD_STAMINA_SHORT = "st", ITEM_MOD_STRENGTH_SHORT = "sr", ITEM_MOD_AGILITY_SHORT = "ag", ITEM_MOD_INTELLECT_SHORT = "in",
+  ITEM_MOD_SPIRIT_SHORT = "sv", RESISTANCE0_NAME = "ar", ITEM_MOD_BLOCK_VALUE_SHORT = "bv", ITEM_MOD_ATTACK_POWER_SHORT = "ap",
+  ITEM_MOD_SPELL_POWER_SHORT = "sp", ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "sp", ITEM_MOD_SPELL_HEALING_DONE_SHORT = "hl",
+  ITEM_MOD_HEALTH_SHORT = "hp", ITEM_MOD_MANA_REGENERATION_SHORT = "mp5", ITEM_MOD_POWER_REGEN0_SHORT = "mp5",
+  ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = "df", ITEM_MOD_DEFENSE_SKILL_SHORT = "df",
+}
+-- ratings, turned into percent with the game's own conversion at your level when it has one
+local RATING = {
+  ITEM_MOD_DODGE_RATING_SHORT = {"dg", "CR_DODGE", 12}, ITEM_MOD_PARRY_RATING_SHORT = {"pa", "CR_PARRY", 15},
+  ITEM_MOD_BLOCK_RATING_SHORT = {"bl", "CR_BLOCK", 5}, ITEM_MOD_HIT_RATING_SHORT = {"hi", "CR_HIT_MELEE", 10},
+  ITEM_MOD_HIT_MELEE_RATING_SHORT = {"hi", "CR_HIT_MELEE", 10}, ITEM_MOD_CRIT_RATING_SHORT = {"cr", "CR_CRIT_MELEE", 14},
+  ITEM_MOD_CRIT_MELEE_RATING_SHORT = {"cr", "CR_CRIT_MELEE", 14}, ITEM_MOD_EXPERTISE_RATING_SHORT = {"ex", "CR_EXPERTISE", 10},
+}
+local function perPoint(crName, default)
+  local cr = _G[crName]
+  if cr and GetCombatRating and GetCombatRatingBonus then
+    local r, b = V(GetCombatRating, cr), V(GetCombatRatingBonus, cr)
+    if r and b and r > 0 and b > 0 then return b / r end
+  end
+  return 1 / default
+end
+-- lines on the item's tooltip, for what GetItemStats leaves out (Equip: lines, a shield's own block)
+local LINES = {
+  {"^%+(%d+) defense$", "df"}, {"increased defense %+(%d+)", "df"}, {"increases defense by (%d+)", "df"}, {"defense skill by (%d+)", "df"},
+  {"^%+([%d%.]+)%% dodge$", "dg"}, {"chance to dodge an attack by ([%d%.]+)%%", "dg"},
+  {"^%+([%d%.]+)%% parry$", "pa"}, {"chance to parry an attack by ([%d%.]+)%%", "pa"},
+  {"^%+([%d%.]+)%% block$", "bl"}, {"chance to block attacks with a shield by ([%d%.]+)%%", "bl"},
+  {"^(%d+) block$", "bvBase"}, {"^%+(%d+) block value$", "bv"}, {"block value of your shield by (%d+)", "bv"},
+  {"^%+([%d%.]+)%% hit$", "hi"}, {"chance to hit by ([%d%.]+)%%", "hi"},
+  {"^%+([%d%.]+)%% expertise$", "ex"}, {"^%+([%d%.]+)%% crit", "cr"}, {"critical strike by ([%d%.]+)%%", "cr"},
+  {"^%+(%d+) spell damage$", "sp"}, {"^%+(%d+) spell power$", "sp"}, {"magical spells and effects by up to (%d+)", "sp"},
+  {"holy spells and effects by up to (%d+)", "hd"}, {"^%+(%d+) holy damage$", "hd"},
+  {"^(%d+) armor$", "ar"}, {"^%+(%d+) stamina$", "st"}, {"^%+(%d+) strength$", "sr"}, {"^%+(%d+) agility$", "ag"},
+  {"^%+(%d+) intellect$", "in"}, {"^%+(%d+) spirit$", "sv"},
+}
+local function tooltipLines(link)
+  local out = {}
+  if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+    local data = V(C_TooltipInfo.GetHyperlink, link)
+    for _, l in ipairs(type(data) == "table" and data.lines or {}) do
+      local s = l.leftText
+      if type(s) == "string" and not issecret(s) then table.insert(out, s) end
+    end
+  end
+  return out
+end
+local itemCache = {}
+function Live.itemStats(link)
+  if type(link) ~= "string" then return nil end
+  local key = link:match("item:[%-%d:]+") or link
+  if itemCache[key] then return itemCache[key] end
+  local s, raw = {}, nil
+  local get = (C_Item and C_Item.GetItemStats) or GetItemStats
+  raw = V(get, link)
+  local unknown = {}
+  for k, v in pairs(type(raw) == "table" and raw or {}) do
+    if MOD[k] then s[MOD[k]] = (s[MOD[k]] or 0) + v
+    elseif RATING[k] then local r = RATING[k]; s[r[1]] = (s[r[1]] or 0) + v * perPoint(r[2], r[3])
+    elseif v ~= 0 then unknown[k] = v end
+  end
+  -- anything the stats call left out, from the tooltip (skipping enchants, set bonuses and sockets)
+  local seen = {}
+  for _, line in ipairs(tooltipLines(link)) do
+    local low = line:lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    if not low:find("^enchanted") and not low:find("^%(") and not low:find("^set:") then
+      for _, p in ipairs(LINES) do
+        local v = tonumber(low:match(p[1]))
+        if v then seen[p[2]] = (seen[p[2]] or 0) + v; break end
+      end
+    end
+  end
+  -- a shield's own block (its "39 Block" line) adds to any "+Block Value" from the stats call or the tooltip
+  for k, v in pairs(seen) do
+    if k ~= "bvBase" and s[k] == nil then s[k] = v end
+  end
+  if seen.bvBase then s.bv = (s.bv or 0) + seen.bvBase end
+  s.unknown = next(unknown) and unknown or nil
+  local got = next(s) ~= nil and (type(raw) == "table" or next(seen) ~= nil)
+  if got then itemCache[key] = s end
+  return s
+end
+
+-- ---------------------------------------------------------------- "instead of what you wear"
+local SLOTS_FOR = {
+  INVTYPE_HEAD = {1}, INVTYPE_NECK = {2}, INVTYPE_SHOULDER = {3}, INVTYPE_CLOAK = {15}, INVTYPE_CHEST = {5}, INVTYPE_ROBE = {5},
+  INVTYPE_WRIST = {9}, INVTYPE_HAND = {10}, INVTYPE_WAIST = {6}, INVTYPE_LEGS = {7}, INVTYPE_FEET = {8},
+  INVTYPE_FINGER = {11, 12}, INVTYPE_TRINKET = {13, 14}, INVTYPE_WEAPON = {16}, INVTYPE_WEAPONMAINHAND = {16},
+  INVTYPE_2HWEAPON = {16}, INVTYPE_SHIELD = {17}, INVTYPE_WEAPONOFFHAND = {17}, INVTYPE_HOLDABLE = {17},
+  INVTYPE_RELIC = {18}, INVTYPE_RANGED = {18}, INVTYPE_RANGEDRIGHT = {18}, INVTYPE_THROWN = {18},
+}
+local function equipLoc(link)
+  local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+  local _, _, _, loc = V(f, link)
+  return loc
+end
+local function hasAura(name)
+  local by = C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName
+  return by and V(by, "player", name, "HELPFUL") ~= nil or false
+end
+
+-- What wearing `link` instead of what's in its slot changes, worked out on your live numbers.
+-- Returns nil when it isn't gear, or {against = name or nil, slot = inv, d = {...}, after = {...}}.
+function Live.compare(link, bossLevel)
+  local loc = equipLoc(link)
+  local slots = loc and SLOTS_FOR[loc]
+  if not slots then return nil end
+  local new = Live.itemStats(link)
+  if not new then return nil end
+  local t = Live.read(bossLevel)
+  local shield = (equipLoc(GetInventoryItemLink("player", 17) or "") == "INVTYPE_SHIELD") or loc == "INVTYPE_SHIELD"
+  local kings = (hasAura("Blessing of Kings") or hasAura("Greater Blessing of Kings")) and 1.1 or 1
+  local best
+  for _, inv in ipairs(slots) do
+    local cur = GetInventoryItemLink("player", inv)
+    if cur and cur:match("item:(%d+)") == link:match("item:(%d+)") and cur:match("item:[%-%d:]+") == link:match("item:[%-%d:]+") then
+      return {equipped = true}
+    end
+    local old = cur and Live.itemStats(cur) or {}
+    local function d(k) return (new[k] or 0) - (old[k] or 0) end
+    local r = {against = cur and cur:match("%[(.-)%]"), slot = inv, d = {}}
+    local D = r.d
+    D.def = d("df")
+    D.avoid = D.def * 0.04 * (shield and 4 or 3) + d("dg") + d("pa") + (shield and d("bl") or 0) + d("ag") / 20
+    D.hp = (d("st") * 10 + d("hp")) * kings
+    D.armor = d("ar") + d("ag") * 2
+    D.bv = d("bv") + d("sr") * kings / 20
+    D.sp = d("sp") + d("hd")
+    D.hit, D.ex, D.crit = d("hi"), d("ex"), d("cr")
+    local hp, armor = (t.hp or 0) + D.hp, (t.armor or 0) + D.armor
+    local L = t.boss
+    local dr = Live.armorDR(armor, L)
+    D.ehp = math.floor(hp / (1 - dr / 100)) - (t.ehp or 0)
+    r.after = {def = t.def + D.def, target = t.target}
+    r.score = D.def * 10 + D.ehp / 50
+    if not best or r.score > best.score then best = r end
+  end
+  return best
+end
+
+-- ---------------------------------------------------------------- accuracy: Bulwark's database against the game
+local CHECK = {"df", "st", "sr", "ag", "in", "sp", "bv", "ar", "hi", "ex", "dg", "pa", "bl"}
+local NAME = {df = "Defense", st = "Stamina", sr = "Strength", ag = "Agility", ["in"] = "Intellect", sp = "Spell dmg",
+  bv = "Block value", ar = "Armor", hi = "Hit %", ex = "Expertise %", dg = "Dodge %", pa = "Parry %", bl = "Block %"}
+function Live.accuracy()
+  local I, SL = NS.I, NS.SLOTS
+  local lines, ok, bad, missing = {}, 0, 0, 0
+  local sum = {}
+  for _, s in ipairs(SL) do
+    local link = GetInventoryItemLink("player", s.inv)
+    if link then
+      local game = Live.itemStats(link) or {}
+      for _, k in ipairs(CHECK) do sum[k] = (sum[k] or 0) + (game[k] or 0) end
+      local key = NS.keyFromLink(link)
+      local it = key and I[key]
+      local name = link:match("%[(.-)%]") or "?"
+      if not it then
+        missing = missing + 1
+        table.insert(lines, string.format("%s (%s): not in Bulwark's list", s.n, name))
+      else
+        local diffs = {}
+        for _, k in ipairs(CHECK) do
+          local a, b = game[k] or 0, it.st[k] or 0
+          if k == "bv" then b = b + (it.st.ba or 0) end
+          local tol = (k == "hi" or k == "ex" or k == "dg" or k == "pa" or k == "bl") and 0.06 or 0.5
+          if math.abs(a - b) > tol then table.insert(diffs, string.format("%s game %s / Bulwark %s", NAME[k], NS.f1(a), NS.f1(b))) end
+        end
+        if #diffs == 0 then ok = ok + 1
+        else bad = bad + 1; table.insert(lines, string.format("%s (%s, %s): %s", s.n, name, key, table.concat(diffs, "; "))) end
+        if game.unknown then
+          local u = {}
+          for k, v in pairs(game.unknown) do table.insert(u, k .. "=" .. tostring(v)) end
+          table.insert(lines, "   unread stats on " .. name .. ": " .. table.concat(u, ", "))
+        end
+      end
+    end
+  end
+  -- totals: what your gear adds by the game's item data, against what your character sheet shows
+  local t = Live.read(NS.DB().cfg.boss)
+  local totals = {
+    {"Defense bonus (talents make up any gap)", t.defMod, sum.df},
+    {"Melee hit % (talents make up any gap)", t.hit, sum.hi},
+  }
+  return {ok = ok, bad = bad, missing = missing, lines = lines, totals = totals}
+end
+function Live.report()
+  local a = Live.accuracy()
+  local out = {"Bulwark accuracy check  " .. (date and date("%Y-%m-%d %H:%M") or ""),
+    string.format("%d items match the game, %d differ, %d not in Bulwark's list", a.ok, a.bad, a.missing)}
+  for _, l in ipairs(a.lines) do table.insert(out, l) end
+  table.insert(out, "Character sheet vs gear:")
+  for _, r in ipairs(a.totals) do table.insert(out, string.format("  %s: sheet %s, items %s", r[1], r[2] and NS.f1(r[2]) or "?", r[3] and NS.f1(r[3]) or "?")) end
+  return table.concat(out, "\n"), a
+end
