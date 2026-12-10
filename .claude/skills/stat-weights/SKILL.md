@@ -5,7 +5,7 @@ description: Model-invoked. What's known about stat weight sources for WoW Forev
 
 # Stat weights
 
-Read `docs/research/stat-weights.md` first: it has the verdicts, the sources table, why they differ, and a corrections
+Read `docs/research/stat-weights.md` first (full report and notes: `docs/research/reports/`, `docs/research/notes/`): it has the verdicts, the sources table, why they differ, and a corrections
 log. Don't re-research what's there; check only what's dated and may have changed (new WoWSims presets, hotfixes).
 
 Rules:
@@ -17,5 +17,7 @@ Rules:
 - Verify claims about WoWSims against the code, not a summary:
   `git -C /tmp/wsf fetch origin` (clone `https://github.com/wowsims/forever` to /tmp/wsf if missing), then
   `git -C /tmp/wsf show FETCH_HEAD:ui/specs/<class>/<spec>/presets.ts` and `spec.ts` (`epWeights: new Stats()` = none shipped).
+
+To see what changed since the last check: `python tools/research_check.py` (the `refresh-research` skill).
 
 After changing weights: edit `tools/goals.json`, run the `rebuild-data` skill, then `test-addon`.

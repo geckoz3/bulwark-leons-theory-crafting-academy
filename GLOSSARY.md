@@ -8,6 +8,9 @@
 | **Wearing** | What's equipped right now, read live from the game. |
 | **Goal** | What the optimiser gears for: EHP, Threat, Aggressive Threat, Dungeon, Holy, Ret, Shockadin, Custom (`tools/goals.json`), plus Avoidance in the addon. |
 | **Crit immune** | Defense high enough that a boss can't crit you: 440 vs a level 63 raid boss, 435 vs a level 62 dungeon boss. |
+| **Avoid** | Miss + dodge + parry: swings that do nothing. "With block" adds block chance, shown apart because a block still lands. |
+| **Caps (weights)** | Hit counts to 8% (16% spell), expertise to 6.5% (`ex2` to 14%), Defense to the crit-immune target (`dfx` after). |
+| **Expertise units** | Percent (10 rating = 1%, as items show it), rating, or points (1 point = 0.25% = 2.5 rating). |
 | **Uncrushable** | Miss + dodge + parry + block at 102.4% or more vs a level 63 boss: no crushing blows. |
 | **EHP** | Effective health: health divided by the share of a physical hit that gets through armor. |
 | **Live numbers** | Values read from the game's API at the moment (`Live.lua`), never estimated from item data. |

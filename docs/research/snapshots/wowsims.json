@@ -1,0 +1,416 @@
+{
+ "checked": "2026-12-10",
+ "commit": "fec824a9662d82c1c6f75a1939bd7117c1f24d4d",
+ "commitDate": "2026-12-10",
+ "ratings": {
+  "BlockRatingPerBlockPercent": 5.0,
+  "CritRatingPerCritPercent": 14.0,
+  "DefenseRatingPerDefenseLevel": 1.0,
+  "DodgeRatingPerDodgePercent": 12.0,
+  "ExpertiseRatingPerExpertisePercent": 10.0,
+  "HasteRatingPerHastePercent": 10.0,
+  "HitRatingPerHitPercent": 10.0,
+  "ParryRatingPerParryPercent": 15.0
+ },
+ "specs": {
+  "druid/balance": {
+   "page": true,
+   "presets": {
+    "Pre-BiS": {
+     "StatArcaneDamage": 0.62,
+     "StatCritRating": 0.72,
+     "StatHasteRating": 1.0,
+     "StatHitRating": 1.15,
+     "StatIntellect": 0.23,
+     "StatMP5": 0.08,
+     "StatNatureDamage": 0.38,
+     "StatSpellDamage": 1.0,
+     "StatSpirit": 0.02
+    }
+   }
+  },
+  "druid/feralbear": {
+   "page": true,
+   "presets": {
+    "Bear": {},
+    "Hybrid": {}
+   }
+  },
+  "druid/feralcat": {
+   "page": true,
+   "presets": {
+    "Cat": {},
+    "Hybrid": {}
+   }
+  },
+  "druid/restoration": {
+   "page": true,
+   "presets": {}
+  },
+  "hunter/dps": {
+   "page": true,
+   "presets": {
+    "Melee": {
+     "PseudoStatMainHandDps": 4.5,
+     "PseudoStatOffHandDps": 1.08,
+     "PseudoStatRangedDps": 0.23,
+     "StatAgility": 1.0,
+     "StatArmorPenetration": 0.15,
+     "StatAttackPower": 0.34,
+     "StatCritRating": 1.13,
+     "StatExpertiseRating": 1.84,
+     "StatHasteRating": 0.83,
+     "StatHitRating": 2.32,
+     "StatIntellect": 0.69,
+     "StatMP5": 0.22,
+     "StatRangedAttackPower": 0.14,
+     "StatStrength": 0.38
+    },
+    "Turret": {
+     "PseudoStatRangedDps": 3.29,
+     "StatAgility": 1.0,
+     "StatArmorPenetration": 0.12,
+     "StatCritRating": 0.87,
+     "StatHasteRating": 0.71,
+     "StatHitRating": 1.32,
+     "StatIntellect": 0.81,
+     "StatMP5": 0.66,
+     "StatRangedAttackPower": 0.34,
+     "StatSpirit": 0.21
+    },
+    "Weave": {
+     "PseudoStatMainHandDps": 2.93,
+     "PseudoStatRangedDps": 1.63,
+     "StatAgility": 1.0,
+     "StatArmorPenetration": 0.14,
+     "StatAttackPower": 0.2,
+     "StatCritRating": 0.83,
+     "StatExpertiseRating": 0.64,
+     "StatHasteRating": 0.52,
+     "StatHitRating": 1.43,
+     "StatIntellect": 0.44,
+     "StatMP5": 0.1,
+     "StatRangedAttackPower": 0.19,
+     "StatSpirit": 0.03,
+     "StatStrength": 0.22
+    }
+   }
+  },
+  "mage/dps": {
+   "page": true,
+   "presets": {}
+  },
+  "paladin/holy": {
+   "page": true,
+   "presets": {}
+  },
+  "paladin/protection": {
+   "page": true,
+   "presets": {}
+  },
+  "paladin/retribution": {
+   "page": true,
+   "presets": {
+    "Holy Shock": {
+     "PseudoStatMainHandDps": 14.02,
+     "PseudoStatRangedHitPercent": 3.4000000000000004,
+     "PseudoStatSchoolHitPercentHoly": 13.5,
+     "StatAgility": 1.91,
+     "StatArmorPenetration": 0.22,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 3.0,
+     "StatExpertiseRating": 4.81,
+     "StatHasteRating": 2.73,
+     "StatHitRating": 7.23,
+     "StatHolyDamage": 2.06,
+     "StatIntellect": 1.77,
+     "StatMP5": 0.01,
+     "StatSpellDamage": 2.47,
+     "StatSpellPiercing": 0.84,
+     "StatStrength": 2.4
+    },
+    "Unsealed Wrath": {
+     "PseudoStatMainHandDps": 14.14,
+     "PseudoStatRangedHitPercent": 2.5,
+     "PseudoStatSchoolHitPercentHoly": 5.1,
+     "StatAgility": 1.91,
+     "StatArmorPenetration": 0.23,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.74,
+     "StatExpertiseRating": 5.45,
+     "StatHasteRating": 3.53,
+     "StatHitRating": 7.76,
+     "StatHolyDamage": 1.59,
+     "StatIntellect": 1.48,
+     "StatMP5": 0.01,
+     "StatSpellDamage": 1.95,
+     "StatSpellPiercing": 0.66,
+     "StatStrength": 2.4
+    }
+   }
+  },
+  "priest/dps": {
+   "page": true,
+   "presets": {
+    "Shadow": {
+     "StatCritRating": 0.99,
+     "StatHasteRating": -0.09,
+     "StatHitRating": 1.2,
+     "StatIntellect": 0.26,
+     "StatMP5": 0.01,
+     "StatShadowDamage": 1.0,
+     "StatSpellDamage": 1.0,
+     "StatSpellPiercing": 2.49
+    },
+    "Smite": {
+     "StatCritRating": 0.32,
+     "StatHasteRating": 0.43,
+     "StatHitRating": 0.37,
+     "StatHolyDamage": 0.81,
+     "StatIntellect": 0.58,
+     "StatMP5": 1.46,
+     "StatShadowDamage": 0.19,
+     "StatSpellDamage": 1.0,
+     "StatSpirit": 0.57
+    }
+   }
+  },
+  "priest/healer": {
+   "page": true,
+   "presets": {
+    "Disc Raid Healing": {
+     "StatCritRating": 0.48,
+     "StatHasteRating": 0.1,
+     "StatHealingPower": 1.0,
+     "StatIntellect": 0.2,
+     "StatMP5": 0.19,
+     "StatSpirit": 0.1
+    },
+    "Disc Single-Target": {
+     "StatCritRating": 0.7,
+     "StatHasteRating": 0.15,
+     "StatHealingPower": 1.0,
+     "StatIntellect": 0.2,
+     "StatMP5": 0.4,
+     "StatSpirit": 0.15
+    },
+    "Holy Raid Healing": {
+     "StatCritRating": 0.23,
+     "StatHasteRating": 0.48,
+     "StatHealingPower": 1.0,
+     "StatIntellect": 0.3,
+     "StatMP5": 0.6,
+     "StatSpirit": 0.25
+    },
+    "Holy Single-Target": {
+     "StatCritRating": 0.3,
+     "StatHasteRating": 0.5,
+     "StatHealingPower": 1.0,
+     "StatIntellect": 0.35,
+     "StatMP5": 0.6,
+     "StatSpirit": 0.3
+    }
+   }
+  },
+  "rogue/dps": {
+   "page": true,
+   "presets": {
+    "Assassination": {
+     "PseudoStatMainHandDps": 8.44,
+     "PseudoStatOffHandDps": 4.16,
+     "StatAgility": 2.06,
+     "StatArmorPenetration": 0.4,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.02,
+     "StatExpertiseRating": 2.77,
+     "StatHasteRating": 1.93,
+     "StatHitRating": 2.8,
+     "StatPhysicalDamage": 10.55,
+     "StatSpellPiercing": 0.65,
+     "StatStamina": 0.01,
+     "StatStrength": 1.1
+    },
+    "Combat Daggers": {
+     "PseudoStatMainHandDps": 10.18,
+     "PseudoStatOffHandDps": 2.97,
+     "StatAgility": 1.95,
+     "StatArmorPenetration": 0.43,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 1.68,
+     "StatExpertiseRating": 2.21,
+     "StatHasteRating": 1.7,
+     "StatHitRating": 2.35,
+     "StatPhysicalDamage": 9.9,
+     "StatSpellPiercing": 0.21,
+     "StatStamina": 0.01,
+     "StatStrength": 1.1
+    },
+    "Combat Sinister": {
+     "PseudoStatMainHandDps": 10.57,
+     "PseudoStatOffHandDps": 2.93,
+     "StatAgility": 1.96,
+     "StatArmorPenetration": 0.41,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 1.7,
+     "StatExpertiseRating": 2.55,
+     "StatHasteRating": 1.72,
+     "StatHitRating": 2.42,
+     "StatPhysicalDamage": 7.97,
+     "StatSpellPiercing": 0.19,
+     "StatStamina": 0.01,
+     "StatStrength": 1.1
+    },
+    "Subtlety": {
+     "PseudoStatMainHandDps": 10.47,
+     "PseudoStatOffHandDps": 2.27,
+     "StatAgility": 1.93,
+     "StatArmorPenetration": 0.33,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 1.63,
+     "StatExpertiseRating": 2.42,
+     "StatHasteRating": 1.43,
+     "StatHitRating": 2.12,
+     "StatPhysicalDamage": 6.83,
+     "StatSpellPiercing": 0.16,
+     "StatStamina": 0.01,
+     "StatStrength": 1.1
+    }
+   }
+  },
+  "shaman/elemental": {
+   "page": true,
+   "presets": {
+    "Default": {
+     "StatCritRating": 0.61,
+     "StatFireDamage": 0.31,
+     "StatHasteRating": 1.23,
+     "StatHitRating": 1.18,
+     "StatIntellect": 0.19,
+     "StatMP5": 0.04,
+     "StatNatureDamage": 0.69,
+     "StatSpellDamage": 1.0,
+     "StatSpellPiercing": 1.81,
+     "StatSpirit": 0.02
+    }
+   }
+  },
+  "shaman/enhancement": {
+   "page": true,
+   "presets": {
+    "Pre-BiS": {
+     "PseudoStatMainHandDps": 14.44,
+     "StatAgility": 1.54,
+     "StatArmorPenetration": 0.39,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.91,
+     "StatExpertiseRating": 5.02,
+     "StatFireDamage": 0.69,
+     "StatHasteRating": 2.52,
+     "StatHitRating": 7.7,
+     "StatIntellect": 2.21,
+     "StatNatureDamage": 0.69,
+     "StatSpellDamage": 1.38,
+     "StatSpellPiercing": 3.09,
+     "StatSpirit": 0.28,
+     "StatStrength": 2.2
+    }
+   }
+  },
+  "shaman/restoration": {
+   "page": true,
+   "presets": {}
+  },
+  "warlock/dps": {
+   "page": true,
+   "presets": {}
+  },
+  "warrior/dps": {
+   "page": true,
+   "presets": {
+    "Pre-BiS - Arms": {
+     "PseudoStatMainHandDps": 16.71,
+     "PseudoStatOffHandDps": 0.0,
+     "StatAgility": 1.76,
+     "StatArmorPenetration": 0.46,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.32,
+     "StatExpertiseRating": 1.57,
+     "StatHasteRating": 1.29,
+     "StatHitRating": 5.03,
+     "StatStrength": 2.2
+    },
+    "Pre-BiS - Fury": {
+     "PseudoStatMainHandDps": 12.59,
+     "PseudoStatOffHandDps": 2.66,
+     "StatAgility": 1.7,
+     "StatArmorPenetration": 0.39,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.26,
+     "StatExpertiseRating": 2.35,
+     "StatHasteRating": 1.76,
+     "StatHitRating": 1.69,
+     "StatStrength": 2.2
+    },
+    "Pre-BiS - Fury 2H": {
+     "PseudoStatMainHandDps": 13.89,
+     "PseudoStatOffHandDps": 0.0,
+     "StatAgility": 1.94,
+     "StatArmorPenetration": 0.46,
+     "StatAttackPower": 1.0,
+     "StatCritRating": 2.55,
+     "StatExpertiseRating": 2.26,
+     "StatHasteRating": 2.06,
+     "StatHitRating": 5.17,
+     "StatStrength": 2.2
+    }
+   }
+  },
+  "warrior/protection": {
+   "page": true,
+   "presets": {
+    "Pre-BiS - Balanced": {
+     "PseudoStatMainHandDps": 1.38,
+     "StatAgility": 0.58,
+     "StatArmor": 0.07,
+     "StatArmorNoMods": 0.07,
+     "StatArmorPenetration": 0.11,
+     "StatAttackPower": 0.27,
+     "StatBlockRating": 0.0,
+     "StatBlockValue": 0.8,
+     "StatBonusArmor": 0.07,
+     "StatCritRating": 0.43,
+     "StatDefenseRating": 0.41,
+     "StatDodgeRating": 0.11,
+     "StatExpertiseRating": 2.06,
+     "StatHP5": 0.07,
+     "StatHasteRating": 0.26,
+     "StatHitRating": 0.04,
+     "StatParryRating": 0.13,
+     "StatStamina": 1.15,
+     "StatStrength": 0.63
+    },
+    "Pre-BiS - Offensive": {
+     "PseudoStatMainHandDps": 1.41,
+     "StatAgility": 0.6,
+     "StatArmor": 0.09,
+     "StatArmorNoMods": 0.09,
+     "StatArmorPenetration": 0.11,
+     "StatAttackPower": 0.27,
+     "StatBlockRating": 0.0,
+     "StatBlockValue": 0.78,
+     "StatBonusArmor": 0.09,
+     "StatCritRating": 0.44,
+     "StatDefenseRating": 0.54,
+     "StatDodgeRating": 0.11,
+     "StatExpertiseRating": 3.55,
+     "StatHP5": 0.13,
+     "StatHasteRating": 0.27,
+     "StatHitRating": 0.07,
+     "StatParryRating": 0.17,
+     "StatStamina": 1.15,
+     "StatStrength": 0.62
+    }
+   }
+  }
+ }
+}

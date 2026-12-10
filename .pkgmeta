@@ -11,6 +11,7 @@ ignore:
   - tests
   - .claude
   - "*.md"
+  - docs
 
 manual-changelog:
   filename: CHANGELOG.md

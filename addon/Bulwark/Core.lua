@@ -727,7 +727,7 @@ local PAWN = {
   ap = {"ap"}, attackpower = {"ap"}, spelldamage = {"sp"}, spellpower = {"sp"}, holyspelldamage = {"hd"}, holydamage = {"hd"},
   healing = {"hl"}, mp5 = {"mp"}, hp5 = {"h5"}, health = {"hp"}, blockvalue = {"bv"},
   defenserating = {"df"}, defense = {"df"}, hitrating = {"hi", 10}, hit = {"hi"}, critrating = {"cr", 14}, crit = {"cr"},
-  expertiserating = {"ex", 10}, expertise = {"ex"}, dodgerating = {"dg", 12}, dodge = {"dg"}, parryrating = {"pa", 15}, parry = {"pa"},
+  expertiserating = {"ex", 10}, expertise = {"ex"}, expertisepoint = {"ex", 4}, dodgerating = {"dg", 12}, dodge = {"dg"}, parryrating = {"pa", 15}, parry = {"pa"},
   blockrating = {"bl", 5}, block = {"bl"}, blockchance = {"bl"},
 }
 local function num(v) local x = math.floor(v * 1000 + 0.5) / 1000; return (x == math.floor(x)) and tostring(math.floor(x)) or tostring(x) end

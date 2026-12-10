@@ -1,8 +1,8 @@
 # Stat weights for WoW Forever: what's known (2026-12-10)
 
-The short version of the research behind the Stat weights page. The full report (with other sources' tables, which
-we don't keep in this MIT repo) was delivered in chat as "WoW Forever stat weights.md". Conversions and API calls are in
-[`docs/STATS.md`](../STATS.md).
+The short version of the research behind the Stat weights page. The full report is
+[`reports/stat-weights-report.md`](reports/stat-weights-report.md), the raw notes are in [`notes/`](notes/), and how to
+recheck everything is in [`README.md`](README.md). Conversions and API calls are in [`docs/STATS.md`](../STATS.md).
 
 ## Verdicts
 
@@ -24,7 +24,7 @@ we don't keep in this MIT repo) was delivered in chat as "WoW Forever stat weigh
 | Pawn Companion (CurseForge 1792442) | Pawn scales from GearQuest Forever | Claims a Shockadin scale | MIT wrapper, upstream unknown | Players can paste its strings |
 | method.gg, ConquestCapped, Icy Veins, Warcraft Tavern | Ordered lists, no numbers | All | Proprietary | Orderings and caps; prefer December-dated pages |
 
-WoWSims Forever's shipped weights by spec (checked on master 0bc8bf0): Retribution 2, Warrior DPS 3, Protection Warrior 2,
+WoWSims Forever's shipped weights by spec (checked on master fec824a; the live list is in `snapshots/wowsims.json`): Retribution 2, Warrior DPS 3, Protection Warrior 2,
 Rogue 4, Hunter 3, Shadow 2, Priest healer 4, Elemental 1, Enhancement 1, Balance 1, Feral Cat 2, Bear 2. **None** for
 Protection Paladin, Holy Paladin, Mage, Warlock, Restoration Druid, Restoration Shaman: those pages sim, but you run the
 stat weights yourself.
@@ -52,12 +52,14 @@ Geared Forever read in the right unit (67, 37.8, 48) are within ~15%.
   It also said the presets for Mage, Warlock and the Restoration specs were missing: right for shipped weights, but
   their sim pages exist and can compute weights.
 
+## Expertise: both units
+
+Forever items and the character sheet show expertise in percent: 10 rating = 1%. Some sheets and addons (OneForAll,
+TBC habits) count expertise *points*: 1 point = 0.25% = 2.5 rating. Same thing, different unit. Leon's Academy keeps
+weights per 1% and shows the per-rating value beside each one; the stat sheet shows percent, rating and points. Pawn
+strings can say `ExpertiseRating` (per rating), `Expertise` (per 1%) or `ExpertisePoint` (per 0.25%).
+
 ## Refreshing
 
-```bash
-git -C /tmp/wsf fetch origin && git -C /tmp/wsf show FETCH_HEAD:ui/specs/paladin/retribution/presets.ts
-```
-WoWSims weights are per rating point: multiply hit, haste and expertise by 10, crit by 14, dodge by 12, parry by 15,
-block by 5 to get per 1% (how Forever items carry them). Then edit `tools/goals.json` and run the `rebuild-data` skill.
-Next step not yet done: run WoWSims' `statWeights` for Protection (threat and survival separately) and Holy in
-`tools/`, so those goals are simmed too.
+See [`README.md`](README.md): `python tools/research_check.py`. Next step not yet done: run WoWSims' `statWeights` for
+Protection (threat and survival separately) and Holy in `tools/`, so those goals are simmed too.

@@ -1,0 +1,107 @@
+[
+  {
+    "name": "WoWSims Forever (repo)",
+    "url": "https://github.com/wowsims/forever",
+    "what": "ratings, presets, mechanics evidence; checked by the script",
+    "licence": "MIT",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "WoWSims Forever (site)",
+    "url": "https://www.wowsims.com/forever/",
+    "what": "sim pages; run Stat Weights for specs with none shipped",
+    "licence": "MIT",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "Geared Forever",
+    "url": "https://www.curseforge.com/projects/1741641",
+    "what": "hand-built weights for every spec (cross-check only)",
+    "licence": "GPL-3.0",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "OneForAll GearWeights.lua",
+    "url": "https://www.curseforge.com/wow/addons/oneforall",
+    "what": "carries Geared Forever's numbers; exp is per 0.25% point",
+    "licence": "GPL-3.0",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "SimGear Forever",
+    "url": "https://www.curseforge.com/projects/1754471",
+    "what": "MythicSim weights at 60 (numbers not retrieved)",
+    "licence": "MIT code, GPL-3.0 data",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "Pawn Companion (Forever weights)",
+    "url": "https://www.curseforge.com/projects/1792442",
+    "what": "Pawn scales incl. Shockadin, from GearQuest Forever",
+    "licence": "MIT wrapper, upstream unknown",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "timesaver.gg Protection Paladin",
+    "url": "https://timesaver.gg/guides/wow-forever/paladin/protection/stats",
+    "what": "Upgrade Finder weights (cross-check)",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "timesaver.gg Retribution",
+    "url": "https://timesaver.gg/guides/wow-forever/paladin/retribution/stats",
+    "what": "Upgrade Finder weights (cross-check)",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "timesaver.gg Holy Paladin",
+    "url": "https://timesaver.gg/guides/wow-forever/paladin/holy/stats",
+    "what": "Upgrade Finder weights (cross-check)",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "ConquestCapped Protection Paladin",
+    "url": "https://conquestcapped.com/guides/wow-forever/wow-forever-protection-paladin-stat-priority/",
+    "what": "priority, caps",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "ConquestCapped Shockadin",
+    "url": "https://conquestcapped.com/guides/wow-forever/shockadin-paladin-stat-priority/",
+    "what": "only Shockadin priority found",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "method.gg Protection Paladin",
+    "url": "https://www.method.gg/wow-forever/class-guides/protection-paladin/bis-gear-and-stats",
+    "what": "priority",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "Warcraft Tavern stats",
+    "url": "https://www.warcrafttavern.com/forever/guides/stats/",
+    "what": "stat rules, AP per stat by class",
+    "licence": "proprietary",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "Blizzard Forever hotfixes",
+    "url": "https://us.forums.blizzard.com/en/wow/t/2403040",
+    "what": "class tuning (Righteous Fury, Holy Shield)",
+    "licence": "Blizzard",
+    "checked": "2026-12-10"
+  },
+  {
+    "name": "warcraft.wiki.gg API",
+    "url": "https://warcraft.wiki.gg/wiki/API_GetCombatRatingBonus",
+    "what": "which calls exist on Forever 1.60.x",
+    "licence": "CC BY-SA",
+    "checked": "2026-12-10"
+  }
+]

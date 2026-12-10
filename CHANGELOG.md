@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-10)
+- Expertise and hit in both units: the stat sheet shows percent and rating (and expertise points: 1 point = 0.25% = 2.5 rating); the Stat weights page shows each rating weight per 1% and per rating. Pawn strings may use ExpertisePoint.
+- Detailed README; research folder (`docs/research/`: summary, full report, notes, sources, snapshot) and `tools/research_check.py` to recheck it; `refresh-research` skill.
+
 ## 2.5.0 (2026-12-10)
 - Weights drop at the caps: hit counts to 8% (16% spell for Shockadin), expertise to 6.5% (tanks: half to 14%), Defense to the crit-immune target, then its past-cap value. Items are judged against your stats without what you wear in their slot. Switch on the Stat weights page.
 - Retribution weights now come from WoWSims Forever's Unsealed Wrath sim (MIT).

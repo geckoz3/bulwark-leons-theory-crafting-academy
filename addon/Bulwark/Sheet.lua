@@ -564,9 +564,12 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"sec", "Caps"})
     local cap = 5 * (r.level or 60)
     if x.wskill then table.insert(spec, {"bar", "Weapon skill", string.format("%d/%d", x.wskill, cap), x.wskill / cap, x.wskill >= cap and C.gold or nil, "Short of the enemy's defense, you miss and glance more"}) end
-    table.insert(spec, {"bar", "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
+    -- both units: percent (as the sheet and items show it) and rating (10 hit or expertise rating per 1%)
+    local function rating(cr, p2) local v = _G[cr] and V(GetCombatRating, _G[cr]); return math.floor((v or (p2 or 0) * 10) + 0.5) end
+    table.insert(spec, {"bar", "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
       t.hitLive and "Melee hit from the game: gear, talents and buffs" or "From your gear (the game gave no hit number)"})
-    table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil, "Takes the boss's dodge chance off your swings"})
+    table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%  |cff8a8a8a" .. rating("CR_EXPERTISE", t.ex) .. " rating|r", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil,
+      string.format("10 rating = 1%%: takes the boss's dodge off your swings up to 6.5%% (65 rating); past that, parries from the front, to 14%% (140). Some sheets count expertise in points: 1 point = 0.25%% = 2.5 rating, so you have %s points.", f1(t.ex * 4))})
     local miss = math.max(0, t.hitCap - t.hit)
     local dodge = math.max(0, 6.5 - t.ex)
     local critCap = 100 - 40 - miss - dodge
@@ -780,6 +783,8 @@ end
 -- ---------------------------------------------------------------- the stat weights page
 -- Every goal's weights, editable. Edits re-rank every item at once (the planner, the tooltips).
 -- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string.
+-- rating per 1% at level 60, to show each weight per rating point too
+local RPER = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
 function NS.makeWeightsPage(K, P, W0, H0)
   local C, W, D = K.C, NS.W, NS.D
   local o = {sel = "custom"}
@@ -833,6 +838,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
     r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 6, 0)
     r.l:SetText(st[2] .. (st[3] and ("  |cff8a8a8a" .. st[3] .. "|r") or ""))
+    r.st = st
     local e = CreateFrame("EditBox", nil, r)
     e:SetSize(58, 19); e:SetPoint("RIGHT", -38, 0)
     e:SetFont(K.FONT, 12, ""); e:SetJustifyH("RIGHT"); e:SetAutoFocus(false); e:SetTextInsets(4, 4, 0, 0)
@@ -851,6 +857,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     e:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
     e:SetScript("OnTabPressed", function(self) self:ClearFocus(); local nx = rows[i + 1] or rows[1]; nx.e:SetFocus() end)
     r.e = e
+    r.l:SetPoint("RIGHT", e, "LEFT", -4, 0); r.l:SetJustifyH("LEFT"); r.l:SetWordWrap(false)
     r.d = K.text(r, 10, C.mute); r.d:SetPoint("RIGHT", -4, 0); r.d:SetJustifyH("RIGHT")
     rows[i] = r
   end
@@ -896,6 +903,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
     for _, r in ipairs(rows) do
       local v, d = w[r.e.k], def[r.e.k]
       if not r.e:HasFocus() then r.e:SetText(v and tostring(math.floor(v * 1000 + 0.5) / 1000) or "") end
+      local rp = RPER[r.e.k]
+      r.l:SetText(r.st[2] .. "  |cff8a8a8a" .. (rp and ("/1%" .. (v and v ~= 0 and string.format(" · %s/rating", tostring(math.floor(v / rp * 1000 + 0.5) / 1000)) or "")) or (r.st[3] or "")) .. "|r")
       local diff = (v or 0) ~= (d or 0)
       r.d:SetText(diff and (d and tostring(d) or "0") or "")
       r.bg:SetColorTexture(1, 1, 1, diff and 0.08 or 0.03)
