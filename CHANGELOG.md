@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Character: the gear list follows the slot you select. **BiS list** shows only that slot (both rings or both
+  trinkets for a ring or trinket). Click the selected slot again to see every slot's best item, in either view.
+
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
   `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).
