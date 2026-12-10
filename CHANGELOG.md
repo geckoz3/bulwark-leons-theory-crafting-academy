@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
+  Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
+  or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.
+- A **Leon's Academy** button under the character screen's bottom right corner opens the whole window.
+- The sheet's x turned it off for good with no hint; it now says how to turn it back on, and it's switched back on once.
 - Item data for every class: cloth, leather and mail, every weapon type including two-handers and held-in-off-hand
   items, wands, bows, guns, thrown, totems and idols, and every random suffix ("of the Owl" and the rest). 3,749 items, up from 1,905.
 - Rankings, the BiS list and the Set view show only what your class can wear and wield (WoWSims Forever's class rules).
