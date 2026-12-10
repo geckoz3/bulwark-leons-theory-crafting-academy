@@ -1,4 +1,4 @@
--- Leon's Academy: the main window (/lab). Sidebar: Character (paper doll + suggestions), Talents, Farm; Stat weights, Gear, Settings.
+-- Leon's Academy: the main window (/lab). Sidebar: Character (paper doll + suggestions), Talents, Farm, Dungeons; Stat weights, Gear, Settings.
 -- Drawn only with flat colour textures, game fonts and the game's own item icons.
 local ADDON, NS = ...
 
@@ -1048,6 +1048,12 @@ function P3:Refresh()
   runList:SetContentHeight(y)
 end
 
+-- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
+do
+  local pd = addPage("dungeons", "Dungeons", "Interface\\Icons\\INV_Misc_Key_10")
+  NS.makeDungeonsPage(kit, pd, MW, MH)
+end
+
 -- ---------------------------------------------------------------- Gear & settings
 navHeader("Tools")
 do
@@ -1431,7 +1437,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
+local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,
+  ranked for your goal, Plan and Have. Filters: Usable by me, Goal picks; Farm adds an item to your farm list.
+  New file `Dungeons.lua`: restart the game (not just /reload) after updating.
 - Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
   Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
   or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.

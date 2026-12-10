@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -54,9 +54,9 @@ def errors_in_chat(L):
 L, ns = boot()
 check("window builds", ns.uiError is None, str(ns.uiError))
 res = L.execute('''local ns = ... local out = {}
-for _, t in ipairs({"char", "defense", "runs", "sync", "gear", "suggest", "farm"}) do
+for _, t in ipairs({"char", "defense", "runs", "sync", "gear", "suggest", "farm", "dungeons"}) do
   local ok, e = pcall(ns.ui.open, t); if not ok then table.insert(out, "open " .. t .. ": " .. tostring(e)) end end
-for _, c in ipairs({"", "", "stats", "check", "farm", "mini", "reset", "suggest", "sync", "gear", "help"}) do
+for _, c in ipairs({"", "", "stats", "check", "farm", "dungeons", "mini", "reset", "suggest", "sync", "gear", "help"}) do
   local ok, e = pcall(SlashCmdList.BULWARK, c); if not ok then table.insert(out, "/blw " .. c .. ": " .. tostring(e)) end end
 local ok, e = pcall(ns.refreshAll); if not ok then table.insert(out, "refresh: " .. tostring(e)) end
 return table.concat(out, "; ")''', ns)
@@ -387,6 +387,85 @@ for _, it in pairs(D.items) do n = n + 1; if it.c then for _, c in ipairs(it.c) 
 local k = 0; for c in pairs(D.classes) do k = k + 1 end
 return n, k, cls.MAGE and cls.ROGUE and cls.DRUID and 1 or 0""")
 check("Data.lua holds items and rules for all nine classes", r[0] > 3000 and r[1] == 9 and r[2] == 1, str(r))
+
+# 8. Dungeons page: every dungeon and raid with its bosses' loot, marked for your goal
+L, ns = boot()
+r = L.execute("""local NS = ...
+local DG, out = Bulwark_Data.dungeons, {}
+local raids, after, missing, emptyBoss, last = 0, false, 0, 0, nil
+for _, d in ipairs(DG) do
+  if d.raid then raids = raids + 1; after = true elseif after then table.insert(out, d.n .. " after the raids") end
+  for _, b in ipairs(d.b) do
+    if #b.i == 0 then emptyBoss = emptyBoss + 1 end
+    for _, e in ipairs(b.i) do if #NS.dungeonKeys(e[1]) == 0 then missing = missing + 1 end end
+  end
+  if d.n == "Stratholme Dead" then last = d.b[#d.b].n end
+end
+return #DG, raids, missing, emptyBoss, last or "", table.concat(out, "; ")
+""", ns)
+check("dungeon data: every dungeon, raids last, every item in Data.lua, Baron Rivendare last in Stratholme Dead",
+      r[0] >= 17 and r[1] >= 3 and r[2] == 0 and r[3] == 0 and r[4] == "Baron Rivendare" and r[5] == "", str(r))
+r = L.execute("""local NS = ...
+local function find(name) for _, d in ipairs(Bulwark_Data.dungeons) do if d.n == name then return d end end end
+local cx = NS.dungeonContext()
+local have, plan, gandling, plate = "", "", false, 0
+for _, g in ipairs(NS.dungeonLoot(find("Scholomance"), cx)) do
+  if g.boss.n == "Darkmaster Gandling" then gandling = true end
+  for _, x in ipairs(g.rows) do
+    if x.it.id == 16727 then have = NS.dungeonMarks(x, cx) end
+    if x.it.id == 22331 then plan = NS.dungeonMarks(x, cx) end
+    if x.it.a == 4 then plate = plate + 1 end
+  end
+end
+-- a mage: no plate unless every class's items are shown, and then it's marked
+UnitClass = function() return "Mage", "MAGE" end
+local mine, every, greyed = 0, 0, ""
+for _, g in ipairs(NS.dungeonLoot(find("Scholomance"), cx)) do for _, x in ipairs(g.rows) do if x.it.a == 4 then mine = mine + 1 end end end
+for _, g in ipairs(NS.dungeonLoot(find("Scholomance"), cx, true)) do
+  for _, x in ipairs(g.rows) do if x.it.a == 4 then every = every + 1; greyed = NS.dungeonMarks(x, cx) end end
+end
+UnitClass = function() return "Paladin", "PALADIN" end
+-- goal picks only: each row is BiS, ranked for the goal or planned
+local picksOk, picks = true, 0
+for _, d in ipairs(Bulwark_Data.dungeons) do
+  for _, g in ipairs(NS.dungeonLoot(d, cx, false, true)) do
+    for _, x in ipairs(g.rows) do picks = picks + 1; if not (x.bis or x.rank or x.plan) then picksOk = false end end
+  end
+end
+-- a random-suffix item is one row, under its base name
+local suffix = ""
+for _, d in ipairs(Bulwark_Data.dungeons) do
+  for _, g in ipairs(NS.dungeonLoot(d, cx, true)) do
+    for _, x in ipairs(g.rows) do if #x.keys > 1 and x.base and suffix == "" then suffix = x.base .. "|" .. #x.keys end end
+  end
+end
+return have, plan, gandling and 1 or 0, plate, mine, every, greyed, picksOk and 1 or 0, picks, suffix
+""", ns)
+check("Scholomance: the worn Lightforge Helm is Have, the planned Band of the Steadfast Hero is Plan", "Have" in r[0] and "Plan" in r[1] and r[2] == 1, str(r))
+check("Usable by me: a mage sees no plate; with every class's items, plate is marked not for your class",
+      r[3] > 0 and r[4] == 0 and r[5] == r[3] and "not for your class" in r[6], str(r))
+check("Goal picks: only BiS, ranked or planned items", r[7] == 1 and r[8] > 0, str(r))
+check("a random-suffix item is one row under its base name", r[9] != "" and " of " not in r[9].split("|")[0][-12:], str(r))
+res = L.execute("""local NS = ...
+local out, n = {}, 0
+NS.ui.open("dungeons")
+for _, all in ipairs({false, true}) do
+  for _, picks in ipairs({false, true}) do
+    NS.DB().cfg.dgAll, NS.DB().cfg.dgPicks = all or nil, picks or nil
+    for _, f in ipairs(__frames) do
+      local sc = rawget(f, "scripts")
+      if rawget(f, "d") and sc and sc.OnClick then
+        n = n + 1
+        local ok, e = pcall(sc.OnClick, f, "LeftButton"); if not ok then table.insert(out, f.d.n .. ": " .. tostring(e)) end
+      end
+    end
+  end
+end
+NS.DB().cfg.dgAll, NS.DB().cfg.dgPicks = nil, nil
+SlashCmdList.BULWARK("dungeons")
+return n .. "|" .. table.concat(out, "; ")""", ns)
+n, errs = res.split("|", 1)
+check("Dungeons page: every dungeon with every filter draws (%s)" % n, errs == "" and int(n) >= 4 * 17, errs)
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
