@@ -9,9 +9,17 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # The repository uses SHA-256 commit ids, which actions/checkout can't fetch, so check out with git itself
+      # (full history and tags: the packager reads them)
+      - name: Check out
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/$REPO"
+          git fetch -q --tags origin "+refs/heads/*:refs/remotes/origin/*"
+          git checkout -q --detach "$REF"
       - name: Addon tests
         run: |
           pip install lupa
