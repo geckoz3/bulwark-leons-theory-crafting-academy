@@ -1,4 +1,4 @@
--- Leon's Academy: the main window (/lab). Sidebar: Character (paper doll + suggestions), Talents, Farm; Stat weights, Sync, Settings.
+-- Leon's Academy: the main window (/lab). Sidebar: Character (paper doll + suggestions), Talents, Farm; Stat weights, Gear, Settings.
 -- Drawn only with flat colour textures, game fonts and the game's own item icons.
 local ADDON, NS = ...
 
@@ -1048,13 +1048,13 @@ function P3:Refresh()
   runList:SetContentHeight(y)
 end
 
--- ---------------------------------------------------------------- Sync & settings
+-- ---------------------------------------------------------------- Gear & settings
 navHeader("Tools")
 do
   local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
   NS.makeWeightsPage(kit, pw, MW, MH)
 end
-local P4 = addPage("sync", "Sync", "Interface\\Icons\\INV_Misc_Note_01")
+local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
 local CW = (MW - 28) / 3
 local function section(x, ttl, note, page)
@@ -1064,19 +1064,7 @@ local function section(x, ttl, note, page)
   local n = text(c, 11, C.mute); n:SetPoint("TOPLEFT", 16, -42); n:SetWidth(CW - 32); n:SetWordWrap(true); n:SetText(note)
   return c
 end
-local c1 = section(0, "Web planner", "The web planner plans your gear with the full item list, sims and suggestions. Move plans and gear between it and the game here.")
-local bImp = button(c1, "Import a plan from the web", CW - 32, 28, true)
-bImp:SetPoint("TOPLEFT", 16, -110)
-bImp:SetScript("OnClick", function() NS.openBox("import") end)
-local i1 = text(c1, 10, C.mute); i1:SetPoint("TOPLEFT", bImp, "BOTTOMLEFT", 0, -6); i1:SetWidth(CW - 32); i1:SetWordWrap(true)
-i1:SetText("On the web: Talents & setup, Addon sync, Copy for the addon. Then paste here.")
-local bExp = button(c1, "Copy my gear for the web", CW - 32, 28)
-bExp:SetPoint("TOPLEFT", 16, -196)
-bExp:SetScript("OnClick", function() NS.openBox("export") end)
-local i2 = text(c1, 10, C.mute); i2:SetPoint("TOPLEFT", bExp, "BOTTOMLEFT", 0, -6); i2:SetWidth(CW - 32); i2:SetWordWrap(true)
-i2:SetText("Holds what you're wearing and every planned item you've collected.")
-
-local c2 = section(CW + 14, "Gear", "Put your plan on, or make what you're wearing the new plan.")
+local c2 = section(0, "Gear", "Put your plan on, or make what you're wearing the new plan.")
 local bEq = button(c2, "Equip my plan from my bags", CW - 32, 28, true)
 bEq:SetPoint("TOPLEFT", 16, -110)
 bEq:SetScript("OnClick", function() NS.equipPlan() end)
@@ -1380,7 +1368,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents"}
+local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

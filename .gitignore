@@ -1,5 +1,3 @@
-# the WoWSims engine is 33 MB: Start Bulwark.bat copies it in, or get lib.wasm.gz from wowsims.com/forever
-web/lib.wasm
 *.zip
 __pycache__/
 .release/

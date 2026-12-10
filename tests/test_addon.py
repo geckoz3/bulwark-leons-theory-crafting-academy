@@ -54,9 +54,9 @@ def errors_in_chat(L):
 L, ns = boot()
 check("window builds", ns.uiError is None, str(ns.uiError))
 res = L.execute('''local ns = ... local out = {}
-for _, t in ipairs({"char", "defense", "runs", "sync", "suggest", "farm"}) do
+for _, t in ipairs({"char", "defense", "runs", "sync", "gear", "suggest", "farm"}) do
   local ok, e = pcall(ns.ui.open, t); if not ok then table.insert(out, "open " .. t .. ": " .. tostring(e)) end end
-for _, c in ipairs({"", "", "stats", "check", "farm", "mini", "reset", "suggest", "sync", "help"}) do
+for _, c in ipairs({"", "", "stats", "check", "farm", "mini", "reset", "suggest", "sync", "gear", "help"}) do
   local ok, e = pcall(SlashCmdList.BULWARK, c); if not ok then table.insert(out, "/blw " .. c .. ": " .. tostring(e)) end end
 local ok, e = pcall(ns.refreshAll); if not ok then table.insert(out, "refresh: " .. tostring(e)) end
 return table.concat(out, "; ")''', ns)

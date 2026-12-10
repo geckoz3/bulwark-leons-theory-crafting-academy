@@ -60,7 +60,7 @@ character.
 ## The window
 
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Sync, Settings), and at the bottom what you wear and
+**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Gear, Settings), and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
 
@@ -107,11 +107,9 @@ priorities you set, with drop chances from Wowhead's loot data. Below it, every 
 
 Edit, export and import the weights behind every goal. See [Stat weights](#stat-weights). `/lab weights` opens it.
 
-### Sync
+### Gear
 
-- **Gear**: equip your plan from your bags, or make what you wear your new plan.
-- **Web planner**: import a plan from, or export your gear to, the web page (optional; being retired in favour of the
-  addon).
+Equip your plan from your bags, or make what you wear your new plan. `/lab gear` opens it.
 
 ### Settings
 
@@ -266,7 +264,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |
 | `/lab weights` | Open Stat weights |
-| `/lab sync`, `/lab settings` | Open Sync, or Settings |
+| `/lab gear`, `/lab settings` | Open Gear, or Settings |
 | `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
 | `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |
 | `/lab equip` | Put on your plan from your bags |
@@ -276,7 +274,6 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab tips` | Item tooltip lines on or off |
 | `/lab mini` | The small on-screen Defense panel on or off (drag to move) |
 | `/lab reset` | Move the window and the panel back to the middle |
-| `/lab import`, `/lab export` | Plan in from, gear out to, the web planner |
 | `/lab help` | List the commands in chat |
 
 `/blw` and `/bulwark` do the same as `/lab`.
@@ -355,17 +352,17 @@ Leon's Academy never writes to another addon's frames or saved data.
 | Folder | What it is |
 |---|---|
 | `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
-| `tools/` | `build_items.py` (WoWSims Forever database → `web/items.json`), `build_addon_data.py` (items + `goals.json` → `Data.lua`), `goals.json` (goals and default weights), `research_check.py` |
+| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` → `Data.lua`), `goals.json` (goals and default weights), `research_check.py` |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
-| `web/` | The old web planner (being retired) |
+| `data/` | `items.json`, the item list built from the WoWSims Forever database |
 | `.claude/skills/` | Skills for Claude on this repo: `test-addon`, `rebuild-data`, `ship-addon`, `wow-forever-api`, `forever-stats`, `stat-weights`, `refresh-research`, `grill-me` |
 
 ```
 pip install lupa
 python tests/test_addon.py                                   # must print "all passed"
-python tools/build_addon_data.py web/items.json addon/Bulwark/Data.lua
-python tools/build_items.py <wowsims-forever>/assets/database/db.json web/items.json
+python tools/build_addon_data.py data/items.json addon/Bulwark/Data.lua
+python tools/build_items.py <wowsims-forever>/assets/database/db.json data/items.json
 python tools/research_check.py
 ```
 
@@ -375,7 +372,7 @@ words we use) before changing code. Never edit `Data.lua` by hand.
 ### Release
 
 Tag a version (`git tag v2.5.1 && git push --tags`). GitHub Actions runs the tests and the BigWigs packager, which
-builds the zip (just the `Bulwark` folder; `docs`, `tools`, `tests` and `web` stay out) and uploads it to GitHub
+builds the zip (just the `Bulwark` folder; `docs`, `tools`, `tests` and `data` stay out) and uploads it to GitHub
 Releases and, once set up, CurseForge:
 
 1. Create the project on CurseForge (World of Warcraft > Addons), name "Leon's Academy".

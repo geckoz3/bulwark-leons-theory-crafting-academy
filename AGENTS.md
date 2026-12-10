@@ -5,11 +5,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 ## Layout and flow
 
-- `tools/build_items.py` turns the WoWSims Forever database into `web/items.json`, `web/enchants.json`, `web/simdb.json`.
-- `tools/build_addon_data.py` turns `web/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
+- `tools/build_items.py` turns the WoWSims Forever database into `data/items.json`.
+- `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
-- `tools/goals.json` defines the optimiser goals for both the web planner (copied into `web/index.html` as `GOALDEF`)
-  and the addon (ranks in `Data.lua`). Change it, then rebuild `Data.lua` and re-inject `GOALDEF` into the page.
+- `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
   (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
@@ -28,5 +27,4 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 ## Feedback loop
 
 1. `python tests/test_addon.py` after every addon change. It must print `all passed`.
-2. For page changes, load `web/index.html` headlessly (Playwright) and check the console is clean.
-3. In game, the player is the last check: ask for a screenshot.
+2. In game, the player is the last check: ask for a screenshot.

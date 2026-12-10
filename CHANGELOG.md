@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1 (2026-12-10)
+- The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
+  `Start Bulwark.bat`, and the addon's import and export of web plans (`/lab import`, `/lab export`).
+- The Sync page is now **Gear** (equip your plan, or make what you wear your plan); `/lab gear` opens it, `/lab sync` still works.
+- The item list moved from `web/items.json` to `data/items.json`. The WoWSims data stays in the addon's SIMS tab.
+
 ## 2.7.0 (2026-12-10)
 - Protection goals: **DPS** (was Dungeon) first, then EHP, Threat, Avoid, **440 Defense** (was Custom).
 - **Set** view on Character (Wearing, Plan, Set): any item set on you, owned or not, with its numbers; Plan this set.

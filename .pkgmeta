@@ -6,7 +6,7 @@ move-folders:
   Bulwark/addon/Bulwark: Bulwark
 
 ignore:
-  - web
+  - data
   - tools
   - tests
   - .claude

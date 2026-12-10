@@ -1,5 +1,5 @@
 -- Bulwark: Protection Paladin pre-raid companion for WoW: Forever.
--- Pairs with the Bulwark web planner. Item data: WoWSims Forever database (MIT); drop chances: Wowhead loot data.
+-- Item data: WoWSims Forever database (MIT); drop chances: Wowhead loot data.
 local ADDON, NS = ...
 NS = NS or {}
 local PINKC = "|cfff48cba"
@@ -437,53 +437,7 @@ end
 local function refreshFarm() if NS.ui then NS.ui.refresh() end end
 local function refreshAll() refreshPanel(); if NS.ui then NS.ui.refresh() end; if NS.integrationsRefresh then NS.integrationsRefresh() end end
 
--- ---------------------------------------------------------------- import and export
--- Format shared with the Bulwark page:
--- BLW1;e=slot:key[:enchant],...;s=key:h|l|d,...;o=key,key,...   (key = itemId, or itemId~randomSuffixId)
-local function exportString()
-  local eq, en = equippedKeys()
-  local e = {}
-  for _, s in ipairs(SLOTS) do
-    if eq[s.k] then table.insert(e, s.k .. ":" .. eq[s.k] .. (en[s.k] and (":" .. en[s.k]) or "")) end
-  end
-  scanOwned(false)
-  local o = {}
-  for key in pairs(DB.owned) do if I[key] then table.insert(o, key) end end
-  table.sort(o)
-  return "BLW1;e=" .. table.concat(e, ",") .. ";o=" .. table.concat(o, ",")
-end
-
-local function importString(str)
-  str = (str or ""):gsub("%s", "")
-  if not str:find("^BLW1;") then return false, "that isn't a Bulwark string (it should start with BLW1;)" end
-  local plan, ench, stars, pri, owned, got = {}, {}, {}, {}, {}, {}
-  for part in str:gmatch("[^;]+") do
-    local tag, body = part:match("^(%a)=(.*)$")
-    if tag then
-      got[tag] = true
-      for entry in body:gmatch("[^,]+") do
-        local a, b, c = entry:match("^([^:]+):?([^:]*):?([^:]*)$")
-        if tag == "e" and SLOTBYKEY[a] and I[b] then
-          plan[a] = b
-          if tonumber(c) then ench[a] = tonumber(c) end
-        elseif tag == "s" and I[a] then
-          stars[a] = true
-          if PRI[b] then pri[a] = b end
-        elseif tag == "o" and I[a] then
-          owned[a] = true
-        end
-      end
-    end
-  end
-  if got.e then DB.plan, DB.ench = plan, ench end
-  if got.s then DB.stars = stars end
-  for k, v in pairs(pri) do DB.pri[k] = v end
-  for k in pairs(owned) do DB.owned[k] = true end
-  local n = 0
-  for _ in pairs(plan) do n = n + 1 end
-  return true, string.format("imported a plan with %d slots, %d farm extras and %d collected items.", n, (function() local c = 0 for _ in pairs(stars) do c = c + 1 end return c end)(), (function() local c = 0 for _ in pairs(owned) do c = c + 1 end return c end)())
-end
-
+-- ---------------------------------------------------------------- copy and paste box
 local box = CreateFrame("Frame", "BulwarkSync", UIParent, "BasicFrameTemplateWithInset")
 box:SetSize(460, 260)
 box:SetPoint("CENTER", 0, 60)
@@ -536,28 +490,6 @@ local function openBox(mode, title, help, body, onImport)
     edit:SetFocus()
     edit:HighlightText()
     return
-  end
-  if mode == "export" then
-    box.title:SetText("Leon's Academy: copy to the web planner")
-    box.help:SetText("Press Ctrl+C to copy, then paste it into Bulwark on the web (Talents & setup, Addon sync). It holds your equipped gear and every planned item you've collected.")
-    edit:SetText(exportString())
-    boxBtn:SetText("Done")
-    boxBtn:SetScript("OnClick", function() box:Hide() end)
-    box:Show()
-    edit:SetFocus()
-    edit:HighlightText()
-  else
-    box.title:SetText("Leon's Academy: paste from the web planner")
-    box.help:SetText("In Bulwark on the web, press Copy for the addon (Talents & setup, Addon sync), then paste here with Ctrl+V.")
-    edit:SetText("")
-    boxBtn:SetText("Import")
-    boxBtn:SetScript("OnClick", function()
-      local ok, msg = importString(edit:GetText())
-      say(ok and (GREEN .. msg .. "|r") or (RED .. msg .. "|r"))
-      if ok then box:Hide(); scanOwned(false); refreshAll() end
-    end)
-    box:Show()
-    edit:SetFocus()
   end
 end
 
@@ -897,7 +829,7 @@ slash = function(msg)
     openBox("text", "Leon's Academy: accuracy check", "Leon's Academy's item data against the game's, for what you're wearing. Ctrl+C to copy.", txt)
   elseif cmd == "stats" or cmd == "sheet" then
     if NS.ui then NS.ui.sheet() end
-  elseif cmd == "suggest" or cmd == "sync" or cmd == "loadout" then
+  elseif cmd == "suggest" or cmd == "gear" or cmd == "sync" or cmd == "loadout" then
     if NS.ui then NS.ui.open(cmd) end
   elseif cmd == "reset" then
     DB.cfg.pos, DB.cfg.winpos = nil, nil
@@ -919,10 +851,6 @@ slash = function(msg)
     if NS.ui then NS.ui.open("weights") end
   elseif cmd == "farm" or cmd == "runs" then
     if NS.ui then NS.ui.open("runs") end
-  elseif cmd == "import" then
-    openBox("import")
-  elseif cmd == "export" then
-    openBox("export")
   elseif cmd == "equip" then
     equipPlan()
   elseif cmd == "cleared" then
@@ -949,11 +877,10 @@ slash = function(msg)
   else
     say("commands:")
     say("/lab  open or close the window")
-    say("/lab talents, farm, weights, sync, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab talents, farm, gear, weights, settings  open that page; /lab stats opens the stat sheet")
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
-    say("/lab import, /lab export  plan in from, gear out to, the web planner")
     say("/lab cleared [dungeon]  toggle today's clear (default: where you are)")
     say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
     say("/blw and /bulwark still work.")

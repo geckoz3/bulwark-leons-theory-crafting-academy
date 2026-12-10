@@ -122,35 +122,3 @@ c = collections.Counter(r['s'] for r in recs)
 print(len(recs), dict(c))
 zc = collections.Counter(s[1] for r in recs for s in r['src'] if s[0] == 'drop' and s[3])
 print(zc.most_common(60))
-
-# ---- enchants for the UI, and the sim engine's database ----
-MAPE = {0:'sr',1:'ag',2:'st',3:'in',4:'hl',5:'sp',9:'hd',13:'sv',14:'ap',27:'ar',28:'ba',29:'hp',24:'bv',22:'df',32:'rA',33:'rF',34:'rR',35:'rN',36:'rS',31:'mp'}
-TYPES = {1:'head',2:'neck',3:'shoulder',4:'back',5:'chest',6:'wrist',7:'hands',8:'waist',9:'legs',10:'feet',11:'finger',13:'weapon'}
-ench = []
-for e in d['enchants']:
-    ts = [TYPES.get(t) for t in [e['type']] + (e.get('extraTypes') or []) if TYPES.get(t)]
-    if not ts: continue
-    if e.get('classAllowlist') and 2 not in e['classAllowlist']: continue
-    if e.get('enchantType') == 1: continue
-    st = {}
-    for i, v in enumerate(e['stats']):
-        if not v: continue
-        if i in MAPE: st[MAPE[i]] = v
-        elif i in RATE: k, r = RATE[i]; st[k] = round(v / r, 2)
-    slots = []
-    for t in ts:
-        if t == 'weapon': slots.append('oh' if e.get('enchantType') == 2 else 'mh')
-        elif t == 'finger': continue
-        else: slots.append(t)
-    if not slots: continue
-    ench.append({'e': e['effectId'], 'n': e['name'], 's': sorted(set(slots)), 'st': st, 'p': e.get('phase', 1)})
-json.dump(ench, open(out.replace('items.json', 'enchants.json'), 'w'), separators=(',', ':'))
-KEEP = {'id','name','type','armorType','weaponType','handType','rangedWeaponType','qualityModifier','weaponSpeed','setName','setId','scalingOptions','itemEffects','limitCategory','unique','pseudoStats','classAllowlist','spellSchool'}
-EK = {'effectId','name','type','stats','enchantEffects','enchantType','extraTypes','pseudoStats','weaponDamage','procKind'}
-want = {r['i'] for r in recs}
-simdb = {'items': [{k: v for k, v in x.items() if k in KEEP} for x in d['items'] if x['id'] in want],
-         'enchants': [{k: v for k, v in e.items() if k in EK} for e in d['enchants']],
-         'randomSuffixes': d['randomSuffixes'], 'consumables': d['consumables'],
-         'spellEffects': d['spellEffects'], 'itemEffectRandPropPoints': d['itemEffectRandPropPoints']}
-json.dump(simdb, open(out.replace('items.json', 'simdb.json'), 'w'), separators=(',', ':'))
-print('enchants', len(ench))
