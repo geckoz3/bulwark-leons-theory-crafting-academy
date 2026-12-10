@@ -173,9 +173,9 @@ local S = NS.spec()
 local pg = T.groups[2]
 names[#names + 1] = "grid" .. pg.cols .. "x" .. pg.rows
 local prot = {}
-for _, e in ipairs(NS.W.forSpec("protection")) do table.insert(prot, e[1]) end
+for _, e in ipairs(NS.W.forSpec("paladin_protection")) do table.insert(prot, e[1]) end
 local ret = {}
-for _, e in ipairs(NS.W.forSpec("retribution")) do table.insert(ret, e[1]) end
+for _, e in ipairs(NS.W.forSpec("paladin_retribution")) do table.insert(ret, e[1]) end
 NS.ui.open("talents")
 local page = NS.talentsPage
 page.mode = "plan"; page.draw()
@@ -195,6 +195,18 @@ check("talents: spec from the most points", spec == "Protection", spec)
 check("goals per spec: Protection has DPS, EHP, Threat, Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
 check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
+r = L.execute("""local NS = ...
+local function keys(sk) local t = {} for _, e in ipairs(NS.W.forSpec(sk)) do table.insert(t, e[1]) end return table.concat(t, ",") end
+local uc = UnitClass
+UnitClass = function() return "Warrior", "WARRIOR" end
+local wsk = NS.W.specKey()
+UnitClass = uc
+return keys("warrior_protection"), keys("priest_holy"), keys("hunter_marksmanship"), keys("druid_feralcombat"), wsk
+""", ns)
+check("goals by class and spec: Protection Warrior gets its own, not the Paladin's", r[0] == "warprot,avoid,warprotoff,custom", r[0])
+check("goals by class and spec: Holy Priest isn't given the Holy Paladin's", r[1] == "holyraid,holyst,smite,custom", r[1])
+check("goals by class and spec: a goal for a whole class shows in every tree", r[2] == "huntweave,huntturret,huntmelee,custom", r[2])
+check("goals by class and spec: the spec key is class_tree, like the spec id", r[4].startswith("warrior_"), r[4])
 
 # 4f. another class: a Warrior's sheet and talents draw, and paper DPS reads both of UnitDamage's numbers
 r = L.execute("""local NS = ...

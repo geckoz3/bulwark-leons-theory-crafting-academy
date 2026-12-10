@@ -32,15 +32,97 @@
   "druid/feralbear": {
    "page": true,
    "presets": {
-    "Bear": {},
-    "Hybrid": {}
+    "Bear": {
+     "PseudoStatFeralCombatSkill": 6.772068,
+     "PseudoStatMainHandDps": 2.923117,
+     "StatAgility": 0.439837,
+     "StatArmor": 0.202107,
+     "StatArmorNoMods": 0.043936,
+     "StatArmorPenetration": 0.073036,
+     "StatAttackPower": 0.208794,
+     "StatBonusArmor": 0.202107,
+     "StatCritRating": 0.345006,
+     "StatDefenseRating": 1.870627,
+     "StatDodgeRating": 0.222519,
+     "StatExpertiseRating": 2.149009,
+     "StatHP5": 0.052395,
+     "StatHasteRating": 0.14917,
+     "StatHealth": 0.052131,
+     "StatHitRating": 0.733454,
+     "StatIntellect": 0.000966,
+     "StatPhysicalDamage": 1.046865,
+     "StatStamina": 1.110559,
+     "StatStrength": 0.459347
+    },
+    "Hybrid": {
+     "PseudoStatFeralCombatSkill": 3.509084,
+     "PseudoStatMainHandDps": 2.426453,
+     "StatAgility": 0.509775,
+     "StatArmor": 0.101116,
+     "StatArmorNoMods": 0.021948,
+     "StatArmorPenetration": 0.079756,
+     "StatAttackPower": 0.218294,
+     "StatBonusArmor": 0.101116,
+     "StatCritRating": 0.42858,
+     "StatDefenseRating": 0.22255,
+     "StatDodgeRating": 0.0,
+     "StatExpertiseRating": 1.020357,
+     "StatHP5": 0.0048,
+     "StatHasteRating": 0.245022,
+     "StatHealth": 0.03926,
+     "StatHitRating": 0.670511,
+     "StatIntellect": 0.025999,
+     "StatMP5": 0.035862,
+     "StatPhysicalDamage": 1.534836,
+     "StatSpirit": 0.010696,
+     "StatStamina": 0.509775,
+     "StatStrength": 0.509775
+    }
    }
   },
   "druid/feralcat": {
    "page": true,
    "presets": {
-    "Cat": {},
-    "Hybrid": {}
+    "Cat": {
+     "PseudoStatFeralCombatSkill": 4.838179,
+     "PseudoStatMainHandDps": 2.16845,
+     "StatAgility": 0.677398,
+     "StatArmorPenetration": 0.082569,
+     "StatAttackPower": 0.244841,
+     "StatCritRating": 0.530293,
+     "StatExpertiseRating": 0.549838,
+     "StatHasteRating": 0.207052,
+     "StatHitRating": 0.575068,
+     "StatIntellect": 0.051208,
+     "StatMP5": 0.071724,
+     "StatPhysicalDamage": 1.883988,
+     "StatSpirit": 0.021392,
+     "StatStrength": 0.597743
+    },
+    "Hybrid": {
+     "PseudoStatFeralCombatSkill": 3.509084,
+     "PseudoStatMainHandDps": 2.426453,
+     "StatAgility": 0.509775,
+     "StatArmor": 0.101116,
+     "StatArmorNoMods": 0.021948,
+     "StatArmorPenetration": 0.079756,
+     "StatAttackPower": 0.218294,
+     "StatBonusArmor": 0.101116,
+     "StatCritRating": 0.42858,
+     "StatDefenseRating": 0.22255,
+     "StatDodgeRating": 0.0,
+     "StatExpertiseRating": 1.020357,
+     "StatHP5": 0.0048,
+     "StatHasteRating": 0.245022,
+     "StatHealth": 0.03926,
+     "StatHitRating": 0.670511,
+     "StatIntellect": 0.025999,
+     "StatMP5": 0.035862,
+     "StatPhysicalDamage": 1.534836,
+     "StatSpirit": 0.010696,
+     "StatStamina": 0.509775,
+     "StatStrength": 0.509775
+    }
    }
   },
   "druid/restoration": {

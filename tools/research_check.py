@@ -73,43 +73,75 @@ def ratings(sha):
     return {m[0]: float(m[1]) for m in re.findall(r"const (\w+RatingPer\w+) = ([\d.]+)", src)}
 
 
-def presets(text):
-    """Every makePresetEpWeights('Name', Stats.fromMap({...}, {...})) in a file: {name: {stat: value}}."""
+def stat_map(body):
+    """The {stat: value} of a Stats.fromMap({...}, {...}) body (a HIT_RATING_PER_HIT_PERCENT factor applied)."""
+    w = {}
+    for stat, expr in re.findall(r"\[(?:Pseudo)?Stat\.((?:Pseudo)?Stat\w+)\]:\s*([^,\n]+)", body):
+        num = re.match(r"\s*(-?[\d.]+)", expr)
+        if not num:
+            continue
+        v = float(num.group(1))
+        if "HIT_RATING_PER_HIT_PERCENT" in expr:
+            v *= 10
+        w[stat] = v
+    return w
+
+
+def ep_defs(text, defs):
+    """Weights a file names as constants, for presets that pass a name instead of a map: const X = Stats.fromMap(...),
+    const X = Y, and const X = A.scale(a).add(B.scale(b)). Adds them to defs and returns it."""
+    for name, body in re.findall(r"const (\w+)\s*=\s*Stats\.fromMap\((.*?)\n\);", text, re.S):
+        defs[name] = stat_map(body)
+    for name, expr in re.findall(r"const (\w+)\s*=\s*([\w.()\s]+?);", text):
+        terms = re.findall(r"(\w+)\.scale\(([\d.]+)\)", expr)
+        if terms and all(t in defs for t, _ in terms):
+            w = {}
+            for t, f in terms:
+                for k, v in defs[t].items():
+                    w[k] = w.get(k, 0) + v * float(f)
+            defs[name] = w
+        elif re.fullmatch(r"\w+", expr.strip()) and expr.strip() in defs:
+            defs[name] = defs[expr.strip()]
+    return defs
+
+
+def presets(text, defs=None):
+    """Every makePresetEpWeights('Name', Stats.fromMap({...}, {...})) in a file, or ('Name', SomeConstant) where defs
+    (from ep_defs) knows the constant: {name: {stat: value}}."""
+    defs = ep_defs(text, dict(defs or {}))
     out = {}
     parts = re.split(r"makePresetEpWeights\(\s*", text)
     for part in parts[1:]:
+        m = re.match(r"['\"]([^'\"]+)['\"]\s*,\s*(\w+)\s*\)", part)
+        if m and m.group(2) in defs:
+            out[m.group(1)] = {k: round(v, 6) for k, v in defs[m.group(2)].items()}
+            continue
         m = re.match(r"['\"]([^'\"]+)['\"]", part)
         if not m:
             continue
-        body = part.split("makePresetEpWeights")[0]
-        w = {}
-        for stat, expr in re.findall(r"\[(?:Pseudo)?Stat\.((?:Pseudo)?Stat\w+)\]:\s*([^,\n]+)", body):
-            num = re.match(r"\s*(-?[\d.]+)", expr)
-            if not num:
-                continue
-            v = float(num.group(1))
-            if "HIT_RATING_PER_HIT_PERCENT" in expr:
-                v *= 10
-            w[stat] = v
-        out[m.group(1)] = w
+        out[m.group(1)] = stat_map(part.split("makePresetEpWeights")[0])
     return out
 
 
 def specs(sha):
-    files = git("ls-tree", "-r", "--name-only", sha, "ui/specs").split()
+    files = [f for f in git("ls-tree", "-r", "--name-only", sha, "ui/specs").split() if f.endswith(".ts")]
+    texts = {f: show(sha, f) or "" for f in files}
+    defs = {}
+    # constants in shared files (ui/specs/druid/feral_ep.ts) and in ep.ts files first, so presets can name them
+    for f in sorted(files, key=lambda f: (not f.endswith("ep.ts"), f)):
+        ep_defs(texts[f], defs)
     res = {}
     for f in files:
         parts = f.split("/")
-        if len(parts) < 5 or not f.endswith(".ts"):
+        if len(parts) < 5:
             continue
         spec = parts[2] + "/" + parts[3]
         if parts[3] == "shared":
             continue
-        txt = show(sha, f) or ""
         entry = res.setdefault(spec, {"presets": {}, "page": False})
         if parts[4] == "spec.ts":
             entry["page"] = True
-        entry["presets"].update(presets(txt))
+        entry["presets"].update(presets(texts[f], defs))
     return res
 
 
@@ -117,9 +149,10 @@ def per_percent(w):
     """A WoWSims preset in our goals.json units (per 1% for ratings), keyed by our item keys."""
     out = {}
     for stat, v in w.items():
-        k = KEY.get(stat)
+        # items carry one attack power for melee and ranged, so a hunter's ranged attack power adds to it
+        k = "ap" if stat == "StatRangedAttackPower" else KEY.get(stat)
         if k:
-            out[k] = round(v * PER.get(stat, 1), 3)
+            out[k] = round(out.get(k, 0) + v * PER.get(stat, 1), 3)
     return out
 
 
@@ -260,6 +293,8 @@ def main():
         have = dict(G["w"])
         if G.get("hit"):
             have["hi"] = G["hit"]
+        if G.get("defAfter"):
+            have["df"] = G["defAfter"]  # Defense comes as defAfter (past the cap when the goal holds it)
         drift = {k: (have.get(k), v) for k, v in want.items() if abs((have.get(k) or 0) - v) > 0.01 * max(1, abs(v))}
         print(f"  goal {g} vs WoWSims '{src['preset']}': " + ("matches" if not drift else f"differs {drift}"))
 

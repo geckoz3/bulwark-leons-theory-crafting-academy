@@ -568,26 +568,35 @@ function W.defaults(g)
   if w.ex and G.role == "tank" then w.ex2 = w.ex / 2 end
   return w
 end
--- the goals your spec shows, in order: {key, label}; Avoid goes with Protection, Custom with every spec
+-- the goals your spec shows, in order: {key, label}. A goal's spec is a class and tree ("warrior_protection"), a class
+-- alone ("hunter": all three trees) or "any"; Avoid follows a goal marked avoidAfter, Custom (any) comes last
 function W.forSpec(specKey)
   local out, last = {}, {}
+  local cls = specKey and specKey:match("^(%a+)_") or specKey
   for _, k in ipairs(D.goalOrder or {}) do
     local G = D.goals[k]
-    if G and (G.spec == specKey or G.spec == "any" or not G.spec) then
+    if G and (G.spec == specKey or G.spec == cls or G.spec == "any" or not G.spec) then
       table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
-      if specKey == "protection" and k == "threat" then table.insert(out, {"avoid", "Avoid"}) end
+      if G.avoidAfter then table.insert(out, {"avoid", "Avoid"}) end
     end
   end
   for _, e in ipairs(last) do table.insert(out, e) end
   return out
 end
-function W.specKey() return NS.spec and NS.spec().key or "protection" end
--- the goal picked for your spec (each spec remembers its own)
+-- class and tree, as NS.spec().id has it ("paladin_protection"): Protection Warrior and Protection Paladin, or Holy
+-- Priest and Holy Paladin, keep their own goals and their own pick
+function W.specKey()
+  local s = NS.spec and NS.spec()
+  if not s then return "paladin_protection" end
+  return s.id or ((s.class or "PALADIN"):lower() .. "_" .. s.key)
+end
+-- the goal picked for your spec (each spec remembers its own; a pick saved under the tree alone, as before, still counts)
 function W.current()
   local sk = W.specKey()
   local list = W.forSpec(sk)
   DB.cfg.goals = DB.cfg.goals or {}
   local g = DB.cfg.goals[sk]
+  if g == nil then g = DB.cfg.goals[sk:match("_(%a+)$") or sk] end
   for _, e in ipairs(list) do if e[1] == g then return g, list end end
   return list[1] and list[1][1] or "custom", list
 end
@@ -657,7 +666,8 @@ local function eligible(it, g)
   local G = D.goals and D.goals[g]
   local plateOnly = g == "avoid" or (G and G.role == "tank")
   if g == "custom" then plateOnly = DB.cfg.customPlate ~= false end
-  if plateOnly and ARMORSLOT[it.s] and it.a and it.a ~= 4 then return false end
+  -- tank goals take one armor type: plate (4) unless the goal says (a Bear tank wears leather, 2)
+  if plateOnly and ARMORSLOT[it.s] and it.a and it.a ~= ((G and G.armor) or 4) then return false end
   return true
 end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.

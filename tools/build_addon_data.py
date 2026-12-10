@@ -17,10 +17,11 @@ def is_pvp(r):
     return any(x[0] == "pvp" for x in s) and not any(x[0] in ("drop", "quest", "craft", "rep") for x in s)
 
 
-def ok(r, tank=True):
+def ok(r, tank=True, armor=4):
     if r.get("raid") or is_pvp(r):
         return False
-    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != 4:
+    # tank goals take one armor type: plate unless the goal says ("armor": 2 for a Bear tank's leather)
+    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != armor:
         return False
     return True
 
@@ -96,8 +97,9 @@ ranks = {}
 for g in tuple(GOALS) + ("avoid",):
     by = {}
     tank = g == "avoid" or GOALS[g]["role"] == "tank"
+    armor = GOALS[g].get("armor", 4) if g in GOALS else 4
     for r in R:
-        if ok(r, tank):
+        if ok(r, tank, armor):
             by.setdefault(r["s"], []).append(r)
     for slot, lst in by.items():
         lst.sort(key=lambda r: (-goal(g, r["st"]), -r["st"].get("df", 0)))
@@ -180,8 +182,15 @@ if os.path.exists(snap_p):
     sims["checked"] = snap.get("checked", "")
     sims["ratings"] = [[k, v] for k, v in sorted(snap.get("ratings", {}).items())]
     presets = []
-    for spec in ("paladin/retribution",):
-        for name, w in snap.get("specs", {}).get(spec, {}).get("presets", {}).items():
+    # every shipped preset a goal copies (goals.json "wowsims"), once each
+    used = []
+    for G in GOALS.values():
+        src = G.get("wowsims")
+        if src and (src["spec"], src["preset"]) not in used:
+            used.append((src["spec"], src["preset"]))
+    for spec, name in used:
+        w = snap.get("specs", {}).get(spec, {}).get("presets", {}).get(name)
+        if w:
             presets.append({"spec": spec, "name": name, "stats": [[k.replace("PseudoStat", "").replace("Stat", ""), round(v, 2)] for k, v in w.items()]})
     sims["presets"] = presets
     sims["noWeights"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("page") and not e.get("presets")]

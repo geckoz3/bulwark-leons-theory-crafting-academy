@@ -18,6 +18,13 @@ them for a local side-by-side (see the README).
   1) plus TMI, one to one; negative values count as 0, Intellect isn't simmed. (Threat alone, TPS only, was the
   Aggressive Threat goal until 2.6.0.) Healing, Dungeon and Shockadin are still ours; Custom starts as 440 Defense.
   The addon drops hit, expertise and Defense at their caps (`NS.W` in `Core.lua`).
+- **Every other spec** has goals too, keyed by class and tree (`warrior_protection`, the spec's `id`, so a Protection Warrior doesn't get
+  the Paladin's): each of WoWSims Forever's shipped presets is a goal, copied as shipped and converted to per 1%
+  (`research_check.py` reports any drift). Mage and Warlock ship none, so we simmed their builds with WoWSims' own
+  Stat Weights (`snapshots/wowsims-mage-run.json`, `snapshots/wowsims-warlock-run.json`). Restoration Druid and
+  Restoration Shaman can't be simmed (see the corrections log): their goal is WoWSims' Holy Priest raid-healing preset,
+  labelled as a stand-in. Stats Forever items don't carry in our item data (haste, school damage, armor and spell
+  penetration, weapon DPS, feral skill) aren't counted; each goal's source lists the ones it drops.
 
 ## Sources
 
@@ -36,8 +43,8 @@ hotfixes, and it's MIT, so its numbers (and numbers we sim with it) can ship. Ev
 
 WoWSims Forever's shipped weights by spec (checked on master fec824a; the live list is in `snapshots/wowsims.json`): Retribution 2, Warrior DPS 3, Protection Warrior 2,
 Rogue 4, Hunter 3, Shadow 2, Priest healer 4, Elemental 1, Enhancement 1, Balance 1, Feral Cat 2, Bear 2. **None** for
-Protection Paladin, Holy Paladin, Mage, Warlock, Restoration Druid, Restoration Shaman: those pages sim, but you run the
-stat weights yourself.
+Protection Paladin, Holy Paladin, Mage, Warlock, Restoration Druid, Restoration Shaman. The first four pages sim and we
+run their stat weights ourselves; the two Restoration pages are gear planners only.
 
 ## Why the sources differ
 
@@ -61,6 +68,11 @@ Geared Forever's, read in the right unit, within about 15%.
   Wrong: all three Paladin specs have sim pages, and Retribution ships two weight sets (Unsealed Wrath, Holy Shock).
   It also said the presets for Mage, Warlock and the Restoration specs were missing: right for shipped weights, but
   their sim pages exist and can compute weights.
+- 2026-12-10: that entry, and the Sources table, said the Restoration Druid and Restoration Shaman pages sim. They don't:
+  their `spec.ts` says "Gear planner only: no healing spells are implemented, so there is no simulation for this
+  spec." Their goals are a labelled stand-in (Holy Priest raid healing) until WoWSims adds healing for them.
+- 2026-12-10: `research_check.py` read Feral Cat and Bear as empty presets, because those name their weights in
+  `druid/feral_ep.ts` and `feralbear/ep.ts` instead of inline. It now follows the names.
 
 ## What the Protection run says (2026-12-10)
 
@@ -74,6 +86,15 @@ Geared Forever's, read in the right unit, within about 15%.
   the set 2% under the cap for the hit and expertise rows, as WoWSims does for its Retribution preset.
 - Large spreads on the survival side (dodge ±20, parry ±26, expertise ±13 on TMI): treat those weights as roughly right.
 
+## What the Mage and Warlock runs say (2026-12-10)
+
+Run on WoWSims' own builds and settings at 12,500 iterations, spell damage = 1, per 1%: hit 14.8 to 15.3 for all three
+Mage builds, crit 9.1 (Arcane) to 12.3 (Fire); Intellect is worth about a point of spell damage for Arcane, half that
+for Fire and Frost; mana per 5 matters most for Frost (0.82). Warlock: hit 12.8 Demonology, 10.3 Destruction, 7.4
+Affliction (its own hit talent); crit 8.5 to 10.7; Intellect about 0.35. The spreads WoWSims prints after the ± are wide
+for every stat but spell damage; rerunning Arcane at 100,000 iterations with another seed moved no weight by more than
+0.03 per rating, so the means hold.
+
 ## Expertise: both units
 
 Forever items and the character sheet show expertise in percent: 10 rating = 1%. Some sheets and addons (OneForAll,
@@ -83,5 +104,7 @@ strings can say `ExpertiseRating` (per rating), `Expertise` (per 1%) or `Experti
 
 ## Refreshing
 
-See [`README.md`](README.md): `python tools/research_check.py`. Next step not yet done: run WoWSims' `statWeights` for
-Protection (threat and survival separately) and Holy in `tools/`, so those goals are simmed too.
+See [`README.md`](README.md): `python tools/research_check.py`. The Mage and Warlock runs were made with WoWSims'
+`wowsimcli` built from its repo plus a small `statweights` command calling `core.StatWeights`, the same code the site
+runs (checked against the site's Protection run: hit, crit, haste, expertise and spell power threat weights within 6%). Next step not yet done: put that
+command in `tools/`, and sim Protection (threat and survival separately) and Holy Paladin the same way.

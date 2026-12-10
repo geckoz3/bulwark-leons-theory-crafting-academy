@@ -7,7 +7,7 @@
 | **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`). |
 | **Wearing** | What's equipped right now, read live from the game. |
 | **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. |
-| **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
+| **Goal** | What the optimiser gears for, per class and spec (`W.specKey()`, the spec's `id`: `paladin_protection`): Paladin Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; one or more for every other spec (WoWSims Forever's shipped weights, or Mage and Warlock weights we simmed with it); Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
 | **BiS list** | Your goal's best item for every slot (Character, Top picks / BiS list). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
