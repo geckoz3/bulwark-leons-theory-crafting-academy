@@ -82,6 +82,8 @@ local function initDB()
   if c.tips == nil then c.tips = true end
   if c.cmp == nil then c.cmp = true end
   if c.charSheet == nil then c.charSheet = true end
+  -- the character-screen sheet looked for a stats pane Forever doesn't have, and its x turned it off for good: on again once
+  if not c.charSheet2 then c.charSheet2 = true; c.charSheet = true end
 end
 
 local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r " .. msg) end

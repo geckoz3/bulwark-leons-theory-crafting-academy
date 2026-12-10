@@ -1316,50 +1316,113 @@ simsFly.frame:HookScript("OnShow", function() tab:Hide(); stab:Hide() end)
 simsFly.frame:HookScript("OnHide", function() if not sheet:IsShown() then tab:Show(); stab:Show() end end)
 NS.simsFly = simsFly
 win:HookScript("OnShow", function() if NS.DB().cfg.sheet then sheet:Show() end end)
--- in the character screen: in place of the game's stats (its Character Stats pane), or beside the window
--- The game's pane is hidden only while ours covers it, and comes back when you turn this off.
-local dock
-local DK = {}
-local function statsPane() return _G.CharacterStatsPane end
+-- in the character screen: in place of the game's stats, or beside the window
+-- Retail-style clients have one stats pane (CharacterStatsPane). WoW: Forever has none: its stats are a list
+-- (CharacterStatsPaneScrollBox, or the pet one) in the frame's right pane, shown on the Character tab of that pane and
+-- hidden on Equipment and Titles or when the pane is folded away. Ours covers whichever list is showing, and sits
+-- beside the window otherwise. The game's list is hidden (alpha) only while ours covers it.
+-- The sheet stays parented to UIParent so nothing of ours is ever a child of the game's frame.
+local dock, tryDock
+do -- a block of its own: build() is close to Lua's 200-local limit
+local DK = {hooked = {}}
+local function frameNamed(n) local f = _G[n]; return type(f) == "table" and f or nil end
+local function statsPane()
+  local p = frameNamed("CharacterStatsPane")
+  if p then return p end
+  local box, pet = frameNamed("CharacterStatsPaneScrollBox"), frameNamed("CharacterStatsPanePetScrollBox")
+  if pet and pet:IsVisible() and not (box and box:IsVisible()) then return pet end
+  return box or pet
+end
+local function unhide()
+  if DK.hidden then DK.hidden:SetAlpha(1); DK.hidden = nil end
+end
 local function placeDock()
   local cfg = NS.DB().cfg
   if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet) then
     if dock then dock.frame:Hide() end
-    if DK.hidden and statsPane() then DK.hidden = nil; statsPane():SetAlpha(1) end
+    unhide()
     return
   end
   local pane = statsPane()
-  dock.frame:ClearAllPoints()
-  -- in place of the game's stats while that pane is showing; beside the window when it isn't (another tab, or a
-  -- character screen that keeps its stats pane folded away)
+  local f = dock.frame
+  f:ClearAllPoints()
+  f:SetFrameStrata("HIGH")
+  f:SetFrameLevel((CharacterFrame:GetFrameLevel() or 1) + 40)
   if cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50 then
-    dock.frame:SetParent(pane:GetParent() or CharacterFrame)
-    dock.frame:SetFrameStrata("HIGH")
-    dock.frame:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
-    dock.frame:SetHeight(math.max(420, (pane:GetHeight() or 0)))
-    pane:SetAlpha(0); DK.hidden = true
+    if DK.hidden ~= pane then unhide() end
+    f:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+    -- down to the window's bottom edge (the frames can be scaled differently from ours), so the sheet stays inside
+    -- the character screen and off the Leon's Academy button under it
+    local top, bottom = pane:GetTop(), CharacterFrame:GetBottom()
+    local h = 420
+    if top and bottom then
+      local fs = f:GetEffectiveScale() or 1
+      h = (top * (pane:GetEffectiveScale() or fs) - bottom * (CharacterFrame:GetEffectiveScale() or fs)) / fs - 6
+    end
+    f:SetHeight(math.max(300, h))
+    pane:SetAlpha(0); DK.hidden = pane
   else
-    dock.frame:SetParent(UIParent)
-    dock.frame:SetFrameStrata("HIGH")
-    dock.frame:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
-    if DK.hidden and pane then DK.hidden = nil; pane:SetAlpha(1) end
+    unhide()
+    f:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
+    f:SetHeight(600)
   end
-  dock.frame:Show()
+  f:Show()
+end
+local function hookShowHide(fr)
+  if type(fr) ~= "table" or DK.hooked[fr] then return end
+  DK.hooked[fr] = true
+  fr:HookScript("OnShow", placeDock)
+  fr:HookScript("OnHide", placeDock)
+end
+-- a button on the character screen, under its bottom right corner, that opens the whole window (/lab)
+local function charButton()
+  if NS.charButton or not CharacterFrame then return end
+  local b = button(CharacterFrame, "Leon's Academy", 132, 26, true)
+  b:SetPoint("TOPRIGHT", CharacterFrame, "BOTTOMRIGHT", 0, -2)
+  b.t:SetFont(TITLEFONT, 13, "")
+  b:SetScript("OnClick", function() if win:IsShown() then win:Hide() else win:Show() end end)
+  b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Leon's Academy"); GameTooltip:AddLine("Open the whole window (/lab).", 1, 1, 1, true); GameTooltip:Show() end)
+  b:SetScript("OnLeave", hideTip)
+  NS.charButton = b
 end
 local function dockSheet()
   if not CharacterFrame then return end
+  charButton()
   if not dock then
-    local pane = statsPane()
-    local w = math.max(330, math.min(372, pane and pane:GetWidth() or 372))
-    dock = makeSheet(UIParent, w, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", onClose = function() NS.DB().cfg.charSheet = false; placeDock() end})
-    CharacterFrame:HookScript("OnShow", placeDock)
-    CharacterFrame:HookScript("OnHide", placeDock)
-    -- the pane hides when you switch to the character screen's other tabs (equipment, titles); follow it
-    if pane then pane:HookScript("OnShow", placeDock); pane:HookScript("OnHide", placeDock) end
+    dock = makeSheet(UIParent, 360, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", fill = true, onClose = function()
+      NS.DB().cfg.charSheet = false; placeDock()
+      NS.say("stat sheet off in the character screen. Turn it back on in /lab settings.")
+    end})
+    hookShowHide(CharacterFrame)
+    if hooksecurefunc then
+      -- Forever's right pane: switching its tabs and folding it away
+      if type(_G.PaperDollFrame_UpdateSidebarTabs) == "function" then hooksecurefunc("PaperDollFrame_UpdateSidebarTabs", placeDock) end
+      if type(CharacterFrame.UpdateRightPaneToggleButton) == "function" then pcall(hooksecurefunc, CharacterFrame, "UpdateRightPaneToggleButton", placeDock) end
+    end
   end
+  -- the stats lists can be made after login; hook any that exist now
+  hookShowHide(frameNamed("CharacterStatsPane"))
+  hookShowHide(frameNamed("CharacterStatsPaneScrollBox"))
+  hookShowHide(frameNamed("CharacterStatsPanePetScrollBox"))
   placeDock()
 end
-pcall(dockSheet)
+-- report a failure once in chat instead of failing silently
+tryDock = function()
+  local ok, err = pcall(dockSheet)
+  if not ok and not DK.warned then
+    DK.warned = true
+    NS.say("couldn't put the stat sheet in your character screen: " .. tostring(err))
+  end
+end
+tryDock()
+-- a character screen made after login: dock when it opens
+if hooksecurefunc and type(_G.ToggleCharacter) == "function" then hooksecurefunc("ToggleCharacter", function() if not dock then tryDock() end end) end
+do
+  local late = CreateFrame("Frame")
+  late:RegisterEvent("ADDON_LOADED")
+  late:SetScript("OnEvent", function(self) if dock then self:UnregisterEvent("ADDON_LOADED") elseif CharacterFrame then tryDock() end end)
+end
+end -- character screen
 
 local baseRefresh = refresh
 refresh = function()
@@ -1378,7 +1441,7 @@ NS.ui = {
   minimap = minimapButton,
   shown = function() return win:IsShown() end,
   sheet = function() win:Show(); setSheet(true) end,
-  dock = function() pcall(dockSheet) end,
+  dock = function() tryDock() end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
 }
 end -- build
