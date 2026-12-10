@@ -1054,6 +1054,15 @@ do
   local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
   NS.makeWeightsPage(kit, pw, MW, MH)
 end
+-- WoWSims data: the raw sim numbers and the math to each goal's weights (Sheet.lua's TAB.raw)
+do
+  local pr = addPage("sims", "WoWSims data", "Interface\\Icons\\INV_Misc_Note_01")
+  local rs = NS.makeSheet(kit, pr, MW, MH, {name = "BulwarkSimsData", title = "WoWSims data", raw = true})
+  rs.frame:SetPoint("TOPLEFT")
+  rs.frame:Show()
+  function pr:Refresh() rs.draw() end
+  NS.simsData = rs
+end
 local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
 local CW = (MW - 28) / 3
@@ -1431,7 +1440,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

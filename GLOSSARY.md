@@ -10,6 +10,7 @@
 | **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
 | **BiS list** | Your goal's best item for every slot (Character, Top picks / BiS list). |
+| **WoWSims data** | The Tools page with every raw WoWSims number and the math from it to each goal's weights (`tools/sims_math.py`, `docs/research/wowsims-math.md`). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
 | **Talent plan** | Talent ranks you plan on the Talents page (`DB.talentPlan`), shown against your current ranks. |
 | **Crit immune** | Defense high enough that a boss can't crit you: 440 vs a level 63 raid boss, 435 vs a level 62 dungeon boss. |

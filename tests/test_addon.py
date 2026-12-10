@@ -315,6 +315,36 @@ return #errs, errs[1] or "", NS.D.sims and NS.D.sims.prot and #NS.D.sims.prot.st
 """, ns)
 check("Sims tab draws the WoWSims data", r[0] == 0 and r[2] > 10, str(r))
 
+# 4k. the WoWSims data page (Tools): every goal's math draws; the math reproduces the goals' simmed weights;
+#     docs/research/wowsims-math.md matches what the page shows
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.ui.open("sims"); NS.ui.open("wowsims"); SlashCmdList.BULWARK("sims")
+local P = NS.simsData
+for _, m in ipairs(NS.D.sims.math) do P.rawGoal = nil; NS.W.pick(m.goal); P.draw() end
+NS.W.pick("ehp"); P.draw()
+local m = NS.D.sims.math
+local nRows, nPresets = 0, #(NS.D.sims.allPresets or {})
+for _, x in ipairs(m) do if x.goal == "threat" then nRows = #x.rows end end
+NS.ui.open("char")
+return #errs, errs[1] or "", #m, nRows, nPresets, #(NS.D.sims.runs or {})
+""", ns)
+check("WoWSims data page draws every goal's math", r[0] == 0 and r[2] == len(list(L.eval("Bulwark_Data.goalOrder").values()))
+      and r[3] > 15 and r[4] >= 10 and r[5] >= 1, str(r))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import json as _json  # noqa: E402
+import sims_math  # noqa: E402
+_gj = _json.load(open(os.path.join(ROOT, "tools", "goals.json")))
+_snap = _json.load(open(os.path.join(ROOT, "docs", "research", "snapshots", "wowsims.json")))
+_maths = sims_math.all_math(_gj["goals"], _gj["order"], _snap)
+_bad = [(m["goal"], r["stat"], r["derived"], r["ships"]) for m in _maths for r in m["rows"]
+        if r["verdict"] == "differs" and r["k"] != "df"]
+check("goals ship the WoWSims math (Defense follows the cap rule)", not _bad, str(_bad))
+_runs = [(n, sims_math.load_run(n)) for n in sorted({G["sim"]["run"] for G in _gj["goals"].values() if G.get("sim")})]
+_md = open(os.path.join(ROOT, "docs", "research", "wowsims-math.md")).read()
+check("wowsims-math.md is up to date (run tools/build_addon_data.py)", _md == sims_math.markdown(_maths, _runs, _snap))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

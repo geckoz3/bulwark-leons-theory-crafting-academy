@@ -58,6 +58,7 @@
       "defAfter": 0.4,
       "spTarget": 188,
       "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]},
       "spec": "protection"
     },
     "threat": {
@@ -88,6 +89,7 @@
       "hit": 8.082,
       "defAfter": 0.1,
       "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0",
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]},
       "spec": "protection"
     },
     "custom": {
