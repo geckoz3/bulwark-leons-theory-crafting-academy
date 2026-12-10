@@ -331,7 +331,7 @@ function Live.accuracy()
 end
 function Live.report()
   local a = Live.accuracy()
-  local out = {"Bulwark accuracy check  " .. (date and date("%Y-%m-%d %H:%M") or ""),
+  local out = {"Leon's Academy accuracy check  " .. (date and date("%Y-%m-%d %H:%M") or ""),
     string.format("%d items match the game, %d differ, %d not in Bulwark's list", a.ok, a.bad, a.missing)}
   for _, l in ipairs(a.lines) do table.insert(out, l) end
   table.insert(out, "Character sheet vs gear:")

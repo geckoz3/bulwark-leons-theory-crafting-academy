@@ -1,4 +1,4 @@
--- Bulwark: the main window (/blw). Sidebar pages: Character (paper doll + suggestions), Defense, Best runs, Sync & settings.
+-- Leon's Academy: the main window (/lab). Sidebar: Character (paper doll + suggestions), Talents, Farm; Stat weights, Sync, Settings.
 -- Drawn only with flat colour textures, game fonts and the game's own item icons.
 local ADDON, NS = ...
 
@@ -368,6 +368,11 @@ local function verdict(t)
 end
 local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
 
+-- ---------------------------------------------------------------- toolkit for the pages Sheet.lua and Talents.lua build
+local kit = {tex = tex, border = border, setBorder = setBorder, text = text, card = card, label = label, button = button,
+  bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
+  showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
+
 -- ---------------------------------------------------------------- Character
 navHeader("Planner")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
@@ -503,14 +508,9 @@ for i, n in ipairs({"Defense", "Dodge", "Parry", "Block", "Health"}) do
 end
 
 -- suggestions for the selected slot
--- goals come from the shared goal list (tools/goals.json, in Data.lua); Avoidance is the addon's extra
+-- goals come from the shared goal list (tools/goals.json, in Data.lua), shown for your talent spec (NS.W.forSpec);
+-- Avoidance is the addon's extra, with Protection
 local GD = D.goals or {}
-local GOALS = {}
-for _, k in ipairs(D.goalOrder or {}) do if GD[k] then table.insert(GOALS, {k, GD[k].short or GD[k].name}) end end
-table.insert(GOALS, 5, {"avoid", "Avoid"})
-local GOALOK = {}
-for _, g in ipairs(GOALS) do GOALOK[g[1]] = true end
-local OLDGOAL = {def = "ehp", hp = "ehp", holy = "threat", spell = "threat"}
 local function gscore(it, g)
   local v = NS.W.score(it, g)
   if g == "avoid" then return math.floor(v * 100 + 0.5) / 100, "% avoid" end
@@ -521,22 +521,34 @@ local RX = 452 + 14
 local RW = MW - RX
 local right = card(P1, RW, MH, C.card)
 right:SetPoint("TOPLEFT", RX, 0)
+-- your spec (auto from talent points, or picked), then that spec's goals
+local specBtns = {}
+local specL = text(right, 10, C.mute); specL:SetPoint("TOPLEFT", 14, -17); specL:SetText("SPEC")
+local sw = (RW - 28 - 44 - 6) / 4
+for i = 0, 3 do
+  local b = button(right, "", sw, 20)
+  b.t:SetFont(FONT, 10, "")
+  b:SetPoint("TOPLEFT", 58 + i * (sw + 2), -12)
+  b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[select(2, UnitClass("player"))] = (i > 0) and i or nil; NS.refreshAll() end)
+  b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
+  b:SetScript("OnLeave", hideTip)
+  specBtns[i] = b
+end
 local goalBtns = {}
 local gw = (RW - 28 - 4) / 5
-for i, g in ipairs(GOALS) do
-  local row, col = math.floor((i - 1) / 5), (i - 1) % 5
-  local b = button(right, g[2], gw, 22)
-  b:SetPoint("TOPLEFT", 14 + col * (gw + 1), -12 - row * 24)
-  b:SetScript("OnClick", function() NS.DB().cfg.goal = g[1]; P1:Refresh() end)
+for i = 1, 5 do
+  local b = button(right, "", gw, 22)
+  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -38)
+  b:SetScript("OnClick", function(self) NS.W.pick(self.g); P1:Refresh() end)
   b:SetScript("OnEnter", function(self)
-    local G = GD[g[1]]
+    local G = GD[self.g]
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(G and G.name or "Avoidance")
     GameTooltip:AddLine(G and G.desc or "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", hideTip)
-  goalBtns[g[1]] = b
+  goalBtns[i] = b
 end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
 rSlot:SetPoint("TOPLEFT", 14, -70)
@@ -618,8 +630,19 @@ end
 
 local function drawRight()
   local DB = NS.DB()
-  local goal = GOALOK[DB.cfg.goal] and DB.cfg.goal or OLDGOAL[DB.cfg.goal or ""] or "ehp"
-  for g, b in pairs(goalBtns) do b:SetOn(g == goal) end
+  local goal, glist = NS.W.current()
+  local S = NS.spec()
+  for i = 0, 3 do
+    local b = specBtns[i]
+    local tr = S.trees[i]
+    if i == 0 then b:SetLabel(S.auto and ("Auto: " .. S.name) or "Auto"); b:SetOn(S.auto); b:Show()
+    elseif tr then b:SetLabel(tr[1]); b:SetOn(not S.auto and S.index == i); b:Show()
+    else b:Hide() end
+  end
+  for i, b in ipairs(goalBtns) do
+    local e = glist[i]
+    if e then b.g = e[1]; b:SetLabel(e[2]); b:SetOn(e[1] == goal); b:Show() else b.g = nil; b:Hide() end
+  end
   local s = NS.SLOTBYKEY[sel]
   rSlot:SetText(s.n)
   local eq = NS.equippedKeys()
@@ -687,7 +710,12 @@ bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh() end)
 NS.planStats = function() return projected(NS.liveStats(), "plan") end
 
 -- ---------------------------------------------------------------- Best runs
-local P3 = addPage("runs", "Best runs", "Interface\\Icons\\INV_Misc_Map_01")
+-- ---------------------------------------------------------------- Talents (Talents.lua builds it)
+do
+  local pt = addPage("talents", "Talents", "Interface\\Icons\\Ability_Marksmanship")
+  NS.makeTalentsPage(kit, pt, MW, MH)
+end
+local P3 = addPage("runs", "Farm", "Interface\\Icons\\INV_Misc_Map_01")
 local hero = card(P3, MW, 96, C.card2)
 hero:SetPoint("TOPLEFT")
 local heroGlow = tex(hero, "ARTWORK", C.gold, 0.9)
@@ -802,16 +830,21 @@ end
 
 -- ---------------------------------------------------------------- Sync & settings
 navHeader("Tools")
-local P4 = addPage("sync", "Sync & settings", "Interface\\Icons\\INV_Misc_Note_01")
+do
+  local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
+  NS.makeWeightsPage(kit, pw, MW, MH)
+end
+local P4 = addPage("sync", "Sync", "Interface\\Icons\\INV_Misc_Note_01")
+local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
 local CW = (MW - 28) / 3
-local function section(x, ttl, note)
-  local c = card(P4, CW, MH)
+local function section(x, ttl, note, page)
+  local c = card(page or P4, CW, MH)
   c:SetPoint("TOPLEFT", x, 0)
   local t = text(c, 18, C.text, "", TITLEFONT); t:SetPoint("TOPLEFT", 16, -14); t:SetText(ttl)
   local n = text(c, 11, C.mute); n:SetPoint("TOPLEFT", 16, -42); n:SetWidth(CW - 32); n:SetWordWrap(true); n:SetText(note)
   return c
 end
-local c1 = section(0, "Web planner", "Bulwark on the web plans your gear with the full item list, sims and suggestions. Move plans and gear between it and the game here.")
+local c1 = section(0, "Web planner", "The web planner plans your gear with the full item list, sims and suggestions. Move plans and gear between it and the game here.")
 local bImp = button(c1, "Import a plan from the web", CW - 32, 28, true)
 bImp:SetPoint("TOPLEFT", 16, -110)
 bImp:SetScript("OnClick", function() NS.openBox("import") end)
@@ -841,7 +874,7 @@ end)
 local gearNote = text(c2, 11, C.mute)
 gearNote:SetPoint("TOPLEFT", 16, -200); gearNote:SetWidth(CW - 32); gearNote:SetWordWrap(true)
 
-local c3 = section(2 * (CW + 14), "Settings", "How Bulwark works out your numbers, and what it shows.")
+local c3 = section(0, "Settings", "How Leon's Academy works out your numbers, and what it shows.", P5)
 local function toggle(parent, y, txt, get, set)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(CW - 32, 22)
@@ -877,7 +910,7 @@ local upd = {
   seg(c3, -128, "Precision", {{0, "0"}, {1, "1"}, {2, "2"}, {3, "3"}}, function() return cfg().prec end, function(v) cfg().prec = v end),
 }
 local tg = {
-  toggle(c3, -172, "Bulwark lines in item tooltips", function() return cfg().tips end, function(v) cfg().tips = v end),
+  toggle(c3, -172, "Leon's Academy lines in item tooltips", function() return cfg().tips end, function(v) cfg().tips = v end),
   toggle(c3, -200, "Small Defense panel on screen", function() return cfg().panel end, function(v) cfg().panel = v; NS.refreshPanel() end),
   toggle(c3, -228, "Minimap button", function() return cfg().minimap ~= false end, function(v) cfg().minimap = v; NS.ui.minimap() end),
   toggle(c3, -256, "Compare items with what you wear", function() return cfg().cmp end, function(v) cfg().cmp = v end),
@@ -903,7 +936,7 @@ thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then
 thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
-help:SetText("/blw opens this window.  /blw mini shows the small panel.  /blw farm, /blw equip, /blw import, /blw export also work.")
+help:SetText("/lab opens this window.  /lab mini shows the small panel.  /lab talents, /lab farm, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
   showTheme()
   for _, f in ipairs(upd) do f() end
@@ -917,6 +950,7 @@ function P4:Refresh()
   end
   gearNote:SetText(diff == 0 and (GREEN .. "You're wearing your whole plan.|r") or string.format("%d slot%s differ from your plan; %d of those items you haven't collected yet.", diff, diff == 1 and "" or "s", miss))
 end
+P5.Refresh = P4.Refresh
 
 -- ---------------------------------------------------------------- header, sidebar summary, refresh
 local function drawChrome()
@@ -998,7 +1032,7 @@ local function minimapButton()
     mm:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
     mm:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-      GameTooltip:AddLine(PINK .. "Bulwark|r")
+      GameTooltip:AddLine(PINK .. "Leon's Academy|r")
       GameTooltip:AddLine("Left-click: open Bulwark", 1, 1, 1)
       GameTooltip:AddLine("Right-click: small Defense panel", 1, 1, 1)
       GameTooltip:AddLine("Drag: move this button", 0.7, 0.7, 0.7)
@@ -1011,16 +1045,7 @@ local function minimapButton()
 end
 
 
--- ---------------------------------------------------------------- stat sheet (built by Sheet.lua from this kit)
-local kit = {tex = tex, border = border, setBorder = setBorder, text = text, card = card, label = label, button = button,
-  bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
-  showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
 local function makeSheet(parent, w, h, opts) return NS.makeSheet(kit, parent, w, h, opts) end
--- the stat weights page (Sheet.lua builds it)
-do
-  local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
-  NS.makeWeightsPage(kit, pw, MW, MH)
-end
 local SHW = 372
 local setSheet
 local flyout = makeSheet(win, SHW, H - 24, {name = "BulwarkStatSheet", closeText = "<", onClose = function() setSheet(false) end})
@@ -1069,7 +1094,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", settings = "sync", weight = "weights", ep = "weights"}
+local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", options = "settings", weight = "weights", ep = "weights", talent = "talents"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
@@ -1086,7 +1111,7 @@ NS.buildUI = function()
   local ok, err = xpcall(build, function(e) return tostring(e) .. (debugstack and ("\n" .. debugstack(2, 3, 0)) or "") end)
   if not ok then
     NS.uiError = err
-    DEFAULT_CHAT_FRAME:AddMessage("|cfff48cbaBulwark|r couldn't build its window: " .. tostring(err))
+    DEFAULT_CHAT_FRAME:AddMessage("|cfff48cbaLeon's Academy|r couldn't build its window: " .. tostring(err))
   end
   return ok
 end

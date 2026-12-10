@@ -7,7 +7,8 @@ NS = NS or {}
 
 local PINKH, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
 local issecret = issecretvalue or function() return false end
-local function V(f, ...) return NS.Live and NS.Live.V(f, ...) end
+-- every value the call returns (an "a and f()" would keep only the first: UnitDamage's max, GetAverageItemLevel's equipped)
+local function V(f, ...) local L = NS.Live; if not L then return nil end; return L.V(f, ...) end
 
 -- ---------------------------------------------------------------- talents and auras
 local TANK = {
@@ -185,8 +186,18 @@ local function snapshot()
   return x
 end
 
+NS.sheetSnapshot = snapshot -- for tests and /lab check
 local function role(x, pick)
   if pick and pick ~= "auto" then return pick end
+  -- your spec's role (from talent points, or the spec you picked); a Feral druid tanks in Bear Form
+  local S = NS.spec and NS.spec()
+  if S and (S.points > 0 or not S.auto) then
+    if x.cls == "DRUID" and S.role == "melee" then
+      local form = GetShapeshiftFormID and V(GetShapeshiftFormID)
+      if form == 5 or form == 8 then return "tank" end
+    end
+    return S.role
+  end
   local ohLink = GetInventoryItemLink("player", 17)
   local shield = (x.r.blockSheet or 0) > 0 and ohLink
   if auraOf("Righteous Fury") == true or (type(auraOf("Righteous Fury")) == "table") or (shield and (x.cls == "WARRIOR" or x.cls == "PALADIN")) then return "tank" end
@@ -587,7 +598,12 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return spec
   end
 
-  local HEALS = {"Holy Light", "Flash of Light", "Holy Shock", "Lay on Hands"}
+  local HEALSBY = {
+    PALADIN = {"Holy Light", "Flash of Light", "Holy Shock", "Lay on Hands"},
+    PRIEST = {"Lesser Heal", "Heal", "Greater Heal", "Flash Heal", "Renew", "Prayer of Healing", "Power Word: Shield"},
+    DRUID = {"Healing Touch", "Regrowth", "Rejuvenation", "Swiftmend", "Tranquility"},
+    SHAMAN = {"Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide"},
+  }
   function TAB.heal(x)
     local r = x.r
     local spec = {{"sec", "Healing"}}
@@ -595,7 +611,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"row", "Regen", string.format("%d mp5 resting  ·  %d while casting", math.floor((r.regenOut or 0) * 5 + 0.5), math.floor((r.regenIn or 0) * 5 + 0.5)), (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " in combat" or nil})
     table.insert(spec, {"sec", "Your heals"})
     local any = false
-    for _, name in ipairs(HEALS) do
+    for _, name in ipairs(HEALSBY[x.cls] or {}) do
       local info = C_Spell and C_Spell.GetSpellInfo and V(C_Spell.GetSpellInfo, name)
       local id = type(info) == "table" and info.spellID
       if id and (not IsPlayerSpell or V(IsPlayerSpell, id)) then
@@ -663,14 +679,49 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"sec", "Accuracy check"})
     table.insert(spec, {"note", "Every item you wear: the game's own item data against Bulwark's database, and your character sheet against your gear."})
     table.insert(spec, {"btns", {{"Check my gear", function() o.report = NS.Live.report(); o.draw() end, true},
-      {"Copy report", function() NS.openBox("text", "Bulwark: accuracy check", "Ctrl+C to copy.", o.report or NS.Live.report()) end}}})
+      {"Copy report", function() NS.openBox("text", "Leon's Academy: accuracy check", "Ctrl+C to copy.", o.report or NS.Live.report()) end}}})
     if o.report then
       for line in o.report:gmatch("[^\n]+") do table.insert(spec, {"note", line}) end
     end
     return spec
   end
 
+  function TAB.talList(x, spec)
+    -- every talent you have, by tree, from the game: rank, its description at your rank, and whether it's up
+    local T = NS.talentTree and NS.talentTree() or {groups = {}}
+    for _, g in ipairs(T.groups) do
+      local have = {}
+      for _, n in ipairs(g.nodes) do if n.rank > 0 then table.insert(have, n) end end
+      if #have > 0 then
+        table.sort(have, function(a, b) if (a.row or 0) ~= (b.row or 0) then return (a.row or 0) < (b.row or 0) end return (a.col or 0) < (b.col or 0) end)
+        table.insert(spec, {"sec", g.name .. " (" .. g.points .. ")"})
+        for _, n in ipairs(have) do
+          local a = auraOf(n.name)
+          local state, col = "passive", C.mute
+          if a == "hidden" then state = "hidden in combat"
+          elseif type(a) == "table" then
+            local left = a.expirationTime and not issecret(a.expirationTime) and a.expirationTime > 0 and (a.expirationTime - GetTime()) or nil
+            local stacks = a.applications and not issecret(a.applications) and a.applications > 1 and a.applications or nil
+            state = "ACTIVE" .. (stacks and (" x" .. stacks) or "") .. (left and string.format("  %ds", math.floor(left + 0.5)) or ""); col = C.green
+          elseif WANT[n.name] and WANT[n.name].aura then state = "ready"
+          elseif WANT[n.name] and WANT[n.name].needs then
+            local nb = auraOf(WANT[n.name].needs)
+            state = type(nb) == "table" and "on" or (nb == "hidden" and "" or WANT[n.name].needs .. " off"); col = type(nb) == "table" and C.green or C.red
+          end
+          local desc = C_Traits and C_Traits.GetTraitDescription and V(C_Traits.GetTraitDescription, n.entryID, n.rank) or ""
+          table.insert(spec, {"card", n.icon, 5, "|cffffffff" .. n.name .. "|r  " .. GREY .. n.rank .. "/" .. n.max .. "|r", state, col, desc or ""})
+        end
+      end
+    end
+    if #T.groups == 0 or (T.spent or 0) == 0 then table.insert(spec, {"note", "No talents read yet: open your talent window once, or wait a moment."}) end
+    return spec
+  end
+
   function TAB.tal(x)
+    if x.cls ~= "PALADIN" then
+      local spec = {}
+      return TAB.talList(x, spec)
+    end
     local t = x.t
     local tal = readTalents()
     local spec = {{"sec", "Procs and what they add"}}
@@ -697,28 +748,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local mult2 = mult * (1 - (irfP or 0) / 100) * (1 - (icP or 0) / 100)
     table.insert(spec, {"row", "Physical damage taken", string.format("%s from armor alone", pct(mult * 100)), pct(mult2 * 100)})
     table.insert(spec, {"pair", "Physical EHP", n0(t.ehp), "With talents up", n0((t.hp or 0) / math.max(0.05, mult2)), nil, C.gold})
-    table.insert(spec, {"sec", "Talents"})
-    for _, tt2 in ipairs(TANK) do
-      local info = tal[tt2.n]
-      local rank = info and info.rank or 0
-      local state, col = "", C.mute
-      if rank == 0 then state = "not taken"
-      elseif tt2.aura then
-        local a = auraOf(tt2.aura)
-        if a == "hidden" then state = "hidden in combat"
-        elseif type(a) == "table" then
-          local left = a.expirationTime and not issecret(a.expirationTime) and a.expirationTime > 0 and (a.expirationTime - GetTime()) or nil
-          local stacks = a.applications and not issecret(a.applications) and a.applications > 1 and a.applications or nil
-          state = "ACTIVE" .. (stacks and (" x" .. stacks) or "") .. (left and string.format("  %ds", math.floor(left + 0.5)) or ""); col = C.green
-        else state = "ready" end
-      elseif tt2.needs then
-        local a = auraOf(tt2.needs)
-        state = type(a) == "table" and "on" or (a == "hidden" and "" or tt2.needs .. " off"); col = type(a) == "table" and C.green or C.red
-      else state = "passive" end
-      table.insert(spec, {"card", info and info.icon or 134400, rank > 0 and 5 or 0,
-        (rank > 0 and "|cffffffff" or GREY) .. tt2.n .. "|r  " .. GREY .. (info and (rank .. "/" .. info.max) or "") .. "|r",
-        state, col, info and info.desc or "", nil, rank == 0})
-    end
+    TAB.talList(x, spec)
     table.insert(spec, {"note", "The game's character sheet counts talents and any proc that's up right now. Damage-taken reductions like Improved Righteous Fury and Iron Creed never show on it."})
     return spec
   end
@@ -774,7 +804,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       end
       layout(TAB[tab](x, rl))
     end)
-    if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Bulwark stat sheet: " .. tostring(err)) end
+    if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Leon's Academy stat sheet: " .. tostring(err)) end
   end
   f:HookScript("OnShow", o.draw)
   return o

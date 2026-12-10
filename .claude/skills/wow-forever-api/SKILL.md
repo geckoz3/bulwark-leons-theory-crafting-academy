@@ -15,6 +15,8 @@ Stat conversions, caps and the full call-to-field chart: `docs/STATS.md` (and th
 - Secret values: in combat (inside instances especially) stats and auras can be secret. Test with `issecretvalue(v)`;
   `C_Secrets.ShouldSpellAuraBeSecret(spellID)` says if an aura will be hidden. A hidden aura reads as missing.
   Never do arithmetic or comparisons on a secret value.
+- Talents are one `C_Traits` tree per class (`Talents.lua` reads it; specs by sub-tree or by `posX` column, see
+  `docs/STATS.md`). Unverified in game: whether Forever's nodes carry `subTreeID` or only `posX`; check `/lab talents`.
 - Talents are a `C_Traits` tree: config from `C_ClassTalents.GetActiveConfigID()`, nodes from `C_Traits.GetTreeNodes`,
   numbers from `C_Traits.GetTraitDescription(entryID, rank)`. Read numbers from descriptions: hotfixes change them.
 - Item stats: `C_Item.GetItemStats(link)`; Equip lines and a shield's own block come from `C_TooltipInfo.GetHyperlink(link)`.

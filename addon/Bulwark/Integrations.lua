@@ -51,7 +51,7 @@ local function verdict(t, short)
   return GOLD .. "Crit immune|r"
 end
 local function fillTooltip(tt)
-  tt:AddLine(PINK .. "Bulwark|r")
+  tt:AddLine(PINK .. "Leon's Academy|r")
   local t, short, best = summary()
   if t then
     tt:AddDoubleLine("Defense", string.format("%d / %d", t.def, t.target), 1, 1, 1, 1, 1, 1)
@@ -74,7 +74,7 @@ local function makeBroker()
   local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
   if not LDB or ldb then return end
   ldb = LDB:NewDataObject("Bulwark", {
-    type = "data source", label = "Bulwark", text = "Bulwark", icon = ICON,
+    type = "data source", label = "Leon's Academy", text = "Leon's Academy", icon = ICON,
     OnClick = onClick,
     OnTooltipShow = function(tt) fillTooltip(tt) end,
   })
@@ -92,7 +92,7 @@ local function oneForAll()
   if not (api and (api.version or 0) >= 1 and api.RegisterPanel) then return end
   local page
   pcall(api.RegisterPanel, {
-    addon = "Bulwark", key = "bulwark_main", label = "Bulwark", icon = ICON,
+    addon = "Bulwark", key = "bulwark_main", label = "Leon's Academy", icon = ICON,
     desc = "Protection Paladin pre-raid planner: Defense cap, best runs, stat sheet.",
     create = function(panel)
       local function fs(size, r, g, b, font)
@@ -102,7 +102,7 @@ local function oneForAll()
         s:SetJustifyH("LEFT")
         return s
       end
-      local title = fs(28, 0.95, 0.92, 0.94, "Fonts\\MORPHEUS.TTF"); title:SetPoint("TOPLEFT", 20, -18); title:SetText("Bulwark")
+      local title = fs(28, 0.95, 0.92, 0.94, "Fonts\\MORPHEUS.TTF"); title:SetPoint("TOPLEFT", 20, -18); title:SetText("Leon's Academy")
       local sub = fs(11, 0.7, 0.62, 0.68); sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -2); sub:SetText("Protection Paladin pre-raid planner")
       local big = fs(40, 1, 1, 1); big:SetPoint("TOPLEFT", 20, -84)
       local cap = fs(15, 0.7, 0.62, 0.68); cap:SetPoint("BOTTOMLEFT", big, "BOTTOMRIGHT", 6, 6)
@@ -136,7 +136,7 @@ local function oneForAll()
   local function cfg() return NS.DB and NS.DB() and NS.DB().cfg or {} end
   local function after() if NS.refreshAll then NS.refreshAll() end end
   pcall(api.RegisterPanel, {
-    addon = "Bulwark", key = "bulwark_settings", label = "Bulwark settings", icon = "Interface\\Icons\\INV_Misc_Gear_01",
+    addon = "Bulwark", key = "bulwark_settings", label = "Leon's Academy settings", icon = "Interface\\Icons\\INV_Misc_Gear_01",
     desc = "How Bulwark works out your numbers, and what it shows.",
     settings = {
       {type = "heading", text = "Numbers"},
@@ -145,7 +145,7 @@ local function oneForAll()
       {type = "slider", label = "Precision talent", desc = "Only used when the game doesn't report your hit.", min = 0, max = 3, step = 1,
         get = function() return cfg().prec or 3 end, set = function(v) cfg().prec = v; after() end},
       {type = "heading", text = "Tooltips"},
-      {type = "toggle", label = "Bulwark lines in item tooltips", desc = "Goal ranks, where it drops, your plan.",
+      {type = "toggle", label = "Leon's Academy lines in item tooltips", desc = "Goal ranks, where it drops, your plan.",
         get = function() return cfg().tips end, set = function(v) cfg().tips = v end},
       {type = "toggle", label = "Compare with what you wear", desc = "Defense, avoidance, health and EHP if you wore it.",
         get = function() return cfg().cmp end, set = function(v) cfg().cmp = v end},

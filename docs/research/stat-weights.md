@@ -12,11 +12,11 @@ them for a local side-by-side (see the README).
   2026-12-01.
 - **Weights are choices**: each is a blend of goals (threat, survival, damage, healing) at one gear point, and it falls
   to zero at a cap. No two sources make the same choice, so their numbers differ even when they agree on the mechanics.
-- **Leon's Academy's weights** live in `tools/goals.json`. Retribution's are WoWSims Forever's shipped preset. EHP,
-  Threat and Aggressive Threat come from WoWSims Forever's Stat Weights run on its default Protection set
-  (`snapshots/wowsims-protection-paladin-run.json`): EHP = TMI (Stamina = 1), Aggressive Threat = TPS (spell power = 1),
-  Threat = the two added one to one; negative values count as 0, Intellect isn't simmed. Holy, Dungeon and Shockadin
-  are still ours.
+- **Leon's Academy's weights** live in `tools/goals.json`. Retribution's are WoWSims Forever's shipped preset. Retribution's
+  Holy Shock goal is WoWSims' other preset. EHP and Threat come from WoWSims Forever's Stat Weights run on its default
+  Protection set (`snapshots/wowsims-protection-paladin-run.json`): EHP = TMI (Stamina = 1), Threat = TPS (spell power =
+  1) plus TMI, one to one; negative values count as 0, Intellect isn't simmed. (Threat alone, TPS only, was the
+  Aggressive Threat goal until 2.6.0.) Healing, Dungeon and Shockadin are still ours; Custom starts as 440 Defense.
   The addon drops hit, expertise and Defense at their caps (`NS.W` in `Core.lua`).
 
 ## Sources

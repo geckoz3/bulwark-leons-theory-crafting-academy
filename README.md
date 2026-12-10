@@ -1,10 +1,12 @@
 # Leon's Academy
 
-**Protection Paladin theorycrafting for WoW: Forever, in game.** Leon's Academy reads your character live from the
+**Theorycrafting for WoW: Forever, in game, built around the Protection Paladin.** Leon's Academy reads your character live from the
 game, shows every tank number with what it means, ranks gear for the goal you pick, tells you where to farm it, and
-compares any item with what you're wearing. Holy, Retribution and Shockadin goals are there too.
+compares any item with what you're wearing. It reads your talent spec and shows that spec's goals: Protection,
+Retribution and Holy (with Shockadin) today, more classes to come.
 
-The project's code name is **Bulwark**: the addon folder, the `/blw` command and the saved data (`BulwarkDB`).
+The command is **`/lab`**. The project's code name is **Bulwark**: the addon folder and the saved data (`BulwarkDB`);
+`/lab` and `/bulwark` still work.
 
 - Game: WoW: Forever, client 1.60.x (interface 16001)
 - Version: see `addon/Bulwark/Bulwark.toc` and [`CHANGELOG.md`](CHANGELOG.md)
@@ -42,70 +44,92 @@ character.
 
 ## Quick start
 
-1. Type `/blw` (or click the minimap button). The window opens on **Character**.
-2. Pick a **goal** at the top right: EHP, Threat, Aggro, Dungeon, Avoid, Holy, Ret, Shock or Custom.
+1. Type `/lab` (or click the minimap button). The window opens on **Character**.
+2. At the top right, check your **spec** (Auto reads it from your talent points; click a tree to pick one), then pick
+   a **goal** for it. Protection: EHP, Threat, Dungeon, Avoid, Custom. Retribution: DPS, Holy Shock, Custom. Holy:
+   Healing, Shockadin, Custom.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
    drops and how it compares with what you have planned. Click a pick to plan it; click **Farm** to add it to your
    farm list.
-4. Open **Best runs** to see which dungeon gives you the most of what you still need per clear.
-5. Open the **stat sheet** (the STATS tab on the window's right edge, or **Stat sheet** in the header) for every number
+4. Open **Farm** to see which dungeon gives you the most of what you still need per clear.
+5. Open **Talents** to see your trees, and switch to **Plan** to plan ranks.
+6. Open the **stat sheet** (the STATS tab on the window's right edge, or **Stat sheet** in the header) for every number
    the game knows about your character, explained.
-6. Hover any item anywhere: the tooltip says how it ranks and what it would change if you put it on.
+7. Hover any item anywhere: the tooltip says how it ranks and what it would change if you put it on.
 
 ## The window
 
-`/blw` opens and closes it; drag the header to move it (`/blw reset` puts it back in the middle). The sidebar has the
-pages, and at the bottom your Defense now and with your plan, against the crit-immune target.
+`/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
+**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Sync, Settings), and at the bottom your Defense now
+and with your plan, against the crit-immune target.
 
 ### Character
 
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Plan** shows
   the set you're working towards, each planned item green when you have it and gold while you still need it.
-- **Goal buttons**: which goal ranks the top picks. Hover one for what it values. See [Goals](#goals).
+- **Spec**: Auto (the tree with the most talent points) or a tree you pick, to plan for another spec. Each spec
+  remembers its own goal.
+- **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
+  [Goals](#goals).
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an
   item for the farm list.
-- **Equip plan** puts on your plan's items from your bags (out of combat). `/blw equip` does the same.
+- **Equip plan** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
 - The strip under the doll: Defense, dodge, parry, block and health for what you wear or your plan.
 
-### Best runs
+### Talents
+
+Your class's three trees, read from the game: every talent with its icon, your rank, and its description at that rank
+(hover). The tree with the most points is your spec (marked); **Use this spec** picks a tree instead.
+
+- **Current**: what you have now.
+- **Plan**: click a talent for one more rank, right-click for one less. Ranks above what you have show green, below red,
+  and each tree shows planned points next to its points now. **Copy current** starts the plan from what you have;
+  **Clear** empties it. The point total is checked against what you can spend; the game still checks row and
+  prerequisite rules when you learn them.
+- **Export**: your plan (or current talents) as text, tree by tree.
+
+### Farm
 
 The dungeon (or wing) with the most expected wanted drops per clear, from your plan, your farm stars and the
 priorities you set, with drop chances from Wowhead's loot data. Below it, every dungeon with what's left to get there.
-**Mark cleared** (or `/blw cleared` inside the dungeon) hides a dungeon until the daily reset.
+**Mark cleared** (or `/lab cleared` inside the dungeon) hides a dungeon until the daily reset.
 
 ### Stat weights
 
-Edit, export and import the weights behind every goal. See [Stat weights](#stat-weights). `/blw weights` opens it.
+Edit, export and import the weights behind every goal. See [Stat weights](#stat-weights). `/lab weights` opens it.
 
-### Sync & settings
+### Sync
 
 - **Gear**: equip your plan from your bags, or make what you wear your new plan.
-- **Settings**: boss level, Precision, tooltips, the small Defense panel, the minimap button, item comparison, the stat
-  sheet beside the character screen, and the theme. See [Settings](#settings).
-- **Web planner**: import a plan from, or export your gear to, the Bulwark web page (optional; being retired in
-  favour of the addon).
+- **Web planner**: import a plan from, or export your gear to, the web page (optional; being retired in favour of the
+  addon).
+
+### Settings
+
+Boss level, Precision, tooltips, the small Defense panel, the minimap button, item comparison, the stat sheet beside the
+character screen, and the theme. See [Settings](#settings).
 
 ## The stat sheet
 
-Open it with the **STATS** tab on the window's right edge, the **Stat sheet** header button, or `/blw stats`. It can
+Open it with the **STATS** tab on the window's right edge, the **Stat sheet** header button, or `/lab stats`. It can
 also sit beside the character screen (Settings: "Stat sheet beside the character screen").
 
 Every number is read live from the game. In combat the game hides some values from addons ("secret values"); the
 sheet then keeps the last reading and says so in its subtitle.
 
-**Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles. Auto works out your role from
-Righteous Fury, your shield and your gear, and says which it picked.
+**Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles. Auto uses your spec's role (a Feral
+druid in Bear Form counts as a tank); with no talents yet it falls back to Righteous Fury, your shield and your gear.
 
 | Tab | What it shows |
 |---|---|
 | **Overview** | **Attributes**: each of Strength, Agility, Stamina, Intellect and Spirit with what it gives you (AP and block value; crit, dodge and armor; health; mana and spell crit; health and mana regen), from the game's own conversions. **What +10 of each gets you**, by role, with bars. **Now and with your plan**: Defense, the chance a boss crits you, miss + dodge + parry, the total with block (uncrushable at 102.4%), hit, expertise, health and effective health, now and with your plan swapped in, coloured better or worse. |
 | **Defense** | Armor and its damage reduction against your boss. The Defense skill bar (what the points over your level's cap give) and the crit-immune bar (440 vs a level 63 boss, 435 vs 62). Dodge, parry, block, block value. Resistances as coloured chips with what a boss's spells lose to each. Health regen. **When you're swung at**: where a level 60 enemy's and a raid boss's swings land (miss, dodge, parry, block, crit, crush, hit), each with avoid and avoid with block. **Uncrushable**: how far from 102.4%. |
 | **Offense** | Attack power and what it adds in DPS, crit, haste, weapon damage and swing speed, paper DPS. **Caps**: weapon skill, hit against a boss (percent and rating), expertise (percent, rating and points), and the crit cap for white hits. **Where your swings go**: miss, dodge, glance, crit and hit against a boss from behind, with real DPS after glancing. Holy damage, spell crit, spell hit, healing. |
-| **Healing** | Mana, healing, regen resting and while casting. **Your heals**: each heal you know with cast time, mana, average heal, heal per second, heal per mana and casts from full. |
+| **Healing** | Mana, healing, regen resting and while casting. **Your heals**: each heal your class has that you know (Paladin, Priest, Druid, Shaman) with cast time, mana, average heal, heal per second, heal per mana and casts from full. |
 | **Gear** | Item level, durability, weapon DPS. **Your items give**: everything your gear adds up to (enchants and buffs not included). **Weakest pieces**: your four lowest item levels, with your plan's pick for each. **Accuracy check**: every item you wear, the game's own stats against the addon's database. |
-| **Talents** | **Procs and what they add**: avoidance with Holy Shield up and with a Redoubt proc; Improved Righteous Fury and Iron Creed, and the physical damage you take with them. **Talents**: each tank talent with your rank, its description at your rank (from the game, so hotfixes show), and whether it's active, ready, passive or hidden in combat. |
+| **Talents** | For Paladins, **Procs and what they add**: avoidance with Holy Shield up and with a Redoubt proc; Improved Righteous Fury and Iron Creed, and the physical damage you take with them. Then, for any class, **every talent you have**, tree by tree: rank, its description at your rank (from the game, so hotfixes show), and whether it's active, passive or hidden in combat. |
 
 Click a section heading to fold it; folds are remembered.
 
@@ -113,21 +137,22 @@ Click a section heading to fold it; folds are remembered.
 
 A goal is what the optimiser gears for. Each has weights (points per stat) that you can change on the Stat weights page.
 
-| Goal | Role | What it values | Weights from |
+| Spec | Goal | What it values | Weights from |
 |---|---|---|---|
-| **EHP** | tank | Survival: Stamina, dodge, parry, expertise (Seal of Fury absorbs), armor; Defense held at the cap | WoWSims Forever sim (TMI) |
-| **Threat** | tank | Balanced: threat and survival one to one | WoWSims Forever sim (TPS + TMI) |
-| **Aggressive Threat** | tank | Threat only: spell power, expertise, crit, hit, block | WoWSims Forever sim (TPS) |
-| **Dungeon** | tank | Fast pulls: spell power, Intellect, mana per 5; Defense not held | Leon's Academy |
-| **Avoid** | tank | Miss, dodge, parry and block against a boss, in % | the game's formulas |
-| **Holy** | healer | Healing, Intellect, crit, mana per 5 | Leon's Academy |
-| **Retribution** | damage | Two-handed melee, Unsealed Wrath: hit, expertise, crit, Strength, spell damage | WoWSims Forever's sim (MIT) |
-| **Shockadin** | damage | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
-| **Custom** | your choice | Starts as EHP; for your own or shared weights | you |
+| Protection | **EHP** | Survival: Stamina, dodge, parry, expertise (Seal of Fury absorbs), armor; Defense held at the cap | WoWSims Forever sim (TMI) |
+| Protection | **Threat** | Threat while staying alive: threat and survival one to one | WoWSims Forever sim (TPS + TMI) |
+| Protection | **Dungeon** | Fast pulls: spell power, Intellect, mana per 5; Defense not held | Leon's Academy |
+| Protection | **Avoid** | Miss, dodge, parry and block against a boss, in % | the game's formulas |
+| Retribution | **DPS** | Two-handed melee, Unsealed Wrath: hit, expertise, crit, Strength, spell damage | WoWSims Forever (MIT) |
+| Retribution | **Holy Shock** | Two-handed melee with Holy Shock: more spell damage and crit | WoWSims Forever (MIT) |
+| Holy | **Healing** | Healing, Intellect, crit, mana per 5 | Leon's Academy |
+| Holy | **Shockadin** | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
+| every spec | **Custom** | Starts as **440 Defense**: Defense first (10 a point) until you're crit immune, then EHP's survival weights. Yours to change or replace with an imported string | you |
 
-WoWSims Forever is the default source: Retribution uses its shipped weights, and the three Protection goals come from
+The old Aggressive Threat goal is gone: it was Threat with nothing for survival, which Custom can do if you want it.
+WoWSims Forever is the default source: Retribution's two goals use its shipped weights, and EHP and Threat come from
 its Stat Weights tool run on its default pre-raid Protection set (`docs/research/snapshots/`). Intellect isn't simmed
-for Protection, so those goals keep a small weight for mana. Holy, Dungeon and Shockadin are still Leon's Academy's own
+for Protection, so those goals keep a small weight for mana. Healing, Dungeon and Shockadin are still Leon's Academy's own
 until WoWSims has weights for them. Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank plate only; Custom has
 a switch for that. Raid and PvP-only items are left out of the rankings.
 
@@ -164,7 +189,7 @@ the cap, `cr` crit, `ex` expertise to 6.5%, `ex2` expertise 6.5-14%, `sp` spell 
 
 Hover any item (bags, links, vendors, loot):
 
-- **Ranks**: its best three ranks among the goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
+- **Ranks**: its best three ranks among your spec's goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
 - **Source**: where it comes from, with kill counts for drops, and whether you've collected it or it's in your plan.
 - **OneForAll pre-raid BiS** (if you use OneForAll): the item's rank on OneForAll's BiS lists for your class's specs,
   read live through its public API.
@@ -174,7 +199,7 @@ Hover any item (bags, links, vendors, loot):
   block chance and block value ("no shield"). A ring or trinket is compared with whichever of your two it would
   replace to most gain.
 
-Turn the lines off in Settings, or `/blw tips`.
+Turn the lines off in Settings, or `/lab tips`.
 
 ## How the numbers are worked out
 
@@ -200,35 +225,39 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 
 ## Commands
 
-`/blw` and `/bulwark` are the same.
+`/lab` and `/bulwark` are the same.
 
 | Command | What it does |
 |---|---|
-| `/blw` | Open or close the window |
-| `/blw stats` (or `sheet`) | Open the stat sheet |
-| `/blw weights` | Open the Stat weights page |
-| `/blw farm` (or `runs`) | Open Best runs |
-| `/blw suggest`, `/blw sync` | Open Character, or Sync & settings |
-| `/blw check` | Accuracy check: the game's item stats against the addon's, as copyable text |
-| `/blw equip` | Put on your plan from your bags |
-| `/blw cleared [dungeon]` | Mark or unmark today's clear (default: where you are) |
-| `/blw boss 62` or `63` | Boss level for every target: 435 or 440 Defense, hit and swing tables |
-| `/blw precision 0-3` | Your Precision talent, used only when the game doesn't report your hit |
-| `/blw tips` | Item tooltip lines on or off |
-| `/blw mini` | The small on-screen Defense panel on or off (drag to move) |
-| `/blw reset` | Move the window and the panel back to the middle |
-| `/blw import`, `/blw export` | Plan in from, gear out to, the web planner |
-| `/blw help` | List the commands in chat |
+| `/lab` | Open or close the window |
+| `/lab stats` (or `sheet`) | Open the stat sheet |
+| `/lab talents` | Open Talents |
+| `/lab farm` | Open Farm |
+| `/lab weights` | Open Stat weights |
+| `/lab sync`, `/lab settings` | Open Sync, or Settings |
+| `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
+| `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |
+| `/lab equip` | Put on your plan from your bags |
+| `/lab cleared [dungeon]` | Mark or unmark today's clear (default: where you are) |
+| `/lab boss 62` or `63` | Boss level for every target: 435 or 440 Defense, hit and swing tables |
+| `/lab precision 0-3` | Your Precision talent, used only when the game doesn't report your hit |
+| `/lab tips` | Item tooltip lines on or off |
+| `/lab mini` | The small on-screen Defense panel on or off (drag to move) |
+| `/lab reset` | Move the window and the panel back to the middle |
+| `/lab import`, `/lab export` | Plan in from, gear out to, the web planner |
+| `/lab help` | List the commands in chat |
+
+`/blw` and `/bulwark` do the same as `/lab`.
 
 ## Settings
 
-On the **Sync & settings** page (and in OneForAll's settings, if you use it):
+On the **Settings** page (and in OneForAll's settings, if you use it):
 
 | Setting | Default | What it does |
 |---|---|---|
 | Boss level | 63 | Level 63 raid bosses (440 Defense) or level 62 dungeon bosses (435) |
 | Precision | from the game | Fallback hit from the Precision talent when the game gives none |
-| Bulwark lines in item tooltips | on | Ranks, source, collected |
+| Leon's Academy lines in item tooltips | on | Ranks, source, collected |
 | Compare items with what you wear | on | The "Instead of ..." block |
 | Small Defense panel on screen | off | Defense / target and how often bosses crit you; drag to move |
 | Minimap button | on | Left-click opens the window, right-click the stat sheet |
@@ -253,7 +282,7 @@ Leon's Academy never writes to another addon's frames or saved data.
   keep the last reading and say so.
 - **Estimates**, marked where they appear: paper DPS and real DPS against a boss, the size of each heal (tooltip base
   plus your healing × cast time ÷ 3.5 s), what +10 of a stat gets you, and your plan's numbers.
-- **Item data** comes from WoWSims Forever's database, built into `Data.lua`. `/blw check` compares it with the game's
+- **Item data** comes from WoWSims Forever's database, built into `Data.lua`. `/lab check` compares it with the game's
   own item data for what you wear. "Your items give" leaves out enchants and buffs.
 - **No internet in game.** Addons can't reach websites or databases while you play: everything live comes from the
   game itself; outside data (items, drop chances, weights) is built in when the addon is released.
@@ -262,16 +291,20 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 ## Troubleshooting
 
+- **Wrong spec.** Auto takes the tree with the most talent points. Pick one at the top of Character or on Talents, or
+  `/lab spec 2`.
+- **Other classes.** The stat sheet and Talents work for every class; gear goals and item data are Paladin-only for now.
+
 - **The window or stat sheet doesn't open after an update.** An update that adds a file needs a full game restart, not
-  `/reload`. If it still fails, the chat shows the error: send it with a screenshot.
+  `/reload` (2.6.0 added `Talents.lua`). If it still fails, the chat shows the error: send it with a screenshot.
 - **Defense shows 300 or "+0 from talents".** You're on a very old version: update and restart.
 - **Avoidance differs from StatSheet.** StatSheet's "avoid" is miss + dodge + parry against an enemy your own level.
   Leon's Academy shows it against your boss (0.2% less of each per level), and shows "with block" separately.
 - **An item comparison looks wrong.** Check the "Instead of" name: a ring or trinket compares with whichever of your
-  two it would best replace; a two-hander with both hands. Run `/blw check` to see if the item data matches the game.
+  two it would best replace; a two-hander with both hands. Run `/lab check` to see if the item data matches the game.
 - **Rankings changed after I got more hit.** That's the caps: hit past the cap is worth nothing. Turn "Drop weights at
   caps" off on the Stat weights page to rank without them.
-- **The window is off screen.** `/blw reset`.
+- **The window is off screen.** `/lab reset`.
 
 ## Research and keeping it current
 
@@ -286,7 +319,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `web/items.json`), `build_addon_data.py` (items + `goals.json` → `Data.lua`), `goals.json` (goals and default weights), `research_check.py` |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |

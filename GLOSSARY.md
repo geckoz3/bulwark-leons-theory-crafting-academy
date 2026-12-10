@@ -3,10 +3,12 @@
 | Term | Meaning |
 |---|---|
 | **Leon's Academy** | The public name of the project and the addon's window title. |
-| **Bulwark** | The code name: addon folder, `/blw`, `BulwarkDB`, the web planner's original name. |
+| **Bulwark** | The code name: addon folder, `BulwarkDB`, the web planner's original name. The command is `/lab` (`/blw` still works). |
 | **Plan** | The gear set the player is working towards, one item per slot (`DB.plan` in the addon, `S.eq` on the page). |
 | **Wearing** | What's equipped right now, read live from the game. |
-| **Goal** | What the optimiser gears for: EHP, Threat, Aggressive Threat, Dungeon, Holy, Ret, Shockadin, Custom (`tools/goals.json`), plus Avoidance in the addon. |
+| **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. |
+| **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
+| **Talent plan** | Talent ranks you plan on the Talents page (`DB.talentPlan`), shown against your current ranks. |
 | **Crit immune** | Defense high enough that a boss can't crit you: 440 vs a level 63 raid boss, 435 vs a level 62 dungeon boss. |
 | **Avoid** | Miss + dodge + parry: swings that do nothing. "With block" adds block chance, shown apart because a block still lands. |
 | **Caps (weights)** | Hit counts to 8% (16% spell), expertise to 6.5% (`ex2` to 14%), Defense to the crit-immune target (`dfx` after). |

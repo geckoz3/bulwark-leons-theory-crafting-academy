@@ -47,7 +47,7 @@ Each level the enemy has over you: −0.2% each to your miss, dodge, parry and b
 | Glancing | `GetGlancingBlowChance(skill, enemyDefense)` (Forever) |
 | Item level, durability | `GetAverageItemLevel()`, `GetInventoryItemDurability(slot)` |
 | Item stats | `C_Item.GetItemStats(link)`; equip lines and a shield's block from `C_TooltipInfo.GetHyperlink(link)` |
-| Talents | `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetTreeNodes/GetNodeInfo/GetEntryInfo/GetDefinitionInfo`, numbers from `C_Traits.GetTraitDescription(entryID, rank)` |
+| Talents | `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetTreeNodes/GetNodeInfo/GetEntryInfo/GetDefinitionInfo`, numbers from `C_Traits.GetTraitDescription(entryID, rank)`; points you can spend from `C_Traits.GetTreeCurrencyInfo` (fallback level − 9). The three specs: sub-trees (`subTreeID`, `C_Traits.GetSubTreeInfo`) when present, else three columns of `posX` |
 | Auras | `C_UnitAuras.GetAuraDataBySpellName("player", name, "HELPFUL")`; hidden in combat when secret |
 | Heals | `C_Spell.GetSpellInfo`, `C_Spell.GetSpellDescription`, `C_Spell.GetSpellPowerCost` |
 

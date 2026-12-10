@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Sheet.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "UI.lua", "Integrations.lua"]  # Data.lua is loaded first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -163,6 +163,62 @@ check("weights: junk strings are refused, reset clears edits", rejects and not s
 check("weights: hit, expertise and Defense drop at their caps", L.execute("local NS = ...; return NS.__capsOk", ns), "")
 L.execute("local NS = ...; NS.ui.open('weights'); NS.weightsPage.sel = 'holy'; NS.weightsPage.draw()", ns)
 
+# 4e. talents: three trees from where talents sit, your spec from points, a plan you can click, goals per spec
+r = L.execute("""local NS = ...
+NS.DB().cfg.spec = nil
+local T = NS.talentTree(true)
+local names = {}
+for i, g in ipairs(T.groups) do names[i] = g.name .. "=" .. g.points end
+local S = NS.spec()
+local prot = {}
+for _, e in ipairs(NS.W.forSpec("protection")) do table.insert(prot, e[1]) end
+local ret = {}
+for _, e in ipairs(NS.W.forSpec("retribution")) do table.insert(ret, e[1]) end
+NS.ui.open("talents")
+local page = NS.talentsPage
+page.mode = "plan"; page.draw()
+NS.DB().talentPlan = {}
+local n7 = T.nodes[7]
+local before = NS.DB().talentPlan[7]
+NS.setSpec(3)
+local S3 = NS.spec()
+local cur3 = NS.W.current()
+NS.setSpec(nil)
+NS.DB().cfg.spec = nil
+return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(ret, ","), S3.name, cur3, #T.list
+""", ns)
+groups, spec, prot, ret, s3, cur3, nnodes = r
+check("talents: three trees named by position", groups == "Holy=5,Protection=15,Retribution=2", groups)
+check("talents: spec from the most points", spec == "Protection", spec)
+check("goals per spec: Protection has EHP, Threat, Dungeon, Avoid, Custom", prot == "ehp,threat,dungeon,avoid,custom", prot)
+check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
+check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
+
+# 4f. another class: a Warrior's sheet and talents draw, and paper DPS reads both of UnitDamage's numbers
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local uc = UnitClass
+UnitClass = function() return "Warrior", "WARRIOR" end
+NS.talentsDirty = true
+for _, tab in ipairs({"over", "def", "off", "heal", "gear", "tal"}) do NS.DB().cfg.sheetTab = tab; NS.ui.refresh() end
+NS.ui.open("talents")
+local wname = NS.spec().name
+UnitClass = uc
+NS.talentsDirty = true
+NS.DB().cfg.sheetTab = "off"; NS.ui.refresh()
+local found = false
+for _, f in ipairs(__frames) do if f.text and type(f.text) == "string" and f.text:match("^%d+%.%d$") and f ~= nil then found = true end end
+NS.DB().cfg.sheetTab = "over"
+return #errs, errs[1] or "", wname
+""", ns)
+nerr, first, wname = r
+check("another class: Warrior sheet and talents draw", nerr == 0, first)
+snap = L.execute("local NS = ...; local x = NS.sheetSnapshot(); return x.paperDPS, x.durability, x.ilvl, x.wskill", ns)
+check("paper DPS from both of UnitDamage's numbers", snap[0] is not None and abs(snap[0] - 79.7) < 0.1, str(snap))
+check("durability and item level read in full", snap[1] == 30 and snap[2] == 56.8, str(snap))
+check("another class: Warrior trees", wname in ("Arms", "Fury", "Protection"), wname)
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)
@@ -175,7 +231,7 @@ for theme in ("paladin", "naxxramas", "scourge", "undermine"):
     L2, ns2 = boot("{cfg = {theme = '%s', goal = 'holy'}}" % theme)
     check("theme %s builds" % theme, ns2.uiError is None, str(ns2.uiError))
 goals = list(L.eval("Bulwark_Data.goalOrder").values())
-check("goals in Data.lua", goals[:4] == ["ehp", "threat", "aggr", "dungeon"], str(goals))
+check("goals in Data.lua", goals[:4] == ["ehp", "threat", "dungeon", "custom"] and "aggr" not in goals, str(goals))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

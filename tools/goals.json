@@ -1,14 +1,14 @@
 {
-  "_note": "Optimiser goals, shared by the web planner (index.html) and the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter.",
+  "_note": "Optimiser goals, shared by the web planner (index.html) and the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which talent spec shows the goal (any = every spec). defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef).",
   "order": [
     "ehp",
     "threat",
-    "aggr",
     "dungeon",
-    "holy",
+    "custom",
     "ret",
-    "shock",
-    "custom"
+    "retshock",
+    "holy",
+    "shock"
   ],
   "goals": {
     "ehp": {
@@ -38,14 +38,15 @@
       "hit": 0,
       "defAfter": 0.4,
       "spTarget": 188,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina"
+      "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
+      "spec": "protection"
     },
     "threat": {
       "name": "Threat",
       "role": "tank",
       "keepDef": true,
       "short": "Threat",
-      "desc": "Balanced: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Intellect isn't simmed: a little weight for mana.",
+      "desc": "Threat while staying alive: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Defense held at the cap. Intellect isn't simmed: a little weight for mana.",
       "w": {
         "hd": 1.022,
         "bl": 3.81,
@@ -67,29 +68,8 @@
       },
       "hit": 8.082,
       "defAfter": 0.1,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0"
-    },
-    "aggr": {
-      "name": "Aggressive Threat",
-      "role": "tank",
-      "keepDef": true,
-      "short": "Aggro",
-      "desc": "Threat only: WoWSims Forever's TPS weights, spell power = 1. Nothing for survival. For when your healers can keep up. Intellect isn't simmed: a little weight for mana.",
-      "w": {
-        "sr": 0.51,
-        "ag": 0.316,
-        "sp": 1.0,
-        "hd": 1.0,
-        "ap": 0.23,
-        "cr": 10.811,
-        "ex": 22.474,
-        "bl": 3.556,
-        "hp": 0.0,
-        "in": 0.25
-      },
-      "hit": 8.082,
-      "defAfter": 0.01,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS column / Spell Damage, negatives as 0"
+      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0",
+      "spec": "protection"
     },
     "dungeon": {
       "name": "Dungeon",
@@ -107,30 +87,43 @@
         "cr": 4
       },
       "hit": 4,
-      "defAfter": 0.01
+      "defAfter": 0.01,
+      "spec": "protection"
     },
-    "holy": {
-      "name": "Holy (healer)",
-      "role": "heal",
-      "keepDef": false,
-      "short": "Holy",
-      "desc": "Healing power first, then Intellect, crit and mana per 5. Defense is ignored.",
+    "custom": {
+      "name": "Custom (440 Defense)",
+      "role": "tank",
+      "keepDef": true,
+      "short": "Custom",
+      "desc": "Your own weights. Starts as 440 Defense: Defense first until you're crit immune (10 points each), then survival (EHP's weights). Change it in Stat weights, or import a string someone shared (Leon's Academy or Pawn).",
       "w": {
-        "hl": 1,
-        "in": 0.5,
-        "cr": 10,
-        "mp": 2,
-        "sv": 0.2,
-        "st": 0.05
+        "sr": 0.005,
+        "ag": 0.196,
+        "st": 1.0,
+        "sp": 0.022,
+        "hd": 0.022,
+        "cr": 0.048,
+        "ex": 4.454,
+        "bl": 0.254,
+        "bv": 0.131,
+        "dg": 2.497,
+        "pa": 2.321,
+        "ar": 0.059,
+        "ba": 0.059,
+        "h5": 0.047,
+        "hp": 0.067,
+        "in": 0.1
       },
       "hit": 0,
-      "defAfter": 0
+      "defAfter": 0.4,
+      "spec": "any",
+      "defToCap": 10
     },
     "ret": {
-      "name": "Retribution (DPS)",
+      "name": "DPS (Unsealed Wrath)",
       "role": "dps",
       "keepDef": false,
-      "short": "Ret",
+      "short": "DPS",
       "desc": "Two-handed melee damage, Unsealed Wrath build. Weights simmed by WoWSims Forever (pre-raid set, attack power = 1, MIT): hit to the cap, expertise to 6.5%, crit, Strength, spell damage.",
       "w": {
         "sr": 2.4,
@@ -149,7 +142,52 @@
       "wowsims": {
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
+      },
+      "spec": "retribution"
+    },
+    "retshock": {
+      "name": "DPS (Holy Shock)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Holy Shock",
+      "spec": "retribution",
+      "desc": "Two-handed melee with Holy Shock, WoWSims Forever's Holy Shock build. Weights simmed by WoWSims Forever (pre-raid set, attack power = 1, MIT): more spell damage and crit than Unsealed Wrath.",
+      "w": {
+        "sr": 2.4,
+        "ag": 1.91,
+        "in": 1.77,
+        "sp": 2.47,
+        "hd": 2.06,
+        "ap": 1,
+        "cr": 42.0,
+        "ex": 48.1,
+        "mp": 0.01
+      },
+      "hit": 72.3,
+      "defAfter": 0,
+      "source": "WoWSims Forever ui/specs/paladin/retribution/presets.ts, HolyShockEpWeights (per rating point; hit x10, crit x14, expertise x10 to per 1%)",
+      "wowsims": {
+        "spec": "paladin/retribution",
+        "preset": "Holy Shock"
       }
+    },
+    "holy": {
+      "name": "Healing",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Healing",
+      "desc": "Healing power first, then Intellect, crit and mana per 5. Defense is ignored.",
+      "w": {
+        "hl": 1,
+        "in": 0.5,
+        "cr": 10,
+        "mp": 2,
+        "sv": 0.2,
+        "st": 0.05
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "holy"
     },
     "shock": {
       "name": "Shockadin",
@@ -167,30 +205,8 @@
       },
       "hit": 8,
       "defAfter": 0,
-      "hitKind": "spell"
-    },
-    "custom": {
-      "name": "Custom",
-      "role": "tank",
-      "keepDef": true,
-      "short": "Custom",
-      "desc": "Your own weights. Starts as a copy of EHP: change it in Stat weights, or import a string someone shared (Leon's Academy or Pawn).",
-      "w": {
-        "st": 1,
-        "hp": 0.1,
-        "ar": 0.048,
-        "ba": 0.048,
-        "ag": 0.12,
-        "in": 0.1,
-        "dg": 3,
-        "pa": 3,
-        "bl": 1.5,
-        "bv": 0.05,
-        "sp": 0.3,
-        "hd": 0.3
-      },
-      "hit": 2,
-      "defAfter": 0.4
+      "hitKind": "spell",
+      "spec": "holy"
     }
   }
 }

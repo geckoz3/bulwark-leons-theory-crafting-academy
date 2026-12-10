@@ -6,9 +6,9 @@ local PINKC = "|cfff48cba"
 
 -- A fallback /blw that reports why loading failed, replaced by the real one at the end of main()
 local LOADERR
-SLASH_BULWARK1, SLASH_BULWARK2 = "/bulwark", "/blw"
+SLASH_BULWARK1, SLASH_BULWARK2, SLASH_BULWARK3 = "/lab", "/blw", "/bulwark"
 SlashCmdList.BULWARK = function()
-  print(PINKC .. "Bulwark|r didn't finish loading: " .. tostring(LOADERR or "unknown error"))
+  print(PINKC .. "Leon's Academy|r didn't finish loading: " .. tostring(LOADERR or "unknown error"))
 end
 
 local function main()
@@ -69,7 +69,7 @@ local function initDB()
   if c.charSheet == nil then c.charSheet = true end
 end
 
-local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Bulwark|r " .. msg) end
+local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r " .. msg) end
 local function f1(x) return string.format("%.1f", x + 0.0) end
 local function now() return (GetServerTime and GetServerTime()) or time() end
 
@@ -225,7 +225,7 @@ panel:SetScript("OnDragStop", function(self)
 end)
 local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 title:SetPoint("TOPLEFT", 10, -9)
-title:SetText(PINK .. "Bulwark|r")
+title:SetText(PINK .. "Leon's Academy|r")
 local big = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
 big:SetPoint("TOPLEFT", 10, -26)
 local verdict = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -236,7 +236,7 @@ rowsText:SetJustifyH("LEFT")
 rowsText:SetSpacing(2)
 local hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 hint:SetPoint("BOTTOMLEFT", 10, 8)
-hint:SetText("/blw opens Bulwark")
+hint:SetText("/lab opens Leon's Academy")
 
 local function capLine(label, v, cap, unit)
   local col = v >= cap and GOLD or "|cffffffff"
@@ -246,7 +246,7 @@ end
 local drawPanel
 local lastErr
 local function report(where, err)
-  if err ~= lastErr then lastErr = err; DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Bulwark|r error in " .. where .. ": " .. tostring(err)) end
+  if err ~= lastErr then lastErr = err; DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r error in " .. where .. ": " .. tostring(err)) end
 end
 local function refreshPanel()
   local ok, err = pcall(drawPanel)
@@ -322,14 +322,16 @@ local function onTooltip(tt)
   divider(tt)
   if DB.cfg.tips and it then
     local ranked = {}
-    for _, g in ipairs(GOALKEYS) do
+    local mine = {}
+    for _, e in ipairs(NS.W.forSpec(NS.W.specKey())) do table.insert(mine, e[1]) end
+    for _, g in ipairs(mine) do
       local n = NS.W.rank(key, g)
       if n and n <= 10 then table.insert(ranked, {n, g}) end
     end
     table.sort(ranked, function(a, b) return a[1] < b[1] end)
     local rk = {}
     for i = 1, math.min(3, #ranked) do table.insert(rk, string.format("#%d %s", ranked[i][1], GOALNAME[ranked[i][2]])) end
-    tt:AddDoubleLine(PINK .. "Bulwark|r", #rk > 0 and table.concat(rk, " · ") or GREY .. "not in any goal's top 10|r")
+    tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, " · ") or GREY .. "not in any goal's top 10|r")
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(src, 0.8, 0.8, 0.8, true)
@@ -343,7 +345,7 @@ local function onTooltip(tt)
       tt:AddLine(p[3] .. "In your plan: " .. p[1] .. "|r")
     end
   else
-    tt:AddLine(PINK .. "Bulwark|r")
+    tt:AddLine(PINK .. "Leon's Academy|r")
     local xr = DB.cfg.tips and NS.crossRef and NS.crossRef(link)
     if xr then tt:AddLine(xr, 0.8, 0.8, 0.8, true) end
   end
@@ -506,7 +508,7 @@ boxBtn:SetPoint("BOTTOMRIGHT", -14, 12)
 
 local function openBox(mode, title, help, body, onImport)
   if mode == "paste" then
-    box.title:SetText(title or "Bulwark")
+    box.title:SetText(title or "Leon's Academy")
     box.help:SetText(help or "Paste with Ctrl+V.")
     edit:SetText(body or "")
     boxBtn:SetText("Import")
@@ -520,7 +522,7 @@ local function openBox(mode, title, help, body, onImport)
     return
   end
   if mode == "text" then
-    box.title:SetText(title or "Bulwark")
+    box.title:SetText(title or "Leon's Academy")
     box.help:SetText(help or "Press Ctrl+C to copy.")
     edit:SetText(body or "")
     boxBtn:SetText("Done")
@@ -531,7 +533,7 @@ local function openBox(mode, title, help, body, onImport)
     return
   end
   if mode == "export" then
-    box.title:SetText("Bulwark: copy to the web planner")
+    box.title:SetText("Leon's Academy: copy to the web planner")
     box.help:SetText("Press Ctrl+C to copy, then paste it into Bulwark on the web (Talents & setup, Addon sync). It holds your equipped gear and every planned item you've collected.")
     edit:SetText(exportString())
     boxBtn:SetText("Done")
@@ -540,7 +542,7 @@ local function openBox(mode, title, help, body, onImport)
     edit:SetFocus()
     edit:HighlightText()
   else
-    box.title:SetText("Bulwark: paste from the web planner")
+    box.title:SetText("Leon's Academy: paste from the web planner")
     box.help:SetText("In Bulwark on the web, press Copy for the addon (Talents & setup, Addon sync), then paste here with Ctrl+V.")
     edit:SetText("")
     boxBtn:SetText("Import")
@@ -623,12 +625,36 @@ function W.defaults(g)
   local w = copy(G.w or {})
   if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
   local after = G.defAfter or 0
-  local df = G.keepDef and 1 or after
+  local df = G.keepDef and (G.defToCap or 1) or after
   if df ~= 0 then w.df = df end
   if after ~= 0 then w.dfx = after end
   if w.ex and G.role == "tank" then w.ex2 = w.ex / 2 end
   return w
 end
+-- the goals your spec shows, in order: {key, label}; Avoid goes with Protection, Custom with every spec
+function W.forSpec(specKey)
+  local out, last = {}, {}
+  for _, k in ipairs(D.goalOrder or {}) do
+    local G = D.goals[k]
+    if G and (G.spec == specKey or G.spec == "any" or not G.spec) then
+      table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
+      if specKey == "protection" and k == "dungeon" then table.insert(out, {"avoid", "Avoid"}) end
+    end
+  end
+  for _, e in ipairs(last) do table.insert(out, e) end
+  return out
+end
+function W.specKey() return NS.spec and NS.spec().key or "protection" end
+-- the goal picked for your spec (each spec remembers its own)
+function W.current()
+  local sk = W.specKey()
+  local list = W.forSpec(sk)
+  DB.cfg.goals = DB.cfg.goals or {}
+  local g = DB.cfg.goals[sk]
+  for _, e in ipairs(list) do if e[1] == g then return g, list end end
+  return list[1] and list[1][1] or "custom", list
+end
+function W.pick(g) DB.cfg.goals = DB.cfg.goals or {}; DB.cfg.goals[W.specKey()] = g; DB.cfg.goal = g end
 function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
 function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
 function W.caps() return DB.cfg.caps ~= false end
@@ -822,7 +848,7 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
       pcall(NS.ui.minimap)
       if DB.cfg.firstOpen then DB.cfg.firstOpen = nil; NS.ui.open("loadout") end
     end
-    say("loaded. /blw opens Bulwark (or click the shield on your minimap).")
+    say("loaded. /lab opens Leon's Academy (or click the shield on your minimap).")
     refreshPanel()
   elseif event == "BAG_UPDATE_DELAYED" then
     if scanOwned(true) > 0 then refreshFarm() end
@@ -846,11 +872,11 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
 end)
 
 -- ---------------------------------------------------------------- slash commands
-SLASH_BULWARK1, SLASH_BULWARK2 = "/bulwark", "/blw"
+SLASH_BULWARK1, SLASH_BULWARK2, SLASH_BULWARK3 = "/lab", "/blw", "/bulwark"
 local slash
 SlashCmdList.BULWARK = function(msg)
   local ok, err = pcall(slash, msg)
-  if not ok then report("/bulwark", err) end
+  if not ok then report("/lab", err) end
 end
 slash = function(msg)
   if not DB then initDB() end
@@ -863,7 +889,7 @@ slash = function(msg)
     say(DB.cfg.panel and "small Defense panel shown (drag to move)." or "small Defense panel hidden.")
   elseif cmd == "check" or cmd == "accuracy" then
     local txt = NS.Live.report()
-    openBox("text", "Bulwark: accuracy check", "Bulwark's item data against the game's, for what you're wearing. Ctrl+C to copy.", txt)
+    openBox("text", "Leon's Academy: accuracy check", "Leon's Academy's item data against the game's, for what you're wearing. Ctrl+C to copy.", txt)
   elseif cmd == "stats" or cmd == "sheet" then
     if NS.ui then NS.ui.sheet() end
   elseif cmd == "suggest" or cmd == "sync" or cmd == "loadout" then
@@ -873,6 +899,17 @@ slash = function(msg)
     panel:ClearAllPoints(); panel:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
     if NS.ui then NS.ui.open() end
     refreshPanel(); say("window and panel moved back to the middle of the screen.")
+  elseif cmd == "talents" or cmd == "talent" then
+    if NS.ui then NS.ui.open("talents") end
+  elseif cmd == "spec" then
+    local cfg = DB.cfg
+    cfg.spec = cfg.spec or {}
+    local cls = select(2, UnitClass("player"))
+    if arg == "auto" or arg == "" then cfg.spec[cls] = nil else cfg.spec[cls] = tonumber(arg) end
+    refreshAll()
+    if NS.spec then local sp = NS.spec(); say("spec: " .. sp.name .. (sp.auto and " (from your talent points)" or " (picked)") .. ".") end
+  elseif cmd == "settings" or cmd == "options" then
+    if NS.ui then NS.ui.open("settings") end
   elseif cmd == "weights" or cmd == "ep" then
     if NS.ui then NS.ui.open("weights") end
   elseif cmd == "farm" or cmd == "runs" then
@@ -906,15 +943,15 @@ slash = function(msg)
     say("item tooltips " .. (DB.cfg.tips and "on." or "off."))
   else
     say("commands:")
-    say("/bulwark  open or close the Bulwark window")
-    say("/bulwark farm, suggest, sync  open the window on that tab; /bulwark stats opens the stat sheet")
-    say("/bulwark mini  show or hide the small Defense panel; /bulwark reset recentres both")
-    say("/bulwark import  paste your plan from the web planner")
-    say("/bulwark export  copy your gear and collection to the web planner")
-    say("/bulwark equip  put on your plan's gear from your bags")
-    say("/bulwark weights  edit, export or import stat weights")
-    say("/bulwark cleared [dungeon]  toggle today's clear (default: where you are)")
-    say("/bulwark boss 62 or 63, /bulwark precision 0-3, /bulwark tips")
+    say("/lab  open or close the window")
+    say("/lab talents, farm, weights, sync, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
+    say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
+    say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
+    say("/lab import, /lab export  plan in from, gear out to, the web planner")
+    say("/lab cleared [dungeon]  toggle today's clear (default: where you are)")
+    say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
+    say("/blw and /bulwark still work.")
   end
 end
 end -- main
@@ -924,5 +961,5 @@ if not ok then
   LOADERR = err
   local f = CreateFrame("Frame")
   f:RegisterEvent("PLAYER_LOGIN")
-  f:SetScript("OnEvent", function() print(PINKC .. "Bulwark|r failed to load: " .. tostring(err)) end)
+  f:SetScript("OnEvent", function() print(PINKC .. "Leon's Academy|r failed to load: " .. tostring(err)) end)
 end

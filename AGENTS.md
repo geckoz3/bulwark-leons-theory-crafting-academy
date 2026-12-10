@@ -10,9 +10,9 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/goals.json` defines the optimiser goals for both the web planner (copied into `web/index.html` as `GOALDEF`)
   and the addon (ranks in `Data.lua`). Change it, then rebuild `Data.lua` and re-inject `GOALDEF` into the page.
-- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
-  table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Sheet.lua` builds the stat sheet and the Stat
-  weights page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
+- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
+  table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
+  (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
 
 ## Rules that bite
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 (2026-12-10)
+- `/lab` is the command (`/blw` and `/bulwark` still work); the addon calls itself Leon's Academy everywhere.
+- **Spec**: read from your talent points (or picked) at the top of Character; each spec shows its own goals and remembers its pick. Protection: EHP, Threat, Dungeon, Avoid, Custom. Retribution: DPS (Unsealed Wrath) and Holy Shock, both WoWSims Forever. Holy: Healing, Shockadin. Aggressive Threat is gone (it was Threat without survival).
+- **Custom** starts as 440 Defense: Defense first until crit immune, then survival.
+- **Talents page**: your class's three trees from the game, current and a plan you click (more or fewer ranks), points against what you can spend, export as text.
+- Sidebar: Character, Talents, Farm (was Best runs); Stat weights, Sync, Settings (Sync and Settings are separate pages now).
+- Stat sheet: paper DPS, swing, weapon skill, durability and item level now show (a helper kept only the first number the game returned). Talents tab lists every talent you have for any class; Healing lists your class's heals; Auto role uses your spec.
+- New file (`Talents.lua`): restart the game after updating.
+
 ## 2.5.2 (2026-12-10)
 - WoWSims Forever is the default: EHP, Threat and Aggressive Threat now use WoWSims' simmed Protection weights (survival, both, threat), Retribution its shipped preset.
 - Item tooltips show OneForAll's pre-raid BiS ranks for your class (read live through OneForAll's public API).

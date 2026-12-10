@@ -34,7 +34,7 @@ def goal(g, s):
         v = sum(w * s.get(k, 0) for k, w in G["w"].items())
         v += G["hit"] * s.get("hi", 0)
         # tank goals hold the Defense cap, so Defense counts towards them
-        v += s.get("df", 0) * (1.0 if G["keepDef"] else G["defAfter"])
+        v += s.get("df", 0) * (G.get("defToCap", 1.0) if G["keepDef"] else G["defAfter"])
         return v
     if g == "avoid":
         # avoidance against a boss: each Defense point is 0.04% each to miss, dodge, parry and block; 20 Agility is 1% dodge
