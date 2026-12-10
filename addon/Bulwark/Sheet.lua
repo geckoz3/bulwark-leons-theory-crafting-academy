@@ -134,7 +134,7 @@ local function snapshot()
   local cls = select(2, UnitClass("player")) or "PALADIN"
   local x = {t = t, r = r, cls = cls, boss = NS.DB().cfg.boss}
   x.str, x.agi, x.sta, x.int, x.spi = r.str or 0, r.agi or 0, r.sta or 0, r.int or 0, r.spi or 0
-  x.perSta = V(UnitHPPerStamina, "player") or 10
+  x.perSta = V(UnitHPPerStamina, "player") or 15
   local dfa = V(GetDodgeChanceFromAttribute)
   x.dodgeFromAgi = dfa and dfa * 100 or x.agi / 20
   x.critFromAgi = V(GetCritChanceFromAgility, "player") or V(GetCritChanceFromStat, 2, x.agi) or x.agi / 20

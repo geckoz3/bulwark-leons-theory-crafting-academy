@@ -58,7 +58,7 @@ function Live.read(bossLevel)
   put("hit", (mh or mhPct) and ((mh or 0) + (mhPct or 0)) or nil)
   local sh, shPct = crBonus("CR_HIT_SPELL"), V(GetSpellHitModifier)
   put("spellHit", (sh or shPct) and ((sh or 0) + (shPct or 0)) or nil)
-  put("ex", V(GetExpertisePercent) or crBonus("CR_EXPERTISE"))
+  put("ex", crBonus("CR_EXPERTISE") or V(GetExpertise))
   put("mcrit", V(GetCritChance)); put("scrit", V(GetSpellCritChance, 2))
   local _, eff = V(UnitArmor, "player"); put("armor", eff)
   put("bv", V(GetShieldBlock))
@@ -211,7 +211,7 @@ end
 local function sameItem(a, b) return a and b and a:match("item:[%-%d:]+") == b:match("item:[%-%d:]+") end
 
 -- Per-point conversions, live where the game says (Forever has these calls), Classic's rules otherwise.
-local function hpPerStamina() return V(UnitHPPerStamina, "player") or 10 end
+local function hpPerStamina() return V(UnitHPPerStamina, "player") or 15 end -- 15 since the 2026-12-01 server change
 local function dodgePerAgility(agi)
   local d = V(GetDodgeChanceFromAttribute)
   if d and agi and agi > 0 then return d * 100 / agi end
