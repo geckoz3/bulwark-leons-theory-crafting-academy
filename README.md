@@ -7,7 +7,7 @@ The project's code name is **Bulwark** (the addon folder, `/blw`, saved data `Bu
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The WoW addon. Window (`/blw`), stat sheet, item tooltips, best runs, OneForAll / EllesmereUI integration. |
+| `addon/Bulwark/` | The WoW addon. Window (`/blw`), tabbed stat sheet, editable stat weights with export and import, item tooltips, best runs, OneForAll / EllesmereUI integration. |
 | `web/` | The gear planner page, its item data, and the offline launcher (`Start Bulwark.bat`). |
 | `tools/` | Builds the item data: `build_items.py` (web) and `build_addon_data.py` (addon). `goals.json` is shared by both. |
 | `tests/` | Addon tests that run outside the game, on a mock of the WoW API. |

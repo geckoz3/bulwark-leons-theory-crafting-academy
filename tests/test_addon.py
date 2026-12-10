@@ -113,6 +113,42 @@ errs = list(L.eval("__sheetErr").values())
 check("stat sheet: every tab and role draws", not errs, "; ".join(errs)[:600])
 check("stat sheet frame exists", bool(L.eval("_G.BulwarkStatSheet")), "")
 
+# 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
+r = L.execute("""local NS = ...
+local W, I = NS.W, NS.I
+local same, total = 0, 0
+for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
+  for _, slot in ipairs({"head", "chest", "finger", "trinket", "shield"}) do
+    for _, e in ipairs(W.top(g, slot)) do
+      total = total + 1
+      if I[e.key].r and I[e.key].r[g] == e.n then same = same + 1 end
+    end
+  end
+end
+NS.DB().weights = {}
+local before = W.top("custom", "head")[1].key
+W.set("custom", "st", 0); W.set("custom", "sp", 50)
+local after = W.top("custom", "head")[1]
+local spTop = (I[after.key].st.sp or 0) > 0
+local s1 = W.export("custom")
+W.reset("custom")
+local ok1 = W.import("custom", s1)
+local roundtrip = W.export("custom") == s1
+local ok2, msg2 = W.import("custom", '( Pawn: v1: "Test": Stamina=1, HitRating=2, CritRating=1, Foo=3 )')
+local w = W.get("custom")
+local pawn = ok2 and w.st == 1 and w.hi == 20 and w.cr == 14 and msg2:find("Foo") ~= nil
+local bad = W.import("custom", "hello")
+W.reset("custom")
+return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad, W.edited("custom")
+""", ns)
+same, total, spTop, moved, rt, pawn, rejects, still = r
+check("weights: defaults give the build's ranks", total > 0 and same / total > 0.9, f"{same}/{total}")
+check("weights: an edit re-ranks items", spTop and moved, f"{spTop} {moved}")
+check("weights: export and import round-trip", rt, "")
+check("weights: Pawn strings scale ratings to percent", pawn, "")
+check("weights: junk strings are refused, reset clears edits", rejects and not still, "")
+L.execute("local NS = ...; NS.ui.open('weights'); NS.weightsPage.sel = 'holy'; NS.weightsPage.draw()", ns)
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

@@ -57,6 +57,7 @@ local function initDB()
   DB.pri = DB.pri or {}
   DB.owned = DB.owned or {}
   DB.cleared = DB.cleared or {}
+  DB.weights = DB.weights or {}
   DB.cfg = DB.cfg or {}
   if not DB.cfg.ui2 then DB.cfg.ui2 = 1; DB.cfg.panel = false; DB.cfg.firstOpen = true end
   local c = DB.cfg
@@ -322,7 +323,8 @@ local function onTooltip(tt)
   if DB.cfg.tips and it then
     local ranked = {}
     for _, g in ipairs(GOALKEYS) do
-      if it.r and it.r[g] and it.r[g] <= 10 then table.insert(ranked, {it.r[g], g}) end
+      local n = NS.W.rank(key, g)
+      if n and n <= 10 then table.insert(ranked, {n, g}) end
     end
     table.sort(ranked, function(a, b) return a[1] < b[1] end)
     local rk = {}
@@ -498,7 +500,21 @@ local boxBtn = CreateFrame("Button", nil, box, "UIPanelButtonTemplate")
 boxBtn:SetSize(120, 24)
 boxBtn:SetPoint("BOTTOMRIGHT", -14, 12)
 
-local function openBox(mode, title, help, body)
+local function openBox(mode, title, help, body, onImport)
+  if mode == "paste" then
+    box.title:SetText(title or "Bulwark")
+    box.help:SetText(help or "Paste with Ctrl+V.")
+    edit:SetText(body or "")
+    boxBtn:SetText("Import")
+    boxBtn:SetScript("OnClick", function()
+      local ok, msg = onImport(edit:GetText())
+      say(ok and (GREEN .. msg .. "|r") or (RED .. msg .. "|r"))
+      if ok then box:Hide() end
+    end)
+    box:Show()
+    edit:SetFocus()
+    return
+  end
   if mode == "text" then
     box.title:SetText(title or "Bulwark")
     box.help:SetText(help or "Press Ctrl+C to copy.")
@@ -575,10 +591,141 @@ local function equipPlan()
   step()
 end
 
+-- ---------------------------------------------------------------- stat weights
+-- A goal's weights are one flat table: points per stat as items carry it (hit, crit, expertise, dodge, parry and block
+-- per 1%, the rest per point). Defaults come from tools/goals.json; your edits (DB.weights) replace a goal's table.
+-- Item rankings are worked out here from whichever weights are in force, so an edit re-ranks everything.
+local W = {}
+W.STATS = {
+  {"st", "Stamina"}, {"hp", "Health"}, {"ar", "Armor"}, {"ba", "Bonus armor"}, {"df", "Defense", "per point"},
+  {"dg", "Dodge", "per 1%"}, {"pa", "Parry", "per 1%"}, {"bl", "Block", "per 1%"}, {"bv", "Block value"},
+  {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"hi", "Hit", "per 1%"}, {"cr", "Crit", "per 1%"},
+  {"ex", "Expertise", "per 1%"}, {"sp", "Spell damage"}, {"hd", "Holy damage"}, {"hl", "Healing"}, {"in", "Intellect"},
+  {"sv", "Spirit"}, {"mp", "Mana per 5"}, {"h5", "Health per 5"},
+}
+W.KNOWN = {}
+for _, st in ipairs(W.STATS) do W.KNOWN[st[1]] = st end
+W.EDITABLE = {}
+for _, k in ipairs(D.goalOrder or {}) do if D.goals[k] then table.insert(W.EDITABLE, k) end end
+local ARMORSLOT = {head = true, shoulder = true, chest = true, wrist = true, hands = true, waist = true, legs = true, feet = true}
+function W.defaults(g)
+  if g == "avoid" then return {df = 0.16, dg = 1, pa = 1, bl = 1, ag = 0.05} end
+  local G = D.goals and D.goals[g]
+  if not G then return {} end
+  local w = copy(G.w or {})
+  if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
+  local df = G.keepDef and 1 or (G.defAfter or 0)
+  if df ~= 0 then w.df = (w.df or 0) + df end
+  return w
+end
+function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
+function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
+local wcache = {}
+local function changed(g) wcache[g] = nil; if NS.refreshAll then NS.refreshAll() end end
+function W.set(g, k, v)
+  local c = DB.weights[g] or W.defaults(g)
+  c[k] = (v and v ~= 0) and v or nil
+  DB.weights[g] = c
+  changed(g)
+end
+function W.setAll(g, w) DB.weights[g] = w; changed(g) end
+function W.reset(g) DB.weights[g] = nil; changed(g) end
+function W.setPlate(on) DB.cfg.customPlate = on; changed("custom") end
+function W.score(it, g)
+  local s = it and it.st
+  if not s then return 0 end
+  local v = 0
+  for k, w in pairs(W.get(g)) do v = v + w * (s[k] or 0) end
+  return v
+end
+local function eligible(it, g)
+  if it.raid or it.g == "PvP" then return false end
+  local G = D.goals and D.goals[g]
+  local plateOnly = g == "avoid" or (G and G.role == "tank")
+  if g == "custom" then plateOnly = DB.cfg.customPlate ~= false end
+  if plateOnly and ARMORSLOT[it.s] and it.a and it.a ~= 4 then return false end
+  return true
+end
+-- the best 15 items for a slot type under a goal: {key, v, n}
+function W.top(g, slot)
+  wcache[g] = wcache[g] or {}
+  local l = wcache[g][slot]
+  if l then return l end
+  l = {}
+  for key, it in pairs(I) do
+    if it.s == slot and eligible(it, g) then
+      local v = W.score(it, g)
+      if v > 0 then table.insert(l, {key = key, v = v, df = it.st and it.st.df or 0}) end
+    end
+  end
+  table.sort(l, function(a, b) if a.v ~= b.v then return a.v > b.v end; if a.df ~= b.df then return a.df > b.df end; return a.key < b.key end)
+  for i = #l, 16, -1 do l[i] = nil end
+  for i, e in ipairs(l) do e.n = i end
+  wcache[g][slot] = l
+  return l
+end
+function W.rank(key, g)
+  local it = I[key]
+  if not it then return nil end
+  for _, e in ipairs(W.top(g, it.s)) do if e.key == key then return e.n end end
+end
+
+-- Sharing: "LeonsAcademy:1:<goal>:<name>:st=1,hi=12,..." Pawn strings work too: ( Pawn: v1: "Name": Stamina=1, HitRating=1.2 )
+-- Pawn's rating weights are per rating point; Forever's items carry hit, crit and the rest as percent, so they're scaled up
+-- by the rating per 1% at level 60 (OneForAll's and WoWSims Forever's numbers; expertise per WoWSims).
+local PAWN = {
+  strength = {"sr"}, agility = {"ag"}, stamina = {"st"}, intellect = {"in"}, spirit = {"sv"}, armor = {"ar"}, bonusarmor = {"ba"},
+  ap = {"ap"}, attackpower = {"ap"}, spelldamage = {"sp"}, spellpower = {"sp"}, holyspelldamage = {"hd"}, holydamage = {"hd"},
+  healing = {"hl"}, mp5 = {"mp"}, hp5 = {"h5"}, health = {"hp"}, blockvalue = {"bv"},
+  defenserating = {"df"}, defense = {"df"}, hitrating = {"hi", 10}, hit = {"hi"}, critrating = {"cr", 14}, crit = {"cr"},
+  expertiserating = {"ex", 10}, expertise = {"ex"}, dodgerating = {"dg", 12}, dodge = {"dg"}, parryrating = {"pa", 15}, parry = {"pa"},
+  blockrating = {"bl", 5}, block = {"bl"}, blockchance = {"bl"},
+}
+local function num(v) local x = math.floor(v * 1000 + 0.5) / 1000; return (x == math.floor(x)) and tostring(math.floor(x)) or tostring(x) end
+function W.export(g)
+  local w = W.get(g)
+  local parts = {}
+  for _, st in ipairs(W.STATS) do if w[st[1]] then table.insert(parts, st[1] .. "=" .. num(w[st[1]])) end end
+  local name = (D.goals[g] and D.goals[g].name or g):gsub("[:,]", " ")
+  return "LeonsAcademy:1:" .. g .. ":" .. name .. ":" .. table.concat(parts, ",")
+end
+-- returns weights, name (or nil, why) and a list of names it skipped
+function W.parse(str)
+  str = (str or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  local w, skipped, n = {}, {}, 0
+  local g, name, body = str:match("^LeonsAcademy:%d+:([^:]*):([^:]*):(.*)$")
+  if body then
+    for k, v in body:gmatch("([%a%d]+)%s*=%s*(%-?[%d%.]+)") do
+      if W.KNOWN[k] then w[k] = tonumber(v); n = n + 1 else table.insert(skipped, k) end
+    end
+    if n == 0 then return nil, "no weights in that string" end
+    return w, name, skipped
+  end
+  local pname, pbody = str:match('Pawn:%s*v%d+:%s*"([^"]*)"%s*:(.*)')
+  if pbody then
+    for k, v in pbody:gmatch("([%a%d]+)%s*=%s*(%-?[%d%.]+)") do
+      local m = PAWN[k:lower()]
+      if m then w[m[1]] = (w[m[1]] or 0) + tonumber(v) * (m[2] or 1); n = n + 1 else table.insert(skipped, k) end
+    end
+    if n == 0 then return nil, "no stats Leon's Academy knows in that Pawn string" end
+    return w, pname, skipped
+  end
+  return nil, "that isn't a Leon's Academy or Pawn weights string"
+end
+function W.import(g, str)
+  local w, name, skipped = W.parse(str)
+  if not w then return false, name end
+  W.setAll(g, w)
+  local msg = string.format("%s weights now from %s", D.goals[g] and D.goals[g].name or g, (name and name ~= "") and ('"' .. name .. '"') or "your string")
+  if skipped and #skipped > 0 then msg = msg .. " (skipped: " .. table.concat(skipped, ", ") .. ")" end
+  return true, msg
+end
+
 -- ---------------------------------------------------------------- shared with UI.lua
 NS.D, NS.I, NS.SLOTS, NS.SLOTBYKEY, NS.slotType = D, I, SLOTS, SLOTBYKEY, slotType
 NS.LAB, NS.LABORDER, NS.PCT, NS.PRI = LAB, LABORDER, PCT, PRI
 NS.DB = function() return DB end
+NS.W = W
 NS.f1, NS.now, NS.say = f1, now, say
 NS.keyFromLink, NS.equippedKeys, NS.itemTotals, NS.liveStats = keyFromLink, equippedKeys, itemTotals, liveStats
 NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
@@ -671,6 +818,8 @@ slash = function(msg)
     panel:ClearAllPoints(); panel:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
     if NS.ui then NS.ui.open() end
     refreshPanel(); say("window and panel moved back to the middle of the screen.")
+  elseif cmd == "weights" or cmd == "ep" then
+    if NS.ui then NS.ui.open("weights") end
   elseif cmd == "farm" or cmd == "runs" then
     if NS.ui then NS.ui.open("runs") end
   elseif cmd == "import" then
@@ -708,6 +857,7 @@ slash = function(msg)
     say("/bulwark import  paste your plan from the web planner")
     say("/bulwark export  copy your gear and collection to the web planner")
     say("/bulwark equip  put on your plan's gear from your bags")
+    say("/bulwark weights  edit, export or import stat weights")
     say("/bulwark cleared [dungeon]  toggle today's clear (default: where you are)")
     say("/bulwark boss 62 or 63, /bulwark precision 0-3, /bulwark tips")
   end

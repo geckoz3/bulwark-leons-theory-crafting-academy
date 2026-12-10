@@ -512,28 +512,10 @@ local GOALOK = {}
 for _, g in ipairs(GOALS) do GOALOK[g[1]] = true end
 local OLDGOAL = {def = "ehp", hp = "ehp", holy = "threat", spell = "threat"}
 local function gscore(it, g)
-  local s = it and it.st or {}
-  if g == "avoid" then
-    local v = 0.16 * (s.df or 0) + (s.dg or 0) + (s.pa or 0) + (s.bl or 0) + (s.ag or 0) / 20
-    return math.floor(v * 100 + 0.5) / 100, "% avoid"
-  end
-  local G = GD[g]
-  if not G then return 0, "" end
-  local v = (G.hit or 0) * (s.hi or 0) + (s.df or 0) * (G.keepDef and 1 or (G.defAfter or 0))
-  for k, w in pairs(G.w or {}) do v = v + w * (s[k] or 0) end
+  local v = NS.W.score(it, g)
+  if g == "avoid" then return math.floor(v * 100 + 0.5) / 100, "% avoid" end
   return math.floor(v + 0.5), "pts"
 end
-local TOP = {}
-for key, it in pairs(I) do
-  if it.r then
-    for g, n in pairs(it.r) do
-      TOP[g] = TOP[g] or {}
-      TOP[g][it.s] = TOP[g][it.s] or {}
-      table.insert(TOP[g][it.s], {n = n, key = key})
-    end
-  end
-end
-for _, bySlot in pairs(TOP) do for _, l in pairs(bySlot) do table.sort(l, function(a, b) return a.n < b.n end) end end
 
 local RX = 452 + 14
 local RW = MW - RX
@@ -648,7 +630,7 @@ local function drawRight()
   local pit = pk and I[pk]
   rLines[2].ic:SetTexture(pit and iconOf(pit.id) or emptyTex(sel))
   rLines[2].t:SetText(pit and (qhex(pit.q) .. pit.n .. "|r") or (GREY .. "nothing planned|r"))
-  local list = (TOP[goal] and TOP[goal][NS.slotType(sel)]) or {}
+  local list = NS.W.top(goal, NS.slotType(sel))
   local base = gscore(pit, goal)
   local y = 0
   for i, e in ipairs(list) do
@@ -1116,6 +1098,11 @@ local kit = {tex = tex, border = border, setBorder = setBorder, text = text, car
   bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
   showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
 local function makeSheet(parent, w, h, opts) return NS.makeSheet(kit, parent, w, h, opts) end
+-- the stat weights page (Sheet.lua builds it)
+do
+  local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
+  NS.makeWeightsPage(kit, pw, MW, MH)
+end
 local SHW = 372
 local setSheet
 local flyout = makeSheet(win, SHW, H - 24, {name = "BulwarkStatSheet", closeText = "<", onClose = function() setSheet(false) end})
@@ -1164,7 +1151,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", settings = "sync", stats = "defense"}
+local ALIAS = {loadout = "char", suggest = "char", character = "char", farm = "runs", settings = "sync", stats = "defense", weight = "weights", ep = "weights"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

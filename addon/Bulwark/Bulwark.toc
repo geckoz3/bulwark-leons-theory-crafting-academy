@@ -2,7 +2,7 @@
 ## Title: |cfff48cbaLeon's Academy|r
 ## Notes: Protection Paladin theorycrafting (Bulwark): live Defense and stat sheet, gear goals, item comparisons, best-run farm list, plan sync with the web planner.
 ## Author: geckoz3
-## Version: 2.3.0
+## Version: 2.4.0
 ## SavedVariablesPerCharacter: BulwarkDB
 ## OptionalDeps: OneForAll, EllesmereUI
 ## X-Credits: Item data from the WoWSims Forever database (MIT, github.com/wowsims/forever); drop chances from Wowhead loot data.

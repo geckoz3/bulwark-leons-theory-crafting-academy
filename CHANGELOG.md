@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 (2026-12-10)
+- Stat weights page (`/blw weights`): edit any goal's weights, Export a string to share, Import a Leon's Academy or Pawn string, Reset to default.
+- New Custom goal for your own or imported weights, with a plate-only switch.
+- Rankings (top picks, tooltip ranks) are worked out in game from the weights in force, so an edit re-ranks everything.
+- Fix: Dungeon, Holy and Shockadin valued health per 5 where they meant mana per 5.
+
 ## 2.3.0 (2026-12-10)
 - New stat sheet (Sheet.lua) with tabs: Overview, Defense, Offense, Healing, Gear, Talents, and a "Show as" role (Auto, Tank, Melee, Caster, Healer) that picks the headline tiles.
 - Overview: what each attribute gives you, what +10 of each gets you, and your plan against what you wear.

@@ -606,7 +606,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     end
     local chips = {}
     local ORDER = {{"sr", "Str"}, {"ag", "Agi"}, {"st", "Sta"}, {"in", "Int"}, {"sv", "Spi"}, {"sp", "SP"}, {"hd", "Holy"}, {"hl", "Healing"},
-      {"hi", "Hit", true}, {"cr", "Crit", true}, {"ex", "Exp", true}, {"df", "Def"}, {"dg", "Dodge", true}, {"pa", "Parry", true}, {"bl", "Block", true}, {"bv", "Block value"}, {"mp5", "MP5"}, {"ar", "Armor"}}
+      {"hi", "Hit", true}, {"cr", "Crit", true}, {"ex", "Exp", true}, {"df", "Def"}, {"dg", "Dodge", true}, {"pa", "Parry", true}, {"bl", "Block", true}, {"bv", "Block value"}, {"mp", "MP5"}, {"ar", "Armor"}}
     for _, o2 in ipairs(ORDER) do
       local v = sum[o2[1]]
       if v and v ~= 0 then table.insert(chips, (o2[3] and (string.format("+%.1f%%", v)) or ("+" .. n0(v))) .. " " .. o2[2]) end
@@ -742,5 +742,131 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Bulwark stat sheet: " .. tostring(err)) end
   end
   f:HookScript("OnShow", o.draw)
+  return o
+end
+
+-- ---------------------------------------------------------------- the stat weights page
+-- Every goal's weights, editable. Edits re-rank every item at once (the planner, the tooltips).
+-- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string.
+function NS.makeWeightsPage(K, P, W0, H0)
+  local C, W, D = K.C, NS.W, NS.D
+  local o = {sel = "custom"}
+  local LW = 250
+  local left = K.card(P, LW, H0, C.card)
+  left:SetPoint("TOPLEFT", 0, 0)
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Stat weights")
+  local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
+  ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: the planner's top picks and the ranks in item tooltips.")
+  local gb = {}
+  for i, g in ipairs(W.EDITABLE) do
+    local G = D.goals[g]
+    local b = K.button(left, "", LW - 32, 24)
+    b:SetPoint("TOPLEFT", 16, -110 - (i - 1) * 27)
+    b.g = g
+    b:SetScript("OnClick", function() o.sel = g; o.draw() end)
+    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(G.name); GameTooltip:AddLine(G.desc or "", 1, 1, 1, true); GameTooltip:Show() end)
+    b:SetScript("OnLeave", K.hideTip)
+    gb[g] = b
+  end
+  local plate = K.button(left, "", LW - 32, 24)
+  plate:SetPoint("TOPLEFT", 16, -110 - #W.EDITABLE * 27 - 10)
+  plate:SetScript("OnClick", function() W.setPlate(NS.DB().cfg.customPlate == false); o.draw() end)
+  local pn = K.text(left, 10, C.mute); pn:SetPoint("TOPLEFT", plate, "BOTTOMLEFT", 0, -6); pn:SetWidth(LW - 32); pn:SetWordWrap(true)
+  pn:SetText("Custom ranks plate only for tanks; turn it off to rank any armor for another role.")
+
+  local RW = W0 - LW - 14
+  local right = K.card(P, RW, H0, C.card)
+  right:SetPoint("TOPLEFT", LW + 14, 0)
+  local rt = K.text(right, 20, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 16, -14)
+  local rs = K.text(right, 10, C.mute); rs:SetPoint("TOPLEFT", rt, "BOTTOMLEFT", 1, -2)
+  local rd = K.text(right, 11, C.mute); rd:SetPoint("TOPLEFT", 16, -62); rd:SetWidth(RW - 32); rd:SetWordWrap(true)
+  local hd = K.text(right, 10, C.mute); hd:SetPoint("TOPLEFT", 16, -96); hd:SetText("STAT")
+  local colW = (RW - 32 - 16) / 2
+  local hd2 = K.text(right, 10, C.mute); hd2:SetPoint("TOPLEFT", 16 + colW + 16, -96); hd2:SetText("STAT")
+  for _, x in ipairs({16 + colW - 96, 16 + colW + 16 + colW - 96}) do
+    local a = K.text(right, 10, C.mute); a:SetPoint("TOPLEFT", x, -96); a:SetText("WEIGHT")
+    local b = K.text(right, 10, C.mute); b:SetPoint("TOPLEFT", x + 64, -96); b:SetText("WAS")
+  end
+  local rows = {}
+  local perCol = math.ceil(#W.STATS / 2)
+  for i, st in ipairs(W.STATS) do
+    local col, rr = math.floor((i - 1) / perCol), (i - 1) % perCol
+    local x, y = 16 + col * (colW + 16), -114 - rr * 25
+    local r = CreateFrame("Frame", nil, right); r:SetSize(colW, 23); r:SetPoint("TOPLEFT", x, y)
+    r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 6, 0)
+    r.l:SetText(st[2] .. (st[3] and ("  |cff8a8a8a" .. st[3] .. "|r") or ""))
+    local e = CreateFrame("EditBox", nil, r)
+    e:SetSize(58, 19); e:SetPoint("RIGHT", -38, 0)
+    e:SetFont(K.FONT, 12, ""); e:SetJustifyH("RIGHT"); e:SetAutoFocus(false); e:SetTextInsets(4, 4, 0, 0)
+    e:SetTextColor(C.text[1], C.text[2], C.text[3])
+    e.bg = K.tex(e, "BACKGROUND", C.card2); e.bg:SetAllPoints()
+    K.border(e, C.line, 0.35)
+    e.k = st[1]
+    local function apply(self)
+      local v = tonumber(((self:GetText() or ""):gsub(",", ".")))
+      local cur = W.get(o.sel)[self.k] or 0
+      if v and v ~= cur then W.set(o.sel, self.k, v) end
+      o.draw()
+    end
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEditFocusLost", apply)
+    e:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+    e:SetScript("OnTabPressed", function(self) self:ClearFocus(); local nx = rows[i + 1] or rows[1]; nx.e:SetFocus() end)
+    r.e = e
+    r.d = K.text(r, 10, C.mute); r.d:SetPoint("RIGHT", -4, 0); r.d:SetJustifyH("RIGHT")
+    rows[i] = r
+  end
+  local by = -114 - perCol * 25 - 14
+  local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
+  note:SetText("Hit, crit, expertise, dodge, parry and block are per 1%, as items show them in Forever. Hit counts up to your cap. Tank goals give Defense 1 a point because they hold the crit cap. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
+  local btnY = by - 52
+  local bExp = K.button(right, "Export", 110, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY)
+  local bImp = K.button(right, "Import", 110, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 8, 0)
+  local bRes = K.button(right, "Reset to default", 140, 26); bRes:SetPoint("LEFT", bImp, "RIGHT", 8, 0)
+  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 8, 0)
+  local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 36); status:SetWidth(RW - 32); status:SetWordWrap(true)
+  local function nameOf(g) return D.goals[g] and D.goals[g].name or g end
+  bExp:SetScript("OnClick", function()
+    NS.openBox("text", "Leon's Academy: " .. nameOf(o.sel) .. " weights", "Ctrl+C to copy. Anyone with Leon's Academy can paste it into Stat weights, Import.", W.export(o.sel))
+  end)
+  bImp:SetScript("OnClick", function()
+    local g = o.sel
+    NS.openBox("paste", "Leon's Academy: import into " .. nameOf(g), "Paste a Leon's Academy weights string or a Pawn string (Ctrl+V). It replaces the " .. nameOf(g) .. " weights; Reset to default brings them back.", "",
+      function(str) local ok, msg = W.import(g, str); o.draw(); return ok, msg end)
+  end)
+  bRes:SetScript("OnClick", function() W.reset(o.sel); status:SetText(nameOf(o.sel) .. " is back to its default weights."); o.draw() end)
+  bCopy:SetScript("OnClick", function()
+    local src = o.sel == "ehp" and "threat" or "ehp"
+    W.setAll(o.sel, W.get(src)); status:SetText(nameOf(o.sel) .. " now starts from " .. nameOf(src) .. "'s weights."); o.draw()
+  end)
+
+  function o.draw()
+    local DB = NS.DB()
+    if not D.goals[o.sel] then o.sel = W.EDITABLE[1] end
+    local G = D.goals[o.sel]
+    for g, b in pairs(gb) do
+      b:SetLabel((D.goals[g].name or g) .. (W.edited(g) and "  |cffffd35a(edited)|r" or ""))
+      b:SetOn(g == o.sel)
+    end
+    plate:SetLabel("Custom: plate only " .. (DB.cfg.customPlate ~= false and "ON" or "OFF"))
+    plate:SetOn(DB.cfg.customPlate ~= false)
+    rt:SetText(G.name)
+    rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. (W.edited(o.sel) and "your weights" or "default weights")))
+    rd:SetText(G.desc or "")
+    local w, def = W.get(o.sel), W.defaults(o.sel)
+    for _, r in ipairs(rows) do
+      local v, d = w[r.e.k], def[r.e.k]
+      if not r.e:HasFocus() then r.e:SetText(v and tostring(math.floor(v * 1000 + 0.5) / 1000) or "") end
+      local diff = (v or 0) ~= (d or 0)
+      r.d:SetText(diff and (d and tostring(d) or "0") or "")
+      r.bg:SetColorTexture(1, 1, 1, diff and 0.08 or 0.03)
+    end
+    bCopy:SetLabel(o.sel == "ehp" and "Start from Threat" or "Start from EHP")
+    bRes:SetEnabled(W.edited(o.sel))
+  end
+  P.Refresh = function() o.draw() end
+  P:HookScript("OnShow", o.draw)
+  NS.weightsPage = o
   return o
 end
