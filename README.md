@@ -53,15 +53,16 @@ character.
    farm list.
 4. Open **Farm** to see which dungeon gives you the most of what you still need per clear.
 5. Open **Talents** to see your trees, and switch to **Plan** to plan ranks.
-6. Open the **stat sheet** (the STATS tab on the window's right edge, or **Stat sheet** in the header) for every number
+6. Open the **stat sheet** (the STATS tab on the window's right edge, or in your character screen) for every number
    the game knows about your character, explained.
 7. Hover any item anywhere: the tooltip says how it ranks and what it would change if you put it on.
 
 ## The window
 
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Sync, Settings), and at the bottom your Defense now
-and with your plan, against the crit-immune target.
+**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Sync, Settings), and at the bottom what you wear and
+your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
+spell hit for Shockadin, healing and mana for Healing.
 
 ### Character
 
@@ -113,13 +114,16 @@ character screen, and the theme. See [Settings](#settings).
 
 ## The stat sheet
 
-Open it with the **STATS** tab on the window's right edge, the **Stat sheet** header button, or `/lab stats`. It can
-also sit beside the character screen (Settings: "Stat sheet beside the character screen").
+Open it with the **STATS** tab on the window's right edge, or `/lab stats`. It also takes the place of the game's own
+stats in your character screen (Settings: "Stat sheet in the character screen"; turn "...in place of the game's
+stats" off to have it beside the window instead).
 
 Every number is read live from the game. In combat the game hides some values from addons ("secret values"); the
 sheet then keeps the last reading and says so in its subtitle.
 
-**Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles. Auto uses your spec's role (a Feral
+**Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles on every tab: Tank shows avoidance (and
+with block, and with Holy Shield up), effective health and Defense; Melee paper DPS, hit and expertise; Caster spell
+power, spell hit and spell crit; Healer healing, heal crit and regen while casting. Auto uses your spec's role (a Feral
 druid in Bear Form counts as a tank); with no talents yet it falls back to Righteous Fury, your shield and your gear.
 
 | Tab | What it shows |
@@ -128,7 +132,7 @@ druid in Bear Form counts as a tank); with no talents yet it falls back to Right
 | **Defense** | Armor and its damage reduction against your boss. The Defense skill bar (what the points over your level's cap give) and the crit-immune bar (440 vs a level 63 boss, 435 vs 62). Dodge, parry, block, block value. Resistances as coloured chips with what a boss's spells lose to each. Health regen. **When you're swung at**: where a level 60 enemy's and a raid boss's swings land (miss, dodge, parry, block, crit, crush, hit), each with avoid and avoid with block. **Uncrushable**: how far from 102.4%. |
 | **Offense** | Attack power and what it adds in DPS, crit, haste, weapon damage and swing speed, paper DPS. **Caps**: weapon skill, hit against a boss (percent and rating), expertise (percent, rating and points), and the crit cap for white hits. **Where your swings go**: miss, dodge, glance, crit and hit against a boss from behind, with real DPS after glancing. Holy damage, spell crit, spell hit, healing. |
 | **Healing** | Mana, healing, regen resting and while casting. **Your heals**: each heal your class has that you know (Paladin, Priest, Druid, Shaman) with cast time, mana, average heal, heal per second, heal per mana and casts from full. |
-| **Gear** | Item level, durability, weapon DPS. **Your items give**: everything your gear adds up to (enchants and buffs not included). **Weakest pieces**: your four lowest item levels, with your plan's pick for each. **Accuracy check**: every item you wear, the game's own stats against the addon's database. |
+| **Gear** | **Summary**: item level, durability, weapon damage, swing and DPS. **Your items give**: everything your gear adds up to (enchants and buffs not included). **Weakest pieces**: your four lowest item levels, with your plan's pick for each. **Accuracy check**: every item you wear, the game's own stats against the addon's database. |
 | **Talents** | For Paladins, **Procs and what they add**: avoidance with Holy Shield up and with a Redoubt proc; Improved Righteous Fury and Iron Creed, and the physical damage you take with them. Then, for any class, **every talent you have**, tree by tree: rank, its description at your rank (from the game, so hotfixes show), and whether it's active, passive or hidden in combat. |
 
 Click a section heading to fold it; folds are remembered.
@@ -261,7 +265,8 @@ On the **Settings** page (and in OneForAll's settings, if you use it):
 | Compare items with what you wear | on | The "Instead of ..." block |
 | Small Defense panel on screen | off | Defense / target and how often bosses crit you; drag to move |
 | Minimap button | on | Left-click opens the window, right-click the stat sheet |
-| Stat sheet beside the character screen | on | Docks the stat sheet beside the character frame |
+| Stat sheet in the character screen | on | The stat sheet shows with your character screen |
+| ...in place of the game's stats | on | It covers the game's own stats pane (off: beside the window). Turning it off brings the game's stats back |
 | Theme | Paladin | Accent colour: every class colour, plus Light's Hope, Forsaken, Blackrock, Naxxramas, Scarlet Crusade, Undermine. Reload to apply |
 | Drop weights at caps | on | On the Stat weights page; see [Stat weights](#stat-weights) |
 | Custom: plate only | on | On the Stat weights page |
@@ -298,6 +303,8 @@ Leon's Academy never writes to another addon's frames or saved data.
 - **The window or stat sheet doesn't open after an update.** An update that adds a file needs a full game restart, not
   `/reload` (2.6.0 added `Talents.lua`). If it still fails, the chat shows the error: send it with a screenshot.
 - **Defense shows 300 or "+0 from talents".** You're on a very old version: update and restart.
+- **Slot labels like "+14 Str / +20 Stam" beside your character's items** come from EllesmereUI (its character sheet's
+  "show item stats" option), not from Leon's Academy.
 - **Avoidance differs from StatSheet.** StatSheet's "avoid" is miss + dodge + parry against an enemy your own level.
   Leon's Academy shows it against your boss (0.2% less of each per level), and shows "with block" separately.
 - **An item comparison looks wrong.** Check the "Instead of" name: a ring or trinket compares with whichever of your

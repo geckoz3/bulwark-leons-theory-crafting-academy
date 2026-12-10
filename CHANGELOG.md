@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1 (2026-12-10)
+- The stat sheet takes the place of the game's stats in your character screen (Settings: "...in place of the game's stats"; off puts it beside the window). The header's Stat sheet button is gone: the STATS tab opens it.
+- "Show as" changes the headline tiles on every tab (Tank: avoidance, effective health, Defense; Melee: paper DPS, hit, expertise; Caster: spell power, spell hit, spell crit; Healer: healing, heal crit, regen).
+- The sidebar summary follows your goal: Defense for tank goals, hit and expertise for damage, spell hit for Shockadin, healing and mana for Healing.
+- Talents read Forever's own trees (trait groups, in the game's order) and lay talents out on the game's grid even when a few sit off their line.
+
 ## 2.6.0 (2026-12-10)
 - `/lab` is the command (`/blw` and `/bulwark` still work); the addon calls itself Leon's Academy everywhere.
 - **Spec**: read from your talent points (or picked) at the top of Character; each spec shows its own goals and remembers its pick. Protection: EHP, Threat, Dungeon, Avoid, Custom. Retribution: DPS (Unsealed Wrath) and Holy Shock, both WoWSims Forever. Holy: Healing, Shockadin. Aggressive Threat is gone (it was Threat without survival).

@@ -47,7 +47,7 @@ Each level the enemy has over you: −0.2% each to your miss, dodge, parry and b
 | Glancing | `GetGlancingBlowChance(skill, enemyDefense)` (Forever) |
 | Item level, durability | `GetAverageItemLevel()`, `GetInventoryItemDurability(slot)` |
 | Item stats | `C_Item.GetItemStats(link)`; equip lines and a shield's block from `C_TooltipInfo.GetHyperlink(link)` |
-| Talents | `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetTreeNodes/GetNodeInfo/GetEntryInfo/GetDefinitionInfo`, numbers from `C_Traits.GetTraitDescription(entryID, rank)`; points you can spend from `C_Traits.GetTreeCurrencyInfo` (fallback level − 9). The three specs: sub-trees (`subTreeID`, `C_Traits.GetSubTreeInfo`) when present, else three columns of `posX` |
+| Talents | `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetTreeNodes/GetNodeInfo/GetEntryInfo/GetDefinitionInfo`, numbers from `C_Traits.GetTraitDescription(entryID, rank)`; points you can spend from `C_Traits.GetTreeCurrencyInfo` (fallback level − 9). The three specs are trait groups: `C_Traits.GetGroupDisplayInfoByTreeID(treeID)` (name, order) and each node's `groupIDs`; spent per tree `C_Traits.GetGroupCurrencyInfo(configID, groupIDs)`. Grid from `posX`/`posY` with a step (some nodes sit a few units off, some have an extra zero) |
 | Auras | `C_UnitAuras.GetAuraDataBySpellName("player", name, "HELPFUL")`; hidden in combat when secret |
 | Heals | `C_Spell.GetSpellInfo`, `C_Spell.GetSpellDescription`, `C_Spell.GetSpellPowerCost` |
 
