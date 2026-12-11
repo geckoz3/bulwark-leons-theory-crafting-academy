@@ -588,6 +588,33 @@ return over and true or false, kept, back
 """, ns)
 check("Forever: sheet covers the visible stats list even with a hidden CharacterStatsPane", r[0], str(r))
 check("Forever: the list stays hidden when the game resets it, comes back when ours moves", r[1] and r[2], str(r))
+# Forever's stats column is narrower than our sheet: while ours covers it the window's right pane grows by the
+# difference (after Forever's own UpdateSize too), and goes back when ours stops covering it
+r = L.execute("""local NS = ...
+local function sized(f, w) f.w = w; f.SetWidth = function(self, v) self.w = v end; f.GetWidth = function(self) return self.w end; return f end
+local cf = sized(CharacterFrame, 631)
+local host = sized(CreateFrame("Frame", nil, cf), 233)
+local art = sized(CreateFrame("Frame", nil, host), 233); art.GetAtlas = function() return "UI-Character-Info-Stat-StoneBG" end
+host.GetRegions = function() return art end
+cf.RightPaneHost = host
+cf.UpdateSize = function(self) self.w = 631; host.w = 233; art.w = 233 end
+local box = _G.CharacterStatsPaneScrollBox
+box.IsVisible = function() return true end; box.GetWidth = function() return 220 end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+local wide = cf.w .. "/" .. host.w .. "/" .. art.w
+NS.DB().cfg.charReplace = false; NS.ui.dock()
+local back = cf.w .. "/" .. host.w .. "/" .. art.w
+NS.DB().cfg.charReplace = true; NS.ui.dock()
+cf:UpdateSize(); NS.ui.dock() -- the game resized the window: ours is added again on top of its size
+local after = cf.w
+CharacterFrame:Hide(); NS.ui.dock()
+local closed = cf.w
+cf.RightPaneHost, cf.UpdateSize = nil, nil
+return wide, back, after, closed
+""", ns)
+check("Forever: the window's stats pane widens to fit the sheet (631/233 -> +140)", r[0] == "771/373/373", str(r))
+check("Forever: and goes back to Forever's size when the sheet stops covering it", r[1] == "631/233/233" and r[2] == 771 and r[3] == 631, str(r))
 # the sheet's x hides it only until the character screen opens again; "Hide stats" is the lasting switch
 r = L.execute("""local NS = ...
 local s, box = _G.BulwarkCharacterSheet, _G.CharacterStatsPaneScrollBox

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Character screen: the stat sheet fits inside the window. While it covers the stats column, the window's right pane
+  grows to the sheet's width (after each of Forever's own resizes, stone art included) and goes back to Forever's size
+  when it doesn't; never in combat if the window is protected.
 - Character screen: the stat sheet docks over Forever's stats column (`CharacterStatsPaneScrollBox`) even when a hidden
   pane named `CharacterStatsPane` exists, re-docks when the column shows or hides (tabs, folding the pane), and keeps the
   game's list hidden when the game redraws it. The Hide stats button sits right of the Leon's Academy button, clear of the tabs.
