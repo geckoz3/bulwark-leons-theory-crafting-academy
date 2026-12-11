@@ -1426,6 +1426,45 @@ check("gear set line names the worn set and the others", r[0] == 0 and r[6] == 3
 check("gear set tooltip lists every set", "Prot=" in r[4] and "Holy=" in r[4] and "2 missing" in r[4] and "Ret=" in r[4], str(r[4])[:300])
 check("gear set line with no sets saved", "none saved" in r[5], str(r))
 
+# 4b1. (2.9.28) a spec follows its Equipment Manager set: Talents shows it as saved (bank pieces too), loot is judged by it
+r = L.execute("""local NS = ...
+local mockSets = C_EquipmentSet
+local cfg = NS.DB().cfg
+cfg.setLinks, cfg.spec = nil, nil
+local items = {[0] = {[1] = 16727}, [1] = {[1] = 12640}, [2] = {[1] = 16727}}
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {0, 1, 2} end,
+  GetEquipmentSetInfo = function(id)
+    local t = ({[0] = {"Prot", 1, 0, true, 1, 1, 0, 0}, [1] = {"Holy", 1, 1, false, 1, 0, 0, 1}, [2] = {"Ret", 1, 2, false, 1, 0, 1, 0}})[id]
+    return unpack(t)
+  end,
+  GetItemIDs = function(id) return items[id] end,
+}
+local function name(t) local g = NS.linkedSet(t); return g and g.name or "none" end
+local byName = name(1) .. "," .. name(2) .. "," .. name(3)
+local shown, set = NS.specShownGear({id = "x", tree = 1})
+local holyHead = shown.head
+-- link Ret to the Holy tree: Holy stops going with it, Ret goes with Holy
+NS.linkSet("Ret", 1)
+local relinked = name(1) .. "," .. name(3)
+NS.linkSet("Ret", false)
+local none = name(1) .. "," .. name(3)
+-- loot is judged against the Holy set while Holy is shown and Prot is worn
+cfg.setLinks = nil
+cfg.spec = {[NS.playerClass()] = 1}
+NS.extras.clearMarks()
+NS.extras.markFor("|Hitem:12640::|h[x]|h")
+local base = NS.extras.baseName
+C_EquipmentSet = mockSets
+cfg.setLinks, cfg.spec = nil, nil
+NS.extras.clearMarks()
+return byName, holyHead, relinked, none, base
+""", ns)
+check("2.9.28: sets go with the trees their names fit (Holy, Prot, Ret)", r[0] == "Holy,Prot,Ret", str(r[0]))
+check("2.9.28: a spec shows its set's saved pieces", r[1] == "12640", str(r[1]))
+check("2.9.28: linking a set to a tree moves the link; No set clears it", r[2] == "Ret,none" and r[3] == "none,none", str(r[2:4]))
+check("2.9.28: loot is judged against the set of the spec shown (Holy), not the gear worn", r[4] == "Holy", str(r[4]))
+
 # 4b2. The sets line on Character: your Equipment Manager sets, each linked to a spec (by name or by you)
 r = L.execute("""local NS = ...
 local mockSets = C_EquipmentSet

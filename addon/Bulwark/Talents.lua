@@ -368,6 +368,16 @@ function NS.specGear(id)
   if id == DB.cfg.planOf then return DB.plan end
   return gearStore()[id] or {}
 end
+-- (2.9.28) the gear a spec shows and is judged by: the Equipment Manager set linked to its tree (Prot, Holy, Ret: by
+-- name or by your link), as saved, pieces in your bank included; a spec with no linked set, its own planned gear
+function NS.specSet(e)
+  return e and e.tree and NS.linkedSet and NS.linkedSet(e.tree) or nil
+end
+function NS.specShownGear(e)
+  local set = NS.specSet(e)
+  if set and NS.setKeys then return NS.setKeys(set), set end
+  return NS.specGear(e.id), nil
+end
 function NS.setSpecGear(id, m)
   local DB = NS.DB()
   if id == DB.cfg.planOf then
@@ -454,7 +464,7 @@ end
 function NS.specReady(e)
   local I, SLOTS = NS.I, NS.SLOTS
   local DB = NS.DB()
-  local gear = NS.specGear(e.id)
+  local gear = NS.specShownGear(e)
   local eq = NS.equippedKeys()
   local r = {have = 0, total = 0, missing = {}, notes = {}}
   for _, s in ipairs(SLOTS) do
@@ -637,14 +647,30 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     local list = setsInGame()
     if #list == 0 then NS.say("no gear sets saved in the game's Equipment Manager yet.") return end
     for _, it in ipairs(menu.items) do it:Hide() end
-    for i, set in ipairs(list) do
+    -- (2.9.28) picking a set links it to this spec's tree: the spec then shows that set as saved, and follows it
+    local e = NS.selectedSpec()
+    local cur = e and NS.specSet(e)
+    local rows = {}
+    for _, set in ipairs(list) do table.insert(rows, {label = set.name, on = cur and cur.name == set.name, fn = function()
+      if e and e.tree and NS.linkSet then
+        NS.linkSet(set.name, e.tree)
+        NS.say(string.format("%s now follows your %s set: what's saved in it, pieces in your bank too.", e.name, set.name))
+        if NS.refreshAll then NS.refreshAll() end
+      else fillFromSet(set) end
+    end}) end
+    if cur then table.insert(rows, {label = "No set: my own picks", fn = function()
+      NS.linkSet(cur.name, false)
+      NS.say(e.name .. " no longer follows " .. cur.name .. ": it shows its own planned gear.")
+      if NS.refreshAll then NS.refreshAll() end
+    end}) end
+    for i, r in ipairs(rows) do
       local b = menu.items[i] or K.button(menu, "", 168, 22)
       menu.items[i] = b
       b:ClearAllPoints(); b:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 24)
-      b:SetLabel(set.name); b:Show()
-      b:SetScript("OnClick", function() menu:Hide(); fillFromSet(set) end)
+      b:SetLabel(r.label); b:SetOn(r.on and true or false); b:Show()
+      b:SetScript("OnClick", function() menu:Hide(); r.fn() end)
     end
-    menu:SetHeight(12 + #list * 24)
+    menu:SetHeight(12 + #rows * 24)
     menu:ClearAllPoints(); menu:SetPoint("TOPRIGHT", bSets, "BOTTOMRIGHT", 0, -2)
     menu:Show()
   end)
@@ -805,7 +831,11 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   end
 
   local function drawGear(e)
-    local gear = NS.specGear(e.id)
+    local gear, set = NS.specShownGear(e)
+    gl:SetText(string.upper(set and ("Gear for this spec  ·  your " .. set.name .. " set, as saved (bank pieces count)") or "Gear for this spec"))
+    bSets:SetLabel(set and ("Set: " .. set.name) or "Gear set")
+    bSets:SetWidth(set and math.min(140, 50 + #set.name * 7) or 76)
+    bWorn:SetShown(not set)
     local R = NS.specReady(e)
     local miss = {}
     for _, m in ipairs(R.missing) do miss[m.key] = true end
