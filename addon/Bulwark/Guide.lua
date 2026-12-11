@@ -8,7 +8,7 @@ NS = NS or {}
 -- {area, note, {{name, what it does}, ...}}
 NS.GUIDE = {
   {"The window", "Open and close it with /lab or the minimap button.", {
-    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon pages) and Tools."},
+    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon pages) and Tools. It scrolls with the mouse wheel when it runs past the window."},
     {"Search", "The box in the header finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
     {"Move it", "Drag the header. /lab reset puts the window back in the middle."},
     {"What's new", "After each update a box shows the newest changes, once. /lab news shows it again."},
@@ -16,16 +16,17 @@ NS.GUIDE = {
   {"Character", "Your gear, your theory and the best items for your goal.", {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
     {"Sets", "The top row holds your Equipment Manager sets. Click wears one, Shift-click plans its items."},
-    {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item and follows the goal."},
+    {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item. It counts the talents of the spec picked on Talents."},
     {"Custom sims", "Picking an item makes a custom sim on the Custom row under Sim. Click to use it, right-click to rename, Shift-right-click to delete."},
     {"Class, Spec, Weights", "Plan for any class and spec. Weights picks the goal (a set of stat weights) that ranks your gear."},
     {"Top 10 and BiS list", "Top 10 lists the ten best items for the selected slot, or every slot's ten. BiS list is your goal's one best item per slot."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},
-    {"Stat strip", "Under your model: your goal's five most valuable stats, green or red where your theory differs from what you wear."},
+    {"Stat strip", "Under your model: your goal's five most valuable stats. While Sim is on, each shows the sim's gain or loss under it; hover for every number the sim changes."},
     {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
     {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
+    {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},
     {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one. Save a copy makes a spec you can edit."},
     {"Saved specs", "Theory specs: click a talent for a rank, right-click to take one off. The game's point and row rules hold."},
     {"New spec", "Starts a spec with no talents and the gear you wear. Rename, Copy, Clear and Delete sit above the trees."},
@@ -72,9 +73,9 @@ NS.GUIDE = {
     {"Theme", "The accent colour. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
-  {"Stat sheet", "Every number live from the game. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
+  {"Stat sheet", "Every number live from the game, never the sim's. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
     {"Show as", "Tank, Melee, Caster or Healer picks the three headline tiles; Auto uses your spec's role."},
-    {"Overview", "Your attributes and what each gives, what +10 of each gets you, and your numbers now and with your plan."},
+    {"Overview", "Your attributes and what each gives, what +10 of each gets you, and your numbers now and with your plan (hidden while Sim is on)."},
     {"Defense", "Armor, the Defense and crit-immune bars, avoidance, resistances, where a boss's swings land and how far from uncrushable."},
     {"Offense", "Attack power, caps (hit, expertise, crit), where your swings go and ranged hit."},
     {"Healing", "Mana and regen, and each heal you know: cast time, mana, heal per second and per mana."},

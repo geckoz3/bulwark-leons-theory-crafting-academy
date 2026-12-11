@@ -536,13 +536,12 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     c:SetPoint("TOPLEFT", 12 + (i - 1) * (tW + 4), -120)
     c.l = K.text(c, 9, C.mute); c.l:SetPoint("TOPLEFT", 8, -7)
     c.v = K.text(c, 20, C.text); c.v:SetPoint("TOPLEFT", 8, -20)
-    -- while simming: what the sim gains (green) or loses (red) against what you wear, beside the number
-    c.d = K.text(c, 11, C.text); c.d:SetPoint("BOTTOMLEFT", c.v, "BOTTOMRIGHT", 6, 2)
     c.s = K.text(c, 9, C.mute); c.s:SetPoint("TOPLEFT", 8, -44); c.s:SetWidth(tW - 14); c.s:SetWordWrap(true)
     if c.s.SetMaxLines then c.s:SetMaxLines(2) end
     tiles[i] = c
   end
-  o.tiles = tiles -- for tests: each tile's sim change (c.d)
+  -- the sheet shows only what the game reports live: never the sim's gear or talents (those show on the Character page)
+  o.tiles, o.st = tiles, st -- for tests
   local bare = opts.sims or opts.raw
   local list = K.scroller(f, W0 - 16, bare and (H0 - 70) or (H0 - 196))
   list:SetPoint("TOPLEFT", 10, bare and -66 or -192)
@@ -859,27 +858,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     list:SetContentHeight(y + 12)
   end
 
-  -- d: the sim's change for this tile ({now, sim, format}), shown only while Sim is on (Character page)
-  local function tile(i, l, v, s, col, d)
+  local function tile(i, l, v, s, col)
     local c = tiles[i]
     c.l:SetText(string.upper(l)); c.v:SetText(v or "-"); c.s:SetText(s or "")
     local cc = col or C.text; c.v:SetTextColor(cc[1], cc[2], cc[3])
-    local txt = ""
-    if d and d[1] and d[2] then
-      local dv = d[2] - d[1]
-      if math.abs(dv) >= (d[4] or 0.005) then
-        txt = (dv > 0 and "|cff4fd16a+" or "|cffff5a5a-") .. d[3](math.abs(dv)) .. "|r"
-      else
-        txt = "|cff8a8a8a=|r"
-      end
-    end
-    c.d:SetText(txt)
-  end
-  -- the numbers now and with the sim's gear, filled in the same way (nil when Sim is off)
-  local function simPair()
-    if not (NS.sim and NS.sim.on and NS.sim.on() and NS.planStats and NS.wearStats) then return nil end
-    local ok, a, b = pcall(function() return NS.wearStats(), NS.planStats() end)
-    if ok and a and b then return a, b end
   end
 
   -- ---------------------------------------------------------------- tabs
@@ -936,7 +918,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local mx = 1
     for _, it in ipairs(items) do mx = math.max(mx, it[3]) end
     for _, it in ipairs(items) do table.insert(spec, {"bar", it[1], it[2], it[3] / mx, nil, it[4]}) end
-    local pt = NS.planStats and NS.planStats() or nil
+    -- your theory against what you wear; hidden while Sim is on, so the sheet never shows the sim's numbers
+    local simming = NS.sim and NS.sim.on and NS.sim.on()
+    local pt = (not simming) and NS.planStats and NS.planStats() or nil
     if pt then
       table.insert(spec, {"sec", "Now and with your plan"})
       local function line(name, a, b, good, fmt, better)
@@ -1579,27 +1563,22 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         b.t:SetTextColor(c[1], c[2], c[3])
       end
       local t, r = x.t, x.r
-      local w0, s0 = simPair()
-      local function D(f, fmt, min) if w0 then return {f(w0), f(s0), fmt, min} end end
-      local fP2 = function(v) return f1(v) .. "%" end
-      local fN = function(v) return n0(v) or tostring(math.floor(v + 0.5)) end
-      local fI = function(v) return tostring(math.floor(v + 0.5)) end
       st:SetText(string.upper((t.stale and "some numbers hidden in combat: last reading" or "live from the game") .. " · vs level " .. x.boss .. " boss"
-        .. (w0 and (" · sim: " .. NS.sim.name()) or "")))
+))
       -- headline tiles speak to the role you show the sheet as, on every tab
       if rl == "healer" then
-        tile(1, "Healing", "+" .. (n0(r.heal) or "0"), "+" .. (n0(r.holy) or "0") .. " spell damage", C.green, D(function(p) return p.heal end, fN, 0.5))
-        tile(2, "Heal crit", pct(r.scrit, 2), "crits heal 50% more", nil, D(function(p) return p.scrit end, fP2))
-        tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "", nil, D(function(p) return p.mp5 end, fI, 0.5))
+        tile(1, "Healing", "+" .. (n0(r.heal) or "0"), "+" .. (n0(r.holy) or "0") .. " spell damage", C.green)
+        tile(2, "Heal crit", pct(r.scrit, 2), "crits heal 50% more", nil)
+        tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "", nil)
       elseif rl == "melee" then
-        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d per %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold, D(function(p) return p.ap end, function(v) return fI(v) .. " AP" end, 0.5))
-        tile(2, "Hit", pct(t.hit), t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss"), t.hit >= t.hitCap and C.gold or nil, D(function(p) return p.hit end, fP2))
-        tile(3, "Expertise", pct(t.ex), "of 6.5%  ·  crit " .. (pct(r.mcrit) or "-"), t.ex >= 6.5 and C.gold or nil, D(function(p) return p.ex end, fP2))
+        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d per %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold)
+        tile(2, "Hit", pct(t.hit), t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss"), t.hit >= t.hitCap and C.gold or nil)
+        tile(3, "Expertise", pct(t.ex), "of 6.5%  ·  crit " .. (pct(r.mcrit) or "-"), t.ex >= 6.5 and C.gold or nil)
       elseif rl == "caster" then
         local sh = r.spellHit or 0
-        tile(1, "Spell power", "+" .. (n0(x.sp) or "0"), x.spSchool .. "  ·  +" .. (n0(r.heal) or "0") .. " healing", C.gold, D(function(p) return p.holy end, fN, 0.5))
-        tile(2, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil, D(function(p) return p.spellHit end, fP2))
-        tile(3, "Spell crit", pct(r.scrit, 2), "mana " .. (n0(r.mana) or "-"), {0.55, 0.6, 1}, D(function(p) return p.scrit end, fP2))
+        tile(1, "Spell power", "+" .. (n0(x.sp) or "0"), x.spSchool .. "  ·  +" .. (n0(r.heal) or "0") .. " healing", C.gold)
+        tile(2, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil)
+        tile(3, "Spell crit", pct(r.scrit, 2), "mana " .. (n0(r.mana) or "-"), {0.55, 0.6, 1})
       else
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
         local sub = string.format("%s with block", pct(x.sBoss.avoid, 2))
@@ -1613,10 +1592,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
           if both and type(auraOf("Redoubt")) ~= "table" then add = add + rdP end
           if add > 0 then sub = sub .. string.format("\n%s with %s", pct(x.sBoss.avoid + add, 1), both and "both procs" or "Holy Shield") end
         end
-        tile(1, "Avoidance", pct(mdp, 2), sub, C.line, D(function(p) return p.miss + p.dodge + p.parry end, function(v) return string.format("%.2f%%", v) end))
-        tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1}, D(function(p) return p.ehp end, fN, 0.5))
+        tile(1, "Avoidance", pct(mdp, 2), sub, C.line)
+        tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})
         local short = t.target - t.def
-        tile(3, "Defense", t.def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(t.crit)) or "crit immune", short > 0 and nil or C.gold, D(function(p) return p.def end, fI, 0.5))
+        tile(3, "Defense", t.def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(t.crit)) or "crit immune", short > 0 and nil or C.gold)
       end
       local spec = TAB[tab](x, rl)
       f.spec = spec -- what's on the sheet, for tests and /lab check

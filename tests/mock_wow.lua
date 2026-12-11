@@ -25,6 +25,14 @@ function Obj:SetPoint(p, rel, rp, x, y)
   table.insert(self.points, {p, rel, rp or p, x or 0, y or 0})
 end
 function Obj:ClearAllPoints() self.points = nil end
+-- sizes and scrolling, for layout checks (the sidebar's scroll)
+function Obj:SetSize(w, h) rawset(self, "_w", w); rawset(self, "_h", h) end
+function Obj:SetWidth(w) rawset(self, "_w", w) end
+function Obj:SetHeight(h) rawset(self, "_h", h) end
+function Obj:GetWidth() return rawget(self, "_w") end
+function Obj:GetHeight() return rawget(self, "_h") end
+function Obj:SetVerticalScroll(v) rawset(self, "_vs", v) end
+function Obj:GetVerticalScroll() return rawget(self, "_vs") or 0 end
 function Obj:SetScale(v) self.scale = v end
 function Obj:GetScale() return self.scale or 1 end
 function Obj:GetPoint(i)

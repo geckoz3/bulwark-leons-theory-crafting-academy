@@ -991,10 +991,19 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     local show = {}
     for _, e in ipairs(list) do if open or e.id == selId then table.insert(show, e) end end
     if open then table.insert(show, false) end
+    -- a tiny "Sim mode" header over every spec that isn't one of the game's two (Primary, Secondary): your saved
+    -- specs and New spec, the ones you only sim
+    if not o.simHead and SF then
+      o.simHead = K.text(SF, 9, C.mute); o.simHead:SetText("SIM MODE")
+      o.simLine = K.tex(SF, "ARTWORK", C.line, 0.35); o.simLine:SetHeight(1)
+    end
+    local y, headAt = 0, nil
     for i, e in ipairs(show) do
+      if not headAt and open and not (e and e.kind == "game") then headAt = y; y = y - 18 end
       local b = sideRow(i)
       b.e = e or false
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -(i - 1) * 22)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, y)
+      y = y - 22
       b:Show()
       if e then
         local on = e.id == selId
@@ -1010,7 +1019,15 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
       end
     end
     for i = #show + 1, #rowsSide do rowsSide[i]:Hide(); rowsSide[i].e = false end
-    local h = #show * 22 + (#show > 0 and 4 or 0)
+    if o.simHead then
+      o.simHead:ClearAllPoints(); o.simHead:SetShown(headAt ~= nil); o.simLine:SetShown(headAt ~= nil)
+      if headAt then
+        o.simHead:SetPoint("TOPLEFT", 38, headAt - 6)
+        o.simLine:ClearAllPoints(); o.simLine:SetPoint("LEFT", o.simHead, "RIGHT", 6, 0); o.simLine:SetPoint("RIGHT", SF, "RIGHT", -14, 0)
+      end
+    end
+    o.simHeadAt = headAt
+    local h = -y + (#show > 0 and 4 or 0)
     if SF.h ~= h then SF.h = h; SF:SetHeight(math.max(1, h)); if side.relayout then side.relayout() end end
   end
 
@@ -1050,7 +1067,10 @@ local function parseShares(desc, mult)
   local mana = d:match("increases[^%.]-maximum mana by (%d+)%%")
   if mana then mult.mana = mult.mana + tonumber(mana) / 100 end
 end
-function NS.statMult()
+-- ranks (optional): a spec's own ranks by node id (a saved spec, or your other game spec) in place of the talents
+-- you have now, so a sim of that spec counts its talents; Kings counts either way (it's a buff on you)
+local specMults = {}
+function NS.statMult(ranks)
   local T = NS.talentTree and NS.talentTree() or nil
   local kings = false
   if C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
@@ -1060,12 +1080,19 @@ function NS.statMult()
     end
   end
   local sig = tostring(T) .. tostring(kings)
-  if multCache and sig == multSig then return multCache end
+  if ranks then
+    local keys = {}
+    for id, r in pairs(ranks) do if (r or 0) > 0 then table.insert(keys, tostring(id) .. ":" .. r) end end
+    table.sort(keys)
+    sig = sig .. "|" .. table.concat(keys, ",")
+    if specMults[sig] then return specMults[sig] end
+  elseif multCache and sig == multSig then return multCache end
   local mult = {sr = 1, ag = 1, st = 1, ["in"] = 1, sv = 1, ar = 1, hp = 1, mana = 1}
   mult.from = {}
   for _, n in pairs((T and T.nodes) or {}) do
-    if (n.rank or 0) > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
-      local ok, desc = pcall(C_Traits.GetTraitDescription, n.entryID, n.rank)
+    local rank = ranks and (ranks[n.id] or 0) or (n.rank or 0)
+    if rank > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
+      local ok, desc = pcall(C_Traits.GetTraitDescription, n.entryID, rank)
       if ok and type(desc) == "string" and not (NS.Live and NS.Live.issecret and NS.Live.issecret(desc)) then
         local before = {}
         for k, v in pairs(mult) do if type(v) == "number" then before[k] = v end end
@@ -1082,7 +1109,7 @@ function NS.statMult()
     for _, k in ipairs({"sr", "ag", "st", "in", "sv"}) do mult[k] = mult[k] * (1 + share) end
     table.insert(mult.from, "Blessing of Kings " .. string.format("+%d%%", math.floor(share * 100 + 0.5)))
   end
-  multCache, multSig = mult, sig
+  if ranks then specMults[sig] = mult else multCache, multSig = mult, sig end
   return mult
 end
 NS.parseShares = parseShares

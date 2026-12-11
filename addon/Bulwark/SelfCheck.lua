@@ -556,7 +556,7 @@ add("polish", "Talents sub-menu, WoWSims data picker and headers, finished Tier 
 end)
 
 add("sim", "Sim mode, custom sims and the sidebar's headers", function()
-  need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetDeltas, "not in this build")
+  need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetTiles, "not in this build")
   local R = NS.ui.setRow()
   if not (R and R.sim) then return "fail", "no Sim toggle on the sets line" end
   if R.CY and R.draw then
@@ -576,13 +576,29 @@ add("sim", "Sim mode, custom sims and the sidebar's headers", function()
   local n = 0
   for _, s in ipairs(NS.SLOTS) do if bis[s.k] then n = n + 1 end end
   if n == 0 then return "fail", "Best finds no gear for " .. tostring(g) end
-  local ok2, d = pcall(NS.ui.sheetDeltas)
+  -- the stat sheet shows only live numbers: no sim gain or loss, no sim name
+  local ok2, d, sub = pcall(NS.ui.sheetTiles)
   if not ok2 then return "fail", "stat sheet: " .. tostring(d) end
+  if table.concat(d, ","):find("|c") or tostring(sub):lower():find("sim") then return "fail", "the stat sheet shows the sim's numbers" end
   local pre = false
   for _, p in ipairs(NS.pageList or {}) do if p[2] == "Pre-Raid .5" then pre = true end end
   if not pre then return "fail", "no Pre-Raid .5 page" end
   return "pass", string.format("Sim %s (%s); Best fills %d slots; %d custom sims", NS.sim.on() and "on" or "off",
     NS.sim.name(), n, #NS.sim.list())
+end)
+
+add("sidebar", "Sidebar fits the window (scrolls when it's long) and Talents' Sim mode header", function()
+  local sf = need(NS.__navScroll and NS.__navScroll(), "not in this build")
+  local o = NS.talentsPage
+  if o and o.drawSide then
+    local ok, e = pcall(o.drawSide)
+    if not ok then return "fail", tostring(e) end
+  end
+  local bottom, room = NS.__navBottom or 0, NS.__navRoom or 0
+  if bottom > room and not sf.over then return "fail", string.format("pages run %d past the window and don't scroll", bottom - room) end
+  local head = o and o.simHead and o.simHead:IsShown()
+  return "pass", string.format("%d of %d tall%s; Sim mode header %s", bottom, room, bottom > room and " (scrolls)" or "",
+    head and "shown" or "hidden (sub-menu closed)")
 end)
 
 add("saved", "Saved data", function()

@@ -8,6 +8,21 @@
 - Open the guide any time with `/lab guide`, the **Feature guide** button on What's new, or **Open the feature guide**
   in Settings.
 
+## 2.9.10 (2026-12-11)
+- **The stat sheet shows only live numbers.** The window's Stat Sheet and the Leon's Academy panel on the game's
+  Character frame no longer show the sim's green and red changes on their headline tiles, or the sim's name in the
+  subtitle. Its "Now and with your plan" section hides while Sim is on.
+- **The sim's gains and losses** now sit on Character's stat strip, under each of the five numbers (for example
+  STAMINA +53). Hover the strip for every number the sim changes: health, armor, defense, avoidance, stats and more.
+- **Specs count in the sim.** When you pick a saved spec or your other game spec on Talents, the sim uses that spec's
+  talents, so a talent that raises Stamina, Strength, armor, health or mana by a percent changes the sim's numbers.
+
+## 2.9.9 (2026-12-11)
+- **Sim mode** is a small header in the Talents sub-menu that groups every spec you sim (your saved specs and
+  New spec) under Primary and Secondary, the game's own two.
+- **The sidebar scrolls** with the mouse wheel when it's taller than the window (Talents open with several saved
+  specs), so the last pages no longer run off the bottom.
+
 ## 2.9.8 (2026-12-11)
 - **Sim** has its own row on Character, under the Sets line, and the row says what it's simming (Best for your
   weights, or a custom sim's name).

@@ -270,6 +270,9 @@ sbg:SetAllPoints()
 local sline = tex(side, "ARTWORK", C.line, 0.25)
 sline:SetPoint("TOPRIGHT"); sline:SetPoint("BOTTOMRIGHT"); sline:SetWidth(1)
 
+-- the sidebar's headers, pages and specs scroll inside it (mouse wheel) when they don't fit the window
+local navSF, navC = scroller(side, SBW, H - HEAD)
+navSF:SetPoint("TOPLEFT")
 local pages, navs = {}, {}
 local current
 local function showPage(key)
@@ -290,9 +293,9 @@ end
 local navOrder = {}
 -- a sidebar header: the title font in gold, with a thin gold line running to the sidebar's edge
 local function navHeader(s)
-  local l = text(side, 15, C.gold, "", TITLEFONT)
+  local l = text(navC, 15, C.gold, "", TITLEFONT)
   l:SetText(s)
-  local ln = tex(side, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
+  local ln = tex(navC, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
   ln:SetPoint("LEFT", l, "RIGHT", 8, -1); ln:SetPoint("RIGHT", side, "RIGHT", -14, 0)
   l.line = ln
   table.insert(navOrder, {"header", l})
@@ -305,7 +308,7 @@ end
 NS.pageList = {}
 local function addPage(key, name, icon)
   table.insert(NS.pageList, {key, name, icon})
-  local b = CreateFrame("Button", nil, side)
+  local b = CreateFrame("Button", nil, navC)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
   b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
@@ -329,7 +332,7 @@ local function addPage(key, name, icon)
 end
 
 local function addSub()
-  local f = CreateFrame("Frame", nil, side)
+  local f = CreateFrame("Frame", nil, navC)
   f:SetSize(SBW - 1, 1)
   f.h = 0
   table.insert(navOrder, {"sub", f})
@@ -347,10 +350,14 @@ local function navLayout()
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
-  NS.__navBottom, NS.__navRoom = -y, H - HEAD
-  -- the summary steps aside when a long list of specs needs its room
-  sum:SetShown(-y + 176 + 22 <= H - HEAD)
+  local room = H - HEAD
+  NS.__navBottom, NS.__navRoom = -y, room
+  -- the summary steps aside when a long list of specs needs its room; past the window's bottom, the list scrolls
+  sum:SetShown(-y + 176 + 22 <= room)
+  navSF:SetContentHeight(-y + 10)
+  navSF.over = -y + 10 > room
 end
+NS.__navScroll = function() return navSF end
 local sumRows = {}
 for i, s in ipairs({"Equipped", "Your plan"}) do
   local y = -12 - (i - 1) * 76
@@ -370,9 +377,23 @@ local function projected(live, m)
   local a, b = {}, {}
   -- with enchants: what you wear has its own (in your live numbers), the plan takes your planned ones
   if not wear then local eq, en = NS.equippedKeys(); a, b = NS.itemTotals(eq, en), NS.itemTotals(NS.DB().plan, NS.DB().ench) end
-  -- talents and Kings that scale a stat (Divine Strength, Toughness...): +10 Strength on items is +11 on you
-  local M = NS.statMult and NS.statMult() or {}
-  local function d(k) return ((b[k] or 0) - (a[k] or 0)) * (M[k] or 1) end
+  -- talents and Kings that scale a stat (Divine Strength, Toughness...): +10 Strength on items is +11 on you.
+  -- The plan is the picked spec's: its own talents (a saved spec, or your other game spec) scale your stats in place
+  -- of the talents you have now, so the sim's gains and losses count them (W: now, M: the plan's)
+  local W = NS.statMult and NS.statMult() or {}
+  local M = W
+  if not wear and NS.statMult and NS.selectedSpec then
+    local sp = NS.selectedSpec()
+    if sp and sp.ranks and not (sp.kind == "game" and sp.active) then M = NS.statMult(sp.ranks) end
+  end
+  local LL = live.live or {}
+  local BASE = {sr = LL.str, ag = LL.agi, st = LL.sta, ["in"] = LL.int, sv = LL.spi}
+  local function ratio(k) return (M[k] or 1) / (W[k] or 1) end
+  local function d(k)
+    local v = ((b[k] or 0) - (a[k] or 0)) * (M[k] or 1)
+    if M ~= W and BASE[k] then v = v + BASE[k] * (ratio(k) - 1) end
+    return v
+  end
   local t = {}
   for k, v in pairs(live) do t[k] = v end
   local dd = d("df")
@@ -385,8 +406,9 @@ local function projected(live, m)
   t.avoid = t.miss + t.dodge + t.parry + t.block
   t.hit = live.hit + d("hi")
   t.ex = (live.ex or 0) + d("ex")
-  t.hp = live.hp + (d("st") * ((UnitHPPerStamina and UnitHPPerStamina("player")) or 15) + d("hp")) * (M.hp or 1)
-  t.armor = live.armor + d("ar") + d("ba")
+  t.hp = live.hp * ratio("hp") + (d("st") * ((UnitHPPerStamina and UnitHPPerStamina("player")) or 15) + d("hp")) * (M.hp or 1)
+  -- armor from items (not from Agility) follows the spec's armor talents (Toughness)
+  t.armor = live.armor + d("ar") + d("ba") + math.max(0, live.armor - 2 * (LL.agi or 0)) * (ratio("ar") - 1)
   local L = NS.DB().cfg.boss
   t.dr = NS.Live.armorDR(t.armor, L)
   t.ehp = math.floor(t.hp / (1 - t.dr / 100))
@@ -398,7 +420,7 @@ local function projected(live, m)
   t.mp5 = (L.regenIn or 0) * 5 + d("mp")
   t.spellHit = (L.spellHit or live.hit or 0) + d("hi")
   t.heal = (L.heal or 0) + d("hl")
-  t.mana = (L.mana or 0) + d("in") * 15 * (M.mana or 1)
+  t.mana = (L.mana or 0) * ratio("mana") + d("in") * 15 * (M.mana or 1)
   t.mcrit = (L.mcrit or 0) + d("cr") + d("ag") / 19.8
   t.scrit = (L.scrit or 0) + d("cr") + d("in") / 59.9
   return t
@@ -1329,17 +1351,55 @@ function P1:Refresh()
       local v = e.v
       local txt = e.s[3] and (NS.f1(v) .. "%") or num(v)
       if e.k == "df" then txt = (t.def >= t.target and GOLD or "") .. t.def .. (t.def >= t.target and "|r" or "") end
+      local lab = string.upper(e.s[1])
       if base then
+        -- the theory's (or the sim's) gain or loss against what you wear, under the number: its gear and its spec's talents
         local b0 = e.s[2](base) or 0
         if v > b0 + 0.001 then txt = GREEN .. txt .. "|r" elseif v < b0 - 0.001 then txt = RED .. txt .. "|r" end
+        lab = lab .. " " .. CH.delta(v - b0, e.s[3])
       end
-      c:SetText(txt); c.l:SetText(string.upper(e.s[1]))
+      c:SetText(txt); c.l:SetText(lab)
     else
       c:SetText(""); c.l:SetText("")
     end
   end
+  CH.stripNow, CH.stripPlan = base, base and t or nil
   updateModel()
 end
+-- a change as "+53", "-0.45%" (green up, red down), or a grey "=" when it's too small to see
+function CH.delta(dv, isPct)
+  if math.abs(dv) < (isPct and 0.005 or 0.5) then return "|cff8a8a8a=|r" end
+  local s = isPct and string.format("%.2f%%", math.abs(dv)) or num(math.floor(math.abs(dv) + 0.5))
+  return (dv > 0 and GREEN .. "+" or RED .. "-") .. s .. "|r"
+end
+-- hover the strip: every number the theory (or the sim) changes against what you wear
+CH.STRIPTIP = {{"Health", "hp"}, {"Armor", "armor"}, {"Defense", "def"}, {"Dodge", "dodge", true}, {"Parry", "parry", true},
+  {"Block", "block", true}, {"Block value", "bv"}, {"Stamina", "sta"}, {"Strength", "str"}, {"Agility", "agi"},
+  {"Attack power", "ap"}, {"Hit", "hit", true}, {"Crit", "mcrit", true}, {"Intellect", "int"}, {"Spirit", "spi"},
+  {"Spell power", "holy"}, {"Healing", "heal"}, {"Spell crit", "scrit", true}, {"Mana", "mana"}}
+function CH.stripLines()
+  local a, b = CH.stripNow, CH.stripPlan
+  if not (a and b) then return nil end
+  local o = {}
+  for _, e in ipairs(CH.STRIPTIP) do
+    local x, y = tonumber(a[e[2]]), tonumber(b[e[2]])
+    if x and y and math.abs(y - x) >= (e[3] and 0.005 or 0.5) then table.insert(o, {e[1], CH.delta(y - x, e[3])}) end
+  end
+  return o
+end
+strip:EnableMouse(true)
+strip:SetScript("OnEnter", function(self)
+  local lines = CH.stripLines()
+  if not lines then return end
+  GameTooltip:SetOwner(self, "ANCHOR_TOP")
+  local sim = NS.sim.on() and NS.sim.name()
+  GameTooltip:SetText(sim and ("Simming " .. sim) or "Your theory", 1, 0.82, 0)
+  GameTooltip:AddLine("Against what you wear, with its gear and its spec's talents", 0.6, 0.6, 0.6, true)
+  if #lines == 0 then GameTooltip:AddLine("No change", 1, 1, 1) end
+  for _, l in ipairs(lines) do GameTooltip:AddDoubleLine(l[1], l[2], 1, 1, 1, 1, 1, 1) end
+  GameTooltip:Show()
+end)
+strip:SetScript("OnLeave", hideTip)
 bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh() end)
 -- the view follows the Sim: on shows your theory (what the sim picked), off what you wear
 function CH.mode(m) mode = m end
@@ -2037,6 +2097,7 @@ NS.ui = {
   dock = function() tryDock() end,
   planBestEnchants = function() return CH.planBestEnchants() end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
+  stripLines = function() return CH.stripLines() end,
   bisNote = function() return CH.vNote:GetText() end,
   listed = function() return CH.listed or {}, sel end, -- the Character list's slot for each row, and the selected slot
   mode = function() return mode end, -- the Character view: "wear" or "plan" (Theory)
@@ -2051,7 +2112,9 @@ NS.ui = {
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   guideSetting = function() tGuide.Update() end,
   guideButton = function() return bGuide end,
-  sheetDeltas = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = c.d:GetText() or "" end return o end,
+  -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only
+  sheetTiles = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = (c.l:GetText() or "") .. " " .. (c.v:GetText() or "") end
+    return o, flyout.st and flyout.st:GetText() or "" end,
 }
 end -- build
 
