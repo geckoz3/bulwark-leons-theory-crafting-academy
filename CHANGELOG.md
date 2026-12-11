@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.23 (2026-12-11)
+- **Enchanting** is a new page in the sidebar, right under Character (`/lab enchants`). It's laid out like Character,
+  your model with every slot around it, with **Equipped** and **Theory**, but each slot shows its enchant: the one on
+  it now, read from the game, or the one you planned.
+- Each slot is marked against the best enchant for your goal: green when it has the best, gold when a better one fits,
+  red when it can be enchanted and has none. The weapons' enchants sit under the doll, and the doll counts how many
+  slots are enchanted.
+- **Click a slot** for every enchant that fits it, best for your goal first, with its stats, where it comes from and
+  its score. Click one to plan it, or **No enchant** to clear the slot's plan.
+- **With no slot picked**, the right side lists each slot's enchant now and planned, then **To get**: the planned
+  enchants you don't have on yet, grouped by where they come from.
+- **Best for every slot** plans the best enchant everywhere, and **Plan what I have on** copies the enchants you wear
+  into your plan.
+- The game needs a full restart, not just a reload, to load the new page.
+
 ## 2.9.21 (2026-12-11)
 - **Fixed:** the stat sheet lost the sim's green and red changes. While Sim is on, the three headline tiles (Avoidance,
   Effective HP and Defense for a tank, and the tiles for the other roles) and the Overview's Attributes rows now show the

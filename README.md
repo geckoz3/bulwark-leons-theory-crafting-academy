@@ -234,6 +234,21 @@ spell hit for Shockadin, healing and mana for Healing.
   it, and a divider sets off the slot below them.
 - **Equip theory** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
 
+### Enchanting
+
+A page of its own under Character (`/lab enchants`), laid out like Character: your model with every slot around it,
+**Equipped** or **Theory**. Each slot names its enchant (the one on it now, read from the game, or the one you planned)
+and is marked green when it's the best enchant for your goal, gold when a better one fits, and red when it can be
+enchanted and has none. The weapons' enchants sit under the doll, with how many slots are enchanted.
+
+- **A slot**: click it for every enchant that fits the planned item (or what you wear when nothing is planned), best
+  for your goal first, with its stats, where it comes from and its score. Click one to plan it; **No enchant** clears
+  the slot's plan.
+- **Every slot**: with no slot picked, each slot's enchant now and the one planned, and **To get**: the planned
+  enchants you don't have on yet, grouped by where they come from (Enchanting, a quest, a profession).
+- **Best for every slot** plans the best enchant for your goal everywhere; **Plan what I have on** copies the enchants
+  you wear into your plan. With Sim on, both go into the sim like any other change.
+
 ### Talents
 
 Your specs, one at a time, listed under **Talents** in the sidebar: **Primary** and **Secondary** read from the game (a
@@ -350,7 +365,8 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
   only gives an addon your own class's tree).
 - **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
   shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**
-  plans them all. Planned enchants count in your plan's numbers and the strip under the doll.
+  plans them all. Planned enchants count in your plan's numbers and the strip under the doll. The **Enchanting** page
+  shows every slot's enchant at once.
 - **Every item**: all items in WoWSims Forever's database, every level and quality, and every enchant. Rankings leave
   out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
 - **Upgrade marks**: a gold star on items in your plan, a green arrow on upgrades for your goal, in your bags (the game's
