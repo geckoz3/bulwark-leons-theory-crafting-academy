@@ -358,6 +358,13 @@ local function meleeTable(x, front)
   local gmin = math.min(0.91, math.max(0.01, 1.3 - 0.05 * sd))
   local gmax = math.min(0.99, math.max(0.2, 1.2 - 0.03 * sd))
   m.glanceDmg = (gmin + gmax) / 2
+  -- the released game works glancing out itself from your weapon skill and the enemy's defense (both as fractions):
+  -- GetGlancingBlowChance / GetGlancingBlowPenalty(skill, defense); the formula above is for clients without them
+  local skill, edef = x.wskill or 5 * lvl, 5 * (lvl + diff)
+  local okC, gc = pcall(function() return GetGlancingBlowChance and GetGlancingBlowChance(skill, edef) end)
+  if okC and type(gc) == "number" and not (NS.Live and NS.Live.issecret and NS.Live.issecret(gc)) then m.glance = math.max(0, math.min(100, gc * 100)); m.glanceGame = true end
+  local okP, gp = pcall(function() return GetGlancingBlowPenalty and GetGlancingBlowPenalty(skill, edef) end)
+  if okP and type(gp) == "number" and not (NS.Live and NS.Live.issecret and NS.Live.issecret(gp)) then m.glanceDmg = math.max(0, math.min(1, 1 - gp)) end
   local aura = math.max(0, (r.mcrit or 0) - (x.critFromAgi or 0))
   m.supp = (base > 0 and base * 0.2 or 0) + (diff >= 3 and math.min(1.8, aura) or 0)
   -- a dual-wielder's white swings miss more (to 27% at +3)
@@ -830,13 +837,17 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"row", "Intellect", string.format("+%s mana  ·  +%s spell crit", n0(x.manaFromInt), pct(x.scritFromInt)), n0(x.int)})
     table.insert(spec, {"row", "Spirit", string.format("+%d hp5  ·  +%d mp5", math.floor(x.hp5FromSpi + 0.5), math.floor(x.mp5FromSpi + 0.5)), n0(x.spi)})
     table.insert(spec, {"sec", "What +10 of each gets you"})
+    -- talents and Kings that scale a stat count: +10 Strength on items is +11 on you with Divine Strength
+    local M = NS.statMult and NS.statMult() or {}
+    local mS, mA, mT, mI, mP = M.sr or 1, M.ag or 1, (M.st or 1) * (M.hp or 1), (M["in"] or 1) * (M.mana or 1), M.sv or 1
+    if M.from and #M.from > 0 then table.insert(spec, {"row", "Counting", table.concat(M.from, "  ·  "), "", nil}) end
     local ehpNow = t.ehp or 0
     local function ehpWith(dhp, darmor)
       local hp, armor = (t.hp or 0) + dhp, (t.armor or 0) + darmor
       return hp / (1 - NS.Live.armorDR(armor, x.boss) / 100)
     end
     local items = {}
-    local d10sta = 10 * x.perSta
+    local d10sta = 10 * x.perSta * mT
     if rl == "tank" or rl == "melee" then
       local e1 = ehpWith(d10sta, 0) - ehpNow
       table.insert(items, {"+10 Stamina", "+" .. n0(d10sta) .. " HP", e1, string.format("%s%% more effective health", f1(e1 / math.max(1, ehpNow) * 100))})
@@ -844,16 +855,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if rl == "tank" then
       local need = t.target - t.def
       table.insert(items, {"+10 Defense", "+1.6% avoid", 1.6 * 160, string.format("+0.4%% each of miss, dodge, parry, block  ·  0.4%% fewer crits%s", need > 0 and string.format("  ·  %d more stops boss crits", math.max(0, need - 10)) or "")})
-      local dAgi = 10 * x.dodgeFromAgi / math.max(1, x.agi)
-      table.insert(items, {"+10 Agility", "+" .. pct(dAgi, 2) .. " dodge", dAgi * 160, string.format("+20 armor  ·  +%s crit", pct(10 * x.critFromAgi / math.max(1, x.agi), 2))})
-      if BLOCKERS[x.cls] then table.insert(items, {"+10 Strength", "+" .. (10 * (CLASS_AP_STR[x.cls] or 1)) .. " AP", 40, "+0.5 block value"}) end
+      local dAgi = 10 * mA * x.dodgeFromAgi / math.max(1, x.agi)
+      table.insert(items, {"+10 Agility", "+" .. pct(dAgi, 2) .. " dodge", dAgi * 160, string.format("+%d armor  ·  +%s crit", math.floor(20 * mA + 0.5), pct(10 * mA * x.critFromAgi / math.max(1, x.agi), 2))})
+      if BLOCKERS[x.cls] then table.insert(items, {"+10 Strength", "+" .. math.floor(10 * mS * (CLASS_AP_STR[x.cls] or 1) + 0.5) .. " AP", 40, "+" .. f1(0.5 * mS) .. " block value"}) end
     elseif rl == "melee" then
-      table.insert(items, {"+10 Strength", "+" .. (10 * (CLASS_AP_STR[x.cls] or 1)) .. " AP", 60, string.format("about +%s DPS", f1(10 * (CLASS_AP_STR[x.cls] or 1) / 14))})
-      table.insert(items, {"+10 Agility", "+" .. pct(10 * x.critFromAgi / math.max(1, x.agi), 2) .. " crit", 50, x.apFromAgi > 0 and "+10 AP too" or "+20 armor"})
+      table.insert(items, {"+10 Strength", "+" .. math.floor(10 * mS * (CLASS_AP_STR[x.cls] or 1) + 0.5) .. " AP", 60, string.format("about +%s DPS", f1(10 * mS * (CLASS_AP_STR[x.cls] or 1) / 14))})
+      table.insert(items, {"+10 Agility", "+" .. pct(10 * mA * x.critFromAgi / math.max(1, x.agi), 2) .. " crit", 50, x.apFromAgi > 0 and ("+" .. math.floor(10 * mA + 0.5) .. " AP too") or ("+" .. math.floor(20 * mA + 0.5) .. " armor")})
       table.insert(items, {"+1% hit", "fewer misses", 70, string.format("hit %s of %d%% vs a boss", pct(t.hit), t.hitCap) .. (t.dw and string.format("  ·  white hits to %d%%", t.dwCap) or "")})
     else
-      table.insert(items, {"+10 Intellect", "+150 mana", 60, string.format("%s%% more mana  ·  +%s spell crit", f1(150 / math.max(1, r.mana or 1) * 100), pct(10 * x.scritFromInt / math.max(1, x.int), 2))})
-      table.insert(items, {"+10 Spirit", "+" .. f1(10 * x.mp5FromSpi / math.max(1, x.spi)) .. " mp5", 40, "faster mana regen while not casting"})
+      table.insert(items, {"+10 Intellect", "+" .. math.floor(150 * mI + 0.5) .. " mana", 60, string.format("%s%% more mana  ·  +%s spell crit", f1(150 * mI / math.max(1, r.mana or 1) * 100), pct(10 * (M["in"] or 1) * x.scritFromInt / math.max(1, x.int), 2))})
+      table.insert(items, {"+10 Spirit", "+" .. f1(10 * mP * x.mp5FromSpi / math.max(1, x.spi)) .. " mp5", 40, "faster mana regen while not casting"})
       table.insert(items, {"+10 Stamina", "+" .. n0(d10sta) .. " HP", 30, ""})
       if rl == "healer" then table.insert(items, {"+10 healing", "bigger heals", 50, "about +10 on each heal, more on long casts"})
       else table.insert(items, {"+10 spell power", "bigger spells", 50, (SPELLS_HIT[x.cls] or "your spells") .. " hit harder"}) end

@@ -698,8 +698,10 @@ function W.score(it, g, b, off)
   if not s then return 0 end
   local w = W.get(g)
   local v = 0
+  -- talents and Kings that scale a stat (Divine Strength: +10 Strength on an item is +11 on you); 1 when none
+  local M = W.mult or {}
   for k, x in pairs(w) do
-    if not W.CAPPED[k] then v = v + x * (s[k] or 0) end
+    if not W.CAPPED[k] then v = v + x * (s[k] or 0) * (M[k] or 1) end
   end
   if s.dps then v = v + ((off or it.s == "oh") and (w.odps or 0) or (w.dps or 0)) * s.dps end
   local hi, ex, df = s.hi or 0, s.ex or 0, s.df or 0
@@ -785,7 +787,10 @@ end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
 function W.top(g, slot)
   local b = W.caps() and W.base(slot) or nil
-  local sig = NS.playerClass() .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
+  local M = NS.statMult and NS.statMult() or nil
+  W.mult = M
+  local msig = M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or ""
+  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end

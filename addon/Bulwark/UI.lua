@@ -357,7 +357,9 @@ local function projected(live, m)
   local a, b = {}, {}
   -- with enchants: what you wear has its own (in your live numbers), the plan and a set take your planned ones
   if not wear then local eq, en = NS.equippedKeys(); a, b = NS.itemTotals(eq, en), NS.itemTotals(m == "set" and CH.map() or NS.DB().plan, NS.DB().ench) end
-  local function d(k) return (b[k] or 0) - (a[k] or 0) end
+  -- talents and Kings that scale a stat (Divine Strength, Toughness...): +10 Strength on items is +11 on you
+  local M = NS.statMult and NS.statMult() or {}
+  local function d(k) return ((b[k] or 0) - (a[k] or 0)) * (M[k] or 1) end
   local t = {}
   for k, v in pairs(live) do t[k] = v end
   local dd = d("df")
@@ -370,7 +372,7 @@ local function projected(live, m)
   t.avoid = t.miss + t.dodge + t.parry + t.block
   t.hit = live.hit + d("hi")
   t.ex = (live.ex or 0) + d("ex")
-  t.hp = live.hp + d("st") * ((UnitHPPerStamina and UnitHPPerStamina("player")) or 15) + d("hp")
+  t.hp = live.hp + (d("st") * ((UnitHPPerStamina and UnitHPPerStamina("player")) or 15) + d("hp")) * (M.hp or 1)
   t.armor = live.armor + d("ar") + d("ba")
   local L = NS.DB().cfg.boss
   t.dr = NS.Live.armorDR(t.armor, L)
@@ -383,7 +385,7 @@ local function projected(live, m)
   t.mp5 = (L.regenIn or 0) * 5 + d("mp")
   t.spellHit = (L.spellHit or live.hit or 0) + d("hi")
   t.heal = (L.heal or 0) + d("hl")
-  t.mana = (L.mana or 0) + d("in") * 15
+  t.mana = (L.mana or 0) + d("in") * 15 * (M.mana or 1)
   t.mcrit = (L.mcrit or 0) + d("cr") + d("ag") / 19.8
   t.scrit = (L.scrit or 0) + d("cr") + d("in") / 59.9
   return t

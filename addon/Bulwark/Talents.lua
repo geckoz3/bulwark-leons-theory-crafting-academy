@@ -1010,3 +1010,70 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   NS.talentsPage = o
   return o
 end
+
+-- ---------------------------------------------------------------- talents and buffs that scale a stat on an item
+-- What a stat on an item is worth to you can be more than its number: Divine Strength (+10% Strength) makes +10
+-- Strength on an item +11 on you, Toughness raises the armor items give, Survivalist your health, Arcane Mind your
+-- mana. The game's live numbers already count these; what-if sums (the plan, "What +10 of each gets you", tooltips
+-- and rankings) have to apply them. Read from each taken talent's own description at its rank (Forever's numbers change
+-- with hotfixes), first sentence only (Heart of the Wild's form bonuses come later), and from Blessing of Kings on you.
+-- mult[k]: 1 + the share, for sr ag st in sv (stats), ar (armor from items), hp (health), mana.
+local STATWORD = {strength = "sr", agility = "ag", stamina = "st", intellect = "in", spirit = "sv"}
+local multCache, multSig
+local function parseShares(desc, mult)
+  local first = (desc or ""):match("^[^%.]*") or ""
+  local d = first:lower()
+  local inc = d:gsub("but reduces.*", "") -- the increasing part only ("...but reduces your total Spirit by 1%")
+  for word, k in pairs(STATWORD) do
+    local up = inc:match("increases[^%.]-" .. word .. "[^%d%.]-by (%d+)%%")
+    if up and not d:match("while in") then mult[k] = mult[k] + tonumber(up) / 100 end
+  end
+  -- "...but reduces your total Spirit by 1%" (Demonic Embrace)
+  local rest = (desc or ""):lower()
+  for word, k in pairs(STATWORD) do
+    local down = rest:match("reduces your total " .. word .. " by (%d+)%%")
+    if down then mult[k] = mult[k] - tonumber(down) / 100 end
+  end
+  local armor = d:match("armor[^%d%.]-from items[^%d%.]-by (%d+)%%") or d:match("armor contribution from items by (%d+)%%")
+  if armor then mult.ar = mult.ar + tonumber(armor) / 100 end
+  local hp = d:match("increases[^%.]-total health by (%d+)%%") or d:match("increases[^%.]-maximum health by (%d+)%%")
+  if hp then mult.hp = mult.hp + tonumber(hp) / 100 end
+  local mana = d:match("increases[^%.]-maximum mana by (%d+)%%")
+  if mana then mult.mana = mult.mana + tonumber(mana) / 100 end
+end
+function NS.statMult()
+  local T = NS.talentTree and NS.talentTree() or nil
+  local kings = false
+  if C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
+    for _, n in ipairs({"Blessing of Kings", "Greater Blessing of Kings"}) do
+      local ok, a = pcall(C_UnitAuras.GetAuraDataBySpellName, "player", n, "HELPFUL")
+      if ok and type(a) == "table" then kings = a.spellId or true end
+    end
+  end
+  local sig = tostring(T) .. tostring(kings)
+  if multCache and sig == multSig then return multCache end
+  local mult = {sr = 1, ag = 1, st = 1, ["in"] = 1, sv = 1, ar = 1, hp = 1, mana = 1}
+  mult.from = {}
+  for _, n in pairs((T and T.nodes) or {}) do
+    if (n.rank or 0) > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
+      local ok, desc = pcall(C_Traits.GetTraitDescription, n.entryID, n.rank)
+      if ok and type(desc) == "string" and not (NS.Live and NS.Live.issecret and NS.Live.issecret(desc)) then
+        local before = {}
+        for k, v in pairs(mult) do if type(v) == "number" then before[k] = v end end
+        parseShares(desc, mult)
+        for k, v in pairs(before) do if mult[k] ~= v then table.insert(mult.from, (n.name or "?") .. " " .. string.format("%+d%%", math.floor((mult[k] - v) * 100 + 0.5))) break end end
+      end
+    end
+  end
+  if kings then
+    local share = 0.10
+    local desc = type(kings) == "number" and C_Spell and C_Spell.GetSpellDescription and select(2, pcall(C_Spell.GetSpellDescription, kings))
+    local n = type(desc) == "string" and desc:lower():match("stats by (%d+)%%")
+    if n then share = tonumber(n) / 100 end
+    for _, k in ipairs({"sr", "ag", "st", "in", "sv"}) do mult[k] = mult[k] * (1 + share) end
+    table.insert(mult.from, "Blessing of Kings " .. string.format("+%d%%", math.floor(share * 100 + 0.5)))
+  end
+  multCache, multSig = mult, sig
+  return mult
+end
+NS.parseShares = parseShares

@@ -222,6 +222,24 @@ check("every enchant in the data (200+)", r[0] >= 200, str(r))
 check("enchants fit their slot, class and item (shield enchants on a shield, your class's arcanum)", r[1] and r[2], str(r))
 check("Best for every slot plans enchants, and they count in the plan's stats", r[3] >= 1 and r[5], str(r))
 
+# talents that scale a stat, read from their descriptions (first sentence; Demonic Embrace's "but reduces" too)
+r = L.execute("""local NS = ...
+local function m(desc) local x = {sr = 1, ag = 1, st = 1, ["in"] = 1, sv = 1, ar = 1, hp = 1, mana = 1}; NS.parseShares(desc, x); return x end
+local ds = m("Increases your total Strength by 10%.")
+local tough = m("Increases your armor value from items by 10%.")
+local de = m("Increases your total Stamina by 15% but reduces your total Spirit by 1%.")
+local hotw = m("Increases your Intellect by 20%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 20%.")
+local surv = m("Increases total health by 10%.")
+local am = m("Increases your maximum Mana by 10%.")
+-- with Divine Strength, +10 Strength on an item scores like +11
+local W = NS.W
+local plain = W.score({st = {sr = 10}}, "ret")
+W.mult = {sr = 1.1}; local boosted = W.score({st = {sr = 10}}, "ret"); W.mult = nil
+return ds.sr, tough.ar, de.st, de.sv, hotw["in"], hotw.st, surv.hp, am.mana, boosted / math.max(plain, 1e-9)""", ns)
+check("talent bonuses: Divine Strength, Toughness, Demonic Embrace, Heart of the Wild, Survivalist, Arcane Mind",
+      [round(x, 2) for x in r[:8]] == [1.1, 1.1, 1.15, 0.99, 1.2, 1.0, 1.1, 1.1], str(r))
+check("talent bonuses: an item's Strength scores 10% more with Divine Strength", abs(r[8] - 1.1) < 1e-6, str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I

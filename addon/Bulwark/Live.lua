@@ -274,7 +274,9 @@ function Live.compare(link, bossLevel)
   local ohLink = GetInventoryItemLink("player", 17)
   local wearsShield = ohLink and equipLoc(ohLink) == "INVTYPE_SHIELD" and (t.blockSheet or 0) > 0
   local parries = (t.parrySheet or 0) > 0
+  -- talents and Kings that scale a stat (Divine Strength, Toughness, Survivalist...: NS.statMult in Talents.lua)
   local kings = (hasAura("Blessing of Kings") or hasAura("Greater Blessing of Kings")) and 1.1 or 1
+  local M = NS.statMult and NS.statMult() or {sr = kings, ag = kings, st = kings, ar = 1, hp = 1}
   local perSta, perAgi = hpPerStamina(), dodgePerAgility(t.agi)
   -- the choices: each slot it can go in; a two-hander goes in both hands at once
   local choices = {}
@@ -305,14 +307,14 @@ function Live.compare(link, bossLevel)
     D.def = d("df")
     -- each Defense point: 0.04% more misses and dodges, and parries and blocks when you have them
     D.avoid = D.def * 0.04 * (2 + (parries and 1 or 0) + (blocks and 1 or 0))
-      + d("dg") + (parries and d("pa") or 0) + (blocks and d("bl") or 0) + d("ag") * perAgi
+      + d("dg") + (parries and d("pa") or 0) + (blocks and d("bl") or 0) + d("ag") * (M.ag or 1) * perAgi
     if losesShield then D.avoid = D.avoid - (t.block or 0) end
-    D.hp = (d("st") * perSta + d("hp")) * kings
-    D.armor = d("ar") + d("ag") * 2
+    D.hp = (d("st") * (M.st or 1) * perSta + d("hp")) * (M.hp or 1)
+    D.armor = d("ar") * (M.ar or 1) + d("ag") * (M.ag or 1) * 2
     if losesShield then
       D.bv = -(t.bv or 0); D.noShield = true
     elseif blocks or gainsShield then
-      D.bv = d("bv") + math.floor(((t.str or 0) + d("sr") * kings) / 20) - math.floor((t.str or 0) / 20)
+      D.bv = d("bv") + math.floor(((t.str or 0) + d("sr") * (M.sr or 1)) / 20) - math.floor((t.str or 0) / 20)
     else
       D.bv = 0
     end
