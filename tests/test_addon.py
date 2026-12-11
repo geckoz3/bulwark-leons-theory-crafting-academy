@@ -527,6 +527,33 @@ check("Stat weights: Avoid is fixed, picking a goal there picks it on Character"
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local function click(k)
+  for _, f in ipairs(__frames) do if rawget(f, "k") == k and rawget(f, "glow") and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) return end end
+end
+local function only(want)
+  local l = NS.ui.listed()
+  if #l == 0 then return false end
+  for _, k in ipairs(l) do if not want[k] then return false end end
+  return true
+end
+NS.ui.suggest("head"); NS.ui.open("char")
+local out = {}
+for _, view in ipairs({"bis", "top"}) do
+  NS.DB().cfg.charView = view; NS.ui.suggest("head"); NS.ui.refresh()
+  out[#out + 1] = only({head = true})
+  click("finger2"); out[#out + 1] = only({finger1 = true, finger2 = true})
+  click("finger2"); local l, s = NS.ui.listed(); out[#out + 1] = (s == nil and #l > 2)
+  click("chest"); out[#out + 1] = only({chest = true})
+end
+NS.DB().cfg.charView = "top"; NS.ui.suggest("head"); NS.ui.refresh()
+local bad = {}
+for i, v in ipairs(out) do if not v then table.insert(bad, i) end end
+return #errs, errs[1] or "", table.concat(bad, ",")
+""", ns)
+check("the gear list follows the selected slot (every slot with none)", r[0] == 0 and r[2] == "", str(r))
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
 NS.ui.open("char"); NS.simsFly.frame:Show(); NS.simsFly.draw()
 for _, g in ipairs({"ehp", "threat", "ret", "holy", "custom"}) do NS.W.pick(g); NS.simsFly.draw() end
 NS.simsFly.frame:Hide()

@@ -596,19 +596,23 @@ local function slotButton(k, x, y)
   b.dot = tex(b, "OVERLAY", C.green)
   b.dot:SetSize(8, 8); b.dot:SetPoint("BOTTOMRIGHT", -2, 2)
   local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.15); hl:SetAllPoints()
-  b.k, b.inv, b.s, b.extra = k, s.inv, s, EXTRA[k] and true
+  b.k, b.inv, b.s, b.extra = k, s.inv, s, EXTRA[k] and true or false
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     if (mode == "wear" or self.extra) or (mode == "set" and not self.id) then
       if not GameTooltip:SetInventoryItem("player", self.inv) then GameTooltip:SetText(self.s.n) end
     elseif self.id then GameTooltip:SetHyperlink("item:" .. self.id)
     else GameTooltip:SetText(self.s.n .. ": nothing planned") end
+    if not self.extra then
+      GameTooltip:AddLine(self.k == sel and "Click again to see every slot's gear" or "Click to see only this slot's gear", 0.6, 0.6, 0.6)
+    end
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", hideTip)
   b:SetScript("OnClick", function(self)
     if self.extra then return end
-    sel = self.k
+    -- click the selected slot again to see every slot (sel = nil)
+    sel = (sel ~= self.k) and self.k or nil
     P1:Refresh()
   end)
   slotBtns[k] = b
@@ -723,14 +727,18 @@ for i = 1, 5 do
 end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
 rSlot:SetPoint("TOPLEFT", 14, -70)
-local rLines = {}
+local rLines = {lab = {}}
 for i, l in ipairs({"Wearing", "Plan"}) do
   local y = -98 - (i - 1) * 22
   local lab = text(right, 10, C.mute); lab:SetPoint("TOPLEFT", 14, y - 3); lab:SetText(string.upper(l)); lab:SetWidth(60)
+  rLines.lab[i] = lab
   local ic = right:CreateTexture(nil, "ARTWORK"); ic:SetSize(18, 18); ic:SetPoint("TOPLEFT", 74, y); ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
   local t = text(right, 12, C.text); t:SetPoint("LEFT", ic, "RIGHT", 6, 0); t:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   rLines[i] = {ic = ic, t = t}
 end
+-- shown in place of Wearing and Plan when no slot is selected
+CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+CH.hint:SetText("Every slot's best item. Click a slot to see only its gear.")
 local rTopL = label(right, "Top picks")
 rTopL:SetPoint("TOPLEFT", 14, -152)
 rTopL:Hide()
@@ -835,6 +843,43 @@ local function drawSlots()
   end
 end
 
+-- the BiS list: your goal's best item for each slot (two for rings and trinkets; the hands are a two-hander alone or a
+-- one-hander with an off hand, whichever the goal scores higher), and OneForAll's BiS for that goal when you use it.
+-- only: a slot type ("head", "finger"...) to list just that slot (both rings or trinkets), or nil for every slot
+function CH.drawBis(DB, goal, eq, only)
+  local ofa, ofaSpec, hasOfa = CH.ofaBis(goal)
+  local gname = (GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"
+  CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or hasOfa and ("OneForAll has no " .. gname .. " list") or "")
+  local y, i = 0, 0
+  local bis = NS.W.bis(goal)
+  for _, sl in ipairs(NS.SLOTS) do
+    local e = (only == nil or only == NS.slotType(sl.k)) and bis[sl.k] or nil
+    if e then
+      table.insert(CH.listed, sl.k)
+      i = i + 1
+      local it = I[e.key]
+      local r = row(i)
+      r:SetPoint("TOPLEFT", 0, -y)
+      r.id = it.id
+      r.icon:SetItem(iconOf(it.id), it.q)
+      r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r" .. ((sl.k == "mh" and bis.twoHand) and (GREY .. "  · two-hander, off hand empty|r") or ""))
+      local state = eq[sl.k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
+      local of = ofa and ofa[OFASLOT[sl.k] or sl.k]
+      local ofid = type(of) == "table" and of[1]
+      local ofn = ofid and (ofid == it.id and "same" or ((C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(ofid)) or (GetItemInfo and GetItemInfo(ofid)) or ("item " .. ofid)))
+      r.src:SetText(state .. (ofn and ("|cff8cc8ffOneForAll: " .. ofn .. "|r  ·  ") or "") .. it.src)
+      r.delta:SetText(DB.plan[sl.k] == e.key and (PINK .. "planned|r") or "")
+      r.mark:SetShown(DB.plan[sl.k] == e.key)
+      r.farm:SetOn(DB.stars[e.key] and true or false)
+      r.farm:SetScript("OnClick", function() DB.stars[e.key] = (not DB.stars[e.key]) and true or nil; NS.refreshAll() end)
+      r:SetScript("OnClick", function() DB.plan[sl.k] = e.key; NS.say(string.format("planned %s for %s.", it.n, sl.n)); NS.refreshAll() end)
+      y = y + 50
+    end
+  end
+  for j = i + 1, #rows do rows[j]:Hide() end
+  rList:SetContentHeight(y)
+end
+
 local function drawRight()
   local DB = NS.DB()
   local goal, glist = NS.W.current()
@@ -854,9 +899,21 @@ local function drawRight()
     local e = glist[i]
     if e then b.g = e[1]; b:SetLabel(e[2]); b:SetOn(e[1] == goal); b:Show() else b.g = nil; b:Hide() end
   end
-  local s = NS.SLOTBYKEY[sel]
-  rSlot:SetText(s.n)
+  local s = sel and NS.SLOTBYKEY[sel]
   local eq = NS.equippedKeys()
+  local view = DB.cfg.charView or "top"
+  CH.vTop:SetOn(view == "top"); CH.vBis:SetOn(view == "bis")
+  for _, l in ipairs(rLines) do l.ic:SetShown(s and true or false); l.t:SetShown(s and true or false) end
+  for _, l in ipairs(rLines.lab) do l:SetShown(s and true or false) end
+  CH.hint:SetShown(not s)
+  CH.listed = {}
+  if not s then
+    -- no slot selected: the BiS list for every slot, in either view
+    rSlot:SetText("All slots")
+    CH.drawBis(DB, goal, eq, nil)
+    return
+  end
+  rSlot:SetText(s.n)
   local wl = GetInventoryItemLink("player", s.inv)
   rLines[1].ic:SetTexture(wl and GetInventoryItemTexture("player", s.inv) or emptyTex(sel))
   rLines[1].t:SetText(wl or (GREY .. "nothing|r"))
@@ -864,41 +921,8 @@ local function drawRight()
   local pit = pk and I[pk]
   rLines[2].ic:SetTexture(pit and iconOf(pit.id) or emptyTex(sel))
   rLines[2].t:SetText(pit and (qhex(pit.q) .. pit.n .. "|r") or (GREY .. "nothing planned|r"))
-  local view = DB.cfg.charView or "top"
-  CH.vTop:SetOn(view == "top"); CH.vBis:SetOn(view == "bis")
   if view == "bis" then
-    -- every slot: your goal's best item (two for rings and trinkets), and OneForAll's BiS for that goal when you use it
-    local ofa, ofaSpec, hasOfa = CH.ofaBis(goal)
-    local gname = (GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"
-    CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or hasOfa and ("OneForAll has no " .. gname .. " list") or "")
-    local y, i = 0, 0
-    -- the hands: a two-hander alone or a one-hander with an off hand, whichever the goal scores higher
-    local bis = NS.W.bis(goal)
-    for _, sl in ipairs(NS.SLOTS) do
-      local e = bis[sl.k]
-      if e then
-        i = i + 1
-        local it = I[e.key]
-        local r = row(i)
-        r:SetPoint("TOPLEFT", 0, -y)
-        r.id = it.id
-        r.icon:SetItem(iconOf(it.id), it.q)
-        r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r" .. ((sl.k == "mh" and bis.twoHand) and (GREY .. "  · two-hander, off hand empty|r") or ""))
-        local state = eq[sl.k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
-        local of = ofa and ofa[OFASLOT[sl.k] or sl.k]
-        local ofid = type(of) == "table" and of[1]
-        local ofn = ofid and (ofid == it.id and "same" or ((C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(ofid)) or (GetItemInfo and GetItemInfo(ofid)) or ("item " .. ofid)))
-        r.src:SetText(state .. (ofn and ("|cff8cc8ffOneForAll: " .. ofn .. "|r  ·  ") or "") .. it.src)
-        r.delta:SetText(DB.plan[sl.k] == e.key and (PINK .. "planned|r") or "")
-        r.mark:SetShown(DB.plan[sl.k] == e.key)
-        r.farm:SetOn(DB.stars[e.key] and true or false)
-        r.farm:SetScript("OnClick", function() DB.stars[e.key] = (not DB.stars[e.key]) and true or nil; NS.refreshAll() end)
-        r:SetScript("OnClick", function() DB.plan[sl.k] = e.key; NS.say(string.format("planned %s for %s.", it.n, sl.n)); NS.refreshAll() end)
-        y = y + 50
-      end
-    end
-    for j = i + 1, #rows do rows[j]:Hide() end
-    rList:SetContentHeight(y)
+    CH.drawBis(DB, goal, eq, NS.slotType(sel))
     return
   end
   CH.vNote:SetText("")
@@ -906,6 +930,7 @@ local function drawRight()
   local base = gscore(pit, goal)
   local y = 0
   for i, e in ipairs(list) do
+    table.insert(CH.listed, sel)
     local it = I[e.key]
     local r = row(i)
     r:SetPoint("TOPLEFT", 0, -y)
@@ -1517,6 +1542,7 @@ NS.ui = {
   dock = function() tryDock() end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
   bisNote = function() return CH.vNote:GetText() end,
+  listed = function() return CH.listed or {}, sel end, -- the Character list's slot for each row, and the selected slot
 }
 end -- build
 

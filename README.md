@@ -188,10 +188,11 @@ spell hit for Shockadin, healing and mana for Healing.
   remembers its own goal.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
-- **Top picks / BiS list**: **BiS list** shows your goal's best item for every slot at once (and, if you use
+- **Top picks / BiS list**: both follow the slot you select. **Top picks** lists the best items for that slot; **BiS
+  list** shows your goal's best item for it (both rings or both trinkets for a ring or trinket), and, if you use
   OneForAll, its BiS pick in blue when OneForAll has a list for that goal: Protection for EHP, Threat and Avoid,
-  Retribution for DPS, Holy for Healing, Shockadin for Shock; otherwise it says OneForAll has no list for the goal).
-  Click a row to plan it.
+  Retribution for DPS, Holy for Healing, Shockadin for Shock; otherwise it says OneForAll has no list for the goal.
+  Click the selected slot again to deselect it and see every slot's best item at once. Click a row to plan it.
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an

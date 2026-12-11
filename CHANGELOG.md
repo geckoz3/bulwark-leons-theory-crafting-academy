@@ -54,6 +54,8 @@
   spec's goals there picks it on Character), and Avoid's fixed weights show there too.
 - **BiS list**: OneForAll's blue picks show only for a goal OneForAll has a list for (`oneForAll` in `goals.json`);
   DPS, 440 Defense and Holy Shock say OneForAll has no list instead of showing Protection's or Retribution's.
+- Character: the gear list follows the slot you select. **BiS list** shows only that slot (both rings or both
+  trinkets for a ring or trinket). Click the selected slot again to see every slot's best item, in either view.
 
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
