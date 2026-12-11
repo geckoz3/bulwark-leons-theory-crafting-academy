@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.2 (2026-12-11)
+- **Sets line** at the top of Character: a button for each of your Equipment Manager sets (the character screen's
+  Equipment tab), with its icon. The set you wear is lit; the one that goes with the spec on screen reads gold; one with
+  pieces missing, red.
+  - Each set goes with a spec: the one its name starts like (Prot, Holy, Ret), or the spec and goal you link it to.
+  - Click: wear the set and show its spec and goal. Shift-click: plan its items. Right-click: link it to the spec and
+    goal shown now (again to clear).
+  - When a set goes on any other way (the Equipment tab, a macro), the page follows to its spec and goal.
 ## 2.9.1 (2026-12-11)
 - **Shopping lists with prices**: every material in the Upgrade chain's shopping lists is linked by item id: its icon,
   the game's tooltip on hover (with Auctionator's price line), and how many you carry. With Auctionator, each line shows

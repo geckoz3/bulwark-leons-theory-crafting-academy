@@ -186,6 +186,9 @@ spell hit for Shockadin, healing and mana for Healing.
 
 ### Character
 
+- **Sets line** (top right): your Equipment Manager sets. Each goes with a spec (by its name, Prot / Holy / Ret, or
+  the spec and goal you right-click it to). Click wears it and shows that spec and goal; Shift-click plans its items;
+  when the game puts a set on, the page follows.
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Plan** shows
   the set you're working towards, each planned item green when you have it and gold while you still need it. **Set**
   puts any item set on you (Lightforge, Soulforge, Deathbone, Justice...), owned or not: `<` `>` pick the set, its

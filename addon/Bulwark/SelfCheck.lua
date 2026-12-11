@@ -361,6 +361,24 @@ add("gearsets", "Gear sets from the Equipment Manager", function()
   return "pass", table.concat(names, ", ")
 end)
 
+add("setrow", "Sets line on Character (Equipment Manager sets and their specs)", function()
+  local R = need(NS.__setRow, "not in this build")
+  local sets = need(NS.Live.gearSets(), "no Equipment Manager in this client")
+  need(#sets > 0, "no sets saved")
+  local ok, e = pcall(R.draw)
+  if not ok then return "fail", tostring(e) end
+  local shown = 0
+  for _, b in ipairs(R.btns) do if b:IsShown() then shown = shown + 1 end end
+  if shown ~= math.min(#sets, 8) then return "fail", string.format("%d buttons for %d sets", shown, #sets) end
+  local S, out = NS.spec(), {}
+  for _, g in ipairs(sets) do
+    local sp, goal, linked = R.link(g)
+    table.insert(out, g.name .. " > " .. (sp and (S.trees[sp] or {})[1] or "no spec") .. (linked and " (linked)" or ""))
+  end
+  local api = C_EquipmentSet and C_EquipmentSet.UseEquipmentSet
+  return api and "pass" or "warn", table.concat(out, ", ") .. (api and "" or "; no UseEquipmentSet: clicks can't wear sets")
+end)
+
 add("slotfilter", "Gear list follows the selected slot", function()
   need(NS.ui and NS.ui.listed and NS.ui.suggest, "the slot filter isn't in this build")
   local _, prev = NS.ui.listed()

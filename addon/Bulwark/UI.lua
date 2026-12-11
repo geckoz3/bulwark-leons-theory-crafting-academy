@@ -704,12 +704,177 @@ local RX = 452 + 14
 local RW = MW - RX
 local right = card(P1, RW, MH, C.card)
 right:SetPoint("TOPLEFT", RX, 0)
+-- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
+-- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
+-- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
+CH.TY = 26
+CH.setRow = {btns = {}}
+NS.__setRow = CH.setRow
+do
+  local R = CH.setRow
+  R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17); R.lab:SetText("SETS")
+  R.none = text(right, 11, C.mute); R.none:SetPoint("TOPLEFT", 52, -16); R.none:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+  R.none:SetJustifyH("LEFT"); R.none:SetWordWrap(false)
+  -- the spec index (1-3) a set's name points to: "Prot" > Protection, "holy" > Holy; nil when none fits
+  function R.guess(name)
+    local S = NS.spec and NS.spec()
+    local n = string.lower(name or ""):gsub("[^%a]", "")
+    if not S or n == "" then return nil end
+    for i = 1, 3 do
+      local tr = S.trees and S.trees[i]
+      local t = tr and string.lower(tr[1] or ""):gsub("[^%a]", "")
+      if t and t ~= "" and #n >= 3 and (t:sub(1, #n) == n or n:sub(1, #t) == t or n:find(t, 1, true)) then return i end
+    end
+  end
+  function R.link(set)
+    local L = NS.DB().cfg.setLinks
+    local l = L and L[set.name]
+    if l then return l.spec, l.goal, true end
+    return R.guess(set.name), nil, false
+  end
+  function R.goalName(g) local G = GD[g]; return G and G.name or (g == "avoid" and "Avoidance") or tostring(g) end
+  -- show the set's spec and goal (back on your own class)
+  function R.show(set)
+    local real = NS.realClass and NS.realClass()
+    if real and NS.playerClass() ~= real then NS.setPlanClass(real) end
+    local spec, goal = R.link(set)
+    local cfg = NS.DB().cfg
+    if spec then cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = spec end
+    if goal then NS.W.pick(goal) end
+    NS.refreshAll()
+  end
+  function R.wear(set)
+    R.show(set)
+    if set.on then return end
+    if InCombatLockdown and InCombatLockdown() then NS.say("in combat: wear " .. set.name .. " after the fight."); return end
+    local E = C_EquipmentSet
+    local ok = E and E.UseEquipmentSet and pcall(E.UseEquipmentSet, set.id)
+    if not ok then NS.say("couldn't put on " .. set.name .. ": use the character screen's Equipment tab.") end
+  end
+  function R.plan(set)
+    local E = C_EquipmentSet
+    local items = E and E.GetItemIDs and NS.Live.V(E.GetItemIDs, set.id)
+    if type(items) ~= "table" then NS.say("couldn't read " .. set.name .. "'s items."); return end
+    local DB, n, unknown = NS.DB(), 0, 0
+    for _, s in ipairs(NS.SLOTS) do
+      local id = items[s.inv]
+      if type(id) == "number" and id > 0 then
+        if I[tostring(id)] then DB.plan[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
+      end
+    end
+    NS.say(string.format("planned %d slot%s from your %s set.%s", n, n == 1 and "" or "s", set.name,
+      unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
+    NS.refreshAll()
+  end
+  -- right-click: link the set to the spec and goal on screen; again on the same link: back to the name's guess
+  function R.setLink(set)
+    local cfg = NS.DB().cfg
+    cfg.setLinks = cfg.setLinks or {}
+    local S = NS.spec()
+    local spec, goal = S.index, NS.W.current()
+    local cur = cfg.setLinks[set.name]
+    if cur and cur.spec == spec and cur.goal == goal then
+      cfg.setLinks[set.name] = nil
+      NS.say(set.name .. ": link cleared (follows its name again).")
+    else
+      cfg.setLinks[set.name] = {spec = spec, goal = goal}
+      NS.say(set.name .. " is linked to " .. ((S.trees[spec] or {})[1] or "your spec") .. " · " .. R.goalName(goal) .. ".")
+    end
+    NS.refreshAll()
+  end
+  function R.button(i)
+    local b = R.btns[i]
+    if b then return b end
+    b = button(right, "", 100, 20)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b.ic = b:CreateTexture(nil, "ARTWORK"); b.ic:SetSize(16, 16); b.ic:SetPoint("LEFT", 3, 0); b.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    b.t:ClearAllPoints(); b.t:SetPoint("LEFT", b.ic, "RIGHT", 4, 0); b.t:SetPoint("RIGHT", -4, 0)
+    b.t:SetFont(FONT, 10, ""); b.t:SetJustifyH("LEFT"); b.t:SetWordWrap(false)
+    b:SetScript("OnMouseDown", nil); b:SetScript("OnMouseUp", nil)
+    b:SetScript("OnClick", function(self, mb)
+      if not self.set then return end
+      if mb == "RightButton" then R.setLink(self.set)
+      elseif IsShiftKeyDown and IsShiftKeyDown() then R.plan(self.set)
+      else R.wear(self.set) end
+    end)
+    b:SetScript("OnEnter", function(self)
+      local g = self.set
+      if not g then return end
+      local spec, goal, linked = R.link(g)
+      local S = NS.spec()
+      GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+      GameTooltip:SetText((g.icon and ("|T" .. g.icon .. ":16|t ") or "") .. g.name)
+      GameTooltip:AddLine(g.on and (GREEN .. "Wearing it|r")
+        or string.format("%d of %d worn, %d in your bags%s", g.worn, g.n, g.bags, g.lost > 0 and (RED .. ", " .. g.lost .. " missing|r") or ""), 1, 1, 1)
+      local sp = spec and ((S.trees[spec] or {})[1]) or nil
+      GameTooltip:AddLine(" ")
+      if sp then
+        GameTooltip:AddLine((linked and "Linked to " or "Goes with ") .. GOLD .. sp .. (goal and (" · " .. R.goalName(goal)) or "") .. "|r"
+          .. (linked and "" or GREY .. " (by its name)|r"), 1, 1, 1, true)
+      else
+        GameTooltip:AddLine("Not linked to a spec yet.", 0.8, 0.8, 0.8, true)
+      end
+      GameTooltip:AddLine("Click: wear it and show its spec and goal", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Shift-click: plan its items", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Right-click: link it to the spec and goal shown now", 0.6, 0.85, 1)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", hideTip)
+    R.btns[i] = b
+    return b
+  end
+  function R.draw()
+    local sets = NS.Live.gearSets()
+    for _, b in ipairs(R.btns) do b:Hide() end
+    if not sets or #sets == 0 then
+      R.none:SetText(sets and "None saved yet: save one on the character screen's Equipment tab." or "This client has no Equipment Manager.")
+      R.none:Show(); return
+    end
+    R.none:Hide()
+    local n = math.min(#sets, 8)
+    local w = math.min(130, math.floor((RW - 52 - 14 - (n - 1) * 3) / n))
+    local mine = NS.playerClass() == (NS.realClass and NS.realClass())
+    local S = NS.spec()
+    for i = 1, n do
+      local g = sets[i]
+      local b = R.button(i)
+      b.set = g
+      b:SetSize(w, 20)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 52 + (i - 1) * (w + 3), -12)
+      b.ic:SetTexture(g.icon or 134400)
+      b:SetLabel(g.name)
+      b:SetOn(g.on)
+      -- the set that goes with what's on screen reads gold; one with pieces missing, red
+      local spec = R.link(g)
+      local c = (g.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
+      b.t:SetTextColor(c[1], c[2], c[3])
+      b:Show()
+    end
+  end
+  -- follow the sets you put on (the Equipment tab, a macro, another addon)
+  R.ev = CreateFrame("Frame")
+  R.ev:RegisterEvent("EQUIPMENT_SWAP_FINISHED")
+  R.ev:RegisterEvent("EQUIPMENT_SETS_CHANGED")
+  R.ev:SetScript("OnEvent", function(_, ev, ok, setID)
+    if ev == "EQUIPMENT_SWAP_FINISHED" and ok and NS.DB().cfg.setFollow ~= false then
+      for _, g in ipairs(NS.Live.gearSets() or {}) do
+        if g.id == setID and NS.playerClass() == NS.realClass() then
+          local spec, goal = R.link(g)
+          local cfg = NS.DB().cfg
+          if spec then cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = spec end
+          if goal then NS.W.pick(goal) end
+        end
+      end
+    end
+    if NS.refreshAll then NS.refreshAll() end
+  end)
+end
 -- your spec (auto from talent points, or picked), then that spec's goals
 local specBtns = {}
 -- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
 CH.classBtn = button(right, "", 78, 20, true)
 CH.classBtn.t:SetFont(FONT, 10, "")
-CH.classBtn:SetPoint("TOPLEFT", 14, -12)
+CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY)
 CH.classMenu = CreateFrame("Frame", nil, right)
 CH.classMenu:SetFrameStrata("DIALOG"); CH.classMenu:SetSize(150, 9 * 22 + 30); CH.classMenu:EnableMouse(true); CH.classMenu:Hide()
 CH.classMenu:SetPoint("TOPLEFT", CH.classBtn, "BOTTOMLEFT", 0, -2)
@@ -740,7 +905,7 @@ local sw = (RW - 28 - 80 - 6) / 4
 for i = 0, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12)
+  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12 - CH.TY)
   b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
@@ -750,7 +915,7 @@ local goalBtns = {}
 local gw = (RW - 28 - 4) / 5
 for i = 1, 5 do
   local b = button(right, "", gw, 22)
-  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -38)
+  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -38 - CH.TY)
   b:SetScript("OnClick", function(self) NS.W.pick(self.g); P1:Refresh() end)
   b:SetScript("OnEnter", function(self)
     local G = GD[self.g]
@@ -763,10 +928,10 @@ for i = 1, 5 do
   goalBtns[i] = b
 end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
-rSlot:SetPoint("TOPLEFT", 14, -70)
+rSlot:SetPoint("TOPLEFT", 14, -70 - CH.TY)
 local rLines = {lab = {}}
 for i, l in ipairs({"Wearing", "Plan"}) do
-  local y = -98 - (i - 1) * 22
+  local y = -98 - (i - 1) * 22 - CH.TY
   local lab = text(right, 10, C.mute); lab:SetPoint("TOPLEFT", 14, y - 3); lab:SetText(string.upper(l)); lab:SetWidth(60)
   rLines.lab[i] = lab
   local ic = right:CreateTexture(nil, "ARTWORK"); ic:SetSize(18, 18); ic:SetPoint("TOPLEFT", 74, y); ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -776,7 +941,7 @@ end
 -- the planned enchant for the selected slot: a button on the Plan line, and a list of every enchant that fits,
 -- best for your goal first ("Best for every slot" plans the best one everywhere)
 CH.enchBtn = button(right, "", 150, 20)
-CH.enchBtn:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -119)
+CH.enchBtn:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -119 - CH.TY)
 CH.enchBtn.t:SetFont(FONT, 10, ""); CH.enchBtn.t:SetWidth(140); CH.enchBtn.t:SetWordWrap(false)
 CH.enchMenu = CreateFrame("Frame", nil, right)
 CH.enchMenu:SetFrameStrata("DIALOG"); CH.enchMenu:SetSize(300, 330); CH.enchMenu:EnableMouse(true); CH.enchMenu:Hide()
@@ -851,19 +1016,19 @@ end
 CH.enchBest:SetScript("OnClick", function() local n = CH.planBestEnchants(); CH.enchMenu:Hide(); NS.say(string.format("planned the best enchant for your goal on %d slots.", n)); NS.refreshAll() end)
 right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
-CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101 - CH.TY); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
 CH.hint:SetText("Every slot's best item. Click a slot to see only its gear.")
 local rTopL = label(right, "Top picks")
-rTopL:SetPoint("TOPLEFT", 14, -152)
+rTopL:SetPoint("TOPLEFT", 14, -152 - CH.TY)
 rTopL:Hide()
 -- Top picks for the selected slot, or the BiS list: your goal's best item for every slot
-CH.vTop = button(right, "Top picks", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146)
+CH.vTop = button(right, "Top picks", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146 - CH.TY)
 CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH.vBis:SetPoint("LEFT", CH.vTop, "RIGHT", 2, 0)
 CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
 CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
 CH.vNote = text(right, 10, C.mute); CH.vNote:SetPoint("LEFT", CH.vBis, "RIGHT", 8, 0); CH.vNote:SetPoint("RIGHT", right, "RIGHT", -14, 0)
-local rList = scroller(right, RW - 16, MH - 174)
-rList:SetPoint("TOPLEFT", 8, -168)
+local rList = scroller(right, RW - 16, MH - 174 - CH.TY)
+rList:SetPoint("TOPLEFT", 8, -168 - CH.TY)
 local rows = {}
 local function row(i)
   local r = rows[i]
@@ -970,6 +1135,7 @@ function CH.drawBis(DB, goal, eq, only)
 end
 
 local function drawRight()
+  CH.setRow.draw()
   local DB = NS.DB()
   local goal, glist = NS.W.current()
   local S = NS.spec()

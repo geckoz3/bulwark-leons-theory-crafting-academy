@@ -38,7 +38,8 @@ C_SpecializationInfo = {GetNumSpecGroups = function() return 2 end, GetActiveSpe
   GetCombatConfigIDForSpecGroup = function(g) return 6 + g end}
 -- the Equipment Manager: one set, "Prot", with a helm and a shield
 C_EquipmentSet = {GetEquipmentSetIDs = function() return {4} end, GetEquipmentSetInfo = function(id) return "Prot", 132341 end,
-  GetItemIDs = function(id) return {[1] = 16727, [17] = 12602, [2] = 999999} end}
+  GetItemIDs = function(id) return {[1] = 16727, [17] = 12602, [2] = 999999} end,
+  UseEquipmentSet = function(id) __usedSet = id; return true end}
 C_Traits = {
   GetConfigInfo = function() return {treeIDs = {11}} end,
   GetTreeNodes = function() return {1,2,3,4,5,6,7,8,9} end,
