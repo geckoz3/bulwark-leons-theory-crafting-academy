@@ -503,16 +503,18 @@ end
 -- tree picked by hand. {index, name, key, role, points, auto}
 local specCache = {}
 function NS.spec()
-  local cls = className()
+  -- the class you're planning for (yours unless Character's "Plan for" picked another); talent points are only yours
+  local cls = (NS.playerClass and NS.playerClass()) or className()
   local trees = NS.CLASS_TREES[cls] or {{"Talents", "melee"}}
-  local T = NS.talentTree()
+  local other = cls ~= className()
+  local T = other and {groups = {}} or NS.talentTree()
   local DB = NS.DB and NS.DB()
   local pick = DB and DB.cfg.spec and DB.cfg.spec[cls]
   -- the weights ask for your spec for every item they score: keep the answer for a moment, until something changes
   local now = GetTime and GetTime() or 0
   local ck = table.concat({tostring(T), cls, tostring(pick), tostring(DB and DB.cfg.specSel), tostring(NS.specStamp or 0)}, "|")
   if specCache.key == ck and now - specCache.at < 0.5 then return specCache.v end
-  local sel = DB and NS.selectedSpec()
+  local sel = DB and not other and NS.selectedSpec()
   local pts = {}
   if sel then local _, p = treeOfRanks(T, sel.ranks); pts = p
   else for i, g in ipairs(T.groups) do pts[i] = g.points end end
@@ -524,6 +526,7 @@ function NS.spec()
     -- no points yet: the tree your gear and stance point to, else your class's usual start
     best = NS.DEFAULT_SPEC[cls] or 1
     local ok, want = pcall(NS.guessRole, nil, cls)
+    if other then ok = false end
     if ok and want and not (want == "melee" and NS.DEFAULT_SPEC[cls]) then
       for i, tr in ipairs(trees) do if tr[2] == want or (want == "tank" and cls == "DRUID" and tr[2] == "melee") then best = i; break end end
     end
@@ -539,7 +542,7 @@ end
 function NS.setSpec(i)
   local cfg = NS.DB().cfg
   cfg.spec = cfg.spec or {}
-  cfg.spec[className()] = i
+  cfg.spec[(NS.playerClass and NS.playerClass()) or className()] = i
   if NS.refreshAll then NS.refreshAll() end
 end
 

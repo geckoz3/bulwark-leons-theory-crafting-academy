@@ -720,7 +720,35 @@ function W.score(it, g, b, off)
 end
 -- What each class can wear and wield (Data.lua's classes, from WoWSims Forever), as sets, built once per class
 NS.classSets = {}
-function NS.playerClass() return select(2, UnitClass("player")) or "PALADIN" end
+-- realClass: your character's. playerClass: the class you're planning for (Character's "Plan for", cfg.planClass),
+-- which is yours unless you picked another: goals, what can be worn, rankings, the BiS list and enchants follow it.
+-- The stat sheet and talent trees are always your character's own (the game only has yours).
+function NS.realClass() return select(2, UnitClass("player")) or "PALADIN" end
+function NS.playerClass()
+  local c = DB and DB.cfg and DB.cfg.planClass
+  if c and D.classes and D.classes[c] then return c end
+  return NS.realClass()
+end
+NS.CLASSORDER = {"WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID"}
+NS.CLASSLABEL = {WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest",
+  SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid"}
+-- plan for another class: each class keeps its own plan and enchants (DB.planBy, DB.enchBy), yours included
+function NS.setPlanClass(cls)
+  local real = NS.realClass()
+  if cls == real then cls = nil end
+  local old = NS.playerClass()
+  local new = cls or real
+  if old == new then return end
+  DB.planBy, DB.enchBy = DB.planBy or {}, DB.enchBy or {}
+  DB.planBy[old], DB.enchBy[old] = DB.plan, DB.ench
+  DB.plan, DB.ench = DB.planBy[new] or {}, DB.enchBy[new] or {}
+  DB.planBy[new], DB.enchBy[new] = nil, nil
+  DB.cfg.planClass = cls
+  NS.classSets = NS.classSets or {}
+  if NS.W and NS.W.clearCache then NS.W.clearCache() end
+  NS.specStamp = (NS.specStamp or 0) + 1
+  refreshAll()
+end
 function NS.classInfo(cls)
   cls = cls or NS.playerClass()
   local c = NS.classSets[cls]
@@ -1049,7 +1077,7 @@ slash = function(msg)
   elseif cmd == "spec" then
     local cfg = DB.cfg
     cfg.spec = cfg.spec or {}
-    local cls = select(2, UnitClass("player"))
+    local cls = NS.playerClass()
     if arg == "auto" or arg == "" then cfg.spec[cls] = nil else cfg.spec[cls] = tonumber(arg) end
     refreshAll()
     if NS.spec then local sp = NS.spec(); say("spec: " .. sp.name .. (sp.auto and " (from your talent points)" or " (picked)") .. ".") end

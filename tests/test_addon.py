@@ -78,6 +78,8 @@ end
 return n .. "|" .. table.concat(out, "; ")''')
 n, errs = res.split("|", 1)
 check("click every labelled button (%s)" % n, errs == "", errs)
+# clicking every button also picked each class in "Plan for" (last: Druid): back to your own
+L.execute("local NS = ...; NS.setPlanClass(NS.realClass())", ns)
 
 # 3. defense comes from UnitDefenseSkill (Forever), not UnitDefense
 t = ns.liveStats()
@@ -215,7 +217,8 @@ local slots = 0; for _ in pairs(DB.plan) do slots = slots + 1 end
 local planned = NS.ui.planBestEnchants and NS.ui.planBestEnchants() or 0
 local chest = DB.ench.chest and E[DB.ench.chest]
 local a = NS.itemTotals(DB.plan); local b = NS.itemTotals(DB.plan, DB.ench)
-local more = (b.st or 0) > (a.st or 0)
+local function total(t) local n = 0; for _, v in pairs(t) do n = n + v end; return n end
+local more = total(b) > total(a)
 DB.ench = {}
 return n, shieldOk and true or false, arcanum and true or false, planned, chest and chest.n or "none", more, slots, NS.W.current()""", ns)
 check("every enchant in the data (200+)", r[0] >= 200, str(r))
@@ -293,6 +296,23 @@ C_Container = CC; GetInventoryItemLink = GI; DB.plan = DBplan; X.clearMarks()
 return tostring(plan), tostring(up), onBag and true or false, notOther""", ns)
 check("upgrade marks: a star on planned items, an arrow on upgrades for your goal", r[0] == "plan" and r[1] == "up", str(r))
 check("upgrade marks: only on a bag button that shows that item", r[2] and r[3], str(r))
+
+# plan for any class: its specs, goals and gear; each class keeps its own plan; the stat sheet stays yours
+r = L.execute("""local NS = ...
+local DB, I, W = NS.DB(), NS.I, NS.W
+local mine = 0; for _ in pairs(DB.plan) do mine = mine + 1 end
+NS.setPlanClass("MAGE")
+local S = NS.spec()
+local goal = W.current()
+local head = W.top(goal, "head")[1]
+local cloth = head and I[head.key].a
+DB.plan.head = head and head.key
+NS.ui.open("char"); NS.ui.refresh()
+NS.setPlanClass(NS.realClass())
+local back = 0; for _ in pairs(DB.plan) do back = back + 1 end
+local mageKept = DB.planBy and DB.planBy.MAGE and DB.planBy.MAGE.head
+return S.class, S.id, goal, tostring(cloth), mine == back, mageKept and true or false, NS.playerClass()""", ns)
+check("plan for another class: its spec, goals and cloth gear; each class keeps its own plan", r[0] == "MAGE" and r[1].startswith("mage_") and r[3] == "1" and r[4] and r[5] and r[6] == "PALADIN", str(r))
 
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...

@@ -701,13 +701,42 @@ local right = card(P1, RW, MH, C.card)
 right:SetPoint("TOPLEFT", RX, 0)
 -- your spec (auto from talent points, or picked), then that spec's goals
 local specBtns = {}
-local specL = text(right, 10, C.mute); specL:SetPoint("TOPLEFT", 14, -17); specL:SetText("SPEC")
-local sw = (RW - 28 - 44 - 6) / 4
+-- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
+CH.classBtn = button(right, "", 78, 20, true)
+CH.classBtn.t:SetFont(FONT, 10, "")
+CH.classBtn:SetPoint("TOPLEFT", 14, -12)
+CH.classMenu = CreateFrame("Frame", nil, right)
+CH.classMenu:SetFrameStrata("DIALOG"); CH.classMenu:SetSize(150, 9 * 22 + 30); CH.classMenu:EnableMouse(true); CH.classMenu:Hide()
+CH.classMenu:SetPoint("TOPLEFT", CH.classBtn, "BOTTOMLEFT", 0, -2)
+do local bg = tex(CH.classMenu, "BACKGROUND", C.card2); bg:SetAllPoints(); border(CH.classMenu, C.line, 0.8) end
+do
+  local hd = text(CH.classMenu, 10, C.mute); hd:SetPoint("TOPLEFT", 8, -8); hd:SetText("PLAN FOR")
+  CH.classRows = {}
+  for i, cls in ipairs(NS.CLASSORDER) do
+    local b = button(CH.classMenu, NS.CLASSLABEL[cls], 134, 20)
+    b:SetPoint("TOPLEFT", 8, -24 - (i - 1) * 22)
+    b.cls = cls
+    b:SetScript("OnClick", function() CH.classMenu:Hide(); NS.setPlanClass(cls) end)
+    CH.classRows[i] = b
+  end
+end
+CH.classBtn:SetScript("OnClick", function()
+  if CH.classMenu:IsShown() then CH.classMenu:Hide() return end
+  local cur, real = NS.playerClass(), NS.realClass()
+  for _, b in ipairs(CH.classRows) do
+    b:SetLabel(NS.CLASSLABEL[b.cls] .. (b.cls == real and "  |cff8a8a8a(you)|r" or "")); b:SetOn(b.cls == cur)
+  end
+  CH.classMenu:Show()
+end)
+CH.classBtn:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Plan for"); GameTooltip:AddLine("Plan and build for any class: its specs, goals, gear it can wear, BiS list and enchants. Each class keeps its own plan. The stat sheet and talent trees stay your character's.", 1, 1, 1, true); GameTooltip:Show() end)
+CH.classBtn:SetScript("OnLeave", hideTip)
+right:HookScript("OnHide", function() CH.classMenu:Hide() end)
+local sw = (RW - 28 - 80 - 6) / 4
 for i = 0, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 58 + i * (sw + 2), -12)
-  b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[select(2, UnitClass("player"))] = (i > 0) and i or nil; NS.refreshAll() end)
+  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12)
+  b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
   specBtns[i] = b
@@ -939,6 +968,8 @@ local function drawRight()
   local DB = NS.DB()
   local goal, glist = NS.W.current()
   local S = NS.spec()
+  local pc = NS.playerClass()
+  CH.classBtn:SetLabel(NS.CLASSLABEL[pc] or pc)
   for i = 0, 3 do
     local b = specBtns[i]
     local tr = S.trees[i]
@@ -1029,7 +1060,8 @@ function P1:Refresh()
   local e, si, sn = CH.current()
   local sp = NS.selectedSpec and NS.selectedSpec()
   local showing = mode == "plan" and ("showing the plan for " .. (sp and sp.name or "your spec")) or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
-  who2:SetText(string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
+  local pc = NS.playerClass()
+  who2:SetText(pc ~= NS.realClass() and string.format("Planning a %s  ·  %s", NS.CLASSLABEL[pc] or pc, showing) or string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
   CH.gearSetLine()
   CH.prev:SetShown(mode == "set"); CH.next:SetShown(mode == "set"); CH.bonus:SetShown(mode == "set")
   if mode == "set" and e then
