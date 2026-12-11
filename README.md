@@ -23,7 +23,8 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Click any slot for its top 15 picks, with where each one drops and how it compares with your plan.
 - BiS list: your goal's best item for every slot at once.
 - Sim: one click fills your theory with the best gear for your goal; pick items and it keeps them as a custom sim
-  you can rename. The stat sheet shows what the sim gains or loses against what you wear, and Farm follows it.
+  you can rename. The stat strip under your character shows what the sim gains or loses against what you wear, counting
+  the picked spec's talents, and Farm follows it. The stat sheet always shows only what the game reports live.
 - Equip your theory from your bags in one click.
 
 **Know where to farm**
@@ -196,8 +197,10 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Sim** (its own row, under the sets line): on, your theory follows a sim, and the row names the sim. **Best** fills every slot with your goal's BiS by
   your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
   keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,
-  Shift-right-click to delete it. The Farm page follows the sim, and the stat sheet's headline tiles show the sim's
-  gain (green) or loss (red) against what you wear.
+  Shift-right-click to delete it. The Farm page follows the sim. The stat strip under your character shows the sim's
+  gain (green) or loss (red) under each number, counting the talents of the spec you picked on Talents (a saved spec
+  or your other game spec); hover the strip for every number it changes. The stat sheet stays live: it never shows
+  the sim's numbers.
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Equipped** shows what you have on; **Theory** shows
   your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with

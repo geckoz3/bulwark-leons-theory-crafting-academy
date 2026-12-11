@@ -8,6 +8,7 @@ The mock answers unknown methods with nil, so it catches load errors and logic e
     python tests/test_addon.py
 """
 import os
+import re
 import sys
 
 from lupa import lua51
@@ -878,7 +879,9 @@ NS.W.pick("custom"); NS.ui.refresh()
 local b = NS.ui.strip()
 return table.concat(a, ","), table.concat(b, ",")
 """, ns)
-check("strip: EHP's top stats are Defense and Stamina", set(r[0].split(",")[:2]) == {"STAMINA", "DEFENSE"}, r[0])
+def stripNames(s):  # the label without the theory's change under the number (" +53")
+    return [re.sub(r" \|c.*", "", x) for x in s.split(",")]
+check("strip: EHP's top stats are Defense and Stamina", set(stripNames(r[0])[:2]) == {"STAMINA", "DEFENSE"}, r[0])
 check("strip: 440 Defense leads with Defense", r[1].startswith("DEFENSE"), r[1])
 
 # 4i. Sim mode: Best fills the theory with the goal's BiS and follows the goal; picking an item makes a custom sim
@@ -900,8 +903,11 @@ local bis = NS.W.bis("ehp")
 out.bestHead = DB.plan.head == bis.head.key and DB.plan.chest == bis.chest.key
 out.name = NS.sim.name()
 NS.ui.refresh()
-local d = NS.ui.sheetDeltas()
-out.deltas = table.concat(d, ",")
+local tiles, sub = NS.ui.sheetTiles()
+out.tiles, out.sub = table.concat(tiles, ","), sub
+out.strip = table.concat(NS.ui.strip(), ",")
+local lines = NS.ui.stripLines() or {}
+out.tip = #lines
 -- the goal changes: Best fills again with the new goal's BiS
 NS.W.pick("threat"); NS.refreshAll()
 out.follows = DB.plan.head == NS.W.bis("threat").head.key
@@ -929,7 +935,7 @@ out.line = table.concat(shown, ",")
 local neck = DB.plan.neck
 NS.ui.simToggle()
 NS.ui.refresh()
-out.off = not NS.sim.on() and DB.plan.neck == neck and NS.ui.mode() == "wear" and table.concat(NS.ui.sheetDeltas(), "") == ""
+out.off = not NS.sim.on() and DB.plan.neck == neck and NS.ui.mode() == "wear" and table.concat(NS.ui.strip(), ""):find("|c") == nil and NS.ui.stripLines() == nil
 -- Best again, then click the custom sim on the sets line: its gear comes back
 NS.ui.simToggle()
 local simBtn
@@ -982,7 +988,10 @@ return out
 check("Set view and its button are gone (Theory and Equip theory in their place)", r["setGone"])
 check("Sim: the toggle turns it on and shows the theory", r["on"])
 check("Sim: Best fills the theory with the goal's BiS", r["bestHead"], str(r["name"]))
-check("Sim: the stat sheet's tiles show the gain or loss against what you wear", r["deltas"].count("|cff") >= 1, r["deltas"])
+check("Sim: the stat sheet's tiles show only live numbers, no gain or loss", "|c" not in r["tiles"] and r["tiles"].count(" ") >= 3, r["tiles"])
+check("Sim: the stat sheet's subtitle doesn't name the sim", "sim" not in r["sub"].lower(), r["sub"])
+check("Sim: the Character strip shows the gain or loss under each number", r["strip"].count("|c") >= 3, r["strip"])
+check("Sim: hovering the strip lists every number the sim changes", r["tip"] >= 3, str(r["tip"]))
 check("Sim: Best follows a new goal", r["follows"])
 check("Sim: picking an item makes a custom sim with the pick, in use", r["custom"])
 check("Sim: a second pick goes into the same custom sim", r["same"])
@@ -995,6 +1004,40 @@ check("Sim: off keeps the theory, shows what you wear, no tile changes", r["off"
 check("Sim: clicking a custom sim on the sets line uses its gear", r["used"])
 check("Sim: shift-right-click deletes a custom sim, back to Best", r["deleted"])
 check("Sim: no errors", r["errs"] == "0", r["errs"])
+# 4i2. 2.9.10 the sim counts the picked spec's talents: a saved spec with a talent that raises total Stamina by 10%
+#      raises the theory's Stamina and health over the same gear with your own talents; the stat sheet stays live
+r = L.execute("""local NS = ...
+local out = {}
+local getDesc = C_Traits.GetTraitDescription
+C_Traits.GetTraitDescription = function(e, rank) if e == 6 then return "Increases your total Stamina by 10%." end return getDesc(e, rank) end
+local DB = NS.DB()
+NS.ui.open("char")
+out.now = NS.statMult().st
+out.spec = NS.statMult({[6] = 1}).st
+local wear = NS.wearStats()
+local rec = NS.newSpec(nil)
+NS.selectSpec(rec.id)
+local mine = NS.planStats()
+rec.ranks[6] = 1
+local sims = NS.planStats()
+out.sta = string.format("%d>%d", math.floor(mine.sta + 0.5), math.floor(sims.sta + 0.5))
+out.more = sims.sta > mine.sta + 1 and sims.hp > mine.hp + 10
+out.wearSame = math.abs(NS.wearStats().sta - wear.sta) < 0.01
+NS.ui.simToggle(); NS.ui.refresh()
+local tiles = NS.ui.sheetTiles()
+out.live = table.concat(tiles, ","):find("|c") == nil
+NS.ui.simToggle()
+NS.deleteSpec(rec.id)
+C_Traits.GetTraitDescription = getDesc
+DB.cfg.simOn, DB.sims = false, nil
+NS.ui.refresh()
+return out
+""", ns)
+check("2.9.10: a spec's own talents count in its stat multipliers", r["now"] == 1 and abs(r["spec"] - 1.1) < 1e-9, str((r["now"], r["spec"])))
+check("2.9.10: simming a spec with +10% Stamina raises the theory's Stamina and health", r["more"], r["sta"])
+check("2.9.10: what you wear doesn't change with the picked spec", r["wearSame"])
+check("2.9.10: the stat sheet stays live while simming that spec", r["live"])
+
 # 4s2. 2.9.6 names and layout: Equipped (was Wearing), sidebar headers Theory Crafter, Bulwark, Tools (title font, gold
 #      line), class on its own row with the spec row under it, then Weights; the sidebar still fits with Talents open
 r = L.execute("""local NS = ...

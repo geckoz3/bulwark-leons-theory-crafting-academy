@@ -1067,7 +1067,10 @@ local function parseShares(desc, mult)
   local mana = d:match("increases[^%.]-maximum mana by (%d+)%%")
   if mana then mult.mana = mult.mana + tonumber(mana) / 100 end
 end
-function NS.statMult()
+-- ranks (optional): a spec's own ranks by node id (a saved spec, or your other game spec) in place of the talents
+-- you have now, so a sim of that spec counts its talents; Kings counts either way (it's a buff on you)
+local specMults = {}
+function NS.statMult(ranks)
   local T = NS.talentTree and NS.talentTree() or nil
   local kings = false
   if C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
@@ -1077,12 +1080,19 @@ function NS.statMult()
     end
   end
   local sig = tostring(T) .. tostring(kings)
-  if multCache and sig == multSig then return multCache end
+  if ranks then
+    local keys = {}
+    for id, r in pairs(ranks) do if (r or 0) > 0 then table.insert(keys, tostring(id) .. ":" .. r) end end
+    table.sort(keys)
+    sig = sig .. "|" .. table.concat(keys, ",")
+    if specMults[sig] then return specMults[sig] end
+  elseif multCache and sig == multSig then return multCache end
   local mult = {sr = 1, ag = 1, st = 1, ["in"] = 1, sv = 1, ar = 1, hp = 1, mana = 1}
   mult.from = {}
   for _, n in pairs((T and T.nodes) or {}) do
-    if (n.rank or 0) > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
-      local ok, desc = pcall(C_Traits.GetTraitDescription, n.entryID, n.rank)
+    local rank = ranks and (ranks[n.id] or 0) or (n.rank or 0)
+    if rank > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
+      local ok, desc = pcall(C_Traits.GetTraitDescription, n.entryID, rank)
       if ok and type(desc) == "string" and not (NS.Live and NS.Live.issecret and NS.Live.issecret(desc)) then
         local before = {}
         for k, v in pairs(mult) do if type(v) == "number" then before[k] = v end end
@@ -1099,7 +1109,7 @@ function NS.statMult()
     for _, k in ipairs({"sr", "ag", "st", "in", "sv"}) do mult[k] = mult[k] * (1 + share) end
     table.insert(mult.from, "Blessing of Kings " .. string.format("+%d%%", math.floor(share * 100 + 0.5)))
   end
-  multCache, multSig = mult, sig
+  if ranks then specMults[sig] = mult else multCache, multSig = mult, sig end
   return mult
 end
 NS.parseShares = parseShares
