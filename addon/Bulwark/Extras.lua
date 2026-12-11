@@ -144,3 +144,124 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   end
 end)
 X.frame = ev
+
+-- ---------------------------------------------------------------- upgrade marks
+-- A small mark on items around the game: a gold star on items in your plan, a green arrow on items that would beat
+-- what you wear for your goal (rings and trinkets against the weaker one, a two-hander against both hands). On:
+--  * bag slots: the game's and any bag addon built on its item buttons (EllesmereUIBags, for one). Both call the
+--    game's SetItemButtonDesaturated on every refresh; the mark goes on only when the button's bag, slot and icon
+--    match an item in your bags, so no other button gets one.
+--  * the loot roll window (Need / Greed) and quest rewards and choices.
+-- Settings: "Upgrade marks" (cfg.marks, on unless turned off). Values are cached until your gear, goal or plan changes.
+local PAIRS = {finger = {"finger1", "finger2"}, trinket = {"trinket1", "trinket2"}}
+local markCache, markSig = {}, nil
+local function marksOn() local DB = NS.DB and NS.DB(); return DB and DB.cfg.marks ~= false end
+X.marksOn = marksOn
+-- "plan", "up" or nil for an item link
+function X.markFor(link)
+  if not (link and NS.keyFromLink and NS.W and NS.I) then return nil end
+  local key = NS.keyFromLink(link)
+  local it = key and NS.I[key]
+  if not it then return nil end
+  local DB = NS.DB()
+  for _, k in pairs(DB.plan or {}) do if k == key then return "plan" end end
+  if not NS.canUse(it) then return nil end
+  local W = NS.W
+  local goal = W.current()
+  local eq = NS.equippedKeys()
+  local sig = goal .. "/" .. table.concat({eq.head or "", eq.chest or "", eq.mh or "", eq.oh or "", eq.finger1 or "", eq.trinket1 or "", tostring(DB.cfg.marks)}, ",")
+  if sig ~= markSig then markCache, markSig = {}, sig end
+  if markCache[key] ~= nil then return markCache[key] or nil end
+  local st = NS.slotType and NS.slotType(it.s) or it.s
+  local slots = PAIRS[st] or {it.s}
+  local score = function(k, slot) local x = k and NS.I[k]; return x and W.score(x, goal, W.base(slot)) or 0 end
+  local mine = W.score(it, goal, W.base(slots[1]))
+  local worn
+  if #slots == 2 then worn = math.min(score(eq[slots[1]], slots[1]), score(eq[slots[2]], slots[2]))
+  elseif it.h == 4 then worn = score(eq.mh, "mh") + score(eq.oh, "oh")
+  else worn = score(eq[slots[1]], slots[1]) end
+  local up = mine > worn * 1.01 + 0.01
+  markCache[key] = up and "up" or false
+  return up and "up" or nil
+end
+function X.clearMarks() markCache, markSig = {}, nil end
+-- put the mark (or none) on a button
+function X.setMark(button, kind)
+  if not button then return end
+  local m = rawget(button, "leonsMark")
+  if not kind then if m then m:Hide() end return end
+  if not m then
+    m = button:CreateTexture(nil, "OVERLAY", nil, 7)
+    m:SetSize(14, 14)
+    m:SetPoint("TOPLEFT", button, "TOPLEFT", 1, -1)
+    button.leonsMark = m
+  end
+  if kind == "plan" then
+    m:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"); m:SetVertexColor(1, 1, 1); m:SetTexCoord(0, 1, 0, 1)
+  else
+    m:SetTexture("Interface\\Buttons\\Arrow-Up-Up"); m:SetVertexColor(0.3, 1, 0.45); m:SetTexCoord(0, 1, 0, 1)
+  end
+  m:Show()
+end
+-- a bag slot button: its bag (the parent's ID, or GetBagID) and slot (its ID); only when the icon matches the item
+function X.markBagButton(btn)
+  local GetLink = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
+  local GetInfo = C_Container and C_Container.GetContainerItemInfo
+  if not btn or type(btn) ~= "table" then return end
+  if not marksOn() then X.setMark(btn, nil) return end
+  local ok, bag = pcall(function() return (btn.GetBagID and btn:GetBagID()) or (btn:GetParent() and btn:GetParent():GetID()) end)
+  local ok2, slot = pcall(btn.GetID, btn)
+  if not (ok and ok2 and type(bag) == "number" and type(slot) == "number" and bag >= -1 and bag <= 11 and slot >= 1) then return end
+  local link = GetLink and GetLink(bag, slot)
+  if not link then X.setMark(btn, nil) return end
+  -- the button shows this item: its icon is the item's
+  local icon = btn.icon or btn.Icon or (btn.GetName and btn:GetName() and _G[btn:GetName() .. "IconTexture"])
+  local want = GetInfo and select(2, pcall(GetInfo, bag, slot))
+  want = type(want) == "table" and want.iconFileID
+  if icon and icon.GetTexture and want and icon:GetTexture() ~= want then return end
+  local okM, kind = pcall(X.markFor, link)
+  X.setMark(btn, okM and kind or nil)
+end
+if hooksecurefunc and type(SetItemButtonDesaturated) == "function" then
+  hooksecurefunc("SetItemButtonDesaturated", function(btn) pcall(X.markBagButton, btn) end)
+end
+-- the loot roll window: GroupLootFrame1-4, each with its rollID
+function X.markLootRolls()
+  for i = 1, 4 do
+    local f = _G["GroupLootFrame" .. i]
+    if f and f:IsShown() and f.rollID and GetLootRollItemLink then
+      local link = GetLootRollItemLink(f.rollID)
+      local kind = marksOn() and link and select(2, pcall(X.markFor, link)) or nil
+      X.setMark(f.IconFrame or f.Icon and f.Icon:GetParent() or f, type(kind) == "string" and kind or nil)
+    end
+  end
+end
+-- quest rewards and choices, in the quest window and the quest log
+function X.markQuestRewards()
+  local list = {}
+  for _, b in ipairs((QuestInfoRewardsFrame and QuestInfoRewardsFrame.RewardButtons) or {}) do table.insert(list, b) end
+  if #list == 0 then for i = 1, 10 do local b = _G["QuestInfoRewardsFrameQuestInfoItem" .. i]; if b then table.insert(list, b) end end end
+  local inLog = QuestInfoFrame and QuestInfoFrame.questLog
+  for _, b in ipairs(list) do
+    if b:IsShown() and b.type and b.GetID then
+      local link = inLog and GetQuestLogItemLink and GetQuestLogItemLink(b.type, b:GetID()) or (GetQuestItemLink and GetQuestItemLink(b.type, b:GetID()))
+      local kind = marksOn() and link and select(2, pcall(X.markFor, link)) or nil
+      X.setMark(b.Icon and b or b, type(kind) == "string" and kind or nil)
+    else
+      X.setMark(b, nil)
+    end
+  end
+end
+if hooksecurefunc and type(QuestInfo_Display) == "function" then
+  hooksecurefunc("QuestInfo_Display", function() pcall(X.markQuestRewards) end)
+end
+local marks = CreateFrame("Frame")
+for _, e in ipairs({"START_LOOT_ROLL", "PLAYER_EQUIPMENT_CHANGED", "QUEST_DETAIL", "QUEST_COMPLETE"}) do pcall(marks.RegisterEvent, marks, e) end
+marks:SetScript("OnEvent", function(_, event)
+  if event == "PLAYER_EQUIPMENT_CHANGED" then X.clearMarks() return end
+  if event == "START_LOOT_ROLL" then
+    if C_Timer and C_Timer.After then C_Timer.After(0.1, function() pcall(X.markLootRolls) end) else pcall(X.markLootRolls) end
+  else
+    if C_Timer and C_Timer.After then C_Timer.After(0.1, function() pcall(X.markQuestRewards) end) end
+  end
+end)

@@ -262,6 +262,38 @@ return m.n, m.dodge, m.block, m.crit, m.crush, shown, logged or 'none'""", ns)
 check("measured avoidance: swings counted by kind, spells left out, shown on the Defense tab", r[0] == 10 and abs(r[1] - 20) < 1e-6 and abs(r[2] - 20) < 1e-6 and r[5], str(r))
 check("session log: a gear swap lists what it changed on the Gear tab", "Defense" in str(r[6]) and "Health" in str(r[6]), str(r))
 
+# upgrade marks: a star on planned items, an arrow on upgrades for your goal, only on a bag button showing that item
+r = L.execute("""local NS = ...
+local X, DB, I = NS.extras, NS.DB(), NS.I
+DB.cfg.marks = nil -- clicking every button above turned the marks off
+X.clearMarks()
+local planned; for _, k in pairs(DB.plan) do planned = k break end
+local planLink = planned and ("|cffa335ee|Hitem:" .. planned:gsub("~.*", "") .. "::::::::60:::::|h[x]|h|r")
+local plan = planned and X.markFor(planLink) or "no plan"
+-- the best head for your goal is an upgrade over nothing worn there
+local top = NS.W.top(NS.W.current(), "head")[1]
+local GI = GetInventoryItemLink; GetInventoryItemLink = function() return nil end
+local DBplan = DB.plan; DB.plan = {}
+X.clearMarks()
+local up = X.markFor("|cff0070dd|Hitem:" .. top.key:gsub("~.*", "") .. "::::::::60:::::|h[x]|h|r")
+-- a bag button: marked only when its icon matches the item in that bag slot
+local CC = C_Container
+C_Container = {GetContainerItemLink = function() return "|cff0070dd|Hitem:" .. top.key:gsub("~.*", "") .. "::::::::60:::::|h[x]|h|r" end,
+  GetContainerItemInfo = function() return {iconFileID = 123} end}
+local parent = CreateFrame("Frame"); parent.GetID = function() return 0 end
+local btn = CreateFrame("Button", nil, parent); btn.GetID = function() return 3 end; btn.GetParent = function() return parent end
+btn.icon = {GetTexture = function() return 123 end}
+X.markBagButton(btn)
+local onBag = rawget(btn, "leonsMark") and rawget(btn, "leonsMark"):IsShown()
+local other = CreateFrame("Button", nil, parent); other.GetID = function() return 3 end; other.GetParent = function() return parent end
+other.icon = {GetTexture = function() return 999 end}
+X.markBagButton(other)
+local notOther = not rawget(other, "leonsMark")
+C_Container = CC; GetInventoryItemLink = GI; DB.plan = DBplan; X.clearMarks()
+return tostring(plan), tostring(up), onBag and true or false, notOther""", ns)
+check("upgrade marks: a star on planned items, an arrow on upgrades for your goal", r[0] == "plan" and r[1] == "up", str(r))
+check("upgrade marks: only on a bag button that shows that item", r[2] and r[3], str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
