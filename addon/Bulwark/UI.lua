@@ -1433,9 +1433,51 @@ local function keepHidden(pane)
     if DK.hidden == self and a ~= 0 and not DK.setting then DK.setting = true; self:SetAlpha(0); DK.setting = false end
   end)
 end
--- Forever's stats column is narrower than our sheet: ours is scaled to span from the column's left edge to the window's
--- right edge, so it sits inside the window in place of the game's stats. Nothing of the game's is resized.
+-- Forever's stats column (233 wide in a 631-wide window; 398 with it folded: CharacterFrame:UpdateSize) is narrower
+-- than our sheet. While ours covers it, the window and its RightPaneHost are set to Forever's widths plus the difference,
+-- the pane's stone art too, and again after each of Forever's own resizes; when ours stops covering it they're set back
+-- to Forever's widths. The window is only touched when that extra changes. Not in combat if it's protected.
+-- cfg.charWiden = false turns it off. The sheet is also scaled to fit inside the window whatever its width.
 local SHEETW = 360
+local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
+DK.want, DK.applied, DK.sizeHooked = 0, 0, {}
+local function setWidths(extra, force)
+  local cf = CharacterFrame
+  local host = cf and cf.RightPaneHost
+  if not (host and host.SetWidth and cf.SetWidth) then return end
+  local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
+  if collapsed then extra = 0 end
+  if extra == DK.applied and not force then return end
+  if InCombatLockdown and InCombatLockdown() and cf.IsProtected and cf:IsProtected() then DK.sig = nil return end
+  local full, folded = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
+  local pane = full - folded
+  cf:SetWidth((collapsed and folded or full) + extra)
+  host:SetWidth(pane + extra)
+  for _, r in ipairs({host:GetRegions()}) do
+    local atlas = r.GetAtlas and r:GetAtlas()
+    if atlas and PANE_ART[atlas] then r:SetWidth(pane + extra) end
+  end
+  DK.applied = extra
+end
+local function widen(covering)
+  local cf = CharacterFrame
+  local host = cf and cf.RightPaneHost
+  if not host then return end
+  -- after Forever's own resizes the widths are its own again: put ours back on (hook the UpdateSize it has now)
+  if type(cf.UpdateSize) == "function" and DK.sizeHooked[cf] ~= cf.UpdateSize and hooksecurefunc then
+    hooksecurefunc(cf, "UpdateSize", function() DK.applied = 0; pcall(setWidths, DK.want, true) end)
+    DK.sizeHooked[cf] = cf.UpdateSize
+  end
+  local want = 0
+  if covering and NS.DB().cfg.charWiden ~= false then
+    local fs, hs = (dock and dock.frame:GetEffectiveScale()) or 1, host:GetEffectiveScale() or 1
+    local pane = (CHARACTER_FRAME_WIDTH or 631) - (CHARACTER_FRAME_COLLAPSED_WIDTH or 398)
+    want = math.max(0, math.ceil(SHEETW * fs / hs - pane))
+  end
+  DK.want = want
+  setWidths(want)
+end
+NS.__widen = function() return DK.applied or 0 end
 local function fitScale(pane)
   local cf = CharacterFrame
   local l, r = pane:GetLeft(), cf:GetRight()
@@ -1451,6 +1493,7 @@ local function placeDock()
   if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet) then
     if dock then dock.frame:Hide() end
     unhide()
+    pcall(widen, false)
     return
   end
   local pane = statsPane()
@@ -1459,6 +1502,7 @@ local function placeDock()
   f:SetFrameStrata("HIGH")
   f:SetFrameLevel((CharacterFrame:GetFrameLevel() or 1) + 40)
   local covering = cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50
+  pcall(widen, covering and pane == frameNamed("CharacterStatsPaneScrollBox"))
   local okS, sc = pcall(fitScale, pane or CharacterFrame)
   f:SetScale(covering and okS and sc or 1)
   if covering then

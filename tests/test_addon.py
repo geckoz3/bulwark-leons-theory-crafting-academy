@@ -609,6 +609,37 @@ return fitted, beside, w0
 """, ns)
 check("Forever: the sheet is scaled to fit inside the window over the list (230 of 360 wide)", abs(r[0] - 230 / 360) < 0.01, str(r))
 check("Forever: full size beside the window; the window's own width is never changed", r[1] == 1 and r[2] == 631, str(r))
+# the window widens to fit the sheet, StatSheet's way: Forever's widths (631, a 233 stats pane) plus the difference,
+# set directly; again after each of Forever's own resizes; back to Forever's widths when ours stops covering the list
+r = L.execute("""local NS = ...
+local oldHook = hooksecurefunc
+hooksecurefunc = function(t, m, fn) local orig = t[m]; t[m] = function(...) local r = orig(...); fn(...); return r end end
+local function sized(f, w) f.w = w; f.SetWidth = function(self, v) self.w = v end; f.GetWidth = function(self) return self.w end; return f end
+local cf = sized(CharacterFrame, 631)
+local host = sized(CreateFrame("Frame", nil, cf), 233)
+local art = sized(CreateFrame("Frame", nil, host), 233); art.GetAtlas = function() return "UI-Character-Info-Stat-StoneBG" end
+host.GetRegions = function() return art end
+cf.RightPaneHost = host
+cf.UpdateSize = function(self) self.w = 631; host.w = 233; art.w = 233 end
+local box = _G.CharacterStatsPaneScrollBox
+box.IsVisible = function() return true end; box.GetWidth = function() return 220 end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+local wide = cf.w .. "/" .. host.w .. "/" .. art.w
+cf:UpdateSize() -- Forever resizes on its own: ours goes back on top
+local again = cf.w .. "/" .. host.w
+NS.DB().cfg.charReplace = false; NS.ui.dock()
+local back = cf.w .. "/" .. host.w .. "/" .. art.w
+NS.DB().cfg.charReplace = true; NS.ui.dock()
+local wide2 = cf.w
+CharacterFrame:Hide(); NS.ui.dock()
+local closed = cf.w
+cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
+hooksecurefunc = oldHook
+return wide, again, back, wide2, closed
+""", ns)
+check("Forever: the window widens to fit the sheet (631/233 -> 758/360), and again after Forever resizes it", r[0] == "758/360/360" and r[1] == "758/360" and r[3] == 758, str(r))
+check("Forever: back to exactly Forever's widths when ours stops covering the list or the screen closes", r[2] == "631/233/233" and r[4] == 631, str(r))
 # our stats always replace the game's there: no x on the docked sheet, no Show/Hide button under the screen
 r = L.execute("""local NS = ...
 local s = _G.BulwarkCharacterSheet

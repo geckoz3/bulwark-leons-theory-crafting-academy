@@ -1,9 +1,11 @@
 # Changelog
 
 ## Unreleased
-- Character screen: Leon's Academy's stats always replace the game's stats there, fitted inside the window (scaled to
-  span from Forever's stats column to the window's right edge). No Show/Hide button and no x on it; Settings still has
-  the switch. Switched back on once for anyone who had hidden it. The window itself is never resized.
+- Character screen: Leon's Academy's stats always replace the game's stats there. The window widens to fit them the way
+  StatSheet does: Forever's widths (631, a 233 stats pane) plus the difference, set directly and again after each of
+  Forever's own resizes, and back to Forever's widths when they stop covering the list. As a fallback the sheet is
+  scaled to fit inside the window. No Show/Hide button and no x on it; Settings still has the switch. Switched back on
+  once for anyone who had hidden it.
 - Mark of the Chosen is in the item list (a green quest trinket the quality filter left out).
 - Accuracy check (`/lab check`, self-check): an item's bonus armor counts as armor, not block value (Stalwart Cloak showed
   "Block value game 0 / Bulwark 80; Armor game 126 / Bulwark 46"). The item data was right; only the check was wrong.
