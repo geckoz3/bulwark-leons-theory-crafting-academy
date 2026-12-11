@@ -908,14 +908,20 @@ NS.DB().cfg.charReplace = false; NS.ui.dock()
 local back = cf.w .. "/" .. host.w .. "/" .. art.w
 NS.DB().cfg.charReplace = true; NS.ui.dock()
 local wide2 = cf.w
+-- something resets the window to the game's width without UpdateSize: the watcher puts ours back (2.9.27)
+cf.w, host.w = 631, 233
+local wt = NS.__dockWatch
+wt.scripts.OnUpdate(wt, 0.3)
+local healed = cf.w .. "/" .. host.w
 CharacterFrame:Hide(); NS.ui.dock()
 local closed = cf.w
 cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
 hooksecurefunc = oldHook
-return wide, again, back, wide2, closed
+return wide, again, back, wide2, closed, healed
 """, ns)
 check("Forever: the window widens to fit the sheet (631/233 -> 758/360), and again after Forever resizes it", r[0] == "758/360/360" and r[1] == "758/360" and r[3] == 758, str(r))
 check("Forever: back to exactly Forever's widths when ours stops covering the list or the screen closes", r[2] == "631/233/233" and r[4] == 631, str(r))
+check("Forever: when something else sets the window back to its own width, ours goes back on", r[5] == "758/360", str(r[5]))
 # our stats always replace the game's there: no x on the docked sheet, no Show/Hide button under the screen
 r = L.execute("""local NS = ...
 local s = _G.BulwarkCharacterSheet

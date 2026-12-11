@@ -2321,6 +2321,17 @@ local function widen(covering)
   setWidths(want)
 end
 NS.__widen = function() return DK.applied or 0 end
+-- true when the window or its right pane isn't the width we set (someone else resized it)
+function DK.drifted()
+  local cf = CharacterFrame
+  local host = cf and cf.RightPaneHost
+  if not (host and cf.GetWidth) then return false end
+  if cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed() then return false end
+  local full, folded = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
+  local w, hw = cf:GetWidth() or 0, host:GetWidth() or 0
+  return math.abs(w - (full + DK.want)) > 1 or math.abs(hw - (full - folded + DK.want)) > 1
+end
+NS.__dockDrifted = function() return DK.drifted() end
 local function fitScale(pane)
   local cf = CharacterFrame
   local l, r = pane:GetLeft(), cf:GetRight()
@@ -2402,13 +2413,18 @@ local function dockSheet()
     DK.watch = CreateFrame("Frame", nil, UIParent)
     DK.watch:SetScript("OnUpdate", function(self, el)
       if not (CharacterFrame and CharacterFrame:IsShown()) then DK.sig = nil return end
-      self.t = (self.t or 0) + (el or 0)
-      if self.t < 0.25 then return end
-      self.t = 0
+      DK.tick = (DK.tick or 0) + (el or 0)
+      if DK.tick < 0.25 then return end
+      DK.tick = 0
       local cfg, p = NS.DB().cfg, statsPane()
       local sig = tostring(p) .. tostring(p and p:IsVisible()) .. tostring(cfg.charSheet) .. tostring(cfg.charReplace)
-      if sig ~= DK.sig then DK.sig = sig; placeDock() end
+      -- self-heal: something (the game, another addon) can set the window back to its own width without going
+      -- through UpdateSize, and our sheet then shrinks to fit (seen 2026-12-11). Put our width back when it drifts.
+      local drift = (DK.want or 0) > 0 and DK.drifted()
+      if drift then DK.applied = -1 end
+      if sig ~= DK.sig or drift then DK.sig = sig; placeDock() end
     end)
+    NS.__dockWatch = DK.watch
   end
   -- the stats lists can be made after login; hook any that exist now
   hookShowHide(frameNamed("CharacterStatsPane"))

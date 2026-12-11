@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.27 (2026-12-11)
+- **Fixed:** Leon's Academy stats in the character screen were small again. Something set the character window back to
+  its own width without the resize Leon's Academy listens for, so the stats shrank to fit the narrow column. While the
+  character screen is open, Leon's Academy now checks the window's width a few times a second and widens it again
+  when it's been put back (`DK.watch` in `UI.lua` only re-placed the sheet when the stats list changed, and
+  `setWidths` skipped a width it believed was already applied).
+- The self-check's character screen line now gives the window's and the stats column's widths, and warns when the
+  stats are shrunk.
 ## 2.9.26 (2026-12-11)
 - **Fixed:** the header's theme name ran over its < and > buttons for long names like Forsaken (Undead paladin). The
   name's button now grows to fit (`HB.show` in `UI.lua` kept it at 100 wide).
