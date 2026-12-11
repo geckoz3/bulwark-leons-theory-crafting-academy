@@ -329,8 +329,9 @@ character screen, and the theme. See [Settings](#settings).
 **WoWSims data** under Tools shows every raw number behind the weights, so you can check the math or challenge it: pick
 a goal to see each stat's raw sim value, how it's worked out (for EHP, the TMI column divided by Stamina's TMI; for
 Threat, TPS divided by spell damage's TPS plus that; for Retribution, the shipped weight per rating point times the
-rating per 1%), what the goal ships, and whether they match. Below that: the whole Protection run (DPS, TPS, DTPS, TMI,
-Death), every spec's shipped WoWSims weights, the rating table, and the source and licence. The same tables are in
+rating per 1%), what the goal ships, and whether they match. Below that sit the raw WoWSims runs and shipped weight
+sets for the class and spec you picked, each closed until you click its header: first the one behind the goal you
+picked, then the class's others. Then the rating table, and the source and licence. The same tables are in
 [`docs/research/wowsims-math.md`](docs/research/wowsims-math.md). To challenge a number, sim it at wowsims.com/forever
 (Stat Weights) with the settings shown and open an issue. `/lab sims` opens it.
 

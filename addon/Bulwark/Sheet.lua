@@ -572,7 +572,13 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     h.a = K.text(h, 12, C.line); h.a:SetPoint("BOTTOMLEFT", 2, 5)
     h.l = K.text(h, 13, C.text); h.l:SetPoint("LEFT", h.a, "RIGHT", 5, 0)
     local ln = K.tex(h, "ARTWORK", C.line, 0.3); ln:SetPoint("BOTTOMLEFT"); ln:SetPoint("BOTTOMRIGHT"); ln:SetHeight(1)
-    h:SetScript("OnClick", function(self) local fo = NS.DB().cfg.sheetFold or {}; NS.DB().cfg.sheetFold = fo; fo[self.key] = not fo[self.key] or nil; o.draw() end)
+    h:SetScript("OnClick", function(self)
+      local fo = NS.DB().cfg.sheetFold or {}; NS.DB().cfg.sheetFold = fo
+      -- a section that starts closed keeps an explicit false once you open it
+      local now = not self.folded
+      if now then fo[self.key] = true elseif self.shut then fo[self.key] = false else fo[self.key] = nil end
+      o.draw()
+    end)
     return h
   end
   -- a row's label wraps onto more lines beside its value, rather than running under it or being cut off
@@ -694,7 +700,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local k = e[1]
       if k == "sec" then
         local h = get("sec", MAKE.sec)
-        h.key = e[2]; folded = fold[e[2]] and true or false
+        -- {"sec", title, true}: a section that starts closed until you open it
+        h.key, h.shut = e[2], e[3] and true or nil
+        if fold[e[2]] == nil then folded = e[3] and true or false else folded = fold[e[2]] and true or false end
+        h.folded = folded
         h.a:SetText(folded and ">" or "v"); h.l:SetText(e[2])
         h:SetPoint("TOPLEFT", 0, -y); y = y + 30
       elseif folded then
@@ -873,6 +882,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
 
   local TAB = {}
   NS.sheetSpec = function(name) return TAB[name](snapshot()) end -- for tests
+  o.spec = function(name) return TAB[name](snapshot()) end -- this sheet's own (tests)
   function TAB.over(x, rl)
     local t, r = x.t, x.r
     local spec = {{"sec", "Attributes"}}
@@ -1493,8 +1503,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       if #why > 0 then table.insert(spec, {"note", "|cffffd35aWhy some differ|r  " .. table.concat(why, ". ") .. "."}) end
       table.insert(spec, {"note", NS.W.edited(m.goal) and "|cffffd35aYou've edited this goal's weights|r: the ones you use are on the Stat weights page; these are the defaults." or "These are the weights the goal ships; edit yours on the Stat weights page."})
     end
-    for _, run in ipairs(SM.runs or {}) do
-      table.insert(spec, {"sec", "Raw run: " .. run.file:gsub("%.json$", "") .. " (" .. run.date .. ")"})
+    -- the raw runs and shipped weights sit with the class and spec they feed, closed until you open them:
+    -- the one behind the goal you picked first, then the class's others. Any no goal uses go at the bottom.
+    local function addRun(run, title)
+      table.insert(spec, {"sec", title, true})
       local refs = {}
       for _, rf in ipairs(run.references or {}) do table.insert(refs, rf[1] .. " per " .. rf[2]) end
       table.insert(spec, {"note", run.run .. ", WoWSims " .. run.wowsims .. ". " .. table.concat(refs, "; ") .. ". " .. run.units})
@@ -1508,8 +1520,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       end
       table.insert(spec, {"note", "Not measured: " .. table.concat(run.notMeasured or {}, ", ") .. ". " .. (run.stdev or "")})
     end
-    for _, ps in ipairs(SM.allPresets or {}) do
-      table.insert(spec, {"sec", "Shipped weights: " .. ps.spec})
+    local function addPresets(ps, title)
+      table.insert(spec, {"sec", title, true})
       local ws = {}
       for i = 1, #ps.names do ws[i] = 110 end
       table.insert(spec, {"cols", "PER RATING POINT", ps.names, ws, 190, nil, true})
@@ -1518,6 +1530,33 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         for i = 2, #r do v[i - 1] = r[i] and g2(r[i]) or "-" end
         table.insert(spec, {"cols", r[1], v, ws, 190})
       end
+    end
+    local function feeds(d, g) for _, k in ipairs(d.goals or {}) do if k == g then return true end end end
+    local function forClass(d, cls) for _, k in ipairs(d.goals or {}) do if classOf(k) == cls then return true end end end
+    local function runName(run) return run.file:gsub("%.json$", "") .. " (" .. run.date .. ")" end
+    local srcs = {}  -- {kind, data}
+    for _, run in ipairs(SM.runs or {}) do table.insert(srcs, {"run", run}) end
+    for _, ps in ipairs(SM.allPresets or {}) do table.insert(srcs, {"ps", ps}) end
+    local shown, mineRows, classRows = {}, {}, {}
+    for _, sr in ipairs(srcs) do
+      if feeds(sr[2], pick) then table.insert(mineRows, sr); shown[sr] = true
+      elseif o.rawClass and forClass(sr[2], o.rawClass) then table.insert(classRows, sr); shown[sr] = true end
+    end
+    local gname = (NS.D.goals[pick] or {}).name or pick
+    for _, sr in ipairs(mineRows) do
+      if sr[1] == "run" then addRun(sr[2], "Raw run behind " .. gname .. ": " .. runName(sr[2]))
+      else addPresets(sr[2], "Shipped weights behind " .. gname .. ": " .. sr[2].spec) end
+    end
+    local cname = (#mineRows > 0 and "Other " or "") .. ((o.rawClass and NS.CLASSLABEL and NS.CLASSLABEL[o.rawClass]) or o.rawClass or "")
+    for _, sr in ipairs(classRows) do
+      if sr[1] == "run" then addRun(sr[2], cname .. " raw run: " .. runName(sr[2]))
+      else addPresets(sr[2], cname .. " shipped weights: " .. sr[2].spec) end
+    end
+    local loose = {}
+    for _, sr in ipairs(srcs) do if not shown[sr] and #(sr[2].goals or {}) == 0 then table.insert(loose, sr) end end
+    for _, sr in ipairs(loose) do
+      if sr[1] == "run" then addRun(sr[2], "Raw run no goal uses: " .. runName(sr[2]))
+      else addPresets(sr[2], "Shipped weights no goal uses: " .. sr[2].spec) end
     end
     table.insert(spec, {"sec", "Ratings, source and licence"})
     for _, r in ipairs(SM.ratings or {}) do table.insert(spec, {"row", (r[1]:gsub("RatingPer.*", "")), "rating per 1% (Defense: per point)", g2(r[2])}) end
