@@ -1203,6 +1203,36 @@ check("Upgrade chain: a finished quest ticks its step", r[3] is True, str(r[3]))
 check("Upgrade chain: every step has a quest id, every part a shopping list", (r[4], r[5]) == (0, 0), str(r[4:6]))
 check("Dungeon sets: 11 other dungeon sets, every piece in the item data", (r[6], r[7]) == (11, 0), str(r[6:8]))
 
+# 4m2. Other dungeon sets: its own page; a Paladin sees the plate sets, every set when asked; every class draws
+r = L.execute("""local NS = ...
+local cfg = NS.DB().cfg
+cfg.dsets = nil
+NS.ui.open("osets")
+local o = NS.__osets
+local errs = {}
+o.draw()
+local st = cfg.dsets
+for _, cls in ipairs(Bulwark_DungeonSets.order) do
+  for _, all in ipairs({false, true}) do
+    o.cls, st.allSets = cls, all
+    local ok, e = pcall(o.draw); if not ok then table.insert(errs, cls .. ": " .. tostring(e)) end
+  end
+end
+o.cls, st.allSets = "PALADIN", false; o.draw()
+local pal = o.shown
+st.allSets = true; o.draw()
+local all = o.shown
+o.cls, st.allSets = "MAGE", false; o.draw()
+local mage = o.shown
+-- the Dungeon sets page no longer lists them
+NS.ui.open("dsets"); NS.__dsets.draw()
+cfg.dsets = nil
+return #errs, errs[1] or "", pal, all, mage
+""", ns)
+check("Other dungeon sets: every class draws, with and without every set", r[0] == 0, str(r[1]))
+check("Other dungeon sets: a Paladin sees fewer than every set; every set is 11", 0 < r[2] < 11 and r[3] == 11, str(r[2:4]))
+check("Other dungeon sets: a Mage sees the cloth sets", r[4] >= 3, str(r[4]))
+
 # 4n. Auctionator: prices through its public API, an auction house search, nothing when it isn't loaded
 r = L.execute("""local NS = ...
 local S = Bulwark_DungeonSets
