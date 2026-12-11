@@ -544,7 +544,7 @@ add("polish", "Talents sub-menu, WoWSims data picker and headers, finished Tier 
 end)
 
 add("sim", "Sim mode, custom sims and the sidebar's headers", function()
-  need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetDeltas, "not in this build")
+  need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetTiles, "not in this build")
   local R = NS.ui.setRow()
   if not (R and R.sim) then return "fail", "no Sim toggle on the sets line" end
   if R.CY and R.draw then
@@ -564,8 +564,10 @@ add("sim", "Sim mode, custom sims and the sidebar's headers", function()
   local n = 0
   for _, s in ipairs(NS.SLOTS) do if bis[s.k] then n = n + 1 end end
   if n == 0 then return "fail", "Best finds no gear for " .. tostring(g) end
-  local ok2, d = pcall(NS.ui.sheetDeltas)
+  -- the stat sheet shows only live numbers: no sim gain or loss, no sim name
+  local ok2, d, sub = pcall(NS.ui.sheetTiles)
   if not ok2 then return "fail", "stat sheet: " .. tostring(d) end
+  if table.concat(d, ","):find("|c") or tostring(sub):lower():find("sim") then return "fail", "the stat sheet shows the sim's numbers" end
   local pre = false
   for _, p in ipairs(NS.pageList or {}) do if p[2] == "Pre-Raid .5" then pre = true end end
   if not pre then return "fail", "no Pre-Raid .5 page" end
