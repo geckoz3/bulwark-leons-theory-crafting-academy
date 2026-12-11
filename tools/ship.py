@@ -76,7 +76,8 @@ def cmd_pr(a):
     added = run("git", "diff", "--name-only", "--diff-filter=A", base, "HEAD").splitlines()
     restart = any(f.startswith("addon/Bulwark/") for f in added) or "addon/Bulwark/Bulwark.toc" in files
     auto = ["", "## Checks", *t, "", "## Files", *[f"- `{f}`" for f in files], "",
-            "## In game", "Full game restart needed (a new file or the TOC changed)." if restart else "`/reload` is enough.",
+            "## In game", ("No addon files changed: nothing to do in game." if not addon else
+                           "Full game restart needed (a new file or the TOC changed)." if restart else "`/reload` is enough."),
             "", "_Opened and merged by Claude through tools/ship.py._"]
     run("git", "push", "-q", "-f", "-u", "origin", a.branch)
     pr = gh("POST", "pulls", title=a.title, head=a.branch, base="main", body=body + "\n" + "\n".join(auto))
