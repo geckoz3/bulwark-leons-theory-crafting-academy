@@ -2,19 +2,28 @@
 Bulwark_Data = {}
 local I = {}
 Bulwark_Data.items = I
-I["811"]={id=811,n="Axe of the Deep Woods",q=4,s="mh",l=57,st={},src="World drop or unconfirmed source",g="World drops",r={avoid=9}}
+I["647"]={id=647,n="Destiny",q=4,s="mh",l=57,st={sr=10},src="Stratholme Living · Hearthsinger Forresten",g="Stratholme Living",wt=9,h=4}
+I["811"]={id=811,n="Axe of the Deep Woods",q=4,s="mh",l=57,st={},src="World drop or unconfirmed source",g="World drops",wt=1,h=1,r={avoid=9}}
 I["833"]={id=833,n="Lifestone",q=4,s="trinket",l=56,st={h5=15},src="World drop or unconfirmed source",g="World drops"}
-I["1168"]={id=1168,n="Skullflame Shield",q=4,s="oh",l=59,st={bv=40,ar=2256,rF=10,rS=10},src="World drop or unconfirmed source",g="World drops",r={ehp=15,avoid=12}}
+I["944"]={id=944,n="Elemental Mage Staff",q=4,s="mh",l=61,st={["in"]=26,rF=10,rR=10},src="World drop or unconfirmed source",g="World drops",wt=8,h=4}
+I["1168"]={id=1168,n="Skullflame Shield",q=4,s="oh",l=59,st={bv=40,ar=2256,rF=10,rS=10},src="World drop or unconfirmed source",g="World drops",wt=7,h=3,r={ehp=15,avoid=12}}
+I["1263"]={id=1263,n="Brain Hacker",q=4,s="mh",l=60,st={st=16,cr=1.0},src="World drop or unconfirmed source",g="World drops",wt=1,h=4}
 I["1443"]={id=1443,n="Jeweled Amulet of Cainwyn",q=4,s="neck",l=60,st={["in"]=18,hl=18,sp=6,sv=10},src="World drop or unconfirmed source",g="World drops",r={dungeon=10,holy=2,shock=13,avoid=11}}
-I["1728"]={id=1728,n="Teebu's Blazing Longsword",q=4,s="mh",l=65,st={},src="World drop or unconfirmed source",g="World drops",r={avoid=10}}
-I["2243"]={id=2243,n="Hand of Edward the Odd",q=4,s="mh",l=62,st={["in"]=13,hl=90,sp=90,sv=10},src="World drop or unconfirmed source",g="World drops",r={dungeon=2,threat=2,ret=3,retshock=2,holy=4,shock=2,avoid=11}}
-I["2244"]={id=2244,n="Krol Blade",q=4,s="mh",l=56,st={sr=7,st=5,cr=1.0},src="World drop or unconfirmed source",g="World drops",r={threat=14,holy=13,shock=13,avoid=12}}
+I["1728"]={id=1728,n="Teebu's Blazing Longsword",q=4,s="mh",l=65,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=1,r={avoid=10}}
+I["2099"]={id=2099,n="Dwarven Hand Cannon",q=4,s="relic",l=58,st={},src="World drop or unconfirmed source",g="World drops",rt=3}
+I["2243"]={id=2243,n="Hand of Edward the Odd",q=4,s="mh",l=62,st={["in"]=13,hl=90,sp=90,sv=10},src="World drop or unconfirmed source",g="World drops",wt=4,h=2,r={dungeon=2,threat=2,ret=4,retshock=2,holy=4,shock=2,avoid=11}}
+I["2244"]={id=2244,n="Krol Blade",q=4,s="mh",l=56,st={sr=7,st=5,cr=1.0},src="World drop or unconfirmed source",g="World drops",wt=9,h=1,r={threat=14,holy=13,avoid=12}}
 I["2245"]={id=2245,n="Helm of Narv",q=4,s="head",l=59,st={ag=18,st=32,ap=22,ar=309},src="World drop or unconfirmed source",g="World drops",a=3}
 I["2246"]={id=2246,n="Myrmidon's Signet",q=4,s="finger",l=58,st={sr=11,ag=7,st=17},src="World drop or unconfirmed source",g="World drops",r={ehp=10,threat=15,custom=12}}
+I["2801"]={id=2801,n="Blade of Hanna",q=4,s="mh",l=64,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
 I["3475"]={id=3475,n="Cloak of Flames",q=4,s="back",l=65,st={hi=1.0,ar=50,rF=7},src="World drop or unconfirmed source",g="World drops",r={ret=3,retshock=3}}
-I["6622"]={id=6622,n="Sword of Zeal",q=3,s="mh",l=63,st={},src="World drop or unconfirmed source",g="World drops",r={avoid=13}}
+I["4696"]={id=4696,n="Lapidis Tankard of Tidesippe",q=3,s="oh",l=59,st={["in"]=5,sv=16},src="World drop or unconfirmed source",g="World drops",wt=5,h=3}
+I["5267"]={id=5267,n="Scarlet Kris",q=3,s="mh",l=63,st={ag=10,st=10},src="World drop or unconfirmed source",g="World drops",wt=2,h=2}
+I["6622"]={id=6622,n="Sword of Zeal",q=3,s="mh",l=63,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=1,r={avoid=13}}
+I["6660"]={id=6660,n="Julie's Dagger",q=3,s="mh",l=55,st={},src="World drop or unconfirmed source",g="World drops",wt=2,h=2}
 I["7888"]={id=7888,n="Jarkal's Enhancing Necklace",q=3,s="neck",l=46,st={st=10,["in"]=1,hl=12,sp=12},src="Quest: Necklace Recovery, Take 3 (Uldaman)",g="Quests",r={dungeon=11,threat=12,shock=14,avoid=12}}
-I["8190"]={id=8190,n="Hanzo Sword",q=3,s="mh",l=55,st={},src="World drop or unconfirmed source",g="World drops",r={avoid=14}}
+I["8190"]={id=8190,n="Hanzo Sword",q=3,s="mh",l=55,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=2,r={avoid=14}}
+I["9372"]={id=9372,n="Sul'thraze the Lasher",q=4,s="mh",l=55,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
 I["9402"]={id=9402,n="Earthborn Kilt",q=3,s="legs",l=60,st={st=12,sv=29,ar=148},src="World drop or unconfirmed source",g="World drops",a=2}
 I["10455"]={id=10455,n="Chained Essence of Eranikus",q=2,s="trinket",l=60,st={},src="Quest: The Essence of Eranikus (Sunken Temple)",g="Quests"}
 I["10659"]={id=10659,n="Shard of the Splithooves",q=2,s="trinket",l=57,st={mp=6,h5=6},src="Quest: Heroes of Old (Blasted Lands)",g="Quests",r={dungeon=4,holy=8,shock=10}}
@@ -22,24 +31,60 @@ I["10779"]={id=10779,n="Demon's Blood",q=2,s="trinket",l=60,st={df=4,rS=15,h5=11
 I["10806"]={id=10806,n="Vestments of the Atal'ai Prophet",q=3,s="chest",l=55,st={hl=13,sp=13,sv=22,ar=78},src="The Temple of Atal'Hakkar · Jammal'an the Prophet · 29.4%",g="The Temple of Atal'Hakkar",p=29.4,k=4967,a=1}
 I["10807"]={id=10807,n="Kilt of the Atal'ai Prophet",q=3,s="legs",l=55,st={st=9,["in"]=18,hl=9,sp=3,sv=18,ar=69},src="The Temple of Atal'Hakkar · Jammal'an the Prophet · 30.9%",g="The Temple of Atal'Hakkar",p=30.9,k=4967,a=1}
 I["10808"]={id=10808,n="Gloves of the Atal'ai Prophet",q=3,s="hands",l=55,st={st=6,hl=13,sp=4,sv=20,ar=49},src="The Temple of Atal'Hakkar · Jammal'an the Prophet · 29.4%",g="The Temple of Atal'Hakkar",p=29.4,k=4967,a=1}
+I["10828~13007"]={id=10828,n="Dire Nail of Arcane Resistance",q=3,s="mh",l=56,st={rS=5,rA=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13007,wt=2,h=1}
+I["10828~13008"]={id=10828,n="Dire Nail of Frost Resistance",q=3,s="mh",l=56,st={rS=5,rR=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13008,wt=2,h=1}
+I["10828~13009"]={id=10828,n="Dire Nail of Shadow Resistance",q=3,s="mh",l=56,st={rS=17},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13009,wt=2,h=1}
+I["10828~13010"]={id=10828,n="Dire Nail of Nature Resistance",q=3,s="mh",l=56,st={rS=5,rN=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13010,wt=2,h=1}
+I["10828~13011"]={id=10828,n="Dire Nail of Fire Resistance",q=3,s="mh",l=56,st={rS=5,rF=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13011,wt=2,h=1}
+I["10828~13012"]={id=10828,n="Dire Nail of the Eagle",q=3,s="mh",l=56,st={rS=5,st=8,["in"]=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13012,wt=2,h=1}
+I["10828~13013"]={id=10828,n="Dire Nail of the Whale",q=3,s="mh",l=56,st={rS=5,st=8,sv=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13013,wt=2,h=1}
+I["10828~13014"]={id=10828,n="Dire Nail of the Monkey",q=3,s="mh",l=56,st={rS=5,ag=8,st=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13014,wt=2,h=1}
+I["10828~13015"]={id=10828,n="Dire Nail of the Bear",q=3,s="mh",l=56,st={rS=5,sr=8,st=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13015,wt=2,h=1}
+I["10828~13016"]={id=10828,n="Dire Nail of the Boar",q=3,s="mh",l=56,st={rS=5,sr=8,sv=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13016,wt=2,h=1}
+I["10828~13017"]={id=10828,n="Dire Nail of the Wolf",q=3,s="mh",l=56,st={rS=5,ag=8,sv=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13017,wt=2,h=1}
+I["10828~13018"]={id=10828,n="Dire Nail of the Tiger",q=3,s="mh",l=56,st={rS=5,sr=8,ag=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13018,wt=2,h=1}
+I["10828~13019"]={id=10828,n="Dire Nail of Agility",q=3,s="mh",l=56,st={rS=5,ag=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13019,wt=2,h=1}
+I["10828~13020"]={id=10828,n="Dire Nail of Stamina",q=3,s="mh",l=56,st={rS=5,st=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13020,wt=2,h=1}
+I["10828~13021"]={id=10828,n="Dire Nail of Strength",q=3,s="mh",l=56,st={rS=5,sr=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13021,wt=2,h=1}
+I["10828~13022"]={id=10828,n="Dire Nail of Power",q=3,s="mh",l=56,st={rS=5,ap=24},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13022,wt=2,h=1}
+I["10828~13024"]={id=10828,n="Dire Nail of the Bandit",q=3,s="mh",l=56,st={rS=5,ag=3,st=7,ap=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13024,wt=2,h=1}
+I["10828~13026"]={id=10828,n="Dire Nail of the Champion",q=3,s="mh",l=56,st={rS=5,sr=4,st=7,df=2},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13026,wt=2,h=1}
+I["10828~13060"]={id=10828,n="Dire Nail of Holy Wrath",q=3,s="mh",l=56,st={rS=5,hd=17},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13060,wt=2,h=1}
+I["10828~13089"]={id=10828,n="Dire Nail of the Owl",q=3,s="mh",l=56,st={rS=5,["in"]=8,sv=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13089,wt=2,h=1}
+I["10828~13090"]={id=10828,n="Dire Nail of Spirit",q=3,s="mh",l=56,st={rS=5,sv=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13090,wt=2,h=1}
+I["10828~13091"]={id=10828,n="Dire Nail of Intellect",q=3,s="mh",l=56,st={rS=5,["in"]=12},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13091,wt=2,h=1}
+I["10828~13099"]={id=10828,n="Dire Nail of the Gorilla",q=3,s="mh",l=56,st={rS=5,sr=8,["in"]=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13099,wt=2,h=1}
+I["10828~13100"]={id=10828,n="Dire Nail of the Falcon",q=3,s="mh",l=56,st={rS=5,ag=8,["in"]=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13100,wt=2,h=1}
+I["10828~13101"]={id=10828,n="Dire Nail of Magic",q=3,s="mh",l=56,st={rS=5,["in"]=12,hl=66,sp=66},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13101,wt=2,h=1}
+I["10828~13102"]={id=10828,n="Dire Nail of Healing",q=3,s="mh",l=56,st={rS=5,["in"]=12,hl=125,sp=42},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13102,wt=2,h=1}
+I["10828~13103"]={id=10828,n="Dire Nail of Defense",q=3,s="mh",l=56,st={rS=5,df=8},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13103,wt=2,h=1}
+I["10828~13104"]={id=10828,n="Dire Nail of the Sorcerer",q=3,s="mh",l=56,st={rS=5,st=6,["in"]=9,hl=66,sp=66},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13104,wt=2,h=1}
+I["10828~13105"]={id=10828,n="Dire Nail of the Elder",q=3,s="mh",l=56,st={rS=5,["in"]=9,hl=66,sp=66,sv=6},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13105,wt=2,h=1}
+I["10828~13106"]={id=10828,n="Dire Nail of the Channeler",q=3,s="mh",l=56,st={rS=5,st=9,hl=66,sp=66,sv=6},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13106,wt=2,h=1}
+I["10828~13107"]={id=10828,n="Dire Nail of the Physician",q=3,s="mh",l=56,st={rS=5,st=9,["in"]=6,hl=125,sp=42},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13107,wt=2,h=1}
+I["10828~13108"]={id=10828,n="Dire Nail of the Prophet",q=3,s="mh",l=56,st={rS=5,["in"]=9,hl=125,sp=42,sv=6},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13108,wt=2,h=1}
+I["10828~13109"]={id=10828,n="Dire Nail of the Hierophant",q=3,s="mh",l=56,st={rS=5,st=8,hl=125,sp=42,sv=6},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",xs=13109,wt=2,h=1}
 I["10829"]={id=10829,n="Dragon's Eye",q=3,s="neck",l=56,st={hl=13,sp=4,sv=15},src="The Temple of Atal'Hakkar · Shade of Eranikus · 28.1%",g="The Temple of Atal'Hakkar",p=28.1,k=5351,r={holy=15,avoid=13}}
 I["10833"]={id=10833,n="Horns of Eranikus",q=3,s="head",l=56,st={["in"]=27,hl=11,sp=4,sv=10,ar=271},src="The Temple of Atal'Hakkar · Shade of Eranikus · 29.6%",g="The Temple of Atal'Hakkar",p=29.6,k=5351,a=3}
-I["10835"]={id=10835,n="Crest of Supremacy",q=3,s="oh",l=56,st={sr=6,ag=6,st=7,["in"]=7,df=5,bv=35,ar=1930},src="The Temple of Atal'Hakkar · Shade of Eranikus · 24.5%",g="The Temple of Atal'Hakkar",p=24.5,k=5351,r={dungeon=12,custom=4,ret=5,retshock=6,holy=13,shock=12,avoid=6}}
-I["10837"]={id=10837,n="Tooth of Eranikus",q=3,s="mh",l=56,st={sr=6,hi=1.0},src="The Temple of Atal'Hakkar · Shade of Eranikus · 27%",g="The Temple of Atal'Hakkar",p=27,k=5351,r={ret=12,retshock=15,avoid=15}}
-I["10847"]={id=10847,n="Dragon's Call",q=4,s="mh",l=57,st={},src="The Temple of Atal'Hakkar · Shade of Eranikus · 1.8%",g="The Temple of Atal'Hakkar",p=1.8,k=5351}
+I["10835"]={id=10835,n="Crest of Supremacy",q=3,s="oh",l=56,st={sr=6,ag=6,st=7,["in"]=7,df=5,bv=35,ar=1930},src="The Temple of Atal'Hakkar · Shade of Eranikus · 24.5%",g="The Temple of Atal'Hakkar",p=24.5,k=5351,wt=7,h=3,r={dungeon=12,custom=4,ret=12,retshock=13,avoid=6}}
+I["10836"]={id=10836,n="Rod of Corrosion",q=3,s="relic",l=56,st={rN=10},src="The Temple of Atal'Hakkar · Shade of Eranikus",g="The Temple of Atal'Hakkar",rt=5}
+I["10837"]={id=10837,n="Tooth of Eranikus",q=3,s="mh",l=56,st={sr=6,hi=1.0},src="The Temple of Atal'Hakkar · Shade of Eranikus · 27%",g="The Temple of Atal'Hakkar",p=27,k=5351,wt=1,h=1,r={avoid=15}}
+I["10847"]={id=10847,n="Dragon's Call",q=4,s="mh",l=57,st={},src="The Temple of Atal'Hakkar · Shade of Eranikus · 1.8%",g="The Temple of Atal'Hakkar",p=1.8,k=5351,wt=9,h=2}
 I["11123"]={id=11123,n="Rainstrider Leggings",q=3,s="legs",l=55,st={st=7,hl=18,sp=6,sv=26,ar=69},src="Quest: Jammal'an the Prophet (Sunken Temple)",g="Quests",a=1}
 I["11124"]={id=11124,n="Helm of Exile",q=3,s="head",l=55,st={ag=11,["in"]=18,sv=17,ar=266},src="Quest: Jammal'an the Prophet (Sunken Temple)",g="Quests",a=3}
 I["11302"]={id=11302,n="Uther's Strength",q=3,s="trinket",l=52,st={hl=18,sp=6},src="World drop or unconfirmed source",g="World drops",r={dungeon=10,holy=3,shock=11}}
 I["11604"]={id=11604,n="Dark Iron Plate",q=3,s="chest",l=59,st={st=12,ar=617,ba=200,rF=19},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=13,custom=13,avoid=12}}
+I["11607"]={id=11607,n="Dark Iron Sunderer",q=3,s="mh",l=57,st={},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=4}
+I["11608"]={id=11608,n="Dark Iron Pulverizer",q=3,s="mh",l=55,st={},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=4}
 I["11669"]={id=11669,n="Naglering",q=3,s="finger",l=59,st={st=10,df=5,ba=60},src="Blackrock Depths · Golem Lord Argelmach · 22.2%",g="Blackrock Depths",p=22.2,k=5009,r={ehp=9,custom=8,avoid=9}}
 I["11675"]={id=11675,n="Shadefiend Boots",q=3,s="feet",l=55,st={sr=10,ag=11,st=13,ar=109,rS=7},src="Blackrock Depths · Anub'shiah · 21.5%",g="Blackrock Depths",p=21.5,k=1128,a=2}
 I["11677"]={id=11677,n="Graverot Cape",q=3,s="back",l=55,st={st=15,sv=5,ar=39,ba=40},src="Blackrock Depths · Anub'shiah · 25.4%",g="Blackrock Depths",p=25.4,k=1128,r={ehp=6,custom=7}}
 I["11678"]={id=11678,n="Carapace of Anub'shiah",q=3,s="chest",l=55,st={sr=11,ag=11,st=22,ar=577,rS=5},src="Blackrock Depths · Anub'shiah · 26.1%",g="Blackrock Depths",p=26.1,k=1128,a=4,r={ehp=15,custom=15,avoid=10}}
 I["11679"]={id=11679,n="Rubicund Armguards",q=3,s="wrist",l=55,st={ag=8,st=14,["in"]=3,ar=143},src="Blackrock Depths · Eviscerator · 23.4%",g="Blackrock Depths",p=23.4,k=1171,a=3}
-I["11684"]={id=11684,n="Ironfoe",q=4,s="mh",l=60,st={},src="Blackrock Depths · Emperor Dagran Thaurissan · 1%",g="Blackrock Depths",p=1,k=5936}
+I["11684"]={id=11684,n="Ironfoe",q=4,s="mh",l=60,st={},src="Blackrock Depths · Emperor Dagran Thaurissan · 1%",g="Blackrock Depths",p=1,k=5936,wt=4,h=1}
 I["11685"]={id=11685,n="Splinthide Shoulders",q=3,s="shoulder",l=55,st={sr=11,st=10,["in"]=10,hl=9,sp=9,ar=118},src="Blackrock Depths · Eviscerator · 25.1%",g="Blackrock Depths",p=25.1,k=1171,a=2}
 I["11686"]={id=11686,n="Girdle of Beastial Fury",q=3,s="waist",l=55,st={sr=8,st=10,ap=30,df=6,ar=89},src="Blackrock Depths · Eviscerator · 25.5%",g="Blackrock Depths",p=25.5,k=1171,a=2}
-I["11702"]={id=11702,n="Grizzle's Skinner",q=3,s="mh",l=55,st={sr=8,ag=6,st=6},src="Blackrock Depths · Grizzle · 19.5%",g="Blackrock Depths",p=19.5,k=1221,r={avoid=5}}
+I["11702"]={id=11702,n="Grizzle's Skinner",q=3,s="mh",l=55,st={sr=8,ag=6,st=6},src="Blackrock Depths · Grizzle · 19.5%",g="Blackrock Depths",p=19.5,k=1221,wt=1,h=1,r={avoid=5}}
 I["11703"]={id=11703,n="Stonewall Girdle",q=3,s="waist",l=55,st={sr=6,st=12,df=4,ar=324,ba=160},src="Blackrock Depths · Grizzle · 19.3%",g="Blackrock Depths",p=19.3,k=1221,a=4,r={ehp=4,custom=5,avoid=5}}
 I["11722"]={id=11722,n="Dregmetal Spaulders",q=3,s="shoulder",l=55,st={sr=8,st=6,["in"]=17,sv=9,ar=246},src="Blackrock Depths · Grizzle · 20.6%",g="Blackrock Depths",p=20.6,k=1221,a=3}
 I["11726"]={id=11726,n="Savage Gladiator Chain",q=4,s="chest",l=57,st={sr=16,ag=14,st=18,cr=1.5,ar=369},src="Blackrock Depths · Gorosh the Dervish · 8.5%",g="Blackrock Depths",p=8.5,k=620,a=3,set="The Gladiator",r={ret=8,retshock=8}}
@@ -48,6 +93,7 @@ I["11729"]={id=11729,n="Savage Gladiator Helm",q=3,s="head",l=57,st={sr=8,ag=12,
 I["11730"]={id=11730,n="Savage Gladiator Grips",q=3,s="hands",l=57,st={sr=5,ag=9,st=14,["in"]=12,ar=211},src="Blackrock Depths · Eviscerator · 23.4%",g="Blackrock Depths",p=23.4,k=1171,a=3,set="The Gladiator"}
 I["11731"]={id=11731,n="Savage Gladiator Greaves",q=3,s="feet",l=57,st={sr=9,ag=15,st=13,ar=233},src="Blackrock Depths · Anub'shiah · 25.8%",g="Blackrock Depths",p=25.8,k=1128,a=3,set="The Gladiator"}
 I["11735"]={id=11735,n="Ragefury Eyepatch",q=3,s="head",l=57,st={sr=6,st=10,cr=2.0,ar=132},src="Blackrock Depths · Guzzler · 23.6%",g="Blackrock Depths",p=23.6,k=4025,a=2,r={ret=14,retshock=15}}
+I["11744"]={id=11744,n="Bloodfist",q=3,s="mh",l=56,st={st=6,ap=12},src="Blackrock Depths · Phalanx",g="Blackrock Depths",wt=3,h=2}
 I["11745"]={id=11745,n="Fists of Phalanx",q=3,s="hands",l=56,st={sr=20,st=9,ap=4,ar=367},src="Blackrock Depths · Phalanx · 23.1%",g="Blackrock Depths",p=23.1,k=3769,a=4}
 I["11746"]={id=11746,n="Golem Skull Helm",q=3,s="head",l=56,st={sr=18,st=18,df=8,ar=477},src="Blackrock Depths · Magmus · 18.7%",g="Blackrock Depths",p=18.7,k=5411,a=4,r={ehp=12,threat=14,custom=9,avoid=8}}
 I["11755"]={id=11755,n="Verek's Collar",q=3,s="neck",l=56,st={sr=6,st=7,df=3,dg=1.0},src="Blackrock Depths · Verek · 31.1%",g="Blackrock Depths",p=31.1,k=3394,r={ehp=10,custom=5,avoid=4}}
@@ -176,20 +222,24 @@ I["11767~12974"]={id=11767,n="Emberplate Armguards of Defense",q=3,s="wrist",l=5
 I["11767~12975"]={id=11767,n="Emberplate Armguards of the Champion",q=3,s="wrist",l=57,st={ar=261,rF=10,sr=5,st=8,df=2},src="Blackrock Depths · Lord Incendius · 23%",g="Blackrock Depths",p=23,k=5628,a=4,xs=12975,r={custom=7}}
 I["11767~12976"]={id=11767,n="Emberplate Armguards of the Defender",q=3,s="wrist",l=57,st={ar=261,rF=10,st=8,hl=4,sp=4,df=3},src="Blackrock Depths · Lord Incendius · 23%",g="Blackrock Depths",p=23,k=5628,a=4,xs=12976,r={ehp=14,custom=5,avoid=5}}
 I["11782"]={id=11782,n="Boreal Mantle",q=3,s="shoulder",l=57,st={st=5,["in"]=8,ar=61},src="Blackrock Depths · Warder Stilgiss · 21.3%",g="Blackrock Depths",p=21.3,k=3009,a=1}
-I["11783"]={id=11783,n="Chillsteel Girdle",q=3,s="waist",l=57,st={["in"]=16,hl=18,sp=6,sv=7,ar=190,rR=10},src="Blackrock Depths · Warder Stilgiss · 24.4%",g="Blackrock Depths",p=24.4,k=3009,a=3,r={holy=14}}
-I["11784"]={id=11784,n="Arbiter's Blade",q=3,s="mh",l=53,st={st=8,["in"]=5,hl=60,sp=60,hi=0.7},src="Blackrock Depths · Warder Stilgiss",g="Blackrock Depths",r={dungeon=8,threat=5,ret=4,retshock=4,holy=11,shock=8}}
-I["11785"]={id=11785,n="Rock Golem Bulwark",q=3,s="oh",l=58,st={st=10,bv=36,ar=1994,rA=10,rN=10},src="Blackrock Depths · Panzor the Invincible · 27.5%",g="Blackrock Depths",p=27.5,k=742,r={avoid=13}}
+I["11783"]={id=11783,n="Chillsteel Girdle",q=3,s="waist",l=57,st={["in"]=16,hl=18,sp=6,sv=7,ar=190,rR=10},src="Blackrock Depths · Warder Stilgiss · 24.4%",g="Blackrock Depths",p=24.4,k=3009,a=3,r={holy=15}}
+I["11784"]={id=11784,n="Arbiter's Blade",q=3,s="mh",l=53,st={st=8,["in"]=5,hl=60,sp=60,hi=0.7},src="Blackrock Depths · Warder Stilgiss",g="Blackrock Depths",wt=9,h=1,r={dungeon=8,threat=5,ret=6,retshock=6,holy=11,shock=9}}
+I["11785"]={id=11785,n="Rock Golem Bulwark",q=3,s="oh",l=58,st={st=10,bv=36,ar=1994,rA=10,rN=10},src="Blackrock Depths · Panzor the Invincible · 27.5%",g="Blackrock Depths",p=27.5,k=742,wt=7,h=3,r={avoid=13}}
+I["11786"]={id=11786,n="Stone of the Earth",q=3,s="mh",l=56,st={st=28,ba=120},src="Blackrock Depths · Panzor the Invincible",g="Blackrock Depths",wt=9,h=4}
 I["11787"]={id=11787,n="Shalehusk Boots",q=3,s="feet",l=58,st={st=10,dg=1.5,ar=417,ba=100},src="Blackrock Depths · Panzor the Invincible · 20.1%",g="Blackrock Depths",p=20.1,k=742,a=4,r={ehp=9,custom=10,avoid=2}}
 I["11802"]={id=11802,n="Lavacrest Leggings",q=3,s="legs",l=58,st={sr=27,st=12,sv=5,ar=531},src="Blackrock Depths · Bael'Gar · 21.4%",g="Blackrock Depths",p=21.4,k=2952,a=4}
-I["11805"]={id=11805,n="Rubidium Hammer",q=3,s="mh",l=56,st={sr=5,ba=120},src="Blackrock Depths · Bael'Gar · 21.1%",g="Blackrock Depths",p=21.1,k=2952}
+I["11803"]={id=11803,n="Force of Magma",q=3,s="mh",l=56,st={sr=14},src="Blackrock Depths · Bael'Gar",g="Blackrock Depths",wt=4,h=4}
+I["11805"]={id=11805,n="Rubidium Hammer",q=3,s="mh",l=56,st={sr=5,ba=120},src="Blackrock Depths · Bael'Gar · 21.1%",g="Blackrock Depths",p=21.1,k=2952,wt=4,h=1}
 I["11807"]={id=11807,n="Sash of the Burning Heart",q=3,s="waist",l=58,st={st=10,["in"]=10,sv=10,ar=46},src="Blackrock Depths · Bael'Gar · 20.7%",g="Blackrock Depths",p=20.7,k=2952,a=1}
 I["11808"]={id=11808,n="Circle of Flame",q=4,s="head",l=59,st={st=20,ar=74,rF=15},src="Blackrock Depths · Ambassador Flamelash · 0.9%",g="Blackrock Depths",p=0.9,k=4275,a=1}
+I["11809"]={id=11809,n="Flame Wrath",q=3,s="mh",l=56,st={sr=10,st=17},src="Blackrock Depths · Ambassador Flamelash",g="Blackrock Depths",wt=6,h=4}
 I["11810"]={id=11810,n="Force of Will",q=3,s="trinket",l=60,st={df=4},src="Blackrock Depths · General Angerforge · 14.8%",g="Blackrock Depths",p=14.8,k=3748,r={ehp=12,custom=5,avoid=15}}
 I["11811"]={id=11811,n="Smoking Heart of the Mountain",q=3,s="trinket",l=55,st={rF=7,rR=7,rN=7,rS=7},src="Crafted: Enchanting",g="Crafting"}
 I["11812"]={id=11812,n="Cape of the Fire Salamander",q=3,s="back",l=58,st={st=9,sv=6,dg=0.5,ar=41,rF=12},src="Blackrock Depths · Ambassador Flamelash · 22.9%",g="Blackrock Depths",p=22.9,k=4275,r={avoid=8}}
 I["11814"]={id=11814,n="Molten Fists",q=3,s="hands",l=58,st={ag=10,st=11,["in"]=11,ar=215,rF=10},src="Blackrock Depths · Ambassador Flamelash · 23.1%",g="Blackrock Depths",p=23.1,k=4275,a=3}
 I["11815"]={id=11815,n="Hand of Justice",q=3,s="trinket",l=58,st={ap=12},src="Blackrock Depths · Emperor Dagran Thaurissan · 17%",g="Blackrock Depths",p=17,k=5936}
-I["11817"]={id=11817,n="Lord General's Sword",q=3,s="mh",l=56,st={},src="Blackrock Depths · General Angerforge · 18.3%",g="Blackrock Depths",p=18.3,k=3748}
+I["11816"]={id=11816,n="Angerforge's Battle Axe",q=3,s="mh",l=56,st={sr=22,st=11},src="Blackrock Depths · General Angerforge",g="Blackrock Depths",wt=1,h=4}
+I["11817"]={id=11817,n="Lord General's Sword",q=3,s="mh",l=56,st={},src="Blackrock Depths · General Angerforge · 18.3%",g="Blackrock Depths",p=18.3,k=3748,wt=9,h=1}
 I["11819"]={id=11819,n="Second Wind",q=3,s="trinket",l=59,st={hl=15,sp=5},src="Blackrock Depths · Golem Lord Argelmach · 22.6%",g="Blackrock Depths",p=22.6,k=5009,r={dungeon=11,holy=6,shock=13}}
 I["11820"]={id=11820,n="Royal Decorated Armor",q=3,s="chest",l=58,st={sr=9,ag=12,st=26,ar=344},src="Blackrock Depths · General Angerforge · 16.9%",g="Blackrock Depths",p=16.9,k=3748,a=3}
 I["11821"]={id=11821,n="Warstrife Leggings",q=3,s="legs",l=58,st={sr=8,ag=7,st=22,df=7,dg=1.0,ar=144},src="Blackrock Depths · General Angerforge · 15.7%",g="Blackrock Depths",p=15.7,k=3748,a=2}
@@ -200,16 +250,22 @@ I["11839"]={id=11839,n="Chief Architect's Monocle",q=3,s="head",l=55,st={st=10,[
 I["11841"]={id=11841,n="Senior Designer's Pantaloons",q=3,s="legs",l=55,st={st=8,["in"]=7,hl=37,sp=12,sv=18,ar=69},src="Blackrock Depths · Fineous Darkvire · 20.9%",g="Blackrock Depths",p=20.9,k=3726,a=1,r={holy=10}}
 I["11842"]={id=11842,n="Lead Surveyor's Mantle",q=3,s="shoulder",l=55,st={["in"]=14,hl=15,sp=15,sv=9,ar=246},src="Blackrock Depths · Fineous Darkvire · 21.7%",g="Blackrock Depths",p=21.7,k=3726,a=3}
 I["11866"]={id=11866,n="Nagmara's Whipping Belt",q=3,s="waist",l=55,st={sr=8,st=14,df=9,ar=89},src="Quest: The Love Potion (Blackrock Depths)",g="Quests",a=2}
-I["11902"]={id=11902,n="Linken's Sword of Mastery",q=3,s="mh",l=56,st={},src="Quest: It's Dangerous to Go Alone (Un'Goro Crater)",g="Quests"}
+I["11902"]={id=11902,n="Linken's Sword of Mastery",q=3,s="mh",l=56,st={},src="Quest: It's Dangerous to Go Alone (Un'Goro Crater)",g="Quests",wt=9,h=1}
+I["11904"]={id=11904,n="Spirit of Aquementas",q=3,s="oh",l=56,st={hl=21,sp=21},src="Quest: It's Dangerous to Go Alone (Un'Goro Crater)",g="Quests",wt=5,h=3,r={ret=11,retshock=9,holy=14,shock=4}}
 I["11905"]={id=11905,n="Linken's Boomerang",q=2,s="trinket",l=56,st={},src="Quest: It's Dangerous to Go Alone (Un'Goro Crater)",g="Quests"}
-I["11920"]={id=11920,n="Wraith Scythe",q=3,s="mh",l=56,st={},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths"}
-I["11923"]={id=11923,n="The Hammer of Grace",q=3,s="mh",l=57,st={hl=124,sp=41},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",r={dungeon=11,threat=11,ret=15,retshock=12,holy=3,shock=11}}
+I["11920"]={id=11920,n="Wraith Scythe",q=3,s="mh",l=56,st={},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",wt=1,h=1}
+I["11921"]={id=11921,n="Impervious Giant",q=3,s="mh",l=57,st={st=18,hi=1.0,cr=1.5,ba=30},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",wt=4,h=4,r={ret=15}}
+I["11922"]={id=11922,n="Blood-Etched Blade",q=3,s="mh",l=57,st={st=12,hl=66,sp=66,h5=8},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",wt=2,h=1}
+I["11923"]={id=11923,n="The Hammer of Grace",q=3,s="mh",l=57,st={hl=124,sp=41},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",wt=4,h=1,r={dungeon=11,threat=11,holy=3,shock=15}}
 I["11924"]={id=11924,n="Robes of the Royal Crown",q=3,s="chest",l=60,st={st=19,["in"]=12,hl=18,sp=18,sv=10,ar=85},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.6%",g="Blackrock Depths",p=18.6,k=5936,a=1,r={shock=14}}
 I["11925"]={id=11925,n="Ghostshroud",q=3,s="head",l=57,st={sr=10,ag=19,st=18,ar=132,rS=5},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",a=2}
 I["11926"]={id=11926,n="Deathdealer Breastplate",q=3,s="chest",l=57,st={sr=8,st=11,cr=1.5,ar=338},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",a=3}
 I["11927"]={id=11927,n="Legplates of the Eternal Guardian",q=3,s="legs",l=57,st={df=15,bl=2.0,ar=522,ba=160},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",a=4,r={ehp=15,custom=2,avoid=1}}
+I["11928"]={id=11928,n="Thaurissan's Royal Scepter",q=3,s="oh",l=60,st={st=7,["in"]=6,hl=22,sp=7,sv=10},src="Blackrock Depths · Emperor Dagran Thaurissan",g="Blackrock Depths",wt=5,h=3,r={holy=7}}
 I["11929"]={id=11929,n="Haunting Specter Leggings",q=3,s="legs",l=57,st={["in"]=12,sv=26,ar=71},src="Blackrock Depths · Chest of The Seven",g="Blackrock Depths",a=1}
 I["11930"]={id=11930,n="The Emperor's New Cape",q=3,s="back",l=60,st={ag=8,st=16,ar=43},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,r={ehp=5,custom=6,avoid=11}}
+I["11931"]={id=11931,n="Dreadforge Retaliator",q=3,s="mh",l=59,st={st=8,ap=42,cr=1.0,pa=1.0},src="Blackrock Depths · Emperor Dagran Thaurissan",g="Blackrock Depths",wt=1,h=4}
+I["11932"]={id=11932,n="Guiding Stave of Wisdom",q=3,s="mh",l=59,st={st=11,hl=127,sp=42,sv=10,mp=6,rR=20},src="Blackrock Depths · Emperor Dagran Thaurissan",g="Blackrock Depths",wt=8,h=4}
 I["11933"]={id=11933,n="Imperial Jewel",q=3,s="neck",l=60,st={st=8,ap=32},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.2%",g="Blackrock Depths",p=18.2,k=5936,r={avoid=14}}
 I["11934~13007"]={id=11934,n="Emperor's Seal of Arcane Resistance",q=3,s="finger",l=61,st={rA=23,rR=6},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,xs=13007}
 I["11934~13008"]={id=11934,n="Emperor's Seal of Frost Resistance",q=3,s="finger",l=61,st={rA=6,rR=23},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,xs=13008}
@@ -235,6 +291,7 @@ I["11934~13094"]={id=11934,n="Emperor's Seal of the Channeler",q=3,s="finger",l=
 I["11934~13095"]={id=11934,n="Emperor's Seal of the Prophet",q=3,s="finger",l=61,st={rA=6,rR=6,["in"]=11,hl=10,sp=3,sv=6},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,xs=13095}
 I["11934~13096"]={id=11934,n="Emperor's Seal of the Physician",q=3,s="finger",l=61,st={rA=6,rR=6,st=11,["in"]=6,hl=10,sp=3},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,xs=13096}
 I["11934~13097"]={id=11934,n="Emperor's Seal of the Hierophant",q=3,s="finger",l=61,st={rA=6,rR=6,st=11,hl=10,sp=3,sv=6},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.9%",g="Blackrock Depths",p=18.9,k=5936,xs=13097}
+I["11935"]={id=11935,n="Magmus Stone",q=3,s="oh",l=58,st={st=7,hl=9,sp=3,rF=15},src="Blackrock Depths · Magmus",g="Blackrock Depths",wt=5,h=3}
 I["11962"]={id=11962,n="Manacle Cuffs",q=3,s="wrist",l=55,st={["in"]=15,hl=7,sp=7,ar=34},src="Quest: The Love Potion (Blackrock Depths)",g="Quests",a=1}
 I["12059"]={id=12059,n="Conqueror's Medallion",q=3,s="neck",l=58,st={sr=10,ag=5,st=11,sv=6},src="Quest: Operation: Death to Angerforge (Blackrock Depths)",g="Quests",r={ehp=12,custom=14,avoid=10}}
 I["12065"]={id=12065,n="Ward of the Elements",q=2,s="trinket",l=60,st={rA=7,rF=7,rR=7,rN=7,rS=7},src="Quest: Jail Break! (Blackrock Depths)",g="Quests"}
@@ -242,6 +299,7 @@ I["12103"]={id=12103,n="Star of Mystaria",q=3,s="neck",l=63,st={st=7,["in"]=7,sv
 I["12185"]={id=12185,n="Bloodsail Admiral's Hat",q=3,s="head",l=60,st={},src="Quest: Avast Ye, Admiral! (Stranglethorn Vale)",g="Quests",r={avoid=14}}
 I["12344"]={id=12344,n="Seal of Ascension",q=3,s="finger",l=61,st={rF=10,rR=10,rN=10},src="Quest: Seal of Ascension (Blackrock Spire)",g="Quests"}
 I["12462"]={id=12462,n="Embrace of the Wind Serpent",q=4,s="chest",l=55,st={["in"]=10,hl=33,sp=11,sv=30,ar=86,rN=10},src="The Temple of Atal'Hakkar · Avatar of Hakkar",g="The Temple of Atal'Hakkar",a=1,r={holy=9}}
+I["12532"]={id=12532,n="Spire of the Stoneshaper",q=3,s="mh",l=56,st={st=20,["in"]=17,hl=64,sp=64},src="Blackrock Depths · Trash",g="Blackrock Depths",wt=8,h=4}
 I["12543"]={id=12543,n="Songstone of Ironforge",q=3,s="finger",l=60,st={["in"]=7,hl=18,sp=18},src="Quest: The Princess's Surprise (Blackrock Depths)",g="Quests",r={dungeon=8,shock=8}}
 I["12544"]={id=12544,n="Thrall's Resolve",q=3,s="finger",l=60,st={sr=6,st=7,ba=150},src="Quest: The Princess Saved? (Blackrock Depths)",g="Quests"}
 I["12545"]={id=12545,n="Eye of Orgrimmar",q=3,s="finger",l=60,st={["in"]=7,hl=18,sp=18},src="Quest: The Princess Saved? (Blackrock Depths)",g="Quests",r={dungeon=9,shock=9}}
@@ -250,23 +308,28 @@ I["12548"]={id=12548,n="Magni's Will",q=3,s="finger",l=60,st={sr=7,st=8,cr=1.0},
 I["12551"]={id=12551,n="Stoneshield Cloak",q=3,s="back",l=56,st={st=6,ar=40,ba=150},src="Blackrock Depths · Trash",g="Blackrock Depths",r={ehp=12,custom=12}}
 I["12552"]={id=12552,n="Blisterbane Wrap",q=3,s="back",l=55,st={ag=15,st=3,ar=39,rS=6},src="Blackrock Depths · Trash",g="Blackrock Depths",r={avoid=5}}
 I["12553"]={id=12553,n="Swiftwalker Boots",q=3,s="feet",l=59,st={sr=5,ag=21,st=8,ar=115},src="Blackrock Depths · Princess Moira Bronzebeard  · 23%",g="Blackrock Depths",p=23,k=913,a=2}
-I["12554"]={id=12554,n="Hands of the Exalted Herald",q=3,s="hands",l=59,st={["in"]=13,hl=31,sp=10,sv=12,ar=52},src="Blackrock Depths · Princess Moira Bronzebeard  · 20.8%",g="Blackrock Depths",p=20.8,k=913,a=1,r={holy=5}}
+I["12554"]={id=12554,n="Hands of the Exalted Herald",q=3,s="hands",l=59,st={["in"]=13,hl=31,sp=10,sv=12,ar=52},src="Blackrock Depths · Princess Moira Bronzebeard  · 20.8%",g="Blackrock Depths",p=20.8,k=913,a=1,r={holy=6}}
 I["12555"]={id=12555,n="Battlechaser's Greaves",q=3,s="feet",l=55,st={sr=14,ag=13,st=8,ar=397},src="Blackrock Depths · Trash",g="Blackrock Depths",a=4,r={avoid=6}}
 I["12556"]={id=12556,n="High Priestess Boots",q=3,s="feet",l=59,st={st=10,sv=7,ar=58},src="Blackrock Depths · Princess Moira Bronzebeard  · 21.1%",g="Blackrock Depths",p=21.1,k=913,a=1}
 I["12557"]={id=12557,n="Ebonsteel Spaulders",q=3,s="shoulder",l=59,st={sr=8,ag=9,st=16,ar=463,ba=90},src="Blackrock Depths · Princess Moira Bronzebeard  · 21.8%",g="Blackrock Depths",p=21.8,k=913,a=4,r={ehp=13}}
-I["12584"]={id=12584,n="Grand Marshal's Longsword",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
+I["12582"]={id=12582,n="Keris of Zul'Serak",q=3,s="mh",l=60,st={},src="Lower Blackrock Spire · War Master Voone",g="Lower Blackrock Spire",wt=2,h=2}
+I["12583"]={id=12583,n="Blackhand Doomsaw",q=3,s="mh",l=63,st={},src="Upper Blackrock Spire · Warchief Rend Blackhand",g="Upper Blackrock Spire",wt=6,h=4}
+I["12584"]={id=12584,n="Grand Marshal's Longsword",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=9,h=2}
 I["12587"]={id=12587,n="Eye of Rend",q=3,s="head",l=63,st={sr=15,st=17,hi=0.5,cr=1.5,ar=143},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.6%",g="Upper Blackrock Spire",p=15.6,k=10189,a=2,r={ret=9,retshock=10}}
 I["12589"]={id=12589,n="Dustfeather Sash",q=3,s="waist",l=61,st={st=10,["in"]=17,hl=9,sp=9,ar=49},src="Upper Blackrock Spire · Solakar Flamewreath · 17.7%",g="Upper Blackrock Spire",p=17.7,k=3260,a=1}
-I["12602"]={id=12602,n="Draconian Deflector",q=3,s="oh",l=63,st={st=7,df=10,bv=40,ar=2153,rF=8},src="Upper Blackrock Spire · General Drakkisath · 22.4%",g="Upper Blackrock Spire",p=22.4,k=10900,r={ehp=3,threat=4,custom=1,avoid=3}}
+I["12590"]={id=12590,n="Felstriker",q=4,s="mh",l=63,st={},src="Upper Blackrock Spire · Warchief Rend Blackhand",g="Upper Blackrock Spire",wt=2,h=2}
+I["12592"]={id=12592,n="Blackblade of Shahram",q=4,s="mh",l=63,st={},src="Upper Blackrock Spire · General Drakkisath",g="Upper Blackrock Spire",wt=9,h=4}
+I["12602"]={id=12602,n="Draconian Deflector",q=3,s="oh",l=63,st={st=7,df=10,bv=40,ar=2153,rF=8},src="Upper Blackrock Spire · General Drakkisath · 22.4%",g="Upper Blackrock Spire",p=22.4,k=10900,wt=7,h=3,r={ehp=3,threat=4,custom=1,avoid=3}}
 I["12603"]={id=12603,n="Nightbrace Tunic",q=3,s="chest",l=61,st={ag=6,st=10,ap=50,ar=172,rF=10,rS=10},src="Upper Blackrock Spire · Solakar Flamewreath · 19.1%",g="Upper Blackrock Spire",p=19.1,k=3260,a=2}
 I["12604"]={id=12604,n="Starfire Tiara",q=3,s="head",l=60,st={["in"]=10,sv=10,ar=69,rF=10},src="Lower Blackrock Spire · Jed Runewatcher · 30.7%",g="Lower Blackrock Spire",p=30.7,k=1898,a=1}
-I["12606"]={id=12606,n="Crystallized Girdle",q=3,s="waist",l=61,st={st=6,["in"]=19,hl=13,sp=13,sv=6,ar=97},src="Upper Blackrock Spire · Solakar Flamewreath · 15.8%",g="Upper Blackrock Spire",p=15.8,k=3260,a=2,r={shock=10}}
+I["12605"]={id=12605,n="Serpentine Skuller",q=3,s="relic",l=60,st={rS=9},src="Lower Blackrock Spire · Jed Runewatcher",g="Lower Blackrock Spire",rt=5}
+I["12606"]={id=12606,n="Crystallized Girdle",q=3,s="waist",l=61,st={st=6,["in"]=19,hl=13,sp=13,sv=6,ar=97},src="Upper Blackrock Spire · Solakar Flamewreath · 15.8%",g="Upper Blackrock Spire",p=15.8,k=3260,a=2,r={shock=11}}
 I["12608"]={id=12608,n="Butcher's Apron",q=3,s="back",l=58,st={st=7,hl=9,sp=3,sv=15,ar=41},src="Lower Blackrock Spire · Spirestone Butcher · 46.4%",g="Lower Blackrock Spire",p=46.4,k=1529}
 I["12609"]={id=12609,n="Polychromatic Visionwrap",q=3,s="chest",l=61,st={st=14,ar=87,rA=20,rF=20,rR=20,rN=20,rS=20},src="Upper Blackrock Spire · Solakar Flamewreath · 18%",g="Upper Blackrock Spire",p=18,k=3260,a=1}
 I["12618"]={id=12618,n="Enchanted Thorium Breastplate",q=3,s="chest",l=63,st={sr=12,st=26,df=9,ar=657},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=4,threat=9,custom=4,avoid=5}}
 I["12619"]={id=12619,n="Enchanted Thorium Leggings",q=3,s="legs",l=63,st={sr=20,st=21,df=8,ar=575},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=9,custom=6,avoid=7}}
 I["12620"]={id=12620,n="Enchanted Thorium Helm",q=3,s="head",l=62,st={sr=12,st=25,df=9,ar=526},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=14,ehp=2,threat=9,custom=1,avoid=2}}
-I["12621"]={id=12621,n="Demonfork",q=3,s="mh",l=59,st={},src="Lower Blackrock Spire · Bannok Grimaxe · 33.3%",g="Lower Blackrock Spire",p=33.3,k=568}
+I["12621"]={id=12621,n="Demonfork",q=3,s="mh",l=59,st={},src="Lower Blackrock Spire · Bannok Grimaxe · 33.3%",g="Lower Blackrock Spire",p=33.3,k=568,wt=1,h=1}
 I["12625"]={id=12625,n="Dawnbringer Shoulders",q=3,s="shoulder",l=58,st={hl=44,sp=15,sv=10,ar=455},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=10,holy=3}}
 I["12626"]={id=12626,n="Funeral Cuffs",q=3,s="wrist",l=59,st={["in"]=14,hl=18,sp=6,ar=37,rS=7},src="Lower Blackrock Spire · Shadow Hunter Vosh'gajin · 13.6%",g="Lower Blackrock Spire",p=13.6,k=6066,a=1,r={holy=10}}
 I["12628"]={id=12628,n="Demon Forged Breastplate",q=3,s="chest",l=57,st={st=12,ar=597},src="Crafted: Blacksmithing",g="Crafting",a=4,r={avoid=13}}
@@ -279,26 +342,43 @@ I["12637"]={id=12637,n="Backusarian Gauntlets",q=3,s="hands",l=60,st={sr=9,st=15
 I["12639"]={id=12639,n="Stronghold Gauntlets",q=4,s="hands",l=62,st={st=18,cr=1.0,pa=1.0,ar=441},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=13,ehp=9,threat=9,custom=12,avoid=11}}
 I["12640"]={id=12640,n="Lionheart Helm",q=4,s="head",l=61,st={sr=18,hi=2.0,cr=2.0,ar=565},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=10,threat=5,ret=1,retshock=1,shock=4}}
 I["12641"]={id=12641,n="Invulnerable Mail",q=4,s="chest",l=63,st={st=20,ar=404},src="Crafted: Leatherworking",g="Crafting",a=3}
+I["12651"]={id=12651,n="Blackcrow",q=3,s="relic",l=59,st={ag=3,hi=0.9},src="Lower Blackrock Spire · Shadow Hunter Vosh'gajin",g="Lower Blackrock Spire",rt=2}
+I["12653"]={id=12653,n="Riphook",q=3,s="relic",l=59,st={ap=22},src="Lower Blackrock Spire · Shadow Hunter Vosh'gajin",g="Lower Blackrock Spire",rt=1}
+I["12709"]={id=12709,n="Pip's Skinner",q=3,s="mh",l=63,st={ap=20},src="Upper Blackrock Spire · The Beast",g="Upper Blackrock Spire",wt=2,h=1}
+I["12752"]={id=12752,n="Cap of the Scarlet Savant",q=4,s="head",l=62,st={st=21,["in"]=20,cr=2.0,ar=78},src="Quest: Cap of the Scarlet Savant (Winterspring)",g="Quests",a=1,c={"PRIEST","SHAMAN","MAGE","WARLOCK","DRUID"}}
 I["12756"]={id=12756,n="Leggings of Arcana",q=4,s="legs",l=62,st={["in"]=20,hl=27,sp=27,sv=26,ar=166},src="Quest: Leggings of Arcana (Winterspring)",g="Quests",a=2,r={retshock=13,holy=13,shock=5}}
 I["12757"]={id=12757,n="Breastplate of Bloodthirst",q=4,s="chest",l=62,st={sr=17,ag=29,st=20,hi=1.0,ar=190},src="Quest: Breastplate of Bloodthirst (Winterspring)",g="Quests",a=2,r={ret=3,retshock=3}}
-I["12774"]={id=12774,n="Dawn's Edge",q=3,s="mh",l=55,st={cr=1.0},src="Crafted: Blacksmithing",g="Crafting",r={holy=14,shock=14}}
-I["12777"]={id=12777,n="Blazing Rapier",q=3,s="mh",l=56,st={},src="Crafted: Blacksmithing",g="Crafting"}
-I["12781"]={id=12781,n="Serenity",q=3,s="mh",l=57,st={},src="Crafted: Blacksmithing",g="Crafting"}
+I["12774"]={id=12774,n="Dawn's Edge",q=3,s="mh",l=55,st={cr=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=2,r={holy=14}}
+I["12776"]={id=12776,n="Enchanted Battlehammer",q=3,s="mh",l=56,st={hi=2.0,pa=1.4,rA=4},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=4,r={ret=8,retshock=14}}
+I["12777"]={id=12777,n="Blazing Rapier",q=3,s="mh",l=56,st={},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=2}
+I["12781"]={id=12781,n="Serenity",q=3,s="mh",l=57,st={},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=2}
+I["12782"]={id=12782,n="Corruption",q=3,s="mh",l=58,st={sr=30,st=30},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=4}
+I["12783"]={id=12783,n="Heartseeker",q=3,s="mh",l=63,st={ag=4,cr=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=2,h=2}
+I["12784"]={id=12784,n="Arcanite Reaper",q=3,s="mh",l=63,st={st=13,ap=62},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=4}
+I["12790"]={id=12790,n="Arcanite Champion",q=3,s="mh",l=63,st={},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=4}
+I["12791"]={id=12791,n="Barman Shanker",q=3,s="mh",l=55,st={},src="Blackrock Depths · Guzzler",g="Blackrock Depths",wt=2,h=1}
 I["12793"]={id=12793,n="Mixologist's Tunic",q=3,s="chest",l=55,st={sr=18,ag=10,st=18,ar=158},src="Blackrock Depths · Guzzler",g="Blackrock Depths",a=2}
-I["12794"]={id=12794,n="Masterwork Stormhammer",q=3,s="mh",l=63,st={},src="Crafted: Blacksmithing",g="Crafting"}
-I["12797"]={id=12797,n="Frostguard",q=3,s="mh",l=63,st={},src="Crafted: Blacksmithing",g="Crafting"}
-I["12798"]={id=12798,n="Annihilator",q=3,s="mh",l=63,st={ap=14},src="Crafted: Blacksmithing",g="Crafting"}
+I["12794"]={id=12794,n="Masterwork Stormhammer",q=3,s="mh",l=63,st={},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=2}
+I["12795"]={id=12795,n="Blood Talon",q=3,s="mh",l=60,st={},src="Crafted: Blacksmithing",g="Crafting",wt=3,h=1}
+I["12796"]={id=12796,n="Hammer of the Titans",q=3,s="mh",l=63,st={sr=15},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=4}
+I["12797"]={id=12797,n="Frostguard",q=3,s="mh",l=63,st={},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=2}
+I["12798"]={id=12798,n="Annihilator",q=3,s="mh",l=63,st={ap=14},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=2}
+I["12802"]={id=12802,n="Darkspear",q=3,s="mh",l=60,st={},src="Crafted: Blacksmithing",g="Crafting",wt=6,h=4}
 I["12895"]={id=12895,n="Breastplate of the Chromatic Flight",q=4,s="chest",l=62,st={sr=20,ag=15,st=27,df=6,ar=706,rF=10},src="Quest: Breastplate of the Chromatic Flight (Western Plaguelands)",g="Quests",a=4,r={dungeon=15,ehp=3,threat=3,custom=6,avoid=2}}
 I["12903"]={id=12903,n="Legguards of the Chromatic Defier",q=4,s="legs",l=62,st={sr=9,ag=31,st=15,["in"]=7,ar=349,rA=5,rF=5,rR=5,rN=5,rS=5},src="Quest: Legplates of the Chromatic Defier (Western Plaguelands)",g="Quests",a=3,r={ret=14}}
 I["12905"]={id=12905,n="Wildfire Cape",q=3,s="back",l=61,st={ar=43,rF=20},src="Upper Blackrock Spire · Pyroguard Emberseer · 19.7%",g="Upper Blackrock Spire",p=19.7,k=10486}
 I["12926~13200"]={id=12926,n="Flaming Band of the Eagle",q=3,s="finger",l=61,st={st=6,["in"]=6},src="Upper Blackrock Spire · Pyroguard Emberseer · 19%",g="Upper Blackrock Spire",p=19,k=10486,xs=13200}
 I["12926~13201"]={id=12926,n="Flaming Band of the Whale",q=3,s="finger",l=61,st={st=6,sv=6},src="Upper Blackrock Spire · Pyroguard Emberseer · 19%",g="Upper Blackrock Spire",p=19,k=10486,xs=13201}
+I["12926~13202"]={id=12926,n="Flaming Band of the Owl",q=3,s="finger",l=61,st={["in"]=6,sv=6},src="Upper Blackrock Spire · Pyroguard Emberseer · 19%",g="Upper Blackrock Spire",p=19,k=10486,xs=13202}
+I["12926~13203"]={id=12926,n="Flaming Band of Intellect",q=3,s="finger",l=61,st={["in"]=9},src="Upper Blackrock Spire · Pyroguard Emberseer · 19%",g="Upper Blackrock Spire",p=19,k=10486,xs=13203}
+I["12926~13204"]={id=12926,n="Flaming Band of Spirit",q=3,s="finger",l=61,st={sv=9},src="Upper Blackrock Spire · Pyroguard Emberseer · 19%",g="Upper Blackrock Spire",p=19,k=10486,xs=13204}
 I["12927"]={id=12927,n="Truestrike Shoulders",q=3,s="shoulder",l=61,st={st=10,ap=24,hi=1.5,ar=129},src="Upper Blackrock Spire · Pyroguard Emberseer · 19.1%",g="Upper Blackrock Spire",p=19.1,k=10486,a=2,r={ret=2,retshock=2}}
 I["12929"]={id=12929,n="Emberfury Talisman",q=3,s="neck",l=61,st={st=8,hl=6,sp=6,cr=1.0,rF=7},src="Upper Blackrock Spire · Pyroguard Emberseer · 19.6%",g="Upper Blackrock Spire",p=19.6,k=10486,r={threat=6,ret=11,retshock=12,holy=14,shock=6}}
 I["12930"]={id=12930,n="Briarwood Reed",q=3,s="trinket",l=60,st={hl=15,sp=15},src="Lower Blackrock Spire · Jed Runewatcher · 34.2%",g="Lower Blackrock Spire",p=34.2,k=1898,r={dungeon=3,threat=3,ret=8,retshock=5,holy=7,shock=2}}
 I["12935"]={id=12935,n="Warmaster Legguards",q=3,s="legs",l=63,st={sr=13,st=16,dg=2.0,pa=0.4,ar=575},src="Upper Blackrock Spire · Warchief Rend Blackhand · 18.4%",g="Upper Blackrock Spire",p=18.4,k=10189,a=4,r={ehp=14,custom=15,avoid=3}}
 I["12936"]={id=12936,n="Battleborn Armbraces",q=3,s="wrist",l=63,st={sv=7,hi=1.0,cr=1.0,ar=287},src="Upper Blackrock Spire · Warchief Rend Blackhand · 17.5%",g="Upper Blackrock Spire",p=17.5,k=10189,a=4,r={dungeon=8,threat=11,ret=1,retshock=1,shock=7}}
-I["12940"]={id=12940,n="Dal'Rend's Sacred Charge",q=3,s="mh",l=63,st={sr=4,cr=1.0},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.1%",g="Upper Blackrock Spire",p=15.1,k=10189,set="Dal'Rend's Arms",r={holy=15,shock=15}}
+I["12939"]={id=12939,n="Dal'Rend's Tribal Guardian",q=3,s="oh",l=63,st={df=7,ba=100},src="Upper Blackrock Spire · Warchief Rend Blackhand",g="Upper Blackrock Spire",set="Dal'Rend's Arms",wt=9,h=3}
+I["12940"]={id=12940,n="Dal'Rend's Sacred Charge",q=3,s="mh",l=63,st={sr=4,cr=1.0},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.1%",g="Upper Blackrock Spire",p=15.1,k=10189,set="Dal'Rend's Arms",wt=9,h=1,r={holy=15}}
 I["12945"]={id=12945,n="Legplates of the Chromatic Defier",q=4,s="legs",l=62,st={st=14,["in"]=16,hl=44,sp=15,sv=19,ar=349,rA=5,rF=5,rR=5,rN=5,rS=5},src="Quest: Legplates of the Chromatic Defier (Western Plaguelands)",g="Quests",a=3,r={holy=4}}
 I["12952~12986"]={id=12952,n="Gyth's Skull of Frost Resistance",q=3,s="head",l=60,st={st=20,df=9,ar=509,rR=15},src="Upper Blackrock Spire · Gyth · 18.9%",g="Upper Blackrock Spire",p=18.9,k=9424,a=4,xs=12986,r={ehp=6,custom=2,avoid=3}}
 I["12952~12987"]={id=12952,n="Gyth's Skull of Nature Resistance",q=3,s="head",l=60,st={st=20,df=9,ar=509,rN=15},src="Upper Blackrock Spire · Gyth · 18.9%",g="Upper Blackrock Spire",p=18.9,k=9424,a=4,xs=12987,r={ehp=7,custom=3,avoid=4}}
@@ -321,20 +401,32 @@ I["12965"]={id=12965,n="Spiritshroud Leggings",q=3,s="legs",l=63,st={st=13,["in"
 I["12966"]={id=12966,n="Blackmist Armguards",q=3,s="wrist",l=63,st={sr=5,st=13,hi=1.0,ar=77,rS=7},src="Upper Blackrock Spire · The Beast · 19.9%",g="Upper Blackrock Spire",p=19.9,k=7207,a=2,r={ret=4,retshock=4}}
 I["12967"]={id=12967,n="Bloodmoon Cloak",q=3,s="back",l=63,st={st=17,df=3,ar=45,rA=5},src="Upper Blackrock Spire · The Beast · 19.1%",g="Upper Blackrock Spire",p=19.1,k=7207,r={ehp=2,custom=3,avoid=9}}
 I["12968"]={id=12968,n="Frostweaver Cape",q=3,s="back",l=63,st={["in"]=13,ar=45,rR=10},src="Upper Blackrock Spire · The Beast · 18.7%",g="Upper Blackrock Spire",p=18.7,k=7207}
+I["12969"]={id=12969,n="Seeping Willow",q=3,s="mh",l=63,st={},src="Upper Blackrock Spire · The Beast",g="Upper Blackrock Spire",wt=4,h=4}
+I["13000"]={id=13000,n="Staff of Hale Magefire",q=3,s="mh",l=62,st={["in"]=25,sv=22},src="World drop or unconfirmed source",g="World drops",wt=8,h=4}
 I["13001"]={id=13001,n="Maiden's Circle",q=3,s="finger",l=61,st={["in"]=7,hl=18,sp=18,sv=6},src="World drop or unconfirmed source",g="World drops",r={dungeon=5,shock=10}}
 I["13002"]={id=13002,n="Lady Alizabeth's Pendant",q=3,s="neck",l=59,st={st=8,sv=15},src="World drop: World Drop (Unknown zone)",g="World drops"}
-I["13006"]={id=13006,n="Mass of McGowan",q=3,s="mh",l=62,st={sr=10,st=10},src="World drop or unconfirmed source",g="World drops",r={ehp=15,custom=15}}
+I["13003"]={id=13003,n="Lord Alexander's Battle Axe",q=3,s="mh",l=56,st={sr=16,ag=17,st=16},src="World drop or unconfirmed source",g="World drops",wt=1,h=4}
+I["13004"]={id=13004,n="Torch of Austen",q=3,s="relic",l=58,st={rF=10},src="World drop or unconfirmed source",g="World drops",rt=5}
+I["13006"]={id=13006,n="Mass of McGowan",q=3,s="mh",l=62,st={sr=10,st=10},src="World drop or unconfirmed source",g="World drops",wt=4,h=1,r={ehp=15,custom=15}}
 I["13007"]={id=13007,n="Mageflame Cloak",q=3,s="back",l=58,st={ar=41,rF=10},src="World drop or unconfirmed source",g="World drops"}
 I["13013"]={id=13013,n="Elder Wizard's Mantle",q=3,s="shoulder",l=56,st={["in"]=20,hl=11,sp=11,ar=60},src="World drop or unconfirmed source",g="World drops",a=1}
-I["13015"]={id=13015,n="Serathil",q=3,s="mh",l=61,st={sr=9,ba=100},src="World drop or unconfirmed source",g="World drops"}
-I["13028"]={id=13028,n="Bludstone Hammer",q=3,s="mh",l=61,st={st=5,sv=12},src="World drop or unconfirmed source",g="World drops"}
-I["13036"]={id=13036,n="Assassination Blade",q=3,s="mh",l=57,st={sr=3,cr=1.0},src="World drop or unconfirmed source",g="World drops"}
+I["13015"]={id=13015,n="Serathil",q=3,s="mh",l=61,st={sr=9,ba=100},src="World drop or unconfirmed source",g="World drops",wt=1,h=2}
+I["13022"]={id=13022,n="Gryphonwing Long Bow",q=3,s="relic",l=55,st={ag=8,st=4},src="World drop or unconfirmed source",g="World drops",rt=1}
+I["13023"]={id=13023,n="Eaglehorn Long Bow",q=3,s="relic",l=63,st={ag=10,st=4},src="World drop or unconfirmed source",g="World drops",rt=1}
+I["13028"]={id=13028,n="Bludstone Hammer",q=3,s="mh",l=61,st={st=5,sv=12},src="World drop or unconfirmed source",g="World drops",wt=4,h=1}
+I["13036"]={id=13036,n="Assassination Blade",q=3,s="mh",l=57,st={sr=3,cr=1.0},src="World drop or unconfirmed source",g="World drops",wt=9,h=2}
+I["13040"]={id=13040,n="Heartseeking Crossbow",q=3,s="relic",l=56,st={ag=9,st=4},src="World drop or unconfirmed source",g="World drops",rt=2}
+I["13044"]={id=13044,n="Demonslayer",q=3,s="mh",l=57,st={ap=52},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
+I["13047"]={id=13047,n="Twig of the World Tree",q=3,s="mh",l=58,st={sr=14,st=21,sv=12},src="World drop or unconfirmed source",g="World drops",wt=4,h=4}
+I["13053"]={id=13053,n="Doombringer",q=3,s="mh",l=60,st={},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
+I["13056"]={id=13056,n="Frenzied Striker",q=3,s="mh",l=56,st={hi=2.0,pa=1.0},src="World drop or unconfirmed source",g="World drops",wt=6,h=4,r={ret=9,retshock=15}}
+I["13060"]={id=13060,n="The Needler",q=3,s="mh",l=60,st={},src="World drop or unconfirmed source",g="World drops",wt=6,h=4}
 I["13070"]={id=13070,n="Sapphiron's Scale Boots",q=3,s="feet",l=58,st={sr=14,ag=9,st=14,ar=417},src="World drop or unconfirmed source",g="World drops",a=4,r={avoid=15}}
 I["13072"]={id=13072,n="Stonegrip Gauntlets",q=3,s="hands",l=60,st={sr=9,st=14,df=10,ar=392},src="World drop or unconfirmed source",g="World drops",a=4,r={ehp=7,custom=5,avoid=5}}
 I["13075"]={id=13075,n="Direwing Legguards",q=3,s="legs",l=63,st={sr=15,ag=15,st=16,sv=16,ar=575},src="World drop or unconfirmed source",g="World drops",a=4,r={avoid=14}}
 I["13077"]={id=13077,n="Girdle of Uther",q=3,s="waist",l=57,st={sr=9,ag=9,st=10,["in"]=9,sv=10,ar=336},src="World drop or unconfirmed source",g="World drops",a=4,r={avoid=9}}
 I["13080"]={id=13080,n="Widow's Clutch",q=3,s="chest",l=63,st={st=10,["in"]=24,sv=15,ar=89,rA=13},src="World drop or unconfirmed source",g="World drops",a=1}
-I["13083"]={id=13083,n="Garrett Family Crest",q=3,s="oh",l=62,st={ag=5,["in"]=4,sv=17,bv=39,ar=2121},src="World drop or unconfirmed source",g="World drops",r={ret=11,retshock=12,holy=12,shock=13,avoid=11}}
+I["13083"]={id=13083,n="Garrett Family Crest",q=3,s="oh",l=62,st={ag=5,["in"]=4,sv=17,bv=39,ar=2121},src="World drop or unconfirmed source",g="World drops",wt=7,h=3,r={avoid=11}}
 I["13090"]={id=13090,n="Breastplate of the Chosen",q=3,s="chest",l=63,st={sr=14,ag=14,st=14,["in"]=14,sv=14,ar=370},src="World drop or unconfirmed source",g="World drops",a=3}
 I["13091"]={id=13091,n="Medallion of Grand Marshal Morris",q=3,s="neck",l=57,st={st=7,df=10},src="World drop or unconfirmed source",g="World drops",r={ehp=1,custom=1,avoid=3}}
 I["13096"]={id=13096,n="Band of the Hierophant",q=3,s="finger",l=60,st={st=7,["in"]=10,sv=11},src="World drop or unconfirmed source",g="World drops"}
@@ -353,24 +445,30 @@ I["13135"]={id=13135,n="Lordly Armguards",q=3,s="wrist",l=59,st={sr=7,ag=7,st=8,
 I["13141"]={id=13141,n="Tooth of Gnarr",q=3,s="neck",l=63,st={st=7,["in"]=11,hl=15,sp=5,mp=3},src="Upper Blackrock Spire · General Drakkisath · 23.6%",g="Upper Blackrock Spire",p=23.6,k=10900,r={dungeon=8,holy=3,shock=15}}
 I["13142"]={id=13142,n="Brigam Girdle",q=3,s="waist",l=63,st={sr=14,st=18,hi=1.0,ar=369},src="Upper Blackrock Spire · General Drakkisath · 23%",g="Upper Blackrock Spire",p=23,k=10900,a=4,r={ehp=9,threat=6,custom=10,ret=3,retshock=5,avoid=12}}
 I["13143"]={id=13143,n="Mark of the Dragon Lord",q=4,s="finger",l=61,st={},src="Lower Blackrock Spire · Overlord Wyrmthalak · 2.1%",g="Lower Blackrock Spire",p=2.1,k=5892}
+I["13146"]={id=13146,n="Shell Launcher Shotgun",q=3,s="relic",l=58,st={},src="World drop or unconfirmed source",g="World drops",rt=3}
+I["13161"]={id=13161,n="Trindlehaven Staff",q=3,s="mh",l=61,st={st=12,["in"]=25,hl=70,sp=70,mp=6},src="Lower Blackrock Spire · Overlord Wyrmthalak",g="Lower Blackrock Spire",wt=8,h=4}
 I["13162"]={id=13162,n="Reiver Claws",q=3,s="hands",l=61,st={sr=11,st=15,cr=1.0,ar=398},src="Lower Blackrock Spire · Overlord Wyrmthalak · 13.2%",g="Lower Blackrock Spire",p=13.2,k=5892,a=4,r={dungeon=14,threat=12}}
+I["13163"]={id=13163,n="Relentless Scythe",q=3,s="mh",l=62,st={sr=20,ag=9,st=11,ex=1.0,pa=1.0},src="Lower Blackrock Spire · Overlord Wyrmthalak",g="Lower Blackrock Spire",wt=9,h=4}
 I["13164"]={id=13164,n="Heart of the Scale",q=3,s="trinket",l=61,st={},src="Lower Blackrock Spire · Overlord Wyrmthalak · 5.8%",g="Lower Blackrock Spire",p=5.8,k=5892}
 I["13166"]={id=13166,n="Slamshot Shoulders",q=3,s="shoulder",l=60,st={st=21,ap=20,hi=0.5,ar=470},src="Lower Blackrock Spire · Highlord Omokk · 14.5%",g="Lower Blackrock Spire",p=14.5,k=8403,a=4,r={ehp=14}}
+I["13167"]={id=13167,n="Fist of Omokk",q=3,s="mh",l=60,st={sr=29,st=12},src="Lower Blackrock Spire · Highlord Omokk",g="Lower Blackrock Spire",wt=4,h=4}
 I["13168"]={id=13168,n="Plate of the Shaman King",q=3,s="chest",l=60,st={sr=12,st=15,["in"]=14,hl=18,sp=18,ar=627},src="Lower Blackrock Spire · Highlord Omokk · 14%",g="Lower Blackrock Spire",p=14,k=8403,a=4,r={dungeon=4,threat=8,shock=11,avoid=14}}
 I["13169"]={id=13169,n="Tressermane Leggings",q=3,s="legs",l=60,st={st=13,["in"]=14,hl=19,sp=19,sv=15,ar=148},src="Lower Blackrock Spire · Highlord Omokk · 15.1%",g="Lower Blackrock Spire",p=15.1,k=8403,a=2}
 I["13170"]={id=13170,n="Skyshroud Leggings",q=3,s="legs",l=60,st={st=11,["in"]=12,hl=30,sp=30,ar=75},src="Lower Blackrock Spire · Highlord Omokk · 14.6%",g="Lower Blackrock Spire",p=14.6,k=8403,a=1,r={shock=4}}
 I["13171"]={id=13171,n="Smokey's Lighter",q=2,s="trinket",l=61,st={},src="Quest: The Great Ezra Grimm (Stratholme)",g="Quests"}
+I["13173"]={id=13173,n="Flightblade Throwing Axe",q=3,s="relic",l=60,st={sr=9,sv=6},src="Lower Blackrock Spire · War Master Voone",g="Lower Blackrock Spire",rt=4}
 I["13177"]={id=13177,n="Talisman of Evasion",q=3,s="neck",l=60,st={ag=8,df=6,dg=1.0},src="Lower Blackrock Spire · War Master Voone · 16.5%",g="Lower Blackrock Spire",p=16.5,k=7684,r={custom=3,avoid=1}}
 I["13178"]={id=13178,n="Rosewine Circle",q=3,s="finger",l=60,st={hl=24,sp=8,mp=6},src="Lower Blackrock Spire · Urok Doomhowl · 24.4%",g="Lower Blackrock Spire",p=24.4,k=3259,r={holy=6}}
 I["13179"]={id=13179,n="Brazecore Armguards",q=3,s="wrist",l=60,st={st=10,["in"]=8,hl=8,sp=8,ar=155,mp=4},src="Lower Blackrock Spire · War Master Voone · 15.6%",g="Lower Blackrock Spire",p=15.6,k=7684,a=3,r={shock=11}}
 I["13181"]={id=13181,n="Demonskin Gloves",q=3,s="hands",l=57,st={st=8,["in"]=9,sv=15,ar=51},src="Lower Blackrock Spire · Burning Felguard · 32.5%",g="Lower Blackrock Spire",p=32.5,k=314,a=1}
-I["13182"]={id=13182,n="Phase Blade",q=3,s="mh",l=57,st={sr=7,st=12},src="Lower Blackrock Spire · Burning Felguard · 35%",g="Lower Blackrock Spire",p=35,k=314,r={ehp=9,custom=9}}
-I["13183"]={id=13183,n="Venomspitter",q=3,s="mh",l=60,st={},src="Lower Blackrock Spire · Mother Smolderweb · 21.4%",g="Lower Blackrock Spire",p=21.4,k=5474,set="Spider's Kiss"}
+I["13182"]={id=13182,n="Phase Blade",q=3,s="mh",l=57,st={sr=7,st=12},src="Lower Blackrock Spire · Burning Felguard · 35%",g="Lower Blackrock Spire",p=35,k=314,wt=9,h=2,r={ehp=9,custom=9}}
+I["13183"]={id=13183,n="Venomspitter",q=3,s="mh",l=60,st={},src="Lower Blackrock Spire · Mother Smolderweb · 21.4%",g="Lower Blackrock Spire",p=21.4,k=5474,set="Spider's Kiss",wt=4,h=2}
 I["13184"]={id=13184,n="Fallbrush Handgrips",q=3,s="hands",l=61,st={st=11,["in"]=12,hl=20,sp=7,sv=11,ar=107},src="Lower Blackrock Spire · Crystal Fang · 26.4%",g="Lower Blackrock Spire",p=26.4,k=956,a=2}
 I["13185"]={id=13185,n="Sunderseer Mantle",q=3,s="shoulder",l=61,st={st=4,["in"]=17,hl=8,sp=8,sv=11,ar=65},src="Lower Blackrock Spire · Crystal Fang · 30.9%",g="Lower Blackrock Spire",p=30.9,k=956,a=1}
+I["13198"]={id=13198,n="Hurd Smasher",q=3,s="mh",l=60,st={},src="Lower Blackrock Spire · Ghok Bashguud",g="Lower Blackrock Spire",wt=3,h=2}
 I["13203"]={id=13203,n="Armswake Cloak",q=3,s="back",l=60,st={st=15,ap=16,ar=43},src="Lower Blackrock Spire · Ghok Bashguud · 30.6%",g="Lower Blackrock Spire",p=30.6,k=862,r={ehp=11,custom=11}}
-I["13204"]={id=13204,n="Bashguuder",q=3,s="mh",l=60,st={sr=9},src="Lower Blackrock Spire · Ghok Bashguud · 33.6%",g="Lower Blackrock Spire",p=33.6,k=862}
-I["13205"]={id=13205,n="Rhombeard Protector",q=3,s="oh",l=61,st={["in"]=14,hl=12,sp=12,sv=7,bv=38,ar=2089},src="Lower Blackrock Spire · Gizrul the Slavener · 24.5%",g="Lower Blackrock Spire",p=24.5,k=6666,r={dungeon=1,threat=13,ret=3,retshock=3,holy=4,shock=3,avoid=14}}
+I["13204"]={id=13204,n="Bashguuder",q=3,s="mh",l=60,st={sr=9},src="Lower Blackrock Spire · Ghok Bashguud · 33.6%",g="Lower Blackrock Spire",p=33.6,k=862,wt=4,h=2}
+I["13205"]={id=13205,n="Rhombeard Protector",q=3,s="oh",l=61,st={["in"]=14,hl=12,sp=12,sv=7,bv=38,ar=2089},src="Lower Blackrock Spire · Gizrul the Slavener · 24.5%",g="Lower Blackrock Spire",p=24.5,k=6666,wt=7,h=3,r={dungeon=1,threat=13,ret=9,retshock=8,holy=15,shock=7,avoid=14}}
 I["13206"]={id=13206,n="Wolfshear Leggings",q=3,s="legs",l=61,st={st=10,hl=26,sp=9,sv=25,ar=76,rN=10},src="Lower Blackrock Spire · Gizrul the Slavener · 24.6%",g="Lower Blackrock Spire",p=24.6,k=6666,a=1}
 I["13208"]={id=13208,n="Bleak Howler Armguards",q=3,s="wrist",l=61,st={["in"]=9,hl=15,sp=5,sv=14,ar=75},src="Lower Blackrock Spire · Gizrul the Slavener · 24.3%",g="Lower Blackrock Spire",p=24.3,k=6666,a=2,r={holy=15}}
 I["13209"]={id=13209,n="Seal of the Dawn",q=3,s="trinket",l=61,st={},src="Quest: The Active Agent (Stratholme)",g="Quests"}
@@ -378,9 +476,11 @@ I["13210"]={id=13210,n="Pads of the Dread Wolf",q=3,s="feet",l=60,st={st=14,ap=4
 I["13211"]={id=13211,n="Slashclaw Bracers",q=3,s="wrist",l=60,st={ag=7,st=7,sv=9,hi=1.0,ar=155},src="Lower Blackrock Spire · Halycon · 22.6%",g="Lower Blackrock Spire",p=22.6,k=5905,a=3,r={ret=2,retshock=2}}
 I["13212"]={id=13212,n="Halycon's Spiked Collar",q=3,s="neck",l=60,st={st=7,ap=20},src="Lower Blackrock Spire · Halycon · 22.3%",g="Lower Blackrock Spire",p=22.3,k=5905}
 I["13213"]={id=13213,n="Smolderweb's Eye",q=3,s="trinket",l=60,st={hi=1.0,rN=5},src="Lower Blackrock Spire · Mother Smolderweb · 24.8%",g="Lower Blackrock Spire",p=24.8,k=5474,r={dungeon=12,threat=12,ret=1,retshock=1,shock=5}}
-I["13243"]={id=13243,n="Argent Defender",q=3,s="oh",l=62,st={st=11,bv=39,ar=2121},src="Quest: The Argent Hold (Eastern Plaguelands)",g="Quests",r={ehp=10,custom=13,avoid=15}}
-I["13244"]={id=13244,n="Gilded Gauntlets",q=3,s="hands",l=60,st={st=14,["in"]=10,hl=22,sp=7,ar=221,mp=4},src="Lower Blackrock Spire · Mother Smolderweb · 19.9%",g="Lower Blackrock Spire",p=19.9,k=5474,a=3,r={holy=12}}
-I["13246"]={id=13246,n="Argent Avenger",q=3,s="mh",l=62,st={ap=14},src="Quest: The Argent Hold (Eastern Plaguelands)",g="Quests"}
+I["13218"]={id=13218,n="Fang of the Crystal Spider",q=3,s="mh",l=61,st={},src="Lower Blackrock Spire · Crystal Fang",g="Lower Blackrock Spire",set="Spider's Kiss",wt=2,h=2}
+I["13243"]={id=13243,n="Argent Defender",q=3,s="oh",l=62,st={st=11,bv=39,ar=2121},src="Quest: The Argent Hold (Eastern Plaguelands)",g="Quests",wt=7,h=3,r={ehp=10,custom=13,avoid=15}}
+I["13244"]={id=13244,n="Gilded Gauntlets",q=3,s="hands",l=60,st={st=14,["in"]=10,hl=22,sp=7,ar=221,mp=4},src="Lower Blackrock Spire · Mother Smolderweb · 19.9%",g="Lower Blackrock Spire",p=19.9,k=5474,a=3,r={holy=13}}
+I["13246"]={id=13246,n="Argent Avenger",q=3,s="mh",l=62,st={ap=14},src="Quest: The Argent Hold (Eastern Plaguelands)",g="Quests",wt=9,h=2}
+I["13249"]={id=13249,n="Argent Crusader",q=3,s="mh",l=62,st={st=6,["in"]=30,hl=135,sp=45,sv=10},src="Quest: The Argent Hold (Eastern Plaguelands)",g="Quests",wt=8,h=4}
 I["13252"]={id=13252,n="Cloudrunner Girdle",q=3,s="waist",l=60,st={sr=13,ag=14,ar=95,ba=120},src="Lower Blackrock Spire · Quartermaster Zigris · 9.9%",g="Lower Blackrock Spire",p=9.9,k=6094,a=2}
 I["13253"]={id=13253,n="Hands of Power",q=3,s="hands",l=60,st={["in"]=9,hl=23,sp=23,sv=8,ar=53},src="Lower Blackrock Spire · Quartermaster Zigris · 10.2%",g="Lower Blackrock Spire",p=10.2,k=6094,a=1,r={shock=2}}
 I["13255"]={id=13255,n="Trueaim Gauntlets",q=3,s="hands",l=59,st={ar=218},src="Lower Blackrock Spire · Shadow Hunter Vosh'gajin · 13.8%",g="Lower Blackrock Spire",p=13.8,k=6066,a=3}
@@ -389,14 +489,31 @@ I["13258~13012"]={id=13258,n="Slaghide Gauntlets of the Eagle",q=3,s="hands",l=6
 I["13258~13013"]={id=13258,n="Slaghide Gauntlets of the Whale",q=3,s="hands",l=61,st={ar=107,ba=100,st=15,sv=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13013}
 I["13258~13014"]={id=13258,n="Slaghide Gauntlets of the Monkey",q=3,s="hands",l=61,st={ar=107,ba=100,ag=15,st=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13014}
 I["13258~13015"]={id=13258,n="Slaghide Gauntlets of the Bear",q=3,s="hands",l=61,st={ar=107,ba=100,sr=15,st=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13015}
+I["13258~13016"]={id=13258,n="Slaghide Gauntlets of the Boar",q=3,s="hands",l=61,st={ar=107,ba=100,sr=15,sv=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13016}
+I["13258~13017"]={id=13258,n="Slaghide Gauntlets of the Wolf",q=3,s="hands",l=61,st={ar=107,ba=100,ag=15,sv=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13017}
+I["13258~13018"]={id=13258,n="Slaghide Gauntlets of the Tiger",q=3,s="hands",l=61,st={ar=107,ba=100,sr=15,ag=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13018}
+I["13258~13019"]={id=13258,n="Slaghide Gauntlets of Agility",q=3,s="hands",l=61,st={ar=107,ba=100,ag=22},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13019}
 I["13258~13020"]={id=13258,n="Slaghide Gauntlets of Stamina",q=3,s="hands",l=61,st={ar=107,ba=100,st=22},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13020}
+I["13258~13021"]={id=13258,n="Slaghide Gauntlets of Strength",q=3,s="hands",l=61,st={ar=107,ba=100,sr=22},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13021}
+I["13258~13022"]={id=13258,n="Slaghide Gauntlets of Power",q=3,s="hands",l=61,st={ar=107,ba=100,ap=44},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13022}
 I["13258~13023"]={id=13258,n="Slaghide Gauntlets of the Beast",q=3,s="hands",l=61,st={ar=107,ba=100,sr=6,ag=8,st=14},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13023}
 I["13258~13024"]={id=13258,n="Slaghide Gauntlets of the Bandit",q=3,s="hands",l=61,st={ar=107,ba=100,ag=6,st=14,ap=16},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13024}
 I["13258~13026"]={id=13258,n="Slaghide Gauntlets of the Champion",q=3,s="hands",l=61,st={ar=107,ba=100,sr=8,st=14,df=4},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13026}
+I["13258~13055"]={id=13258,n="Slaghide Gauntlets of Magic",q=3,s="hands",l=61,st={ar=107,ba=100,hl=26,sp=26},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13055,r={shock=4}}
+I["13258~13056"]={id=13258,n="Slaghide Gauntlets of Healing",q=3,s="hands",l=61,st={ar=107,ba=100,hl=49,sp=16},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13056,r={holy=1}}
+I["13258~13057"]={id=13258,n="Slaghide Gauntlets of Arcane Wrath",q=3,s="hands",l=61,st={ar=107,ba=100},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13057}
+I["13258~13061"]={id=13258,n="Slaghide Gauntlets of Nature's Wrath",q=3,s="hands",l=61,st={ar=107,ba=100},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13061}
+I["13258~13089"]={id=13258,n="Slaghide Gauntlets of the Owl",q=3,s="hands",l=61,st={ar=107,ba=100,["in"]=15,sv=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13089}
+I["13258~13090"]={id=13258,n="Slaghide Gauntlets of Spirit",q=3,s="hands",l=61,st={ar=107,ba=100,sv=22},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13090}
+I["13258~13091"]={id=13258,n="Slaghide Gauntlets of Intellect",q=3,s="hands",l=61,st={ar=107,ba=100,["in"]=22},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13091}
 I["13258~13092"]={id=13258,n="Slaghide Gauntlets of the Sorcerer",q=3,s="hands",l=61,st={ar=107,ba=100,st=8,["in"]=14,hl=7,sp=7},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13092}
+I["13258~13093"]={id=13258,n="Slaghide Gauntlets of the Elder",q=3,s="hands",l=61,st={ar=107,ba=100,["in"]=14,hl=7,sp=7,sv=8},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13093}
 I["13258~13094"]={id=13258,n="Slaghide Gauntlets of the Channeler",q=3,s="hands",l=61,st={ar=107,ba=100,st=14,hl=7,sp=7,sv=8},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13094}
+I["13258~13095"]={id=13258,n="Slaghide Gauntlets of the Prophet",q=3,s="hands",l=61,st={ar=107,ba=100,["in"]=14,hl=13,sp=4,sv=8},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13095}
 I["13258~13096"]={id=13258,n="Slaghide Gauntlets of the Physician",q=3,s="hands",l=61,st={ar=107,ba=100,st=14,["in"]=8,hl=13,sp=4},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13096}
 I["13258~13097"]={id=13258,n="Slaghide Gauntlets of the Hierophant",q=3,s="hands",l=61,st={ar=107,ba=100,st=14,hl=13,sp=4,sv=8},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13097}
+I["13258~13099"]={id=13258,n="Slaghide Gauntlets of the Gorilla",q=3,s="hands",l=61,st={ar=107,ba=100,sr=15,["in"]=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13099}
+I["13258~13100"]={id=13258,n="Slaghide Gauntlets of the Falcon",q=3,s="hands",l=61,st={ar=107,ba=100,ag=15,["in"]=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13100}
 I["13258~13103"]={id=13258,n="Slaghide Gauntlets of Defense",q=3,s="hands",l=61,st={ar=107,ba=100,df=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13103}
 I["13258~13177"]={id=13258,n="Slaghide Gauntlets of Arcane Protection",q=3,s="hands",l=61,st={ar=107,ba=100,st=15,rA=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13177}
 I["13258~13178"]={id=13258,n="Slaghide Gauntlets of Fire Protection",q=3,s="hands",l=61,st={ar=107,ba=100,st=15,rF=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13178}
@@ -405,73 +522,115 @@ I["13258~13180"]={id=13258,n="Slaghide Gauntlets of Nature Protection",q=3,s="ha
 I["13258~13181"]={id=13258,n="Slaghide Gauntlets of Shadow Protection",q=3,s="hands",l=61,st={ar=107,ba=100,st=15,rS=15},src="Lower Blackrock Spire · Urok Doomhowl · 23%",g="Lower Blackrock Spire",p=23,k=3259,a=2,xs=13181}
 I["13259"]={id=13259,n="Ribsteel Footguards",q=3,s="feet",l=61,st={sr=10,ag=10,st=19,ar=438},src="Lower Blackrock Spire · Urok Doomhowl · 19.6%",g="Lower Blackrock Spire",p=19.6,k=3259,a=4,r={ehp=7,threat=10,custom=8,avoid=12}}
 I["13260"]={id=13260,n="Wind Dancer Boots",q=3,s="feet",l=61,st={ag=12,sv=16,dg=1.0,ar=247},src="Blackrock Spire · Trash",g="Blackrock Spire",a=3}
+I["13261"]={id=13261,n="Globe of D'sak",q=3,s="oh",l=59,st={st=5,["in"]=11,rS=4},src="Lower Blackrock Spire · Spirestone Lord Magus",g="Lower Blackrock Spire",wt=5,h=3}
+I["13262"]={id=13262,n="Ashbringer",q=5,s="mh",l=76,st={},src="World drop or unconfirmed source",g="World drops",raid=1,wt=9,h=4}
 I["13282"]={id=13282,n="Ogreseer Tower Boots",q=3,s="feet",l=59,st={["in"]=13,hl=26,sp=9,sv=13,ar=58},src="Lower Blackrock Spire · Spirestone Lord Magus · 30.7%",g="Lower Blackrock Spire",p=30.7,k=694,a=1,r={holy=6}}
 I["13283"]={id=13283,n="Magus Ring",q=3,s="finger",l=59,st={st=8,["in"]=12,sv=7,hi=0.5},src="Lower Blackrock Spire · Spirestone Lord Magus · 35.4%",g="Lower Blackrock Spire",p=35.4,k=694}
 I["13284"]={id=13284,n="Swiftdart Battleboots",q=3,s="feet",l=58,st={ag=17,st=11,["in"]=10,ar=236},src="Lower Blackrock Spire · Spirestone Battle Lord · 44.9%",g="Lower Blackrock Spire",p=44.9,k=949,a=3}
-I["13286"]={id=13286,n="Rivenspike",q=3,s="mh",l=58,st={},src="Lower Blackrock Spire · Spirestone Butcher · 50.1%",g="Lower Blackrock Spire",p=50.1,k=1529}
+I["13285"]={id=13285,n="The Blackrock Slicer",q=3,s="mh",l=58,st={},src="Lower Blackrock Spire · Spirestone Battle Lord",g="Lower Blackrock Spire",wt=1,h=4}
+I["13286"]={id=13286,n="Rivenspike",q=3,s="mh",l=58,st={},src="Lower Blackrock Spire · Spirestone Butcher · 50.1%",g="Lower Blackrock Spire",p=50.1,k=1529,wt=1,h=2}
 I["13314"]={id=13314,n="Alanna's Embrace",q=4,s="chest",l=62,st={st=20,["in"]=20,hl=23,sp=23,ar=96},src="Scholomance · Ras Frostwhisper · 2.1%",g="Scholomance",p=2.1,k=8577,a=1,r={shock=4}}
 I["13340"]={id=13340,n="Cape of the Black Baron",q=3,s="back",l=63,st={ag=15,ap=20,ar=45},src="Stratholme Dead · Baron Rivendare · 14.9%",g="Stratholme Dead",p=14.9,k=9686,r={ret=6,retshock=7,avoid=7}}
-I["13344"]={id=13344,n="Dracorian Gauntlets",q=3,s="hands",l=63,st={st=10,["in"]=11,hl=19,sp=19,sv=9,ar=231},src="Stratholme Dead · Baron Rivendare · 14.3%",g="Stratholme Dead",p=14.3,k=9686,a=3,r={shock=9}}
+I["13344"]={id=13344,n="Dracorian Gauntlets",q=3,s="hands",l=63,st={st=10,["in"]=11,hl=19,sp=19,sv=9,ar=231},src="Stratholme Dead · Baron Rivendare · 14.3%",g="Stratholme Dead",p=14.3,k=9686,a=3,r={shock=10}}
 I["13345"]={id=13345,n="Seal of Rivendare",q=3,s="finger",l=63,st={["in"]=17,hl=8,sp=8},src="Stratholme Dead · Baron Rivendare · 14.9%",g="Stratholme Dead",p=14.9,k=9686}
 I["13346"]={id=13346,n="Robes of the Exalted",q=3,s="chest",l=63,st={["in"]=8,hl=40,sp=13,sv=25,ar=89},src="Stratholme Dead · Baron Rivendare · 13.7%",g="Stratholme Dead",p=13.7,k=9686,a=1,r={holy=7}}
-I["13349"]={id=13349,n="Scepter of the Unholy",q=3,s="mh",l=63,st={st=5,rS=13},src="Stratholme Dead · Baron Rivendare · 13.5%",g="Stratholme Dead",p=13.5,k=9686}
+I["13348"]={id=13348,n="Demonshear",q=3,s="mh",l=63,st={},src="Stratholme Living · Balnazzar",g="Stratholme Living",wt=9,h=4}
+I["13349"]={id=13349,n="Scepter of the Unholy",q=3,s="mh",l=63,st={st=5,rS=13},src="Stratholme Dead · Baron Rivendare · 13.5%",g="Stratholme Dead",p=13.5,k=9686,wt=4,h=1}
+I["13353"]={id=13353,n="Book of the Dead",q=4,s="oh",l=63,st={st=8,["in"]=15,sv=10},src="Stratholme Living · Balnazzar",g="Stratholme Living",wt=5,h=3}
 I["13358"]={id=13358,n="Wyrmtongue Shoulders",q=3,s="shoulder",l=63,st={ag=23,st=10,ar=132},src="Stratholme Living · Balnazzar · 17.6%",g="Stratholme Living",p=17.6,k=6218,a=2}
 I["13359"]={id=13359,n="Crown of Tyranny",q=3,s="head",l=63,st={st=25,ap=40,cr=1.0,ar=301},src="Stratholme Living · Balnazzar · 17.6%",g="Stratholme Living",p=17.6,k=6218,a=3}
-I["13361"]={id=13361,n="Skullforge Reaver",q=3,s="mh",l=63,st={},src="Stratholme Dead · Baron Rivendare · 8%",g="Stratholme Dead",p=8,k=9686}
+I["13360"]={id=13360,n="Gift of the Elven Magi",q=3,s="mh",l=63,st={st=6,["in"]=10,hl=135,sp=45,sv=7},src="Stratholme Living · Balnazzar",g="Stratholme Living",wt=2,h=1}
+I["13361"]={id=13361,n="Skullforge Reaver",q=3,s="mh",l=63,st={},src="Stratholme Dead · Baron Rivendare · 8%",g="Stratholme Dead",p=8,k=9686,wt=9,h=2}
+I["13368"]={id=13368,n="Bonescraper",q=3,s="mh",l=62,st={ap=30},src="Stratholme Dead · Baron Rivendare",g="Stratholme Dead",wt=2,h=2}
 I["13369"]={id=13369,n="Fire Striders",q=3,s="feet",l=63,st={sv=5,ar=61,rF=13},src="Stratholme Living · Balnazzar · 18.7%",g="Stratholme Living",p=18.7,k=6218,a=1}
+I["13372"]={id=13372,n="Slavedriver's Cane",q=3,s="mh",l=60,st={sr=29,st=12},src="Stratholme Dead · Ramstein the Gorger",g="Stratholme Dead",wt=8,h=4}
 I["13373"]={id=13373,n="Band of Flesh",q=3,s="finger",l=60,st={sr=6,ag=3,st=16,ba=40},src="Stratholme Dead · Ramstein the Gorger · 11.7%",g="Stratholme Dead",p=11.7,k=7530,r={ehp=7,custom=10}}
 I["13374"]={id=13374,n="Soulstealer Mantle",q=3,s="shoulder",l=60,st={["in"]=22,hi=1.0,ar=64},src="Stratholme Dead · Ramstein the Gorger · 10.5%",g="Stratholme Dead",p=10.5,k=7530,a=1,r={ret=6,retshock=6}}
-I["13375"]={id=13375,n="Crest of Retribution",q=3,s="oh",l=60,st={sr=14,bl=1.2,bv=38,ar=2057},src="Stratholme Dead · Ramstein the Gorger · 11.1%",g="Stratholme Dead",p=11.1,k=7530,r={ret=7,retshock=7,avoid=5}}
-I["13376"]={id=13376,n="Royal Tribunal Cloak",q=3,s="back",l=59,st={st=5,["in"]=16,hl=5,sp=5,ar=42},src="Stratholme Dead · Magistrate Barthilas · 14.4%",g="Stratholme Dead",p=14.4,k=10140,r={dungeon=12,shock=11}}
+I["13375"]={id=13375,n="Crest of Retribution",q=3,s="oh",l=60,st={sr=14,bl=1.2,bv=38,ar=2057},src="Stratholme Dead · Ramstein the Gorger · 11.1%",g="Stratholme Dead",p=11.1,k=7530,wt=7,h=3,r={ret=14,retshock=15,avoid=5}}
+I["13376"]={id=13376,n="Royal Tribunal Cloak",q=3,s="back",l=59,st={st=5,["in"]=16,hl=5,sp=5,ar=42},src="Stratholme Dead · Magistrate Barthilas · 14.4%",g="Stratholme Dead",p=14.4,k=10140,r={shock=15}}
 I["13378"]={id=13378,n="Songbird Blouse",q=3,s="chest",l=58,st={sr=14,ag=10,st=22,df=7,ar=165},src="Stratholme Living · Hearthsinger Forresten · 18.6%",g="Stratholme Living",p=18.6,k=3831,a=2}
+I["13380"]={id=13380,n="Willey's Portable Howitzer",q=3,s="relic",l=61,st={st=9,ap=10},src="Stratholme Living · Cannon Master Willey",g="Stratholme Living",rt=3}
 I["13381"]={id=13381,n="Master Cannoneer Boots",q=3,s="feet",l=61,st={sr=10,st=21,bl=1.0,ar=438},src="Stratholme Living · Cannon Master Willey · 18.4%",g="Stratholme Living",p=18.4,k=4167,a=4,r={dungeon=14,ehp=6,threat=8,custom=7,avoid=3}}
 I["13382"]={id=13382,n="Cannonball Runner",q=3,s="trinket",l=61,st={hi=0.5},src="Stratholme Living · Cannon Master Willey · 19.2%",g="Stratholme Living",p=19.2,k=4167,r={ret=4,retshock=6,shock=14}}
 I["13383"]={id=13383,n="Woollies of the Prancing Minstrel",q=3,s="legs",l=58,st={st=12,["in"]=10,hl=15,sp=5,ar=301,mp=10},src="Stratholme Living · Hearthsinger Forresten · 18.9%",g="Stratholme Living",p=18.9,k=3831,a=3,r={holy=14}}
 I["13384"]={id=13384,n="Rainbow Girdle",q=3,s="waist",l=58,st={sr=10,ag=8,st=10,hl=12,sp=12,sv=8,ar=341},src="Stratholme Living · Hearthsinger Forresten · 17.9%",g="Stratholme Living",p=17.9,k=3831,a=4,r={dungeon=11,threat=8,avoid=10}}
+I["13385"]={id=13385,n="Tome of Knowledge",q=3,s="oh",l=61,st={sr=8,ag=8,st=8,["in"]=8},src="Stratholme Living · Archivist Galford",g="Stratholme Living",wt=5,h=3,r={ret=7,retshock=10}}
 I["13386~13002"]={id=13386,n="Archivist Cape of Arcane Resistance",q=3,s="back",l=61,st={ar=43,mp=4,rA=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13002}
 I["13386~13003"]={id=13386,n="Archivist Cape of Frost Resistance",q=3,s="back",l=61,st={ar=43,mp=4,rR=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13003}
 I["13386~13004"]={id=13386,n="Archivist Cape of Nature Resistance",q=3,s="back",l=61,st={ar=43,mp=4,rN=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13004}
 I["13386~13005"]={id=13386,n="Archivist Cape of Shadow Resistance",q=3,s="back",l=61,st={ar=43,mp=4,rS=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13005}
 I["13386~13006"]={id=13386,n="Archivist Cape of Fire Resistance",q=3,s="back",l=61,st={ar=43,mp=4,rF=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13006}
-I["13386~13028"]={id=13386,n="Archivist Cape of the Eagle",q=3,s="back",l=61,st={ar=43,mp=4,st=10,["in"]=10},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13028,r={dungeon=8}}
+I["13386~13028"]={id=13386,n="Archivist Cape of the Eagle",q=3,s="back",l=61,st={ar=43,mp=4,st=10,["in"]=10},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13028,r={dungeon=12}}
 I["13386~13029"]={id=13386,n="Archivist Cape of the Whale",q=3,s="back",l=61,st={ar=43,mp=4,st=10,sv=10},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13029}
-I["13386~13047"]={id=13386,n="Archivist Cape of the Physician",q=3,s="back",l=61,st={ar=43,mp=4,st=9,["in"]=5,hl=9,sp=3},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13047,r={dungeon=9,holy=10}}
-I["13386~13049"]={id=13386,n="Archivist Cape of the Hierophant",q=3,s="back",l=61,st={ar=43,mp=4,st=9,hl=9,sp=3,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13049,r={dungeon=14,holy=12}}
-I["13386~13050"]={id=13386,n="Archivist Cape of the Sorcerer",q=3,s="back",l=61,st={ar=43,mp=4,st=5,["in"]=9,hl=5,sp=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13050,r={dungeon=5,holy=14,shock=8}}
-I["13386~13052"]={id=13386,n="Archivist Cape of the Channeler",q=3,s="back",l=61,st={ar=43,mp=4,st=9,hl=5,sp=5,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13052,r={dungeon=11}}
+I["13386~13041"]={id=13386,n="Archivist Cape of Holy Wrath",q=3,s="back",l=61,st={ar=43,mp=4,hd=21},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13041,r={dungeon=1,threat=12,retshock=13,shock=2}}
+I["13386~13044"]={id=13386,n="Archivist Cape of the Owl",q=3,s="back",l=61,st={ar=43,mp=4,["in"]=10,sv=10},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13044}
+I["13386~13045"]={id=13386,n="Archivist Cape of Intellect",q=3,s="back",l=61,st={ar=43,mp=4,["in"]=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13045,r={dungeon=13}}
+I["13386~13046"]={id=13386,n="Archivist Cape of Spirit",q=3,s="back",l=61,st={ar=43,mp=4,sv=15},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13046}
+I["13386~13047"]={id=13386,n="Archivist Cape of the Physician",q=3,s="back",l=61,st={ar=43,mp=4,st=9,["in"]=5,hl=9,sp=3},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13047,r={dungeon=15,holy=13}}
+I["13386~13048"]={id=13386,n="Archivist Cape of the Prophet",q=3,s="back",l=61,st={ar=43,mp=4,["in"]=9,hl=9,sp=3,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13048,r={dungeon=14,holy=9}}
+I["13386~13049"]={id=13386,n="Archivist Cape of the Hierophant",q=3,s="back",l=61,st={ar=43,mp=4,st=9,hl=9,sp=3,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13049}
+I["13386~13050"]={id=13386,n="Archivist Cape of the Sorcerer",q=3,s="back",l=61,st={ar=43,mp=4,st=5,["in"]=9,hl=5,sp=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13050,r={dungeon=7,shock=11}}
+I["13386~13051"]={id=13386,n="Archivist Cape of the Elder",q=3,s="back",l=61,st={ar=43,mp=4,["in"]=9,hl=5,sp=5,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13051,r={dungeon=10,holy=15,shock=12}}
+I["13386~13052"]={id=13386,n="Archivist Cape of the Channeler",q=3,s="back",l=61,st={ar=43,mp=4,st=9,hl=5,sp=5,sv=5},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13052}
+I["13386~13053"]={id=13386,n="Archivist Cape of Magic",q=3,s="back",l=61,st={ar=43,mp=4,hl=18,sp=18},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13053,r={dungeon=2,retshock=10,holy=7,shock=3}}
+I["13386~13054"]={id=13386,n="Archivist Cape of Healing",q=3,s="back",l=61,st={ar=43,mp=4,hl=33,sp=11},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13054,r={dungeon=9,holy=2,shock=6}}
+I["13386~13084"]={id=13386,n="Archivist Cape of Arcane Wrath",q=3,s="back",l=61,st={ar=43,mp=4},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13084}
+I["13386~13085"]={id=13386,n="Archivist Cape of Fiery Wrath",q=3,s="back",l=61,st={ar=43,mp=4},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13085}
+I["13386~13086"]={id=13386,n="Archivist Cape of Frozen Wrath",q=3,s="back",l=61,st={ar=43,mp=4},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13086}
+I["13386~13087"]={id=13386,n="Archivist Cape of Nature's Wrath",q=3,s="back",l=61,st={ar=43,mp=4},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13087}
+I["13386~13088"]={id=13386,n="Archivist Cape of Shadow Wrath",q=3,s="back",l=61,st={ar=43,mp=4},src="Stratholme Living · Archivist Galford · 18.8%",g="Stratholme Living",p=18.8,k=5751,xs=13088}
 I["13387~13002"]={id=13387,n="Foresight Girdle of Arcane Resistance",q=3,s="waist",l=61,st={ar=202,h5=15,rA=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13002}
 I["13387~13028"]={id=13387,n="Foresight Girdle of the Eagle",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,["in"]=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13028}
 I["13387~13029"]={id=13387,n="Foresight Girdle of the Whale",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,sv=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13029}
 I["13387~13030"]={id=13387,n="Foresight Girdle of the Monkey",q=3,s="waist",l=61,st={ar=202,h5=15,ag=13,st=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13030}
 I["13387~13031"]={id=13387,n="Foresight Girdle of the Bear",q=3,s="waist",l=61,st={ar=202,h5=15,sr=13,st=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13031}
+I["13387~13032"]={id=13387,n="Foresight Girdle of the Boar",q=3,s="waist",l=61,st={ar=202,h5=15,sr=13,sv=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13032}
+I["13387~13033"]={id=13387,n="Foresight Girdle of the Wolf",q=3,s="waist",l=61,st={ar=202,h5=15,ag=13,sv=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13033}
+I["13387~13034"]={id=13387,n="Foresight Girdle of the Tiger",q=3,s="waist",l=61,st={ar=202,h5=15,sr=13,ag=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13034}
+I["13387~13035"]={id=13387,n="Foresight Girdle of Agility",q=3,s="waist",l=61,st={ar=202,h5=15,ag=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13035}
 I["13387~13036"]={id=13387,n="Foresight Girdle of Stamina",q=3,s="waist",l=61,st={ar=202,h5=15,st=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13036}
+I["13387~13037"]={id=13387,n="Foresight Girdle of Strength",q=3,s="waist",l=61,st={ar=202,h5=15,sr=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13037}
+I["13387~13038"]={id=13387,n="Foresight Girdle of Power",q=3,s="waist",l=61,st={ar=202,h5=15,ap=39},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13038}
 I["13387~13039"]={id=13387,n="Foresight Girdle of the Beast",q=3,s="waist",l=61,st={ar=202,h5=15,sr=5,ag=7,st=12},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13039}
 I["13387~13040"]={id=13387,n="Foresight Girdle of the Bandit",q=3,s="waist",l=61,st={ar=202,h5=15,ag=5,st=12,ap=14},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13040}
+I["13387~13044"]={id=13387,n="Foresight Girdle of the Owl",q=3,s="waist",l=61,st={ar=202,h5=15,["in"]=13,sv=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13044}
+I["13387~13045"]={id=13387,n="Foresight Girdle of Intellect",q=3,s="waist",l=61,st={ar=202,h5=15,["in"]=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13045}
+I["13387~13046"]={id=13387,n="Foresight Girdle of Spirit",q=3,s="waist",l=61,st={ar=202,h5=15,sv=20},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13046}
 I["13387~13047"]={id=13387,n="Foresight Girdle of the Physician",q=3,s="waist",l=61,st={ar=202,h5=15,st=12,["in"]=7,hl=12,sp=4},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13047}
+I["13387~13048"]={id=13387,n="Foresight Girdle of the Prophet",q=3,s="waist",l=61,st={ar=202,h5=15,["in"]=12,hl=12,sp=4,sv=7},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13048}
 I["13387~13049"]={id=13387,n="Foresight Girdle of the Hierophant",q=3,s="waist",l=61,st={ar=202,h5=15,st=12,hl=12,sp=4,sv=7},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13049}
 I["13387~13050"]={id=13387,n="Foresight Girdle of the Sorcerer",q=3,s="waist",l=61,st={ar=202,h5=15,st=7,["in"]=12,hl=6,sp=6},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13050}
+I["13387~13051"]={id=13387,n="Foresight Girdle of the Elder",q=3,s="waist",l=61,st={ar=202,h5=15,["in"]=12,hl=6,sp=6,sv=7},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13051}
 I["13387~13052"]={id=13387,n="Foresight Girdle of the Channeler",q=3,s="waist",l=61,st={ar=202,h5=15,st=12,hl=6,sp=6,sv=7},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13052}
+I["13387~13053"]={id=13387,n="Foresight Girdle of Magic",q=3,s="waist",l=61,st={ar=202,h5=15,hl=23,sp=23},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13053,r={shock=7}}
+I["13387~13054"]={id=13387,n="Foresight Girdle of Healing",q=3,s="waist",l=61,st={ar=202,h5=15,hl=43,sp=14},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13054,r={holy=3}}
+I["13387~13777"]={id=13387,n="Foresight Girdle of the Gorilla",q=3,s="waist",l=61,st={ar=202,h5=15,sr=13,["in"]=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13777}
+I["13387~13778"]={id=13387,n="Foresight Girdle of the Falcon",q=3,s="waist",l=61,st={ar=202,h5=15,ag=13,["in"]=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13778}
 I["13387~13779"]={id=13387,n="Foresight Girdle of Fire Protection",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,rF=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13779}
 I["13387~13780"]={id=13387,n="Foresight Girdle of Frost Protection",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,rR=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13780}
 I["13387~13781"]={id=13387,n="Foresight Girdle of Nature Protection",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,rN=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13781}
 I["13387~13782"]={id=13387,n="Foresight Girdle of Shadow Protection",q=3,s="waist",l=61,st={ar=202,h5=15,st=13,rS=13},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13782}
+I["13387~13783"]={id=13387,n="Foresight Girdle of Nature's Wrath",q=3,s="waist",l=61,st={ar=202,h5=15},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13783}
 I["13387~13784"]={id=13387,n="Foresight Girdle of the Knight",q=3,s="waist",l=61,st={ar=202,h5=15,sr=7,st=12,hl=6,sp=6},src="Stratholme Living · Archivist Galford · 18.3%",g="Stratholme Living",p=18.3,k=5751,a=3,xs=13784}
 I["13388"]={id=13388,n="The Postmaster's Tunic",q=3,s="chest",l=61,st={st=13,["in"]=20,hl=18,sp=18,sv=10,ar=87},src="Stratholme Living · Postmaster Malown · 20.1%",g="Stratholme Living",p=20.1,k=931,a=1,set="The Postmaster",r={shock=8}}
 I["13389"]={id=13389,n="The Postmaster's Trousers",q=3,s="legs",l=61,st={st=12,["in"]=20,hl=13,sp=13,sv=15,ar=76},src="Stratholme Living · Postmaster Malown · 16%",g="Stratholme Living",p=16,k=931,a=1,set="The Postmaster"}
 I["13390"]={id=13390,n="The Postmaster's Band",q=3,s="head",l=61,st={st=10,["in"]=25,hl=15,sp=15,sv=10,ar=70},src="Stratholme Living · Postmaster Malown · 5%",g="Stratholme Living",p=5,k=931,a=1,set="The Postmaster",r={shock=13}}
 I["13391"]={id=13391,n="The Postmaster's Treads",q=3,s="feet",l=61,st={st=14,["in"]=15,hl=9,sp=9,sv=6,ar=60},src="Stratholme Living · Postmaster Malown · 14.6%",g="Stratholme Living",p=14.6,k=931,a=1,set="The Postmaster"}
 I["13392"]={id=13392,n="The Postmaster's Seal",q=3,s="finger",l=61,st={st=6,["in"]=3,hl=13,sp=13,sv=12},src="Stratholme Living · Postmaster Malown · 18.6%",g="Stratholme Living",p=18.6,k=931,set="The Postmaster"}
+I["13393"]={id=13393,n="Malown's Slam",q=3,s="mh",l=61,st={},src="Stratholme Living · Postmaster Malown",g="Stratholme Living",wt=4,h=4}
 I["13394"]={id=13394,n="Skul's Cold Embrace",q=3,s="chest",l=60,st={sr=19,st=20,df=6,ar=627,rR=10},src="Stratholme Living · Skul · 32.5%",g="Stratholme Living",p=32.5,k=505,a=4,r={ehp=10,threat=15,custom=8,avoid=8}}
 I["13395"]={id=13395,n="Skul's Fingerbone Claws",q=3,s="hands",l=60,st={st=10,["in"]=5,ap=42,ar=106},src="Stratholme Living · Skul · 37%",g="Stratholme Living",p=37,k=505,a=2}
+I["13396"]={id=13396,n="Skul's Ghastly Touch",q=3,s="relic",l=60,st={rS=3},src="Stratholme Living · Skul",g="Stratholme Living",rt=5}
 I["13397"]={id=13397,n="Stoneskin Gargoyle Cape",q=3,s="back",l=62,st={sr=7,ag=8,st=14,ar=44,ba=50},src="Stratholme Dead · Stonespine · 31.5%",g="Stratholme Dead",p=31.5,k=1590,r={ehp=4,threat=6,custom=5,avoid=12}}
 I["13398"]={id=13398,n="Boots of the Shrieker",q=3,s="feet",l=62,st={st=10,["in"]=10,hl=12,sp=12,ar=120,rS=10},src="Scholomance · Darkmaster Gandling · 12.5%",g="Scholomance",p=12.5,k=9075,a=2}
+I["13399"]={id=13399,n="Gargoyle Shredder Talons",q=3,s="oh",l=62,st={},src="Stratholme Dead · Stonespine",g="Stratholme Dead",wt=3,h=3}
 I["13400"]={id=13400,n="Vambraces of the Sadist",q=3,s="wrist",l=60,st={sr=7,st=8,cr=1.0,ar=274},src="Stratholme Living · Timmy the Cruel · 17.9%",g="Stratholme Living",p=17.9,k=5268,a=4,r={threat=6,ret=9,retshock=12}}
-I["13401"]={id=13401,n="The Cruel Hand of Timmy",q=3,s="mh",l=60,st={},src="Stratholme Living · Timmy the Cruel · 19.3%",g="Stratholme Living",p=19.3,k=5268}
+I["13401"]={id=13401,n="The Cruel Hand of Timmy",q=3,s="mh",l=60,st={},src="Stratholme Living · Timmy the Cruel · 19.3%",g="Stratholme Living",p=19.3,k=5268,wt=4,h=2}
 I["13402"]={id=13402,n="Timmy's Galoshes",q=3,s="feet",l=60,st={ag=18,st=11,["in"]=10,ar=244},src="Stratholme Living · Timmy the Cruel · 17.7%",g="Stratholme Living",p=17.7,k=5268,a=3}
 I["13403"]={id=13403,n="Grimgore Noose",q=3,s="waist",l=60,st={st=9,["in"]=18,hl=11,sp=4,sv=10,ar=48},src="Stratholme Living · Timmy the Cruel · 18.7%",g="Stratholme Living",p=18.7,k=5268,a=1}
 I["13404"]={id=13404,n="Mask of the Unforgiven",q=3,s="head",l=57,st={st=13,hi=2.0,cr=1.0,df=6,ar=132},src="Stratholme Living · The Unforgiven · 18.9%",g="Stratholme Living",p=18.9,k=5178,a=2,r={ret=3,retshock=3,shock=12}}
 I["13405"]={id=13405,n="Wailing Nightbane Pauldrons",q=3,s="shoulder",l=57,st={sr=14,st=14,df=3,ar=448,rS=6},src="Stratholme Living · The Unforgiven · 17.9%",g="Stratholme Living",p=17.9,k=5178,a=4,r={custom=10,avoid=15}}
-I["13408"]={id=13408,n="Soul Breaker",q=3,s="mh",l=57,st={},src="Stratholme Living · The Unforgiven · 17.1%",g="Stratholme Living",p=17.1,k=5178}
+I["13408"]={id=13408,n="Soul Breaker",q=3,s="mh",l=57,st={},src="Stratholme Living · The Unforgiven · 17.1%",g="Stratholme Living",p=17.1,k=5178,wt=1,h=1}
 I["13409~13007"]={id=13409,n="Tearfall Bracers of Arcane Resistance",q=3,s="wrist",l=57,st={ar=35,rS=11,rA=15},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13007}
 I["13409~13008"]={id=13409,n="Tearfall Bracers of Frost Resistance",q=3,s="wrist",l=57,st={ar=35,rS=11,rR=15},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13008}
 I["13409~13009"]={id=13409,n="Tearfall Bracers of Shadow Resistance",q=3,s="wrist",l=57,st={ar=35,rS=26},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13009}
@@ -496,27 +655,33 @@ I["13409~13094"]={id=13409,n="Tearfall Bracers of the Channeler",q=3,s="wrist",l
 I["13409~13095"]={id=13409,n="Tearfall Bracers of the Prophet",q=3,s="wrist",l=57,st={ar=35,rS=11,["in"]=10,hl=9,sp=3,sv=5},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13095}
 I["13409~13096"]={id=13409,n="Tearfall Bracers of the Physician",q=3,s="wrist",l=57,st={ar=35,rS=11,st=10,["in"]=5,hl=9,sp=3},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13096}
 I["13409~13097"]={id=13409,n="Tearfall Bracers of the Hierophant",q=3,s="wrist",l=57,st={ar=35,rS=11,st=10,hl=9,sp=3,sv=5},src="Stratholme Living · The Unforgiven · 16.9%",g="Stratholme Living",p=16.9,k=5178,a=1,xs=13097}
+I["13474"]={id=13474,n="Farmer Dalson's Shotgun",q=2,s="relic",l=56,st={st=8},src="Quest: Locked Away (Western Plaguelands)",g="Quests",rt=3}
 I["13498"]={id=13498,n="Handcrafted Mastersmith Leggings",q=3,s="legs",l=60,st={sr=25,st=12,ex=1.0,ar=548},src="Upper Blackrock Spire · Goraluk Anvilcrack  · 22.3%",g="Upper Blackrock Spire",p=22.3,k=5180,a=4,r={threat=6,ret=10,retshock=11}}
 I["13502"]={id=13502,n="Handcrafted Mastersmith Girdle",q=3,s="waist",l=63,st={sr=11,ag=10,st=10,ar=369,ba=150},src="Upper Blackrock Spire · Goraluk Anvilcrack  · 20.5%",g="Upper Blackrock Spire",p=20.5,k=5180,a=4,r={ehp=7,threat=9,custom=8,avoid=6}}
+I["13505"]={id=13505,n="Runeblade of Baron Rivendare",q=4,s="mh",l=63,st={},src="Stratholme Dead · Baron Rivendare",g="Stratholme Dead",wt=9,h=4}
 I["13515"]={id=13515,n="Ramstein's Lightning Bolts",q=3,s="trinket",l=60,st={},src="Stratholme Dead · Ramstein the Gorger · 12.2%",g="Stratholme Dead",p=12.2,k=7530}
+I["13524"]={id=13524,n="Skull of Burning Shadows",q=3,s="oh",l=62,st={hi=1.0,rF=10,rS=10},src="Stratholme Dead · Maleki the Pallid",g="Stratholme Dead",wt=5,h=3,r={ret=3,retshock=4}}
 I["13525"]={id=13525,n="Darkbind Fingers",q=3,s="hands",l=62,st={["in"]=12,hl=18,sp=6,ar=55,rS=20},src="Stratholme Dead · Maleki the Pallid · 10.8%",g="Stratholme Dead",p=10.8,k=8787,a=1}
 I["13526"]={id=13526,n="Flamescarred Girdle",q=3,s="waist",l=62,st={st=12,df=5,ar=98,rF=20},src="Stratholme Dead · Maleki the Pallid · 10.5%",g="Stratholme Dead",p=10.5,k=8787,a=2}
 I["13527"]={id=13527,n="Lavawalker Greaves",q=3,s="feet",l=62,st={sr=12,hi=0.5,ar=445,rF=20},src="Stratholme Dead · Maleki the Pallid · 11.5%",g="Stratholme Dead",p=11.5,k=8787,a=4,r={ret=11}}
 I["13528"]={id=13528,n="Twilight Void Bracers",q=3,s="wrist",l=62,st={["in"]=7,ar=160,rS=15},src="Stratholme Dead · Maleki the Pallid · 10.2%",g="Stratholme Dead",p=10.2,k=8787,a=3}
-I["13529"]={id=13529,n="Husk of Nerub'enkan",q=3,s="oh",l=61,st={st=10,df=2,bv=38,ar=2089,rN=15},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",r={ehp=11,custom=7,avoid=10}}
+I["13529"]={id=13529,n="Husk of Nerub'enkan",q=3,s="oh",l=61,st={st=10,df=2,bv=38,ar=2089,rN=15},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",wt=7,h=3,r={ehp=11,custom=7,avoid=10}}
 I["13530"]={id=13530,n="Fangdrip Runners",q=3,s="feet",l=61,st={ar=60,rN=20},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=1}
 I["13531"]={id=13531,n="Crypt Stalker Leggings",q=3,s="legs",l=61,st={st=14,df=6,ar=150,rN=18,rS=18},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=2}
 I["13532"]={id=13532,n="Darkspinner Claws",q=3,s="hands",l=61,st={st=10,hi=0.9,ar=225,rN=13,rS=13},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=3}
 I["13533"]={id=13533,n="Acid-etched Pauldrons",q=3,s="shoulder",l=61,st={st=10,df=5,ar=478,rN=20},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=4,r={custom=8,avoid=12}}
+I["13534"]={id=13534,n="Banshee Finger",q=3,s="relic",l=60,st={mp=1,rR=10},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",rt=5}
 I["13535"]={id=13535,n="Coldtouch Phantom Wraps",q=3,s="chest",l=60,st={hi=1.0,ar=85,rA=13,rR=20},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",a=1}
 I["13537"]={id=13537,n="Chillhide Bracers",q=3,s="wrist",l=60,st={st=7,df=4,ar=74,rR=15},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",a=2}
 I["13538"]={id=13538,n="Windshrieker Pauldrons",q=3,s="shoulder",l=60,st={["in"]=7,ap=22,ar=266,rA=20},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",a=3}
 I["13539"]={id=13539,n="Banshee's Touch",q=3,s="hands",l=60,st={sr=10,st=9,ar=392,rA=13,rR=13},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",a=4}
 I["13544"]={id=13544,n="Spectral Essence",q=2,s="trinket",l=60,st={},src="Quest: Kirtonos the Herald (Scholomance)",g="Quests"}
+I["13937"]={id=13937,n="Headmaster's Charge",q=4,s="mh",l=62,st={st=30,hl=90,sp=90,sv=20},src="Scholomance · Darkmaster Gandling",g="Scholomance",wt=8,h=4}
+I["13938"]={id=13938,n="Bonecreeper Stylus",q=3,s="relic",l=62,st={["in"]=5,hl=11,sp=11},src="Scholomance · Darkmaster Gandling",g="Scholomance",rt=5}
 I["13944"]={id=13944,n="Tombstone Breastplate",q=3,s="chest",l=62,st={sr=12,st=12,cr=2.0,ar=174},src="Scholomance · Darkmaster Gandling · 12.2%",g="Scholomance",p=12.2,k=9075,a=2,r={ret=13,retshock=11}}
 I["13951"]={id=13951,n="Vigorsteel Vambraces",q=3,s="wrist",l=62,st={ag=7,st=17,hi=0.3,ar=283},src="Scholomance · Darkmaster Gandling · 11.9%",g="Scholomance",p=11.9,k=9075,a=4,r={ehp=2,threat=4,custom=8,avoid=14}}
-I["13952"]={id=13952,n="Iceblade Hacker",q=3,s="mh",l=62,st={},src="Scholomance · Ras Frostwhisper · 14.4%",g="Scholomance",p=14.4,k=8577}
-I["13953"]={id=13953,n="Silent Fang",q=3,s="mh",l=62,st={},src="Scholomance · Darkmaster Gandling · 12.8%",g="Scholomance",p=12.8,k=9075}
+I["13952"]={id=13952,n="Iceblade Hacker",q=3,s="mh",l=62,st={},src="Scholomance · Ras Frostwhisper · 14.4%",g="Scholomance",p=14.4,k=8577,wt=1,h=1}
+I["13953"]={id=13953,n="Silent Fang",q=3,s="mh",l=62,st={},src="Scholomance · Darkmaster Gandling · 12.8%",g="Scholomance",p=12.8,k=9075,wt=9,h=1}
 I["13954"]={id=13954,n="Verdant Footpads",q=3,s="feet",l=62,st={hl=38,sp=12,ar=120,mp=5},src="Stratholme Dead · Stonespine · 31.3%",g="Stratholme Dead",p=31.3,k=1590,a=2,r={holy=1,shock=15}}
 I["13955"]={id=13955,n="Stoneform Shoulders",q=3,s="shoulder",l=61,st={df=7,ar=478,ba=180},src="Scholomance · Kirtonos the Herald · 22.6%",g="Scholomance",p=22.6,k=7415,a=4,r={custom=4,avoid=3}}
 I["13956"]={id=13956,n="Clutch of Andros",q=3,s="waist",l=61,st={st=10,["in"]=19,hi=1.0,ar=49},src="Scholomance · Kirtonos the Herald · 18.6%",g="Scholomance",p=18.6,k=7415,a=1,r={ret=4,retshock=4}}
@@ -527,40 +692,52 @@ I["13960"]={id=13960,n="Heart of the Fiend",q=3,s="neck",l=61,st={st=10,hl=22,sp
 I["13961"]={id=13961,n="Halycon's Muzzle",q=3,s="shoulder",l=60,st={["in"]=19,hl=15,sp=15,ar=127,rA=5},src="Quest: Warlord's Command (Blackrock Spire)",g="Quests",a=2}
 I["13962"]={id=13962,n="Vosh'gajin's Strand",q=3,s="waist",l=60,st={st=6,cr=1.0,df=6,dg=1.0,ar=95},src="Quest: Warlord's Command (Blackrock Spire)",g="Quests",a=2}
 I["13963"]={id=13963,n="Voone's Vice Grips",q=3,s="hands",l=60,st={ag=9,st=15,hi=1.5,ar=221},src="Quest: Warlord's Command (Blackrock Spire)",g="Quests",a=3,r={ret=2,retshock=2}}
+I["13964"]={id=13964,n="Witchblade",q=3,s="mh",l=62,st={["in"]=8,hl=72,sp=72},src="Scholomance · Darkmaster Gandling",g="Scholomance",wt=2,h=1}
 I["13965"]={id=13965,n="Blackhand's Breadth",q=3,s="trinket",l=63,st={},src="Quest: For The Horde! (Blackrock Spire)",g="Quests"}
 I["13966"]={id=13966,n="Mark of Tyranny",q=3,s="trinket",l=63,st={dg=1.0},src="Quest: For The Horde! (Blackrock Spire)",g="Quests",r={avoid=6}}
 I["13967"]={id=13967,n="Windreaver Greaves",q=3,s="feet",l=61,st={ag=20,["in"]=4,hi=1.0,ar=247},src="Scholomance · Kirtonos the Herald · 18.5%",g="Scholomance",p=18.5,k=7415,a=3,r={ret=2,retshock=3}}
 I["13968"]={id=13968,n="Eye of the Beast",q=3,s="trinket",l=63,st={},src="Quest: For The Horde! (Blackrock Spire)",g="Quests"}
 I["13969"]={id=13969,n="Loomguard Armbraces",q=3,s="wrist",l=61,st={st=6,["in"]=7,hl=29,sp=10,ar=157,mp=3},src="Scholomance · Kirtonos the Herald · 19.1%",g="Scholomance",p=19.1,k=7415,a=3,r={holy=1,shock=10}}
+I["13982"]={id=13982,n="Warblade of Caer Darrow",q=3,s="mh",l=63,st={},src="Quest: The Lich, Ras Frostwhisper (Scholomance)",g="Quests",wt=9,h=4}
+I["13983"]={id=13983,n="Gravestone War Axe",q=3,s="mh",l=62,st={},src="Scholomance · Kirtonos the Herald",g="Scholomance",wt=1,h=4}
+I["13984"]={id=13984,n="Darrowspike",q=3,s="mh",l=63,st={},src="Quest: The Lich, Ras Frostwhisper (Scholomance)",g="Quests",wt=2,h=2}
 I["13986"]={id=13986,n="Crown of Caer Darrow",q=3,s="head",l=63,st={st=8,["in"]=15,hl=15,sp=5,sv=20,ar=73,rR=15},src="Quest: The Lich, Ras Frostwhisper (Scholomance)",g="Quests",a=1}
-I["14002"]={id=14002,n="Darrowshire Strongguard",q=3,s="oh",l=63,st={st=8,df=5,bv=40,ar=2153,rR=10,rN=10},src="Quest: The Lich, Ras Frostwhisper (Scholomance)",g="Quests",r={ehp=5,threat=11,custom=3,avoid=8}}
+I["14002"]={id=14002,n="Darrowshire Strongguard",q=3,s="oh",l=63,st={st=8,df=5,bv=40,ar=2153,rR=10,rN=10},src="Quest: The Lich, Ras Frostwhisper (Scholomance)",g="Quests",wt=7,h=3,r={ehp=5,threat=11,custom=3,avoid=8}}
 I["14022"]={id=14022,n="Barov Peasant Caller",q=3,s="trinket",l=62,st={},src="Quest: The Last Barov (Western Plaguelands)",g="Quests"}
 I["14023"]={id=14023,n="Barov Peasant Caller",q=3,s="trinket",l=62,st={},src="Quest: The Last Barov (Western Plaguelands)",g="Quests"}
+I["14024"]={id=14024,n="Frightalon",q=3,s="mh",l=61,st={ap=20},src="Scholomance · Kirtonos the Herald",g="Scholomance",wt=2,h=2}
 I["14134"]={id=14134,n="Cloak of Fire",q=3,s="back",l=55,st={ar=39,rF=6},src="Crafted: Tailoring",g="Crafting"}
 I["14136"]={id=14136,n="Robe of Winter Night",q=3,s="chest",l=57,st={["in"]=12,ar=81},src="Crafted: Tailoring",g="Crafting",a=1}
 I["14137"]={id=14137,n="Mooncloth Leggings",q=3,s="legs",l=58,st={st=12,hl=31,sp=11,sv=21,ar=72},src="Crafted: Tailoring",g="Crafting",a=1}
 I["14138"]={id=14138,n="Mooncloth Vest",q=3,s="chest",l=60,st={["in"]=20,hl=26,sp=9,sv=19,ar=85},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=10}}
 I["14139"]={id=14139,n="Mooncloth Shoulders",q=3,s="shoulder",l=61,st={st=9,hl=37,sp=13,sv=11,ar=65},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=4}}
 I["14140"]={id=14140,n="Mooncloth Circlet",q=3,s="head",l=62,st={st=13,hl=51,sp=17,sv=15,ar=71},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=3}}
+I["14146"]={id=14146,n="Gloves of Spell Mastery",q=4,s="hands",l=62,st={["in"]=10,hl=9,sp=9,cr=2.0,ar=60},src="World drop: Lord Sinslayer (Darkshore)",g="World drops",a=1,c={"PRIEST","MAGE","WARLOCK"}}
+I["14152"]={id=14152,n="Robe of the Archmage",q=4,s="chest",l=62,st={["in"]=12,hl=40,sp=40,cr=1.0,ar=96},src="Crafted: Tailoring",g="Crafting",a=1,c={"MAGE"}}
+I["14153"]={id=14153,n="Robe of the Void",q=4,s="chest",l=62,st={st=10,["in"]=9,hl=46,sp=46,ar=96},src="Crafted: Tailoring",g="Crafting",a=1,c={"WARLOCK"}}
+I["14154"]={id=14154,n="Truefaith Vestments",q=4,s="chest",l=62,st={st=14,hl=73,sp=25,sv=16,ar=96},src="Crafted: Tailoring",g="Crafting",a=1,c={"PRIEST"}}
 I["14340"]={id=14340,n="Freezing Lich Robes",q=3,s="chest",l=62,st={st=19,ar=88,rR=15},src="Scholomance · Ras Frostwhisper · 14.3%",g="Scholomance",p=14.3,k=8577,a=1}
-I["14487"]={id=14487,n="Bonechill Hammer",q=3,s="mh",l=62,st={},src="Scholomance · Ras Frostwhisper · 15.5%",g="Scholomance",p=15.5,k=8577}
+I["14487"]={id=14487,n="Bonechill Hammer",q=3,s="mh",l=62,st={},src="Scholomance · Ras Frostwhisper · 15.5%",g="Scholomance",p=15.5,k=8577,wt=4,h=2}
 I["14502"]={id=14502,n="Frostbite Girdle",q=3,s="waist",l=62,st={sr=3,ag=15,st=15,ar=98,rR=10},src="Scholomance · Ras Frostwhisper · 14.6%",g="Scholomance",p=14.6,k=8577,a=2}
 I["14503"]={id=14503,n="Death's Clutch",q=3,s="shoulder",l=62,st={sr=10,ag=10,st=10,["in"]=10,hi=0.6,ar=131},src="Scholomance · Ras Frostwhisper · 14.3%",g="Scholomance",p=14.3,k=8577,a=2,r={ret=7,retshock=8}}
 I["14522"]={id=14522,n="Maelstrom Leggings",q=3,s="legs",l=62,st={st=20,["in"]=20,hl=22,sp=8,sv=10,ar=320},src="Scholomance · Ras Frostwhisper · 13.8%",g="Scholomance",p=13.8,k=8577,a=3}
 I["14525"]={id=14525,n="Boneclenched Gauntlets",q=3,s="hands",l=62,st={sr=16,st=15,df=7,ar=404},src="Scholomance · Ras Frostwhisper · 14.4%",g="Scholomance",p=14.4,k=8577,a=4,r={ehp=11,threat=13,custom=8,avoid=9}}
-I["14528"]={id=14528,n="Rattlecage Buckler",q=3,s="oh",l=62,st={st=7,["in"]=12,hl=15,sp=5,bv=39,ar=2121,rS=7},src="Scholomance · Rattlegore · 12.8%",g="Scholomance",p=12.8,k=8671,r={dungeon=7,ehp=14,threat=10,ret=9,retshock=8,holy=3,shock=6}}
+I["14528"]={id=14528,n="Rattlecage Buckler",q=3,s="oh",l=62,st={st=7,["in"]=12,hl=15,sp=5,bv=39,ar=2121,rS=7},src="Scholomance · Rattlegore · 12.8%",g="Scholomance",p=12.8,k=8671,wt=7,h=3,r={dungeon=7,ehp=14,threat=10,holy=13}}
+I["14531"]={id=14531,n="Frightskull Shaft",q=3,s="mh",l=59,st={},src="Scholomance · Rattlegore",g="Scholomance",wt=4,h=4}
 I["14536"]={id=14536,n="Bonebrace Hauberk",q=3,s="chest",l=61,st={["in"]=15,sv=4,ap=56,ar=360},src="Scholomance · Trash",g="Scholomance",a=3}
 I["14537"]={id=14537,n="Corpselight Greaves",q=3,s="feet",l=62,st={st=20,ap=14,ar=445,rS=10},src="Scholomance · Rattlegore · 12.9%",g="Scholomance",p=12.9,k=8671,a=4,r={ehp=8,custom=9}}
 I["14538"]={id=14538,n="Deadwalker Mantle",q=3,s="shoulder",l=62,st={st=19,["in"]=11,ar=66},src="Scholomance · Rattlegore · 12.3%",g="Scholomance",p=12.3,k=8671,a=1}
 I["14539"]={id=14539,n="Bone Ring Helm",q=3,s="head",l=62,st={sr=6,ag=5,st=30,["in"]=6,df=4,ar=141},src="Scholomance · Rattlegore · 12.5%",g="Scholomance",p=12.5,k=8671,a=2}
+I["14541"]={id=14541,n="Barovian Family Sword",q=3,s="mh",l=61,st={},src="Scholomance · Jandice Barov",g="Scholomance",wt=9,h=4}
 I["14545"]={id=14545,n="Ghostloom Leggings",q=3,s="legs",l=62,st={st=10,["in"]=18,hl=15,sp=15,ar=152,mp=8},src="Scholomance · Jandice Barov · 12.5%",g="Scholomance",p=12.5,k=4309,a=2,r={holy=15,shock=7}}
 I["14548"]={id=14548,n="Royal Cap Spaulders",q=3,s="shoulder",l=62,st={st=15,hl=26,sp=9,sv=13,ar=274},src="Scholomance · Jandice Barov · 11%",g="Scholomance",p=11,k=4309,a=3,r={holy=14}}
 I["14552"]={id=14552,n="Stockade Pauldrons",q=4,s="shoulder",l=55,st={st=20,hl=12,sp=12,df=10,ar=472},src="World drop or unconfirmed source",g="World drops",a=4,r={dungeon=8,ehp=3,threat=9,custom=1,avoid=2}}
-I["14553"]={id=14553,n="Sash of Mercy",q=4,s="waist",l=61,st={st=14,hl=53,sp=18,sv=12,ar=105},src="World drop or unconfirmed source",g="World drops",a=2,r={holy=1,shock=13}}
+I["14553"]={id=14553,n="Sash of Mercy",q=4,s="waist",l=61,st={st=14,hl=53,sp=18,sv=12,ar=105},src="World drop or unconfirmed source",g="World drops",a=2,r={holy=1,shock=14}}
 I["14554"]={id=14554,n="Cloudkeeper Legplates",q=4,s="legs",l=62,st={sr=20,ag=20,st=20,ar=617},src="World drop or unconfirmed source",g="World drops",a=4,r={ehp=10,threat=13,custom=11,avoid=10}}
+I["14555"]={id=14555,n="Alcor's Sunrazor",q=4,s="mh",l=63,st={rF=10},src="World drop or unconfirmed source",g="World drops",wt=2,h=2}
 I["14557"]={id=14557,n="The Lion Horn of Stormwind",q=4,s="trinket",l=63,st={df=8},src="World drop: World Drop (Unknown zone)",g="World drops",r={ehp=6,threat=13,custom=3,avoid=5}}
 I["14558"]={id=14558,n="Lady Maye's Pendant",q=4,s="neck",l=64,st={st=10,["in"]=19,hl=11,sp=11},src="World drop: World Drop (Unknown zone)",g="World drops",r={dungeon=2,ehp=11,threat=4,custom=13,ret=12,retshock=9,holy=8,shock=3}}
-I["14576"]={id=14576,n="Ebon Hilt of Marduk",q=3,s="mh",l=59,st={},src="Scholomance · Marduk Blackpool · 3.9%",g="Scholomance",p=3.9,k=3363}
+I["14576"]={id=14576,n="Ebon Hilt of Marduk",q=3,s="mh",l=59,st={},src="Scholomance · Marduk Blackpool · 3.9%",g="Scholomance",p=3.9,k=3363,wt=9,h=1}
 I["14577"]={id=14577,n="Skullsmoke Pants",q=3,s="legs",l=61,st={st=20,["in"]=15,cr=1.0,ar=76,rF=10,rS=5},src="Scholomance · Vectus · 2.9%",g="Scholomance",p=2.9,k=3479,a=1}
 I["14611"]={id=14611,n="Bloodmail Hauberk",q=3,s="chest",l=61,st={sr=11,st=15,["in"]=15,dg=1.0,ar=360,mp=4},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,a=3,set="Bloodmail Regalia"}
 I["14612"]={id=14612,n="Bloodmail Legguards",q=3,s="legs",l=61,st={sr=15,ag=12,st=16,["in"]=15,ar=315},src="Scholomance · Instructor Malicia · 0.7%",g="Scholomance",p=0.7,k=8478,a=3,set="Bloodmail Regalia"}
@@ -600,39 +777,427 @@ I["15065"]={id=15065,n="Warbear Woolies",q=3,s="legs",l=57,st={sr=28,ag=18,st=12
 I["15066"]={id=15066,n="Ironfeather Breastplate",q=3,s="chest",l=58,st={["in"]=12,hl=21,sp=21,sv=28,ar=165},src="Crafted: Leatherworking",g="Crafting",a=2,set="Ironfeather Armor",r={shock=10}}
 I["15138"]={id=15138,n="Onyxia Scale Cloak",q=3,s="back",l=60,st={st=7,ar=43,rF=16},src="Crafted: Leatherworking",g="Crafting"}
 I["15141"]={id=15141,n="Onyxia Scale Breastplate",q=4,s="chest",l=62,st={sr=15,ag=15,st=15,["in"]=14,sv=14,cr=1.0,ar=398,ba=150,rF=9},src="Crafted: Leatherworking",g="Crafting",a=3,r={ret=7,retshock=7}}
+I["15281~12718"]={id=15281,n="Glowstar Rod of the Eagle",q=2,s="relic",l=57,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=5}
+I["15281~12719"]={id=15281,n="Glowstar Rod of the Whale",q=2,s="relic",l=57,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=5}
+I["15281~12720"]={id=15281,n="Glowstar Rod of the Owl",q=2,s="relic",l=57,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=5}
+I["15281~12729"]={id=15281,n="Glowstar Rod of Intellect",q=2,s="relic",l=57,st={["in"]=8},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=5}
+I["15281~12730"]={id=15281,n="Glowstar Rod of Spirit",q=2,s="relic",l=57,st={sv=8},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=5}
+I["15281~12731"]={id=15281,n="Glowstar Rod of Stamina",q=2,s="relic",l=57,st={st=8},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=5}
+I["15281~12734"]={id=15281,n="Glowstar Rod of Magic",q=2,s="relic",l=57,st={hl=9,sp=9},src="World drop or unconfirmed source",g="World drops",xs=12734,rt=5}
+I["15281~12735"]={id=15281,n="Glowstar Rod of Healing",q=2,s="relic",l=57,st={hl=18,sp=6},src="World drop or unconfirmed source",g="World drops",xs=12735,rt=5}
+I["15281~12740"]={id=15281,n="Glowstar Rod of Arcane Protection",q=2,s="relic",l=57,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=5}
+I["15281~12741"]={id=15281,n="Glowstar Rod of Fire Protection",q=2,s="relic",l=57,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=5}
+I["15281~12742"]={id=15281,n="Glowstar Rod of Frost Protection",q=2,s="relic",l=57,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=5}
+I["15281~12743"]={id=15281,n="Glowstar Rod of Nature Protection",q=2,s="relic",l=57,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=5}
+I["15281~12744"]={id=15281,n="Glowstar Rod of Shadow Protection",q=2,s="relic",l=57,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=5}
+I["15281~12745"]={id=15281,n="Glowstar Rod of the Sorcerer",q=2,s="relic",l=57,st={st=3,["in"]=6,hl=3,sp=3},src="World drop or unconfirmed source",g="World drops",xs=12745,rt=5}
+I["15281~12746"]={id=15281,n="Glowstar Rod of the Elder",q=2,s="relic",l=57,st={["in"]=6,hl=3,sp=3,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12746,rt=5}
+I["15281~12747"]={id=15281,n="Glowstar Rod of the Channeler",q=2,s="relic",l=57,st={st=6,hl=3,sp=3,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12747,rt=5}
+I["15281~12748"]={id=15281,n="Glowstar Rod of the Physician",q=2,s="relic",l=57,st={st=6,["in"]=3,hl=6,sp=2},src="World drop or unconfirmed source",g="World drops",xs=12748,rt=5}
+I["15281~12749"]={id=15281,n="Glowstar Rod of the Prophet",q=2,s="relic",l=57,st={["in"]=6,hl=6,sp=2,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12749,rt=5}
+I["15281~12750"]={id=15281,n="Glowstar Rod of the Hierophant",q=2,s="relic",l=57,st={st=6,hl=6,sp=2,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12750,rt=5}
+I["15281~12756"]={id=15281,n="Glowstar Rod of Arcane Wrath",q=2,s="relic",l=57,st={},src="World drop or unconfirmed source",g="World drops",xs=12756,rt=5}
+I["15281~12757"]={id=15281,n="Glowstar Rod of Fiery Wrath",q=2,s="relic",l=57,st={},src="World drop or unconfirmed source",g="World drops",xs=12757,rt=5}
+I["15281~12758"]={id=15281,n="Glowstar Rod of Frozen Wrath",q=2,s="relic",l=57,st={},src="World drop or unconfirmed source",g="World drops",xs=12758,rt=5}
+I["15281~12759"]={id=15281,n="Glowstar Rod of Holy Wrath",q=2,s="relic",l=57,st={hd=11},src="World drop or unconfirmed source",g="World drops",xs=12759,rt=5}
+I["15281~12761"]={id=15281,n="Glowstar Rod of Shadow Wrath",q=2,s="relic",l=57,st={},src="World drop or unconfirmed source",g="World drops",xs=12761,rt=5}
+I["15282~12718"]={id=15282,n="Dragon Finger of the Eagle",q=2,s="relic",l=60,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=5}
+I["15282~12719"]={id=15282,n="Dragon Finger of the Whale",q=2,s="relic",l=60,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=5}
+I["15282~12720"]={id=15282,n="Dragon Finger of the Owl",q=2,s="relic",l=60,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=5}
+I["15282~12729"]={id=15282,n="Dragon Finger of Intellect",q=2,s="relic",l=60,st={["in"]=8},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=5}
+I["15282~12730"]={id=15282,n="Dragon Finger of Spirit",q=2,s="relic",l=60,st={sv=8},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=5}
+I["15282~12731"]={id=15282,n="Dragon Finger of Stamina",q=2,s="relic",l=60,st={st=8},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=5}
+I["15282~12734"]={id=15282,n="Dragon Finger of Magic",q=2,s="relic",l=60,st={hl=9,sp=9},src="World drop or unconfirmed source",g="World drops",xs=12734,rt=5}
+I["15282~12735"]={id=15282,n="Dragon Finger of Healing",q=2,s="relic",l=60,st={hl=18,sp=6},src="World drop or unconfirmed source",g="World drops",xs=12735,rt=5}
+I["15282~12740"]={id=15282,n="Dragon Finger of Arcane Protection",q=2,s="relic",l=60,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=5}
+I["15282~12741"]={id=15282,n="Dragon Finger of Fire Protection",q=2,s="relic",l=60,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=5}
+I["15282~12742"]={id=15282,n="Dragon Finger of Frost Protection",q=2,s="relic",l=60,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=5}
+I["15282~12743"]={id=15282,n="Dragon Finger of Nature Protection",q=2,s="relic",l=60,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=5}
+I["15282~12744"]={id=15282,n="Dragon Finger of Shadow Protection",q=2,s="relic",l=60,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=5}
+I["15282~12745"]={id=15282,n="Dragon Finger of the Sorcerer",q=2,s="relic",l=60,st={st=3,["in"]=6,hl=3,sp=3},src="World drop or unconfirmed source",g="World drops",xs=12745,rt=5}
+I["15282~12746"]={id=15282,n="Dragon Finger of the Elder",q=2,s="relic",l=60,st={["in"]=6,hl=3,sp=3,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12746,rt=5}
+I["15282~12747"]={id=15282,n="Dragon Finger of the Channeler",q=2,s="relic",l=60,st={st=6,hl=3,sp=3,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12747,rt=5}
+I["15282~12748"]={id=15282,n="Dragon Finger of the Physician",q=2,s="relic",l=60,st={st=6,["in"]=3,hl=6,sp=2},src="World drop or unconfirmed source",g="World drops",xs=12748,rt=5}
+I["15282~12749"]={id=15282,n="Dragon Finger of the Prophet",q=2,s="relic",l=60,st={["in"]=6,hl=6,sp=2,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12749,rt=5}
+I["15282~12750"]={id=15282,n="Dragon Finger of the Hierophant",q=2,s="relic",l=60,st={st=6,hl=6,sp=2,sv=3},src="World drop or unconfirmed source",g="World drops",xs=12750,rt=5}
+I["15282~12756"]={id=15282,n="Dragon Finger of Arcane Wrath",q=2,s="relic",l=60,st={},src="World drop or unconfirmed source",g="World drops",xs=12756,rt=5}
+I["15282~12757"]={id=15282,n="Dragon Finger of Fiery Wrath",q=2,s="relic",l=60,st={},src="World drop or unconfirmed source",g="World drops",xs=12757,rt=5}
+I["15282~12758"]={id=15282,n="Dragon Finger of Frozen Wrath",q=2,s="relic",l=60,st={},src="World drop or unconfirmed source",g="World drops",xs=12758,rt=5}
+I["15282~12759"]={id=15282,n="Dragon Finger of Holy Wrath",q=2,s="relic",l=60,st={hd=11},src="World drop or unconfirmed source",g="World drops",xs=12759,rt=5}
+I["15282~12761"]={id=15282,n="Dragon Finger of Shadow Wrath",q=2,s="relic",l=60,st={},src="World drop or unconfirmed source",g="World drops",xs=12761,rt=5}
+I["15283~12718"]={id=15283,n="Lunar Wand of the Eagle",q=2,s="relic",l=64,st={st=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=5}
+I["15283~12719"]={id=15283,n="Lunar Wand of the Whale",q=2,s="relic",l=64,st={st=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=5}
+I["15283~12720"]={id=15283,n="Lunar Wand of the Owl",q=2,s="relic",l=64,st={["in"]=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=5}
+I["15283~12729"]={id=15283,n="Lunar Wand of Intellect",q=2,s="relic",l=64,st={["in"]=9},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=5}
+I["15283~12730"]={id=15283,n="Lunar Wand of Spirit",q=2,s="relic",l=64,st={sv=9},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=5}
+I["15283~12731"]={id=15283,n="Lunar Wand of Stamina",q=2,s="relic",l=64,st={st=9},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=5}
+I["15283~12734"]={id=15283,n="Lunar Wand of Magic",q=2,s="relic",l=64,st={hl=11,sp=11},src="World drop or unconfirmed source",g="World drops",xs=12734,rt=5}
+I["15283~12735"]={id=15283,n="Lunar Wand of Healing",q=2,s="relic",l=64,st={hl=20,sp=7},src="World drop or unconfirmed source",g="World drops",xs=12735,rt=5}
+I["15283~12740"]={id=15283,n="Lunar Wand of Arcane Protection",q=2,s="relic",l=64,st={st=6,rA=6},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=5}
+I["15283~12741"]={id=15283,n="Lunar Wand of Fire Protection",q=2,s="relic",l=64,st={st=6,rF=6},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=5}
+I["15283~12742"]={id=15283,n="Lunar Wand of Frost Protection",q=2,s="relic",l=64,st={st=6,rR=6},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=5}
+I["15283~12743"]={id=15283,n="Lunar Wand of Nature Protection",q=2,s="relic",l=64,st={st=6,rN=6},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=5}
+I["15283~12744"]={id=15283,n="Lunar Wand of Shadow Protection",q=2,s="relic",l=64,st={st=6,rS=6},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=5}
+I["15283~12745"]={id=15283,n="Lunar Wand of the Sorcerer",q=2,s="relic",l=64,st={st=4,["in"]=7,hl=3,sp=3},src="World drop or unconfirmed source",g="World drops",xs=12745,rt=5}
+I["15283~12746"]={id=15283,n="Lunar Wand of the Elder",q=2,s="relic",l=64,st={["in"]=7,hl=3,sp=3,sv=4},src="World drop or unconfirmed source",g="World drops",xs=12746,rt=5}
+I["15283~12747"]={id=15283,n="Lunar Wand of the Channeler",q=2,s="relic",l=64,st={st=7,hl=3,sp=3,sv=4},src="World drop or unconfirmed source",g="World drops",xs=12747,rt=5}
+I["15283~12748"]={id=15283,n="Lunar Wand of the Physician",q=2,s="relic",l=64,st={st=7,["in"]=4,hl=6,sp=2},src="World drop or unconfirmed source",g="World drops",xs=12748,rt=5}
+I["15283~12749"]={id=15283,n="Lunar Wand of the Prophet",q=2,s="relic",l=64,st={["in"]=7,hl=6,sp=2,sv=4},src="World drop or unconfirmed source",g="World drops",xs=12749,rt=5}
+I["15283~12750"]={id=15283,n="Lunar Wand of the Hierophant",q=2,s="relic",l=64,st={st=7,hl=6,sp=2,sv=4},src="World drop or unconfirmed source",g="World drops",xs=12750,rt=5}
+I["15283~12756"]={id=15283,n="Lunar Wand of Arcane Wrath",q=2,s="relic",l=64,st={},src="World drop or unconfirmed source",g="World drops",xs=12756,rt=5}
+I["15283~12757"]={id=15283,n="Lunar Wand of Fiery Wrath",q=2,s="relic",l=64,st={},src="World drop or unconfirmed source",g="World drops",xs=12757,rt=5}
+I["15283~12758"]={id=15283,n="Lunar Wand of Frozen Wrath",q=2,s="relic",l=64,st={},src="World drop or unconfirmed source",g="World drops",xs=12758,rt=5}
+I["15283~12759"]={id=15283,n="Lunar Wand of Holy Wrath",q=2,s="relic",l=64,st={hd=13},src="World drop or unconfirmed source",g="World drops",xs=12759,rt=5}
+I["15283~12761"]={id=15283,n="Lunar Wand of Shadow Wrath",q=2,s="relic",l=64,st={},src="World drop or unconfirmed source",g="World drops",xs=12761,rt=5}
+I["15288~12718"]={id=15288,n="Blasthorn Bow of the Eagle",q=2,s="relic",l=61,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=1}
+I["15288~12719"]={id=15288,n="Blasthorn Bow of the Whale",q=2,s="relic",l=61,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=1}
+I["15288~12720"]={id=15288,n="Blasthorn Bow of the Owl",q=2,s="relic",l=61,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=1}
+I["15288~12721"]={id=15288,n="Blasthorn Bow of the Monkey",q=2,s="relic",l=61,st={ag=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=1}
+I["15288~12722"]={id=15288,n="Blasthorn Bow of the Bear",q=2,s="relic",l=61,st={sr=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=1}
+I["15288~12723"]={id=15288,n="Blasthorn Bow of the Gorilla",q=2,s="relic",l=61,st={sr=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=1}
+I["15288~12724"]={id=15288,n="Blasthorn Bow of the Falcon",q=2,s="relic",l=61,st={ag=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=1}
+I["15288~12725"]={id=15288,n="Blasthorn Bow of the Boar",q=2,s="relic",l=61,st={sr=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=1}
+I["15288~12726"]={id=15288,n="Blasthorn Bow of the Wolf",q=2,s="relic",l=61,st={ag=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=1}
+I["15288~12727"]={id=15288,n="Blasthorn Bow of the Tiger",q=2,s="relic",l=61,st={sr=5,ag=5},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=1}
+I["15288~12728"]={id=15288,n="Blasthorn Bow of Agility",q=2,s="relic",l=61,st={ag=8},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=1}
+I["15288~12729"]={id=15288,n="Blasthorn Bow of Intellect",q=2,s="relic",l=61,st={["in"]=8},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=1}
+I["15288~12730"]={id=15288,n="Blasthorn Bow of Spirit",q=2,s="relic",l=61,st={sv=8},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=1}
+I["15288~12731"]={id=15288,n="Blasthorn Bow of Stamina",q=2,s="relic",l=61,st={st=8},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=1}
+I["15288~12732"]={id=15288,n="Blasthorn Bow of Strength",q=2,s="relic",l=61,st={sr=8},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=1}
+I["15288~12733"]={id=15288,n="Blasthorn Bow of Power",q=2,s="relic",l=61,st={ap=16},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=1}
+I["15288~12736"]={id=15288,n="Blasthorn Bow of Defense",q=2,s="relic",l=61,st={df=5},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=1}
+I["15288~12740"]={id=15288,n="Blasthorn Bow of Arcane Protection",q=2,s="relic",l=61,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=1}
+I["15288~12741"]={id=15288,n="Blasthorn Bow of Fire Protection",q=2,s="relic",l=61,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=1}
+I["15288~12742"]={id=15288,n="Blasthorn Bow of Frost Protection",q=2,s="relic",l=61,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=1}
+I["15288~12743"]={id=15288,n="Blasthorn Bow of Nature Protection",q=2,s="relic",l=61,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=1}
+I["15288~12744"]={id=15288,n="Blasthorn Bow of Shadow Protection",q=2,s="relic",l=61,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=1}
+I["15288~12751"]={id=15288,n="Blasthorn Bow of the Bandit",q=2,s="relic",l=61,st={ag=3,st=6,ap=7},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=1}
+I["15288~12752"]={id=15288,n="Blasthorn Bow of the Beast",q=2,s="relic",l=61,st={sr=3,ag=3,st=6},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=1}
+I["15288~12753"]={id=15288,n="Blasthorn Bow of the Champion",q=2,s="relic",l=61,st={sr=3,st=6,df=2},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=1}
+I["15289~12718"]={id=15289,n="Archstrike Bow of the Eagle",q=2,s="relic",l=65,st={st=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=1}
+I["15289~12719"]={id=15289,n="Archstrike Bow of the Whale",q=2,s="relic",l=65,st={st=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=1}
+I["15289~12720"]={id=15289,n="Archstrike Bow of the Owl",q=2,s="relic",l=65,st={["in"]=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=1}
+I["15289~12721"]={id=15289,n="Archstrike Bow of the Monkey",q=2,s="relic",l=65,st={ag=6,st=6},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=1}
+I["15289~12722"]={id=15289,n="Archstrike Bow of the Bear",q=2,s="relic",l=65,st={sr=6,st=6},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=1}
+I["15289~12723"]={id=15289,n="Archstrike Bow of the Gorilla",q=2,s="relic",l=65,st={sr=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=1}
+I["15289~12724"]={id=15289,n="Archstrike Bow of the Falcon",q=2,s="relic",l=65,st={ag=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=1}
+I["15289~12725"]={id=15289,n="Archstrike Bow of the Boar",q=2,s="relic",l=65,st={sr=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=1}
+I["15289~12726"]={id=15289,n="Archstrike Bow of the Wolf",q=2,s="relic",l=65,st={ag=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=1}
+I["15289~12727"]={id=15289,n="Archstrike Bow of the Tiger",q=2,s="relic",l=65,st={sr=6,ag=6},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=1}
+I["15289~12728"]={id=15289,n="Archstrike Bow of Agility",q=2,s="relic",l=65,st={ag=9},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=1}
+I["15289~12729"]={id=15289,n="Archstrike Bow of Intellect",q=2,s="relic",l=65,st={["in"]=9},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=1}
+I["15289~12730"]={id=15289,n="Archstrike Bow of Spirit",q=2,s="relic",l=65,st={sv=9},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=1}
+I["15289~12731"]={id=15289,n="Archstrike Bow of Stamina",q=2,s="relic",l=65,st={st=9},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=1}
+I["15289~12732"]={id=15289,n="Archstrike Bow of Strength",q=2,s="relic",l=65,st={sr=9},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=1}
+I["15289~12733"]={id=15289,n="Archstrike Bow of Power",q=2,s="relic",l=65,st={ap=18},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=1}
+I["15289~12736"]={id=15289,n="Archstrike Bow of Defense",q=2,s="relic",l=65,st={df=6},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=1}
+I["15289~12740"]={id=15289,n="Archstrike Bow of Arcane Protection",q=2,s="relic",l=65,st={st=6,rA=6},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=1}
+I["15289~12741"]={id=15289,n="Archstrike Bow of Fire Protection",q=2,s="relic",l=65,st={st=6,rF=6},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=1}
+I["15289~12742"]={id=15289,n="Archstrike Bow of Frost Protection",q=2,s="relic",l=65,st={st=6,rR=6},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=1}
+I["15289~12743"]={id=15289,n="Archstrike Bow of Nature Protection",q=2,s="relic",l=65,st={st=6,rN=6},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=1}
+I["15289~12744"]={id=15289,n="Archstrike Bow of Shadow Protection",q=2,s="relic",l=65,st={st=6,rS=6},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=1}
+I["15289~12751"]={id=15289,n="Archstrike Bow of the Bandit",q=2,s="relic",l=65,st={ag=3,st=7,ap=7},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=1}
+I["15289~12752"]={id=15289,n="Archstrike Bow of the Beast",q=2,s="relic",l=65,st={sr=3,ag=4,st=7},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=1}
+I["15289~12753"]={id=15289,n="Archstrike Bow of the Champion",q=2,s="relic",l=65,st={sr=4,st=7,df=2},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=1}
+I["15295~12718"]={id=15295,n="Quillfire Bow of the Eagle",q=2,s="relic",l=55,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=1}
+I["15295~12719"]={id=15295,n="Quillfire Bow of the Whale",q=2,s="relic",l=55,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=1}
+I["15295~12720"]={id=15295,n="Quillfire Bow of the Owl",q=2,s="relic",l=55,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=1}
+I["15295~12721"]={id=15295,n="Quillfire Bow of the Monkey",q=2,s="relic",l=55,st={ag=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=1}
+I["15295~12722"]={id=15295,n="Quillfire Bow of the Bear",q=2,s="relic",l=55,st={sr=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=1}
+I["15295~12723"]={id=15295,n="Quillfire Bow of the Gorilla",q=2,s="relic",l=55,st={sr=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=1}
+I["15295~12724"]={id=15295,n="Quillfire Bow of the Falcon",q=2,s="relic",l=55,st={ag=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=1}
+I["15295~12725"]={id=15295,n="Quillfire Bow of the Boar",q=2,s="relic",l=55,st={sr=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=1}
+I["15295~12726"]={id=15295,n="Quillfire Bow of the Wolf",q=2,s="relic",l=55,st={ag=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=1}
+I["15295~12727"]={id=15295,n="Quillfire Bow of the Tiger",q=2,s="relic",l=55,st={sr=5,ag=5},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=1}
+I["15295~12728"]={id=15295,n="Quillfire Bow of Agility",q=2,s="relic",l=55,st={ag=7},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=1}
+I["15295~12729"]={id=15295,n="Quillfire Bow of Intellect",q=2,s="relic",l=55,st={["in"]=7},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=1}
+I["15295~12730"]={id=15295,n="Quillfire Bow of Spirit",q=2,s="relic",l=55,st={sv=7},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=1}
+I["15295~12731"]={id=15295,n="Quillfire Bow of Stamina",q=2,s="relic",l=55,st={st=7},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=1}
+I["15295~12732"]={id=15295,n="Quillfire Bow of Strength",q=2,s="relic",l=55,st={sr=7},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=1}
+I["15295~12733"]={id=15295,n="Quillfire Bow of Power",q=2,s="relic",l=55,st={ap=14},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=1}
+I["15295~12736"]={id=15295,n="Quillfire Bow of Defense",q=2,s="relic",l=55,st={df=5},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=1}
+I["15295~12740"]={id=15295,n="Quillfire Bow of Arcane Protection",q=2,s="relic",l=55,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=1}
+I["15295~12741"]={id=15295,n="Quillfire Bow of Fire Protection",q=2,s="relic",l=55,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=1}
+I["15295~12742"]={id=15295,n="Quillfire Bow of Frost Protection",q=2,s="relic",l=55,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=1}
+I["15295~12743"]={id=15295,n="Quillfire Bow of Nature Protection",q=2,s="relic",l=55,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=1}
+I["15295~12744"]={id=15295,n="Quillfire Bow of Shadow Protection",q=2,s="relic",l=55,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=1}
+I["15295~12751"]={id=15295,n="Quillfire Bow of the Bandit",q=2,s="relic",l=55,st={ag=2,st=5,ap=6},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=1}
+I["15295~12752"]={id=15295,n="Quillfire Bow of the Beast",q=2,s="relic",l=55,st={sr=2,ag=3,st=5},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=1}
+I["15295~12753"]={id=15295,n="Quillfire Bow of the Champion",q=2,s="relic",l=55,st={sr=3,st=5,df=1},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=1}
+I["15296~12718"]={id=15296,n="Hawkeye Bow of the Eagle",q=2,s="relic",l=63,st={st=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=1}
+I["15296~12719"]={id=15296,n="Hawkeye Bow of the Whale",q=2,s="relic",l=63,st={st=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=1}
+I["15296~12720"]={id=15296,n="Hawkeye Bow of the Owl",q=2,s="relic",l=63,st={["in"]=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=1}
+I["15296~12721"]={id=15296,n="Hawkeye Bow of the Monkey",q=2,s="relic",l=63,st={ag=6,st=6},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=1}
+I["15296~12722"]={id=15296,n="Hawkeye Bow of the Bear",q=2,s="relic",l=63,st={sr=6,st=6},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=1}
+I["15296~12723"]={id=15296,n="Hawkeye Bow of the Gorilla",q=2,s="relic",l=63,st={sr=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=1}
+I["15296~12724"]={id=15296,n="Hawkeye Bow of the Falcon",q=2,s="relic",l=63,st={ag=6,["in"]=6},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=1}
+I["15296~12725"]={id=15296,n="Hawkeye Bow of the Boar",q=2,s="relic",l=63,st={sr=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=1}
+I["15296~12726"]={id=15296,n="Hawkeye Bow of the Wolf",q=2,s="relic",l=63,st={ag=6,sv=6},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=1}
+I["15296~12727"]={id=15296,n="Hawkeye Bow of the Tiger",q=2,s="relic",l=63,st={sr=6,ag=6},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=1}
+I["15296~12728"]={id=15296,n="Hawkeye Bow of Agility",q=2,s="relic",l=63,st={ag=9},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=1}
+I["15296~12729"]={id=15296,n="Hawkeye Bow of Intellect",q=2,s="relic",l=63,st={["in"]=9},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=1}
+I["15296~12730"]={id=15296,n="Hawkeye Bow of Spirit",q=2,s="relic",l=63,st={sv=9},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=1}
+I["15296~12731"]={id=15296,n="Hawkeye Bow of Stamina",q=2,s="relic",l=63,st={st=9},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=1}
+I["15296~12732"]={id=15296,n="Hawkeye Bow of Strength",q=2,s="relic",l=63,st={sr=9},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=1}
+I["15296~12733"]={id=15296,n="Hawkeye Bow of Power",q=2,s="relic",l=63,st={ap=18},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=1}
+I["15296~12736"]={id=15296,n="Hawkeye Bow of Defense",q=2,s="relic",l=63,st={df=6},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=1}
+I["15296~12740"]={id=15296,n="Hawkeye Bow of Arcane Protection",q=2,s="relic",l=63,st={st=6,rA=6},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=1}
+I["15296~12741"]={id=15296,n="Hawkeye Bow of Fire Protection",q=2,s="relic",l=63,st={st=6,rF=6},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=1}
+I["15296~12742"]={id=15296,n="Hawkeye Bow of Frost Protection",q=2,s="relic",l=63,st={st=6,rR=6},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=1}
+I["15296~12743"]={id=15296,n="Hawkeye Bow of Nature Protection",q=2,s="relic",l=63,st={st=6,rN=6},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=1}
+I["15296~12744"]={id=15296,n="Hawkeye Bow of Shadow Protection",q=2,s="relic",l=63,st={st=6,rS=6},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=1}
+I["15296~12751"]={id=15296,n="Hawkeye Bow of the Bandit",q=2,s="relic",l=63,st={ag=3,st=7,ap=7},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=1}
+I["15296~12752"]={id=15296,n="Hawkeye Bow of the Beast",q=2,s="relic",l=63,st={sr=3,ag=4,st=7},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=1}
+I["15296~12753"]={id=15296,n="Hawkeye Bow of the Champion",q=2,s="relic",l=63,st={sr=4,st=7,df=2},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=1}
+I["15324~12718"]={id=15324,n="Burnside Rifle of the Eagle",q=2,s="relic",l=56,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=3}
+I["15324~12719"]={id=15324,n="Burnside Rifle of the Whale",q=2,s="relic",l=56,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=3}
+I["15324~12720"]={id=15324,n="Burnside Rifle of the Owl",q=2,s="relic",l=56,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=3}
+I["15324~12721"]={id=15324,n="Burnside Rifle of the Monkey",q=2,s="relic",l=56,st={ag=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=3}
+I["15324~12722"]={id=15324,n="Burnside Rifle of the Bear",q=2,s="relic",l=56,st={sr=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=3}
+I["15324~12723"]={id=15324,n="Burnside Rifle of the Gorilla",q=2,s="relic",l=56,st={sr=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=3}
+I["15324~12724"]={id=15324,n="Burnside Rifle of the Falcon",q=2,s="relic",l=56,st={ag=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=3}
+I["15324~12725"]={id=15324,n="Burnside Rifle of the Boar",q=2,s="relic",l=56,st={sr=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=3}
+I["15324~12726"]={id=15324,n="Burnside Rifle of the Wolf",q=2,s="relic",l=56,st={ag=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=3}
+I["15324~12727"]={id=15324,n="Burnside Rifle of the Tiger",q=2,s="relic",l=56,st={sr=5,ag=5},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=3}
+I["15324~12728"]={id=15324,n="Burnside Rifle of Agility",q=2,s="relic",l=56,st={ag=8},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=3}
+I["15324~12729"]={id=15324,n="Burnside Rifle of Intellect",q=2,s="relic",l=56,st={["in"]=8},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=3}
+I["15324~12730"]={id=15324,n="Burnside Rifle of Spirit",q=2,s="relic",l=56,st={sv=8},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=3}
+I["15324~12731"]={id=15324,n="Burnside Rifle of Stamina",q=2,s="relic",l=56,st={st=8},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=3}
+I["15324~12732"]={id=15324,n="Burnside Rifle of Strength",q=2,s="relic",l=56,st={sr=8},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=3}
+I["15324~12733"]={id=15324,n="Burnside Rifle of Power",q=2,s="relic",l=56,st={ap=16},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=3}
+I["15324~12736"]={id=15324,n="Burnside Rifle of Defense",q=2,s="relic",l=56,st={df=5},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=3}
+I["15324~12740"]={id=15324,n="Burnside Rifle of Arcane Protection",q=2,s="relic",l=56,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=3}
+I["15324~12741"]={id=15324,n="Burnside Rifle of Fire Protection",q=2,s="relic",l=56,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=3}
+I["15324~12742"]={id=15324,n="Burnside Rifle of Frost Protection",q=2,s="relic",l=56,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=3}
+I["15324~12743"]={id=15324,n="Burnside Rifle of Nature Protection",q=2,s="relic",l=56,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=3}
+I["15324~12744"]={id=15324,n="Burnside Rifle of Shadow Protection",q=2,s="relic",l=56,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=3}
+I["15324~12751"]={id=15324,n="Burnside Rifle of the Bandit",q=2,s="relic",l=56,st={ag=3,st=6,ap=7},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=3}
+I["15324~12752"]={id=15324,n="Burnside Rifle of the Beast",q=2,s="relic",l=56,st={sr=3,ag=3,st=6},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=3}
+I["15324~12753"]={id=15324,n="Burnside Rifle of the Champion",q=2,s="relic",l=56,st={sr=3,st=6,df=2},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=3}
+I["15325~12718"]={id=15325,n="Sharpshooter Harquebus of the Eagle",q=2,s="relic",l=60,st={st=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12718,rt=3}
+I["15325~12719"]={id=15325,n="Sharpshooter Harquebus of the Whale",q=2,s="relic",l=60,st={st=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12719,rt=3}
+I["15325~12720"]={id=15325,n="Sharpshooter Harquebus of the Owl",q=2,s="relic",l=60,st={["in"]=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12720,rt=3}
+I["15325~12721"]={id=15325,n="Sharpshooter Harquebus of the Monkey",q=2,s="relic",l=60,st={ag=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12721,rt=3}
+I["15325~12722"]={id=15325,n="Sharpshooter Harquebus of the Bear",q=2,s="relic",l=60,st={sr=5,st=5},src="World drop or unconfirmed source",g="World drops",xs=12722,rt=3}
+I["15325~12723"]={id=15325,n="Sharpshooter Harquebus of the Gorilla",q=2,s="relic",l=60,st={sr=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12723,rt=3}
+I["15325~12724"]={id=15325,n="Sharpshooter Harquebus of the Falcon",q=2,s="relic",l=60,st={ag=5,["in"]=5},src="World drop or unconfirmed source",g="World drops",xs=12724,rt=3}
+I["15325~12725"]={id=15325,n="Sharpshooter Harquebus of the Boar",q=2,s="relic",l=60,st={sr=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12725,rt=3}
+I["15325~12726"]={id=15325,n="Sharpshooter Harquebus of the Wolf",q=2,s="relic",l=60,st={ag=5,sv=5},src="World drop or unconfirmed source",g="World drops",xs=12726,rt=3}
+I["15325~12727"]={id=15325,n="Sharpshooter Harquebus of the Tiger",q=2,s="relic",l=60,st={sr=5,ag=5},src="World drop or unconfirmed source",g="World drops",xs=12727,rt=3}
+I["15325~12728"]={id=15325,n="Sharpshooter Harquebus of Agility",q=2,s="relic",l=60,st={ag=8},src="World drop or unconfirmed source",g="World drops",xs=12728,rt=3}
+I["15325~12729"]={id=15325,n="Sharpshooter Harquebus of Intellect",q=2,s="relic",l=60,st={["in"]=8},src="World drop or unconfirmed source",g="World drops",xs=12729,rt=3}
+I["15325~12730"]={id=15325,n="Sharpshooter Harquebus of Spirit",q=2,s="relic",l=60,st={sv=8},src="World drop or unconfirmed source",g="World drops",xs=12730,rt=3}
+I["15325~12731"]={id=15325,n="Sharpshooter Harquebus of Stamina",q=2,s="relic",l=60,st={st=8},src="World drop or unconfirmed source",g="World drops",xs=12731,rt=3}
+I["15325~12732"]={id=15325,n="Sharpshooter Harquebus of Strength",q=2,s="relic",l=60,st={sr=8},src="World drop or unconfirmed source",g="World drops",xs=12732,rt=3}
+I["15325~12733"]={id=15325,n="Sharpshooter Harquebus of Power",q=2,s="relic",l=60,st={ap=16},src="World drop or unconfirmed source",g="World drops",xs=12733,rt=3}
+I["15325~12736"]={id=15325,n="Sharpshooter Harquebus of Defense",q=2,s="relic",l=60,st={df=5},src="World drop or unconfirmed source",g="World drops",xs=12736,rt=3}
+I["15325~12740"]={id=15325,n="Sharpshooter Harquebus of Arcane Protection",q=2,s="relic",l=60,st={st=5,rA=5},src="World drop or unconfirmed source",g="World drops",xs=12740,rt=3}
+I["15325~12741"]={id=15325,n="Sharpshooter Harquebus of Fire Protection",q=2,s="relic",l=60,st={st=5,rF=5},src="World drop or unconfirmed source",g="World drops",xs=12741,rt=3}
+I["15325~12742"]={id=15325,n="Sharpshooter Harquebus of Frost Protection",q=2,s="relic",l=60,st={st=5,rR=5},src="World drop or unconfirmed source",g="World drops",xs=12742,rt=3}
+I["15325~12743"]={id=15325,n="Sharpshooter Harquebus of Nature Protection",q=2,s="relic",l=60,st={st=5,rN=5},src="World drop or unconfirmed source",g="World drops",xs=12743,rt=3}
+I["15325~12744"]={id=15325,n="Sharpshooter Harquebus of Shadow Protection",q=2,s="relic",l=60,st={st=5,rS=5},src="World drop or unconfirmed source",g="World drops",xs=12744,rt=3}
+I["15325~12751"]={id=15325,n="Sharpshooter Harquebus of the Bandit",q=2,s="relic",l=60,st={ag=3,st=6,ap=7},src="World drop or unconfirmed source",g="World drops",xs=12751,rt=3}
+I["15325~12752"]={id=15325,n="Sharpshooter Harquebus of the Beast",q=2,s="relic",l=60,st={sr=3,ag=3,st=6},src="World drop or unconfirmed source",g="World drops",xs=12752,rt=3}
+I["15325~12753"]={id=15325,n="Sharpshooter Harquebus of the Champion",q=2,s="relic",l=60,st={sr=3,st=6,df=2},src="World drop or unconfirmed source",g="World drops",xs=12753,rt=3}
 I["15411"]={id=15411,n="Mark of Fordring",q=3,s="neck",l=63,st={ap=26,cr=1.0},src="Quest: In Dreams (Western Plaguelands)",g="Quests",r={ret=8,retshock=8}}
 I["15413"]={id=15413,n="Ornate Adamantium Breastplate",q=3,s="chest",l=63,st={sr=9,st=22,df=10,ar=657,ba=150},src="Quest: In Dreams (Western Plaguelands)",g="Quests",a=4,r={ehp=2,threat=5,custom=2,avoid=3}}
-I["15421"]={id=15421,n="Shroud of the Exile",q=3,s="back",l=63,st={st=7,["in"]=10,hl=12,sp=12,sv=7,ar=45},src="Quest: In Dreams (Western Plaguelands)",g="Quests",r={dungeon=3,threat=9,ret=15,retshock=9,holy=11,shock=3}}
+I["15418"]={id=15418,n="Shimmering Platinum Warhammer",q=3,s="mh",l=63,st={},src="Quest: In Dreams (Western Plaguelands)",g="Quests",wt=4,h=4}
+I["15421"]={id=15421,n="Shroud of the Exile",q=3,s="back",l=63,st={st=7,["in"]=10,hl=12,sp=12,sv=7,ar=45},src="Quest: In Dreams (Western Plaguelands)",g="Quests",r={dungeon=5,threat=9,ret=15,retshock=9,holy=14,shock=5}}
 I["15802"]={id=15802,n="Mooncloth Boots",q=3,s="feet",l=56,st={["in"]=14,hl=24,sp=8,sv=13,ar=55},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=9}}
-I["15806"]={id=15806,n="Mirah's Song",q=3,s="mh",l=61,st={sr=9,ag=9,h5=8},src="Quest: Kirtonos the Herald (Scholomance)",g="Quests",r={avoid=3}}
-I["15853"]={id=15853,n="Windreaper",q=3,s="mh",l=60,st={},src="Quest: Dawn's Gambit (Scholomance)",g="Quests"}
+I["15805"]={id=15805,n="Penelope's Rose",q=3,s="oh",l=61,st={["in"]=11,hl=22,sp=7,sv=10},src="Quest: Kirtonos the Herald (Scholomance)",g="Quests",wt=5,h=3,r={ret=15,retshock=14,holy=5}}
+I["15806"]={id=15806,n="Mirah's Song",q=3,s="mh",l=61,st={sr=9,ag=9,h5=8},src="Quest: Kirtonos the Herald (Scholomance)",g="Quests",wt=9,h=2,r={avoid=3}}
+I["15853"]={id=15853,n="Windreaper",q=3,s="mh",l=60,st={},src="Quest: Dawn's Gambit (Scholomance)",g="Quests",wt=1,h=2}
+I["15854"]={id=15854,n="Dancing Sliver",q=3,s="mh",l=60,st={["in"]=12,hl=68,sp=68,sv=29},src="Quest: Dawn's Gambit (Scholomance)",g="Quests",wt=8,h=4}
 I["15855"]={id=15855,n="Ring of Protection",q=3,s="finger",l=60,st={st=9,ba=150},src="Quest: Hidden Treasures (Eastern Plaguelands)",g="Quests",r={ehp=11,custom=13}}
 I["15856"]={id=15856,n="Archlight Talisman",q=3,s="neck",l=60,st={st=8,["in"]=10,hl=12,sp=12},src="Quest: Hidden Treasures (Eastern Plaguelands)",g="Quests",r={dungeon=4,threat=10,holy=12,shock=7}}
+I["15857"]={id=15857,n="Magebane Scion",q=3,s="oh",l=60,st={rA=10,rF=10,rR=10},src="Quest: Hidden Treasures (Eastern Plaguelands)",g="Quests",wt=5,h=3}
 I["15867"]={id=15867,n="Prismcharm",q=2,s="trinket",l=60,st={},src="Quest: Urok Doomhowl (Blackrock Spire)",g="Quests"}
 I["15873"]={id=15873,n="Ragged John's Neverending Cup",q=3,s="trinket",l=60,st={},src="Quest: Mother's Milk (Blackrock Spire)",g="Quests"}
+I["16004"]={id=16004,n="Dark Iron Rifle",q=3,s="relic",l=55,st={},src="Crafted: Engineering",g="Crafting",rt=3}
+I["16007"]={id=16007,n="Flawless Arcanite Rifle",q=3,s="relic",l=61,st={st=9},src="Crafted: Engineering",g="Crafting",rt=3}
 I["16022"]={id=16022,n="Arcanite Dragonling",q=3,s="trinket",l=60,st={},src="Crafted: Engineering",g="Crafting"}
+I["16039"]={id=16039,n="Ta'Kierthan Songblade",q=3,s="mh",l=59,st={sr=18,ag=18,sv=18},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
 I["16058"]={id=16058,n="Fordring's Seal",q=3,s="finger",l=63,st={st=5,["in"]=6,hl=37,sp=12},src="Quest: In Dreams (Western Plaguelands)",g="Quests",r={holy=2}}
 I["16309"]={id=16309,n="Drakefire Amulet",q=3,s="neck",l=63,st={st=10,rF=15},src="Quest: Drakefire Amulet (Blackrock Spire)",g="Quests"}
 I["16335"]={id=16335,n="Senior Sergeant's Insignia",q=3,s="neck",l=63,st={st=17,sv=7},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1}
 I["16337"]={id=16337,n="Sergeant Major's Cape",q=3,s="back",l=60,st={sr=8,ag=8,st=8,["in"]=8,sv=8,ar=43},src="PvP reward",g="PvP",pvp=1}
 I["16342"]={id=16342,n="Sergeant's Cape",q=3,s="back",l=63,st={st=17,ar=45,ba=70},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1}
-I["16345"]={id=16345,n="High Warlord's Blade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
-I["16409"]={id=16409,n="Knight-Lieutenant's Lamellar Sabatons",q=3,s="feet",l=63,st={sr=15,ag=6,st=16,["in"]=7,ar=452},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16410"]={id=16410,n="Knight-Lieutenant's Lamellar Gauntlets",q=3,s="hands",l=63,st={sr=15,st=16,ar=410},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16411"]={id=16411,n="Knight-Captain's Lamellar Cinch",q=3,s="waist",l=60,st={sr=9,st=15,["in"]=10,sv=9,ar=353},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16412"]={id=16412,n="Knight-Captain's Lamellar Armsplints",q=3,s="wrist",l=60,st={sr=7,st=13,["in"]=7,ar=274},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16433"]={id=16433,n="Knight-Captain's Lamellar Breastplate",q=3,s="chest",l=63,st={sr=9,ag=8,st=25,cr=1.0,ar=657},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16434"]={id=16434,n="Lieutenant Commander's Lamellar Headguard",q=3,s="head",l=63,st={sr=9,ag=8,st=31,ar=534},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16435"]={id=16435,n="Knight-Captain's Lamellar Leggings",q=3,s="legs",l=63,st={sr=7,st=13,cr=2.0,ar=575},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16436"]={id=16436,n="Lieutenant Commander's Lamellar Shoulders",q=3,s="shoulder",l=63,st={sr=12,ag=12,st=12,["in"]=7,sv=5,ar=493},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16469"]={id=16469,n="Marshal's Lamellar Armguards",q=4,s="wrist",l=65,st={sr=14,st=19,["in"]=4,ar=323},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16470"]={id=16470,n="Marshal's Lamellar Belt",q=4,s="waist",l=65,st={sr=8,ag=8,st=16,["in"]=16,sv=16,ar=415},src="PvP reward",g="PvP",pvp=1,a=4}
-I["16471"]={id=16471,n="Marshal's Lamellar Gloves",q=4,s="hands",l=71,st={sr=18,st=17,["in"]=16,cr=1.0,ar=502},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
-I["16472"]={id=16472,n="Marshal's Lamellar Boots",q=4,s="feet",l=71,st={sr=15,st=16,["in"]=15,hl=18,sp=18,ar=552,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
-I["16473"]={id=16473,n="Field Marshal's Lamellar Chestplate",q=4,s="chest",l=74,st={sr=21,st=21,["in"]=20,hl=25,sp=25,cr=1.0,ar=835,mp=5},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
-I["16474"]={id=16474,n="Field Marshal's Lamellar Faceguard",q=4,s="head",l=74,st={sr=21,st=21,["in"]=20,hl=25,sp=25,cr=1.0,ar=679,mp=5},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
-I["16475"]={id=16475,n="Marshal's Lamellar Legplates",q=4,s="legs",l=71,st={sr=20,st=20,["in"]=17,hl=27,sp=27,cr=1.0,ar=703},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
-I["16476"]={id=16476,n="Field Marshal's Lamellar Pauldrons",q=4,s="shoulder",l=74,st={sr=16,st=16,["in"]=15,hl=19,sp=19,ar=626,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4}
+I["16345"]={id=16345,n="High Warlord's Blade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=9,h=2}
+I["16367"]={id=16367,n="Knight-Captain's Silk Sash",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16369"]={id=16369,n="Knight-Lieutenant's Silk Boots",q=3,s="feet",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=61},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16370"]={id=16370,n="Knight-Captain's Silk Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=7,sv=3,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16391"]={id=16391,n="Knight-Lieutenant's Silk Gloves",q=3,s="hands",l=63,st={st=11,hl=21,sp=21,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16392"]={id=16392,n="Knight-Lieutenant's Leather Boots",q=3,s="feet",l=63,st={ag=11,st=18,ar=121},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16393"]={id=16393,n="Knight-Lieutenant's Dragonhide Footwraps",q=3,s="feet",l=63,st={sr=12,ag=5,st=12,["in"]=5,hl=14,sp=14,sv=5,ar=121},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16394"]={id=16394,n="Knight-Captain's Leather Bracers",q=3,s="wrist",l=60,st={ag=15,st=9,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16395"]={id=16395,n="Knight-Captain's Dragonhide Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=10,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16396"]={id=16396,n="Knight-Lieutenant's Leather Gauntlets",q=3,s="hands",l=63,st={ag=10,st=15,ap=32,ar=110},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16397"]={id=16397,n="Knight-Lieutenant's Dragonhide Gloves",q=3,s="hands",l=63,st={sr=12,ag=12,st=12,ar=110},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16398"]={id=16398,n="Knight-Captain's Leather Belt",q=3,s="waist",l=60,st={sr=9,ag=15,st=14,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16399"]={id=16399,n="Knight-Captain's Dragonhide Girdle",q=3,s="waist",l=60,st={sr=5,st=10,["in"]=15,sv=8,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16400"]={id=16400,n="Knight-Captain's Chain Girdle",q=3,s="waist",l=60,st={ag=14,st=15,["in"]=9,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16401"]={id=16401,n="Knight-Lieutenant's Chain Boots",q=3,s="feet",l=63,st={ag=10,st=17,dg=1.0,ar=255},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16402"]={id=16402,n="Knight-Captain's Chain Armguards",q=3,s="wrist",l=60,st={sr=5,ag=17,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16403"]={id=16403,n="Knight-Lieutenant's Chain Gauntlets",q=3,s="hands",l=63,st={ag=11,st=18,ar=231},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16405"]={id=16405,n="Knight-Lieutenant's Plate Boots",q=3,s="feet",l=63,st={sr=8,ag=5,st=23,ar=452},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16406"]={id=16406,n="Knight-Lieutenant's Plate Gauntlets",q=3,s="hands",l=63,st={sr=16,st=15,ar=410},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16409"]={id=16409,n="Knight-Lieutenant's Lamellar Sabatons",q=3,s="feet",l=63,st={sr=15,ag=6,st=16,["in"]=7,ar=452},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16410"]={id=16410,n="Knight-Lieutenant's Lamellar Gauntlets",q=3,s="hands",l=63,st={sr=15,st=16,ar=410},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16411"]={id=16411,n="Knight-Captain's Lamellar Cinch",q=3,s="waist",l=60,st={sr=9,st=15,["in"]=10,sv=9,ar=353},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16412"]={id=16412,n="Knight-Captain's Lamellar Armsplints",q=3,s="wrist",l=60,st={sr=7,st=13,["in"]=7,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16413"]={id=16413,n="Knight-Captain's Silk Raiment",q=3,s="chest",l=63,st={st=20,["in"]=20,cr=1.0,ar=89},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16414"]={id=16414,n="Knight-Captain's Silk Leggings",q=3,s="legs",l=63,st={st=16,["in"]=13,hl=19,sp=19,sv=16,ar=78},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16415"]={id=16415,n="Lieutenant Commander's Silk Spaulders",q=3,s="shoulder",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=67},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16416"]={id=16416,n="Lieutenant Commander's Crown",q=3,s="head",l=63,st={st=16,["in"]=16,sv=16,cr=1.0,ar=73},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16417"]={id=16417,n="Knight-Captain's Leather Armor",q=3,s="chest",l=63,st={ag=13,st=25,cr=1.0,ar=176},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16418"]={id=16418,n="Lieutenant Commander's Leather Veil",q=3,s="head",l=63,st={st=26,ap=12,hi=1.0,dg=1.0,ar=143},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16419"]={id=16419,n="Knight-Captain's Leather Legguards",q=3,s="legs",l=63,st={sr=7,st=13,cr=2.0,ar=154},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16420"]={id=16420,n="Lieutenant Commander's Leather Spaulders",q=3,s="shoulder",l=63,st={ag=7,st=23,ap=12,ar=132},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16421"]={id=16421,n="Knight-Captain's Dragonhide Tunic",q=3,s="chest",l=63,st={sr=13,ag=9,st=14,["in"]=8,hl=16,sp=16,cr=1.0,ar=176},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16422"]={id=16422,n="Knight-Captain's Dragonhide Leggings",q=3,s="legs",l=63,st={sr=12,ag=12,st=12,["in"]=9,sv=12,ap=18,dg=1.0,ar=154},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16423"]={id=16423,n="Lieutenant Commander's Dragonhide Epaulets",q=3,s="shoulder",l=63,st={sr=10,ag=10,st=10,["in"]=6,hl=8,sp=8,sv=10,ar=132},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16424"]={id=16424,n="Lieutenant Commander's Dragonhide Shroud",q=3,s="head",l=63,st={sr=11,ag=11,st=16,["in"]=11,hl=13,sp=13,sv=9,ap=16,ar=143},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16425"]={id=16425,n="Knight-Captain's Chain Hauberk",q=3,s="chest",l=63,st={ag=16,st=18,ap=26,cr=1.0,ar=370},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16426"]={id=16426,n="Knight-Captain's Chain Leggings",q=3,s="legs",l=63,st={ag=18,st=17,cr=1.0,dg=1.0,ar=324},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16427"]={id=16427,n="Lieutenant Commander's Chain Pauldrons",q=3,s="shoulder",l=63,st={ag=10,st=20,ap=12,ar=278},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16428"]={id=16428,n="Lieutenant Commander's Chain Helmet",q=3,s="head",l=63,st={ag=15,st=24,["in"]=10,ap=12,ar=301},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16429"]={id=16429,n="Lieutenant Commander's Plate Helm",q=3,s="head",l=63,st={sr=9,ag=8,st=31,ar=534},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16430"]={id=16430,n="Knight-Captain's Plate Chestguard",q=3,s="chest",l=63,st={sr=9,ag=6,st=25,cr=1.0,ar=657},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16431"]={id=16431,n="Knight-Captain's Plate Leggings",q=3,s="legs",l=63,st={sr=7,st=13,cr=2.0,ar=575},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16432"]={id=16432,n="Lieutenant Commander's Plate Pauldrons",q=3,s="shoulder",l=63,st={sr=7,ag=6,st=23,ar=493},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16433"]={id=16433,n="Knight-Captain's Lamellar Breastplate",q=3,s="chest",l=63,st={sr=9,ag=8,st=25,cr=1.0,ar=657},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16434"]={id=16434,n="Lieutenant Commander's Lamellar Headguard",q=3,s="head",l=63,st={sr=9,ag=8,st=31,ar=534},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16435"]={id=16435,n="Knight-Captain's Lamellar Leggings",q=3,s="legs",l=63,st={sr=7,st=13,cr=2.0,ar=575},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16436"]={id=16436,n="Lieutenant Commander's Lamellar Shoulders",q=3,s="shoulder",l=63,st={sr=12,ag=12,st=12,["in"]=7,sv=5,ar=493},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16437"]={id=16437,n="Marshal's Silk Footwraps",q=4,s="feet",l=71,st={st=23,["in"]=14,hl=21,sp=21,sv=6,hi=1.0,ar=75,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16438"]={id=16438,n="Marshal's Silk Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16439"]={id=16439,n="Marshal's Silk Sash",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16440"]={id=16440,n="Marshal's Silk Gloves",q=4,s="hands",l=71,st={st=22,["in"]=12,hl=27,sp=27,sv=5,ar=68,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16441"]={id=16441,n="Field Marshal's Coronet",q=4,s="head",l=74,st={st=28,["in"]=17,hl=33,sp=33,sv=6,cr=1.0,ar=92,ba=70},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16442"]={id=16442,n="Marshal's Silk Leggings",q=4,s="legs",l=71,st={st=26,["in"]=20,hl=30,sp=30,sv=10,cr=1.0,ar=95,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16443"]={id=16443,n="Field Marshal's Silk Vestments",q=4,s="chest",l=74,st={st=28,["in"]=17,hl=33,sp=33,sv=6,cr=1.0,ar=113,ba=70},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16444"]={id=16444,n="Field Marshal's Silk Spaulders",q=4,s="shoulder",l=74,st={st=21,["in"]=15,hl=25,sp=25,sv=5,ar=85,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16445"]={id=16445,n="Marshal's Dragonhide Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16446"]={id=16446,n="Marshal's Leather Footguards",q=4,s="feet",l=71,st={ag=22,st=25,ar=146,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16447"]={id=16447,n="Marshal's Dragonhide Waistguard",q=4,s="waist",l=65,st={st=18,["in"]=25,sv=10,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16448"]={id=16448,n="Marshal's Dragonhide Gauntlets",q=4,s="hands",l=71,st={sr=20,ag=19,st=15,hl=12,sp=12,ar=133,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16449"]={id=16449,n="Field Marshal's Dragonhide Spaulders",q=4,s="shoulder",l=74,st={sr=14,ag=14,st=13,["in"]=11,hl=18,sp=18,sv=11,ar=165,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16450"]={id=16450,n="Marshal's Dragonhide Legguards",q=4,s="legs",l=71,st={sr=24,ag=18,st=18,["in"]=15,sv=13,cr=1.0,ar=186,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16451"]={id=16451,n="Field Marshal's Dragonhide Helmet",q=4,s="head",l=74,st={sr=20,ag=19,st=19,["in"]=15,hl=18,sp=18,sv=7,cr=1.0,ar=179,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16452"]={id=16452,n="Field Marshal's Dragonhide Breastplate",q=4,s="chest",l=74,st={sr=25,ag=14,st=19,["in"]=13,hl=21,sp=21,cr=1.0,ar=220,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16453"]={id=16453,n="Field Marshal's Leather Chestpiece",q=4,s="chest",l=74,st={ag=26,st=31,hi=1.0,cr=1.0,ar=220,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16454"]={id=16454,n="Marshal's Leather Handgrips",q=4,s="hands",l=71,st={ag=20,st=23,cr=1.0,ar=133,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16455"]={id=16455,n="Field Marshal's Leather Mask",q=4,s="head",l=74,st={ag=27,st=31,hi=1.0,cr=1.0,ar=179,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16456"]={id=16456,n="Marshal's Leather Leggings",q=4,s="legs",l=71,st={ag=27,st=27,hi=2.0,cr=1.0,ar=186,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16457"]={id=16457,n="Field Marshal's Leather Epaulets",q=4,s="shoulder",l=74,st={ag=21,st=27,hi=1.0,ar=165,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16458"]={id=16458,n="Marshal's Leather Cinch",q=4,s="waist",l=65,st={sr=26,ag=15,st=11,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16459"]={id=16459,n="Marshal's Dragonhide Boots",q=4,s="feet",l=71,st={sr=18,ag=11,st=14,["in"]=10,hl=16,sp=16,sv=10,ar=146,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16460"]={id=16460,n="Marshal's Leather Armsplints",q=4,s="wrist",l=65,st={sr=10,ag=19,st=10,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16461"]={id=16461,n="Marshal's Chain Bracers",q=4,s="wrist",l=65,st={ag=20,st=10,["in"]=7,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16462"]={id=16462,n="Marshal's Chain Boots",q=4,s="feet",l=71,st={ag=26,st=20,["in"]=9,hi=1.0,ar=311,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16463"]={id=16463,n="Marshal's Chain Grips",q=4,s="hands",l=71,st={ag=21,st=20,["in"]=4,cr=1.0,ar=283,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16464"]={id=16464,n="Marshal's Chain Girdle",q=4,s="waist",l=65,st={sr=5,ag=18,st=18,["in"]=18,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16465"]={id=16465,n="Field Marshal's Chain Helm",q=4,s="head",l=74,st={ag=34,st=28,["in"]=12,cr=1.0,ar=382,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16466"]={id=16466,n="Field Marshal's Chain Breastplate",q=4,s="chest",l=74,st={ag=34,st=28,["in"]=12,cr=1.0,ar=470,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16467"]={id=16467,n="Marshal's Chain Legguards",q=4,s="legs",l=71,st={ag=34,st=27,["in"]=12,cr=1.0,ar=396,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16468"]={id=16468,n="Field Marshal's Chain Spaulders",q=4,s="shoulder",l=74,st={ag=26,st=21,["in"]=10,hi=1.0,ar=353,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16469"]={id=16469,n="Marshal's Lamellar Armguards",q=4,s="wrist",l=65,st={sr=14,st=19,["in"]=4,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16470"]={id=16470,n="Marshal's Lamellar Belt",q=4,s="waist",l=65,st={sr=8,ag=8,st=16,["in"]=16,sv=16,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["16471"]={id=16471,n="Marshal's Lamellar Gloves",q=4,s="hands",l=71,st={sr=18,st=17,["in"]=16,cr=1.0,ar=502},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16472"]={id=16472,n="Marshal's Lamellar Boots",q=4,s="feet",l=71,st={sr=15,st=16,["in"]=15,hl=18,sp=18,ar=552,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16473"]={id=16473,n="Field Marshal's Lamellar Chestplate",q=4,s="chest",l=74,st={sr=21,st=21,["in"]=20,hl=25,sp=25,cr=1.0,ar=835,mp=5},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16474"]={id=16474,n="Field Marshal's Lamellar Faceguard",q=4,s="head",l=74,st={sr=21,st=21,["in"]=20,hl=25,sp=25,cr=1.0,ar=679,mp=5},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16475"]={id=16475,n="Marshal's Lamellar Legplates",q=4,s="legs",l=71,st={sr=20,st=20,["in"]=17,hl=27,sp=27,cr=1.0,ar=703},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16476"]={id=16476,n="Field Marshal's Lamellar Pauldrons",q=4,s="shoulder",l=74,st={sr=16,st=16,["in"]=15,hl=19,sp=19,ar=626,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"PALADIN"}}
+I["16477"]={id=16477,n="Field Marshal's Plate Armor",q=4,s="chest",l=74,st={sr=16,ag=14,st=33,cr=1.0,ar=835,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16478"]={id=16478,n="Field Marshal's Plate Helm",q=4,s="head",l=74,st={sr=28,st=34,cr=1.0,ar=679,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16479"]={id=16479,n="Marshal's Plate Legguards",q=4,s="legs",l=71,st={sr=20,st=28,hi=1.0,cr=2.0,ar=703,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16480"]={id=16480,n="Field Marshal's Plate Shoulderguards",q=4,s="shoulder",l=74,st={sr=18,ag=16,st=23,hi=1.0,ar=626},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16481"]={id=16481,n="Marshal's Plate Bracers",q=4,s="wrist",l=65,st={sr=17,ag=7,st=17,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16482"]={id=16482,n="Marshal's Plate Girdle",q=4,s="waist",l=65,st={sr=25,ag=12,st=15,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16483"]={id=16483,n="Marshal's Plate Boots",q=4,s="feet",l=71,st={sr=18,ag=12,st=24,hi=1.0,ar=552,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16484"]={id=16484,n="Marshal's Plate Gauntlets",q=4,s="hands",l=71,st={sr=20,st=23,cr=1.0,ar=502,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16486"]={id=16486,n="First Sergeant's Silk Cuffs",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=39},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1,a=1,c={"PRIEST","MAGE","WARLOCK"}}
+I["16488"]={id=16488,n="Legionnaire's Silk Belt",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16493"]={id=16493,n="Legionnaire's Dragonhide Armguards",q=3,s="wrist",l=60,st={st=14,["in"]=10,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16494"]={id=16494,n="Blood Guard's Dragonhide Boots",q=3,s="feet",l=63,st={sr=12,ag=5,st=12,["in"]=5,hl=14,sp=14,sv=5,ar=121},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16495"]={id=16495,n="Legionnaire's Dragonhide Waistband",q=3,s="waist",l=60,st={sr=5,st=10,["in"]=15,sv=8,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16496"]={id=16496,n="Blood Guard's Dragonhide Gauntlets",q=3,s="hands",l=63,st={sr=12,ag=12,st=12,ar=110},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16497"]={id=16497,n="First Sergeant's Leather Armguards",q=3,s="wrist",l=63,st={ag=7,st=17,ar=77},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16500"]={id=16500,n="Legionnaire's Leather Girdle",q=3,s="waist",l=60,st={sr=9,ag=15,st=14,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16501"]={id=16501,n="Champion's Dragonhide Spaulders",q=3,s="shoulder",l=63,st={sr=10,ag=10,st=10,["in"]=6,hl=8,sp=8,sv=10,ar=132},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16502"]={id=16502,n="Legionnaire's Dragonhide Trousers",q=3,s="legs",l=63,st={sr=12,ag=12,st=12,["in"]=9,sv=12,ap=18,dg=1.0,ar=154},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16503"]={id=16503,n="Champion's Dragonhide Helm",q=3,s="head",l=63,st={sr=11,ag=11,st=16,["in"]=11,hl=13,sp=13,sv=9,ap=16,ar=143},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16504"]={id=16504,n="Legionnaire's Dragonhide Breastplate",q=3,s="chest",l=63,st={sr=13,ag=9,st=14,["in"]=8,hl=16,sp=16,cr=1.0,ar=176},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16509"]={id=16509,n="Blood Guard's Plate Boots",q=3,s="feet",l=63,st={sr=8,ag=5,st=23,ar=452},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16510"]={id=16510,n="Blood Guard's Plate Gloves",q=3,s="hands",l=63,st={sr=16,st=15,ar=410},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16513"]={id=16513,n="Legionnaire's Plate Armor",q=3,s="chest",l=63,st={sr=9,ag=6,st=25,cr=1.0,ar=657},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16514"]={id=16514,n="Champion's Plate Headguard",q=3,s="head",l=63,st={sr=9,ag=8,st=31,ar=534},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16515"]={id=16515,n="Legionnaire's Plate Legguards",q=3,s="legs",l=63,st={sr=7,st=13,cr=2.0,ar=575},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16516"]={id=16516,n="Champion's Plate Pauldrons",q=3,s="shoulder",l=63,st={sr=7,ag=6,st=23,ar=493},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16517"]={id=16517,n="Legionnaire's Chain Bracers",q=3,s="wrist",l=60,st={sr=5,ag=17,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16518"]={id=16518,n="Blood Guard's Mail Walkers",q=3,s="feet",l=63,st={st=14,["in"]=10,hl=14,sp=14,ar=255},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16519"]={id=16519,n="Blood Guard's Mail Grips",q=3,s="hands",l=63,st={sr=6,st=15,["in"]=7,hl=19,sp=19,ar=231},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16521"]={id=16521,n="Champion's Mail Helm",q=3,s="head",l=63,st={sr=8,st=25,["in"]=9,cr=1.0,ar=301},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16522"]={id=16522,n="Legionnaire's Mail Chestpiece",q=3,s="chest",l=63,st={st=20,["in"]=20,cr=1.0,ar=370},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16523"]={id=16523,n="Legionnaire's Mail Leggings",q=3,s="legs",l=63,st={ag=5,st=20,["in"]=11,hl=25,sp=25,ar=324},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16524"]={id=16524,n="Champion's Mail Shoulders",q=3,s="shoulder",l=63,st={sr=5,ag=5,st=16,["in"]=15,hl=6,sp=6,ar=278},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16525"]={id=16525,n="Legionnaire's Chain Breastplate",q=3,s="chest",l=63,st={ag=16,st=18,ap=26,cr=1.0,ar=370},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16527"]={id=16527,n="Legionnaire's Chain Leggings",q=3,s="legs",l=63,st={ag=18,st=17,cr=1.0,dg=1.0,ar=324},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16528"]={id=16528,n="Champion's Chain Pauldrons",q=3,s="shoulder",l=63,st={ag=10,st=20,ap=12,ar=278},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16529"]={id=16529,n="Legionnaire's Chain Girdle",q=3,s="waist",l=60,st={ag=14,st=15,["in"]=9,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16530"]={id=16530,n="Blood Guard's Chain Gauntlets",q=3,s="hands",l=63,st={ag=11,st=18,ar=231},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16531"]={id=16531,n="Blood Guard's Chain Boots",q=3,s="feet",l=63,st={ag=10,st=17,dg=1.0,ar=255},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16532"]={id=16532,n="First Sergeant's Mail Wristguards",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=162},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1,a=3,c={"HUNTER","SHAMAN"}}
+I["16533"]={id=16533,n="Warlord's Silk Cowl",q=4,s="head",l=74,st={st=28,["in"]=17,hl=33,sp=33,sv=6,cr=1.0,ar=92,ba=70},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16534"]={id=16534,n="General's Silk Trousers",q=4,s="legs",l=71,st={st=26,["in"]=20,hl=30,sp=30,sv=10,cr=1.0,ar=95,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16535"]={id=16535,n="Warlord's Silk Raiment",q=4,s="chest",l=74,st={st=28,["in"]=17,hl=33,sp=33,sv=6,cr=1.0,ar=113,ba=70},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16536"]={id=16536,n="Warlord's Silk Amice",q=4,s="shoulder",l=74,st={st=21,["in"]=15,hl=25,sp=25,sv=5,ar=85,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16537"]={id=16537,n="General's Silk Sash",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16538"]={id=16538,n="General's Silk Cuffs",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["16539"]={id=16539,n="General's Silk Boots",q=4,s="feet",l=71,st={st=23,["in"]=14,hl=21,sp=21,sv=6,hi=1.0,ar=75,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16540"]={id=16540,n="General's Silk Handguards",q=4,s="hands",l=71,st={st=22,["in"]=12,hl=27,sp=27,sv=5,ar=68,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["16541"]={id=16541,n="Warlord's Plate Armor",q=4,s="chest",l=74,st={sr=16,ag=14,st=33,cr=1.0,ar=835,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16542"]={id=16542,n="Warlord's Plate Headpiece",q=4,s="head",l=74,st={sr=28,st=34,cr=1.0,ar=679,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16543"]={id=16543,n="General's Plate Leggings",q=4,s="legs",l=71,st={sr=20,st=28,hi=1.0,cr=2.0,ar=703,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16544"]={id=16544,n="Warlord's Plate Shoulders",q=4,s="shoulder",l=74,st={sr=18,ag=16,st=23,hi=1.0,ar=626},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16545"]={id=16545,n="General's Plate Boots",q=4,s="feet",l=71,st={sr=18,ag=12,st=24,hi=1.0,ar=552,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16546"]={id=16546,n="General's Plate Armguards",q=4,s="wrist",l=65,st={sr=17,ag=7,st=17,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16547"]={id=16547,n="General's Plate Girdle",q=4,s="waist",l=65,st={sr=25,ag=12,st=15,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["16548"]={id=16548,n="General's Plate Gauntlets",q=4,s="hands",l=71,st={sr=20,st=23,cr=1.0,ar=502,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,c={"WARRIOR"}}
+I["16549"]={id=16549,n="Warlord's Dragonhide Hauberk",q=4,s="chest",l=74,st={sr=25,ag=14,st=19,["in"]=13,hl=21,sp=21,cr=1.0,ar=220,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16550"]={id=16550,n="Warlord's Dragonhide Helmet",q=4,s="head",l=74,st={sr=20,ag=19,st=19,["in"]=15,hl=18,sp=18,sv=7,cr=1.0,ar=179,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16551"]={id=16551,n="Warlord's Dragonhide Epaulets",q=4,s="shoulder",l=74,st={sr=14,ag=14,st=13,["in"]=11,hl=18,sp=18,sv=11,ar=165,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16552"]={id=16552,n="General's Dragonhide Leggings",q=4,s="legs",l=71,st={sr=24,ag=18,st=18,["in"]=15,sv=13,cr=1.0,ar=186,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16553"]={id=16553,n="General's Dragonhide Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16554"]={id=16554,n="General's Dragonhide Boots",q=4,s="feet",l=71,st={sr=18,ag=11,st=14,["in"]=10,hl=16,sp=16,sv=10,ar=146,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16555"]={id=16555,n="General's Dragonhide Gloves",q=4,s="hands",l=71,st={sr=20,ag=19,st=15,hl=12,sp=12,ar=133,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["16556"]={id=16556,n="General's Dragonhide Belt",q=4,s="waist",l=65,st={st=18,["in"]=25,sv=10,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["16557"]={id=16557,n="General's Leather Girdle",q=4,s="waist",l=65,st={sr=26,ag=15,st=11,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16558"]={id=16558,n="General's Leather Treads",q=4,s="feet",l=71,st={ag=22,st=25,ar=146,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16559"]={id=16559,n="General's Leather Armsplints",q=4,s="wrist",l=65,st={sr=10,ag=19,st=10,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["16560"]={id=16560,n="General's Leather Mitts",q=4,s="hands",l=71,st={ag=20,st=23,cr=1.0,ar=133,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16561"]={id=16561,n="Warlord's Leather Helm",q=4,s="head",l=74,st={ag=27,st=31,hi=1.0,cr=1.0,ar=179,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16562"]={id=16562,n="Warlord's Leather Spaulders",q=4,s="shoulder",l=74,st={ag=21,st=27,hi=1.0,ar=165,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16563"]={id=16563,n="Warlord's Leather Breastplate",q=4,s="chest",l=74,st={ag=26,st=31,hi=1.0,cr=1.0,ar=220,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16564"]={id=16564,n="General's Leather Legguards",q=4,s="legs",l=71,st={ag=27,st=27,hi=2.0,cr=1.0,ar=186,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["16565"]={id=16565,n="Warlord's Chain Chestpiece",q=4,s="chest",l=74,st={ag=34,st=28,["in"]=12,cr=1.0,ar=470,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16566"]={id=16566,n="Warlord's Chain Helmet",q=4,s="head",l=74,st={ag=34,st=28,["in"]=12,cr=1.0,ar=382,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16567"]={id=16567,n="General's Chain Legguards",q=4,s="legs",l=71,st={ag=34,st=27,["in"]=12,cr=1.0,ar=396,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16568"]={id=16568,n="Warlord's Chain Shoulders",q=4,s="shoulder",l=74,st={ag=26,st=21,["in"]=10,hi=1.0,ar=353,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16569"]={id=16569,n="General's Chain Sabatons",q=4,s="feet",l=71,st={ag=26,st=20,["in"]=9,hi=1.0,ar=311,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16570"]={id=16570,n="General's Chain Wristguards",q=4,s="wrist",l=65,st={ag=20,st=10,["in"]=7,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16571"]={id=16571,n="General's Chain Gloves",q=4,s="hands",l=71,st={ag=21,st=20,["in"]=4,cr=1.0,ar=283,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"HUNTER"}}
+I["16572"]={id=16572,n="General's Chain Girdle",q=4,s="waist",l=65,st={sr=5,ag=18,st=18,["in"]=18,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["16573"]={id=16573,n="General's Mail Boots",q=4,s="feet",l=71,st={st=18,["in"]=17,hl=20,sp=20,ar=311,mp=5},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16574"]={id=16574,n="General's Mail Gauntlets",q=4,s="hands",l=71,st={sr=17,st=18,["in"]=17,cr=1.0,ar=283,ba=70},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16575"]={id=16575,n="General's Mail Waistband",q=4,s="waist",l=65,st={sr=5,st=15,["in"]=25,sv=10,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16576"]={id=16576,n="General's Mail Bracers",q=4,s="wrist",l=65,st={st=19,["in"]=10,sv=10,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["16577"]={id=16577,n="Warlord's Mail Armor",q=4,s="chest",l=74,st={sr=9,st=35,["in"]=20,hl=9,sp=9,cr=1.0,ar=470},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16578"]={id=16578,n="Warlord's Mail Helm",q=4,s="head",l=74,st={sr=11,st=35,["in"]=19,hl=9,sp=9,cr=1.0,ar=382},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16579"]={id=16579,n="General's Mail Leggings",q=4,s="legs",l=71,st={st=23,["in"]=23,hl=27,sp=27,cr=1.0,ar=396},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16580"]={id=16580,n="Warlord's Mail Spaulders",q=4,s="shoulder",l=74,st={sr=17,ag=9,st=18,["in"]=18,hl=16,sp=16,ar=353},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,c={"SHAMAN"}}
+I["16622"]={id=16622,n="Thornflinger",q=2,s="relic",l=57,st={ag=8},src="Quest: Wildkin of Elune (Winterspring)",g="Quests",rt=1}
 I["16666"]={id=16666,n="Vest of Elements",q=3,s="chest",l=63,st={st=13,["in"]=20,hl=23,sp=23,ar=370},src="Upper Blackrock Spire · General Drakkisath · 9.6%",g="Upper Blackrock Spire",p=9.6,k=10900,a=3,set="The Elements",r={shock=5}}
 I["16667"]={id=16667,n="Coif of Elements",q=3,s="head",l=62,st={sr=7,st=13,["in"]=23,hl=12,sp=12,sv=12,ar=297},src="Scholomance · Darkmaster Gandling · 9.1%",g="Scholomance",p=9.1,k=9075,a=3,set="The Elements"}
 I["16668"]={id=16668,n="Kilt of Elements",q=3,s="legs",l=61,st={st=7,["in"]=15,hl=14,sp=14,sv=20,ar=315},src="Stratholme Dead · Baron Rivendare · 10%",g="Stratholme Dead",p=10,k=9686,a=3,set="The Elements"}
@@ -705,22 +1270,90 @@ I["16734"]={id=16734,n="Boots of Valor",q=3,s="feet",l=59,st={sr=9,ag=5,st=20,df
 I["16735"]={id=16735,n="Bracers of Valor",q=3,s="wrist",l=57,st={sr=7,ag=3,st=14,sv=2,df=2,ar=261},src="Blackrock Spire · Trash",g="Blackrock Spire",a=4,set="Battlegear of Valor",r={ehp=3,threat=10,custom=6,avoid=8}}
 I["16736"]={id=16736,n="Belt of Valor",q=3,s="waist",l=58,st={sr=14,ag=7,st=12,sv=4,df=6,ar=341},src="Blackrock Spire · Trash",g="Blackrock Spire",a=4,set="Battlegear of Valor",r={ehp=10,threat=15,custom=4,avoid=4}}
 I["16737"]={id=16737,n="Gauntlets of Valor",q=3,s="hands",l=59,st={sr=17,ag=3,st=10,sv=8,df=4,ar=386},src="Stratholme Dead · Ramstein the Gorger · 16%",g="Stratholme Dead",p=16,k=7530,a=4,set="Battlegear of Valor",r={custom=11,avoid=14}}
+I["16979"]={id=16979,n="Flarecore Gloves",q=4,s="hands",l=62,st={st=10,["in"]=14,ar=60,rF=25},src="Crafted: Tailoring",g="Crafting",raid=1,a=1,c={"PRIEST","MAGE","WARLOCK"}}
 I["16980"]={id=16980,n="Flarecore Mantle",q=4,s="shoulder",l=61,st={st=9,["in"]=10,sv=10,ar=71,rF=24},src="Crafted: Tailoring",g="Crafting",raid=1,a=1}
 I["16982"]={id=16982,n="Corehound Boots",q=4,s="feet",l=59,st={ag=13,st=10,ar=126,rF=24},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
 I["16983"]={id=16983,n="Molten Helm",q=4,s="head",l=60,st={st=16,dg=1.0,ar=150,rF=29},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
 I["16984"]={id=16984,n="Black Dragonscale Boots",q=4,s="feet",l=61,st={st=10,ap=28,ar=270,rF=24},src="Crafted: Leatherworking",g="Crafting",raid=1,a=3}
 I["16988"]={id=16988,n="Fiery Chain Shoulders",q=4,s="shoulder",l=62,st={st=10,["in"]=14,ar=299,rF=25},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=3}
 I["16989"]={id=16989,n="Fiery Chain Girdle",q=4,s="waist",l=59,st={st=10,["in"]=9,sv=8,ar=214,rF=24},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=3}
-I["16998"]={id=16998,n="Sacred Protector",q=3,s="oh",l=62,st={st=15,["in"]=10,bv=39,ar=2121},src="Quest: The Scarlet Oracle, Demetria (Eastern Plaguelands)",g="Quests",r={dungeon=8,ehp=4,threat=5,custom=9,ret=12,retshock=11,holy=11,shock=11}}
+I["16992"]={id=16992,n="Smokey's Explosive Launcher",q=2,s="relic",l=60,st={rF=8},src="Quest: When Smokey Sings, I Get Violent (Eastern Plaguelands)",g="Quests",rt=3}
+I["16993"]={id=16993,n="Smokey's Fireshooter",q=2,s="relic",l=60,st={rF=8},src="Quest: When Smokey Sings, I Get Violent (Eastern Plaguelands)",g="Quests",rt=5}
+I["16996"]={id=16996,n="Gorewood Bow",q=3,s="relic",l=62,st={sr=2,ag=3,st=9},src="Quest: The Scarlet Oracle, Demetria (Eastern Plaguelands)",g="Quests",rt=1}
+I["16997"]={id=16997,n="Stormrager",q=3,s="relic",l=62,st={st=8,["in"]=5},src="Quest: The Scarlet Oracle, Demetria (Eastern Plaguelands)",g="Quests",rt=5}
+I["16998"]={id=16998,n="Sacred Protector",q=3,s="oh",l=62,st={st=15,["in"]=10,bv=39,ar=2121},src="Quest: The Scarlet Oracle, Demetria (Eastern Plaguelands)",g="Quests",wt=7,h=3,r={dungeon=8,ehp=4,threat=5,custom=9}}
 I["17001"]={id=17001,n="Elemental Circle",q=3,s="finger",l=62,st={rF=13,rR=13},src="Quest: Ramstein (Stratholme)",g="Quests"}
 I["17013"]={id=17013,n="Dark Iron Leggings",q=4,s="legs",l=60,st={st=14,ar=598,ba=180,rF=30},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4}
 I["17014"]={id=17014,n="Dark Iron Bracers",q=4,s="wrist",l=59,st={st=7,ar=294,ba=100,rF=18},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4}
-I["17015"]={id=17015,n="Dark Iron Reaver",q=3,s="mh",l=65,st={st=10,rF=6},src="Crafted: Blacksmithing",g="Crafting",raid=1}
-I["17016"]={id=17016,n="Dark Iron Destroyer",q=3,s="mh",l=65,st={sr=10,rF=6},src="Crafted: Blacksmithing",g="Crafting",raid=1}
+I["17015"]={id=17015,n="Dark Iron Reaver",q=3,s="mh",l=65,st={st=10,rF=6},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=9,h=2}
+I["17016"]={id=17016,n="Dark Iron Destroyer",q=3,s="mh",l=65,st={sr=10,rF=6},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=1,h=2}
 I["17044"]={id=17044,n="Will of the Martyr",q=3,s="neck",l=61,st={st=10,ap=30},src="Quest: Aurius' Reckoning (Stratholme)",g="Quests"}
 I["17045"]={id=17045,n="Blood of the Martyr",q=3,s="finger",l=61,st={st=10,["in"]=10,hl=12,sp=12},src="Quest: Aurius' Reckoning (Stratholme)",g="Quests",r={dungeon=12}}
 I["17061"]={id=17061,n="Juno's Shadow",q=3,s="back",l=58,st={st=8,["in"]=5,ar=41,rS=15},src="Stratholme · Trash",g="Stratholme"}
+I["17073"]={id=17073,n="Earthshaker",q=4,s="mh",l=66,st={ap=22},src="Molten Core · Magmadar",g="Molten Core",raid=1,wt=4,h=4}
 I["17111"]={id=17111,n="Blazefury Medallion",q=4,s="neck",l=68,st={ag=13,st=14,rF=12},src="World drop or unconfirmed source",g="World drops",raid=1}
+I["17142"]={id=17142,n="Shard of the Defiler",q=5,s="mh",l=70,st={cr=15.0,hs=15.0},src="World drop or unconfirmed source",g="World drops",raid=1,wt=2,h=2}
+I["17182"]={id=17182,n="Sulfuras, Hand of Ragnaros",q=5,s="mh",l=80,st={sr=12,st=12,rF=30},src="World drop or unconfirmed source",g="World drops",raid=1,wt=4,h=4}
+I["17193"]={id=17193,n="Sulfuron Hammer",q=4,s="mh",l=67,st={},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=4,h=4}
+I["17223"]={id=17223,n="Thunderstrike",q=4,s="mh",l=63,st={},src="World drop or unconfirmed source",g="World drops",wt=6,h=4}
+I["17562"]={id=17562,n="Knight-Lieutenant's Dreadweave Boots",q=3,s="feet",l=63,st={st=10,["in"]=15,hl=19,sp=19,ar=61},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17563"]={id=17563,n="Knight-Captain's Dreadweave Bracers",q=3,s="wrist",l=60,st={st=15,["in"]=7,sv=3,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17564"]={id=17564,n="Knight-Lieutenant's Dreadweave Gloves",q=3,s="hands",l=63,st={st=18,["in"]=11,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17565"]={id=17565,n="Knight-Captain's Dreadweave Belt",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17566"]={id=17566,n="Lieutenant Commander's Headguard",q=3,s="head",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=73},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17567"]={id=17567,n="Knight-Captain's Dreadweave Leggings",q=3,s="legs",l=63,st={st=21,["in"]=20,hl=16,sp=16,ar=78},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17568"]={id=17568,n="Knight-Captain's Dreadweave Robe",q=3,s="chest",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=89},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17569"]={id=17569,n="Lieutenant Commander's Dreadweave Mantle",q=3,s="shoulder",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=67},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17570"]={id=17570,n="Champion's Dreadweave Hood",q=3,s="head",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=73},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17571"]={id=17571,n="Legionnaire's Dreadweave Leggings",q=3,s="legs",l=63,st={st=15,["in"]=13,hl=28,sp=28,ar=78},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17572"]={id=17572,n="Legionnaire's Dreadweave Robe",q=3,s="chest",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=89},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17573"]={id=17573,n="Champion's Dreadweave Shoulders",q=3,s="shoulder",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=67},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17574"]={id=17574,n="Legionnaire's Dreadweave Belt",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17575"]={id=17575,n="Legionnaire's Dreadweave Bracers",q=3,s="wrist",l=60,st={st=15,["in"]=7,sv=3,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17576"]={id=17576,n="Blood Guard's Dreadweave Boots",q=3,s="feet",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=61},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17577"]={id=17577,n="Blood Guard's Dreadweave Gloves",q=3,s="hands",l=63,st={st=11,hl=21,sp=21,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17578"]={id=17578,n="Field Marshal's Coronal",q=4,s="head",l=74,st={st=30,["in"]=24,hl=32,sp=32,ar=92,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17579"]={id=17579,n="Marshal's Dreadweave Leggings",q=4,s="legs",l=71,st={st=28,["in"]=19,hl=37,sp=37,ar=95,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17580"]={id=17580,n="Field Marshal's Dreadweave Shoulders",q=4,s="shoulder",l=74,st={st=24,["in"]=17,hl=25,sp=25,ar=85,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17581"]={id=17581,n="Field Marshal's Dreadweave Robe",q=4,s="chest",l=74,st={st=30,["in"]=24,hl=32,sp=32,ar=113,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17582"]={id=17582,n="Marshal's Dreadweave Cuffs",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17583"]={id=17583,n="Marshal's Dreadweave Boots",q=4,s="feet",l=71,st={st=22,["in"]=13,hl=26,sp=26,ar=75,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17584"]={id=17584,n="Marshal's Dreadweave Gloves",q=4,s="hands",l=71,st={st=20,["in"]=6,hl=30,sp=30,ar=68},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17585"]={id=17585,n="Marshal's Dreadweave Sash",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17586"]={id=17586,n="General's Dreadweave Boots",q=4,s="feet",l=71,st={st=22,["in"]=13,hl=26,sp=26,ar=75,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17587"]={id=17587,n="General's Dreadweave Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17588"]={id=17588,n="General's Dreadweave Gloves",q=4,s="hands",l=71,st={st=20,["in"]=6,hl=30,sp=30,ar=68},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17589"]={id=17589,n="General's Dreadweave Belt",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["17590"]={id=17590,n="Warlord's Dreadweave Mantle",q=4,s="shoulder",l=74,st={st=24,["in"]=17,hl=25,sp=25,ar=85,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17591"]={id=17591,n="Warlord's Dreadweave Hood",q=4,s="head",l=74,st={st=30,["in"]=24,hl=32,sp=32,ar=92,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17592"]={id=17592,n="Warlord's Dreadweave Robe",q=4,s="chest",l=74,st={st=30,["in"]=24,hl=32,sp=32,ar=113,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17593"]={id=17593,n="General's Dreadweave Pants",q=4,s="legs",l=71,st={st=28,["in"]=19,hl=37,sp=37,ar=95,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"WARLOCK"}}
+I["17594"]={id=17594,n="Knight-Lieutenant's Satin Boots",q=3,s="feet",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=61},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17595"]={id=17595,n="Knight-Captain's Satin Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=7,sv=3,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17596"]={id=17596,n="Knight-Lieutenant's Satin Gloves",q=3,s="hands",l=63,st={st=11,hl=21,sp=21,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17597"]={id=17597,n="Knight-Captain's Satin Cord",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17598"]={id=17598,n="Lieutenant Commander's Diadem",q=3,s="head",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=73},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17599"]={id=17599,n="Knight-Captain's Satin Leggings",q=3,s="legs",l=63,st={st=16,["in"]=13,hl=19,sp=19,sv=16,ar=78},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17600"]={id=17600,n="Knight-Captain's Satin Robes",q=3,s="chest",l=63,st={st=20,["in"]=20,hl=16,sp=16,ar=89},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17601"]={id=17601,n="Lieutenant Commander's Satin Amice",q=3,s="shoulder",l=63,st={st=16,["in"]=15,hl=12,sp=12,ar=67},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17602"]={id=17602,n="Field Marshal's Headdress",q=4,s="head",l=74,st={st=30,["in"]=28,hl=33,sp=33,ar=92,ba=70,mp=4},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17603"]={id=17603,n="Marshal's Satin Pants",q=4,s="legs",l=71,st={st=30,["in"]=21,hl=32,sp=32,ar=95,ba=70,mp=4},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17604"]={id=17604,n="Field Marshal's Satin Mantle",q=4,s="shoulder",l=74,st={st=22,["in"]=20,hl=25,sp=25,ar=85,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17605"]={id=17605,n="Field Marshal's Satin Vestments",q=4,s="chest",l=74,st={st=30,["in"]=28,hl=33,sp=33,ar=113,ba=70,mp=4},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17606"]={id=17606,n="Marshal's Satin Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17607"]={id=17607,n="Marshal's Satin Sandals",q=4,s="feet",l=71,st={st=21,["in"]=18,hl=23,sp=23,ar=75,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17608"]={id=17608,n="Marshal's Satin Gloves",q=4,s="hands",l=71,st={st=21,["in"]=13,hl=23,sp=23,ar=68,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17609"]={id=17609,n="Marshal's Satin Sash",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17614"]={id=17614,n="Legionnaire's Satin Sash",q=3,s="waist",l=60,st={st=10,["in"]=17,sv=10,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17615"]={id=17615,n="Legionnaire's Satin Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=7,sv=3,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17618"]={id=17618,n="General's Satin Boots",q=4,s="feet",l=71,st={st=21,["in"]=18,hl=23,sp=23,ar=75,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17619"]={id=17619,n="General's Satin Bracers",q=4,s="wrist",l=65,st={st=10,["in"]=19,sv=10,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17620"]={id=17620,n="General's Satin Gloves",q=4,s="hands",l=71,st={st=21,["in"]=13,hl=23,sp=23,ar=68,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17621"]={id=17621,n="General's Satin Cinch",q=4,s="waist",l=65,st={st=15,["in"]=23,sv=15,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["17622"]={id=17622,n="Warlord's Satin Mantle",q=4,s="shoulder",l=74,st={st=22,["in"]=20,hl=25,sp=25,ar=85,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17623"]={id=17623,n="Warlord's Satin Cowl",q=4,s="head",l=74,st={st=30,["in"]=28,hl=33,sp=33,ar=92,ba=70,mp=4},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17624"]={id=17624,n="Warlord's Satin Robes",q=4,s="chest",l=74,st={st=30,["in"]=28,hl=33,sp=33,ar=113,ba=70,mp=4},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["17625"]={id=17625,n="General's Satin Leggings",q=4,s="legs",l=71,st={st=30,["in"]=21,hl=32,sp=32,ar=95,ba=70,mp=4},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
 I["17690"]={id=17690,n="Frostwolf Insignia Rank 1",q=2,s="trinket",l=60,st={rR=5},src="Quest: Proving Grounds (Alterac Valley)",g="Quests"}
 I["17691"]={id=17691,n="Stormpike Insignia Rank 1",q=2,s="trinket",l=60,st={rR=5},src="Quest: Proving Grounds (Alterac Valley)",g="Quests"}
 I["17711"]={id=17711,n="Elemental Rockridge Leggings",q=3,s="legs",l=54,st={sr=20,st=16,ar=496,rN=10},src="Maraudon · Princess Theradras",g="Maraudon",a=4}
@@ -738,14 +1371,15 @@ I["17909"]={id=17909,n="Frostwolf Insignia Rank 6",q=4,s="trinket",l=60,st={dg=2
 I["18022"]={id=18022,n="Royal Seal of Alexis",q=3,s="finger",l=62,st={st=10,hl=22,sp=7,sv=8},src="Quest: Ramstein (Stratholme)",g="Quests",r={holy=12}}
 I["18023"]={id=18023,n="Blood Ruby Pendant",q=3,s="neck",l=59,st={st=10,["in"]=10},src="World drop or unconfirmed source",g="World drops",r={ehp=15}}
 I["18043"]={id=18043,n="Coal Miner Boots",q=3,s="feet",l=57,st={sr=9,st=17,df=5,ar=112,rF=6},src="Blackrock Depths · Guzzler · 20.7%",g="Blackrock Depths",p=20.7,k=4025,a=2}
-I["18044"]={id=18044,n="Hurley's Tankard",q=3,s="mh",l=57,st={ag=5,st=12,sv=3},src="Blackrock Depths · Guzzler · 21.1%",g="Blackrock Depths",p=21.1,k=4025,r={ehp=6,custom=6,avoid=6}}
+I["18044"]={id=18044,n="Hurley's Tankard",q=3,s="mh",l=57,st={ag=5,st=12,sv=3},src="Blackrock Depths · Guzzler · 21.1%",g="Blackrock Depths",p=21.1,k=4025,wt=4,h=1,r={ehp=6,custom=6,avoid=6}}
 I["18047"]={id=18047,n="Flame Walkers",q=3,s="feet",l=62,st={st=10,dg=1.0,ar=251,rF=18},src="Upper Blackrock Spire · Goraluk Anvilcrack  · 20.7%",g="Upper Blackrock Spire",p=20.7,k=5180,a=3}
-I["18048"]={id=18048,n="Mastersmith's Hammer",q=3,s="mh",l=60,st={st=10,hl=68,sp=68,hi=1.0},src="Upper Blackrock Spire · Goraluk Anvilcrack  · 22.3%",g="Upper Blackrock Spire",p=22.3,k=5180,r={dungeon=4,ehp=10,threat=3,custom=10,ret=2,retshock=3,holy=10,shock=3}}
+I["18048"]={id=18048,n="Mastersmith's Hammer",q=3,s="mh",l=60,st={st=10,hl=68,sp=68,hi=1.0},src="Upper Blackrock Spire · Goraluk Anvilcrack  · 22.3%",g="Upper Blackrock Spire",p=22.3,k=5180,wt=4,h=1,r={dungeon=4,ehp=10,threat=3,custom=10,ret=3,retshock=3,holy=10,shock=4}}
 I["18102"]={id=18102,n="Dragonrider Boots",q=3,s="feet",l=63,st={st=5,["in"]=16,hl=18,sp=18,ar=61,rF=8},src="Upper Blackrock Spire · Warchief Rend Blackhand · 18%",g="Upper Blackrock Spire",p=18,k=10189,a=1,r={retshock=11,shock=5}}
 I["18103"]={id=18103,n="Band of Rumination",q=3,s="finger",l=63,st={cr=1.0,mp=5},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.8%",g="Upper Blackrock Spire",p=15.8,k=10189}
 I["18104"]={id=18104,n="Feralsurge Girdle",q=3,s="waist",l=63,st={sr=9,["in"]=11,ar=208,mp=8},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.3%",g="Upper Blackrock Spire",p=15.3,k=10189,a=3}
-I["18168"]={id=18168,n="Force Reactive Disk",q=4,s="oh",l=65,st={st=11,bv=44,ar=2468,ba=80},src="Crafted: Engineering",g="Crafting",raid=1}
+I["18168"]={id=18168,n="Force Reactive Disk",q=4,s="oh",l=65,st={st=11,bv=44,ar=2468,ba=80},src="Crafted: Engineering",g="Crafting",raid=1,wt=7,h=3}
 I["18263"]={id=18263,n="Flarecore Wraps",q=4,s="wrist",l=64,st={["in"]=8,ar=43,mp=9,rF=7},src="Crafted: Tailoring",g="Crafting",raid=1,a=1}
+I["18282"]={id=18282,n="Core Marksman Rifle",q=4,s="relic",l=65,st={hi=1.0},src="Crafted: Engineering",g="Crafting",raid=1,rt=3}
 I["18289"]={id=18289,n="Barbed Thorn Necklace",q=3,s="neck",l=56,st={st=7,["in"]=6},src="Dire Maul · Trash",g="Dire Maul"}
 I["18295~13002"]={id=18295,n="Phasing Boots of Arcane Resistance",q=3,s="feet",l=55,st={st=6,["in"]=6,ar=54,rA=18},src="Dire Maul · Trash",g="Dire Maul",a=1,xs=13002}
 I["18295~13003"]={id=18295,n="Phasing Boots of Frost Resistance",q=3,s="feet",l=55,st={st=6,["in"]=6,ar=54,rR=18},src="Dire Maul · Trash",g="Dire Maul",a=1,xs=13003}
@@ -754,17 +1388,20 @@ I["18295~13005"]={id=18295,n="Phasing Boots of Shadow Resistance",q=3,s="feet",l
 I["18295~13006"]={id=18295,n="Phasing Boots of Fire Resistance",q=3,s="feet",l=55,st={st=6,["in"]=6,ar=54,rF=18},src="Dire Maul · Trash",g="Dire Maul",a=1,xs=13006}
 I["18296"]={id=18296,n="Marksman Bands",q=3,s="wrist",l=56,st={ag=12,st=8,ar=146},src="Dire Maul · Trash",g="Dire Maul",a=3}
 I["18298"]={id=18298,n="Unbridled Leggings",q=3,s="legs",l=56,st={sr=11,st=18,df=9,ar=140,h5=15},src="Dire Maul · Trash",g="Dire Maul",a=2}
+I["18301"]={id=18301,n="Lethtendris's Wand",q=3,s="relic",l=58,st={hl=9,sp=9,rA=5},src="Dire Maul East · Lethtendris",g="Dire Maul East",rt=5}
 I["18302"]={id=18302,n="Band of Vigor",q=3,s="finger",l=58,st={sr=8,ag=7,st=7,sv=10},src="Dire Maul East · Lethtendris · 24%",g="Dire Maul East",p=24,k=2051}
 I["18305"]={id=18305,n="Breakwater Legguards",q=3,s="legs",l=58,st={sr=22,pa=1.0,ar=531,rR=10},src="Dire Maul East · Hydrospawn · 19.1%",g="Dire Maul East",p=19.1,k=2381,a=4,r={avoid=11}}
 I["18306"]={id=18306,n="Gloves of Shadowy Mist",q=3,s="hands",l=58,st={st=16,ar=52,mp=4},src="Dire Maul East · Zevrim Thornhoof · 18.2%",g="Dire Maul East",p=18.2,k=2375,a=1}
 I["18307"]={id=18307,n="Riptide Shoes",q=3,s="feet",l=58,st={["in"]=9,ar=57,rR=10},src="Dire Maul East · Hydrospawn · 17.6%",g="Dire Maul East",p=17.6,k=2381,a=1}
 I["18308"]={id=18308,n="Clever Hat",q=3,s="head",l=58,st={st=6,["in"]=15,ar=134,mp=2},src="Dire Maul East · Zevrim Thornhoof · 18.4%",g="Dire Maul East",p=18.4,k=2375,a=2}
-I["18309"]={id=18309,n="Gloves of Restoration",q=3,s="hands",l=59,st={st=13,["in"]=12,hl=31,sp=10,ar=105},src="Dire Maul East · Alzzin the Wildshaper · 18.4%",g="Dire Maul East",p=18.4,k=2156,a=2,r={holy=8}}
-I["18310"]={id=18310,n="Fiendish Machete",q=3,s="mh",l=59,st={ag=5,ap=18},src="Dire Maul East · Alzzin the Wildshaper · 16%",g="Dire Maul East",p=16,k=2156,r={avoid=7}}
+I["18309"]={id=18309,n="Gloves of Restoration",q=3,s="hands",l=59,st={st=13,["in"]=12,hl=31,sp=10,ar=105},src="Dire Maul East · Alzzin the Wildshaper · 18.4%",g="Dire Maul East",p=18.4,k=2156,a=2,r={holy=9}}
+I["18310"]={id=18310,n="Fiendish Machete",q=3,s="mh",l=59,st={ag=5,ap=18},src="Dire Maul East · Alzzin the Wildshaper · 16%",g="Dire Maul East",p=16,k=2156,wt=9,h=2,r={avoid=7}}
+I["18311"]={id=18311,n="Quel'dorai Channeling Rod",q=3,s="mh",l=58,st={st=8,["in"]=18,hl=124,sp=41,sv=8,mp=8},src="Dire Maul East · Lethtendris",g="Dire Maul East",wt=8,h=4}
 I["18312"]={id=18312,n="Energized Chestplate",q=3,s="chest",l=59,st={sr=13,st=20,["in"]=12,hl=15,sp=15,ar=617},src="Dire Maul East · Alzzin the Wildshaper · 17.3%",g="Dire Maul East",p=17.3,k=2156,a=4,r={dungeon=6,threat=6}}
 I["18313"]={id=18313,n="Helm of Awareness",q=3,s="head",l=58,st={st=17,dg=2.0,ar=493},src="Dire Maul East · Zevrim Thornhoof · 19.5%",g="Dire Maul East",p=19.5,k=2375,a=4,r={ehp=15,custom=15,avoid=1}}
 I["18314"]={id=18314,n="Ring of Demonic Guile",q=3,s="finger",l=59,st={["in"]=10,hi=1.0,mp=4},src="Dire Maul East · Alzzin the Wildshaper · 17.7%",g="Dire Maul East",p=17.7,k=2156,r={ret=11,retshock=11}}
 I["18315"]={id=18315,n="Ring of Demonic Potency",q=3,s="finger",l=59,st={st=10,df=7,h5=12},src="Dire Maul East · Alzzin the Wildshaper · 17.6%",g="Dire Maul East",p=17.6,k=2156,r={ehp=12,custom=6,avoid=4}}
+I["18316"]={id=18316,n="Obsidian Bauble",q=3,s="oh",l=58,st={["in"]=9,hl=15,sp=15,cr=0.5},src="World drop or unconfirmed source",g="World drops",wt=5,h=3,r={ret=4,retshock=3,holy=9,shock=2}}
 I["18317"]={id=18317,n="Tempest Talisman",q=3,s="neck",l=58,st={["in"]=6,hl=7,sp=2,sv=6,cr=1.0},src="Dire Maul East · Hydrospawn · 17.1%",g="Dire Maul East",p=17.1,k=2381,r={ret=10,retshock=11,holy=7,shock=11}}
 I["18318"]={id=18318,n="Merciful Greaves",q=3,s="feet",l=59,st={st=14,["in"]=14,hl=20,sp=7,ar=240},src="Dire Maul East · Alzzin the Wildshaper · 16.9%",g="Dire Maul East",p=16.9,k=2156,a=3,r={holy=13}}
 I["18319~12986"]={id=18319,n="Fervent Helm of Frost Resistance",q=3,s="head",l=58,st={st=14,pa=1.0,ar=279,h5=12,rR=15},src="Dire Maul East · Zevrim Thornhoof · 19.3%",g="Dire Maul East",p=19.3,k=2375,a=3,xs=12986}
@@ -773,32 +1410,39 @@ I["18319~12988"]={id=18319,n="Fervent Helm of Shadow Resistance",q=3,s="head",l=
 I["18319~12989"]={id=18319,n="Fervent Helm of Fire Resistance",q=3,s="head",l=58,st={st=14,pa=1.0,ar=279,h5=12,rF=15},src="Dire Maul East · Zevrim Thornhoof · 19.3%",g="Dire Maul East",p=19.3,k=2375,a=3,xs=12989}
 I["18319~13098"]={id=18319,n="Fervent Helm of Arcane Resistance",q=3,s="head",l=58,st={st=14,pa=1.0,ar=279,h5=12,rA=15},src="Dire Maul East · Zevrim Thornhoof · 19.3%",g="Dire Maul East",p=19.3,k=2375,a=3,xs=13098}
 I["18320"]={id=18320,n="Demondash Spaulders",q=3,s="shoulder",l=58,st={sr=9,ag=14,st=14,ar=258},src="World drop or unconfirmed source",g="World drops",a=3}
-I["18321"]={id=18321,n="Energetic Rod",q=3,s="mh",l=59,st={["in"]=5,hl=68,sp=68},src="Dire Maul East · Alzzin the Wildshaper · 18%",g="Dire Maul East",p=18,k=2156,r={dungeon=7,threat=8,ret=8,retshock=8,holy=9,shock=7}}
+I["18321"]={id=18321,n="Energetic Rod",q=3,s="mh",l=59,st={["in"]=5,hl=68,sp=68},src="Dire Maul East · Alzzin the Wildshaper · 18%",g="Dire Maul East",p=18,k=2156,wt=4,h=1,r={dungeon=7,threat=8,ret=13,retshock=10,holy=9,shock=8}}
 I["18322"]={id=18322,n="Waterspout Boots",q=3,s="feet",l=58,st={["in"]=8,hl=22,sp=22,sv=9,ar=114},src="Dire Maul East · Hydrospawn · 19.4%",g="Dire Maul East",p=19.4,k=2381,a=2,r={retshock=15,holy=12,shock=3}}
+I["18323"]={id=18323,n="Satyr's Bow",q=3,s="relic",l=58,st={ap=4,hi=1.0},src="Dire Maul East · Zevrim Thornhoof",g="Dire Maul East",rt=1}
+I["18324"]={id=18324,n="Waveslicer",q=3,s="mh",l=58,st={sr=23,cr=1.0},src="Dire Maul East · Hydrospawn",g="Dire Maul East",wt=1,h=4}
 I["18325"]={id=18325,n="Felhide Cap",q=3,s="head",l=58,st={ag=21,st=14,ar=134,rA=8,rF=10,rS=9},src="Dire Maul East · Lethtendris · 22.7%",g="Dire Maul East",p=22.7,k=2051,a=2}
 I["18326"]={id=18326,n="Razor Gauntlets",q=3,s="hands",l=59,st={sr=9,ar=386},src="Dire Maul East · Alzzin the Wildshaper · 17.5%",g="Dire Maul East",p=17.5,k=2156,a=4}
-I["18327"]={id=18327,n="Whipvine Cord",q=3,s="waist",l=59,st={["in"]=9,hl=29,sp=10,ar=47,mp=6},src="Dire Maul East · Alzzin the Wildshaper · 17.1%",g="Dire Maul East",p=17.1,k=2156,a=1,r={holy=2,shock=11}}
+I["18327"]={id=18327,n="Whipvine Cord",q=3,s="waist",l=59,st={["in"]=9,hl=29,sp=10,ar=47,mp=6},src="Dire Maul East · Alzzin the Wildshaper · 17.1%",g="Dire Maul East",p=17.1,k=2156,a=1,r={holy=2,shock=12}}
 I["18328"]={id=18328,n="Shadewood Cloak",q=3,s="back",l=59,st={sr=13,st=8,ar=42,rN=8},src="Dire Maul East · Alzzin the Wildshaper · 17.4%",g="Dire Maul East",p=17.4,k=2156}
+I["18338"]={id=18338,n="Wand of Arcane Potency",q=3,s="relic",l=59,st={},src="Dire Maul · Trash",g="Dire Maul",rt=5}
 I["18340"]={id=18340,n="Eidolon Talisman",q=3,s="neck",l=59,st={rS=10},src="Dire Maul · Trash",g="Dire Maul"}
 I["18344"]={id=18344,n="Stonebark Gauntlets",q=3,s="hands",l=59,st={ag=14,st=10,ar=105,rN=15},src="Dire Maul · Trash",g="Dire Maul",a=2}
 I["18345"]={id=18345,n="Murmuring Ring",q=3,s="finger",l=60,st={["in"]=13},src="Dire Maul West · Tsu'zee · 36.2%",g="Dire Maul West",p=36.2,k=213}
 I["18346"]={id=18346,n="Threadbare Trousers",q=3,s="legs",l=60,st={st=18,hl=23,sp=23,ar=75},src="Dire Maul West · Tsu'zee · 38.5%",g="Dire Maul West",p=38.5,k=213,a=1}
-I["18347"]={id=18347,n="Well Balanced Axe",q=3,s="mh",l=61,st={ag=11,st=9},src="Dire Maul West · Illyanna Ravenoak · 22.6%",g="Dire Maul West",p=22.6,k=1427,r={ehp=11,custom=11,avoid=2}}
-I["18348"]={id=18348,n="Quel'Serrar",q=4,s="mh",l=65,st={st=11},src="Quest: The Forging of Quel'Serrar (Onyxia's Lair)",g="Quests",r={ehp=13,custom=13}}
+I["18347"]={id=18347,n="Well Balanced Axe",q=3,s="mh",l=61,st={ag=11,st=9},src="Dire Maul West · Illyanna Ravenoak · 22.6%",g="Dire Maul West",p=22.6,k=1427,wt=1,h=2,r={ehp=11,custom=11,avoid=2}}
+I["18348"]={id=18348,n="Quel'Serrar",q=4,s="mh",l=65,st={st=11},src="Quest: The Forging of Quel'Serrar (Onyxia's Lair)",g="Quests",c={"WARRIOR","PALADIN"},wt=9,h=1,r={ehp=13,custom=13}}
 I["18349"]={id=18349,n="Gauntlets of Accuracy",q=3,s="hands",l=61,st={ag=15,sv=13,hi=1.0,ar=225},src="Dire Maul West · Illyanna Ravenoak · 22.1%",g="Dire Maul West",p=22.1,k=1427,a=3,r={ret=5,retshock=7}}
-I["18350"]={id=18350,n="Amplifying Cloak",q=3,s="back",l=61,st={hl=15,sp=15,sv=14,ar=43},src="Dire Maul West · Magister Kalendris · 18.7%",g="Dire Maul West",p=18.7,k=1423,r={dungeon=10,holy=13,shock=4}}
+I["18350"]={id=18350,n="Amplifying Cloak",q=3,s="back",l=61,st={hl=15,sp=15,sv=14,ar=43},src="Dire Maul West · Magister Kalendris · 18.7%",g="Dire Maul West",p=18.7,k=1423,r={shock=7}}
 I["18351"]={id=18351,n="Magically Sealed Bracers",q=3,s="wrist",l=61,st={df=5,ar=279,ba=80},src="Dire Maul West · Magister Kalendris · 18.6%",g="Dire Maul West",p=18.6,k=1423,a=4,r={ehp=15,custom=2,avoid=2}}
-I["18352"]={id=18352,n="Petrified Bark Shield",q=3,s="oh",l=61,st={bv=62,ar=2089,rN=10},src="Dire Maul West · Tendris Warpwood · 24.2%",g="Dire Maul West",p=24.2,k=1959}
+I["18352"]={id=18352,n="Petrified Bark Shield",q=3,s="oh",l=61,st={bv=62,ar=2089,rN=10},src="Dire Maul West · Tendris Warpwood · 24.2%",g="Dire Maul West",p=24.2,k=1959,wt=7,h=3}
+I["18353"]={id=18353,n="Stoneflower Staff",q=3,s="mh",l=61,st={["in"]=24,hl=70,sp=70,cr=1.0,ba=110,h5=18},src="Dire Maul West · Tendris Warpwood",g="Dire Maul West",wt=8,h=4}
+I["18354"]={id=18354,n="Pimgib's Collar",q=3,s="trinket",l=60,st={},src="Dire Maul · Pimgib",g="Dire Maul",c={"WARLOCK"}}
+I["18355"]={id=18355,n="Ferra's Collar",q=3,s="trinket",l=60,st={},src="World drop or unconfirmed source",g="World drops",c={"HUNTER"}}
 I["18366"]={id=18366,n="Gordok's Handguards",q=3,s="hands",l=60,st={sr=10,st=10,sv=9,cr=1.0,ar=392},src="Quest: Unfinished Gordok Business (Dire Maul)",g="Quests",a=4}
-I["18367"]={id=18367,n="Gordok's Gauntlets",q=3,s="hands",l=60,st={st=10,["in"]=10,hl=11,sp=11,cr=1.0,ar=221},src="Quest: Unfinished Gordok Business (Dire Maul)",g="Quests",a=3,r={retshock=11,shock=4}}
+I["18367"]={id=18367,n="Gordok's Gauntlets",q=3,s="hands",l=60,st={st=10,["in"]=10,hl=11,sp=11,cr=1.0,ar=221},src="Quest: Unfinished Gordok Business (Dire Maul)",g="Quests",a=3,r={retshock=11,shock=5}}
 I["18368"]={id=18368,n="Gordok's Gloves",q=3,s="hands",l=60,st={ag=9,st=10,["in"]=10,cr=1.0,ar=106},src="Quest: Unfinished Gordok Business (Dire Maul)",g="Quests",a=2}
 I["18369"]={id=18369,n="Gordok's Handwraps",q=3,s="hands",l=60,st={st=10,hl=20,sp=7,sv=10,cr=1.0,ar=53},src="Quest: Unfinished Gordok Business (Dire Maul)",g="Quests",a=1}
 I["18370"]={id=18370,n="Vigilance Charm",q=3,s="trinket",l=62,st={sr=10},src="Dire Maul West · Immol'thar · 18.9%",g="Dire Maul West",p=18.9,k=1062,r={ret=10,retshock=12}}
 I["18371"]={id=18371,n="Mindtap Talisman",q=3,s="trinket",l=61,st={mp=6},src="Dire Maul West · Magister Kalendris · 18.1%",g="Dire Maul West",p=18.1,k=1423,r={dungeon=5,holy=9,shock=12}}
+I["18372"]={id=18372,n="Blade of the New Moon",q=3,s="mh",l=62,st={st=15},src="Dire Maul West · Immol'thar",g="Dire Maul West",wt=2,h=1}
 I["18373"]={id=18373,n="Chestplate of Tranquility",q=3,s="chest",l=62,st={st=10,["in"]=20,hl=23,sp=23,sv=6,ar=174},src="Dire Maul West · Prince Tortheldrin · 19.8%",g="Dire Maul West",p=19.8,k=1857,a=2,r={holy=15,shock=6}}
 I["18374"]={id=18374,n="Flamescarred Shoulders",q=3,s="shoulder",l=62,st={sr=11,ag=12,st=10,ar=131,rF=10},src="Dire Maul West · Magister Kalendris · 19.3%",g="Dire Maul West",p=19.3,k=1423,a=2}
 I["18375"]={id=18375,n="Bracers of the Eclipse",q=3,s="wrist",l=62,st={ag=10,st=9,ap=24,ar=76},src="Dire Maul West · Prince Tortheldrin · 19%",g="Dire Maul West",p=19,k=1857,a=2}
-I["18376"]={id=18376,n="Timeworn Mace",q=3,s="mh",l=62,st={sr=7,st=11,ba=50},src="Dire Maul West · Prince Tortheldrin · 18.1%",g="Dire Maul West",p=18.1,k=1857,r={ehp=2,custom=2}}
+I["18376"]={id=18376,n="Timeworn Mace",q=3,s="mh",l=62,st={sr=7,st=11,ba=50},src="Dire Maul West · Prince Tortheldrin · 18.1%",g="Dire Maul West",p=18.1,k=1857,wt=4,h=2,r={ehp=2,custom=2}}
 I["18377"]={id=18377,n="Quickdraw Gloves",q=3,s="hands",l=62,st={sr=7,ag=8,st=10,["in"]=9,df=7,dg=0.5,ar=109},src="Dire Maul West · Immol'thar · 15.9%",g="Dire Maul West",p=15.9,k=1062,a=2}
 I["18378"]={id=18378,n="Silvermoon Leggings",q=3,s="legs",l=62,st={ag=6,st=16,["in"]=16,hl=18,sp=18,sv=10,ar=320},src="Dire Maul West · Prince Tortheldrin · 19.4%",g="Dire Maul West",p=19.4,k=1857,a=3}
 I["18379"]={id=18379,n="Odious Greaves",q=3,s="feet",l=62,st={st=18,["in"]=9,ap=22,ar=251},src="Dire Maul West · Immol'thar · 16.8%",g="Dire Maul West",p=16.8,k=1062,a=3}
@@ -814,57 +1458,82 @@ I["18384"]={id=18384,n="Bile-etched Spaulders",q=3,s="shoulder",l=62,st={sr=17,s
 I["18385"]={id=18385,n="Robe of Everlasting Night",q=3,s="chest",l=62,st={st=11,["in"]=13,hl=27,sp=27,sv=5,ar=88,rS=7},src="Dire Maul West · Immol'thar · 17.7%",g="Dire Maul West",p=17.7,k=1062,a=1,r={holy=14,shock=3}}
 I["18386"]={id=18386,n="Padre's Trousers",q=3,s="legs",l=61,st={["in"]=20,hl=37,sp=12,ar=76,mp=7},src="Dire Maul West · Illyanna Ravenoak · 19.3%",g="Dire Maul West",p=19.3,k=1427,a=1,r={holy=2,shock=13}}
 I["18387"]={id=18387,n="Brightspark Gloves",q=3,s="hands",l=60,st={st=9,["in"]=16,cr=1.0,ar=53},src="Dire Maul West · Tsu'zee · 22.5%",g="Dire Maul West",p=22.5,k=213,a=1}
-I["18389"]={id=18389,n="Cloak of the Cosmos",q=3,s="back",l=62,st={st=7,["in"]=14,hl=20,sp=7,ar=44},src="Dire Maul West · Immol'thar · 19.7%",g="Dire Maul West",p=19.7,k=1062,r={dungeon=7,retshock=13,holy=5,shock=7}}
+I["18388"]={id=18388,n="Stoneshatter",q=3,s="relic",l=62,st={},src="Dire Maul West · Prince Tortheldrin",g="Dire Maul West",rt=2}
+I["18389"]={id=18389,n="Cloak of the Cosmos",q=3,s="back",l=62,st={st=7,["in"]=14,hl=20,sp=7,ar=44},src="Dire Maul West · Immol'thar · 19.7%",g="Dire Maul West",p=19.7,k=1062,r={dungeon=11,retshock=15,holy=6,shock=10}}
 I["18390"]={id=18390,n="Tanglemoss Leggings",q=3,s="legs",l=61,st={st=12,hl=29,sp=10,sv=19,cr=1.0,ar=150},src="Dire Maul West · Tendris Warpwood · 22%",g="Dire Maul West",p=22,k=1959,a=2,r={holy=11}}
-I["18391"]={id=18391,n="Eyestalk Cord",q=3,s="waist",l=62,st={st=9,["in"]=18,hl=31,sp=10,ar=98},src="Dire Maul West · Immol'thar · 19.7%",g="Dire Maul West",p=19.7,k=1062,a=2,r={holy=4,shock=15}}
+I["18391"]={id=18391,n="Eyestalk Cord",q=3,s="waist",l=62,st={st=9,["in"]=18,hl=31,sp=10,ar=98},src="Dire Maul West · Immol'thar · 19.7%",g="Dire Maul West",p=19.7,k=1062,a=2,r={holy=5}}
+I["18392"]={id=18392,n="Distracting Dagger",q=3,s="oh",l=62,st={ag=3,ex=0.5},src="Dire Maul West · Prince Tortheldrin",g="Dire Maul West",wt=2,h=3}
 I["18393"]={id=18393,n="Warpwood Binding",q=3,s="waist",l=61,st={ag=13,st=9,["in"]=6,cr=1.0,ar=202},src="Dire Maul West · Tendris Warpwood · 22.8%",g="Dire Maul West",p=22.8,k=1959,a=3,r={retshock=15}}
 I["18394"]={id=18394,n="Demon Howl Wristguards",q=3,s="wrist",l=62,st={st=17,ap=10,ar=160},src="Dire Maul West · Immol'thar · 19.8%",g="Dire Maul West",p=19.8,k=1062,a=3}
 I["18395"]={id=18395,n="Emerald Flame Ring",q=3,s="finger",l=62,st={st=7,["in"]=12,hl=15,sp=5,sv=8},src="Dire Maul West · Prince Tortheldrin · 17.2%",g="Dire Maul West",p=17.2,k=1857,r={holy=14}}
-I["18396"]={id=18396,n="Mind Carver",q=3,s="mh",l=62,st={hl=72,sp=72},src="Dire Maul West · Prince Tortheldrin · 20%",g="Dire Maul West",p=20,k=1857,r={dungeon=5,threat=6,ret=6,retshock=6,holy=7,shock=5}}
+I["18396"]={id=18396,n="Mind Carver",q=3,s="mh",l=62,st={hl=72,sp=72},src="Dire Maul West · Prince Tortheldrin · 20%",g="Dire Maul West",p=20,k=1857,wt=9,h=1,r={dungeon=5,threat=6,ret=11,retshock=8,holy=7,shock=6}}
 I["18397"]={id=18397,n="Elder Magus Pendant",q=3,s="neck",l=61,st={["in"]=10,hl=7,sp=7,sv=7,rA=10},src="Dire Maul West · Magister Kalendris · 19.3%",g="Dire Maul West",p=19.3,k=1423,r={dungeon=15}}
 I["18398"]={id=18398,n="Tidal Loop",q=3,s="finger",l=63,st={st=4,["in"]=7,sv=4,rF=15},src="Quest: A Hero's Reward (Azshara)",g="Quests"}
 I["18399"]={id=18399,n="Ocean's Breeze",q=3,s="finger",l=63,st={sr=4,ag=7,st=4,rF=15},src="Quest: A Hero's Reward (Azshara)",g="Quests"}
 I["18403"]={id=18403,n="Dragonslayer's Signet",q=4,s="finger",l=65,st={st=11,["in"]=11,hl=7,sp=7,cr=1.0,rF=6},src="Quest: For All To See (Orgrimmar)",g="Quests",r={dungeon=14,threat=10,ret=15,retshock=15,holy=13,shock=5}}
 I["18404"]={id=18404,n="Onyxia Tooth Pendant",q=4,s="neck",l=65,st={ag=7,st=8,hi=1.0,cr=1.0,rF=10},src="Quest: For All To See (Orgrimmar)",g="Quests",r={threat=2,ret=1,retshock=1,shock=4,avoid=9}}
-I["18405"]={id=18405,n="Belt of the Archmage",q=4,s="waist",l=62,st={st=10,["in"]=16,hl=20,sp=20,cr=1.0,ar=54},src="Crafted: Tailoring",g="Crafting",a=1,r={ret=5,retshock=2,holy=6,shock=1}}
+I["18405"]={id=18405,n="Belt of the Archmage",q=4,s="waist",l=62,st={st=10,["in"]=16,hl=20,sp=20,cr=1.0,ar=54},src="Crafted: Tailoring",g="Crafting",a=1,r={ret=5,retshock=2,holy=7,shock=1}}
 I["18406"]={id=18406,n="Onyxia Blood Talisman",q=4,s="trinket",l=65,st={df=8,pa=1.0,rF=25,h5=12},src="Quest: For All To See (Orgrimmar)",g="Quests",r={ehp=4,threat=8,custom=2,avoid=1}}
 I["18407"]={id=18407,n="Felcloth Gloves",q=3,s="hands",l=62,st={st=9,ar=55},src="Crafted: Tailoring",g="Crafting",a=1}
 I["18408"]={id=18408,n="Inferno Gloves",q=3,s="hands",l=62,st={["in"]=9,ar=55},src="Crafted: Tailoring",g="Crafting",a=1}
-I["18409"]={id=18409,n="Mooncloth Gloves",q=3,s="hands",l=62,st={st=9,["in"]=16,hl=33,sp=11,ar=55},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=1}}
+I["18409"]={id=18409,n="Mooncloth Gloves",q=3,s="hands",l=62,st={st=9,["in"]=16,hl=33,sp=11,ar=55},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=2}}
 I["18413"]={id=18413,n="Cloak of Warding",q=3,s="back",l=62,st={df=5,ar=44,ba=170},src="Crafted: Tailoring",g="Crafting",r={ehp=10,custom=2,avoid=3}}
+I["18420"]={id=18420,n="Bonecrusher",q=3,s="mh",l=63,st={sr=26,cr=1.0},src="Quest: The Treasure of the Shen'dralar (Dire Maul)",g="Quests",wt=4,h=4}
 I["18421"]={id=18421,n="Backwood Helm",q=3,s="head",l=63,st={ag=19,st=13,["in"]=10,sv=10,cr=1.0,ar=301},src="Quest: The Treasure of the Shen'dralar (Dire Maul)",g="Quests",a=3,r={ret=15}}
 I["18424"]={id=18424,n="Sedge Boots",q=3,s="feet",l=63,st={st=18,["in"]=11,hl=20,sp=7,ar=121,rN=5,rS=5},src="Quest: The Treasure of the Shen'dralar (Dire Maul)",g="Quests",a=2}
+I["18425"]={id=18425,n="Kreeg's Mug",q=3,s="oh",l=60,st={st=10,sv=6},src="Dire Maul North · Stomper Kreeg",g="Dire Maul North",wt=5,h=3}
+I["18429"]={id=18429,n="First Sergeant's Plate Bracers",q=3,s="wrist",l=63,st={sr=7,st=17,ar=287},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["18434"]={id=18434,n="First Sergeant's Dragonhide Armguards",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=77},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1,a=2,c={"DRUID"}}
 I["18443"]={id=18443,n="Master Sergeant's Insignia",q=3,s="neck",l=63,st={st=17,sv=7},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1}
-I["18445"]={id=18445,n="Sergeant Major's Plate Wristguards",q=3,s="wrist",l=63,st={sr=7,st=17,ar=287},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=4}
+I["18445"]={id=18445,n="Sergeant Major's Plate Wristguards",q=3,s="wrist",l=63,st={sr=7,st=17,ar=287},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=4,c={"WARRIOR","PALADIN"}}
+I["18448"]={id=18448,n="Sergeant Major's Chain Armguards",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=162},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["18452"]={id=18452,n="Sergeant Major's Leather Armsplints",q=3,s="wrist",l=63,st={ag=7,st=17,ar=77},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["18454"]={id=18454,n="Sergeant Major's Dragonhide Armsplints",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=77},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["18456"]={id=18456,n="Sergeant Major's Silk Cuffs",q=3,s="wrist",l=63,st={st=17,["in"]=7,ar=39},src="Vendor: Master Sergeant Biggins",g="PvP",pvp=1,a=1,c={"PRIEST","MAGE","WARLOCK"}}
+I["18460"]={id=18460,n="Unsophisticated Hand Cannon",q=2,s="relic",l=60,st={sr=8},src="Dire Maul North · Guard Mol'dar",g="Dire Maul North",rt=3}
 I["18461"]={id=18461,n="Sergeant's Cloak",q=3,s="back",l=63,st={st=17,ar=45,ba=70},src="Vendor: Sergeant Ba'sha (Orgrimmar)",g="PvP",pvp=1}
-I["18472"]={id=18472,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=22,sp=7,rN=15},src="Quest: The Light and How To Swing It (Dire Maul)",g="Quests",r={dungeon=8,ret=15,retshock=15,holy=1,shock=8}}
-I["18484"]={id=18484,n="Cho'Rush's Blade",q=3,s="mh",l=61,st={ap=20},src="Dire Maul North · Tribute",g="Dire Maul North"}
-I["18485"]={id=18485,n="Observer's Shield",q=3,s="oh",l=61,st={st=7,["in"]=14,hi=1.0,bv=38,ar=2089},src="Dire Maul North · Tribute",g="Dire Maul North",r={dungeon=6,threat=8,ret=1,retshock=1,holy=9,shock=4}}
+I["18465"]={id=18465,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hi=1.0,rN=15},src="Quest: Garona: A Study on Stealth and Treachery (Dire Maul)",g="Quests",c={"ROGUE"}}
+I["18466"]={id=18466,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={bv=30,rN=15},src="Quest: Codex of Defense (Dire Maul)",g="Quests",c={"WARRIOR"}}
+I["18467"]={id=18467,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=18,sp=18,rN=15},src="Quest: Harnessing Shadows (Dire Maul)",g="Quests",c={"WARLOCK"}}
+I["18468"]={id=18468,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={mp=4,rN=15},src="Quest: The Arcanist's Cookbook (Dire Maul)",g="Quests",c={"MAGE"}}
+I["18469"]={id=18469,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=22,sp=7,rN=15},src="Quest: Holy Bologna: What the Light Won't Tell You (Dire Maul)",g="Quests",c={"PRIEST"}}
+I["18470"]={id=18470,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=22,sp=7,rN=15},src="Quest: The Emerald Dream... (Dire Maul)",g="Quests",c={"DRUID"}}
+I["18471"]={id=18471,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=18,sp=18,rN=15},src="Quest: Frost Shock and You (Dire Maul)",g="Quests",c={"SHAMAN"}}
+I["18472"]={id=18472,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={hl=22,sp=7,rN=15},src="Quest: The Light and How To Swing It (Dire Maul)",g="Quests",c={"PALADIN"},r={dungeon=8,ret=15,retshock=15,holy=1,shock=8}}
+I["18473"]={id=18473,n="Royal Seal of Eldre'Thalas",q=3,s="trinket",l=62,st={ag=10,rN=15},src="Quest: The Greatest Race of Hunters (Dire Maul)",g="Quests",c={"HUNTER"}}
+I["18482"]={id=18482,n="Ogre Toothpick Shooter",q=2,s="relic",l=60,st={ag=6,st=5},src="Dire Maul North · Tribute",g="Dire Maul North",rt=1}
+I["18483"]={id=18483,n="Mana Channeling Wand",q=3,s="relic",l=61,st={mp=2},src="Dire Maul North · Tribute",g="Dire Maul North",rt=5}
+I["18484"]={id=18484,n="Cho'Rush's Blade",q=3,s="mh",l=61,st={ap=20},src="Dire Maul North · Tribute",g="Dire Maul North",wt=9,h=2}
+I["18485"]={id=18485,n="Observer's Shield",q=3,s="oh",l=61,st={st=7,["in"]=14,hi=1.0,bv=38,ar=2089},src="Dire Maul North · Tribute",g="Dire Maul North",wt=7,h=3,r={dungeon=6,threat=8,ret=1,retshock=1,shock=12}}
 I["18486"]={id=18486,n="Mooncloth Robe",q=3,s="chest",l=61,st={st=12,["in"]=25,hl=26,sp=9,ar=87},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=11}}
 I["18490"]={id=18490,n="Insightful Hood",q=3,s="head",l=61,st={st=12,["in"]=15,hl=24,sp=8,sv=9,cr=1.0,ar=139},src="Dire Maul North · Tribute",g="Dire Maul North",a=2,r={holy=6,shock=15}}
+I["18491"]={id=18491,n="Lorespinner",q=3,s="mh",l=57,st={st=5,["in"]=6,hl=124,sp=41,sv=5,mp=3},src="Quest: Lethtendris's Web (Dire Maul)",g="Quests",wt=2,h=1}
 I["18493"]={id=18493,n="Bulky Iron Spaulders",q=3,s="shoulder",l=60,st={sr=15,st=12,sv=5,df=7,ar=470},src="Dire Maul North · Guard Mol'dar · 6%",g="Dire Maul North",p=6,k=1506,a=4,r={ehp=15,custom=2,avoid=5}}
 I["18494"]={id=18494,n="Denwatcher's Shoulders",q=3,s="shoulder",l=60,st={st=10,["in"]=10,hl=18,sp=18,sv=10,ar=266},src="Dire Maul North · Guard Mol'dar · 7%",g="Dire Maul North",p=7,k=1506,a=3}
 I["18495"]={id=18495,n="Redoubt Cloak",q=3,s="back",l=63,st={st=15,df=7,ar=45},src="Dire Maul North · Tribute",g="Dire Maul North",r={ehp=1,threat=8,custom=1,avoid=2}}
-I["18496"]={id=18496,n="Heliotrope Cloak",q=3,s="back",l=60,st={["in"]=10,cr=1.0,ar=43},src="Dire Maul North · Guard Mol'dar · 6.4%",g="Dire Maul North",p=6.4,k=1506,r={ret=5,retshock=5,holy=15,shock=6}}
+I["18496"]={id=18496,n="Heliotrope Cloak",q=3,s="back",l=60,st={["in"]=10,cr=1.0,ar=43},src="Dire Maul North · Guard Mol'dar · 6.4%",g="Dire Maul North",p=6.4,k=1506,r={ret=5,retshock=5,shock=9}}
 I["18497"]={id=18497,n="Sublime Wristguards",q=3,s="wrist",l=60,st={st=6,["in"]=10,hl=12,sp=12,sv=6,ar=37},src="Dire Maul North · Guard Mol'dar · 5%",g="Dire Maul North",p=5,k=1506,a=1,r={shock=9}}
-I["18498"]={id=18498,n="Hedgecutter",q=3,s="mh",l=60,st={sr=5,st=11},src="Dire Maul North · Guard Mol'dar · 6.6%",g="Dire Maul North",p=6.6,k=1506,r={ehp=12,custom=12}}
-I["18499"]={id=18499,n="Barrier Shield",q=3,s="oh",l=62,st={bl=2.0,bv=62,ar=2121},src="Dire Maul North · Tribute",g="Dire Maul North",r={avoid=1}}
+I["18498"]={id=18498,n="Hedgecutter",q=3,s="mh",l=60,st={sr=5,st=11},src="Dire Maul North · Guard Mol'dar · 6.6%",g="Dire Maul North",p=6.6,k=1506,wt=1,h=2,r={ehp=12,custom=12}}
+I["18499"]={id=18499,n="Barrier Shield",q=3,s="oh",l=62,st={bl=2.0,bv=62,ar=2121},src="Dire Maul North · Tribute",g="Dire Maul North",wt=7,h=3,r={avoid=1}}
 I["18500"]={id=18500,n="Tarnished Elven Ring",q=3,s="finger",l=61,st={ag=10,hi=1.0,rA=10},src="Dire Maul North · Tribute",g="Dire Maul North",r={ret=10,retshock=10}}
+I["18502"]={id=18502,n="Monstrous Glaive",q=3,s="mh",l=62,st={st=23,ap=24,pa=1.0},src="Dire Maul North · Captain Kromcrush",g="Dire Maul North",wt=6,h=4}
 I["18503"]={id=18503,n="Kromcrush's Chestplate",q=3,s="chest",l=62,st={sr=16,st=16,df=10,ar=647,ba=130},src="Dire Maul North · Captain Kromcrush · 17.9%",g="Dire Maul North",p=17.9,k=614,a=4,r={ehp=6,threat=7,custom=3,avoid=4}}
 I["18504"]={id=18504,n="Girdle of Insight",q=3,s="waist",l=62,st={st=9,["in"]=23,hl=15,sp=15,ar=98},src="Crafted: Leatherworking",g="Crafting",a=2,r={retshock=14,shock=6}}
 I["18505"]={id=18505,n="Mugger's Belt",q=3,s="waist",l=62,st={st=15,cr=1.0,ar=98},src="Dire Maul North · Captain Kromcrush · 26.2%",g="Dire Maul North",p=26.2,k=614,a=2}
 I["18506"]={id=18506,n="Mongoose Boots",q=3,s="feet",l=62,st={ag=23,st=9,ar=120},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["18507"]={id=18507,n="Boots of the Full Moon",q=3,s="feet",l=62,st={st=12,["in"]=12,hl=26,sp=9,sv=11,ar=60},src="Dire Maul North · Captain Kromcrush · 22%",g="Dire Maul North",p=22,k=614,a=1,r={holy=8}}
 I["18508"]={id=18508,n="Swift Flight Bracers",q=3,s="wrist",l=62,st={st=7,ar=160},src="Crafted: Leatherworking",g="Crafting",a=3}
-I["18509"]={id=18509,n="Chromatic Cloak",q=4,s="back",l=62,st={st=10,cr=1.0,ar=48,rF=12,rS=12},src="Crafted: Leatherworking",g="Crafting",r={threat=13,ret=13,retshock=14,shock=13}}
-I["18510"]={id=18510,n="Hide of the Wild",q=4,s="back",l=62,st={st=8,["in"]=10,hl=42,sp=14,ar=48},src="Crafted: Leatherworking",g="Crafting",r={dungeon=2,threat=5,ret=10,retshock=6,holy=1,shock=2}}
+I["18509"]={id=18509,n="Chromatic Cloak",q=4,s="back",l=62,st={st=10,cr=1.0,ar=48,rF=12,rS=12},src="Crafted: Leatherworking",g="Crafting",r={threat=14,ret=13}}
+I["18510"]={id=18510,n="Hide of the Wild",q=4,s="back",l=62,st={st=8,["in"]=10,hl=42,sp=14,ar=48},src="Crafted: Leatherworking",g="Crafting",r={dungeon=4,threat=5,ret=10,retshock=6,holy=1,shock=4}}
 I["18511"]={id=18511,n="Shifting Cloak",q=4,s="back",l=62,st={ag=17,st=8,dg=1.0,ar=48},src="Crafted: Leatherworking",g="Crafting",r={ehp=13,custom=13,avoid=1}}
+I["18520"]={id=18520,n="Barbarous Blade",q=3,s="mh",l=63,st={ap=50,cr=1.0},src="Dire Maul North · King Gordok",g="Dire Maul North",wt=9,h=4}
 I["18521"]={id=18521,n="Grimy Metal Boots",q=3,s="feet",l=63,st={sr=17,st=7,dg=1.0,ar=452,ba=100},src="Dire Maul North · King Gordok · 23%",g="Dire Maul North",p=23,k=1924,a=4,r={ehp=12,custom=13,avoid=4}}
 I["18522"]={id=18522,n="Band of the Ogre King",q=3,s="finger",l=63,st={sr=14,st=13},src="Dire Maul North · King Gordok · 23.9%",g="Dire Maul North",p=23.9,k=1924}
+I["18523"]={id=18523,n="Brightly Glowing Stone",q=3,s="oh",l=63,st={st=14,hl=29,sp=10},src="Dire Maul North · King Gordok",g="Dire Maul North",wt=5,h=3,r={holy=4}}
 I["18524"]={id=18524,n="Leggings of Destruction",q=3,s="legs",l=63,st={ag=14,st=21,["in"]=13,cr=1.0,ar=324},src="Dire Maul North · King Gordok · 25.1%",g="Dire Maul North",p=25.1,k=1924,a=3}
 I["18525"]={id=18525,n="Bracers of Prosperity",q=3,s="wrist",l=63,st={st=8,["in"]=10,hl=22,sp=7,sv=5,ar=77},src="Dire Maul North · King Gordok · 21.9%",g="Dire Maul North",p=21.9,k=1924,a=2,r={holy=7}}
 I["18526"]={id=18526,n="Crown of the Ogre King",q=3,s="head",l=63,st={st=12,["in"]=16,sv=11,cr=1.0,ar=73},src="Dire Maul North · King Gordok · 22.2%",g="Dire Maul North",p=22.2,k=1924,a=1}
-I["18527"]={id=18527,n="Harmonious Gauntlets",q=3,s="hands",l=63,st={st=10,["in"]=10,hl=33,sp=11,sv=10,ar=231},src="Dire Maul North · King Gordok · 23.3%",g="Dire Maul North",p=23.3,k=1924,a=3,r={holy=3}}
+I["18527"]={id=18527,n="Harmonious Gauntlets",q=3,s="hands",l=63,st={st=10,["in"]=10,hl=33,sp=11,sv=10,ar=231},src="Dire Maul North · King Gordok · 23.3%",g="Dire Maul North",p=23.3,k=1924,a=3,r={holy=4}}
 I["18528"]={id=18528,n="Cyclone Spaulders",q=3,s="shoulder",l=61,st={st=11,["in"]=11,hl=14,sp=14,sv=9,ar=129},src="Dire Maul North · Tribute",g="Dire Maul North",a=2}
 I["18529~12997"]={id=18529,n="Elemental Plate Girdle of Arcane Resistance",q=3,s="waist",l=61,st={sr=17,st=10,ar=358,rA=10},src="Dire Maul North · Tribute",g="Dire Maul North",a=4,xs=12997,r={avoid=15}}
 I["18529~12998"]={id=18529,n="Elemental Plate Girdle of Frost Resistance",q=3,s="waist",l=61,st={sr=17,st=10,ar=358,rR=10},src="Dire Maul North · Tribute",g="Dire Maul North",a=4,xs=12998}
@@ -872,83 +1541,125 @@ I["18529~12999"]={id=18529,n="Elemental Plate Girdle of Nature Resistance",q=3,s
 I["18529~13000"]={id=18529,n="Elemental Plate Girdle of Shadow Resistance",q=3,s="waist",l=61,st={sr=17,st=10,ar=358,rS=10},src="Dire Maul North · Tribute",g="Dire Maul North",a=4,xs=13000}
 I["18529~13001"]={id=18529,n="Elemental Plate Girdle of Fire Resistance",q=3,s="waist",l=61,st={sr=17,st=10,ar=358,rF=10},src="Dire Maul North · Tribute",g="Dire Maul North",a=4,xs=13001}
 I["18530"]={id=18530,n="Ogre Forged Hauberk",q=3,s="chest",l=62,st={sr=8,ag=20,st=13,["in"]=8,cr=1.0,ar=365},src="Dire Maul North · Tribute",g="Dire Maul North",a=3,r={ret=12,retshock=10}}
+I["18531"]={id=18531,n="Unyielding Maul",q=3,s="mh",l=62,st={st=15,df=11,ba=240},src="Dire Maul North · Tribute",g="Dire Maul North",wt=4,h=4}
 I["18532"]={id=18532,n="Mindsurge Robe",q=3,s="chest",l=62,st={st=12,["in"]=13,hl=20,sp=7,ar=88,mp=10},src="Dire Maul North · Tribute",g="Dire Maul North",a=1,r={holy=8}}
 I["18533"]={id=18533,n="Gordok Bracers of Power",q=3,s="wrist",l=63,st={sr=17,st=7,ar=287},src="Dire Maul North · Tribute",g="Dire Maul North",a=4}
-I["18535"]={id=18535,n="Milli's Shield",q=3,s="oh",l=59,st={st=7,hl=15,sp=5,bv=37,ar=2026,ba=90,h5=15},src="Quest: Shards of the Felvine (Moonglade)",g="Quests",r={dungeon=11,holy=7,shock=10}}
+I["18534"]={id=18534,n="Rod of the Ogre Magi",q=3,s="mh",l=63,st={st=14,["in"]=20,hl=72,sp=72,sv=11,cr=1.0},src="Dire Maul North · Tribute",g="Dire Maul North",wt=8,h=4}
+I["18535"]={id=18535,n="Milli's Shield",q=3,s="oh",l=59,st={st=7,hl=15,sp=5,bv=37,ar=2026,ba=90,h5=15},src="Quest: Shards of the Felvine (Moonglade)",g="Quests",wt=7,h=3,r={dungeon=11}}
+I["18536"]={id=18536,n="Milli's Lexicon",q=3,s="oh",l=59,st={hl=11,sp=11,mp=6},src="Quest: Shards of the Felvine (Moonglade)",g="Quests",wt=5,h=3,r={holy=11,shock=10}}
 I["18537"]={id=18537,n="Counterattack Lodestone",q=3,s="trinket",l=63,st={ap=30},src="Dire Maul North · Tribute",g="Dire Maul North",r={ret=7,retshock=8}}
+I["18538"]={id=18538,n="Treant's Bane",q=4,s="mh",l=63,st={sr=10,st=9,cr=2.0},src="Dire Maul North · Tribute",g="Dire Maul North",wt=1,h=4}
 I["18543"]={id=18543,n="Ring of Entropy",q=4,s="finger",l=66,st={st=11,["in"]=13,sv=8,cr=1.0},src="World drop or unconfirmed source",g="World drops",raid=1}
+I["18602"]={id=18602,n="Tome of Sacrifice",q=3,s="oh",l=60,st={st=12,h5=12},src="Quest: Suppression",g="Quests",c={"WARLOCK"},wt=5,h=3}
+I["18608"]={id=18608,n="Benediction",q=4,s="mh",l=75,st={st=10,["in"]=31,hl=195,sp=65,sv=12,rS=20},src="World drop or unconfirmed source",g="World drops",raid=1,c={"PRIEST"},wt=8,h=4}
+I["18609"]={id=18609,n="Anathema",q=4,s="mh",l=75,st={st=22,["in"]=31,mp=7,rS=20},src="World drop or unconfirmed source",g="World drops",raid=1,c={"PRIEST"},wt=8,h=4}
 I["18637"]={id=18637,n="Major Recombobulator",q=2,s="trinket",l=55,st={},src="Crafted: Engineering",g="Crafting"}
 I["18638"]={id=18638,n="Hyper-Radiant Flame Reflector",q=3,s="trinket",l=58,st={rF=18},src="Crafted: Engineering",g="Crafting"}
 I["18639"]={id=18639,n="Ultra-Flash Shadow Reflector",q=3,s="trinket",l=60,st={rS=20},src="Crafted: Engineering",g="Crafting"}
+I["18646"]={id=18646,n="The Eye of Divinity",q=4,s="trinket",l=71,st={},src="Molten Core · Majordomo Executus",g="Molten Core",raid=1,c={"PRIEST"}}
 I["18665"]={id=18665,n="The Eye of Shadow",q=4,s="trinket",l=71,st={},src="World drop: World Drop (Unknown zone)",g="World drops",raid=1}
-I["18671"]={id=18671,n="Baron Charr's Sceptre",q=3,s="mh",l=60,st={sr=5},src="World drop: Baron Charr (Un'Goro Crater)",g="World drops"}
-I["18673"]={id=18673,n="Avalanchion's Stony Hide",q=3,s="oh",l=60,st={st=16,bv=50,ar=2057},src="World drop: Avalanchion (Azshara)",g="World drops",r={dungeon=13,ehp=6,threat=14,custom=10,holy=14,shock=14}}
+I["18671"]={id=18671,n="Baron Charr's Sceptre",q=3,s="mh",l=60,st={sr=5},src="World drop: Baron Charr (Un'Goro Crater)",g="World drops",wt=4,h=1}
+I["18673"]={id=18673,n="Avalanchion's Stony Hide",q=3,s="oh",l=60,st={st=16,bv=50,ar=2057},src="World drop: Avalanchion (Azshara)",g="World drops",wt=7,h=3,r={dungeon=13,ehp=6,threat=14,custom=10}}
 I["18676"]={id=18676,n="Sash of the Windreaver",q=3,s="waist",l=62,st={st=6,["in"]=7,sv=7,ar=205},src="World drop: The Windreaver (Silithus)",g="World drops",a=3}
 I["18678"]={id=18678,n="Tempestria's Frozen Necklace",q=3,s="neck",l=62,st={st=8,["in"]=5,rR=15},src="World drop: Princess Tempestria (Winterspring)",g="World drops"}
+I["18680"]={id=18680,n="Ancient Bone Bow",q=3,s="relic",l=61,st={ag=11},src="Scholomance · Instructor Malicia",g="Scholomance",rt=1}
 I["18681"]={id=18681,n="Burial Shawl",q=3,s="shoulder",l=61,st={st=4,["in"]=16,hl=20,sp=20,ar=65},src="Scholomance · Instructor Malicia · 0.8%",g="Scholomance",p=0.8,k=8478,a=1,r={shock=4}}
 I["18682"]={id=18682,n="Ghoul Skin Leggings",q=3,s="legs",l=61,st={st=20,["in"]=8,hl=44,sp=15,sv=9,ar=150},src="Scholomance · Instructor Malicia · 0.8%",g="Scholomance",p=0.8,k=8478,a=2,r={holy=6}}
-I["18683"]={id=18683,n="Hammer of the Vesper",q=3,s="mh",l=61,st={sr=8,st=12},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,r={ehp=7,custom=7}}
+I["18683"]={id=18683,n="Hammer of the Vesper",q=3,s="mh",l=61,st={sr=8,st=12},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,wt=4,h=2,r={ehp=7,custom=7}}
 I["18684~13004"]={id=18684,n="Dimly Opalescent Ring of Nature Resistance",q=3,s="finger",l=61,st={["in"]=7,rN=15},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,xs=13004}
 I["18684~13007"]={id=18684,n="Dimly Opalescent Ring of Arcane Resistance",q=3,s="finger",l=61,st={["in"]=7,rA=17},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,xs=13007}
 I["18684~13008"]={id=18684,n="Dimly Opalescent Ring of Frost Resistance",q=3,s="finger",l=61,st={["in"]=7,rR=17},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,xs=13008}
 I["18684~13009"]={id=18684,n="Dimly Opalescent Ring of Shadow Resistance",q=3,s="finger",l=61,st={["in"]=7,rS=17},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,xs=13009}
 I["18684~13011"]={id=18684,n="Dimly Opalescent Ring of Fire Resistance",q=3,s="finger",l=61,st={["in"]=7,rF=17},src="Scholomance · Instructor Malicia · 0.6%",g="Scholomance",p=0.6,k=8478,xs=13011}
 I["18686"]={id=18686,n="Bone Golem Shoulders",q=3,s="shoulder",l=62,st={ag=19,st=9,["in"]=12,ar=274},src="Scholomance · Rattlegore · 11.3%",g="Scholomance",p=11.3,k=8671,a=3}
-I["18689"]={id=18689,n="Phantasmal Cloak",q=3,s="back",l=62,st={sr=12,st=11,ar=44,ba=70},src="Scholomance · Jandice Barov · 12.9%",g="Scholomance",p=12.9,k=4309,r={ehp=9,threat=12,custom=10}}
+I["18689"]={id=18689,n="Phantasmal Cloak",q=3,s="back",l=62,st={sr=12,st=11,ar=44,ba=70},src="Scholomance · Jandice Barov · 12.9%",g="Scholomance",p=12.9,k=4309,r={ehp=9,threat=13,custom=10}}
 I["18690"]={id=18690,n="Wraithplate Leggings",q=3,s="legs",l=62,st={st=20,pa=1.2,ar=566,ba=180},src="Scholomance · Jandice Barov · 12%",g="Scholomance",p=12,k=4309,a=4,r={ehp=7,custom=10,avoid=8}}
 I["18691"]={id=18691,n="Dark Advisor's Pendant",q=3,s="neck",l=61,st={st=9,["in"]=8},src="Scholomance · Vectus · 3.3%",g="Scholomance",p=3.3,k=3479}
 I["18692"]={id=18692,n="Death Knight Sabatons",q=3,s="feet",l=59,st={sr=11,st=11,["in"]=11,hl=11,sp=11,ar=424},src="Scholomance · Marduk Blackpool · 4%",g="Scholomance",p=4,k=3363,a=4,r={dungeon=8,threat=9,ret=13,retshock=10}}
 I["18693"]={id=18693,n="Shivery Handwraps",q=3,s="hands",l=62,st={st=12,["in"]=12,sv=9,ar=55},src="Scholomance · Ras Frostwhisper · 14.6%",g="Scholomance",p=14.6,k=8577,a=1}
 I["18694"]={id=18694,n="Shadowy Mail Greaves",q=3,s="feet",l=62,st={st=20,ap=14,ar=251,rS=10},src="Scholomance · Ras Frostwhisper · 14.8%",g="Scholomance",p=14.8,k=8577,a=3}
-I["18696"]={id=18696,n="Intricately Runed Shield",q=3,s="oh",l=62,st={st=8,hl=6,sp=6,bv=62,ar=2121},src="Scholomance · Ras Frostwhisper · 15.3%",g="Scholomance",p=15.3,k=8577,r={dungeon=10,ehp=9,threat=7,custom=12,ret=15,retshock=14,holy=10,shock=9}}
+I["18695"]={id=18695,n="Spellbound Tome",q=3,s="oh",l=62,st={st=6,["in"]=16},src="Scholomance · Ras Frostwhisper",g="Scholomance",wt=5,h=3}
+I["18696"]={id=18696,n="Intricately Runed Shield",q=3,s="oh",l=62,st={st=8,hl=6,sp=6,bv=62,ar=2121},src="Scholomance · Ras Frostwhisper · 15.3%",g="Scholomance",p=15.3,k=8577,wt=7,h=3,r={dungeon=10,ehp=9,threat=7,custom=12}}
 I["18697"]={id=18697,n="Coldstone Slippers",q=3,s="feet",l=55,st={st=9,["in"]=14,ar=54,mp=4},src="Scholomance · Trash",g="Scholomance",a=1}
 I["18698"]={id=18698,n="Tattered Leather Hood",q=3,s="head",l=56,st={ag=10,st=25,hi=1.0,ar=130},src="Scholomance · Trash",g="Scholomance",a=2,r={ret=13}}
 I["18699"]={id=18699,n="Icy Tomb Spaulders",q=3,s="shoulder",l=57,st={ag=11,st=10,ar=122,rR=10,rS=10},src="Scholomance · Trash",g="Scholomance",a=2}
 I["18700"]={id=18700,n="Malefic Bracers",q=3,s="wrist",l=58,st={ag=6,st=16,df=2,ar=72},src="Scholomance · Trash",g="Scholomance",a=2}
 I["18701"]={id=18701,n="Innervating Band",q=3,s="finger",l=59,st={ag=15,st=9,h5=6},src="Scholomance · Trash",g="Scholomance",r={avoid=10}}
-I["18702"]={id=18702,n="Belt of the Ordained",q=3,s="waist",l=60,st={st=11,["in"]=14,hl=33,sp=11,ar=353},src="Scholomance · Trash",g="Scholomance",a=4,r={dungeon=2,holy=3}}
+I["18702"]={id=18702,n="Belt of the Ordained",q=3,s="waist",l=60,st={st=11,["in"]=14,hl=33,sp=11,ar=353},src="Scholomance · Trash",g="Scholomance",a=4,r={dungeon=2,holy=4}}
+I["18713"]={id=18713,n="Rhok'delar, Longbow of the Ancient Keepers",q=4,s="relic",l=75,st={cr=1.0},src="World drop or unconfirmed source",g="World drops",raid=1,c={"HUNTER"},rt=1}
+I["18715"]={id=18715,n="Lok'delar, Stave of the Ancient Keepers",q=4,s="mh",l=75,st={st=26,["in"]=15,cr=2.0,rN=10},src="World drop or unconfirmed source",g="World drops",raid=1,c={"HUNTER"},wt=8,h=4}
 I["18716"]={id=18716,n="Ash Covered Boots",q=3,s="feet",l=61,st={ag=13,st=13,df=3,dg=1.0,ar=118},src="Stratholme Living · Archivist Galford · 16.8%",g="Stratholme Living",p=16.8,k=5751,a=2}
+I["18717"]={id=18717,n="Hammer of the Grand Crusader",q=3,s="mh",l=63,st={st=10,["in"]=26,hl=135,sp=45,sv=17},src="Stratholme Living · Balnazzar",g="Stratholme Living",wt=4,h=4,r={retshock=11,shock=11}}
 I["18718"]={id=18718,n="Grand Crusader's Helm",q=3,s="head",l=63,st={sr=16,st=16,hd=17,sv=10,ar=534,rS=10},src="Stratholme Living · Balnazzar · 18.1%",g="Stratholme Living",p=18.1,k=6218,a=4,r={dungeon=7,threat=8}}
 I["18720"]={id=18720,n="Shroud of the Nathrezim",q=3,s="shoulder",l=63,st={["in"]=16,hl=7,sp=7,sv=8,cr=1.0,ar=67},src="Stratholme Living · Balnazzar · 18.2%",g="Stratholme Living",p=18.2,k=6218,a=1,r={shock=12}}
-I["18721"]={id=18721,n="Barrage Girdle",q=3,s="waist",l=61,st={st=8,["in"]=8,hl=23,sp=23,sv=6,ar=202},src="Stratholme Living · Cannon Master Willey · 17.1%",g="Stratholme Living",p=17.1,k=4167,a=3,r={holy=13,shock=4}}
+I["18721"]={id=18721,n="Barrage Girdle",q=3,s="waist",l=61,st={st=8,["in"]=8,hl=23,sp=23,sv=6,ar=202},src="Stratholme Living · Cannon Master Willey · 17.1%",g="Stratholme Living",p=17.1,k=4167,a=3,r={holy=14,shock=4}}
 I["18722"]={id=18722,n="Death Grips",q=3,s="hands",l=62,st={sr=22,hi=0.5,ar=404},src="Stratholme Dead · Magistrate Barthilas · 14.8%",g="Stratholme Dead",p=14.8,k=10140,a=4,r={ret=8,retshock=9}}
 I["18723"]={id=18723,n="Animated Chain Necklace",q=3,s="neck",l=62,st={st=8,hl=33,sp=11,sv=7},src="Stratholme Dead · Ramstein the Gorger · 11.4%",g="Stratholme Dead",p=11.4,k=7530,r={dungeon=14,holy=1}}
+I["18725"]={id=18725,n="Peacemaker",q=3,s="mh",l=59,st={ap=56,cr=1.0},src="Stratholme Dead · Magistrate Barthilas",g="Stratholme Dead",wt=6,h=4}
 I["18726"]={id=18726,n="Magistrate's Cuffs",q=3,s="wrist",l=59,st={st=15,df=7,ar=73},src="Stratholme Dead · Magistrate Barthilas · 14.1%",g="Stratholme Dead",p=14.1,k=10140,a=2}
 I["18727"]={id=18727,n="Crimson Felt Hat",q=3,s="head",l=59,st={st=8,["in"]=10,hl=30,sp=30,sv=10,ar=68},src="Stratholme Dead · Magistrate Barthilas · 14.8%",g="Stratholme Dead",p=14.8,k=10140,a=1,r={holy=13,shock=5}}
 I["18728"]={id=18728,n="Anastari Heirloom",q=3,s="neck",l=60,st={st=15},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",r={ehp=6,custom=9}}
+I["18729"]={id=18729,n="Screeching Bow",q=3,s="relic",l=60,st={st=4,rS=10},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",rt=1}
 I["18730"]={id=18730,n="Shadowy Laced Handwraps",q=3,s="hands",l=60,st={["in"]=15,hl=11,sp=11,ar=53,mp=3,rS=12},src="Stratholme Dead · Baroness Anastari",g="Stratholme Dead",a=1}
-I["18734"]={id=18734,n="Pale Moon Cloak",q=3,s="back",l=62,st={sr=9,st=12,hi=0.3,ar=44,rS=10},src="Stratholme Dead · Maleki the Pallid · 18.4%",g="Stratholme Dead",p=18.4,k=8787,r={ret=7,retshock=12}}
+I["18734"]={id=18734,n="Pale Moon Cloak",q=3,s="back",l=62,st={sr=9,st=12,hi=0.3,ar=44,rS=10},src="Stratholme Dead · Maleki the Pallid · 18.4%",g="Stratholme Dead",p=18.4,k=8787,r={ret=7,retshock=14}}
 I["18735"]={id=18735,n="Maleki's Footwraps",q=3,s="feet",l=62,st={st=19,["in"]=11,ar=60},src="Stratholme Dead · Maleki the Pallid · 16.9%",g="Stratholme Dead",p=16.9,k=8787,a=1}
 I["18736"]={id=18736,n="Plaguehound Leggings",q=3,s="legs",l=62,st={ag=30,st=9,hi=1.0,ar=152},src="Stratholme · Trash",g="Stratholme",a=2,r={ret=7,retshock=8}}
-I["18737"]={id=18737,n="Bone Slicing Hatchet",q=3,s="mh",l=62,st={ag=13,st=5},src="Stratholme Dead · Maleki the Pallid · 18.4%",g="Stratholme Dead",p=18.4,k=8787,r={avoid=1}}
+I["18737"]={id=18737,n="Bone Slicing Hatchet",q=3,s="mh",l=62,st={ag=13,st=5},src="Stratholme Dead · Maleki the Pallid · 18.4%",g="Stratholme Dead",p=18.4,k=8787,wt=1,h=2,r={avoid=1}}
+I["18738"]={id=18738,n="Carapace Spine Crossbow",q=3,s="relic",l=61,st={ag=5,st=9},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",rt=2}
 I["18739"]={id=18739,n="Chitinous Plate Legguards",q=3,s="legs",l=61,st={st=20,["in"]=20,hd=7,ar=557,mp=5},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=4,r={dungeon=4}}
 I["18740"]={id=18740,n="Thuzadin Sash",q=3,s="waist",l=61,st={st=11,["in"]=12,hl=12,sp=12,sv=11,ar=49},src="Stratholme Dead · Nerub'enkan",g="Stratholme Dead",a=1}
 I["18741"]={id=18741,n="Morlune's Bracer",q=3,s="wrist",l=61,st={["in"]=12,hl=15,sp=5,sv=11,ar=279},src="Stratholme · Trash",g="Stratholme",a=4,r={dungeon=6,holy=12}}
 I["18742"]={id=18742,n="Stratholme Militia Shoulderguard",q=3,s="shoulder",l=60,st={ag=22,st=9,["in"]=6,ar=266},src="Stratholme · Trash",g="Stratholme",a=3}
-I["18743"]={id=18743,n="Gracious Cape",q=3,s="back",l=59,st={["in"]=7,hl=7,sp=3,ar=42,mp=6},src="Stratholme · Trash",g="Stratholme",r={dungeon=6,holy=7,shock=10}}
+I["18743"]={id=18743,n="Gracious Cape",q=3,s="back",l=59,st={["in"]=7,hl=7,sp=3,ar=42,mp=6},src="Stratholme · Trash",g="Stratholme",r={dungeon=8,holy=10,shock=14}}
 I["18744"]={id=18744,n="Plaguebat Fur Gloves",q=3,s="hands",l=58,st={ag=13,st=14,df=4,ar=103,rS=10},src="Stratholme · Trash",g="Stratholme",a=2}
 I["18745"]={id=18745,n="Sacred Cloth Leggings",q=3,s="legs",l=57,st={st=12,["in"]=19,hl=14,sp=14,sv=12,ar=71},src="Stratholme · Trash",g="Stratholme",a=1}
 I["18754"]={id=18754,n="Fel Hardened Bracers",q=3,s="wrist",l=62,st={sr=12,st=12,df=3,ar=283},src="Dire Maul West · Lord Hel'nurath · 25%",g="Dire Maul West",p=25,k=144,a=4,r={ehp=4,threat=8,custom=4,avoid=6}}
-I["18756"]={id=18756,n="Dreadguard's Protector",q=3,s="oh",l=62,st={sr=18,st=5,bv=39,ar=2121},src="Dire Maul West · Lord Hel'nurath · 28.5%",g="Dire Maul West",p=28.5,k=144,r={threat=12,ret=4,retshock=5}}
+I["18755"]={id=18755,n="Xorothian Firestick",q=3,s="relic",l=62,st={ag=4,st=4,rS=4},src="Dire Maul West · Lord Hel'nurath",g="Dire Maul West",rt=3}
+I["18756"]={id=18756,n="Dreadguard's Protector",q=3,s="oh",l=62,st={sr=18,st=5,bv=39,ar=2121},src="Dire Maul West · Lord Hel'nurath · 28.5%",g="Dire Maul West",p=28.5,k=144,wt=7,h=3,r={threat=12,ret=10,retshock=12}}
 I["18757"]={id=18757,n="Diabolic Mantle",q=3,s="shoulder",l=62,st={st=16,ar=66,mp=5},src="Dire Maul West · Lord Hel'nurath · 25%",g="Dire Maul West",p=25,k=144,a=1}
+I["18758"]={id=18758,n="Specter's Blade",q=3,s="mh",l=62,st={ap=24},src="Scholomance · Death Knight Darkreaver",g="Scholomance",wt=2,h=2}
+I["18759"]={id=18759,n="Malicious Axe",q=3,s="mh",l=62,st={st=30,ap=28},src="Scholomance · Death Knight Darkreaver",g="Scholomance",wt=1,h=4}
 I["18760"]={id=18760,n="Necromantic Band",q=3,s="finger",l=62,st={rS=15,h5=17},src="Scholomance · Death Knight Darkreaver · 22.2%",g="Scholomance",p=22.2,k=864}
+I["18761"]={id=18761,n="Oblivion's Touch",q=3,s="relic",l=62,st={["in"]=7,hl=9,sp=9},src="Scholomance · Death Knight Darkreaver",g="Scholomance",rt=5}
 I["18807"]={id=18807,n="Helm of Latent Power",q=3,s="head",l=62,st={st=12,["in"]=14,hl=14,sp=14,sv=12,cr=1.0,ar=297},src="World drop or unconfirmed source",g="World drops",a=3,r={retshock=13,shock=8}}
 I["18814"]={id=18814,n="Choker of the Fire Lord",q=4,s="neck",l=78,st={st=7,["in"]=7,hl=34,sp=34},src="Molten Core · Ragnaros · 17.6%",g="Molten Core",p=17.6,k=119,raid=1}
 I["18815"]={id=18815,n="Essence of the Pure Flame",q=4,s="trinket",l=75,st={},src="Molten Core · Ragnaros · 24.4%",g="Molten Core",p=24.4,k=119,raid=1}
 I["18820"]={id=18820,n="Talisman of Ephemeral Power",q=4,s="trinket",l=66,st={},src="Molten Core · Magmadar · 6.6%",g="Molten Core",p=6.6,k=33384,raid=1}
 I["18821"]={id=18821,n="Quick Strike Ring",q=4,s="finger",l=67,st={sr=5,st=8,ap=30,cr=1.0},src="Molten Core · Magmadar · 6.7%",g="Molten Core",p=6.7,k=33384,raid=1}
-I["18825"]={id=18825,n="Grand Marshal's Aegis",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
-I["18826"]={id=18826,n="High Warlord's Shield Wall",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
-I["18827"]={id=18827,n="Grand Marshal's Handaxe",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
-I["18828"]={id=18828,n="High Warlord's Cleaver",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
-I["18865"]={id=18865,n="Grand Marshal's Punisher",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
-I["18866"]={id=18866,n="High Warlord's Bludgeon",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
+I["18825"]={id=18825,n="Grand Marshal's Aegis",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=7,h=3}
+I["18826"]={id=18826,n="High Warlord's Shield Wall",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=7,h=3}
+I["18827"]={id=18827,n="Grand Marshal's Handaxe",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=1,h=2}
+I["18828"]={id=18828,n="High Warlord's Cleaver",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=1,h=2}
+I["18830"]={id=18830,n="Grand Marshal's Sunderer",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=1,h=4}
+I["18831"]={id=18831,n="High Warlord's Battle Axe",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=1,h=4}
+I["18833"]={id=18833,n="Grand Marshal's Bullseye",q=4,s="relic",l=78,st={st=7},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,rt=1}
+I["18835"]={id=18835,n="High Warlord's Recurve",q=4,s="relic",l=78,st={st=7},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,rt=1}
+I["18836"]={id=18836,n="Grand Marshal's Repeater",q=4,s="relic",l=78,st={st=7},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,rt=2}
+I["18837"]={id=18837,n="High Warlord's Crossbow",q=4,s="relic",l=78,st={st=7},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,rt=2}
+I["18838"]={id=18838,n="Grand Marshal's Dirk",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=2,h=2}
+I["18840"]={id=18840,n="High Warlord's Razor",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=2,h=2}
+I["18843"]={id=18843,n="Grand Marshal's Right Hand Blade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=3,h=1}
+I["18844"]={id=18844,n="High Warlord's Right Claw",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=3,h=1}
+I["18847"]={id=18847,n="Grand Marshal's Left Hand Blade",q=4,s="oh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=3,h=3}
+I["18848"]={id=18848,n="High Warlord's Left Claw",q=4,s="oh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=3,h=3}
+I["18855"]={id=18855,n="Grand Marshal's Hand Cannon",q=4,s="relic",l=78,st={st=7},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,rt=3}
+I["18860"]={id=18860,n="High Warlord's Street Sweeper",q=4,s="relic",l=78,st={st=7},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,rt=3}
+I["18865"]={id=18865,n="Grand Marshal's Punisher",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=4,h=2}
+I["18866"]={id=18866,n="High Warlord's Bludgeon",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=4,h=2}
+I["18867"]={id=18867,n="Grand Marshal's Battle Hammer",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=4,h=4}
+I["18868"]={id=18868,n="High Warlord's Pulverizer",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=4,h=4}
+I["18869"]={id=18869,n="Grand Marshal's Glaive",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=6,h=4}
+I["18871"]={id=18871,n="High Warlord's Pig Sticker",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=6,h=4}
+I["18873"]={id=18873,n="Grand Marshal's Stave",q=4,s="mh",l=78,st={st=41,["in"]=23,hl=71,sp=71,sv=17},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=8,h=4}
+I["18874"]={id=18874,n="High Warlord's War Staff",q=4,s="mh",l=78,st={st=41,["in"]=23,hl=106,sp=106,sv=17},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=8,h=4}
+I["18876"]={id=18876,n="Grand Marshal's Claymore",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=9,h=4}
+I["18877"]={id=18877,n="High Warlord's Greatsword",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=9,h=4}
 I["18879"]={id=18879,n="Heavy Dark Iron Ring",q=4,s="finger",l=66,st={st=20,df=5,ba=110},src="Molten Core · Lucifron · 3.2%",g="Molten Core",p=3.2,k=58647,raid=1}
-I["19019"]={id=19019,n="Thunderfury, Blessed Blade of the Windseeker",q=5,s="mh",l=80,st={ag=5,st=8,rF=8,rN=9},src="Quest: Rise, Thunderfury!",g="Quests",raid=1}
+I["19019"]={id=19019,n="Thunderfury, Blessed Blade of the Windseeker",q=5,s="mh",l=80,st={ag=5,st=8,rF=8,rN=9},src="Quest: Rise, Thunderfury!",g="Quests",raid=1,wt=9,h=2}
 I["19024"]={id=19024,n="Arena Grand Master",q=3,s="trinket",l=55,st={dg=1.0},src="Quest: Arena Grandmaster (Stranglethorn Vale)",g="Quests",r={avoid=13}}
 I["19043"]={id=19043,n="Heavy Timbermaw Belt",q=3,s="waist",l=58,st={st=9,ap=42,ar=193},src="Crafted: Leatherworking",g="Crafting",a=3}
 I["19044"]={id=19044,n="Might of the Timbermaw",q=3,s="waist",l=58,st={sr=21,ag=14,st=9,ar=93},src="Crafted: Leatherworking",g="Crafting",a=2,r={ret=12}}
-I["19047"]={id=19047,n="Wisdom of the Timbermaw",q=3,s="waist",l=58,st={["in"]=14,hl=31,sp=11,sv=9,ar=46},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=5}}
+I["19047"]={id=19047,n="Wisdom of the Timbermaw",q=3,s="waist",l=58,st={["in"]=14,hl=31,sp=11,sv=9,ar=46},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=6}}
 I["19048"]={id=19048,n="Heavy Timbermaw Boots",q=3,s="feet",l=61,st={st=21,ap=20,ar=247},src="Crafted: Leatherworking",g="Crafting",a=3}
 I["19049"]={id=19049,n="Timbermaw Brawlers",q=3,s="hands",l=61,st={sr=21,ag=14,st=9,ar=107},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["19050"]={id=19050,n="Mantle of the Timbermaw",q=3,s="shoulder",l=61,st={["in"]=13,hl=17,sp=17,cr=1.0,ar=65},src="Crafted: Tailoring",g="Crafting",a=1,r={ret=9,retshock=7,holy=7,shock=1}}
@@ -975,8 +1686,15 @@ I["19095"]={id=19095,n="Frostwolf Legionnaire's Pendant",q=3,s="neck",l=60,st={s
 I["19096"]={id=19096,n="Frostwolf Advisor's Pendant",q=3,s="neck",l=60,st={st=10,["in"]=10,mp=4},src="Vendor: Grunnda Wolfheart (Alterac Valley)",g="PvP",pvp=1}
 I["19097"]={id=19097,n="Stormpike Soldier's Pendant",q=3,s="neck",l=60,st={st=15,ap=18},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="PvP",pvp=1}
 I["19098"]={id=19098,n="Stormpike Sage's Pendant",q=3,s="neck",l=60,st={st=10,["in"]=10,mp=4},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="PvP",pvp=1}
-I["19103"]={id=19103,n="Frostbite",q=3,s="mh",l=65,st={sr=15},src="Vendor: Grunnda Wolfheart (Alterac Valley)",g="Vendors"}
-I["19104"]={id=19104,n="Stormstrike Hammer",q=3,s="mh",l=65,st={sr=15},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors"}
+I["19099"]={id=19099,n="Glacial Blade",q=3,s="mh",l=65,st={ag=10},src="Vendor: Grunnda Wolfheart (Alterac Valley)",g="Vendors",wt=2,h=2}
+I["19100"]={id=19100,n="Electrified Dagger",q=3,s="mh",l=65,st={ag=10},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=2,h=2}
+I["19101"]={id=19101,n="Whiteout Staff",q=3,s="mh",l=65,st={st=25,["in"]=25,hl=74,sp=74},src="Vendor: Grunnda Wolfheart (Alterac Valley)",g="Vendors",wt=8,h=4}
+I["19102"]={id=19102,n="Crackling Staff",q=3,s="mh",l=65,st={st=25,["in"]=25,hl=74,sp=74},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=8,h=4}
+I["19103"]={id=19103,n="Frostbite",q=3,s="mh",l=65,st={sr=15},src="Vendor: Grunnda Wolfheart (Alterac Valley)",g="Vendors",wt=1,h=2}
+I["19104"]={id=19104,n="Stormstrike Hammer",q=3,s="mh",l=65,st={sr=15},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=4,h=2}
+I["19106"]={id=19106,n="Ice Barbed Spear",q=3,s="mh",l=63,st={sr=13,ag=21,st=20},src="Quest: The Legend of Korrak (Alterac Valley)",g="Quests",wt=6,h=4}
+I["19107"]={id=19107,n="Bloodseeker",q=3,s="relic",l=63,st={sr=8,ag=7},src="Quest: The Legend of Korrak (Alterac Valley)",g="Quests",rt=2}
+I["19108"]={id=19108,n="Wand of Biting Cold",q=3,s="relic",l=63,st={},src="Quest: The Legend of Korrak (Alterac Valley)",g="Quests",rt=5}
 I["19109"]={id=19109,n="Deep Rooted Ring",q=3,s="finger",l=63,st={st=10,["in"]=10,hl=12,sp=12},src="World drop or unconfirmed source",g="World drops",r={dungeon=13}}
 I["19138"]={id=19138,n="Band of Sulfuras",q=4,s="finger",l=78,st={st=13,["in"]=23,sv=10},src="Molten Core · Ragnaros · 15.1%",g="Molten Core",p=15.1,k=119,raid=1}
 I["19140"]={id=19140,n="Cauterizing Band",q=4,s="finger",l=71,st={st=9,["in"]=12,hl=46,sp=15},src="Molten Core · Majordomo Executus · 21.6%",g="Molten Core",p=21.6,k=0,raid=1}
@@ -989,17 +1707,37 @@ I["19162"]={id=19162,n="Corehound Belt",q=4,s="waist",l=70,st={["in"]=16,hl=62,s
 I["19163"]={id=19163,n="Molten Belt",q=4,s="waist",l=70,st={ag=28,st=16,ar=118,rF=12},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
 I["19164"]={id=19164,n="Dark Iron Gauntlets",q=4,s="hands",l=70,st={ag=12,st=16,ar=495,rF=28},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4}
 I["19165"]={id=19165,n="Flarecore Leggings",q=4,s="legs",l=70,st={st=21,hl=43,sp=43,ar=94,rF=16},src="Crafted: Tailoring",g="Crafting",raid=1,a=1}
-I["19168"]={id=19168,n="Blackguard",q=4,s="mh",l=70,st={st=12,pa=1.0},src="Crafted: Blacksmithing",g="Crafting",raid=1}
-I["19170"]={id=19170,n="Ebon Hand",q=4,s="mh",l=70,st={st=9,rF=7},src="Crafted: Blacksmithing",g="Crafting",raid=1}
+I["19166"]={id=19166,n="Black Amnesty",q=4,s="mh",l=66,st={},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=2,h=2}
+I["19167"]={id=19167,n="Blackfury",q=4,s="mh",l=66,st={sr=35,st=15,cr=1.0,rF=10},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=6,h=4}
+I["19168"]={id=19168,n="Blackguard",q=4,s="mh",l=70,st={st=12,pa=1.0},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=9,h=2}
+I["19169"]={id=19169,n="Nightfall",q=4,s="mh",l=70,st={},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=1,h=4}
+I["19170"]={id=19170,n="Ebon Hand",q=4,s="mh",l=70,st={st=9,rF=7},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=4,h=2}
 I["19287"]={id=19287,n="Darkmoon Card: Heroism",q=4,s="trinket",l=65,st={},src="Quest: Darkmoon Warlords Deck",g="Quests"}
 I["19288"]={id=19288,n="Darkmoon Card: Blue Dragon",q=4,s="trinket",l=65,st={},src="Quest: Darkmoon Beast Deck",g="Quests"}
 I["19289"]={id=19289,n="Darkmoon Card: Maelstrom",q=4,s="trinket",l=65,st={},src="Quest: Darkmoon Elementals Deck",g="Quests"}
 I["19290"]={id=19290,n="Darkmoon Card: Twisting Nether",q=4,s="trinket",l=65,st={},src="Quest: Darkmoon Portals Deck",g="Quests"}
 I["19302"]={id=19302,n="Darkmoon Ring",q=3,s="finger",l=55,st={st=14,h5=14},src="Vendor: Lhara (Mulgore)",g="Vendors"}
 I["19303"]={id=19303,n="Darkmoon Necklace",q=3,s="neck",l=55,st={["in"]=6,mp=6},src="Vendor: Lhara (Mulgore)",g="Vendors",r={dungeon=12}}
-I["19321"]={id=19321,n="The Immovable Object",q=4,s="oh",l=60,st={st=14,bv=66,ar=2291},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",r={dungeon=15,ehp=2,threat=2,custom=8}}
+I["19308"]={id=19308,n="Tome of Arcane Domination",q=4,s="oh",l=60,st={mp=3},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3}
+I["19309"]={id=19309,n="Tome of Shadow Force",q=4,s="oh",l=60,st={st=7},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3}
+I["19310"]={id=19310,n="Tome of the Ice Lord",q=4,s="oh",l=60,st={["in"]=8},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3}
+I["19311"]={id=19311,n="Tome of Fiery Arcana",q=4,s="oh",l=60,st={},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3}
+I["19312"]={id=19312,n="Lei of the Lifegiver",q=4,s="oh",l=60,st={st=11,hl=37,sp=12,mp=5},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3,r={holy=1,shock=8}}
+I["19315"]={id=19315,n="Therazane's Touch",q=4,s="oh",l=60,st={hl=29,sp=29},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=5,h=3,r={ret=5,retshock=5,holy=6,shock=1}}
+I["19321"]={id=19321,n="The Immovable Object",q=4,s="oh",l=60,st={st=14,bv=66,ar=2291},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=7,h=3,r={dungeon=15,ehp=2,threat=2,custom=8}}
+I["19323"]={id=19323,n="The Unstoppable Force",q=4,s="mh",l=60,st={sr=18,st=17,cr=2.0},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=4,h=4}
+I["19324"]={id=19324,n="The Lobotomizer",q=4,s="mh",l=60,st={},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=2,h=2}
 I["19325"]={id=19325,n="Don Julio's Band",q=4,s="finger",l=60,st={st=10,ap=14,hi=1.0,cr=1.0},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",r={threat=8,ret=1,retshock=1,shock=15}}
-I["19343"]={id=19343,n="Scrolls of Blinding Light",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw · 8.9%",g="Blackwing Lair",p=8.9,k=28242,raid=1}
+I["19336"]={id=19336,n="Arcane Infused Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,c={"HUNTER"}}
+I["19337"]={id=19337,n="The Black Book",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,c={"WARLOCK"}}
+I["19339"]={id=19339,n="Mind Quickening Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,c={"MAGE"}}
+I["19340"]={id=19340,n="Rune of Metamorphosis",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,c={"DRUID"}}
+I["19341"]={id=19341,n="Lifegiving Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,c={"WARRIOR"}}
+I["19342"]={id=19342,n="Venomous Totem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,c={"ROGUE"}}
+I["19343"]={id=19343,n="Scrolls of Blinding Light",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw · 8.9%",g="Blackwing Lair",p=8.9,k=28242,raid=1,c={"PALADIN"}}
+I["19344"]={id=19344,n="Natural Alignment Crystal",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw",g="Blackwing Lair",raid=1,c={"SHAMAN"}}
+I["19345"]={id=19345,n="Aegis of Preservation",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Ebonroc",g="Blackwing Lair",raid=1,c={"PRIEST"}}
+I["19366"]={id=19366,n="Master Dragonslayer's Orb",q=4,s="oh",l=83,st={st=10,["in"]=14,hl=28,sp=28},src="Quest: The Lord of Blackrock (Stormwind City)",g="Quests",raid=1,wt=5,h=3}
 I["19371"]={id=19371,n="Pendant of the Fallen Dragon",q=4,s="neck",l=74,st={st=9,["in"]=12,mp=9},src="Blackwing Lair · Vaelastrasz the Corrupt · 20%",g="Blackwing Lair",p=20,k=15057,raid=1}
 I["19376"]={id=19376,n="Archimtiros' Ring of Reckoning",q=4,s="finger",l=83,st={ag=14,st=28},src="Blackwing Lair · Nefarian · 18.5%",g="Blackwing Lair",p=18.5,k=0,raid=1}
 I["19377"]={id=19377,n="Prestor's Talisman of Connivery",q=4,s="neck",l=83,st={ag=30,hi=1.0},src="Blackwing Lair · Nefarian · 18.7%",g="Blackwing Lair",p=18.7,k=0,raid=1}
@@ -1021,23 +1759,53 @@ I["19510"]={id=19510,n="Legionnaire's Band",q=3,s="finger",l=63,st={sr=12,ag=11,
 I["19514"]={id=19514,n="Protector's Band",q=3,s="finger",l=63,st={sr=12,ag=11,st=8},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",r={avoid=15}}
 I["19518"]={id=19518,n="Advisor's Ring",q=3,s="finger",l=63,st={st=8,hl=14,sp=14,mp=4},src="Vendor: Kelm Hargunth (The Barrens)",g="Vendors",r={dungeon=2}}
 I["19522"]={id=19522,n="Lorekeeper's Ring",q=3,s="finger",l=63,st={st=8,hl=14,sp=14,mp=4},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",r={dungeon=3}}
-I["19526"]={id=19526,n="Battle Healer's Cloak",q=3,s="back",l=63,st={st=11,hl=26,sp=9,sv=8,ar=45},src="Vendor: Kelm Hargunth (The Barrens)",g="Vendors",r={dungeon=15,threat=15,holy=3,shock=14}}
-I["19530"]={id=19530,n="Caretaker's Cape",q=3,s="back",l=63,st={st=11,hl=26,sp=9,sv=8,ar=45},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",r={holy=4,shock=15}}
+I["19526"]={id=19526,n="Battle Healer's Cloak",q=3,s="back",l=63,st={st=11,hl=26,sp=9,sv=8,ar=45},src="Vendor: Kelm Hargunth (The Barrens)",g="Vendors",r={holy=4}}
+I["19530"]={id=19530,n="Caretaker's Cape",q=3,s="back",l=63,st={st=11,hl=26,sp=9,sv=8,ar=45},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",r={holy=5}}
 I["19534"]={id=19534,n="Scout's Medallion",q=3,s="neck",l=63,st={ag=15,st=10},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1}
 I["19538"]={id=19538,n="Sentinel's Medallion",q=3,s="neck",l=63,st={ag=15,st=10},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="PvP",pvp=1}
-I["19550"]={id=19550,n="Legionnaire's Sword",q=3,s="mh",l=63,st={sr=13,st=5},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1}
-I["19554"]={id=19554,n="Protector's Sword",q=3,s="mh",l=63,st={sr=13,st=5},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors"}
+I["19542"]={id=19542,n="Scout's Blade",q=3,s="mh",l=63,st={ag=13,st=5},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1,wt=2,h=2}
+I["19546"]={id=19546,n="Sentinel's Blade",q=3,s="mh",l=63,st={ag=13,st=5},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="PvP",pvp=1,wt=2,h=2}
+I["19550"]={id=19550,n="Legionnaire's Sword",q=3,s="mh",l=63,st={sr=13,st=5},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1,wt=9,h=2}
+I["19554"]={id=19554,n="Protector's Sword",q=3,s="mh",l=63,st={sr=13,st=5},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",wt=9,h=2}
+I["19558"]={id=19558,n="Outrider's Bow",q=3,s="relic",l=63,st={ag=4,st=10},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1,rt=1}
+I["19562"]={id=19562,n="Outrunner's Bow",q=3,s="relic",l=63,st={ag=4,st=10},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",rt=1}
+I["19566"]={id=19566,n="Advisor's Gnarled Staff",q=3,s="mh",l=63,st={st=21,["in"]=13,mp=8},src="Vendor: Kelm Hargunth (The Barrens)",g="Vendors",wt=8,h=4}
+I["19570"]={id=19570,n="Lorekeeper's Staff",q=3,s="mh",l=63,st={st=21,["in"]=13,mp=8},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",wt=8,h=4}
+I["19575"]={id=19575,n="Strength of Mugamba",q=3,s="neck",l=60,st={sr=7,ag=6,st=10,df=4},src="Quest: Strength of Mount Mugamba (Zul'Gurub)",g="Quests",raid=1,c={"WARRIOR"}}
+I["19576"]={id=19576,n="Strength of Mugamba",q=3,s="neck",l=68,st={sr=8,ag=8,st=13,df=5},src="Quest: Strength of Mount Mugamba (Zul'Gurub)",g="Quests",raid=1,c={"WARRIOR"}}
+I["19577"]={id=19577,n="Rage of Mugamba",q=4,s="neck",l=65,st={sr=8,ag=8,st=13,df=6,bl=2.0},src="Quest: The Rage of Mugamba (Zul'Gurub)",g="Quests",raid=1,set="Vindicator's Battlegear",c={"WARRIOR"}}
 I["19578"]={id=19578,n="Berserker Bracers",q=4,s="wrist",l=65,st={sr=19,ag=8,st=11,ar=323},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=4,r={ehp=5,threat=2,custom=9,ret=8,retshock=9,avoid=13}}
 I["19580"]={id=19580,n="Berserker Bracers",q=4,s="wrist",l=55,st={sr=17,ag=7,st=9,ar=275},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=4,r={ehp=12,threat=9,ret=11,retshock=14,avoid=15}}
 I["19582"]={id=19582,n="Windtalker's Wristguards",q=4,s="wrist",l=65,st={st=8,["in"]=8,sv=7,ap=38,ar=182},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=3,r={ret=15}}
 I["19583"]={id=19583,n="Windtalker's Wristguards",q=4,s="wrist",l=55,st={st=7,["in"]=6,sv=6,ap=34,ar=156},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=3}
-I["19585"]={id=19585,n="Heathen's Brand",q=3,s="neck",l=60,st={sr=8,st=8,["in"]=6,sv=7},src="Quest: The Heathen's Brand (Zul'Gurub)",g="Quests",raid=1}
-I["19586"]={id=19586,n="Heathen's Brand",q=3,s="neck",l=68,st={sr=10,st=10,["in"]=6,sv=9},src="Quest: The Heathen's Brand (Zul'Gurub)",g="Quests",raid=1}
+I["19585"]={id=19585,n="Heathen's Brand",q=3,s="neck",l=60,st={sr=8,st=8,["in"]=6,sv=7},src="Quest: The Heathen's Brand (Zul'Gurub)",g="Quests",raid=1,c={"PALADIN"}}
+I["19586"]={id=19586,n="Heathen's Brand",q=3,s="neck",l=68,st={sr=10,st=10,["in"]=6,sv=9},src="Quest: The Heathen's Brand (Zul'Gurub)",g="Quests",raid=1,c={"PALADIN"}}
 I["19587"]={id=19587,n="Forest Stalker's Bracers",q=4,s="wrist",l=65,st={sr=11,ag=19,st=8,ar=86},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=2,r={ret=7,retshock=8}}
-I["19588"]={id=19588,n="Hero's Brand",q=4,s="neck",l=65,st={sr=10,st=10,["in"]=6,sv=9},src="Quest: The Hero's Brand (Zul'Gurub)",g="Quests",raid=1,set="Freethinker's Armor"}
+I["19588"]={id=19588,n="Hero's Brand",q=4,s="neck",l=65,st={sr=10,st=10,["in"]=6,sv=9},src="Quest: The Hero's Brand (Zul'Gurub)",g="Quests",raid=1,set="Freethinker's Armor",c={"PALADIN"}}
 I["19589"]={id=19589,n="Forest Stalker's Bracers",q=4,s="wrist",l=55,st={sr=9,ag=17,st=7,ar=75},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=2,r={ret=12,retshock=15}}
+I["19592"]={id=19592,n="The Eye of Zuldazar",q=3,s="neck",l=60,st={st=6,["in"]=7,hl=13,sv=10},src="Quest: The Eye of Zuldazar (Zul'Gurub)",g="Quests",raid=1,c={"PRIEST"}}
+I["19593"]={id=19593,n="The Eye of Zuldazar",q=3,s="neck",l=68,st={st=8,["in"]=8,hl=18,sv=13},src="Quest: The Eye of Zuldazar (Zul'Gurub)",g="Quests",raid=1,c={"PRIEST"}}
+I["19594"]={id=19594,n="The All-Seeing Eye of Zuldazar",q=4,s="neck",l=65,st={st=8,["in"]=8,hl=18,sv=13},src="Quest: The All-Seeing Eye of Zuldazar (Zul'Gurub)",g="Quests",raid=1,set="Confessor's Raiment",c={"PRIEST"}}
 I["19595"]={id=19595,n="Dryad's Wrist Bindings",q=4,s="wrist",l=65,st={st=8,["in"]=8,hl=22,sp=22,sv=7,ar=44},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=1,r={ret=10,retshock=7,holy=8,shock=1}}
 I["19596"]={id=19596,n="Dryad's Wrist Bindings",q=4,s="wrist",l=55,st={st=7,["in"]=6,hl=20,sp=20,sv=6,ar=37},src="Vendor: Illiyana Moonblaze (Ashenvale)",g="Vendors",a=1,r={retshock=10,holy=11,shock=2}}
+I["19599"]={id=19599,n="Pebble of Kajaro",q=3,s="neck",l=60,st={st=7,["in"]=10,hl=7,sp=7,sv=6},src="Quest: The Pebble of Kajaro (Zul'Gurub)",g="Quests",raid=1,c={"MAGE"}}
+I["19600"]={id=19600,n="Pebble of Kajaro",q=3,s="neck",l=68,st={st=8,["in"]=13,hl=9,sp=9,sv=8},src="Quest: The Pebble of Kajaro (Zul'Gurub)",g="Quests",raid=1,c={"MAGE"}}
+I["19601"]={id=19601,n="Jewel of Kajaro",q=4,s="neck",l=65,st={st=8,["in"]=13,hl=9,sp=9,sv=8},src="Quest: The Jewel of Kajaro (Zul'Gurub)",g="Quests",raid=1,set="Illusionist's Attire",c={"MAGE"}}
+I["19603"]={id=19603,n="Kezan's Taint",q=3,s="neck",l=60,st={st=10,["in"]=6,hl=12,sp=12},src="Quest: Kezan's Taint (Zul'Gurub)",g="Quests",raid=1,c={"WARLOCK"}}
+I["19604"]={id=19604,n="Kezan's Taint",q=3,s="neck",l=68,st={st=13,["in"]=8,hl=14,sp=14},src="Quest: Kezan's Taint (Zul'Gurub)",g="Quests",raid=1,c={"WARLOCK"}}
+I["19605"]={id=19605,n="Kezan's Unstoppable Taint",q=4,s="neck",l=65,st={st=13,["in"]=8,hl=14,sp=14},src="Quest: Kezan's Unstoppable Taint (Zul'Gurub)",g="Quests",raid=1,set="Demoniac's Threads",c={"WARLOCK"}}
+I["19607"]={id=19607,n="Vision of Voodress",q=3,s="neck",l=60,st={sr=6,st=8,["in"]=8,sv=7},src="Quest: Vision of Voodress (Zul'Gurub)",g="Quests",raid=1,c={"SHAMAN"}}
+I["19608"]={id=19608,n="Vision of Voodress",q=3,s="neck",l=68,st={sr=6,st=10,["in"]=10,sv=9},src="Quest: Vision of Voodress (Zul'Gurub)",g="Quests",raid=1,c={"SHAMAN"}}
+I["19609"]={id=19609,n="Unmarred Vision of Voodress",q=4,s="neck",l=65,st={sr=6,st=10,["in"]=10,sv=9},src="Quest: The Unmarred Vision of Voodress (Zul'Gurub)",g="Quests",raid=1,set="Augur's Regalia",c={"SHAMAN"}}
+I["19611"]={id=19611,n="Enchanted South Seas Kelp",q=3,s="neck",l=60,st={sr=6,st=8,["in"]=8,sv=7},src="Quest: Enchanted South Seas Kelp (Zul'Gurub)",g="Quests",raid=1,c={"DRUID"}}
+I["19612"]={id=19612,n="Enchanted South Seas Kelp",q=3,s="neck",l=68,st={sr=6,st=10,["in"]=10,sv=9},src="Quest: Enchanted South Seas Kelp (Zul'Gurub)",g="Quests",raid=1,c={"DRUID"}}
+I["19613"]={id=19613,n="Pristine Enchanted South Seas Kelp",q=4,s="neck",l=65,st={sr=6,st=10,["in"]=10,sv=9},src="Quest: Pristine Enchanted South Seas Kelp (Zul'Gurub)",g="Quests",raid=1,set="Haruspex's Garb",c={"DRUID"}}
+I["19615"]={id=19615,n="Zandalarian Shadow Talisman",q=3,s="neck",l=60,st={sr=6,ag=12,st=7},src="Quest: Zandalarian Shadow Talisman (Zul'Gurub)",g="Quests",raid=1,c={"ROGUE"}}
+I["19616"]={id=19616,n="Zandalarian Shadow Talisman",q=3,s="neck",l=68,st={sr=6,ag=15,st=9},src="Quest: Zandalarian Shadow Talisman (Zul'Gurub)",g="Quests",raid=1,c={"ROGUE"}}
+I["19617"]={id=19617,n="Zandalarian Shadow Mastery Talisman",q=4,s="neck",l=65,st={sr=6,ag=15,st=9},src="Quest: Zandalarian Shadow Mastery Talisman (Zul'Gurub)",g="Quests",raid=1,set="Madcap's Outfit",c={"ROGUE"}}
+I["19619"]={id=19619,n="Maelstrom's Tendril",q=3,s="neck",l=60,st={ag=12,st=7,["in"]=6},src="Quest: The Maelstrom's Tendril (Zul'Gurub)",g="Quests",raid=1,c={"HUNTER"}}
+I["19620"]={id=19620,n="Maelstrom's Tendril",q=3,s="neck",l=68,st={ag=15,st=9,["in"]=6},src="Quest: The Maelstrom's Tendril (Zul'Gurub)",g="Quests",raid=1,c={"HUNTER"}}
+I["19621"]={id=19621,n="Maelstrom's Wrath",q=4,s="neck",l=65,st={ag=15,st=9,["in"]=6},src="Quest: Maelstrom's Wrath (Zul'Gurub)",g="Quests",raid=1,set="Predator's Armor",c={"HUNTER"}}
 I["19682"]={id=19682,n="Bloodvine Vest",q=3,s="chest",l=65,st={["in"]=13,hl=27,sp=27,hi=2.0,ar=92},src="Crafted: Tailoring",g="Crafting",raid=1,a=1,set="Bloodvine Garb"}
 I["19683"]={id=19683,n="Bloodvine Leggings",q=3,s="legs",l=65,st={["in"]=6,hl=37,sp=37,hi=1.0,ar=80},src="Crafted: Tailoring",g="Crafting",raid=1,a=1,set="Bloodvine Garb"}
 I["19684"]={id=19684,n="Bloodvine Boots",q=3,s="feet",l=65,st={["in"]=16,hl=19,sp=19,hi=1.0,ar=63},src="Crafted: Tailoring",g="Crafting",raid=1,a=1,set="Bloodvine Garb"}
@@ -1053,16 +1821,49 @@ I["19693"]={id=19693,n="Darksoul Breastplate",q=3,s="chest",l=65,st={st=32,hi=1.
 I["19694"]={id=19694,n="Darksoul Leggings",q=3,s="legs",l=65,st={st=22,hi=2.0,ar=592,ba=130},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4,set="The Darksoul"}
 I["19695"]={id=19695,n="Darksoul Shoulders",q=3,s="shoulder",l=65,st={st=24,hi=1.0,ar=507},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4,set="The Darksoul"}
 I["19812"]={id=19812,n="Rune of the Dawn",q=3,s="trinket",l=61,st={},src="Quest: The Active Agent (Stratholme)",g="Quests"}
-I["19825"]={id=19825,n="Zandalar Freethinker's Breastplate",q=4,s="chest",l=65,st={sr=19,st=26,["in"]=16,sv=7,cr=1.0,ar=738},src="Quest: Paragons of Power: The Freethinker's Breastplate (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor"}
-I["19826"]={id=19826,n="Zandalar Freethinker's Belt",q=4,s="waist",l=61,st={sr=16,ag=10,st=16,["in"]=12,hl=26,ar=391},src="Quest: Paragons of Power: The Freethinker's Belt (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor"}
-I["19827"]={id=19827,n="Zandalar Freethinker's Armguards",q=4,s="wrist",l=61,st={sr=12,ag=6,st=12,["in"]=10,hl=11,ar=304},src="Quest: Paragons of Power: The Freethinker's Armguards (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor"}
+I["19822"]={id=19822,n="Zandalar Vindicator's Breastplate",q=4,s="chest",l=65,st={sr=23,ag=15,st=24,df=4,ar=738,ba=90},src="Quest: Paragons of Power: The Vindicator's Breastplate (Zul'Gurub)",g="Quests",raid=1,a=4,set="Vindicator's Battlegear",c={"WARRIOR"}}
+I["19823"]={id=19823,n="Zandalar Vindicator's Belt",q=4,s="waist",l=61,st={sr=25,st=10,cr=1.0,ar=391},src="Quest: Paragons of Power: The Vindicator's Belt (Zul'Gurub)",g="Quests",raid=1,a=4,set="Vindicator's Battlegear",c={"WARRIOR"}}
+I["19824"]={id=19824,n="Zandalar Vindicator's Armguards",q=4,s="wrist",l=61,st={sr=13,ag=13,st=13,ar=304},src="Quest: Paragons of Power: The Vindicator's Armguards (Zul'Gurub)",g="Quests",raid=1,a=4,set="Vindicator's Battlegear",c={"WARRIOR"}}
+I["19825"]={id=19825,n="Zandalar Freethinker's Breastplate",q=4,s="chest",l=65,st={sr=19,st=26,["in"]=16,sv=7,cr=1.0,ar=738},src="Quest: Paragons of Power: The Freethinker's Breastplate (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor",c={"PALADIN"}}
+I["19826"]={id=19826,n="Zandalar Freethinker's Belt",q=4,s="waist",l=61,st={sr=16,ag=10,st=16,["in"]=12,hl=26,ar=391},src="Quest: Paragons of Power: The Freethinker's Belt (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor",c={"PALADIN"}}
+I["19827"]={id=19827,n="Zandalar Freethinker's Armguards",q=4,s="wrist",l=61,st={sr=12,ag=6,st=12,["in"]=10,hl=11,ar=304},src="Quest: Paragons of Power: The Freethinker's Armguards (Zul'Gurub)",g="Quests",raid=1,a=4,set="Freethinker's Armor",c={"PALADIN"}}
+I["19828"]={id=19828,n="Zandalar Augur's Hauberk",q=4,s="chest",l=65,st={st=19,["in"]=15,hl=34,sp=34,cr=1.0,ar=416},src="Quest: Paragons of Power: The Augur's Hauberk (Zul'Gurub)",g="Quests",raid=1,a=3,set="Augur's Regalia",c={"SHAMAN"}}
+I["19829"]={id=19829,n="Zandalar Augur's Belt",q=4,s="waist",l=61,st={st=10,["in"]=21,hl=12,sp=12,ar=221,mp=4},src="Quest: Paragons of Power: The Augur's Belt (Zul'Gurub)",g="Quests",raid=1,a=3,set="Augur's Regalia",c={"SHAMAN"}}
+I["19830"]={id=19830,n="Zandalar Augur's Bracers",q=4,s="wrist",l=61,st={st=12,["in"]=11,hl=13,sp=13,ar=172,mp=4},src="Quest: Paragons of Power: The Augur's Bracers (Zul'Gurub)",g="Quests",raid=1,a=3,set="Augur's Regalia",c={"SHAMAN"}}
+I["19831"]={id=19831,n="Zandalar Predator's Mantle",q=4,s="shoulder",l=68,st={ag=22,st=15,["in"]=11,ar=326,mp=4},src="Quest: Paragons of Power: The Predator's Mantle (Zul'Gurub)",g="Quests",raid=1,a=3,set="Predator's Armor",c={"HUNTER"}}
+I["19832"]={id=19832,n="Zandalar Predator's Belt",q=4,s="waist",l=61,st={ag=20,st=12,["in"]=12,sv=9,hi=1.0,ar=221},src="Quest: Paragons of Power: The Predator's Belt (Zul'Gurub)",g="Quests",raid=1,a=3,set="Predator's Armor",c={"HUNTER"}}
+I["19833"]={id=19833,n="Zandalar Predator's Bracers",q=4,s="wrist",l=61,st={st=10,["in"]=10,ar=172,mp=4},src="Quest: Paragons of Power: The Predator's Bracers (Zul'Gurub)",g="Quests",raid=1,a=3,set="Predator's Armor",c={"HUNTER"}}
+I["19834"]={id=19834,n="Zandalar Madcap's Tunic",q=4,s="chest",l=65,st={st=19,ap=44,cr=2.0,ar=197},src="Quest: Paragons of Power: The Madcap's Tunic (Zul'Gurub)",g="Quests",raid=1,a=2,set="Madcap's Outfit",c={"ROGUE"}}
+I["19835"]={id=19835,n="Zandalar Madcap's Mantle",q=4,s="shoulder",l=61,st={sr=12,ag=20,st=12,hi=1.0,ar=140},src="Quest: Paragons of Power: The Madcap's Mantle (Zul'Gurub)",g="Quests",raid=1,a=2,set="Madcap's Outfit",c={"ROGUE"}}
+I["19836"]={id=19836,n="Zandalar Madcap's Bracers",q=4,s="wrist",l=61,st={sr=9,ag=14,st=14,ar=82},src="Quest: Paragons of Power: The Madcap's Bracers (Zul'Gurub)",g="Quests",raid=1,a=2,set="Madcap's Outfit",c={"ROGUE"}}
+I["19838"]={id=19838,n="Zandalar Haruspex's Tunic",q=4,s="chest",l=65,st={st=15,["in"]=24,hl=33,sv=23,ar=197,ba=90},src="Quest: Paragons of Power: The Haruspex's Tunic (Zul'Gurub)",g="Quests",raid=1,a=2,set="Haruspex's Garb",c={"DRUID"}}
+I["19839"]={id=19839,n="Zandalar Haruspex's Belt",q=4,s="waist",l=61,st={st=10,["in"]=21,hl=15,sv=12,ar=105,ba=60},src="Quest: Paragons of Power: The Haruspex's Belt (Zul'Gurub)",g="Quests",raid=1,a=2,set="Haruspex's Garb",c={"DRUID"}}
+I["19840"]={id=19840,n="Zandalar Haruspex's Bracers",q=4,s="wrist",l=61,st={st=9,["in"]=11,hl=24,sv=11,ar=82,ba=40},src="Quest: Paragons of Power: The Haruspex's Bracers (Zul'Gurub)",g="Quests",raid=1,a=2,set="Haruspex's Garb",c={"DRUID"}}
+I["19841"]={id=19841,n="Zandalar Confessor's Mantle",q=4,s="shoulder",l=68,st={st=11,["in"]=24,hl=22,sv=15,ar=78},src="Quest: Paragons of Power: The Confessor's Mantle (Zul'Gurub)",g="Quests",raid=1,a=1,set="Confessor's Raiment",c={"PRIEST"}}
+I["19842"]={id=19842,n="Zandalar Confessor's Bindings",q=4,s="waist",l=61,st={st=12,["in"]=20,hl=26,sv=12,ar=53},src="Quest: Paragons of Power: The Confessor's Bindings (Zul'Gurub)",g="Quests",raid=1,a=1,set="Confessor's Raiment",c={"PRIEST"}}
+I["19843"]={id=19843,n="Zandalar Confessor's Wraps",q=4,s="wrist",l=61,st={st=10,["in"]=11,hl=24,sv=12,ar=41},src="Quest: Paragons of Power: The Confessor's Wraps (Zul'Gurub)",g="Quests",raid=1,a=1,set="Confessor's Raiment",c={"PRIEST"}}
+I["19845"]={id=19845,n="Zandalar Illusionist's Mantle",q=4,s="shoulder",l=61,st={st=13,["in"]=21,hl=12,sp=12,sv=10,ar=71},src="Quest: Paragons of Power: The Illusionist's Mantle (Zul'Gurub)",g="Quests",raid=1,a=1,set="Illusionist's Attire",c={"MAGE"}}
+I["19846"]={id=19846,n="Zandalar Illusionist's Wraps",q=4,s="wrist",l=61,st={st=11,["in"]=11,hl=14,sp=14,sv=9,ar=41},src="Quest: Paragons of Power: The Illusionist's Wraps (Zul'Gurub)",g="Quests",raid=1,a=1,set="Illusionist's Attire",c={"MAGE"}}
+I["19848"]={id=19848,n="Zandalar Demoniac's Wraps",q=4,s="wrist",l=61,st={st=15,["in"]=8,hl=16,sp=16,ar=41},src="Quest: Paragons of Power: The Demoniac's Wraps (Zul'Gurub)",g="Quests",raid=1,a=1,set="Demoniac's Threads",c={"WARLOCK"}}
+I["19849"]={id=19849,n="Zandalar Demoniac's Mantle",q=4,s="shoulder",l=61,st={st=23,["in"]=19,hl=12,sp=12,ar=71},src="Quest: Paragons of Power: The Demoniac's Mantle (Zul'Gurub)",g="Quests",raid=1,a=1,set="Demoniac's Threads",c={"WARLOCK"}}
+I["19884"]={id=19884,n="Jin'do's Judgement",q=4,s="mh",l=66,st={st=10,["in"]=10,hl=94,sp=94,hi=2.0,mp=14},src="Zul'Gurub · Jin'do the Hexxer",g="Zul'Gurub",raid=1,wt=8,h=4}
 I["19948"]={id=19948,n="Zandalarian Hero Badge",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1}
 I["19949"]={id=19949,n="Zandalarian Hero Medallion",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1}
 I["19950"]={id=19950,n="Zandalarian Hero Charm",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1}
-I["19952"]={id=19952,n="Gri'lek's Charm of Valor",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Freethinker's Armor"}
+I["19951"]={id=19951,n="Gri'lek's Charm of Might",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Vindicator's Battlegear",c={"WARRIOR"}}
+I["19952"]={id=19952,n="Gri'lek's Charm of Valor",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Freethinker's Armor",c={"PALADIN"}}
+I["19953"]={id=19953,n="Renataki's Charm of Beasts",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Predator's Armor",c={"HUNTER"}}
+I["19954"]={id=19954,n="Renataki's Charm of Trickery",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Madcap's Outfit",c={"ROGUE"}}
+I["19955"]={id=19955,n="Wushoolay's Charm of Nature",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Haruspex's Garb",c={"DRUID"}}
+I["19956"]={id=19956,n="Wushoolay's Charm of Spirits",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Augur's Regalia",c={"SHAMAN"}}
+I["19957"]={id=19957,n="Hazza'rah's Charm of Destruction",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Demoniac's Threads",c={"WARLOCK"}}
+I["19958"]={id=19958,n="Hazza'rah's Charm of Healing",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Confessor's Raiment",c={"PRIEST"}}
+I["19959"]={id=19959,n="Hazza'rah's Charm of Magic",q=4,s="trinket",l=65,st={},src="World drop or unconfirmed source",g="World drops",raid=1,set="Illusionist's Attire",c={"MAGE"}}
 I["19979"]={id=19979,n="Hook of the Master Angler",q=3,s="trinket",l=65,st={},src="Quest: Master Angler",g="Quests"}
 I["19998"]={id=19998,n="Bloodvine Lens",q=3,s="head",l=65,st={st=12,cr=2.0,ar=147},src="Crafted: Engineering",g="Crafting",raid=1,a=2}
 I["19999"]={id=19999,n="Bloodvine Goggles",q=3,s="head",l=65,st={hi=2.0,cr=1.0,ar=75,mp=9},src="Crafted: Engineering",g="Crafting",raid=1,a=1}
+I["20033"]={id=20033,n="Zandalar Demoniac's Robe",q=4,s="chest",l=65,st={st=35,hl=27,sp=27,hi=1.0,ar=100},src="Quest: Paragons of Power: The Demoniac's Robes (Zul'Gurub)",g="Quests",raid=1,a=1,set="Demoniac's Threads",c={"WARLOCK"}}
+I["20034"]={id=20034,n="Zandalar Illusionist's Robe",q=4,s="chest",l=65,st={st=23,["in"]=24,hl=27,sp=27,hi=1.0,ar=100},src="Quest: Paragons of Power: The Illusionist's Robes (Zul'Gurub)",g="Quests",raid=1,a=1,set="Illusionist's Attire",c={"MAGE"}}
 I["20039~13188"]={id=20039,n="Dark Iron Boots of the Eagle",q=4,s="feet",l=70,st={ar=544,ba=120,rF=28,st=14,["in"]=14},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4,xs=13188}
 I["20039~13189"]={id=20039,n="Dark Iron Boots of the Whale",q=4,s="feet",l=70,st={ar=544,ba=120,rF=28,st=14,sv=14},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4,xs=13189}
 I["20039~13190"]={id=20039,n="Dark Iron Boots of the Monkey",q=4,s="feet",l=70,st={ar=544,ba=120,rF=28,ag=14,st=14},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4,xs=13190}
@@ -1081,7 +1882,7 @@ I["20043"]={id=20043,n="Highlander's Chain Girdle",q=3,s="waist",l=63,st={st=10,
 I["20044"]={id=20044,n="Highlander's Mail Girdle",q=3,s="waist",l=63,st={st=10,["in"]=17,cr=1.0,ar=208},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=3,set="The Highlander's Fortitude"}
 I["20045"]={id=20045,n="Highlander's Leather Girdle",q=3,s="waist",l=63,st={st=7,ap=34,cr=1.0,ar=99,ba=60},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=2,set="The Highlander's Purpose"}
 I["20046"]={id=20046,n="Highlander's Lizardhide Girdle",q=3,s="waist",l=63,st={st=7,["in"]=17,cr=1.0,ar=99,ba=60},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=2,set="The Highlander's Will"}
-I["20047"]={id=20047,n="Highlander's Cloth Girdle",q=3,s="waist",l=63,st={st=7,["in"]=6,hl=14,sp=14,cr=1.0,ar=50,ba=100},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=1,set="The Highlander's Intent",r={ret=13,retshock=10,holy=15,shock=2}}
+I["20047"]={id=20047,n="Highlander's Cloth Girdle",q=3,s="waist",l=63,st={st=7,["in"]=6,hl=14,sp=14,cr=1.0,ar=50,ba=100},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=1,set="The Highlander's Intent",r={ret=13,retshock=10,shock=2}}
 I["20048"]={id=20048,n="Highlander's Plate Greaves",q=3,s="feet",l=63,st={sr=14,ag=12,st=12,ar=452},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=4,set="The Highlander's Resolution",r={ehp=14,threat=13,custom=15,avoid=7}}
 I["20049"]={id=20049,n="Highlander's Lamellar Greaves",q=3,s="feet",l=63,st={sr=14,ag=12,st=8,["in"]=8,ar=452},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=4,set="The Highlander's Resolve",r={dungeon=12,ret=9,retshock=12,avoid=8}}
 I["20050"]={id=20050,n="Highlander's Chain Greaves",q=3,s="feet",l=63,st={ag=15,st=16,["in"]=8,ar=255},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=3,set="The Highlander's Determination"}
@@ -1096,10 +1897,14 @@ I["20058"]={id=20058,n="Highlander's Lamellar Spaulders",q=4,s="shoulder",l=65,s
 I["20059"]={id=20059,n="Highlander's Leather Shoulders",q=4,s="shoulder",l=65,st={ag=18,st=17,ap=30,ar=148,ba=110},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=2,set="The Highlander's Purpose"}
 I["20060"]={id=20060,n="Highlander's Lizardhide Shoulders",q=4,s="shoulder",l=65,st={ag=12,st=17,["in"]=12,ap=30,ar=148,ba=110},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=2,set="The Highlander's Will"}
 I["20061"]={id=20061,n="Highlander's Epaulets",q=4,s="shoulder",l=65,st={st=18,["in"]=17,hl=12,sp=12,ar=75,ba=110,mp=4},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,a=1,set="The Highlander's Intent",r={holy=12,shock=6}}
-I["20068"]={id=20068,n="Deathguard's Cloak",q=4,s="back",l=65,st={ag=5,st=11,ap=34,ar=50},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,r={ehp=15,threat=10,custom=15,ret=8,retshock=10,avoid=14}}
+I["20068"]={id=20068,n="Deathguard's Cloak",q=4,s="back",l=65,st={ag=5,st=11,ap=34,ar=50},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,r={ehp=15,threat=10,custom=15,ret=8,retshock=11,avoid=14}}
+I["20069"]={id=20069,n="Ironbark Staff",q=4,s="mh",l=60,st={st=18,["in"]=15,hl=88,sp=88,cr=2.0,ba=120},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,wt=8,h=4}
+I["20070"]={id=20070,n="Sageclaw",q=4,s="mh",l=60,st={st=8,hl=88,sp=88,cr=1.0,ba=30},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,wt=2,h=1}
 I["20071"]={id=20071,n="Talisman of Arathor",q=3,s="trinket",l=63,st={st=12},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,r={dungeon=15,ehp=2,threat=5,custom=6,holy=14}}
 I["20072"]={id=20072,n="Defiler's Talisman",q=3,s="trinket",l=63,st={st=12},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,r={ehp=3,threat=6,custom=7,holy=15}}
-I["20073"]={id=20073,n="Cloak of the Honor Guard",q=4,s="back",l=65,st={ag=5,st=11,ap=34,ar=50},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,r={threat=11,ret=9,retshock=11,avoid=15}}
+I["20073"]={id=20073,n="Cloak of the Honor Guard",q=4,s="back",l=65,st={ag=5,st=11,ap=34,ar=50},src="Vendor: Samuel Hawke (Arathi Highlands)",g="Vendors",f=1,r={threat=11,ret=9,retshock=12,avoid=15}}
+I["20133"]={id=20133,n="Skyfury Gauntlets",q=4,s="hands",l=62,st={st=12,hl=14,sp=14,hi=1.0,cr=1.0,ar=249},src="Quest: The Darkreaver Menace",g="Quests",a=3,c={"SHAMAN"}}
+I["20134"]={id=20134,n="Skyfury Helm",q=4,s="head",l=62,st={sr=18,st=18,["in"]=12,sv=12,cr=1.5,ar=324},src="Quest: The Darkreaver Menace",g="Quests",a=3,c={"SHAMAN"}}
 I["20150"]={id=20150,n="Defiler's Chain Girdle",q=3,s="waist",l=63,st={st=10,ap=34,cr=1.0,ar=208},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,a=3,set="The Defiler's Determination"}
 I["20154"]={id=20154,n="Defiler's Chain Greaves",q=3,s="feet",l=63,st={ag=15,st=16,["in"]=8,ar=255},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,a=3,set="The Defiler's Determination"}
 I["20158"]={id=20158,n="Defiler's Chain Pauldrons",q=4,s="shoulder",l=65,st={ag=20,st=18,["in"]=17,ar=312},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,a=3,set="The Defiler's Determination"}
@@ -1122,13 +1927,15 @@ I["20204"]={id=20204,n="Defiler's Plate Girdle",q=3,s="waist",l=63,st={sr=17,st=
 I["20208"]={id=20208,n="Defiler's Plate Greaves",q=3,s="feet",l=63,st={sr=14,ag=12,st=12,ar=452},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,a=4,set="The Defiler's Resolution",r={ehp=15,threat=14,avoid=10}}
 I["20212"]={id=20212,n="Defiler's Plate Spaulders",q=4,s="shoulder",l=65,st={sr=18,ag=17,st=20,ar=553},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,a=4,set="The Defiler's Resolution",r={ehp=8,threat=7,avoid=11}}
 I["20213"]={id=20213,n="Belt of Shrunken Heads",q=3,s="waist",l=70,st={sr=23,ag=7,st=11,ar=408},src="Quest: A Collection of Heads (Zul'Gurub)",g="Quests",raid=1,a=4}
+I["20214"]={id=20214,n="Mindfang",q=4,s="mh",l=60,st={st=8,hl=88,sp=88,cr=1.0,ba=30},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,wt=2,h=1}
 I["20215"]={id=20215,n="Belt of Shriveled Heads",q=3,s="waist",l=70,st={ag=11,st=18,["in"]=11,sv=7,ar=230},src="Quest: A Collection of Heads (Zul'Gurub)",g="Quests",raid=1,a=3}
 I["20216"]={id=20216,n="Belt of Preserved Heads",q=3,s="waist",l=70,st={sr=14,ag=15,st=11,hi=1.0,ar=108},src="Quest: A Collection of Heads (Zul'Gurub)",g="Quests",raid=1,a=2}
 I["20217"]={id=20217,n="Belt of Tiny Heads",q=3,s="waist",l=70,st={st=13,["in"]=17,ar=55,mp=7},src="Quest: A Collection of Heads (Zul'Gurub)",g="Quests",raid=1,a=1}
 I["20218"]={id=20218,n="Faded Hakkari Cloak",q=3,s="back",l=59,st={st=5,["in"]=8,ar=42,mp=6},src="Quest: Confront Yeh'kinya (Zul'Gurub)",g="Quests",raid=1}
 I["20219"]={id=20219,n="Tattered Hakkari Cape",q=3,s="back",l=59,st={sr=11,st=10,ar=42,h5=12},src="Quest: Confront Yeh'kinya (Zul'Gurub)",g="Quests",raid=1}
+I["20220"]={id=20220,n="Ironbark Staff",q=4,s="mh",l=60,st={st=18,["in"]=15,hl=88,sp=88,cr=2.0,ba=120},src="Vendor: Rutherford Twing (Arathi Highlands)",g="Vendors",f=2,wt=8,h=4}
 I["20295"]={id=20295,n="Blue Dragonscale Leggings",q=3,s="legs",l=60,st={["in"]=20,hl=19,sp=19,ar=310,rA=12},src="Crafted: Leatherworking",g="Crafting",a=3,set="Blue Dragon Mail",r={shock=14}}
-I["20296"]={id=20296,n="Green Dragonscale Gauntlets",q=3,s="hands",l=56,st={st=5,hl=40,sp=14,ar=208,rN=18},src="Crafted: Leatherworking",g="Crafting",a=3,set="Green Dragon Mail",r={holy=4}}
+I["20296"]={id=20296,n="Green Dragonscale Gauntlets",q=3,s="hands",l=56,st={st=5,hl=40,sp=14,ar=208,rN=18},src="Crafted: Leatherworking",g="Crafting",a=3,set="Green Dragon Mail",r={holy=5}}
 I["20380"]={id=20380,n="Dreamscale Breastplate",q=4,s="chest",l=68,st={ag=15,st=15,["in"]=14,ar=434,mp=4,rN=30},src="Crafted: Leatherworking",g="Crafting",raid=1,a=3}
 I["20476"]={id=20476,n="Sandstalker Bracers",q=3,s="wrist",l=62,st={st=7,ar=160,rN=15},src="Crafted: Leatherworking",g="Crafting",a=3}
 I["20477"]={id=20477,n="Sandstalker Gauntlets",q=3,s="hands",l=62,st={st=9,ar=228,rN=20},src="Crafted: Leatherworking",g="Crafting",a=3}
@@ -1142,21 +1949,39 @@ I["20539"]={id=20539,n="Runed Stygian Belt",q=3,s="waist",l=63,st={st=10,ar=50,r
 I["20549"]={id=20549,n="Darkrune Gauntlets",q=3,s="hands",l=63,st={st=8,bl=2.0,ar=410,rS=20},src="Crafted: Blacksmithing",g="Crafting",a=4,r={avoid=1}}
 I["20550"]={id=20550,n="Darkrune Breastplate",q=3,s="chest",l=63,st={st=14,dg=1.0,ar=657,rS=25},src="Crafted: Blacksmithing",g="Crafting",a=4,r={avoid=7}}
 I["20551"]={id=20551,n="Darkrune Helm",q=3,s="head",l=63,st={st=13,cr=1.0,ar=534,rS=25},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=13}}
-I["20580"]={id=20580,n="Hammer of Bestial Fury",q=4,s="mh",l=71,st={sr=13,st=12,ba=90},src="World drop or unconfirmed source",g="World drops",raid=1}
+I["20580"]={id=20580,n="Hammer of Bestial Fury",q=4,s="mh",l=71,st={sr=13,st=12,ba=90},src="World drop or unconfirmed source",g="World drops",raid=1,wt=4,h=1}
 I["20600"]={id=20600,n="Malfurion's Signet Ring",q=4,s="finger",l=72,st={st=17,rN=20},src="Quest: Waking Legends",g="Quests",raid=1}
 I["20622"]={id=20622,n="Dragonheart Necklace",q=4,s="neck",l=71,st={st=21,["in"]=6,sv=6,ap=24},src="World drop or unconfirmed source",g="World drops",raid=1}
 I["20624"]={id=20624,n="Ring of the Unliving",q=4,s="finger",l=72,st={ag=21,st=16},src="World drop or unconfirmed source",g="World drops",raid=1}
 I["20632"]={id=20632,n="Mindtear Band",q=4,s="finger",l=71,st={st=6,["in"]=6,hl=22,sp=22,cr=1.0},src="World drop or unconfirmed source",g="World drops",raid=1}
 I["20636"]={id=20636,n="Hibernation Crystal",q=4,s="trinket",l=71,st={},src="World drop or unconfirmed source",g="World drops",raid=1}
 I["20639"]={id=20639,n="Strangely Glyphed Legplates",q=4,s="legs",l=72,st={sr=20,ag=12,st=20,["in"]=21,hl=29,sv=16,ar=712},src="World drop or unconfirmed source",g="World drops",raid=1,a=4}
-I["20648"]={id=20648,n="Cold Forged Hammer",q=3,s="mh",l=63,st={st=5,["in"]=9,mp=3},src="Quest: Hero of the Stormpike (Alterac Valley)",g="Quests",r={dungeon=12,holy=12}}
+I["20646"]={id=20646,n="Sandstrider's Mark",q=2,s="relic",l=59,st={st=8},src="Quest: Wanted - Deathclasp, Terror of the Sands (Silithus)",g="Quests",rt=1}
+I["20648"]={id=20648,n="Cold Forged Hammer",q=3,s="mh",l=63,st={st=5,["in"]=9,mp=3},src="Quest: Hero of the Stormpike (Alterac Valley)",g="Quests",wt=4,h=1,r={dungeon=12,holy=12}}
 I["20682"]={id=20682,n="Elemental Focus Band",q=4,s="finger",l=65,st={st=8,["in"]=11,hl=22,sp=22},src="World drop: Prince Skaldrenox (Silithus)",g="World drops",raid=1}
 I["20685"]={id=20685,n="Wavefront Necklace",q=4,s="neck",l=65,st={st=5,["in"]=6,hl=24,sp=8,mp=8},src="World drop: Lord Skwol (Silithus)",g="World drops",raid=1}
 I["20695"]={id=20695,n="Abyssal War Beads",q=3,s="neck",l=63,st={st=15,ap=20},src="World drop or unconfirmed source",g="World drops",r={ehp=7,custom=10}}
-I["20700"]={id=20700,n="Cenarion Reservist's Legplates",q=3,s="legs",l=63,st={st=13,["in"]=13,ar=575,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=4}
+I["20699"]={id=20699,n="Cenarion Reservist's Legplates",q=3,s="legs",l=63,st={st=13,df=9,ar=575,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=4,c={"WARRIOR"}}
+I["20700"]={id=20700,n="Cenarion Reservist's Legplates",q=3,s="legs",l=63,st={st=13,["in"]=13,ar=575,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=4,c={"PALADIN"}}
+I["20701"]={id=20701,n="Cenarion Reservist's Legguards",q=3,s="legs",l=63,st={st=13,["in"]=13,ar=324,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=3,c={"SHAMAN"}}
+I["20702"]={id=20702,n="Cenarion Reservist's Legguards",q=3,s="legs",l=63,st={ag=13,st=13,ar=324,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=3,c={"HUNTER"}}
+I["20703"]={id=20703,n="Cenarion Reservist's Leggings",q=3,s="legs",l=63,st={st=13,ap=26,ar=154,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=2,c={"ROGUE"}}
+I["20704"]={id=20704,n="Cenarion Reservist's Leggings",q=3,s="legs",l=63,st={st=13,hl=29,sp=10,ar=154,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=2,c={"DRUID"}}
+I["20705"]={id=20705,n="Cenarion Reservist's Pants",q=3,s="legs",l=63,st={st=13,hl=15,sp=15,ar=78,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=1,c={"MAGE","WARLOCK"}}
 I["20706"]={id=20706,n="Cenarion Reservist's Pants",q=3,s="legs",l=63,st={st=13,hl=15,sp=15,ar=78,rN=25},src="World drop or unconfirmed source",g="World drops",a=1}
-I["20711"]={id=20711,n="Crystal Lined Greaves",q=3,s="feet",l=63,st={sr=12,st=12,["in"]=12,hl=15,sp=5,ar=452},src="Quest: Armaments of War (Silithus)",g="Quests",a=4,r={dungeon=10,threat=12}}
+I["20707"]={id=20707,n="Cenarion Reservist's Pants",q=3,s="legs",l=63,st={st=13,hl=29,sp=10,ar=78,rN=25},src="Quest: Armaments of War (Silithus)",g="Quests",a=1,c={"PRIEST"}}
+I["20710"]={id=20710,n="Crystal Encrusted Greaves",q=3,s="feet",l=63,st={st=21,df=5,ar=452,ba=60},src="Quest: Armaments of War (Silithus)",g="Quests",a=4,c={"WARRIOR"}}
+I["20711"]={id=20711,n="Crystal Lined Greaves",q=3,s="feet",l=63,st={sr=12,st=12,["in"]=12,hl=15,sp=5,ar=452},src="Quest: Armaments of War (Silithus)",g="Quests",a=4,c={"PALADIN"},r={dungeon=10,threat=12}}
+I["20712"]={id=20712,n="Wastewalker's Gauntlets",q=3,s="hands",l=63,st={sr=10,ag=10,st=10,["in"]=10,sv=10,ar=231},src="Quest: Armaments of War (Silithus)",g="Quests",a=3,c={"SHAMAN"}}
+I["20713"]={id=20713,n="Desertstalkers's Gauntlets",q=3,s="hands",l=63,st={ag=16,st=15,["in"]=10,ar=231},src="Quest: Armaments of War (Silithus)",g="Quests",a=3,c={"HUNTER"}}
+I["20714"]={id=20714,n="Sandstorm Boots",q=3,s="feet",l=63,st={st=12,["in"]=12,hl=14,sp=14,ar=121,mp=4},src="Quest: Armaments of War (Silithus)",g="Quests",a=2,c={"DRUID"}}
+I["20715"]={id=20715,n="Dunestalker's Boots",q=3,s="feet",l=63,st={sr=9,ag=19,st=10,ar=121},src="Quest: Armaments of War (Silithus)",g="Quests",a=2,c={"ROGUE"}}
+I["20716"]={id=20716,n="Sandworm Skin Gloves",q=3,s="hands",l=63,st={st=8,["in"]=5,hl=27,sp=27,ar=56},src="Quest: Armaments of War (Silithus)",g="Quests",a=1,c={"MAGE","WARLOCK"}}
+I["20717"]={id=20717,n="Desert Bloom Gloves",q=3,s="hands",l=63,st={st=5,["in"]=5,hl=51,sp=17,sv=5,ar=56},src="Quest: Armaments of War (Silithus)",g="Quests",a=1,c={"PRIEST"}}
 I["20721"]={id=20721,n="Band of the Cultist",q=3,s="finger",l=65,st={sr=7,ag=12,st=12},src="World drop or unconfirmed source",g="World drops",r={avoid=13}}
+I["21126"]={id=21126,n="Death's Sting",q=4,s="mh",l=84,st={st=10,ap=38},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1,wt=2,h=2}
+I["21134"]={id=21134,n="Dark Edge of Insanity",q=4,s="mh",l=84,st={sr=35,ag=19,st=25},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1,wt=1,h=4}
+I["21135"]={id=21135,n="Assassin's Throwing Axe",q=3,s="relic",l=63,st={ag=11},src="World drop or unconfirmed source",g="World drops",rt=4}
 I["21178"]={id=21178,n="Gloves of Earthen Power",q=3,s="hands",l=62,st={["in"]=9,hl=27,sp=27,ar=109},src="Quest: Volunteer's Battlegear (Silithus)",g="Quests",raid=1,a=2}
 I["21179"]={id=21179,n="Band of Earthen Wrath",q=3,s="finger",l=62,st={["in"]=8,cr=1.0,mp=3},src="Quest: Volunteer's Battlegear (Silithus)",g="Quests",raid=1}
 I["21180"]={id=21180,n="Earthstrike",q=4,s="trinket",l=66,st={},src="Quest: Champion's Battlegear (Silithus)",g="Quests",raid=1}
@@ -1164,8 +1989,10 @@ I["21181"]={id=21181,n="Grace of Earth",q=3,s="trinket",l=66,st={},src="Quest: V
 I["21182"]={id=21182,n="Band of Earthen Might",q=3,s="finger",l=66,st={sr=6,hi=1.0,cr=1.0},src="Quest: Veteran's Battlegear (Silithus)",g="Quests",raid=1}
 I["21183"]={id=21183,n="Earthpower Vest",q=3,s="chest",l=66,st={["in"]=22,hl=25,sp=25,cr=1.0,ar=93},src="Quest: Veteran's Battlegear (Silithus)",g="Quests",raid=1,a=1}
 I["21184"]={id=21184,n="Deeprock Bracers",q=4,s="wrist",l=62,st={sr=19,ag=10,st=8,ar=309},src="Quest: Stalwart's Battlegear (Silithus)",g="Quests",raid=1,a=4}
+I["21185"]={id=21185,n="Earthcalm Orb",q=4,s="oh",l=62,st={["in"]=10,hl=18,sp=6,mp=8},src="Quest: Stalwart's Battlegear (Silithus)",g="Quests",raid=1,wt=5,h=3}
 I["21186"]={id=21186,n="Rockfury Bracers",q=4,s="wrist",l=62,st={st=7,hl=27,sp=27,hi=1.0,ar=42},src="Quest: Stalwart's Battlegear (Silithus)",g="Quests",raid=1,a=1}
 I["21187"]={id=21187,n="Earthweave Cloak",q=3,s="back",l=62,st={ag=15,hi=1.0,ar=44},src="Quest: Volunteer's Battlegear (Silithus)",g="Quests",raid=1}
+I["21188"]={id=21188,n="Fist of Cenarius",q=4,s="mh",l=66,st={hl=40,sp=40,cr=2.0},src="Quest: Champion's Battlegear (Silithus)",g="Quests",raid=1,wt=4,h=4}
 I["21189"]={id=21189,n="Might of Cenarius",q=4,s="finger",l=62,st={st=8,hi=1.0},src="Quest: Stalwart's Battlegear (Silithus)",g="Quests",raid=1}
 I["21190"]={id=21190,n="Wrath of Cenarius",q=4,s="finger",l=66,st={},src="Quest: Champion's Battlegear (Silithus)",g="Quests",raid=1}
 I["21196"]={id=21196,n="Signet Ring of the Bronze Dragonflight",q=4,s="finger",l=60,st={sr=10,st=18,df=5},src="Quest: The Path of the Protector (Tanaris)",g="Quests",raid=1}
@@ -1183,19 +2010,87 @@ I["21207"]={id=21207,n="Signet Ring of the Bronze Dragonflight",q=4,s="finger",l
 I["21208"]={id=21208,n="Signet Ring of the Bronze Dragonflight",q=4,s="finger",l=70,st={st=8,["in"]=8,hl=25,sp=25,mp=4},src="Quest: The Path of the Invoker (Tanaris)",g="Quests",raid=1}
 I["21209"]={id=21209,n="Signet Ring of the Bronze Dragonflight",q=4,s="finger",l=75,st={st=8,["in"]=8,hl=26,sp=26,mp=4},src="Quest: The Path of the Invoker (Tanaris)",g="Quests",raid=1}
 I["21210"]={id=21210,n="Signet Ring of the Bronze Dragonflight",q=4,s="finger",l=80,st={st=8,["in"]=9,hl=28,sp=28,mp=5},src="Quest: The Grand Invoker (Tanaris)",g="Quests",raid=1}
-I["21242"]={id=21242,n="Blessed Qiraji War Axe",q=4,s="mh",l=79,st={st=9,["in"]=10,ap=14,cr=1.0},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1}
-I["21268"]={id=21268,n="Blessed Qiraji War Hammer",q=4,s="mh",l=79,st={sr=10,st=12,df=8,ba=70},src="Quest: Imperial Qiraji Regalia (Ahn'Qiraj)",g="Quests",raid=1}
-I["21269"]={id=21269,n="Blessed Qiraji Bulwark",q=4,s="oh",l=79,st={st=20,df=8,bl=3.0,bv=70,ar=2964},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1}
+I["21242"]={id=21242,n="Blessed Qiraji War Axe",q=4,s="mh",l=79,st={st=9,["in"]=10,ap=14,cr=1.0},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1,wt=1,h=2}
+I["21244"]={id=21244,n="Blessed Qiraji Pugio",q=4,s="mh",l=79,st={st=7,ap=18,hi=1.0,cr=1.0},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1,wt=2,h=2}
+I["21268"]={id=21268,n="Blessed Qiraji War Hammer",q=4,s="mh",l=79,st={sr=10,st=12,df=8,ba=70},src="Quest: Imperial Qiraji Regalia (Ahn'Qiraj)",g="Quests",raid=1,wt=4,h=2}
+I["21269"]={id=21269,n="Blessed Qiraji Bulwark",q=4,s="oh",l=79,st={st=20,df=8,bl=3.0,bv=70,ar=2964},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1,wt=7,h=3}
+I["21272"]={id=21272,n="Blessed Qiraji Musket",q=4,s="relic",l=79,st={st=10},src="Quest: Imperial Qiraji Armaments (Ahn'Qiraj)",g="Quests",raid=1,rt=3}
+I["21273"]={id=21273,n="Blessed Qiraji Acolyte Staff",q=4,s="mh",l=79,st={st=32,["in"]=33,hl=108,sp=108,hi=2.0,cr=1.0},src="Quest: Imperial Qiraji Regalia (Ahn'Qiraj)",g="Quests",raid=1,wt=8,h=4}
+I["21275"]={id=21275,n="Blessed Qiraji Augur Staff",q=4,s="mh",l=79,st={st=23,["in"]=24,hl=203,sp=67,mp=15},src="Quest: Imperial Qiraji Regalia (Ahn'Qiraj)",g="Quests",raid=1,wt=8,h=4}
 I["21278"]={id=21278,n="Stormshroud Gloves",q=3,s="hands",l=62,st={hi=1.0,cr=1.0,ar=109},src="Crafted: Leatherworking",g="Crafting",a=2,set="Stormshroud Armor",r={ret=3,retshock=4}}
 I["21326"]={id=21326,n="Defender of the Timbermaw",q=4,s="trinket",l=62,st={},src="Quest: The Root of All Evil (Timbermaw Hold)",g="Quests",set="Teachings of the Furbolgs"}
-I["21387"]={id=21387,n="Avenger's Crown",q=4,s="head",l=81,st={sr=20,ag=12,st=22,["in"]=22,hl=23,sp=23,sv=12,cr=1.0,ar=739},src="Quest: Avenger's Crown (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear"}
-I["21388"]={id=21388,n="Avenger's Greaves",q=4,s="feet",l=78,st={sr=18,ag=13,st=18,["in"]=14,hl=14,sp=14,sv=6,ar=604,mp=4},src="Quest: Avenger's Greaves (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear"}
-I["21389"]={id=21389,n="Avenger's Breastplate",q=4,s="chest",l=88,st={sr=23,ag=12,st=24,["in"]=24,hl=18,sp=18,sv=11,cr=1.0,ar=985},src="Quest: Avenger's Breastplate (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear"}
-I["21390"]={id=21390,n="Avenger's Legguards",q=4,s="legs",l=81,st={sr=21,ag=12,st=22,["in"]=22,hl=16,sp=16,sv=9,cr=1.0,ar=796,mp=4},src="Quest: Avenger's Legguards (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear"}
-I["21391"]={id=21391,n="Avenger's Pauldrons",q=4,s="shoulder",l=78,st={sr=18,ag=14,st=15,["in"]=13,hl=14,sp=14,sv=6,ar=659,mp=3},src="Quest: Avenger's Pauldrons (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear"}
-I["21395"]={id=21395,n="Blade of Eternal Justice",q=4,s="mh",l=70,st={sr=9,st=11,["in"]=7,mp=4},src="Quest: Blade of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice"}
-I["21396"]={id=21396,n="Ring of Eternal Justice",q=4,s="finger",l=65,st={sr=12,st=11,["in"]=12,hl=13,sp=13},src="Quest: Ring of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice"}
-I["21397"]={id=21397,n="Cape of Eternal Justice",q=4,s="back",l=67,st={sr=11,st=13,["in"]=12,ar=52,mp=5},src="Quest: Cape of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice"}
+I["21329"]={id=21329,n="Conqueror's Crown",q=4,s="head",l=81,st={sr=29,ag=18,st=34,df=6,ar=739},src="Quest: Conqueror's Crown (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Conqueror's Battlegear",c={"WARRIOR"}}
+I["21330"]={id=21330,n="Conqueror's Spaulders",q=4,s="shoulder",l=78,st={sr=20,ag=16,st=21,hi=1.0,df=4,ar=659},src="Quest: Conqueror's Spaulders (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Conqueror's Battlegear",c={"WARRIOR"}}
+I["21331"]={id=21331,n="Conqueror's Breastplate",q=4,s="chest",l=88,st={sr=34,ag=24,st=38,df=6,ar=985},src="Quest: Conqueror's Breastplate (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Conqueror's Battlegear",c={"WARRIOR"}}
+I["21332"]={id=21332,n="Conqueror's Legguards",q=4,s="legs",l=81,st={sr=33,ag=21,st=24,hi=1.0,df=6,ar=796},src="Quest: Conqueror's Legguards (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Conqueror's Battlegear",c={"WARRIOR"}}
+I["21333"]={id=21333,n="Conqueror's Greaves",q=4,s="feet",l=78,st={sr=21,ag=17,st=23,df=4,ar=604},src="Quest: Conqueror's Greaves (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Conqueror's Battlegear",c={"WARRIOR"}}
+I["21334"]={id=21334,n="Doomcaller's Robes",q=4,s="chest",l=88,st={st=23,["in"]=17,hl=41,sp=41,sv=7,cr=1.0,ar=133},src="Quest: Doomcaller's Robes (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Doomcaller's Attire",c={"WARLOCK"}}
+I["21335"]={id=21335,n="Doomcaller's Mantle",q=4,s="shoulder",l=78,st={st=20,["in"]=11,hl=28,sp=28,sv=4,hi=1.0,ar=89},src="Quest: Doomcaller's Mantle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Doomcaller's Attire",c={"WARLOCK"}}
+I["21336"]={id=21336,n="Doomcaller's Trousers",q=4,s="legs",l=81,st={st=28,["in"]=24,hl=34,sp=34,sv=9,cr=1.0,ar=107},src="Quest: Doomcaller's Trousers (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Doomcaller's Attire",c={"WARLOCK"}}
+I["21337"]={id=21337,n="Doomcaller's Circlet",q=4,s="head",l=81,st={st=27,["in"]=24,hl=33,sp=33,sv=6,hi=1.0,cr=1.0,ar=100},src="Quest: Doomcaller's Circlet (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Doomcaller's Attire",c={"WARLOCK"}}
+I["21338"]={id=21338,n="Doomcaller's Footwraps",q=4,s="feet",l=78,st={st=20,["in"]=16,hl=28,sp=28,sv=3,ar=82},src="Quest: Doomcaller's Footwraps (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Doomcaller's Attire",c={"WARLOCK"}}
+I["21343"]={id=21343,n="Enigma Robes",q=4,s="chest",l=88,st={st=19,["in"]=23,hl=39,sp=39,sv=7,cr=1.0,ar=133},src="Quest: Enigma Robes (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Enigma Vestments",c={"MAGE"}}
+I["21344"]={id=21344,n="Enigma Boots",q=4,s="feet",l=78,st={st=15,["in"]=15,hl=28,sp=28,sv=6,hi=1.0,ar=82,mp=4},src="Quest: Enigma Boots (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Enigma Vestments",c={"MAGE"}}
+I["21345"]={id=21345,n="Enigma Shoulderpads",q=4,s="shoulder",l=78,st={st=16,["in"]=12,hl=30,sp=30,sv=4,ar=89,mp=4},src="Quest: Enigma Shoulderpads (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Enigma Vestments",c={"MAGE"}}
+I["21346"]={id=21346,n="Enigma Leggings",q=4,s="legs",l=81,st={st=21,["in"]=26,hl=34,sp=34,sv=8,cr=1.0,ar=107,mp=5},src="Quest: Enigma Leggings (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Enigma Vestments",c={"MAGE"}}
+I["21347"]={id=21347,n="Enigma Circlet",q=4,s="head",l=81,st={st=24,["in"]=24,hl=33,sp=33,sv=12,hi=1.0,cr=1.0,ar=100},src="Quest: Enigma Circlet (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Enigma Vestments",c={"MAGE"}}
+I["21348"]={id=21348,n="Tiara of the Oracle",q=4,s="head",l=81,st={st=22,["in"]=22,hl=28,sp=28,sv=16,hi=1.0,ar=100,ba=50,mp=7},src="Quest: Tiara of the Oracle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Garments of the Oracle",c={"PRIEST"}}
+I["21349"]={id=21349,n="Footwraps of the Oracle",q=4,s="feet",l=78,st={st=20,["in"]=17,hl=21,sp=21,sv=12,ar=82,ba=30,mp=3},src="Quest: Footwraps of the Oracle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Garments of the Oracle",c={"PRIEST"}}
+I["21350"]={id=21350,n="Mantle of the Oracle",q=4,s="shoulder",l=78,st={st=21,["in"]=20,hl=20,sp=20,sv=8,ar=89,ba=30,mp=3},src="Quest: Mantle of the Oracle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Garments of the Oracle",c={"PRIEST"}}
+I["21351"]={id=21351,n="Vestments of the Oracle",q=4,s="chest",l=88,st={st=23,["in"]=26,hl=36,sp=36,sv=15,cr=1.0,ar=133,ba=50},src="Quest: Vestments of the Oracle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Garments of the Oracle",c={"PRIEST"}}
+I["21352"]={id=21352,n="Trousers of the Oracle",q=4,s="legs",l=81,st={st=23,["in"]=24,hl=33,sp=33,sv=14,ar=107,ba=50,mp=6},src="Quest: Trousers of the Oracle (Ahn'Qiraj)",g="Quests",raid=1,a=1,set="Garments of the Oracle",c={"PRIEST"}}
+I["21353"]={id=21353,n="Genesis Helm",q=4,s="head",l=81,st={sr=15,ag=12,st=22,["in"]=22,hl=27,sp=27,sv=12,cr=1.0,ar=192},src="Quest: Genesis Helm (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Genesis Raiment",c={"DRUID"}}
+I["21354"]={id=21354,n="Genesis Shoulderpads",q=4,s="shoulder",l=78,st={sr=15,ag=14,st=15,["in"]=13,hl=20,sp=20,sv=6,ar=172,mp=3},src="Quest: Genesis Shoulderpads (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Genesis Raiment",c={"DRUID"}}
+I["21355"]={id=21355,n="Genesis Boots",q=4,s="feet",l=78,st={sr=12,ag=13,st=14,["in"]=14,hl=20,sp=20,sv=6,ar=158,mp=4},src="Quest: Genesis Boots (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Genesis Raiment",c={"DRUID"}}
+I["21356"]={id=21356,n="Genesis Trousers",q=4,s="legs",l=81,st={sr=12,ag=12,st=22,["in"]=22,hl=27,sp=27,sv=9,cr=1.0,ar=207,mp=4},src="Quest: Genesis Trousers (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Genesis Raiment",c={"DRUID"}}
+I["21357"]={id=21357,n="Genesis Vest",q=4,s="chest",l=88,st={sr=13,ag=12,st=24,["in"]=24,hl=28,sp=28,sv=11,cr=1.0,ar=253},src="Quest: Genesis Vest (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Genesis Raiment",c={"DRUID"}}
+I["21359"]={id=21359,n="Deathdealer's Boots",q=4,s="feet",l=78,st={sr=14,ag=26,st=17,hi=1.0,ar=158},src="Quest: Deathdealer's Boots (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Deathdealer's Embrace",c={"ROGUE"}}
+I["21360"]={id=21360,n="Deathdealer's Helm",q=4,s="head",l=81,st={sr=25,ag=29,st=27,hi=1.0,cr=1.0,ar=192},src="Quest: Deathdealer's Helm (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Deathdealer's Embrace",c={"ROGUE"}}
+I["21361"]={id=21361,n="Deathdealer's Spaulders",q=4,s="shoulder",l=78,st={sr=18,ag=27,st=15,hi=1.0,ar=172},src="Quest: Deathdealer's Spaulders (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Deathdealer's Embrace",c={"ROGUE"}}
+I["21362"]={id=21362,n="Deathdealer's Leggings",q=4,s="legs",l=81,st={sr=18,ag=38,st=25,cr=1.0,ar=207},src="Quest: Deathdealer's Leggings (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Deathdealer's Embrace",c={"ROGUE"}}
+I["21364"]={id=21364,n="Deathdealer's Vest",q=4,s="chest",l=88,st={sr=19,ag=37,st=28,hi=1.0,cr=1.0,ar=253},src="Quest: Deathdealer's Vest (Ahn'Qiraj)",g="Quests",raid=1,a=2,set="Deathdealer's Embrace",c={"ROGUE"}}
+I["21365"]={id=21365,n="Striker's Footguards",q=4,s="feet",l=78,st={ag=31,st=16,["in"]=8,hl=6,sp=6,sv=6,ar=340},src="Quest: Striker's Footguards (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Striker's Garb",c={"HUNTER"}}
+I["21366"]={id=21366,n="Striker's Diadem",q=4,s="head",l=81,st={ag=29,st=26,["in"]=18,hl=12,sp=12,sv=10,cr=1.0,ar=416},src="Quest: Striker's Diadem (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Striker's Garb",c={"HUNTER"}}
+I["21367"]={id=21367,n="Striker's Pauldrons",q=4,s="shoulder",l=81,st={ag=26,st=24,["in"]=11,hl=6,sp=6,sv=5,ar=384},src="Quest: Striker's Pauldrons (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Striker's Garb",c={"HUNTER"}}
+I["21368"]={id=21368,n="Striker's Leggings",q=4,s="legs",l=81,st={ag=36,st=22,["in"]=14,hl=9,sp=9,sv=10,cr=1.0,ar=448},src="Quest: Striker's Leggings (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Striker's Garb",c={"HUNTER"}}
+I["21370"]={id=21370,n="Striker's Hauberk",q=4,s="chest",l=88,st={ag=39,st=26,["in"]=15,hl=9,sp=9,sv=7,cr=1.0,ar=553},src="Quest: Striker's Hauberk (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Striker's Garb",c={"HUNTER"}}
+I["21372"]={id=21372,n="Stormcaller's Diadem",q=4,s="head",l=81,st={sr=12,ag=8,st=22,["in"]=22,hl=32,sp=32,sv=12,cr=1.0,ar=416},src="Quest: Stormcaller's Diadem (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Stormcaller's Garb",c={"SHAMAN"}}
+I["21373"]={id=21373,n="Stormcaller's Footguards",q=4,s="feet",l=78,st={sr=12,ag=9,st=14,["in"]=14,hl=22,sp=22,sv=6,ar=340,mp=4},src="Quest: Stormcaller's Footguards (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Stormcaller's Garb",c={"SHAMAN"}}
+I["21374"]={id=21374,n="Stormcaller's Hauberk",q=4,s="chest",l=88,st={sr=11,ag=10,st=24,["in"]=24,hl=32,sp=32,sv=11,cr=1.0,ar=553},src="Quest: Stormcaller's Hauberk (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Stormcaller's Garb",c={"SHAMAN"}}
+I["21375"]={id=21375,n="Stormcaller's Leggings",q=4,s="legs",l=81,st={sr=12,ag=9,st=22,["in"]=22,hl=29,sp=29,sv=12,cr=1.0,ar=448,mp=4},src="Quest: Stormcaller's Leggings (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Stormcaller's Garb",c={"SHAMAN"}}
+I["21376"]={id=21376,n="Stormcaller's Pauldrons",q=4,s="shoulder",l=78,st={sr=10,ag=10,st=15,["in"]=13,hl=28,sp=28,sv=6,ar=371,mp=3},src="Quest: Stormcaller's Pauldrons (Ahn'Qiraj)",g="Quests",raid=1,a=3,set="Stormcaller's Garb",c={"SHAMAN"}}
+I["21387"]={id=21387,n="Avenger's Crown",q=4,s="head",l=81,st={sr=20,ag=12,st=22,["in"]=22,hl=23,sp=23,sv=12,cr=1.0,ar=739},src="Quest: Avenger's Crown (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear",c={"PALADIN"}}
+I["21388"]={id=21388,n="Avenger's Greaves",q=4,s="feet",l=78,st={sr=18,ag=13,st=18,["in"]=14,hl=14,sp=14,sv=6,ar=604,mp=4},src="Quest: Avenger's Greaves (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear",c={"PALADIN"}}
+I["21389"]={id=21389,n="Avenger's Breastplate",q=4,s="chest",l=88,st={sr=23,ag=12,st=24,["in"]=24,hl=18,sp=18,sv=11,cr=1.0,ar=985},src="Quest: Avenger's Breastplate (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear",c={"PALADIN"}}
+I["21390"]={id=21390,n="Avenger's Legguards",q=4,s="legs",l=81,st={sr=21,ag=12,st=22,["in"]=22,hl=16,sp=16,sv=9,cr=1.0,ar=796,mp=4},src="Quest: Avenger's Legguards (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear",c={"PALADIN"}}
+I["21391"]={id=21391,n="Avenger's Pauldrons",q=4,s="shoulder",l=78,st={sr=18,ag=14,st=15,["in"]=13,hl=14,sp=14,sv=6,ar=659,mp=3},src="Quest: Avenger's Pauldrons (Ahn'Qiraj)",g="Quests",raid=1,a=4,set="Avenger's Battlegear",c={"PALADIN"}}
+I["21392"]={id=21392,n="Sickle of Unyielding Strength",q=4,s="mh",l=70,st={sr=15,ag=6,st=9,df=4},src="Quest: Sickle of Unyielding Strength (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Unyielding Strength",c={"WARRIOR"},wt=1,h=2}
+I["21393"]={id=21393,n="Signet of Unyielding Strength",q=4,s="finger",l=65,st={sr=11,st=14,cr=1.0},src="Quest: Signet of Unyielding Strength (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Unyielding Strength",c={"WARRIOR"}}
+I["21394"]={id=21394,n="Drape of Unyielding Strength",q=4,s="back",l=67,st={sr=15,ag=9,st=9,hi=1.0,ar=52},src="Quest: Drape of Unyielding Strength (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Unyielding Strength",c={"WARRIOR"}}
+I["21395"]={id=21395,n="Blade of Eternal Justice",q=4,s="mh",l=70,st={sr=9,st=11,["in"]=7,mp=4},src="Quest: Blade of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice",c={"PALADIN"},wt=9,h=1}
+I["21396"]={id=21396,n="Ring of Eternal Justice",q=4,s="finger",l=65,st={sr=12,st=11,["in"]=12,hl=13,sp=13},src="Quest: Ring of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice",c={"PALADIN"}}
+I["21397"]={id=21397,n="Cape of Eternal Justice",q=4,s="back",l=67,st={sr=11,st=13,["in"]=12,ar=52,mp=5},src="Quest: Cape of Eternal Justice (Ahn'Qiraj)",g="Quests",raid=1,set="Battlegear of Eternal Justice",c={"PALADIN"}}
+I["21398"]={id=21398,n="Hammer of the Gathering Storm",q=4,s="mh",l=70,st={sr=7,st=10,["in"]=9,hl=98,sp=98},src="Quest: Hammer of the Gathering Storm (Ahn'Qiraj)",g="Quests",raid=1,set="Gift of the Gathering Storm",c={"SHAMAN"},wt=4,h=1}
+I["21399"]={id=21399,n="Ring of the Gathering Storm",q=4,s="finger",l=65,st={sr=8,ag=9,st=10,["in"]=11,hl=12,sp=12},src="Quest: Ring of the Gathering Storm (Ahn'Qiraj)",g="Quests",raid=1,set="Gift of the Gathering Storm",c={"SHAMAN"}}
+I["21400"]={id=21400,n="Cloak of the Gathering Storm",q=4,s="back",l=67,st={sr=11,st=10,["in"]=13,hl=14,sp=14,ar=52},src="Quest: Cloak of the Gathering Storm (Ahn'Qiraj)",g="Quests",raid=1,set="Gift of the Gathering Storm",c={"SHAMAN"}}
+I["21401"]={id=21401,n="Scythe of the Unseen Path",q=4,s="mh",l=70,st={ag=16,st=9,mp=3},src="Quest: Scythe of the Unseen Path (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of the Unseen Path",c={"HUNTER"},wt=1,h=2}
+I["21402"]={id=21402,n="Signet of the Unseen Path",q=4,s="finger",l=65,st={ag=19,st=11,["in"]=8},src="Quest: Signet of the Unseen Path (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of the Unseen Path",c={"HUNTER"}}
+I["21403"]={id=21403,n="Cloak of the Unseen Path",q=4,s="back",l=67,st={ag=17,st=13,hi=1.0,ar=52},src="Quest: Cloak of the Unseen Path (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of the Unseen Path",c={"HUNTER"}}
+I["21404"]={id=21404,n="Dagger of Veiled Shadows",q=4,s="mh",l=70,st={sr=7,ag=15,hi=1.0},src="Quest: Dagger of Veiled Shadows (Ahn'Qiraj)",g="Quests",raid=1,set="Emblems of Veiled Shadows",c={"ROGUE"},wt=2,h=2}
+I["21405"]={id=21405,n="Band of Veiled Shadows",q=4,s="finger",l=65,st={sr=11,ag=18,st=8},src="Quest: Band of Veiled Shadows (Ahn'Qiraj)",g="Quests",raid=1,set="Emblems of Veiled Shadows",c={"ROGUE"}}
+I["21406"]={id=21406,n="Cloak of Veiled Shadows",q=4,s="back",l=67,st={ag=18,st=11,hi=1.0,ar=52},src="Quest: Cloak of Veiled Shadows (Ahn'Qiraj)",g="Quests",raid=1,set="Emblems of Veiled Shadows",c={"ROGUE"}}
+I["21407"]={id=21407,n="Mace of Unending Life",q=4,s="mh",l=70,st={sr=9,ag=7,st=10,["in"]=11,hl=98,sp=98},src="Quest: Mace of Unending Life (Ahn'Qiraj)",g="Quests",raid=1,set="Symbols of Unending Life",c={"DRUID"},wt=4,h=1}
+I["21408"]={id=21408,n="Band of Unending Life",q=4,s="finger",l=65,st={sr=10,ag=10,st=9,["in"]=8,sv=7,mp=5},src="Quest: Band of Unending Life (Ahn'Qiraj)",g="Quests",raid=1,set="Symbols of Unending Life",c={"DRUID"}}
+I["21409"]={id=21409,n="Cloak of Unending Life",q=4,s="back",l=67,st={sr=12,ag=8,st=10,["in"]=10,hl=11,sp=11,sv=7,ar=52},src="Quest: Cloak of Unending Life (Ahn'Qiraj)",g="Quests",raid=1,set="Symbols of Unending Life",c={"DRUID"}}
+I["21410"]={id=21410,n="Gavel of Infinite Wisdom",q=4,s="mh",l=70,st={st=10,["in"]=11,hl=184,sp=61,mp=4},src="Quest: Gavel of Infinite Wisdom (Ahn'Qiraj)",g="Quests",raid=1,set="Finery of Infinite Wisdom",c={"PRIEST"},wt=4,h=1}
+I["21411"]={id=21411,n="Ring of Infinite Wisdom",q=4,s="finger",l=65,st={st=10,["in"]=13,mp=5},src="Quest: Ring of Infinite Wisdom (Ahn'Qiraj)",g="Quests",raid=1,set="Finery of Infinite Wisdom",c={"PRIEST"}}
+I["21412"]={id=21412,n="Shroud of Infinite Wisdom",q=4,s="back",l=67,st={st=12,["in"]=14,hl=24,sp=8,sv=11,ar=52},src="Quest: Shroud of Infinite Wisdom (Ahn'Qiraj)",g="Quests",raid=1,set="Finery of Infinite Wisdom",c={"PRIEST"}}
+I["21413"]={id=21413,n="Blade of Vaulted Secrets",q=4,s="mh",l=70,st={st=8,["in"]=16,hl=98,sp=98,hi=1.0},src="Quest: Blade of Vaulted Secrets (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of Vaulted Secrets",c={"MAGE"},wt=9,h=1}
+I["21414"]={id=21414,n="Band of Vaulted Secrets",q=4,s="finger",l=65,st={st=9,hl=18,sp=18,cr=1.0},src="Quest: Band of Vaulted Secrets (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of Vaulted Secrets",c={"MAGE"}}
+I["21415"]={id=21415,n="Drape of Vaulted Secrets",q=4,s="back",l=67,st={st=14,["in"]=9,hl=18,sp=18,sv=6,ar=52},src="Quest: Drape of Vaulted Secrets (Ahn'Qiraj)",g="Quests",raid=1,set="Trappings of Vaulted Secrets",c={"MAGE"}}
+I["21416"]={id=21416,n="Kris of Unspoken Names",q=4,s="mh",l=70,st={st=9,["in"]=7,hl=59,sp=59},src="Quest: Kris of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,set="Implements of Unspoken Names",c={"WARLOCK"},wt=2,h=2}
+I["21417"]={id=21417,n="Ring of Unspoken Names",q=4,s="finger",l=65,st={st=12,hl=14,sp=14,hi=1.0,cr=1.0},src="Quest: Ring of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,set="Implements of Unspoken Names",c={"WARLOCK"}}
+I["21418"]={id=21418,n="Shroud of Unspoken Names",q=4,s="back",l=67,st={st=16,["in"]=9,hl=18,sp=18,ar=52},src="Quest: Shroud of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,set="Implements of Unspoken Names",c={"WARLOCK"}}
 I["21473"]={id=21473,n="Eye of Moam",q=3,s="trinket",l=74,st={},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
 I["21477"]={id=21477,n="Ring of Fury",q=3,s="finger",l=74,st={st=9,ap=30,hi=1.0},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
 I["21483"]={id=21483,n="Ring of the Desert Winds",q=3,s="finger",l=73,st={["in"]=9,hl=9,sp=9,cr=1.0,mp=3},src="World drop: Ayamiss the Hunter (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
@@ -1205,8 +2100,10 @@ I["21505"]={id=21505,n="Choker of the Shifting Sands",q=4,s="neck",l=70,st={st=1
 I["21506"]={id=21506,n="Pendant of the Shifting Sands",q=4,s="neck",l=70,st={sr=14,st=21,df=4},src="Quest: The Fall of Ossirian (Ruins of Ahn'Qiraj)",g="Quests",raid=1}
 I["21507"]={id=21507,n="Amulet of the Shifting Sands",q=4,s="neck",l=70,st={hl=46,mp=6},src="Quest: The Fall of Ossirian (Ruins of Ahn'Qiraj)",g="Quests",raid=1}
 I["21517"]={id=21517,n="Gnomish Turban of Psychic Might",q=4,s="head",l=75,st={st=17,["in"]=31,ar=93,mp=9},src="Quest: The Only Prescription (Tanaris)",g="Quests",raid=1,a=1}
-I["21520"]={id=21520,n="Ravencrest's Legacy",q=4,s="mh",l=76,st={sr=13,ag=9,st=14},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1}
-I["21521"]={id=21521,n="Runesword of the Red",q=4,s="mh",l=76,st={st=17,["in"]=9,hl=104,sp=104,sv=7},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1}
+I["21520"]={id=21520,n="Ravencrest's Legacy",q=4,s="mh",l=76,st={sr=13,ag=9,st=14},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1,wt=9,h=2}
+I["21521"]={id=21521,n="Runesword of the Red",q=4,s="mh",l=76,st={st=17,["in"]=9,hl=104,sp=104,sv=7},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1,wt=9,h=1}
+I["21522"]={id=21522,n="Shadowsong's Sorrow",q=4,s="mh",l=76,st={sr=9,ag=13,st=14},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1,wt=2,h=2}
+I["21523"]={id=21523,n="Fang of Korialstrasz",q=4,s="mh",l=76,st={st=9,["in"]=14,hl=195,sp=65,sv=13},src="Quest: Treasure of the Timeless One (Silithus)",g="Quests",raid=1,wt=2,h=1}
 I["21526"]={id=21526,n="Band of Icy Depths",q=4,s="finger",l=77,st={st=19,rR=20},src="Quest: The Wrath of Neptulon (Azshara)",g="Quests",raid=1}
 I["21527"]={id=21527,n="Darkwater Robes",q=4,s="chest",l=77,st={st=17,["in"]=17,ar=117,rF=30},src="Quest: The Wrath of Neptulon (Azshara)",g="Quests",raid=1,a=1}
 I["21529"]={id=21529,n="Amulet of Shadow Shielding",q=4,s="neck",l=77,st={st=18,sv=7,rS=20},src="Quest: Nefarius's Corruption (Blackwing Lair)",g="Quests",raid=1}
@@ -1225,6 +2122,7 @@ I["21587"]={id=21587,n="Wristguards of Castigation",q=4,s="wrist",l=88,st={sr=8,
 I["21588"]={id=21588,n="Wristguards of Elemental Fury",q=4,s="wrist",l=88,st={st=11,["in"]=13,hl=25,sp=25,ar=242,mp=6},src="World drop or unconfirmed source",g="World drops",raid=1,a=3}
 I["21594"]={id=21594,n="Bracers of the Fallen Son",q=4,s="wrist",l=88,st={st=10,["in"]=15,hl=27,sp=27,hi=1.0,ar=111},src="World drop or unconfirmed source",g="World drops",raid=1,a=2}
 I["21596"]={id=21596,n="Ring of the Godslayer",q=4,s="finger",l=88,st={ag=27,st=17},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1}
+I["21597"]={id=21597,n="Royal Scepter of Vek'lor",q=4,s="oh",l=81,st={st=10,["in"]=9,hl=20,sp=20,hi=1.0,cr=1.0},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1,wt=5,h=3}
 I["21598"]={id=21598,n="Royal Qiraji Belt",q=4,s="waist",l=81,st={sr=13,ag=13,st=22,df=8,pa=1.0,ar=512},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1,a=4}
 I["21600"]={id=21600,n="Boots of Epiphany",q=4,s="feet",l=81,st={st=18,["in"]=19,hl=34,sp=34,ar=84},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1,a=1}
 I["21601"]={id=21601,n="Ring of Emperor Vek'lor",q=4,s="finger",l=81,st={ag=12,st=18,df=9,ba=100},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1}
@@ -1235,16 +2133,17 @@ I["21606"]={id=21606,n="Belt of the Fallen Emperor",q=4,s="waist",l=81,st={sr=17
 I["21607"]={id=21607,n="Grasp of the Fallen Emperor",q=4,s="waist",l=81,st={sr=13,ag=12,st=17,["in"]=17,hl=19,sp=19,ar=288,mp=5},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1,a=3}
 I["21608"]={id=21608,n="Amulet of Vek'nilash",q=4,s="neck",l=81,st={st=9,["in"]=5,hl=27,sp=27,cr=1.0},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1}
 I["21609"]={id=21609,n="Regenerating Belt of Vek'nilash",q=4,s="waist",l=81,st={st=16,["in"]=18,hl=55,sv=13,ar=133},src="World drop: Twin Emperors (Ahn'Qiraj)",g="World drops",raid=1,a=2}
-I["21610"]={id=21610,n="Wormscale Blocker",q=4,s="oh",l=81,st={st=10,["in"]=13,hl=35,sp=12,bv=57,ar=3035,mp=6},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1}
+I["21610"]={id=21610,n="Wormscale Blocker",q=4,s="oh",l=81,st={st=10,["in"]=13,hl=35,sp=12,bv=57,ar=3035,mp=6},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1,wt=7,h=3}
 I["21611"]={id=21611,n="Burrower Bracers",q=4,s="wrist",l=81,st={st=10,["in"]=13,hl=28,sp=28,ar=54},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1,a=1}
 I["21612"]={id=21612,n="Wormscale Stompers",q=4,s="feet",l=81,st={ag=26,st=12,["in"]=12,hl=15,sp=15,ar=352,mp=5},src="World drop or unconfirmed source",g="World drops",raid=1,a=3}
 I["21613"]={id=21613,n="Wormhide Boots",q=4,s="feet",l=81,st={sr=18,ag=32,st=13,ar=163},src="World drop or unconfirmed source",g="World drops",raid=1,a=2}
 I["21614"]={id=21614,n="Wormhide Protector",q=4,s="head",l=81,st={sr=18,ag=24,st=26,ar=192,rN=30},src="World drop or unconfirmed source",g="World drops",raid=1,a=2}
 I["21615"]={id=21615,n="Don Rigoberto's Lost Hat",q=4,s="head",l=81,st={st=18,["in"]=24,hl=64,sp=21,ar=100,mp=11},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1,a=1}
+I["21616"]={id=21616,n="Huhuran's Stinger",q=4,s="relic",l=78,st={ag=18},src="World drop: Princess Huhuran (Ahn'Qiraj)",g="World drops",raid=1,rt=1}
 I["21618"]={id=21618,n="Hive Defiler Wristguards",q=4,s="wrist",l=78,st={sr=23,ag=18,ar=384},src="World drop: Princess Huhuran (Ahn'Qiraj)",g="World drops",raid=1,a=4}
 I["21619"]={id=21619,n="Gloves of the Messiah",q=4,s="hands",l=78,st={st=13,["in"]=17,hl=26,sp=9,ar=74,mp=10},src="World drop: Princess Huhuran (Ahn'Qiraj)",g="World drops",raid=1,a=1}
 I["21620"]={id=21620,n="Ring of the Martyr",q=4,s="finger",l=78,st={st=10,hl=51,mp=5},src="World drop: Princess Huhuran (Ahn'Qiraj)",g="World drops",raid=1}
-I["21622"]={id=21622,n="Sharpened Silithid Femur",q=4,s="mh",l=78,st={st=14,["in"]=7,hl=106,sp=106,cr=1.0},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1}
+I["21622"]={id=21622,n="Sharpened Silithid Femur",q=4,s="mh",l=78,st={st=14,["in"]=7,hl=106,sp=106,cr=1.0},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1,wt=9,h=1}
 I["21623"]={id=21623,n="Gauntlets of the Righteous Champion",q=4,s="hands",l=78,st={sr=15,st=17,["in"]=13,hl=16,sp=16,sv=10,cr=1.0,ar=549},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1,a=4}
 I["21624"]={id=21624,n="Gauntlets of Kalimdor",q=4,s="hands",l=78,st={sr=14,st=15,["in"]=13,hl=20,sp=20,sv=10,cr=1.0,ar=309},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1,a=3}
 I["21625"]={id=21625,n="Scarab Brooch",q=4,s="trinket",l=78,st={},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1}
@@ -1252,7 +2151,7 @@ I["21639"]={id=21639,n="Pauldrons of the Unrelenting",q=4,s="shoulder",l=77,st={
 I["21645"]={id=21645,n="Hive Tunneler's Boots",q=4,s="feet",l=77,st={sr=10,ag=17,st=30,ar=156,ba=60},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,a=2}
 I["21647"]={id=21647,n="Fetish of the Sand Reaver",q=4,s="trinket",l=77,st={},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1}
 I["21648"]={id=21648,n="Recomposed Boots",q=4,s="feet",l=76,st={st=21,["in"]=13,hl=20,sp=20,ar=80,rN=20},src="World drop: Battleguard Sartura (Ahn'Qiraj)",g="World drops",raid=1,a=1}
-I["21650"]={id=21650,n="Ancient Qiraji Ripper",q=4,s="mh",l=77,st={st=11,ap=20,cr=1.0},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1}
+I["21650"]={id=21650,n="Ancient Qiraji Ripper",q=4,s="mh",l=77,st={st=11,ap=20,cr=1.0},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,wt=9,h=2}
 I["21663"]={id=21663,n="Robes of the Guardian Saint",q=4,s="chest",l=77,st={st=20,["in"]=22,hl=70,sp=23,ar=117,mp=7},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,a=1}
 I["21664"]={id=21664,n="Barbed Choker",q=4,s="neck",l=77,st={st=10,ap=44,cr=1.0},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1}
 I["21665"]={id=21665,n="Mantle of Wicked Revenge",q=4,s="shoulder",l=77,st={sr=16,ag=30,st=14,ar=170},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,a=2}
@@ -1278,8 +2177,9 @@ I["21710"]={id=21710,n="Cloak of the Fallen God",q=4,s="back",l=88,st={sr=11,ag=
 I["21712"]={id=21712,n="Amulet of the Fallen God",q=4,s="neck",l=88,st={st=11,hl=57,mp=6},src="Quest: The Savior of Kalimdor (Ahn'Qiraj)",g="Quests",raid=1}
 I["21809"]={id=21809,n="Fury of the Forgotten Swarm",q=3,s="neck",l=71,st={sr=8,hi=1.0,cr=1.0},src="World drop: General Rajaxx (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
 I["21836"]={id=21836,n="Ritssyn's Ring of Chaos",q=4,s="finger",l=71,st={st=6,hl=25,sp=25,cr=1.0},src="World drop: Trash (Ahn'Qiraj)",g="World drops",raid=1}
-I["21839"]={id=21839,n="Scepter of the False Prophet",q=4,s="mh",l=84,st={st=10,["in"]=19,hl=210,sp=70,mp=3},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1}
+I["21839"]={id=21839,n="Scepter of the False Prophet",q=4,s="mh",l=84,st={st=10,["in"]=19,hl=210,sp=70,mp=3},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1,wt=4,h=1}
 I["21888"]={id=21888,n="Gloves of the Immortal",q=4,s="hands",l=71,st={st=28,["in"]=16,ar=68,ba=120},src="World drop: Trash (Ahn'Qiraj)",g="World drops",raid=1,a=1}
+I["21890"]={id=21890,n="Gloves of the Fallen Prophet",q=4,s="hands",l=75,st={sr=12,st=17,["in"]=20,hl=44,ar=298},src="World drop or unconfirmed source",g="World drops",raid=1,a=3,c={"SHAMAN"}}
 I["21891"]={id=21891,n="Shard of the Fallen Star",q=4,s="trinket",l=75,st={},src="World drop: Trash (Ahn'Qiraj)",g="World drops",raid=1}
 I["22149"]={id=22149,n="Beads of Ogre Mojo",q=3,s="neck",l=63,st={st=7,["in"]=12,hl=13,sp=13},src="Quest: Falrin's Vendetta (Dire Maul)",g="Quests",r={dungeon=3,threat=9,ret=13,retshock=14,holy=9,shock=5}}
 I["22150"]={id=22150,n="Beads of Ogre Might",q=3,s="neck",l=63,st={st=7,ap=24,hi=1.0},src="Quest: Falrin's Vendetta (Dire Maul)",g="Quests",r={threat=15,ret=4,retshock=4}}
@@ -1288,10 +2188,11 @@ I["22194"]={id=22194,n="Black Grasp of the Destroyer",q=4,s="hands",l=70,st={ap=
 I["22195"]={id=22195,n="Light Obsidian Belt",q=3,s="waist",l=68,st={ap=32,cr=1.0,ar=224,rA=5,rF=5,rR=5,rN=5,rS=5},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=3}
 I["22196"]={id=22196,n="Thick Obsidian Breastplate",q=4,s="chest",l=72,st={sr=38,st=16,ar=814},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4}
 I["22197"]={id=22197,n="Heavy Obsidian Belt",q=3,s="waist",l=68,st={sr=25,ar=397,rA=5,rF=5,rR=5,rN=5,rS=5},src="Crafted: Blacksmithing",g="Crafting",raid=1,a=4}
-I["22198"]={id=22198,n="Jagged Obsidian Shield",q=4,s="oh",l=70,st={bl=2.0,bv=48,ar=2645,rA=5,rF=5,rR=5,rN=5,rS=5},src="Crafted: Blacksmithing",g="Crafting",raid=1}
+I["22198"]={id=22198,n="Jagged Obsidian Shield",q=4,s="oh",l=70,st={bl=2.0,bv=48,ar=2645,rA=5,rF=5,rR=5,rN=5,rS=5},src="Crafted: Blacksmithing",g="Crafting",raid=1,wt=7,h=3}
 I["22204"]={id=22204,n="Wristguards of Renown",q=3,s="wrist",l=60,st={sr=9,ag=10,st=10,ar=74},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.4%",g="Blackrock Depths",p=18.4,k=5936,a=2}
 I["22205"]={id=22205,n="Black Steel Bindings",q=3,s="wrist",l=57,st={sr=10,ag=7,st=10,ar=261},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",a=4,r={ehp=11,threat=13,custom=15}}
 I["22207"]={id=22207,n="Sash of the Grand Hunt",q=3,s="waist",l=60,st={ag=15,st=14,["in"]=6,ar=199},src="Blackrock Depths · Emperor Dagran Thaurissan · 18.6%",g="Blackrock Depths",p=18.6,k=5936,a=3}
+I["22208"]={id=22208,n="Lavastone Hammer",q=3,s="mh",l=58,st={sr=13,st=14,["in"]=12,hl=20,sp=20},src="Blackrock Depths · Magmus",g="Blackrock Depths",wt=4,h=4}
 I["22212"]={id=22212,n="Golem Fitted Pauldrons",q=3,s="shoulder",l=56,st={ag=13,st=17,["in"]=6,ar=250},src="Blackrock Depths · Phalanx · 23.1%",g="Blackrock Depths",p=23.1,k=3769,a=3}
 I["22223"]={id=22223,n="Foreman's Head Protector",q=3,s="head",l=55,st={sr=15,st=14,["in"]=11,hl=14,sp=14,ar=469},src="Blackrock Depths · Fineous Darkvire · 21.3%",g="Blackrock Depths",p=21.3,k=3726,a=4,r={dungeon=6,threat=12}}
 I["22225~12986"]={id=22225,n="Dragonskin Cowl of Frost Resistance",q=3,s="head",l=60,st={st=12,["in"]=15,hl=18,sp=18,ar=69,rR=15},src="Upper Blackrock Spire · Gyth · 19.3%",g="Upper Blackrock Spire",p=19.3,k=9424,a=1,xs=12986}
@@ -1305,61 +2206,162 @@ I["22241"]={id=22241,n="Dark Warder's Pauldrons",q=3,s="shoulder",l=57,st={sr=11
 I["22242"]={id=22242,n="Verek's Leash",q=3,s="waist",l=56,st={sr=8,ag=7,st=8,["in"]=8,hl=11,sp=11,ar=187},src="Blackrock Depths · Verek · 31.6%",g="Blackrock Depths",p=31.6,k=3394,a=3}
 I["22245"]={id=22245,n="Soot Encrusted Footwear",q=3,s="feet",l=56,st={st=8,["in"]=9,hl=20,sp=7,sv=14,ar=55},src="Blackrock Depths · Panzor the Invincible · 27.8%",g="Blackrock Depths",p=27.8,k=742,a=1,r={holy=14}}
 I["22247"]={id=22247,n="Faith Healer's Boots",q=3,s="feet",l=63,st={st=10,["in"]=12,hl=24,sp=8,sv=12,ar=61},src="Upper Blackrock Spire · Warchief Rend Blackhand · 16.4%",g="Upper Blackrock Spire",p=16.4,k=10189,a=1,r={holy=10}}
+I["22253"]={id=22253,n="Tome of the Lost",q=3,s="oh",l=63,st={st=8,["in"]=7,hl=18,sp=18},src="Upper Blackrock Spire · General Drakkisath",g="Upper Blackrock Spire",wt=5,h=3,r={ret=8,retshock=7,holy=12,shock=3}}
+I["22254"]={id=22254,n="Wand of Eternal Light",q=3,s="relic",l=57,st={["in"]=6,hl=9,sp=3,mp=2},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",rt=5}
 I["22255"]={id=22255,n="Magma Forged Band",q=3,s="finger",l=57,st={sr=7,ag=12,st=7},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",r={avoid=14}}
-I["22256"]={id=22256,n="Mana Shaping Handwraps",q=3,s="hands",l=57,st={st=9,["in"]=11,hl=16,sp=16,sv=7,ar=51},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",a=1,r={shock=13}}
+I["22256"]={id=22256,n="Mana Shaping Handwraps",q=3,s="hands",l=57,st={st=9,["in"]=11,hl=16,sp=16,sv=7,ar=51},src="Blackrock Depths · Dark Coffer",g="Blackrock Depths",a=1,r={shock=14}}
 I["22257"]={id=22257,n="Bloodclot Band",q=3,s="finger",l=57,st={st=8,["in"]=8,hl=15,sp=5,sv=6},src="Blackrock Depths · Gorosh the Dervish · 34.2%",g="Blackrock Depths",p=34.2,k=620}
+I["22266"]={id=22266,n="Flarethorn",q=3,s="mh",l=57,st={["in"]=5,rF=12},src="Blackrock Depths · Gorosh the Dervish",g="Blackrock Depths",wt=2,h=1}
 I["22267"]={id=22267,n="Spellweaver's Turban",q=3,s="head",l=63,st={hl=33,sp=33,sv=13,hi=1.0,ar=73},src="Upper Blackrock Spire · General Drakkisath · 22.7%",g="Upper Blackrock Spire",p=22.7,k=10900,a=1,r={ret=7,retshock=6,shock=2}}
 I["22268"]={id=22268,n="Draconic Infused Emblem",q=3,s="trinket",l=63,st={rF=15},src="Upper Blackrock Spire · General Drakkisath · 23.7%",g="Upper Blackrock Spire",p=23.7,k=10900}
 I["22269"]={id=22269,n="Shadow Prowler's Cloak",q=3,s="back",l=63,st={ag=16,st=9,ar=45},src="Upper Blackrock Spire · General Drakkisath · 22.1%",g="Upper Blackrock Spire",p=22.1,k=10900,r={avoid=4}}
 I["22270"]={id=22270,n="Entrenching Boots",q=3,s="feet",l=55,st={sr=11,st=10,["in"]=10,hl=7,sp=7,df=3,ar=397},src="Blackrock Depths · Grizzle · 18.3%",g="Blackrock Depths",p=18.3,k=1221,a=4,r={dungeon=9,threat=15,custom=5,avoid=13}}
 I["22271"]={id=22271,n="Leggings of Frenzied Magic",q=3,s="legs",l=57,st={st=15,["in"]=15,hl=16,sp=16,ar=142,mp=4},src="Blackrock Depths · Gorosh the Dervish · 26.8%",g="Blackrock Depths",p=26.8,k=620,a=2,r={shock=15}}
 I["22275"]={id=22275,n="Firemoss Boots",q=3,s="feet",l=57,st={st=8,["in"]=18,hl=20,sp=7,ar=112},src="Blackrock Depths · Guzzler · 20.9%",g="Blackrock Depths",p=20.9,k=4025,a=2,r={holy=11}}
-I["22315"]={id=22315,n="Hammer of Revitalization",q=3,s="mh",l=61,st={st=5,hl=131,sp=43,mp=5},src="Dire Maul East · Isalien · 19.9%",g="Dire Maul East",p=19.9,k=372,r={dungeon=9,threat=10,ret=13,retshock=10,holy=1,shock=9}}
+I["22301"]={id=22301,n="Ironweave Robe",q=3,s="chest",l=63,st={st=24,["in"]=15,ar=89,ba=130},src="Stratholme Living · Sothos and Jarien's Heirlooms",g="Stratholme Living",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22302"]={id=22302,n="Ironweave Cowl",q=3,s="head",l=63,st={st=24,["in"]=15,hl=11,sp=11,ar=73,ba=130},src="Upper Blackrock Spire · Lord Valthalak",g="Upper Blackrock Spire",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22303"]={id=22303,n="Ironweave Pants",q=3,s="legs",l=62,st={st=24,["in"]=15,hi=1.0,ar=77,ba=70},src="Scholomance · Kormok",g="Scholomance",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22304"]={id=22304,n="Ironweave Gloves",q=3,s="hands",l=61,st={st=17,["in"]=11,ar=54,ba=90},src="Dire Maul East · Isalien",g="Dire Maul East",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22305"]={id=22305,n="Ironweave Mantle",q=3,s="shoulder",l=61,st={st=17,["in"]=11,hl=9,sp=9,ar=65,ba=90},src="Blackrock Depths · Theldren",g="Blackrock Depths",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22306"]={id=22306,n="Ironweave Belt",q=3,s="waist",l=61,st={st=17,["in"]=11,ar=49,ba=90},src="Upper Blackrock Spire · Mor Grayhoof",g="Upper Blackrock Spire",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22311"]={id=22311,n="Ironweave Boots",q=3,s="feet",l=61,st={st=17,["in"]=11,hi=1.0,ar=60,ba=90},src="Upper Blackrock Spire · The Beast",g="Upper Blackrock Spire",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22313"]={id=22313,n="Ironweave Bracers",q=3,s="wrist",l=61,st={st=14,["in"]=8,hi=0.5,ar=38,ba=70},src="Lower Blackrock Spire · Halycon",g="Lower Blackrock Spire",a=1,set="Ironweave Battlesuit",c={"PRIEST","MAGE","WARLOCK"}}
+I["22314"]={id=22314,n="Huntsman's Harpoon",q=3,s="mh",l=61,st={ag=30},src="Dire Maul East · Isalien",g="Dire Maul East",wt=6,h=4}
+I["22315"]={id=22315,n="Hammer of Revitalization",q=3,s="mh",l=61,st={st=5,hl=131,sp=43,mp=5},src="Dire Maul East · Isalien · 19.9%",g="Dire Maul East",p=19.9,k=372,wt=4,h=1,r={dungeon=9,threat=10,holy=1,shock=13}}
+I["22317"]={id=22317,n="Lefty's Brass Knuckle",q=3,s="mh",l=61,st={sr=8,ag=12},src="Blackrock Depths · Theldren",g="Blackrock Depths",wt=3,h=2}
+I["22318"]={id=22318,n="Malgen's Long Bow",q=3,s="relic",l=61,st={st=4,ap=18},src="Blackrock Depths · Theldren",g="Blackrock Depths",rt=1}
+I["22319"]={id=22319,n="Tome of Divine Right",q=3,s="oh",l=61,st={st=6,["in"]=6,hl=26,sp=9,mp=4},src="Upper Blackrock Spire · Mor Grayhoof",g="Upper Blackrock Spire",wt=5,h=3,r={holy=2,shock=11}}
 I["22321"]={id=22321,n="Heart of Wyrmthalak",q=3,s="trinket",l=61,st={rF=13},src="Lower Blackrock Spire · Overlord Wyrmthalak · 15.3%",g="Lower Blackrock Spire",p=15.3,k=5892}
-I["22322"]={id=22322,n="The Jaw Breaker",q=3,s="mh",l=61,st={ap=6,cr=1.0},src="Upper Blackrock Spire · Mor Grayhoof · 22.4%",g="Upper Blackrock Spire",p=22.4,k=998}
+I["22322"]={id=22322,n="The Jaw Breaker",q=3,s="mh",l=61,st={ap=6,cr=1.0},src="Upper Blackrock Spire · Mor Grayhoof · 22.4%",g="Upper Blackrock Spire",p=22.4,k=998,wt=4,h=2}
 I["22325"]={id=22325,n="Belt of the Trickster",q=3,s="waist",l=61,st={ag=22,st=9,ar=97},src="Upper Blackrock Spire · Mor Grayhoof · 19.3%",g="Upper Blackrock Spire",p=19.3,k=998,a=2}
 I["22326"]={id=22326,n="Amalgam's Band",q=3,s="finger",l=63,st={st=5,["in"]=6,cr=1.0,mp=3},src="Scholomance · Kormok · 20.9%",g="Scholomance",p=20.9,k=893}
 I["22327"]={id=22327,n="Amulet of the Redeemed",q=3,s="neck",l=63,st={st=9,["in"]=10,hl=15,sp=5,sv=8},src="Stratholme Living · Sothos and Jarien's Heirlooms",g="Stratholme Living",r={dungeon=13,holy=6}}
 I["22328"]={id=22328,n="Legplates of Vigilance",q=3,s="legs",l=63,st={st=22,hi=1.0,df=15,ar=575},src="Stratholme Living · Sothos and Jarien's Heirlooms",g="Stratholme Living",a=4,r={ehp=2,threat=10,custom=1,avoid=2}}
+I["22329"]={id=22329,n="Scepter of Interminable Focus",q=3,s="oh",l=63,st={["in"]=8,sv=8,hi=0.5,cr=1.0},src="Stratholme Living · Sothos and Jarien's Heirlooms",g="Stratholme Living",wt=5,h=3,r={ret=2,retshock=2,shock=9}}
 I["22330"]={id=22330,n="Shroud of Arcane Mastery",q=3,s="back",l=61,st={st=10,["in"]=10,ar=43},src="Blackrock Depths · Theldren",g="Blackrock Depths"}
 I["22331"]={id=22331,n="Band of the Steadfast Hero",q=3,s="finger",l=62,st={sr=7,st=12,df=7},src="Scholomance · Kormok · 18%",g="Scholomance",p=18,k=893,r={ehp=6,custom=5,avoid=5}}
-I["22332"]={id=22332,n="Blade of Necromancy",q=3,s="mh",l=62,st={hl=72,sp=72},src="Scholomance · Kormok · 18.8%",g="Scholomance",p=18.8,k=893,r={dungeon=6,threat=7,ret=7,retshock=7,holy=8,shock=6}}
+I["22332"]={id=22332,n="Blade of Necromancy",q=3,s="mh",l=62,st={hl=72,sp=72},src="Scholomance · Kormok · 18.8%",g="Scholomance",p=18.8,k=893,wt=9,h=1,r={dungeon=6,threat=7,ret=12,retshock=9,holy=8,shock=7}}
+I["22333"]={id=22333,n="Hammer of Divine Might",q=3,s="mh",l=62,st={st=21,["in"]=26,hl=135,sp=45},src="Scholomance · Kormok",g="Scholomance",wt=4,h=4,r={retshock=12,shock=10}}
 I["22334"]={id=22334,n="Band of Mending",q=3,s="finger",l=62,st={st=7,["in"]=7,hl=31,sp=10,sv=6},src="Stratholme Living · Balnazzar · 2%",g="Stratholme Living",p=2,k=6218,r={holy=5}}
-I["22336"]={id=22336,n="Draconian Aegis of the Legion",q=3,s="oh",l=63,st={st=7,hl=18,sp=18,bv=40,ar=2153},src="Upper Blackrock Spire · Lord Valthalak · 23.9%",g="Upper Blackrock Spire",p=23.9,k=1537,r={dungeon=2,ehp=12,threat=3,custom=14,ret=6,retshock=4,holy=6,shock=2}}
+I["22335"]={id=22335,n="Lord Valthalak's Staff of Command",q=3,s="mh",l=63,st={st=21,["in"]=21,hl=72,sp=72,hi=1.0},src="Upper Blackrock Spire · Lord Valthalak",g="Upper Blackrock Spire",wt=8,h=4}
+I["22336"]={id=22336,n="Draconian Aegis of the Legion",q=3,s="oh",l=63,st={st=7,hl=18,sp=18,bv=40,ar=2153},src="Upper Blackrock Spire · Lord Valthalak · 23.9%",g="Upper Blackrock Spire",p=23.9,k=1537,wt=7,h=3,r={dungeon=2,ehp=12,threat=3,custom=14,ret=13,retshock=11,shock=6}}
 I["22337"]={id=22337,n="Shroud of Domination",q=3,s="back",l=63,st={sr=17,st=8,ar=45},src="Upper Blackrock Spire · Lord Valthalak · 23.9%",g="Upper Blackrock Spire",p=23.9,k=1537,r={ret=12}}
 I["22339"]={id=22339,n="Rune Band of Wizardry",q=3,s="finger",l=63,st={st=7,hl=13,sp=13,hi=1.0,rA=7},src="Upper Blackrock Spire · Lord Valthalak · 23.6%",g="Upper Blackrock Spire",p=23.6,k=1537,r={threat=13,ret=7,retshock=4,shock=7}}
 I["22340"]={id=22340,n="Pendant of Celerity",q=3,s="neck",l=63,st={ag=10,hi=1.0,rR=10},src="Upper Blackrock Spire · Lord Valthalak · 24.6%",g="Upper Blackrock Spire",p=24.6,k=1537,r={ret=6,retshock=6,avoid=7}}
 I["22342"]={id=22342,n="Leggings of Torment",q=3,s="legs",l=63,st={st=16,["in"]=16,ar=78},src="Upper Blackrock Spire · Lord Valthalak · 23%",g="Upper Blackrock Spire",p=23,k=1537,a=1}
 I["22343"]={id=22343,n="Handguards of Savagery",q=3,s="hands",l=63,st={st=13,["in"]=10,ap=36,ar=231},src="Upper Blackrock Spire · Lord Valthalak · 23.3%",g="Upper Blackrock Spire",p=23.3,k=1537,a=3}
-I["22378"]={id=22378,n="Ravenholdt Slicer",q=3,s="mh",l=65,st={st=6,ap=26},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1}
-I["22380"]={id=22380,n="Simone's Cultivating Hammer",q=3,s="mh",l=65,st={["in"]=6,hl=139,sp=46},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1}
-I["22383"]={id=22383,n="Sageblade",q=4,s="mh",l=64,st={st=14,["in"]=6,hl=94,sp=94,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",r={dungeon=1,ehp=1,threat=1,custom=1,ret=1,retshock=1,holy=5,shock=1}}
-I["22384"]={id=22384,n="Persuader",q=4,s="mh",l=63,st={hi=1.0,cr=1.0},src="Crafted: Blacksmithing",g="Crafting",r={dungeon=13,threat=15,ret=9,retshock=9,shock=12}}
+I["22345"]={id=22345,n="Totem of Tides",q=3,s="relic",l=62,st={},src="Dire Maul East · Isalien",g="Dire Maul East",rt=8}
+I["22347"]={id=22347,n="Fahrad's Reloading Repeater",q=3,s="relic",l=65,st={ag=4,hi=1.0},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,rt=2}
+I["22348"]={id=22348,n="Doomulus Prime",q=3,s="mh",l=65,st={sr=22,st=22,hi=1.0},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,wt=4,h=4}
+I["22377"]={id=22377,n="The Thunderwood Poker",q=3,s="mh",l=65,st={ag=13,st=6},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,wt=2,h=2}
+I["22378"]={id=22378,n="Ravenholdt Slicer",q=3,s="mh",l=65,st={st=6,ap=26},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,wt=9,h=2}
+I["22379"]={id=22379,n="Shivsprocket's Shiv",q=3,s="mh",l=65,st={st=13,hl=74,sp=74},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,wt=2,h=1}
+I["22380"]={id=22380,n="Simone's Cultivating Hammer",q=3,s="mh",l=65,st={["in"]=6,hl=139,sp=46},src="Quest: The Perfect Poison (Silithus)",g="Quests",raid=1,wt=4,h=1}
+I["22383"]={id=22383,n="Sageblade",q=4,s="mh",l=64,st={st=14,["in"]=6,hl=94,sp=94,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=1,r={dungeon=1,ehp=1,threat=1,custom=1,ret=1,retshock=1,holy=5,shock=1}}
+I["22384"]={id=22384,n="Persuader",q=4,s="mh",l=63,st={hi=1.0,cr=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=2,r={dungeon=13,threat=15}}
 I["22385"]={id=22385,n="Titanic Leggings",q=4,s="legs",l=60,st={sr=30,hi=2.0,cr=1.0,ar=598},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=15,threat=11,ret=1,retshock=1}}
-I["22400"]={id=22400,n="Libram of Truth",q=3,s="relic",l=57,st={},src="Blackrock Depths · Magmus · 17.9%",g="Blackrock Depths",p=17.9,k=5411,r={dungeon=1,ehp=1,threat=1,custom=1,ret=1,retshock=1,holy=1,shock=1,avoid=1}}
-I["22401"]={id=22401,n="Libram of Hope",q=3,s="relic",l=62,st={},src="Dire Maul East · Isalien · 12.9%",g="Dire Maul East",p=12.9,k=372,r={dungeon=2,ehp=2,threat=2,custom=2,ret=2,retshock=2,holy=2,shock=2,avoid=2}}
-I["22402"]={id=22402,n="Libram of Grace",q=4,s="relic",l=78,st={},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1}
+I["22394"]={id=22394,n="Staff of Metanoia",q=3,s="mh",l=62,st={st=15,["in"]=15,hl=135,sp=45,sv=22},src="Scholomance · Jandice Barov",g="Scholomance",wt=8,h=4}
+I["22395"]={id=22395,n="Totem of Rage",q=3,s="relic",l=57,st={},src="Blackrock Depths · Magmus",g="Blackrock Depths",rt=8}
+I["22396"]={id=22396,n="Totem of Life",q=4,s="relic",l=78,st={},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,rt=8}
+I["22397"]={id=22397,n="Idol of Ferocity",q=3,s="relic",l=57,st={},src="Blackrock Depths · Lord Roccor",g="Blackrock Depths",rt=6}
+I["22398"]={id=22398,n="Idol of Rejuvenation",q=3,s="relic",l=62,st={},src="Upper Blackrock Spire · Mor Grayhoof",g="Upper Blackrock Spire",rt=6}
+I["22399"]={id=22399,n="Idol of Health",q=4,s="relic",l=78,st={},src="World drop: Viscidus (Ahn'Qiraj)",g="World drops",raid=1,rt=6}
+I["22400"]={id=22400,n="Libram of Truth",q=3,s="relic",l=57,st={},src="Blackrock Depths · Magmus · 17.9%",g="Blackrock Depths",p=17.9,k=5411,rt=7,r={dungeon=1,ehp=1,threat=1,custom=1,ret=1,retshock=1,holy=1,shock=1,avoid=1}}
+I["22401"]={id=22401,n="Libram of Hope",q=3,s="relic",l=62,st={},src="Dire Maul East · Isalien · 12.9%",g="Dire Maul East",p=12.9,k=372,rt=7,r={dungeon=2,ehp=2,threat=2,custom=2,ret=2,retshock=2,holy=2,shock=2,avoid=2}}
+I["22402"]={id=22402,n="Libram of Grace",q=4,s="relic",l=78,st={},src="World drop: Fankriss the Unyielding (Ahn'Qiraj)",g="World drops",raid=1,rt=7}
 I["22403"]={id=22403,n="Nacreous Shell Necklace",q=3,s="neck",l=61,st={st=7,["in"]=8,hl=9,sp=9,hi=1.0},src="Stratholme Living · Cannon Master Willey · 17.6%",g="Stratholme Living",p=17.6,k=4167,r={dungeon=6,threat=3,ret=3,retshock=2,shock=2}}
+I["22404"]={id=22404,n="Willey's Back Scratcher",q=3,s="mh",l=61,st={st=12,ap=16},src="Stratholme Living · Cannon Master Willey",g="Stratholme Living",wt=3,h=1}
 I["22405"]={id=22405,n="Mantle of the Scarlet Crusade",q=3,s="shoulder",l=61,st={st=11,["in"]=12,hl=20,sp=7,sv=12,ar=65},src="Stratholme Living · Cannon Master Willey · 17.3%",g="Stratholme Living",p=17.3,k=4167,a=1,r={holy=15}}
+I["22406"]={id=22406,n="Redemption",q=3,s="mh",l=61,st={hl=131,sp=43,sv=12,mp=12},src="Stratholme Living · Cannon Master Willey",g="Stratholme Living",wt=8,h=4}
 I["22407"]={id=22407,n="Helm of the New Moon",q=3,s="head",l=61,st={st=14,["in"]=14,hl=23,sp=23,sv=12,ar=139},src="Stratholme Living · Cannon Master Willey · 17.4%",g="Stratholme Living",p=17.4,k=4167,a=2,r={shock=9}}
+I["22408"]={id=22408,n="Ritssyn's Wand of Bad Mojo",q=3,s="relic",l=63,st={st=5,hl=11,sp=11},src="Stratholme Dead · Baron Rivendare",g="Stratholme Dead",rt=5}
 I["22409"]={id=22409,n="Tunic of the Crescent Moon",q=3,s="chest",l=63,st={st=14,["in"]=12,hl=15,sp=15,sv=11,cr=1.0,ar=176},src="Stratholme Dead · Baron Rivendare · 16.9%",g="Stratholme Dead",p=16.9,k=9686,a=2,r={ret=15,retshock=15,shock=7}}
 I["22410"]={id=22410,n="Gauntlets of Deftness",q=3,s="hands",l=63,st={ag=20,st=10,["in"]=6,ar=231,ba=60},src="Stratholme Dead · Baron Rivendare · 17.1%",g="Stratholme Dead",p=17.1,k=9686,a=3}
 I["22411"]={id=22411,n="Helm of the Executioner",q=3,s="head",l=63,st={sr=15,st=23,hi=1.5,ar=534},src="Stratholme Dead · Baron Rivendare · 17.2%",g="Stratholme Dead",p=17.2,k=9686,a=4,r={dungeon=11,ehp=11,threat=7,custom=12,ret=6,retshock=9}}
 I["22412"]={id=22412,n="Thuzadin Mantle",q=3,s="shoulder",l=63,st={st=11,["in"]=18,hl=15,sp=15,ar=67},src="Stratholme Dead · Baron Rivendare · 17.9%",g="Stratholme Dead",p=17.9,k=9686,a=1,r={shock=15}}
-I["22424"]={id=22424,n="Redemption Wristguards",q=4,s="wrist",l=88,st={st=22,["in"]=15,hl=31,ar=431,mp=4},src="Quest: Redemption Wristguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22425"]={id=22425,n="Redemption Tunic",q=4,s="chest",l=92,st={st=25,["in"]=31,hl=59,cr=1.0,ar=1027,mp=10},src="Quest: Redemption Tunic (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22426"]={id=22426,n="Redemption Handguards",q=4,s="hands",l=88,st={st=23,["in"]=22,hl=33,ar=615,mp=8},src="Quest: Redemption Handguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22427"]={id=22427,n="Redemption Legguards",q=4,s="legs",l=88,st={st=30,["in"]=31,hl=42,cr=1.0,ar=861,mp=8},src="Quest: Redemption Legguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22428"]={id=22428,n="Redemption Headpiece",q=4,s="head",l=88,st={st=28,["in"]=26,hl=64,cr=1.0,ar=800,mp=8},src="Quest: Redemption Headpiece (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22429"]={id=22429,n="Redemption Spaulders",q=4,s="shoulder",l=86,st={st=22,["in"]=20,hl=40,cr=1.0,ar=722,mp=4},src="Quest: Redemption Spaulders (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22430"]={id=22430,n="Redemption Boots",q=4,s="feet",l=86,st={st=22,["in"]=18,hl=42,cr=1.0,ar=662,mp=5},src="Quest: Redemption Boots (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
-I["22431"]={id=22431,n="Redemption Girdle",q=4,s="waist",l=88,st={st=19,["in"]=29,hl=40,ar=554,mp=5},src="Quest: Redemption Girdle (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor"}
+I["22416"]={id=22416,n="Dreadnaught Breastplate",q=4,s="chest",l=92,st={sr=21,st=43,hi=2.0,df=13,dg=1.0,ar=1027},src="Quest: Dreadnaught Breastplate (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22417"]={id=22417,n="Dreadnaught Legplates",q=4,s="legs",l=88,st={sr=23,st=37,df=13,bv=32,dg=1.0,ar=861},src="Quest: Dreadnaught Legplates (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22418"]={id=22418,n="Dreadnaught Helmet",q=4,s="head",l=88,st={sr=21,st=45,df=14,dg=1.0,ar=800},src="Quest: Dreadnaught Helmet (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22419"]={id=22419,n="Dreadnaught Pauldrons",q=4,s="shoulder",l=86,st={sr=16,st=29,hi=1.0,df=9,bv=21,ar=722},src="Quest: Dreadnaught Pauldrons (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22420"]={id=22420,n="Dreadnaught Sabatons",q=4,s="feet",l=86,st={sr=15,st=34,df=9,dg=1.0,ar=662},src="Quest: Dreadnaught Sabatons (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22421"]={id=22421,n="Dreadnaught Gauntlets",q=4,s="hands",l=88,st={sr=17,st=27,df=9,bl=3.0,bv=21,ar=615},src="Quest: Dreadnaught Gauntlets (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22422"]={id=22422,n="Dreadnaught Waistguard",q=4,s="waist",l=88,st={sr=20,st=26,df=9,bl=3.0,bv=18,ar=554},src="Quest: Dreadnaught Waistguard (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22423"]={id=22423,n="Dreadnaught Bracers",q=4,s="wrist",l=88,st={sr=14,st=28,df=5,ar=431},src="Quest: Dreadnaught Bracers (Naxxramas)",g="Quests",raid=1,a=4,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["22424"]={id=22424,n="Redemption Wristguards",q=4,s="wrist",l=88,st={st=22,["in"]=15,hl=31,ar=431,mp=4},src="Quest: Redemption Wristguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22425"]={id=22425,n="Redemption Tunic",q=4,s="chest",l=92,st={st=25,["in"]=31,hl=59,cr=1.0,ar=1027,mp=10},src="Quest: Redemption Tunic (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22426"]={id=22426,n="Redemption Handguards",q=4,s="hands",l=88,st={st=23,["in"]=22,hl=33,ar=615,mp=8},src="Quest: Redemption Handguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22427"]={id=22427,n="Redemption Legguards",q=4,s="legs",l=88,st={st=30,["in"]=31,hl=42,cr=1.0,ar=861,mp=8},src="Quest: Redemption Legguards (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22428"]={id=22428,n="Redemption Headpiece",q=4,s="head",l=88,st={st=28,["in"]=26,hl=64,cr=1.0,ar=800,mp=8},src="Quest: Redemption Headpiece (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22429"]={id=22429,n="Redemption Spaulders",q=4,s="shoulder",l=86,st={st=22,["in"]=20,hl=40,cr=1.0,ar=722,mp=4},src="Quest: Redemption Spaulders (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22430"]={id=22430,n="Redemption Boots",q=4,s="feet",l=86,st={st=22,["in"]=18,hl=42,cr=1.0,ar=662,mp=5},src="Quest: Redemption Boots (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
+I["22431"]={id=22431,n="Redemption Girdle",q=4,s="waist",l=88,st={st=19,["in"]=29,hl=40,ar=554,mp=5},src="Quest: Redemption Girdle (Naxxramas)",g="Quests",raid=1,a=4,set="Redemption Armor",c={"PALADIN"}}
 I["22433"]={id=22433,n="Don Mauricio's Band of Domination",q=3,s="finger",l=63,st={st=10,hl=11,sp=11,cr=1.0},src="Scholomance · Darkmaster Gandling · 12.7%",g="Scholomance",p=12.7,k=9075,r={threat=9,shock=6}}
+I["22436"]={id=22436,n="Cryptstalker Tunic",q=4,s="chest",l=92,st={ag=45,st=27,["in"]=15,hi=1.0,cr=1.0,ar=576,mp=4},src="Quest: Cryptstalker Tunic (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22437"]={id=22437,n="Cryptstalker Legguards",q=4,s="legs",l=88,st={ag=42,st=26,["in"]=10,cr=1.0,ar=484,mp=6},src="Quest: Cryptstalker Legguards (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22438"]={id=22438,n="Cryptstalker Headpiece",q=4,s="head",l=88,st={ag=31,st=30,["in"]=12,cr=2.0,ar=449,mp=3},src="Quest: Cryptstalker Headpiece (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22439"]={id=22439,n="Cryptstalker Spaulders",q=4,s="shoulder",l=86,st={ag=29,st=23,["in"]=10,cr=1.0,ar=406},src="Quest: Cryptstalker Spaulders (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22440"]={id=22440,n="Cryptstalker Boots",q=4,s="feet",l=86,st={ag=33,st=19,["in"]=8,hi=1.0,ar=372},src="Quest: Cryptstalker Boots (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22441"]={id=22441,n="Cryptstalker Handguards",q=4,s="hands",l=88,st={ag=24,st=21,["in"]=15,cr=1.0,ar=346,mp=4},src="Quest: Cryptstalker Handguards (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22442"]={id=22442,n="Cryptstalker Girdle",q=4,s="waist",l=88,st={ag=23,st=22,["in"]=12,hi=1.0,cr=1.0,ar=311,mp=3},src="Quest: Cryptstalker Girdle (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22443"]={id=22443,n="Cryptstalker Wristguards",q=4,s="wrist",l=88,st={ag=26,st=16,hi=1.0,ar=242},src="Quest: Cryptstalker Wristguards (Naxxramas)",g="Quests",raid=1,a=3,set="Cryptstalker Armor",c={"HUNTER"}}
+I["22464"]={id=22464,n="Earthshatter Tunic",q=4,s="chest",l=92,st={st=26,["in"]=32,hl=59,ar=576,mp=12},src="Quest: Earthshatter Tunic (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22465"]={id=22465,n="Earthshatter Legguards",q=4,s="legs",l=88,st={st=28,["in"]=30,hl=59,ar=484,mp=9},src="Quest: Earthshatter Legguards (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22466"]={id=22466,n="Earthshatter Headpiece",q=4,s="head",l=88,st={st=26,["in"]=30,hl=68,ar=449,mp=8},src="Quest: Earthshatter Headpiece (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22467"]={id=22467,n="Earthshatter Spaulders",q=4,s="shoulder",l=86,st={st=24,["in"]=19,hl=42,ar=406,mp=6},src="Quest: Earthshatter Spaulders (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22468"]={id=22468,n="Earthshatter Boots",q=4,s="feet",l=86,st={st=20,["in"]=25,hl=37,ar=372,mp=6},src="Quest: Earthshatter Boots (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22469"]={id=22469,n="Earthshatter Handguards",q=4,s="hands",l=88,st={st=21,["in"]=28,hl=35,ar=346,mp=6},src="Quest: Earthshatter Handguards (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22470"]={id=22470,n="Earthshatter Girdle",q=4,s="waist",l=88,st={st=18,["in"]=25,hl=42,ar=311,mp=7},src="Quest: Earthshatter Girdle (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
+I["22471"]={id=22471,n="Earthshatter Wristguards",q=4,s="wrist",l=88,st={st=17,["in"]=18,hl=33,ar=242,mp=4},src="Quest: Earthshatter Wristguards (Naxxramas)",g="Quests",raid=1,a=3,set="The Earthshatterer",c={"SHAMAN"}}
 I["22472"]={id=22472,n="Boots of Ferocity",q=3,s="feet",l=61,st={sr=12,ag=9,st=13,df=6,ar=118},src="Dire Maul East · Isalien · 13.2%",g="Dire Maul East",p=13.2,k=372,a=2}
+I["22476"]={id=22476,n="Bonescythe Breastplate",q=4,s="chest",l=92,st={st=29,ap=80,hi=1.0,cr=2.0,ar=262},src="Quest: Bonescythe Breastplate (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22477"]={id=22477,n="Bonescythe Legplates",q=4,s="legs",l=88,st={sr=31,ag=32,st=25,hi=1.0,cr=1.0,ar=221},src="Quest: Bonescythe Legplates (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22478"]={id=22478,n="Bonescythe Helmet",q=4,s="head",l=88,st={sr=18,ag=30,st=29,hi=1.0,cr=2.0,ar=205},src="Quest: Bonescythe Helmet (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22479"]={id=22479,n="Bonescythe Pauldrons",q=4,s="shoulder",l=86,st={sr=22,ag=22,st=15,hi=1.0,cr=1.0,ar=186},src="Quest: Bonescythe Pauldrons (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22480"]={id=22480,n="Bonescythe Sabatons",q=4,s="feet",l=86,st={st=18,ap=64,hi=1.0,cr=1.0,ar=171},src="Quest: Bonescythe Sabatons (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22481"]={id=22481,n="Bonescythe Gauntlets",q=4,s="hands",l=88,st={st=20,ap=66,hi=1.0,cr=1.0,ar=158},src="Quest: Bonescythe Gauntlets (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22482"]={id=22482,n="Bonescythe Waistguard",q=4,s="waist",l=88,st={sr=23,ag=24,st=20,cr=1.0,ar=142},src="Quest: Bonescythe Waistguard (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22483"]={id=22483,n="Bonescythe Bracers",q=4,s="wrist",l=88,st={ag=26,st=14,cr=1.0,ar=111},src="Quest: Bonescythe Bracers (Naxxramas)",g="Quests",raid=1,a=2,set="Bonescythe Armor",c={"ROGUE"}}
+I["22488"]={id=22488,n="Dreamwalker Tunic",q=4,s="chest",l=92,st={st=29,["in"]=29,hl=66,sv=19,ar=262,mp=8},src="Quest: Dreamwalker Tunic (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22489"]={id=22489,n="Dreamwalker Legguards",q=4,s="legs",l=88,st={st=22,["in"]=26,hl=66,sv=20,ar=221,mp=8},src="Quest: Dreamwalker Legguards (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22490"]={id=22490,n="Dreamwalker Headpiece",q=4,s="head",l=88,st={st=25,["in"]=31,hl=66,sv=20,ar=205},src="Quest: Dreamwalker Headpiece (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22491"]={id=22491,n="Dreamwalker Spaulders",q=4,s="shoulder",l=86,st={st=18,["in"]=22,hl=48,sv=12,ar=186,mp=5},src="Quest: Dreamwalker Spaulders (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22492"]={id=22492,n="Dreamwalker Boots",q=4,s="feet",l=86,st={st=20,["in"]=20,hl=46,sv=14,ar=171,mp=5},src="Quest: Dreamwalker Boots (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22493"]={id=22493,n="Dreamwalker Handguards",q=4,s="hands",l=88,st={st=17,["in"]=22,hl=53,sv=16,ar=158},src="Quest: Dreamwalker Handguards (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22494"]={id=22494,n="Dreamwalker Girdle",q=4,s="waist",l=88,st={st=14,["in"]=23,hl=51,sv=13,ar=142,mp=4},src="Quest: Dreamwalker Girdle (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22495"]={id=22495,n="Dreamwalker Wristguards",q=4,s="wrist",l=88,st={st=14,["in"]=16,hl=40,ar=111,mp=5},src="Quest: Dreamwalker Wristguards (Naxxramas)",g="Quests",raid=1,a=2,set="Dreamwalker Raiment",c={"DRUID"}}
+I["22496"]={id=22496,n="Frostfire Robe",q=4,s="chest",l=92,st={st=21,["in"]=27,hl=47,sp=47,hi=1.0,cr=1.0,ar=138},src="Quest: Frostfire Robe (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22497"]={id=22497,n="Frostfire Leggings",q=4,s="legs",l=88,st={st=25,["in"]=26,hl=46,sp=46,sv=10,hi=1.0,ar=116},src="Quest: Frostfire Leggings (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22498"]={id=22498,n="Frostfire Circlet",q=4,s="head",l=88,st={st=22,["in"]=23,hl=35,sp=35,hi=1.0,cr=2.0,ar=108},src="Quest: Frostfire Circlet (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22499"]={id=22499,n="Frostfire Shoulderpads",q=4,s="shoulder",l=86,st={st=17,["in"]=18,hl=36,sp=36,sv=9,ar=97},src="Quest: Frostfire Shoulderpads (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22500"]={id=22500,n="Frostfire Sandals",q=4,s="feet",l=86,st={st=17,["in"]=18,hl=28,sp=28,sv=10,cr=1.0,ar=89},src="Quest: Frostfire Sandals (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22501"]={id=22501,n="Frostfire Gloves",q=4,s="hands",l=88,st={st=17,["in"]=19,hl=36,sp=36,sv=10,ar=83},src="Quest: Frostfire Gloves (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22502"]={id=22502,n="Frostfire Belt",q=4,s="waist",l=88,st={st=19,["in"]=21,hl=28,sp=28,sv=10,hi=1.0,ar=75},src="Quest: Frostfire Belt (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22503"]={id=22503,n="Frostfire Bindings",q=4,s="wrist",l=88,st={st=14,["in"]=15,hl=27,sp=27,ar=58},src="Quest: Frostfire Bindings (Naxxramas)",g="Quests",raid=1,a=1,set="Frostfire Regalia",c={"MAGE"}}
+I["22504"]={id=22504,n="Plagueheart Robe",q=4,s="chest",l=92,st={st=27,["in"]=22,hl=51,sp=51,hi=1.0,cr=1.0,ar=138},src="Quest: Plagueheart Robe (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22505"]={id=22505,n="Plagueheart Leggings",q=4,s="legs",l=88,st={st=30,["in"]=25,hl=37,sp=37,cr=1.0,ar=116},src="Quest: Plagueheart Leggings (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22506"]={id=22506,n="Plagueheart Circlet",q=4,s="head",l=88,st={st=28,["in"]=25,hl=33,sp=33,hi=1.0,cr=2.0,ar=108},src="Quest: Plagueheart Circlet (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22507"]={id=22507,n="Plagueheart Shoulderpads",q=4,s="shoulder",l=86,st={st=22,["in"]=12,hl=36,sp=36,hi=1.0,ar=97},src="Quest: Plagueheart Shoulderpads (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22508"]={id=22508,n="Plagueheart Sandals",q=4,s="feet",l=86,st={st=20,["in"]=16,hl=32,sp=32,cr=1.0,ar=89},src="Quest: Plagueheart Sandals (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22509"]={id=22509,n="Plagueheart Gloves",q=4,s="hands",l=88,st={st=25,["in"]=17,hl=26,sp=26,cr=1.0,ar=83},src="Quest: Plagueheart Gloves (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22510"]={id=22510,n="Plagueheart Belt",q=4,s="waist",l=88,st={st=23,["in"]=12,hl=34,sp=34,cr=1.0,ar=75},src="Quest: Plagueheart Belt (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22511"]={id=22511,n="Plagueheart Bindings",q=4,s="wrist",l=88,st={st=23,["in"]=14,hl=23,sp=23,ar=58},src="Quest: Plagueheart Bindings (Naxxramas)",g="Quests",raid=1,a=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["22512"]={id=22512,n="Robe of Faith",q=4,s="chest",l=92,st={st=26,["in"]=27,hl=64,sv=21,ar=138,mp=5},src="Quest: Robe of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22513"]={id=22513,n="Leggings of Faith",q=4,s="legs",l=88,st={st=25,["in"]=26,hl=66,sv=28,ar=116},src="Quest: Leggings of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22514"]={id=22514,n="Circlet of Faith",q=4,s="head",l=88,st={st=22,["in"]=22,hl=75,sv=22,ar=108,mp=5},src="Quest: Circlet of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22515"]={id=22515,n="Shoulderpads of Faith",q=4,s="shoulder",l=86,st={st=17,["in"]=18,hl=51,sv=17,ar=97,mp=3},src="Quest: Shoulderpads of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22516"]={id=22516,n="Sandals of Faith",q=4,s="feet",l=86,st={st=19,["in"]=22,hl=44,sv=13,ar=89,mp=6},src="Quest: Sandals of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22517"]={id=22517,n="Gloves of Faith",q=4,s="hands",l=88,st={st=16,["in"]=21,hl=40,sv=22,ar=83,mp=4},src="Quest: Gloves of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22518"]={id=22518,n="Belt of Faith",q=4,s="waist",l=88,st={st=18,["in"]=23,hl=48,sv=17,ar=75},src="Quest: Belt of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22519"]={id=22519,n="Bindings of Faith",q=4,s="wrist",l=88,st={st=11,["in"]=15,hl=40,sv=17,ar=58},src="Quest: Bindings of Faith (Naxxramas)",g="Quests",raid=1,a=1,set="Vestments of Faith",c={"PRIEST"}}
+I["22589"]={id=22589,n="Atiesh, Greatstaff of the Guardian",q=5,s="mh",l=90,st={st=31,["in"]=32,hl=150,sp=150,sv=24,hi=2.0},src="Quest: Atiesh, Greatstaff of the Guardian",g="Quests",raid=1,c={"MAGE"},wt=8,h=4}
+I["22630"]={id=22630,n="Atiesh, Greatstaff of the Guardian",q=5,s="mh",l=90,st={st=30,["in"]=29,hl=183,sp=183,cr=2.0},src="Quest: Atiesh, Greatstaff of the Guardian",g="Quests",raid=1,c={"WARLOCK"},wt=8,h=4}
+I["22631"]={id=22631,n="Atiesh, Greatstaff of the Guardian",q=5,s="mh",l=90,st={st=28,["in"]=28,hl=362,sp=120,sv=27},src="Quest: Atiesh, Greatstaff of the Guardian",g="Quests",raid=1,c={"PRIEST"},wt=8,h=4}
+I["22632"]={id=22632,n="Atiesh, Greatstaff of the Guardian",q=5,s="mh",l=90,st={st=28,["in"]=28,hl=300,sv=27,mp=11},src="Quest: Atiesh, Greatstaff of the Guardian",g="Quests",raid=1,c={"DRUID"},wt=8,h=4}
 I["22651"]={id=22651,n="Outrider's Plate Legguards",q=4,s="legs",l=65,st={sr=28,st=27,hi=1.0,cr=1.0,ar=646},src="Vendor: Kelm Hargunth (The Barrens)",g="PvP",pvp=1,a=4}
 I["22652"]={id=22652,n="Glacial Vest",q=4,s="chest",l=80,st={st=26,hl=21,sp=21,ar=121,rR=40},src="Quest: Glacial Vest (Naxxramas)",g="Quests",raid=1,a=1}
 I["22654"]={id=22654,n="Glacial Gloves",q=4,s="hands",l=80,st={st=22,hl=15,sp=15,ar=76,rR=30},src="Quest: Glacial Gloves (Naxxramas)",g="Quests",raid=1,a=1}
 I["22655"]={id=22655,n="Glacial Wrists",q=4,s="wrist",l=80,st={st=20,hl=12,sp=12,ar=53,rR=20},src="Quest: Glacial Wrists (Naxxramas)",g="Quests",raid=1,a=1}
+I["22656"]={id=22656,n="The Purifier",q=4,s="relic",l=60,st={cr=1.0},src="Quest: Epic Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1,rt=3}
 I["22657"]={id=22657,n="Amulet of the Dawn",q=4,s="neck",l=60,st={st=13,["in"]=13,hl=15,sp=15},src="Quest: Epic Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1}
 I["22658"]={id=22658,n="Glacial Cloak",q=4,s="back",l=80,st={st=18,ar=61,rR=24},src="Quest: Glacial Cloak (Naxxramas)",g="Quests",raid=1}
 I["22659"]={id=22659,n="Medallion of the Dawn",q=4,s="neck",l=60,st={st=12,ap=24,cr=1.0},src="Quest: Epic Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1}
@@ -1381,6 +2383,7 @@ I["22676"]={id=22676,n="Outrider's Mail Leggings",q=4,s="legs",l=65,st={sr=14,st
 I["22678"]={id=22678,n="Talisman of Ascendance",q=4,s="trinket",l=60,st={},src="Quest: Epic Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1}
 I["22680"]={id=22680,n="Band of Resolution",q=3,s="finger",l=66,st={st=18,df=5},src="Quest: Superior Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1}
 I["22681"]={id=22681,n="Band of Piety",q=3,s="finger",l=66,st={st=10,["in"]=10,hl=22,sp=7,mp=4},src="Quest: Superior Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1}
+I["22688"]={id=22688,n="Verimonde's Last Resort",q=3,s="mh",l=66,st={st=7,["in"]=8,hl=74,sp=74},src="Quest: Superior Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1,wt=2,h=1}
 I["22689"]={id=22689,n="Sanctified Leather Helm",q=3,s="head",l=66,st={st=14,["in"]=19,hl=40,sp=13,sv=12,ar=149},src="Quest: Superior Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1,a=2}
 I["22690"]={id=22690,n="Leggings of the Plague Hunter",q=3,s="legs",l=66,st={ag=20,st=16,["in"]=10,cr=1.0,ar=339},src="Quest: Superior Armaments of Battle - Friend of the Dawn (Eastern Plaguelands)",g="Quests",raid=1,a=3}
 I["22699"]={id=22699,n="Icebane Leggings",q=4,s="legs",l=80,st={sr=10,st=25,df=6,ar=787,rR=40},src="Quest: The Only Song I Know... (Naxxramas)",g="Quests",raid=1,a=4}
@@ -1404,6 +2407,34 @@ I["22758"]={id=22758,n="Sylvan Shoulders",q=3,s="shoulder",l=70,st={st=18,hl=7,s
 I["22759"]={id=22759,n="Bramblewood Helm",q=3,s="head",l=70,st={st=20,ar=156,rN=30},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
 I["22760"]={id=22760,n="Bramblewood Boots",q=3,s="feet",l=70,st={st=12,ar=132,rN=25},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
 I["22761"]={id=22761,n="Bramblewood Belt",q=3,s="waist",l=70,st={st=14,ar=108,rN=15},src="Crafted: Leatherworking",g="Crafting",raid=1,a=2}
+I["22843"]={id=22843,n="Blood Guard's Chain Greaves",q=3,s="feet",l=66,st={ag=20,st=19,ar=266},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["22852"]={id=22852,n="Blood Guard's Dragonhide Treads",q=3,s="feet",l=66,st={sr=13,ag=6,st=13,["in"]=6,hl=14,sp=14,sv=6,ar=126},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["22855"]={id=22855,n="Blood Guard's Dreadweave Walkers",q=3,s="feet",l=66,st={st=17,["in"]=13,hl=18,sp=18,ar=64},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["22856"]={id=22856,n="Blood Guard's Leather Walkers",q=3,s="feet",l=66,st={st=18,ap=28,ar=126,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["22857"]={id=22857,n="Blood Guard's Mail Greaves",q=3,s="feet",l=66,st={sr=13,st=14,["in"]=12,ar=266},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
+I["22858"]={id=22858,n="Blood Guard's Plate Greaves",q=3,s="feet",l=66,st={sr=10,ag=9,st=23,ar=472},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["22860"]={id=22860,n="Blood Guard's Silk Walkers",q=3,s="feet",l=66,st={st=15,["in"]=10,hl=15,sp=15,hi=1.0,ar=64,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["22862"]={id=22862,n="Blood Guard's Chain Vices",q=3,s="hands",l=66,st={ag=18,st=16,ar=242},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["22863"]={id=22863,n="Blood Guard's Dragonhide Grips",q=3,s="hands",l=66,st={sr=13,ag=10,st=12,["in"]=9,ar=115},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["22864"]={id=22864,n="Blood Guard's Leather Grips",q=3,s="hands",l=66,st={st=18,ap=20,cr=1.0,ar=115,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["22865"]={id=22865,n="Blood Guard's Dreadweave Handwraps",q=3,s="hands",l=66,st={st=14,["in"]=4,hl=21,sp=21,ar=58},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["22867"]={id=22867,n="Blood Guard's Mail Vices",q=3,s="hands",l=66,st={st=15,["in"]=9,hl=13,sp=13,cr=1.0,ar=242},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
+I["22868"]={id=22868,n="Blood Guard's Plate Gauntlets",q=3,s="hands",l=66,st={sr=17,st=17,ar=429},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["22870"]={id=22870,n="Blood Guard's Silk Handwraps",q=3,s="hands",l=66,st={st=12,["in"]=10,hl=18,sp=18,ar=58,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["22872"]={id=22872,n="Legionnaire's Plate Hauberk",q=3,s="chest",l=68,st={sr=21,st=23,cr=1.0,ar=706},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["22873"]={id=22873,n="Legionnaire's Plate Leggings",q=3,s="legs",l=68,st={sr=12,st=17,cr=2.0,ar=618},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["22874"]={id=22874,n="Legionnaire's Chain Hauberk",q=3,s="chest",l=68,st={ag=16,st=13,["in"]=6,cr=2.0,ar=398},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["22875"]={id=22875,n="Legionnaire's Chain Legguards",q=3,s="legs",l=68,st={ag=16,st=13,["in"]=6,cr=2.0,ar=348},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["22876"]={id=22876,n="Legionnaire's Mail Hauberk",q=3,s="chest",l=68,st={sr=17,st=18,["in"]=18,cr=1.0,ar=398},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
+I["22877"]={id=22877,n="Legionnaire's Dragonhide Chestpiece",q=3,s="chest",l=68,st={sr=13,ag=12,st=13,["in"]=12,hl=15,sp=15,cr=1.0,ar=188,ba=30},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["22878"]={id=22878,n="Legionnaire's Dragonhide Leggings",q=3,s="legs",l=68,st={sr=12,ag=12,st=12,["in"]=12,hl=14,sp=14,sv=5,cr=1.0,ar=165,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["22879"]={id=22879,n="Legionnaire's Leather Chestpiece",q=3,s="chest",l=68,st={st=22,ap=34,hi=1.0,cr=1.0,ar=188,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["22880"]={id=22880,n="Legionnaire's Leather Legguards",q=3,s="legs",l=68,st={st=22,ap=34,hi=1.0,cr=1.0,ar=165,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["22881"]={id=22881,n="Legionnaire's Dreadweave Legguards",q=3,s="legs",l=68,st={st=21,["in"]=13,hl=28,sp=28,ar=84},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["22883"]={id=22883,n="Legionnaire's Silk Legguards",q=3,s="legs",l=68,st={st=18,["in"]=17,hl=21,sp=21,sv=5,cr=1.0,ar=84,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["22884"]={id=22884,n="Legionnaire's Dreadweave Tunic",q=3,s="chest",l=68,st={st=20,["in"]=20,hl=25,sp=25,ar=96},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["22886"]={id=22886,n="Legionnaire's Silk Tunic",q=3,s="chest",l=68,st={st=18,["in"]=17,hl=21,sp=21,sv=5,cr=1.0,ar=96,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["22887"]={id=22887,n="Legionnaire's Mail Legguards",q=3,s="legs",l=68,st={st=18,["in"]=17,hl=21,sp=21,cr=1.0,ar=348},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
 I["22935"]={id=22935,n="Touch of Frost",q=4,s="neck",l=83,st={st=20,rR=24},src="Naxxramas · Anub'Rekhan · 19.3%",g="Naxxramas",p=19.3,k=4519,raid=1}
 I["22939"]={id=22939,n="Band of Unanswered Prayers",q=4,s="finger",l=83,st={st=11,["in"]=11,hl=51,sv=12},src="Naxxramas · Anub'Rekhan · 19.1%",g="Naxxramas",p=19.1,k=4519,raid=1}
 I["22940"]={id=22940,n="Icebane Pauldrons",q=4,s="shoulder",l=83,st={sr=9,st=18,df=7,ar=698,rR=33},src="Naxxramas · Grand Widow Faerlina · 20%",g="Naxxramas",p=20,k=4061,raid=1,a=4}
@@ -1416,7 +2447,9 @@ I["22967"]={id=22967,n="Icy Scale Spaulders",q=4,s="shoulder",l=83,st={st=25,ar=
 I["22968"]={id=22968,n="Glacial Mantle",q=4,s="shoulder",l=83,st={st=18,hl=16,sp=16,ar=94,rR=33},src="Naxxramas · Grobbulus",g="Naxxramas",raid=1,a=1}
 I["22981"]={id=22981,n="Gluth's Missing Collar",q=4,s="neck",l=83,st={st=24,bl=3.0,bv=15},src="Naxxramas · Gluth",g="Naxxramas",raid=1}
 I["23001"]={id=23001,n="Eye of Diminution",q=4,s="trinket",l=85,st={cr=2.0},src="Naxxramas · Thaddius · 19.7%",g="Naxxramas",p=19.7,k=1659,raid=1}
-I["23006"]={id=23006,n="Libram of Light",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer · 10%",g="Naxxramas",p=10,k=4028,raid=1}
+I["23004"]={id=23004,n="Idol of Longevity",q=4,s="relic",l=83,st={},src="Naxxramas · Instructor Razuvious",g="Naxxramas",raid=1,rt=6}
+I["23005"]={id=23005,n="Totem of Flowing Water",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer",g="Naxxramas",raid=1,rt=8}
+I["23006"]={id=23006,n="Libram of Light",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer · 10%",g="Naxxramas",p=10,k=4028,raid=1,rt=7}
 I["23018"]={id=23018,n="Signet of the Fallen Defender",q=4,s="finger",l=83,st={st=24,hi=1.0,ba=140},src="Naxxramas · Instructor Razuvious · 15.7%",g="Naxxramas",p=15.7,k=3116,raid=1}
 I["23019"]={id=23019,n="Icebane Helmet",q=4,s="head",l=83,st={sr=12,st=24,df=8,ar=757,rR=44},src="Naxxramas · Heigan the Unclean · 20%",g="Naxxramas",p=20,k=3154,raid=1,a=4}
 I["23020"]={id=23020,n="Polar Helmet",q=4,s="head",l=83,st={ag=18,st=24,ar=196,rR=44},src="Naxxramas · Gothik the Harvester · 20.2%",g="Naxxramas",p=20.2,k=2263,raid=1,a=2}
@@ -1438,71 +2471,277 @@ I["23047"]={id=23047,n="Eye of the Dead",q=4,s="trinket",l=90,st={hl=70},src="Na
 I["23053"]={id=23053,n="Stormrage's Talisman of Seething",q=4,s="neck",l=92,st={st=12,ap=26,cr=2.0},src="Naxxramas · Kel'Thuzad · 13.6%",g="Naxxramas",p=13.6,k=1683,raid=1}
 I["23057"]={id=23057,n="Gem of Trapped Innocents",q=4,s="neck",l=92,st={st=9,["in"]=7,hl=15,sp=15,cr=2.0},src="Naxxramas · Kel'Thuzad · 12.1%",g="Naxxramas",p=12.1,k=1683,raid=1}
 I["23058"]={id=23058,n="Life Channeling Necklace",q=4,s="neck",l=92,st={hl=70,mp=6},src="World drop or unconfirmed source",g="World drops",raid=1}
-I["23066"]={id=23066,n="Ring of Redemption",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad · 15.1%",g="Naxxramas",p=15.1,k=1683,raid=1,set="Redemption Armor"}
+I["23059"]={id=23059,n="Ring of the Dreadnaught",q=4,s="finger",l=92,st={st=27,df=10,dg=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["23060"]={id=23060,n="Bonescythe Ring",q=4,s="finger",l=92,st={sr=20,ag=20,st=10,hi=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Bonescythe Armor",c={"ROGUE"}}
+I["23061"]={id=23061,n="Ring of Faith",q=4,s="finger",l=92,st={["in"]=16,hl=55,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Vestments of Faith",c={"PRIEST"}}
+I["23062"]={id=23062,n="Frostfire Ring",q=4,s="finger",l=92,st={st=10,["in"]=10,hl=30,sp=30,cr=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Frostfire Regalia",c={"MAGE"}}
+I["23063"]={id=23063,n="Plagueheart Ring",q=4,s="finger",l=92,st={st=24,hl=29,sp=29},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["23064"]={id=23064,n="Ring of the Dreamwalker",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Dreamwalker Raiment",c={"DRUID"}}
+I["23065"]={id=23065,n="Ring of the Earthshatterer",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="The Earthshatterer",c={"SHAMAN"}}
+I["23066"]={id=23066,n="Ring of Redemption",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad · 15.1%",g="Naxxramas",p=15.1,k=1683,raid=1,set="Redemption Armor",c={"PALADIN"}}
+I["23067"]={id=23067,n="Ring of the Cryptstalker",q=4,s="finger",l=92,st={ag=30,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Cryptstalker Armor",c={"HUNTER"}}
 I["23078"]={id=23078,n="Gauntlets of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=410},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,a=4,set="Battlegear of Undead Slaying"}
 I["23081"]={id=23081,n="Handwraps of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=110},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,a=2,set="Undead Slayer's Armor"}
 I["23082"]={id=23082,n="Handguards of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=231},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,a=3,set="Garb of the Undead Slayer"}
 I["23084"]={id=23084,n="Gloves of Undead Cleansing",q=3,s="hands",l=63,st={st=10,["in"]=10,hl=18,sp=18,ar=56},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,a=1,set="Regalia of Undead Cleansing"}
 I["23125"]={id=23125,n="Chains of the Lich",q=3,s="neck",l=60,st={hl=22,sp=22},src="Stratholme · Balzaphon · 27.8%",g="Stratholme",p=27.8,k=334,raid=1}
-I["23201"]={id=23201,n="Libram of Divinity",q=3,s="relic",l=65,st={},src="Scholomance · Instructor Malicia · 2.9%",g="Scholomance",p=2.9,k=8478,r={dungeon=3,ehp=3,threat=3,custom=3,ret=3,retshock=3,holy=3,shock=3,avoid=3}}
-I["23203"]={id=23203,n="Libram of Fervor",q=3,s="relic",l=65,st={},src="World drop or unconfirmed source",g="World drops",r={dungeon=4,ehp=4,threat=4,custom=4,ret=4,retshock=4,holy=4,shock=4,avoid=4}}
+I["23197"]={id=23197,n="Idol of the Moon",q=3,s="relic",l=65,st={},src="World drop or unconfirmed source",g="World drops",rt=6}
+I["23198"]={id=23198,n="Idol of Brutality",q=3,s="relic",l=65,st={},src="Stratholme Dead · Magistrate Barthilas",g="Stratholme Dead",rt=6}
+I["23199"]={id=23199,n="Totem of the Storm",q=3,s="relic",l=65,st={},src="World drop or unconfirmed source",g="World drops",rt=8}
+I["23200"]={id=23200,n="Totem of Sustaining",q=3,s="relic",l=65,st={},src="Scholomance · Instructor Malicia",g="Scholomance",rt=8}
+I["23201"]={id=23201,n="Libram of Divinity",q=3,s="relic",l=65,st={},src="Scholomance · Instructor Malicia · 2.9%",g="Scholomance",p=2.9,k=8478,rt=7,r={dungeon=3,ehp=3,threat=3,custom=3,ret=3,retshock=3,holy=3,shock=3,avoid=3}}
+I["23203"]={id=23203,n="Libram of Fervor",q=3,s="relic",l=65,st={},src="World drop or unconfirmed source",g="World drops",rt=7,r={dungeon=4,ehp=4,threat=4,custom=4,ret=4,retshock=4,holy=4,shock=4,avoid=4}}
 I["23206"]={id=23206,n="Mark of the Champion",q=4,s="trinket",l=90,st={},src="Quest: The Fall of Kel'Thuzad (Naxxramas)",g="Quests",raid=1}
 I["23207"]={id=23207,n="Mark of the Champion",q=4,s="trinket",l=90,st={},src="Quest: The Fall of Kel'Thuzad (Naxxramas)",g="Quests",raid=1}
 I["23237"]={id=23237,n="Ring of the Eternal Flame",q=4,s="finger",l=83,st={["in"]=10,cr=1.0},src="Naxxramas · Trash",g="Naxxramas",raid=1}
-I["23272"]={id=23272,n="Knight-Captain's Lamellar Breastplate",q=3,s="chest",l=68,st={sr=17,st=18,["in"]=12,hl=25,sp=25,ar=706},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23273"]={id=23273,n="Knight-Captain's Lamellar Leggings",q=3,s="legs",l=68,st={sr=18,st=17,["in"]=12,hl=25,sp=25,ar=618},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23274"]={id=23274,n="Knight-Lieutenant's Lamellar Gauntlets",q=3,s="hands",l=66,st={sr=12,st=13,cr=1.0,ar=429},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23275"]={id=23275,n="Knight-Lieutenant's Lamellar Sabatons",q=3,s="feet",l=66,st={sr=12,st=12,["in"]=12,hl=15,sp=15,ar=472},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23276"]={id=23276,n="Lieutenant Commander's Lamellar Headguard",q=3,s="head",l=71,st={sr=18,st=19,["in"]=12,hl=26,sp=26,ar=598},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23277"]={id=23277,n="Lieutenant Commander's Lamellar Shoulders",q=3,s="shoulder",l=71,st={sr=14,st=14,["in"]=8,hl=20,sp=20,ar=552},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt"}
-I["23454"]={id=23454,n="Grand Marshal's Warhammer",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=199,sp=66,mp=6},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
-I["23456"]={id=23456,n="Grand Marshal's Swiftblade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1}
-I["23464"]={id=23464,n="High Warlord's Battle Mace",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=199,sp=66,mp=6},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
-I["23467"]={id=23467,n="High Warlord's Quickblade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1}
+I["23243"]={id=23243,n="Champion's Plate Shoulders",q=3,s="shoulder",l=71,st={sr=17,st=18,cr=1.0,ar=552},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["23244"]={id=23244,n="Champion's Plate Helm",q=3,s="head",l=71,st={sr=21,st=24,hi=1.0,cr=1.0,ar=598},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
+I["23251"]={id=23251,n="Champion's Chain Helm",q=3,s="head",l=71,st={ag=18,st=14,["in"]=9,cr=2.0,ar=337},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["23252"]={id=23252,n="Champion's Chain Shoulders",q=3,s="shoulder",l=71,st={ag=18,st=13,cr=1.0,ar=311},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
+I["23253"]={id=23253,n="Champion's Dragonhide Headguard",q=3,s="head",l=71,st={sr=16,ag=12,st=16,["in"]=16,hl=18,sp=18,sv=8,ar=158,ba=40},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23254"]={id=23254,n="Champion's Dragonhide Shoulders",q=3,s="shoulder",l=71,st={sr=12,ag=6,st=12,["in"]=12,hl=14,sp=14,sv=6,ar=146,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23255"]={id=23255,n="Champion's Dreadweave Cowl",q=3,s="head",l=71,st={st=21,["in"]=18,hl=21,sp=21,cr=1.0,ar=81},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["23256"]={id=23256,n="Champion's Dreadweave Spaulders",q=3,s="shoulder",l=71,st={st=17,["in"]=13,hl=12,sp=12,cr=1.0,ar=75},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
+I["23257"]={id=23257,n="Champion's Leather Helm",q=3,s="head",l=71,st={st=23,ap=36,hi=1.0,cr=1.0,ar=158,ba=80},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["23258"]={id=23258,n="Champion's Leather Shoulders",q=3,s="shoulder",l=71,st={st=17,ap=22,hi=1.0,cr=1.0,ar=146,ba=50},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=2,c={"ROGUE"}}
+I["23259"]={id=23259,n="Champion's Mail Headguard",q=3,s="head",l=71,st={sr=6,st=24,["in"]=16,cr=1.0,ar=337},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
+I["23260"]={id=23260,n="Champion's Mail Pauldrons",q=3,s="shoulder",l=71,st={sr=5,st=16,["in"]=10,hl=15,sp=15,cr=1.0,ar=311},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
+I["23263"]={id=23263,n="Champion's Silk Cowl",q=3,s="head",l=71,st={st=19,["in"]=18,hl=21,sp=21,sv=6,cr=1.0,ar=81,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["23264"]={id=23264,n="Champion's Silk Mantle",q=3,s="shoulder",l=71,st={st=14,["in"]=11,hl=15,sp=15,sv=4,cr=1.0,ar=75,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
+I["23272"]={id=23272,n="Knight-Captain's Lamellar Breastplate",q=3,s="chest",l=68,st={sr=17,st=18,["in"]=12,hl=25,sp=25,ar=706},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23273"]={id=23273,n="Knight-Captain's Lamellar Leggings",q=3,s="legs",l=68,st={sr=18,st=17,["in"]=12,hl=25,sp=25,ar=618},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23274"]={id=23274,n="Knight-Lieutenant's Lamellar Gauntlets",q=3,s="hands",l=66,st={sr=12,st=13,cr=1.0,ar=429},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23275"]={id=23275,n="Knight-Lieutenant's Lamellar Sabatons",q=3,s="feet",l=66,st={sr=12,st=12,["in"]=12,hl=15,sp=15,ar=472},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23276"]={id=23276,n="Lieutenant Commander's Lamellar Headguard",q=3,s="head",l=71,st={sr=18,st=19,["in"]=12,hl=26,sp=26,ar=598},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23277"]={id=23277,n="Lieutenant Commander's Lamellar Shoulders",q=3,s="shoulder",l=71,st={sr=14,st=14,["in"]=8,hl=20,sp=20,ar=552},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Redoubt",c={"PALADIN"}}
+I["23278"]={id=23278,n="Knight-Lieutenant's Chain Greaves",q=3,s="feet",l=66,st={ag=20,st=19,ar=266},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23279"]={id=23279,n="Knight-Lieutenant's Chain Vices",q=3,s="hands",l=66,st={ag=18,st=16,ar=242},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23280"]={id=23280,n="Knight-Lieutenant's Dragonhide Grips",q=3,s="hands",l=66,st={sr=13,ag=10,st=12,["in"]=9,ar=115},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23281"]={id=23281,n="Knight-Lieutenant's Dragonhide Treads",q=3,s="feet",l=66,st={sr=13,ag=6,st=13,["in"]=6,hl=14,sp=14,sv=6,ar=126},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23282"]={id=23282,n="Knight-Lieutenant's Dreadweave Handwraps",q=3,s="hands",l=66,st={st=14,["in"]=4,hl=21,sp=21,ar=58},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23283"]={id=23283,n="Knight-Lieutenant's Dreadweave Walkers",q=3,s="feet",l=66,st={st=17,["in"]=13,hl=18,sp=18,ar=64},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23284"]={id=23284,n="Knight-Lieutenant's Leather Grips",q=3,s="hands",l=66,st={st=18,ap=20,cr=1.0,ar=115,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23285"]={id=23285,n="Knight-Lieutenant's Leather Walkers",q=3,s="feet",l=66,st={st=18,ap=28,ar=126,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23286"]={id=23286,n="Knight-Lieutenant's Plate Gauntlets",q=3,s="hands",l=66,st={sr=17,st=17,ar=429},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23287"]={id=23287,n="Knight-Lieutenant's Plate Greaves",q=3,s="feet",l=66,st={sr=10,ag=9,st=23,ar=472},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23288"]={id=23288,n="Knight-Lieutenant's Satin Handwraps",q=3,s="hands",l=66,st={st=12,["in"]=5,hl=21,sp=21,ar=58,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23289"]={id=23289,n="Knight-Lieutenant's Satin Walkers",q=3,s="feet",l=66,st={st=17,["in"]=15,hl=14,sp=14,ar=64},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23290"]={id=23290,n="Knight-Lieutenant's Silk Handwraps",q=3,s="hands",l=66,st={st=12,["in"]=10,hl=18,sp=18,ar=58,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23291"]={id=23291,n="Knight-Lieutenant's Silk Walkers",q=3,s="feet",l=66,st={st=15,["in"]=10,hl=15,sp=15,hi=1.0,ar=64,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23292"]={id=23292,n="Knight-Captain's Chain Hauberk",q=3,s="chest",l=68,st={ag=16,st=13,["in"]=6,cr=2.0,ar=398},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23293"]={id=23293,n="Knight-Captain's Chain Legguards",q=3,s="legs",l=68,st={ag=16,st=13,["in"]=6,cr=2.0,ar=348},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23294"]={id=23294,n="Knight-Captain's Dragonhide Chestpiece",q=3,s="chest",l=68,st={sr=13,ag=12,st=13,["in"]=12,hl=15,sp=15,cr=1.0,ar=188,ba=30},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23295"]={id=23295,n="Knight-Captain's Dragonhide Leggings",q=3,s="legs",l=68,st={sr=12,ag=12,st=12,["in"]=12,hl=14,sp=14,sv=5,cr=1.0,ar=165,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23296"]={id=23296,n="Knight-Captain's Dreadweave Legguards",q=3,s="legs",l=68,st={st=21,["in"]=13,hl=28,sp=28,ar=84},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23297"]={id=23297,n="Knight-Captain's Dreadweave Tunic",q=3,s="chest",l=68,st={st=20,["in"]=20,hl=25,sp=25,ar=96},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23298"]={id=23298,n="Knight-Captain's Leather Chestpiece",q=3,s="chest",l=68,st={st=22,ap=34,hi=1.0,cr=1.0,ar=188,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23299"]={id=23299,n="Knight-Captain's Leather Legguards",q=3,s="legs",l=68,st={st=22,ap=34,hi=1.0,cr=1.0,ar=165,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23300"]={id=23300,n="Knight-Captain's Plate Hauberk",q=3,s="chest",l=68,st={sr=21,st=23,cr=1.0,ar=706},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23301"]={id=23301,n="Knight-Captain's Plate Leggings",q=3,s="legs",l=68,st={sr=12,st=17,cr=2.0,ar=618},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23302"]={id=23302,n="Knight-Captain's Satin Legguards",q=3,s="legs",l=68,st={st=19,["in"]=15,hl=21,sp=21,ar=84,ba=60,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23303"]={id=23303,n="Knight-Captain's Satin Tunic",q=3,s="chest",l=68,st={st=19,["in"]=15,hl=21,sp=21,ar=96,ba=60,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23304"]={id=23304,n="Knight-Captain's Silk Legguards",q=3,s="legs",l=68,st={st=18,["in"]=17,hl=21,sp=21,sv=5,cr=1.0,ar=84,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23305"]={id=23305,n="Knight-Captain's Silk Tunic",q=3,s="chest",l=68,st={st=18,["in"]=17,hl=21,sp=21,sv=5,cr=1.0,ar=96,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23306"]={id=23306,n="Lieutenant Commander's Chain Helm",q=3,s="head",l=71,st={ag=18,st=14,["in"]=9,cr=2.0,ar=337},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23307"]={id=23307,n="Lieutenant Commander's Chain Shoulders",q=3,s="shoulder",l=71,st={ag=18,st=13,cr=1.0,ar=311},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=3,set="Lieutenant Commander's Pursuance",c={"HUNTER"}}
+I["23308"]={id=23308,n="Lieutenant Commander's Dragonhide Headguard",q=3,s="head",l=71,st={sr=16,ag=12,st=16,["in"]=16,hl=18,sp=18,sv=8,ar=158,ba=40},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23309"]={id=23309,n="Lieutenant Commander's Dragonhide Shoulders",q=3,s="shoulder",l=71,st={sr=12,ag=6,st=12,["in"]=12,hl=14,sp=14,sv=6,ar=146,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,c={"DRUID"}}
+I["23310"]={id=23310,n="Lieutenant Commander's Dreadweave Cowl",q=3,s="head",l=71,st={st=21,["in"]=18,hl=21,sp=21,cr=1.0,ar=81},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23311"]={id=23311,n="Lieutenant Commander's Dreadweave Spaulders",q=3,s="shoulder",l=71,st={st=17,["in"]=13,hl=12,sp=12,cr=1.0,ar=75},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,set="Lieutenant Commander's Dreadgear",c={"WARLOCK"}}
+I["23312"]={id=23312,n="Lieutenant Commander's Leather Helm",q=3,s="head",l=71,st={st=23,ap=36,hi=1.0,cr=1.0,ar=158,ba=80},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23313"]={id=23313,n="Lieutenant Commander's Leather Shoulders",q=3,s="shoulder",l=71,st={st=17,ap=22,hi=1.0,cr=1.0,ar=146,ba=50},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=2,set="Lieutenant Commander's Guard",c={"ROGUE"}}
+I["23314"]={id=23314,n="Lieutenant Commander's Plate Helm",q=3,s="head",l=71,st={sr=21,st=24,hi=1.0,cr=1.0,ar=598},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23315"]={id=23315,n="Lieutenant Commander's Plate Shoulders",q=3,s="shoulder",l=71,st={sr=17,st=18,cr=1.0,ar=552},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=4,set="Lieutenant Commander's Battlearmor",c={"WARRIOR"}}
+I["23316"]={id=23316,n="Lieutenant Commander's Satin Hood",q=3,s="head",l=71,st={st=20,["in"]=18,hl=21,sp=21,ar=81,ba=50,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23317"]={id=23317,n="Lieutenant Commander's Satin Mantle",q=3,s="shoulder",l=71,st={st=14,["in"]=12,hl=16,sp=16,ar=75,ba=40,mp=6},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"PRIEST"}}
+I["23318"]={id=23318,n="Lieutenant Commander's Silk Cowl",q=3,s="head",l=71,st={st=19,["in"]=18,hl=21,sp=21,sv=6,cr=1.0,ar=81,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23319"]={id=23319,n="Lieutenant Commander's Silk Mantle",q=3,s="shoulder",l=71,st={st=14,["in"]=11,hl=15,sp=15,sv=4,cr=1.0,ar=75,ba=60},src="Vendor: Sergeant Major Clate",g="PvP",raid=1,pvp=1,a=1,c={"MAGE"}}
+I["23451"]={id=23451,n="Grand Marshal's Mageblade",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=106,sp=106,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=2,h=1}
+I["23452"]={id=23452,n="Grand Marshal's Tome of Power",q=4,s="oh",l=78,st={st=17,["in"]=16,hl=20,sp=20},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=5,h=3}
+I["23453"]={id=23453,n="Grand Marshal's Tome of Restoration",q=4,s="oh",l=78,st={st=14,["in"]=14,hl=31,sv=14},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=5,h=3}
+I["23454"]={id=23454,n="Grand Marshal's Warhammer",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=199,sp=66,mp=6},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=4,h=2}
+I["23455"]={id=23455,n="Grand Marshal's Demolisher",q=4,s="mh",l=78,st={st=28,["in"]=27,hl=27,sp=27,mp=7},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=4,h=4}
+I["23456"]={id=23456,n="Grand Marshal's Swiftblade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,pvp=1,wt=9,h=2}
+I["23464"]={id=23464,n="High Warlord's Battle Mace",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=199,sp=66,mp=6},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=4,h=2}
+I["23465"]={id=23465,n="High Warlord's Destroyer",q=4,s="mh",l=78,st={st=28,["in"]=27,hl=27,sp=27,mp=7},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=4,h=4}
+I["23466"]={id=23466,n="High Warlord's Spellblade",q=4,s="mh",l=78,st={st=14,["in"]=8,hl=106,sp=106,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=2,h=1}
+I["23467"]={id=23467,n="High Warlord's Quickblade",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=9,h=2}
+I["23468"]={id=23468,n="High Warlord's Tome of Destruction",q=4,s="oh",l=78,st={st=17,["in"]=16,hl=20,sp=20},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=5,h=3}
+I["23469"]={id=23469,n="High Warlord's Tome of Mending",q=4,s="oh",l=78,st={st=14,["in"]=14,hl=31,sv=14},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,pvp=1,wt=5,h=3}
+I["23557"]={id=23557,n="Larvae of the Great Worm",q=4,s="relic",l=81,st={ap=18,cr=1.0},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1,rt=3}
 I["23558"]={id=23558,n="The Burrower's Shell",q=4,s="trinket",l=81,st={},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1}
 I["23570"]={id=23570,n="Jom Gabbar",q=4,s="trinket",l=81,st={},src="World drop: Ouro (Ahn'Qiraj)",g="World drops",raid=1}
+I["24071"]={id=24071,n="Bland Dagger",q=3,s="mh",l=69,st={},src="World drop or unconfirmed source",g="World drops",raid=1,wt=2,h=2}
+I["24222"]={id=24222,n="The Shadowfoot Stabber",q=3,s="mh",l=57,st={st=8,ap=18},src="World drop or unconfirmed source",g="World drops",wt=2,h=2}
 I["191312"]={id=191312,n="Failsafe Phylactery",q=4,s="trinket",l=60,st={},src="World drop or unconfirmed source",g="World drops"}
+I["208222"]={id=208222,n="Old Guard Retaliator",q=3,s="mh",l=57,st={st=6},src="World drop or unconfirmed source",g="World drops",c={"WARRIOR"},wt=1,h=4}
+I["211940"]={id=211940,n="Ecks'av's Tribal Guardian",q=3,s="mh",l=64,st={ar=40},src="World drop or unconfirmed source",g="World drops",wt=6,h=4}
 I["219345"]={id=219345,n="Infernal Lasso",q=3,s="trinket",l=50,st={hl=8,sp=8},src="Quest: Brought to Heel (Blasted Lands)",g="Quests",r={dungeon=7,threat=11,ret=14,retshock=13,holy=11,shock=6}}
-I["226969"]={id=226969,n="Soulforge Spaulders",q=3,s="shoulder",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,ex=1.0,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=9,threat=1,ret=5,retshock=5}}
-I["226970"]={id=226970,n="Soulforge Bracers",q=3,s="wrist",l=65,st={sr=9,st=10,["in"]=9,hl=9,sp=9,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=2,ehp=7,threat=3,custom=11,ret=14,retshock=11}}
-I["226971"]={id=226971,n="Soulforge Belt",q=3,s="waist",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,hi=1.0,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=3,ehp=13,threat=5,custom=13,ret=1,retshock=1,shock=9}}
-I["226972"]={id=226972,n="Soulforge Legplates",q=3,s="legs",l=66,st={sr=17,st=17,["in"]=19,hl=11,sp=11,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=8,threat=12,ret=15,retshock=14}}
-I["226973"]={id=226973,n="Soulforge Breastplate",q=4,s="chest",l=60,st={sr=16,st=17,["in"]=17,hl=18,sp=18,cr=1.0,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=1,ehp=14,threat=2,custom=14,ret=6,retshock=5,holy=12,shock=2}}
-I["226974"]={id=226974,n="Soulforge Warboots",q=4,s="feet",l=60,st={sr=12,st=13,["in"]=12,hl=13,sp=13,ar=470,mp=4},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=1,ehp=11,threat=5,custom=12,ret=8,retshock=8,holy=15,shock=7}}
-I["226975"]={id=226975,n="Soulforge Gauntlets",q=4,s="hands",l=55,st={sr=9,st=10,["in"]=10,hl=9,sp=9,cr=1.0,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=7,threat=6,ret=7,retshock=6,shock=10}}
-I["226976"]={id=226976,n="Soulforge Greathelm",q=4,s="head",l=60,st={sr=16,st=17,["in"]=17,hl=14,sp=14,cr=1.0,ar=556,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=2,ehp=14,threat=3,custom=14,ret=10,retshock=8,holy=14,shock=6}}
-I["226977"]={id=226977,n="Soulforge Bindings",q=3,s="wrist",l=65,st={st=8,["in"]=9,hl=18,sp=6,sv=11,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=13,threat=15,holy=9}}
-I["226978"]={id=226978,n="Soulforge Cord",q=3,s="waist",l=65,st={st=12,["in"]=13,hl=18,sp=6,sv=12,cr=0.5,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=12,threat=13,custom=12,holy=12}}
-I["226979"]={id=226979,n="Soulforge Epaulets",q=3,s="shoulder",l=65,st={st=12,["in"]=13,hl=22,sp=7,sv=12,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=7,holy=8}}
-I["226980"]={id=226980,n="Soulforge Leggings",q=3,s="legs",l=66,st={st=15,["in"]=16,hl=31,sp=10,sv=18,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=9,holy=12}}
-I["226981"]={id=226981,n="Soulforge Crown",q=4,s="head",l=60,st={st=16,["in"]=17,hl=33,sp=11,sv=16,cr=1.0,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=4,threat=6,retshock=14,holy=2,shock=10}}
-I["226982"]={id=226982,n="Soulforge Fists",q=4,s="hands",l=55,st={st=10,["in"]=11,hl=24,sp=8,sv=18,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=9}}
-I["226983"]={id=226983,n="Soulforge Treads",q=4,s="feet",l=60,st={st=11,["in"]=13,hl=20,sp=7,sv=20,ar=470,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,holy=7}}
-I["226984"]={id=226984,n="Soulforge Embrace",q=4,s="chest",l=60,st={st=23,["in"]=16,hl=37,sp=12,sv=15,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=8,threat=10,custom=9,holy=6}}
-I["226985"]={id=226985,n="Soulforge Wristguards",q=3,s="wrist",l=65,st={st=16,["in"]=8,hl=6,sp=6,df=3,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=3,ehp=1,threat=1,custom=3,avoid=7}}
-I["226986"]={id=226986,n="Soulforge Waistguard",q=3,s="waist",l=65,st={st=18,["in"]=13,hl=12,sp=12,df=3,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=1,ehp=3,threat=3,custom=6,shock=14,avoid=8}}
-I["226987"]={id=226987,n="Soulforge Pauldrons",q=3,s="shoulder",l=65,st={st=18,["in"]=12,hl=9,sp=9,df=5,bl=1.0,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=9,threat=11,custom=7,avoid=1}}
-I["226988"]={id=226988,n="Soulforge Legguards",q=3,s="legs",l=66,st={st=24,["in"]=16,hl=16,sp=16,df=9,bv=14,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=1,threat=3,custom=4,avoid=5}}
-I["226989"]={id=226989,n="Soulforge Faceguard",q=4,s="head",l=60,st={st=33,["in"]=18,hl=13,sp=13,df=4,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=3,ehp=1,threat=2,custom=10,avoid=11}}
-I["226990"]={id=226990,n="Soulforge Handguards",q=4,s="hands",l=55,st={st=15,["in"]=11,hl=12,sp=12,df=5,pa=0.8,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=5,ehp=8,threat=7,custom=10,avoid=7}}
-I["226991"]={id=226991,n="Soulforge Sabatons",q=4,s="feet",l=60,st={st=26,["in"]=12,hl=8,sp=8,df=3,ar=470},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=7,ehp=1,threat=4,custom=3,avoid=14}}
-I["226992"]={id=226992,n="Soulforge Chestguards",q=4,s="chest",l=60,st={st=29,["in"]=18,hl=14,sp=14,ex=1.2,df=5,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",r={dungeon=2,ehp=1,threat=1,custom=7,ret=9,retshock=9,avoid=9}}
-I["227935"]={id=227935,n="Hammer of the Fallen Thane",q=3,s="mh",l=59,st={st=5,["in"]=10,hl=68,sp=68,mp=2},src="World drop or unconfirmed source",g="World drops",r={dungeon=3,threat=4,ret=5,retshock=5,holy=6,shock=4}}
-I["228175"]={id=228175,n="Libram of Holy Alacrity",q=3,s="relic",l=60,st={},src="Crafted: Enchanting",g="Crafting",r={dungeon=5,ehp=5,threat=5,custom=5,ret=5,retshock=5,holy=5,shock=5,avoid=5}}
+I["220606"]={id=220606,n="Idol of the Dream",q=3,s="relic",l=60,st={},src="Crafted: Enchanting",g="Crafting",rt=6}
+I["221344"]={id=221344,n="Personal Spellbook",q=3,s="oh",l=55,st={["in"]=9,hl=16,sp=16},src="World drop or unconfirmed source",g="World drops",c={"MAGE"},wt=5,h=3}
+I["226772"]={id=226772,n="Feralheart Sash",q=3,s="waist",l=65,st={st=10,["in"]=14,hl=11,sp=11,cr=1.0,ar=102},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226773"]={id=226773,n="Feralheart Cowl",q=4,s="head",l=60,st={st=15,["in"]=18,hl=26,sp=26,sv=12,cr=1.0,ar=150},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226774"]={id=226774,n="Feralheart Galoshes",q=4,s="feet",l=60,st={st=11,["in"]=16,hl=22,sp=22,sv=10,ar=127},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226775"]={id=226775,n="Feralheart Wraps",q=3,s="wrist",l=65,st={st=8,["in"]=11,hl=8,sp=8,sv=10,ar=79},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226776"]={id=226776,n="Feralheart Vest",q=4,s="chest",l=60,st={st=17,["in"]=18,hl=26,sp=26,ar=185},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226777"]={id=226777,n="Feralheart Hands",q=4,s="hands",l=55,st={st=11,["in"]=13,hl=19,sp=19,sv=12,ar=108},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226778"]={id=226778,n="Feralheart Spaulders",q=3,s="shoulder",l=65,st={st=11,["in"]=12,hl=19,sp=19,hi=1.0,ar=136},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226779"]={id=226779,n="Feralheart Kilt",q=3,s="legs",l=66,st={st=13,["in"]=16,hl=25,sp=25,sv=11,ar=160},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226780"]={id=226780,n="Feralheart Cord",q=3,s="waist",l=65,st={st=12,["in"]=13,hl=20,sp=7,sv=12,ar=102,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226781"]={id=226781,n="Feralheart Sandals",q=4,s="feet",l=60,st={st=11,["in"]=13,hl=20,sp=7,sv=20,ar=127,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226782"]={id=226782,n="Feralheart Bindings",q=3,s="wrist",l=65,st={st=8,["in"]=9,hl=18,sp=6,sv=11,ar=79},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226783"]={id=226783,n="Feralheart Embrace",q=4,s="chest",l=60,st={st=16,["in"]=16,hl=37,sp=12,sv=15,ar=185,ba=140},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226784"]={id=226784,n="Feralheart Gauntlets",q=4,s="hands",l=55,st={st=10,["in"]=11,hl=24,sp=8,sv=18,ar=108},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226785"]={id=226785,n="Feralheart Mantle",q=3,s="shoulder",l=65,st={st=12,["in"]=13,hl=22,sp=7,sv=12,ar=136},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226786"]={id=226786,n="Feralheart Headdress",q=4,s="head",l=60,st={st=16,["in"]=17,hl=33,sp=11,sv=16,cr=1.0,ar=150},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226787"]={id=226787,n="Feralheart Pants",q=3,s="legs",l=66,st={st=15,["in"]=16,hl=31,sp=10,sv=18,ar=160},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226788"]={id=226788,n="Feralheart Bands",q=3,s="wrist",l=65,st={sr=10,ag=8,st=9,["in"]=9,ar=79},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226789"]={id=226789,n="Feralheart Girdle",q=3,s="waist",l=65,st={sr=10,ag=10,st=11,["in"]=11,hi=0.7,ar=102},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226790"]={id=226790,n="Feralheart Epaulets",q=3,s="shoulder",l=65,st={sr=10,ag=10,st=11,["in"]=11,cr=0.5,ar=136},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226791"]={id=226791,n="Feralheart Trousers",q=3,s="legs",l=66,st={sr=16,ag=10,st=17,["in"]=12,sv=9,ar=160},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226792"]={id=226792,n="Feralheart Cap",q=4,s="head",l=60,st={sr=17,ag=16,st=17,["in"]=14,cr=1.0,ar=150},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226793"]={id=226793,n="Feralheart Fists",q=4,s="hands",l=55,st={sr=12,ag=12,st=10,["in"]=10,sv=8,ar=108},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226794"]={id=226794,n="Feralheart Walkers",q=4,s="feet",l=60,st={sr=12,ag=11,st=13,["in"]=12,sv=10,ar=127},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226795"]={id=226795,n="Feralheart Tunic",q=4,s="chest",l=60,st={sr=16,ag=15,st=17,["in"]=12,sv=11,cr=1.0,ar=185},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226796"]={id=226796,n="Feralheart Wristguards",q=3,s="wrist",l=65,st={sr=8,ag=5,st=16,df=3,ar=79},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226797"]={id=226797,n="Feralheart Waistguard",q=3,s="waist",l=65,st={sr=11,ag=9,st=18,df=7,ar=102},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226798"]={id=226798,n="Feralheart Pauldrons",q=3,s="shoulder",l=65,st={sr=12,ag=8,st=18,df=5,ar=136,ba=50},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226799"]={id=226799,n="Feralheart Legguards",q=3,s="legs",l=66,st={sr=16,ag=9,st=31,df=9,ar=160},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226801"]={id=226801,n="Feralheart Faceguard",q=4,s="head",l=60,st={sr=18,ag=11,st=30,df=4,ar=150,ba=70},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226802"]={id=226802,n="Feralheart Grips",q=4,s="hands",l=55,st={sr=11,ag=7,st=15,df=7,dg=1.0,ar=108},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226803"]={id=226803,n="Feralheart Treads",q=4,s="feet",l=60,st={sr=12,ag=7,st=26,df=3,ar=127},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226804"]={id=226804,n="Feralheart Armor",q=4,s="chest",l=60,st={sr=18,ag=12,st=29,df=5,ar=185,ba=120},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Feralheart Raiment",c={"DRUID"}}
+I["226825"]={id=226825,n="Darkmantle Tunic",q=4,s="chest",l=60,st={ag=31,st=15,sv=10,hi=1.5,ar=185},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226826"]={id=226826,n="Darkmantle Spaulders",q=3,s="shoulder",l=65,st={ag=23,st=10,hi=0.6,ar=136},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226827"]={id=226827,n="Darkmantle Pants",q=3,s="legs",l=66,st={ag=26,st=14,sv=15,hi=0.5,ar=160},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226828"]={id=226828,n="Darkmantle Grips",q=4,s="hands",l=55,st={sr=9,ag=22,st=9,sv=8,ar=108},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226829"]={id=226829,n="Darkmantle Cap",q=4,s="head",l=60,st={ag=25,st=21,sv=10,cr=1.0,ar=150},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226830"]={id=226830,n="Darkmantle Bracers",q=3,s="wrist",l=65,st={ag=15,st=10,sv=4,ar=79},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226831"]={id=226831,n="Darkmantle Footpads",q=4,s="feet",l=60,st={ag=24,st=15,hi=0.7,ar=127},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226832"]={id=226832,n="Darkmantle Belt",q=3,s="waist",l=65,st={sr=10,ag=17,st=13,sv=7,ar=102},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=2,set="Darkmantle Armor",c={"ROGUE"}}
+I["226857"]={id=226857,n="Battleboots of Heroism",q=4,s="feet",l=60,st={sr=20,st=20,hi=1.0,ar=470},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226858"]={id=226858,n="Spaulders of Heroism",q=3,s="shoulder",l=65,st={sr=12,ag=12,st=19,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226859"]={id=226859,n="Legplates of Heroism",q=3,s="legs",l=66,st={sr=27,ag=12,st=15,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226860"]={id=226860,n="Crown of Heroism",q=4,s="head",l=60,st={sr=19,st=30,cr=1.0,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226861"]={id=226861,n="Gauntlets of Heroism",q=4,s="hands",l=55,st={sr=18,st=14,cr=1.0,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226862"]={id=226862,n="Breastplate of Heroism",q=4,s="chest",l=60,st={sr=21,ag=13,st=26,hi=1.0,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226863"]={id=226863,n="Bracers of Heroism",q=3,s="wrist",l=65,st={sr=11,ag=5,st=14,ar=296,h5=6},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226864"]={id=226864,n="Belt of Heroism",q=3,s="waist",l=65,st={sr=15,ag=10,st=14,ar=380,h5=14},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226865"]={id=226865,n="Wristguards of Heroism",q=3,s="wrist",l=65,st={sr=8,ag=3,st=16,df=3,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226866"]={id=226866,n="Waistguard of Heroism",q=3,s="waist",l=65,st={sr=13,ag=5,st=18,df=7,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226867"]={id=226867,n="Pauldrons of Heroism",q=3,s="shoulder",l=65,st={sr=12,ag=10,st=18,df=5,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226868"]={id=226868,n="Legguards of Heroism",q=3,s="legs",l=66,st={sr=16,st=24,sv=10,df=7,bv=21,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226869"]={id=226869,n="Faceguard of Heroism",q=4,s="head",l=60,st={sr=18,st=33,df=9,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226870"]={id=226870,n="Handguards of Heroism",q=4,s="hands",l=55,st={sr=11,st=20,df=5,dg=1.0,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226871"]={id=226871,n="Sabatons of Heroism",q=4,s="feet",l=60,st={sr=12,st=26,hi=0.7,df=3,ar=470},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226872"]={id=226872,n="Chestguard of Heroism",q=4,s="chest",l=60,st={sr=18,ag=12,st=29,df=9,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Battlegear of Heroism",c={"WARRIOR"}}
+I["226881"]={id=226881,n="Beastmaster's Treads",q=4,s="feet",l=60,st={ag=24,st=13,["in"]=7,ar=266},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226882"]={id=226882,n="Beastmaster's Pants",q=3,s="legs",l=66,st={ag=28,st=14,["in"]=11,ar=339},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226883"]={id=226883,n="Beastmaster's Gauntlets",q=4,s="hands",l=55,st={ag=14,st=12,["in"]=10,ar=223},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226884"]={id=226884,n="Beastmaster's Mantle",q=3,s="shoulder",l=65,st={ag=13,st=18,["in"]=12,ar=286},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226885"]={id=226885,n="Beastmaster's Bindings",q=3,s="wrist",l=65,st={ag=16,st=6,["in"]=7,sv=5,ar=167},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226886"]={id=226886,n="Beastmaster's Tunic",q=4,s="chest",l=60,st={ag=25,st=16,["in"]=13,cr=1.0,ar=387},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226887"]={id=226887,n="Beastmaster's Cap",q=4,s="head",l=60,st={ag=23,st=23,["in"]=14,hi=1.0,ar=314},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226888"]={id=226888,n="Beastmaster's Belt",q=3,s="waist",l=65,st={ag=16,st=16,["in"]=10,ar=214},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="Beastmaster Armor",c={"HUNTER"}}
+I["226905"]={id=226905,n="Deathmist Belt",q=3,s="waist",l=65,st={st=13,["in"]=13,hl=12,sp=12,sv=8,ar=52},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226906"]={id=226906,n="Deathmist Robe",q=4,s="chest",l=60,st={st=23,["in"]=22,hl=11,sp=11,sv=14,ar=93},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226907"]={id=226907,n="Deathmist Bracers",q=3,s="wrist",l=65,st={st=12,["in"]=12,hl=7,sp=7,ar=40},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226908"]={id=226908,n="Deathmist Sandals",q=4,s="feet",l=60,st={st=22,["in"]=14,hl=12,sp=12,sv=10,ar=64},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226909"]={id=226909,n="Deathmist Mask",q=4,s="head",l=60,st={st=24,["in"]=24,hl=18,sp=18,hi=1.0,ar=75},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226910"]={id=226910,n="Deathmist Leggings",q=3,s="legs",l=66,st={st=21,["in"]=18,hl=15,sp=15,hi=1.0,ar=81},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226911"]={id=226911,n="Deathmist Wraps",q=4,s="hands",l=55,st={st=16,["in"]=13,hl=13,sp=13,hi=1.0,ar=54},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226912"]={id=226912,n="Deathmist Mantle",q=3,s="shoulder",l=65,st={st=13,["in"]=16,hl=12,sp=12,ar=69},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Deathmist Raiment",c={"WARLOCK"}}
+I["226929"]={id=226929,n="Sorcerer's Bindings",q=3,s="wrist",l=65,st={st=7,["in"]=10,hl=7,sp=7,ar=40},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226930"]={id=226930,n="Sorcerer's Gauntlets",q=4,s="hands",l=55,st={st=12,["in"]=14,hl=12,sp=12,sv=9,hi=1.0,ar=54},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226931"]={id=226931,n="Sorcerer's Sandals",q=4,s="feet",l=60,st={st=12,["in"]=16,hl=21,sp=21,sv=11,ar=64},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226932"]={id=226932,n="Sorcerer's Robes",q=4,s="chest",l=60,st={st=14,["in"]=25,hl=16,sp=16,sv=11,ar=93},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226933"]={id=226933,n="Sorcerer's Leggings",q=3,s="legs",l=66,st={st=13,["in"]=16,hl=19,sp=19,sv=11,hi=1.0,ar=81},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226934"]={id=226934,n="Sorcerer's Belt",q=3,s="waist",l=65,st={st=14,["in"]=14,hl=11,sp=11,ar=52},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226935"]={id=226935,n="Sorcerer's Crown",q=4,s="head",l=60,st={st=12,["in"]=25,hl=21,sp=21,cr=1.0,ar=75},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226936"]={id=226936,n="Sorcerer's Mantle",q=3,s="shoulder",l=65,st={st=11,["in"]=16,hl=7,sp=7,cr=1.0,ar=69},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Sorcerer's Regalia",c={"MAGE"}}
+I["226945"]={id=226945,n="Virtuous Robe",q=4,s="chest",l=60,st={st=16,["in"]=16,hl=37,sp=12,sv=15,cr=1.0,ar=93},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226946"]={id=226946,n="Virtuous Skirt",q=3,s="legs",l=66,st={st=15,["in"]=16,hl=31,sp=10,sv=18,ar=81},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226947"]={id=226947,n="Virtuous Crown",q=4,s="head",l=60,st={st=16,["in"]=17,hl=33,sp=11,sv=16,cr=1.0,ar=75},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226948"]={id=226948,n="Virtuous Belt",q=3,s="waist",l=65,st={st=12,["in"]=13,hl=20,sp=7,sv=12,ar=52,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226949"]={id=226949,n="Virtuous Bracers",q=3,s="wrist",l=65,st={st=8,["in"]=9,hl=18,sp=6,sv=11,ar=40},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226950"]={id=226950,n="Virtuous Mitts",q=4,s="hands",l=55,st={st=10,["in"]=11,hl=24,sp=8,sv=18,ar=54},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226951"]={id=226951,n="Virtuous Mantle",q=3,s="shoulder",l=65,st={st=12,["in"]=13,hl=22,sp=7,sv=12,ar=69},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226952"]={id=226952,n="Virtuous Sandals",q=4,s="feet",l=60,st={st=11,["in"]=13,hl=20,sp=7,sv=20,ar=64,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226953"]={id=226953,n="Virtuous Wraps",q=3,s="wrist",l=65,st={st=8,["in"]=11,hl=8,sp=8,sv=10,ar=40},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226954"]={id=226954,n="Virtuous Cord",q=3,s="waist",l=65,st={st=10,["in"]=14,hl=11,sp=11,sv=14,ar=52},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226955"]={id=226955,n="Virtuous Epaulets",q=3,s="shoulder",l=65,st={st=11,["in"]=12,hl=19,sp=19,hi=1.0,ar=69},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226956"]={id=226956,n="Virtuous Leggings",q=3,s="legs",l=66,st={st=13,["in"]=16,hl=25,sp=25,sv=11,ar=81},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226957"]={id=226957,n="Virtuous Cowl",q=4,s="head",l=60,st={st=15,["in"]=18,hl=26,sp=26,sv=12,cr=1.0,ar=75},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226958"]={id=226958,n="Virtuous Hands",q=4,s="hands",l=55,st={st=11,["in"]=13,hl=19,sp=19,sv=12,ar=54},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226959"]={id=226959,n="Virtuous Slippers",q=4,s="feet",l=60,st={st=11,["in"]=16,hl=22,sp=22,sv=10,ar=64},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226960"]={id=226960,n="Virtuous Gown",q=4,s="chest",l=60,st={st=17,["in"]=18,hl=26,sp=26,sv=18,ar=93},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=1,set="Vestments of the Virtuous",c={"PRIEST"}}
+I["226969"]={id=226969,n="Soulforge Spaulders",q=3,s="shoulder",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,ex=1.0,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=9,threat=1,ret=5,retshock=5}}
+I["226970"]={id=226970,n="Soulforge Bracers",q=3,s="wrist",l=65,st={sr=9,st=10,["in"]=9,hl=9,sp=9,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=2,ehp=7,threat=3,custom=11,ret=14,retshock=11}}
+I["226971"]={id=226971,n="Soulforge Belt",q=3,s="waist",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,hi=1.0,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=3,ehp=13,threat=5,custom=13,ret=1,retshock=1,shock=10}}
+I["226972"]={id=226972,n="Soulforge Legplates",q=3,s="legs",l=66,st={sr=17,st=17,["in"]=19,hl=11,sp=11,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=8,threat=12,ret=15,retshock=14}}
+I["226973"]={id=226973,n="Soulforge Breastplate",q=4,s="chest",l=60,st={sr=16,st=17,["in"]=17,hl=18,sp=18,cr=1.0,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=1,ehp=14,threat=2,custom=14,ret=6,retshock=5,holy=12,shock=2}}
+I["226974"]={id=226974,n="Soulforge Warboots",q=4,s="feet",l=60,st={sr=12,st=13,["in"]=12,hl=13,sp=13,ar=470,mp=4},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=1,ehp=11,threat=5,custom=12,ret=8,retshock=8,holy=15,shock=7}}
+I["226975"]={id=226975,n="Soulforge Gauntlets",q=4,s="hands",l=55,st={sr=9,st=10,["in"]=10,hl=9,sp=9,cr=1.0,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=7,threat=6,ret=7,retshock=6,shock=11}}
+I["226976"]={id=226976,n="Soulforge Greathelm",q=4,s="head",l=60,st={sr=16,st=17,["in"]=17,hl=14,sp=14,cr=1.0,ar=556,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=2,ehp=14,threat=3,custom=14,ret=10,retshock=8,holy=14,shock=6}}
+I["226977"]={id=226977,n="Soulforge Bindings",q=3,s="wrist",l=65,st={st=8,["in"]=9,hl=18,sp=6,sv=11,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=13,threat=15,holy=9}}
+I["226978"]={id=226978,n="Soulforge Cord",q=3,s="waist",l=65,st={st=12,["in"]=13,hl=18,sp=6,sv=12,cr=0.5,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=12,threat=13,custom=12,holy=13}}
+I["226979"]={id=226979,n="Soulforge Epaulets",q=3,s="shoulder",l=65,st={st=12,["in"]=13,hl=22,sp=7,sv=12,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=7,holy=8}}
+I["226980"]={id=226980,n="Soulforge Leggings",q=3,s="legs",l=66,st={st=15,["in"]=16,hl=31,sp=10,sv=18,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=9,holy=12}}
+I["226981"]={id=226981,n="Soulforge Crown",q=4,s="head",l=60,st={st=16,["in"]=17,hl=33,sp=11,sv=16,cr=1.0,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=4,threat=6,retshock=14,holy=2,shock=10}}
+I["226982"]={id=226982,n="Soulforge Fists",q=4,s="hands",l=55,st={st=10,["in"]=11,hl=24,sp=8,sv=18,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=9}}
+I["226983"]={id=226983,n="Soulforge Treads",q=4,s="feet",l=60,st={st=11,["in"]=13,hl=20,sp=7,sv=20,ar=470,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,holy=7}}
+I["226984"]={id=226984,n="Soulforge Embrace",q=4,s="chest",l=60,st={st=23,["in"]=16,hl=37,sp=12,sv=15,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=8,threat=10,custom=9,holy=6}}
+I["226985"]={id=226985,n="Soulforge Wristguards",q=3,s="wrist",l=65,st={st=16,["in"]=8,hl=6,sp=6,df=3,ar=296},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=3,ehp=1,threat=1,custom=3,avoid=7}}
+I["226986"]={id=226986,n="Soulforge Waistguard",q=3,s="waist",l=65,st={st=18,["in"]=13,hl=12,sp=12,df=3,ar=380},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=1,ehp=3,threat=3,custom=6,shock=15,avoid=8}}
+I["226987"]={id=226987,n="Soulforge Pauldrons",q=3,s="shoulder",l=65,st={st=18,["in"]=12,hl=9,sp=9,df=5,bl=1.0,ar=507},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=9,threat=11,custom=7,avoid=1}}
+I["226988"]={id=226988,n="Soulforge Legguards",q=3,s="legs",l=66,st={st=24,["in"]=16,hl=16,sp=16,df=9,bv=14,ar=601},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=1,threat=3,custom=4,avoid=5}}
+I["226989"]={id=226989,n="Soulforge Faceguard",q=4,s="head",l=60,st={st=33,["in"]=18,hl=13,sp=13,df=4,ar=556},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=3,ehp=1,threat=2,custom=10,avoid=11}}
+I["226990"]={id=226990,n="Soulforge Handguards",q=4,s="hands",l=55,st={st=15,["in"]=11,hl=12,sp=12,df=5,pa=0.8,ar=393},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=5,ehp=8,threat=7,custom=10,avoid=7}}
+I["226991"]={id=226991,n="Soulforge Sabatons",q=4,s="feet",l=60,st={st=26,["in"]=12,hl=8,sp=8,df=3,ar=470},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=7,ehp=1,threat=4,custom=3,avoid=14}}
+I["226992"]={id=226992,n="Soulforge Chestguards",q=4,s="chest",l=60,st={st=29,["in"]=18,hl=14,sp=14,ex=1.2,df=5,ar=684},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=4,set="Soulforge Armor",c={"PALADIN"},r={dungeon=2,ehp=1,threat=1,custom=7,ret=9,retshock=9,avoid=9}}
+I["227001"]={id=227001,n="Bindings of The Five Thunders",q=3,s="wrist",l=65,st={st=8,["in"]=11,hl=8,sp=8,ar=167},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227002"]={id=227002,n="Coif of The Five Thunders",q=4,s="head",l=60,st={st=12,["in"]=25,hl=21,sp=21,cr=1.0,ar=314},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227003"]={id=227003,n="Pauldrons of The Five Thunders",q=3,s="shoulder",l=65,st={st=11,["in"]=12,hl=19,sp=19,hi=1.0,ar=286},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227004"]={id=227004,n="Vest of The Five Thunders",q=4,s="chest",l=60,st={st=14,["in"]=25,hl=16,sp=16,sv=11,ar=387},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227005"]={id=227005,n="Kilt of The Five Thunders",q=3,s="legs",l=66,st={st=13,["in"]=16,hl=19,sp=19,sv=11,hi=1.0,ar=339},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227006"]={id=227006,n="Gauntlets of The Five Thunders",q=4,s="hands",l=55,st={st=12,["in"]=14,hl=12,sp=12,sv=9,hi=1.0,ar=223},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227007"]={id=227007,n="Slippers of The Five Thunders",q=4,s="feet",l=60,st={st=12,["in"]=16,hl=21,sp=21,sv=11,ar=266},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227008"]={id=227008,n="Cord of The Five Thunders",q=3,s="waist",l=65,st={st=10,["in"]=14,hl=11,sp=11,cr=1.0,ar=214},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227009"]={id=227009,n="Bracers of The Five Thunders",q=3,s="wrist",l=65,st={st=8,["in"]=9,hl=18,sp=6,sv=11,ar=167},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227010"]={id=227010,n="Sash of The Five Thunders",q=3,s="waist",l=65,st={st=12,["in"]=13,hl=18,sp=6,sv=12,cr=0.5,ar=214},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227011"]={id=227011,n="Mantle of The Five Thunders",q=3,s="shoulder",l=65,st={st=12,["in"]=13,hl=22,sp=7,sv=12,ar=286},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227012"]={id=227012,n="Leggings of The Five Thunders",q=3,s="legs",l=66,st={st=15,["in"]=16,hl=31,sp=10,sv=18,ar=339},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227013"]={id=227013,n="Crown of The Five Thunders",q=4,s="head",l=60,st={st=16,["in"]=17,hl=33,sp=11,sv=16,cr=1.0,ar=314},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227014"]={id=227014,n="Grasp of The Five Thunders",q=4,s="hands",l=55,st={st=10,["in"]=11,hl=24,sp=8,sv=18,ar=223},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227015"]={id=227015,n="Greaves of The Five Thunders",q=4,s="feet",l=60,st={st=11,["in"]=13,hl=20,sp=7,sv=20,ar=266,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227016"]={id=227016,n="Tunic of The Five Thunders",q=4,s="chest",l=60,st={st=16,["in"]=16,hl=37,sp=12,sv=15,cr=1.0,ar=387},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227017"]={id=227017,n="Bands of The Five Thunders",q=3,s="wrist",l=65,st={sr=9,st=10,["in"]=9,hl=9,sp=9,ar=167},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227018"]={id=227018,n="Girdle of The Five Thunders",q=3,s="waist",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,hi=1.0,ar=214},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227019"]={id=227019,n="Spaulders of The Five Thunders",q=3,s="shoulder",l=65,st={sr=10,st=11,["in"]=11,hl=8,sp=8,ex=1.0,ar=286},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227020"]={id=227020,n="Legplates of The Five Thunders",q=3,s="legs",l=66,st={sr=17,st=17,["in"]=19,hl=11,sp=11,ar=339},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227021"]={id=227021,n="Face of The Five Thunders",q=4,s="head",l=60,st={sr=16,st=17,["in"]=17,hl=14,sp=14,cr=1.0,ar=314,mp=2},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227022"]={id=227022,n="Fists of The Five Thunders",q=4,s="hands",l=55,st={sr=9,st=10,["in"]=10,hl=9,sp=9,cr=1.0,ar=223},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227023"]={id=227023,n="Treads of The Five Thunders",q=4,s="feet",l=60,st={sr=12,st=13,["in"]=12,hl=13,sp=13,ar=266,mp=4},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227024"]={id=227024,n="Chain of The Five Thunders",q=4,s="chest",l=60,st={sr=16,st=17,["in"]=17,hl=18,sp=18,cr=1.0,ar=387},src="Vendor: Mokvar (Orgrimmar)",g="Vendors",a=3,set="The Five Thunders",c={"SHAMAN"}}
+I["227935"]={id=227935,n="Hammer of the Fallen Thane",q=3,s="mh",l=59,st={st=5,["in"]=10,hl=68,sp=68,mp=2},src="World drop or unconfirmed source",g="World drops",wt=4,h=1,r={dungeon=3,threat=4,ret=10,retshock=7,holy=6,shock=5}}
+I["228175"]={id=228175,n="Libram of Holy Alacrity",q=3,s="relic",l=60,st={},src="Crafted: Enchanting",g="Crafting",rt=7,r={dungeon=5,ehp=5,threat=5,custom=5,ret=5,retshock=5,holy=5,shock=5,avoid=5}}
+I["228176"]={id=228176,n="Totem of Thunder",q=3,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=8}
 I["234819"]={id=234819,n="Demonic Gauntlet",q=4,s="hands",l=71,st={st=30,["in"]=15,sv=10,ar=133,ba=40},src="World drop or unconfirmed source",g="World drops",raid=1,a=2}
 I["235044"]={id=235044,n="Goo-Covered Demonic Gauntlet",q=4,s="hands",l=71,st={st=30,["in"]=15,sv=10,ar=133,ba=40},src="World drop or unconfirmed source",g="World drops",raid=1,a=2}
+I["249237"]={id=249237,n="Greater Eternal Wand",q=2,s="relic",l=60,st={hl=9,sp=9},src="Crafted: Enchanting",g="Crafting",rt=5}
+I["249385"]={id=249385,n="Brilliant Wand",q=3,s="relic",l=60,st={["in"]=7,hl=9,sp=9},src="Crafted: Enchanting",g="Crafting",rt=5}
 I["249469"]={id=249469,n="Frozen Heart of the Mountain",q=3,s="trinket",l=55,st={hi=0.9,rF=7,rR=7,rN=7,rS=7},src="Crafted: Enchanting",g="Crafting",r={dungeon=14,threat=15,ret=2,retshock=2,shock=7}}
 I["249470"]={id=249470,n="Molten Heart of the Mountain",q=3,s="trinket",l=55,st={rF=7,rR=7,rN=7,rS=7},src="Crafted: Enchanting",g="Crafting"}
 I["249473"]={id=249473,n="Dormant Heart of the Mountain",q=3,s="trinket",l=55,st={rF=7,rR=7,rN=7,rS=7},src="Crafted: Enchanting",g="Crafting"}
 I["250551"]={id=250551,n="Officer's Gloves",q=3,s="hands",l=55,st={sr=16,ag=9,st=11,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4}
 I["250552"]={id=250552,n="Sentinel's Gloves",q=3,s="hands",l=55,st={sr=9,st=16,df=11,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=6,threat=14,custom=3,avoid=3}}
 I["250553"]={id=250553,n="Warder's Gloves",q=3,s="hands",l=55,st={st=16,hl=11,sp=11,df=11,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=10,ehp=5,threat=8,custom=2,avoid=4}}
-I["250554"]={id=250554,n="Prefect's Gloves",q=3,s="hands",l=55,st={st=9,["in"]=11,hl=35,sp=12,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=8,holy=2}}
+I["250554"]={id=250554,n="Prefect's Gloves",q=3,s="hands",l=55,st={st=9,["in"]=11,hl=35,sp=12,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=8,holy=3}}
 I["250555"]={id=250555,n="Justicar's Gloves",q=3,s="hands",l=55,st={sr=9,st=11,hl=19,sp=19,ar=361},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=6,threat=11}}
 I["250571"]={id=250571,n="Officer's Waistguard",q=3,s="waist",l=55,st={sr=14,ag=10,st=13,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=15,custom=15,avoid=7}}
 I["250572"]={id=250572,n="Sentinel's Waistguard",q=3,s="waist",l=55,st={sr=13,st=14,df=10,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=6,threat=12,custom=2,avoid=1}}
 I["250573"]={id=250573,n="Warder's Waistguard",q=3,s="waist",l=55,st={st=14,hl=15,sp=15,df=10,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=8,ehp=5,threat=4,custom=1,avoid=2}}
-I["250574"]={id=250574,n="Prefect's Waistguard",q=3,s="waist",l=55,st={st=13,["in"]=10,hl=30,sp=10,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=6,holy=9}}
+I["250574"]={id=250574,n="Prefect's Waistguard",q=3,s="waist",l=55,st={st=13,["in"]=10,hl=30,sp=10,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=6,holy=10}}
 I["250575"]={id=250575,n="Justicar's Waistguard",q=3,s="waist",l=55,st={sr=10,st=13,hl=16,sp=16,ar=324},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=7,threat=7}}
 I["250595"]={id=250595,n="Enriched Thorium Breastplate",q=3,s="chest",l=62,st={st=25,hl=14,sp=14,df=9,ar=647},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=8,ehp=5,threat=4,custom=5,avoid=6}}
 I["250596"]={id=250596,n="Enriched Thorium Leggings",q=3,s="legs",l=63,st={st=26,hl=14,sp=14,df=9,ar=575},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=11,ehp=3,threat=7,custom=5,avoid=6}}
@@ -1511,11 +2750,17 @@ I["250598"]={id=250598,n="Champion's Legplates",q=4,s="legs",l=61,st={sr=18,hl=3
 I["250599"]={id=250599,n="Stalwart Helm",q=4,s="head",l=61,st={sr=12,hl=38,sp=38,hi=2.0,ar=565},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=1,threat=1,ret=2,retshock=2,holy=12,shock=1}}
 I["250600"]={id=250600,n="Martyr's Legplates",q=4,s="legs",l=61,st={["in"]=14,hl=73,sp=25,sv=18,ar=608},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=3,holy=1,shock=8}}
 I["250601"]={id=250601,n="Breastplate of Salvation",q=4,s="chest",l=61,st={["in"]=14,hl=40,sp=14,sv=33,ar=695},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=7,holy=4}}
+I["250613"]={id=250613,n="Thorium Greatmace",q=3,s="mh",l=55,st={sr=21,hl=23,sp=23},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=4}
+I["250614"]={id=250614,n="Thorium Cestus",q=3,s="mh",l=55,st={st=9,ap=16},src="Crafted: Blacksmithing",g="Crafting",wt=3,h=2}
+I["250615"]={id=250615,n="Thorium Poleaxe",q=3,s="mh",l=57,st={sr=13,ag=25,st=10},src="Crafted: Blacksmithing",g="Crafting",wt=6,h=4}
+I["250617"]={id=250617,n="Stormcarver",q=3,s="mh",l=63,st={sr=15,st=11,hl=32,sp=32},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=4}
+I["250618"]={id=250618,n="Bagh Nakh",q=3,s="mh",l=63,st={ag=13,st=5},src="Crafted: Blacksmithing",g="Crafting",wt=3,h=2}
+I["250619"]={id=250619,n="Legionite Glaive",q=3,s="mh",l=63,st={ag=16,ap=54,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=6,h=4,r={ret=7,retshock=13}}
 I["252473"]={id=252473,n="Prowler's Leather Waistguard",q=3,s="waist",l=55,st={sr=14,ag=12,st=10,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["252474"]={id=252474,n="Skulker's Leather Waistguard",q=3,s="waist",l=55,st={sr=12,ag=14,st=10,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["252475"]={id=252475,n="Warden's Leather Waistguard",q=3,s="waist",l=55,st={sr=12,st=14,ar=89,ba=102},src="Crafted: Leatherworking",g="Crafting",a=2}
-I["252476"]={id=252476,n="Skycaller's Leather Waistguard",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=16,sp=16,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2,r={shock=7}}
-I["252477"]={id=252477,n="Mender's Leather Waistguard",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=30,sp=10,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=7}}
+I["252476"]={id=252476,n="Skycaller's Leather Waistguard",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=16,sp=16,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2,r={shock=8}}
+I["252477"]={id=252477,n="Mender's Leather Waistguard",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=30,sp=10,ar=89},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=8}}
 I["252483"]={id=252483,n="Dawn Armor",q=4,s="chest",l=61,st={ag=37,hi=1.0,cr=1.0,ar=187},src="Crafted: Leatherworking",g="Crafting",a=2,r={ret=1,retshock=1}}
 I["252484"]={id=252484,n="Timbermaw Tunic",q=4,s="chest",l=61,st={sr=33,ag=18,cr=1.0,ar=187},src="Crafted: Leatherworking",g="Crafting",a=2,r={ret=5,retshock=4}}
 I["252485"]={id=252485,n="Warbear Helm",q=4,s="head",l=61,st={sr=18,ag=14,st=33,ar=152},src="Crafted: Leatherworking",g="Crafting",a=2}
@@ -1524,26 +2769,26 @@ I["252547"]={id=252547,n="Prowler's Leather Gauntlets",q=3,s="hands",l=55,st={sr
 I["252548"]={id=252548,n="Skulker's Leather Gauntlets",q=3,s="hands",l=55,st={sr=9,ag=14,st=9,sv=6,ar=99},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["252549"]={id=252549,n="Warden's Leather Gauntlets",q=3,s="hands",l=55,st={sr=9,ag=9,st=14,ar=99,ba=62},src="Crafted: Leatherworking",g="Crafting",a=2}
 I["252550"]={id=252550,n="Skycaller's Leather Gauntlets",q=3,s="hands",l=55,st={st=9,["in"]=9,hl=16,sp=16,sv=6,ar=99},src="Crafted: Leatherworking",g="Crafting",a=2}
-I["252551"]={id=252551,n="Mender's Leather Gauntlets",q=3,s="hands",l=55,st={st=6,["in"]=9,hl=31,sp=10,sv=9,ar=99},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=9}}
+I["252551"]={id=252551,n="Mender's Leather Gauntlets",q=3,s="hands",l=55,st={st=6,["in"]=9,hl=31,sp=10,sv=9,ar=99},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=10}}
 I["252561"]={id=252561,n="Living Crown",q=4,s="head",l=61,st={["in"]=18,hl=73,sp=25,sv=14,ar=152},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=1,shock=7}}
 I["252584"]={id=252584,n="Stalker's Mail Gauntlets",q=3,s="hands",l=55,st={ag=14,st=9,["in"]=9,sv=6,ar=205},src="Crafted: Leatherworking",g="Crafting",a=3}
 I["252585"]={id=252585,n="Skycaller's Mail Gauntlets",q=3,s="hands",l=55,st={st=9,["in"]=9,hl=16,sp=16,sv=6,ar=205},src="Crafted: Leatherworking",g="Crafting",a=3}
 I["252586"]={id=252586,n="Skirmisher's Mail Gauntlets",q=3,s="hands",l=55,st={sr=14,st=9,["in"]=6,hl=11,sp=11,ar=205},src="Crafted: Leatherworking",g="Crafting",a=3}
-I["252587"]={id=252587,n="Mender's Mail Gauntlets",q=3,s="hands",l=55,st={st=6,["in"]=9,hl=31,sp=10,sv=9,ar=205},src="Crafted: Leatherworking",g="Crafting",a=3,r={holy=10}}
+I["252587"]={id=252587,n="Mender's Mail Gauntlets",q=3,s="hands",l=55,st={st=6,["in"]=9,hl=31,sp=10,sv=9,ar=205},src="Crafted: Leatherworking",g="Crafting",a=3,r={holy=11}}
 I["252588"]={id=252588,n="Stalker's Mail Belt",q=3,s="waist",l=55,st={ag=14,st=12,["in"]=10,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3}
-I["252589"]={id=252589,n="Skycaller's Mail Belt",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=16,sp=16,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3,r={shock=8}}
+I["252589"]={id=252589,n="Skycaller's Mail Belt",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=16,sp=16,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3,r={shock=9}}
 I["252590"]={id=252590,n="Skirmisher's Mail Belt",q=3,s="waist",l=55,st={sr=14,st=10,hl=15,sp=15,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3}
-I["252591"]={id=252591,n="Mender's Mail Belt",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=30,sp=10,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3,r={holy=8}}
+I["252591"]={id=252591,n="Mender's Mail Belt",q=3,s="waist",l=55,st={st=10,["in"]=12,hl=30,sp=10,ar=184},src="Crafted: Leatherworking",g="Crafting",a=3,r={holy=9}}
 I["252603"]={id=252603,n="Red Dragonscale Leggings",q=4,s="legs",l=61,st={["in"]=32,hl=20,sp=20,ar=344},src="Crafted: Leatherworking",g="Crafting",a=3,r={retshock=12,shock=6}}
 I["252604"]={id=252604,n="Blue Dragonscale Helm",q=4,s="head",l=61,st={["in"]=18,hl=25,sp=25,hi=1.0,ar=319},src="Crafted: Leatherworking",g="Crafting",a=3,r={ret=5,retshock=5,shock=3}}
 I["252605"]={id=252605,n="Black Dragonscale Helm",q=4,s="head",l=61,st={ag=21,["in"]=38,cr=1.0,ar=319},src="Crafted: Leatherworking",g="Crafting",a=3,r={ret=8,retshock=7,shock=14}}
 I["252606"]={id=252606,n="Pristine Scorpid Leggings",q=4,s="legs",l=61,st={sr=18,hl=38,sp=38,cr=1.0,ar=344},src="Crafted: Leatherworking",g="Crafting",a=3,r={ret=3,retshock=3,holy=8,shock=3}}
-I["254095"]={id=254095,n="Gilded Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,hl=29,sp=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=11}}
+I["254095"]={id=254095,n="Gilded Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,hl=29,sp=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=12}}
 I["254097"]={id=254097,n="Frothing Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1}
 I["254099"]={id=254099,n="Fiery Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1}
 I["254101"]={id=254101,n="Black Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1}
 I["254103"]={id=254103,n="Golden Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1}
-I["254105"]={id=254105,n="Radiant Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,hd=19,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1,r={shock=11}}
+I["254105"]={id=254105,n="Radiant Gloves",q=3,s="hands",l=55,st={st=9,["in"]=10,hd=19,sv=8,ar=49},src="Crafted: Tailoring",g="Crafting",a=1,r={shock=12}}
 I["254107"]={id=254107,n="Gilded Sandals",q=3,s="feet",l=55,st={st=13,["in"]=9,hl=31,sp=11,ar=54},src="Crafted: Tailoring",g="Crafting",a=1,r={holy=5}}
 I["254109"]={id=254109,n="Frothing Sandals",q=3,s="feet",l=55,st={st=13,["in"]=9,ar=54},src="Crafted: Tailoring",g="Crafting",a=1}
 I["254111"]={id=254111,n="Fiery Sandals",q=3,s="feet",l=55,st={st=13,["in"]=9,ar=54},src="Crafted: Tailoring",g="Crafting",a=1}
@@ -1554,7 +2799,7 @@ I["260183"]={id=260183,n="Sacred Bangle",q=3,s="wrist",l=55,st={st=12,hl=8,sp=8,
 I["260184"]={id=260184,n="Cliff Walker's Cinch",q=3,s="waist",l=55,st={sr=17,ag=8,st=9,ar=324},src="Quest: Blackmaw Counter-Offensive (Azshara)",g="Quests",a=4,r={avoid=11}}
 I["260185"]={id=260185,n="Hippogryph Hide Boots",q=3,s="feet",l=55,st={sr=17,st=9,hl=9,sp=9,ar=225},src="Quest: Blackmaw Counter-Offensive (Azshara)",g="Quests",a=3}
 I["260205"]={id=260205,n="Highborne Research Tablet",q=2,s="trinket",l=55,st={},src="Quest: Your Final Reward (Azshara)",g="Quests"}
-I["260210"]={id=260210,n="A Bigger Shield",q=3,s="oh",l=56,st={ag=7,st=7,df=4,bv=35,ar=1930},src="Quest: Deadliest Catch (Azshara)",g="Quests",r={custom=6,ret=13,avoid=7}}
+I["260210"]={id=260210,n="A Bigger Shield",q=3,s="oh",l=56,st={ag=7,st=7,df=4,bv=35,ar=1930},src="Quest: Deadliest Catch (Azshara)",g="Quests",wt=7,h=3,r={custom=6,avoid=7}}
 I["260211"]={id=260211,n="Panic Hands",q=3,s="hands",l=56,st={sr=13,ag=13,st=13,ar=100},src="Quest: Deadliest Catch (Azshara)",g="Quests",a=2}
 I["260212"]={id=260212,n="Bad Hat",q=3,s="head",l=56,st={["in"]=17,hl=37,sp=12,sv=17,ar=65},src="Quest: Deadliest Catch (Azshara)",g="Quests",a=1,r={holy=4}}
 I["260216"]={id=260216,n="Ouroboros Ring",q=3,s="finger",l=62,st={sr=7,st=13,ba=100},src="Quest: Blackmaw Reclamation (Blackmaw Hold)",g="Quests",r={ehp=8,custom=11}}
@@ -1578,15 +2823,18 @@ I["271907"]={id=271907,n="Expeditionary's Cape",q=3,s="back",l=63,st={st=8,["in"
 I["271908"]={id=271908,n="Theramore Signet",q=3,s="finger",l=63,st={st=16,ap=17},src="Reputation: Theramore Expeditionary Force Honored",g="Reputation",f=1,r={ehp=15,custom=15}}
 I["271913"]={id=271913,n="Militant's Band",q=3,s="finger",l=63,st={st=16,mp=4},src="Reputation: Theramore Expeditionary Force Honored",g="Reputation",f=1}
 I["271917"]={id=271917,n="Seal of the Expedition",q=3,s="neck",l=63,st={st=15,["in"]=10},src="Reputation: Theramore Expeditionary Force Honored",g="Reputation",f=1,r={ehp=2,custom=6}}
-I["271936"]={id=271936,n="Guerrilla's Jagged Mace",q=3,s="mh",l=63,st={st=13,ap=10},src="Reputation: Theramore Expeditionary Force Revered",g="Reputation",f=1,r={ehp=4,custom=4}}
+I["271924"]={id=271924,n="Rebels' Rugged Reaper",q=3,s="mh",l=63,st={sr=33,st=8},src="Reputation: Theramore Expeditionary Force Revered",g="Reputation",f=1,wt=1,h=4}
+I["271928"]={id=271928,n="Clever Expeditionary's Spellblade",q=3,s="mh",l=63,st={st=8,["in"]=11,hl=72,sp=72,sv=5},src="Reputation: Theramore Expeditionary Force Revered",g="Reputation",f=1,wt=2,h=1}
+I["271932"]={id=271932,n="Insurgent's Manifesto",q=3,s="oh",l=63,st={st=17,["in"]=7,hl=8,sp=8},src="Reputation: Theramore Expeditionary Force Revered",g="Reputation",f=1,wt=5,h=3,r={shock=14}}
+I["271936"]={id=271936,n="Guerrilla's Jagged Mace",q=3,s="mh",l=63,st={st=13,ap=10},src="Reputation: Theramore Expeditionary Force Revered",g="Reputation",f=1,wt=4,h=1,r={ehp=4,custom=4}}
 I["271940"]={id=271940,n="Theramore Gauntlets",q=4,s="hands",l=65,st={sr=27,ag=11,st=15,ar=461},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=4,r={ehp=12,threat=4,custom=13,ret=11,retshock=13,avoid=15}}
 I["271941"]={id=271941,n="Theramore Gauntlets",q=4,s="hands",l=55,st={sr=23,ag=10,st=12,ar=393},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=4}
-I["271945"]={id=271945,n="Theramore Handwraps",q=4,s="hands",l=65,st={st=15,["in"]=27,hl=24,sp=8,ar=63},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=1,r={holy=6}}
-I["271946"]={id=271946,n="Theramore Handwraps",q=4,s="hands",l=55,st={st=12,["in"]=23,hl=22,sp=7,ar=54},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=1,r={holy=14}}
+I["271945"]={id=271945,n="Theramore Handwraps",q=4,s="hands",l=65,st={st=15,["in"]=27,hl=24,sp=8,ar=63},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=1,r={holy=7}}
+I["271946"]={id=271946,n="Theramore Handwraps",q=4,s="hands",l=55,st={st=12,["in"]=23,hl=22,sp=7,ar=54},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=1,r={holy=15}}
 I["271948"]={id=271948,n="Theramore Gloves",q=4,s="hands",l=65,st={sr=11,ag=27,st=15,ar=123},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=2,r={ret=14,retshock=15}}
 I["271949"]={id=271949,n="Theramore Gloves",q=4,s="hands",l=55,st={sr=10,ag=23,st=12,ar=108},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=2}
-I["271950"]={id=271950,n="Theramore Handguards",q=4,s="hands",l=65,st={st=15,["in"]=21,hl=16,sp=16,ar=260,ba=100},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=3,r={shock=6}}
-I["271951"]={id=271951,n="Theramore Handguards",q=4,s="hands",l=55,st={st=12,["in"]=17,hl=13,sp=13,ar=223,ba=80},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=3,r={shock=14}}
+I["271950"]={id=271950,n="Theramore Handguards",q=4,s="hands",l=65,st={st=15,["in"]=21,hl=16,sp=16,ar=260,ba=100},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=3,r={shock=7}}
+I["271951"]={id=271951,n="Theramore Handguards",q=4,s="hands",l=55,st={st=12,["in"]=17,hl=13,sp=13,ar=223,ba=80},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=3,r={shock=15}}
 I["271953"]={id=271953,n="Theramore Shoulderpads",q=4,s="shoulder",l=65,st={st=15,["in"]=27,hl=12,sp=12,ar=75},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=1,r={shock=8}}
 I["271954"]={id=271954,n="Theramore Shoulders",q=4,s="shoulder",l=65,st={st=15,["in"]=27,hl=12,sp=12,ar=148},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=2,r={shock=9}}
 I["271955"]={id=271955,n="Theramore Pauldrons",q=4,s="shoulder",l=65,st={ag=27,st=12,cr=1.0,ar=148},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=2,r={ret=12,retshock=10}}
@@ -1597,141 +2845,668 @@ I["272063"]={id=272063,n="Darkspear Raider's Cloak",q=3,s="back",l=63,st={st=8,[
 I["272064"]={id=272064,n="Insurgent's Band",q=3,s="finger",l=63,st={st=16,ap=17},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2}
 I["272068"]={id=272068,n="Darkspear Signet",q=3,s="finger",l=63,st={st=16,mp=4},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2}
 I["272072"]={id=272072,n="Darkspear Warding Pendant",q=3,s="neck",l=63,st={st=15,["in"]=10},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,r={ehp=3,custom=7}}
-I["272091"]={id=272091,n="Darkspear Skirmisher's Bludgeon",q=3,s="mh",l=63,st={st=13,ap=11},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,r={ehp=5,custom=5}}
+I["272079"]={id=272079,n="Darkspear Raider's Reaper",q=3,s="mh",l=63,st={sr=33,st=8},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,wt=1,h=4}
+I["272083"]={id=272083,n="Darkspear Insurgent's Spellblade",q=3,s="mh",l=63,st={st=8,["in"]=11,hl=72,sp=72,sv=5},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,wt=2,h=1}
+I["272087"]={id=272087,n="Tome of the Darkspear Prophecy",q=3,s="oh",l=63,st={st=17,["in"]=7,hl=8,sp=8},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,wt=5,h=3,r={shock=15}}
+I["272091"]={id=272091,n="Darkspear Skirmisher's Bludgeon",q=3,s="mh",l=63,st={st=13,ap=11},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,wt=4,h=1,r={ehp=5,custom=5}}
 I["272095"]={id=272095,n="Raider Gauntlets",q=4,s="hands",l=65,st={sr=27,ag=11,st=15,ar=461},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=4,r={ehp=13,threat=5,custom=14,ret=12,retshock=14}}
 I["272096"]={id=272096,n="Raider Gauntlets",q=4,s="hands",l=55,st={sr=23,ag=10,st=12,ar=393},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=4}
-I["272097"]={id=272097,n="Raider Handwraps",q=4,s="hands",l=65,st={st=15,["in"]=27,hl=24,sp=8,ar=63},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=1,r={holy=7}}
-I["272098"]={id=272098,n="Raider Handwraps",q=4,s="hands",l=55,st={st=12,["in"]=23,hl=22,sp=7,ar=54},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=1,r={holy=15}}
+I["272097"]={id=272097,n="Raider Handwraps",q=4,s="hands",l=65,st={st=15,["in"]=27,hl=24,sp=8,ar=63},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=1,r={holy=8}}
+I["272098"]={id=272098,n="Raider Handwraps",q=4,s="hands",l=55,st={st=12,["in"]=23,hl=22,sp=7,ar=54},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=1}
 I["272099"]={id=272099,n="Raider Gloves",q=4,s="hands",l=65,st={sr=11,ag=27,st=15,ar=123},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=2,r={ret=15}}
 I["272100"]={id=272100,n="Raider Gloves",q=4,s="hands",l=55,st={sr=10,ag=23,st=12,ar=108},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=2}
-I["272101"]={id=272101,n="Raider Handguards",q=4,s="hands",l=65,st={st=15,["in"]=21,hl=16,sp=16,ar=260,ba=100},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3,r={shock=7}}
-I["272102"]={id=272102,n="Raider Handguards",q=4,s="hands",l=55,st={st=12,["in"]=17,hl=13,sp=13,ar=223,ba=80},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3,r={shock=15}}
+I["272101"]={id=272101,n="Raider Handguards",q=4,s="hands",l=65,st={st=15,["in"]=21,hl=16,sp=16,ar=260,ba=100},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3,r={shock=8}}
+I["272102"]={id=272102,n="Raider Handguards",q=4,s="hands",l=55,st={st=12,["in"]=17,hl=13,sp=13,ar=223,ba=80},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3}
 I["272103"]={id=272103,n="Darkspear Shoulderpads",q=4,s="shoulder",l=65,st={st=15,["in"]=27,hl=12,sp=12,ar=75},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=1,r={shock=10}}
 I["272104"]={id=272104,n="Darkspear Shoulders",q=4,s="shoulder",l=65,st={st=15,["in"]=27,hl=12,sp=12,ar=148},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=2,r={shock=11}}
 I["272105"]={id=272105,n="Darkspear Pauldrons",q=4,s="shoulder",l=65,st={ag=27,st=12,cr=1.0,ar=148},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=2,r={ret=14,retshock=12}}
 I["272106"]={id=272106,n="Darkspear Epaulets",q=4,s="shoulder",l=65,st={ag=27,st=12,cr=1.0,ar=312},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3,r={ret=15,retshock=13}}
 I["272107"]={id=272107,n="Darkspear Mantle",q=4,s="shoulder",l=65,st={st=24,hl=37,sp=12,cr=1.0,ar=553},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=4,r={dungeon=4,ehp=6,threat=3,custom=14,holy=2,shock=14}}
 I["272108"]={id=272108,n="Darkspear Spaulders",q=4,s="shoulder",l=65,st={sr=12,st=27,cr=1.0,ar=553},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=4,r={dungeon=13,ehp=2,threat=5,custom=12}}
-I["272404"]={id=272404,n="Vindicator's Belt",q=4,s="waist",l=60,st={sr=24,st=11,hl=16,sp=16,ar=385},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 100 Undermine Reals",g="Vendors",a=4,r={dungeon=9,ehp=14,threat=2,custom=14,ret=9,retshock=7}}
-I["272405"]={id=272405,n="Redeemer's Waistcord",q=4,s="waist",l=60,st={st=24,hl=23,sp=8,cr=1.0,ar=385},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 100 Undermine Reals",g="Vendors",a=4,r={dungeon=10,ehp=1,threat=1,custom=7,holy=11,shock=12}}
+I["272393"]={id=272393,n="Magician's Cord",q=4,s="waist",l=60,st={st=12,["in"]=24,hl=19,sp=19,ar=52},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=1,c={"PRIEST","MAGE","WARLOCK"}}
+I["272394"]={id=272394,n="Penitent's Cinch",q=4,s="waist",l=60,st={st=14,hl=23,sp=8,sv=24,ar=52},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=1,c={"PRIEST"}}
+I["272395"]={id=272395,n="Assassin's Waistguard",q=4,s="waist",l=60,st={ag=21,st=11,hi=2.0,ar=104},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=2,c={"ROGUE"}}
+I["272396"]={id=272396,n="Shifter's Belt",q=4,s="waist",l=60,st={sr=14,ag=24,st=11,ar=104},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=2,c={"DRUID"}}
+I["272397"]={id=272397,n="Ranger's Belt",q=4,s="waist",l=60,st={ag=24,st=11,["in"]=14,ar=217},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=3,c={"HUNTER"}}
+I["272398"]={id=272398,n="Caretaker's Cord",q=4,s="waist",l=60,st={st=14,hl=23,sp=8,sv=24,ar=104},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=2,c={"DRUID"}}
+I["272399"]={id=272399,n="Stormseeker's Girdle",q=4,s="waist",l=60,st={st=11,["in"]=24,hl=16,sp=16,ar=217},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=3,c={"SHAMAN"}}
+I["272401"]={id=272401,n="Elunite Cord",q=4,s="waist",l=60,st={st=11,["in"]=24,hl=16,sp=16,ar=104},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=2,c={"DRUID"}}
+I["272402"]={id=272402,n="Prophet's Waistcord",q=4,s="waist",l=60,st={st=14,hl=23,sp=8,sv=24,ar=217},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=3,c={"SHAMAN"}}
+I["272403"]={id=272403,n="Valiant's Waistguard",q=4,s="waist",l=60,st={sr=14,ag=24,st=11,ar=385},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 100 Undermine Reals",g="Vendors",a=4,c={"WARRIOR"}}
+I["272404"]={id=272404,n="Vindicator's Belt",q=4,s="waist",l=60,st={sr=24,st=11,hl=16,sp=16,ar=385},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 100 Undermine Reals",g="Vendors",a=4,c={"PALADIN"},r={dungeon=9,ehp=14,threat=2,custom=14,ret=9,retshock=7}}
+I["272405"]={id=272405,n="Redeemer's Waistcord",q=4,s="waist",l=60,st={st=24,hl=23,sp=8,cr=1.0,ar=385},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 100 Undermine Reals",g="Vendors",a=4,c={"PALADIN"},r={dungeon=10,ehp=1,threat=1,custom=7,holy=12,shock=13}}
 I["272406"]={id=272406,n="Channeler's Ring",q=3,s="finger",l=65,st={["in"]=14,hl=9,sp=9,hi=1.0},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={dungeon=11,ret=2,retshock=2,shock=4}}
 I["272407"]={id=272407,n="Blessed Band of Light",q=3,s="finger",l=65,st={st=10,hl=31,sp=10,sv=8},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={holy=7}}
 I["272408"]={id=272408,n="Cutthroat's Signet",q=3,s="finger",l=65,st={ag=14,st=8,hi=1.0},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",r={ret=6,retshock=7,avoid=12}}
 I["272409"]={id=272409,n="Ring of Awareness",q=3,s="finger",l=65,st={sr=8,st=10,df=9},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={ehp=5,custom=3,avoid=1}}
-I["272411"]={id=272411,n="Arcanoweave Cloak",q=3,s="back",l=65,st={["in"]=8,hl=16,sp=16,hi=1.0,ar=46},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={dungeon=1,threat=4,ret=1,retshock=1,holy=9,shock=1}}
-I["272413"]={id=272413,n="Drape of Recovery",q=3,s="back",l=65,st={st=8,hl=31,sp=10,ar=46,mp=4},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",r={dungeon=4,holy=2,shock=5}}
+I["272410"]={id=272410,n="Windseeker's Belt",q=4,s="waist",l=60,st={sr=24,st=11,hl=16,sp=16,ar=217},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",a=3,c={"SHAMAN"}}
+I["272411"]={id=272411,n="Arcanoweave Cloak",q=3,s="back",l=65,st={["in"]=8,hl=16,sp=16,hi=1.0,ar=46},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={dungeon=3,threat=4,ret=1,retshock=1,holy=12,shock=1}}
+I["272413"]={id=272413,n="Drape of Recovery",q=3,s="back",l=65,st={st=8,hl=31,sp=10,ar=46,mp=4},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",r={dungeon=6,holy=3,shock=8}}
 I["272414"]={id=272414,n="Howler's Furs",q=3,s="back",l=65,st={st=8,ap=28,hi=1.0,ar=46},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",r={threat=7,ret=2,retshock=2}}
 I["272415"]={id=272415,n="Stalwart Cloak",q=3,s="back",l=65,st={st=14,hi=1.0,ar=46,ba=80},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 75 Undermine Reals",g="Vendors",r={ehp=3,threat=3,custom=4,ret=4,retshock=4}}
-I["272434"]={id=272434,n="Sentinel's Libram",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="PvP",pvp=1}
-I["272435"]={id=272435,n="Libram of Law",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="Vendors",r={dungeon=6,ehp=6,threat=6,custom=6,ret=6,retshock=6,holy=6,shock=6,avoid=6}}
-I["272436"]={id=272436,n="Libram of Economy",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="Vendors",r={dungeon=7,ehp=7,threat=7,custom=7,ret=7,retshock=7,holy=7,shock=7,avoid=7}}
+I["272427"]={id=272427,n="Howling Idol",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=6}
+I["272428"]={id=272428,n="Enraged Idol",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=6}
+I["272429"]={id=272429,n="Idol of Synthesis",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=6}
+I["272430"]={id=272430,n="Swarming Idol",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=6}
+I["272431"]={id=272431,n="Tidal Totem",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=8}
+I["272432"]={id=272432,n="Totem of the Maelstrom",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=8}
+I["272433"]={id=272433,n="Burning Totem",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale)",g="Vendors",rt=8}
+I["272434"]={id=272434,n="Sentinel's Libram",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="PvP",pvp=1,rt=7}
+I["272435"]={id=272435,n="Libram of Law",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="Vendors",rt=7,r={dungeon=6,ehp=6,threat=6,custom=6,ret=6,retshock=6,holy=6,shock=6,avoid=6}}
+I["272436"]={id=272436,n="Libram of Economy",q=3,s="relic",l=65,st={},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 50 Undermine Reals",g="Vendors",rt=7,r={dungeon=7,ehp=7,threat=7,custom=7,ret=7,retshock=7,holy=7,shock=7,avoid=7}}
 I["272437"]={id=272437,n="Adaptive Combat Assistant",q=3,s="trinket",l=65,st={ex=1.1},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 125 Undermine Reals",g="Vendors",r={ehp=10,threat=1,custom=12,ret=3,retshock=3}}
 I["272438"]={id=272438,n="Weakness Analyzer",q=3,s="trinket",l=65,st={hl=18,sp=18},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 125 Undermine Reals",g="Vendors",r={dungeon=1,threat=2,ret=5,retshock=4,holy=4,shock=1}}
 I["272439"]={id=272439,n="Serenity Field",q=3,s="trinket",l=65,st={hl=21,sp=7},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 125 Undermine Reals",g="Vendors",r={dungeon=9,holy=2,shock=9}}
 I["272440"]={id=272440,n="Defender's Grip Stabilizer",q=3,s="trinket",l=65,st={df=13},src="Vendor: Pix Xizzix (Stranglethorn Vale) · 125 Undermine Reals",g="Vendors",r={ehp=1,threat=4,custom=1,avoid=2}}
-I["272452"]={id=272452,n="Premier High Warlord's Blade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
+I["272452"]={id=272452,n="Premier High Warlord's Blade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=2}
+I["272453"]={id=272453,n="Premier Magus Footwraps",q=3,s="feet",l=60,st={st=19,["in"]=12,hl=9,sp=9,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272454"]={id=272454,n="Premier Magus Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272455"]={id=272455,n="Premier Magus Gloves",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=12,sp=12,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272456"]={id=272456,n="Premier Magus Belt",q=3,s="waist",l=60,st={st=20,["in"]=10,hl=8,sp=8,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272457"]={id=272457,n="Premier Magus Hood",q=3,s="head",l=60,st={st=25,["in"]=12,hl=11,sp=11,cr=0.5,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272458"]={id=272458,n="Premier Magus Pants",q=3,s="legs",l=60,st={st=26,["in"]=11,hl=14,sp=14,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272459"]={id=272459,n="Premier Magus Robes",q=3,s="chest",l=60,st={st=25,["in"]=10,hl=14,sp=14,cr=0.5,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272461"]={id=272461,n="Premier Kodohide Armguards",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272462"]={id=272462,n="Premier Dragonhide Boots",q=3,s="feet",l=60,st={sr=12,ag=6,st=19,["in"]=4,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272463"]={id=272463,n="Premier Dragonhide Waistband",q=3,s="waist",l=60,st={sr=11,ag=6,st=19,["in"]=5,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272464"]={id=272464,n="Premier Kodohide Gauntlets",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=11,sp=4,sv=7,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272465"]={id=272465,n="Premier Shadowhide Armguards",q=3,s="wrist",l=60,st={ag=9,st=15,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272467"]={id=272467,n="Premier Shadowhide Vices",q=3,s="hands",l=60,st={st=19,ap=24,cr=0.5,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272468"]={id=272468,n="Premier Shadowhide Girdle",q=3,s="waist",l=60,st={sr=7,ag=12,st=19,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272469"]={id=272469,n="Premier Dragonhide Spaulders",q=3,s="shoulder",l=60,st={sr=10,ag=5,st=20,["in"]=4,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272470"]={id=272470,n="Premier Dragonhide Trousers",q=3,s="legs",l=60,st={sr=12,ag=5,st=26,dg=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272471"]={id=272471,n="Premier Dragonhide Helm",q=3,s="head",l=60,st={sr=14,ag=7,st=26,ar=137,ba=30},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272472"]={id=272472,n="Premier Dragonhide Breastplate",q=3,s="chest",l=60,st={sr=11,st=26,["in"]=7,cr=0.5,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272473"]={id=272473,n="Premier Shadowhide Hauberk",q=3,s="chest",l=60,st={st=26,ap=16,cr=1.0,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272474"]={id=272474,n="Premier Shadowhide Headguard",q=3,s="head",l=60,st={st=25,ap=14,cr=1.0,dg=0.5,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272475"]={id=272475,n="Premier Shadowhide Mantle",q=3,s="shoulder",l=60,st={st=19,ap=24,cr=0.5,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272476"]={id=272476,n="Premier Shadowhide Leggings",q=3,s="legs",l=60,st={ag=15,st=26,dg=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272477"]={id=272477,n="Premier Mortarplate Boots",q=3,s="feet",l=60,st={sr=9,ag=8,st=20,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272478"]={id=272478,n="Premier Mortarplate Gloves",q=3,s="hands",l=60,st={sr=10,ag=10,st=19,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272479"]={id=272479,n="Premier Mortarplate Armor",q=3,s="chest",l=60,st={sr=11,st=25,cr=1.0,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272480"]={id=272480,n="Premier Mortarplate Headguard",q=3,s="head",l=60,st={sr=16,st=25,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272481"]={id=272481,n="Premier Mortarplate Legguards",q=3,s="legs",l=60,st={sr=15,ag=9,st=25,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272483"]={id=272483,n="Premier Chain Bracers",q=3,s="wrist",l=60,st={st=15,["in"]=7,ap=8,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272484"]={id=272484,n="Premier Mail Walkers",q=3,s="feet",l=60,st={st=16,["in"]=7,hl=7,sp=7,cr=0.5,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272485"]={id=272485,n="Premier Linked Grips",q=3,s="hands",l=60,st={sr=8,st=19,["in"]=8,hl=8,sp=8,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272486"]={id=272486,n="Premier Mail Helm",q=3,s="head",l=60,st={st=25,["in"]=10,hl=14,sp=14,cr=0.5,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272487"]={id=272487,n="Premier Mail Chestpiece",q=3,s="chest",l=60,st={st=25,["in"]=11,hl=12,sp=12,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272488"]={id=272488,n="Premier Linked Leggings",q=3,s="legs",l=60,st={sr=14,st=25,["in"]=8,dg=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272489"]={id=272489,n="Premier Linked Shoulders",q=3,s="shoulder",l=60,st={sr=10,st=19,["in"]=6,hl=7,sp=7,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272490"]={id=272490,n="Premier Chain Breastplate",q=3,s="chest",l=60,st={ag=14,st=19,["in"]=8,ap=14,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272491"]={id=272491,n="Premier Chain Headguard",q=3,s="head",l=60,st={ag=10,st=19,["in"]=7,ap=12,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272492"]={id=272492,n="Premier Chain Leggings",q=3,s="legs",l=60,st={ag=13,st=19,["in"]=9,dg=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272494"]={id=272494,n="Premier Chain Girdle",q=3,s="waist",l=60,st={ag=12,st=19,["in"]=7,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272495"]={id=272495,n="Premier Chain Gauntlets",q=3,s="hands",l=60,st={ag=8,st=20,["in"]=6,ap=12,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272496"]={id=272496,n="Premier Chain Boots",q=3,s="feet",l=60,st={ag=11,st=19,["in"]=5,ap=12,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272497"]={id=272497,n="Premier Linked Wristguards",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["272498"]={id=272498,n="Premier Warlord's Magus Cowl",q=4,s="head",l=65,st={st=37,["in"]=15,hl=14,sp=14,cr=1.0,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272499"]={id=272499,n="Premier General's Magus Trousers",q=4,s="legs",l=65,st={st=34,["in"]=17,hl=18,sp=18,cr=0.5,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272500"]={id=272500,n="Premier Warlord's Magus Raiment",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=18,sp=18,cr=1.0,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272501"]={id=272501,n="Premier General's Magus Amice",q=4,s="shoulder",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272502"]={id=272502,n="Premier Legionnaire's Magus Sash",q=4,s="waist",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272503"]={id=272503,n="Premier Legionnaire's Magus Cuffs",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272504"]={id=272504,n="Premier Centurion's Magus Boots",q=4,s="feet",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272505"]={id=272505,n="Premier Champion's Magus Handguards",q=4,s="hands",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Regalia",c={"MAGE"}}
+I["272506"]={id=272506,n="Premier Warlord's Mortarplate Armor",q=4,s="chest",l=65,st={sr=21,st=34,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272507"]={id=272507,n="Premier Warlord's Mortarplate Headpiece",q=4,s="head",l=65,st={sr=18,st=34,cr=1.0,ar=599,ba=70},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272508"]={id=272508,n="Premier General's Mortarplate Leggings",q=4,s="legs",l=65,st={sr=21,ag=13,st=34,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272509"]={id=272509,n="Premier General's Mortarplate Shoulders",q=4,s="shoulder",l=65,st={sr=14,st=26,cr=1.0,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272510"]={id=272510,n="Premier Centurion's Mortarplate Boots",q=4,s="feet",l=65,st={sr=13,ag=11,st=28,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272511"]={id=272511,n="Premier Legionnaire's Mortarplate Armguards",q=4,s="wrist",l=65,st={sr=13,st=21,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272512"]={id=272512,n="Premier Legionnaire's Mortarplate Girdle",q=4,s="waist",l=65,st={sr=17,ag=10,st=26,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272513"]={id=272513,n="Premier Champion's Mortarplate Gauntlets",q=4,s="hands",l=65,st={sr=14,ag=14,st=26,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Battlegear",c={"WARRIOR"}}
+I["272514"]={id=272514,n="Premier Warlord's Dragonhide Hauberk",q=4,s="chest",l=65,st={sr=12,st=37,["in"]=8,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272515"]={id=272515,n="Premier Warlord's Dragonhide Helmet",q=4,s="head",l=65,st={sr=18,ag=9,st=37,ar=160,ba=50},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272516"]={id=272516,n="Premier General's Dragonhide Epaulets",q=4,s="shoulder",l=65,st={sr=12,ag=8,st=28,["in"]=6,ar=148,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272517"]={id=272517,n="Premier General's Dragonhide Leggings",q=4,s="legs",l=65,st={sr=17,ag=11,st=34,dg=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272518"]={id=272518,n="Premier Legionnaire's Dragonhide Bracers",q=4,s="wrist",l=65,st={sr=12,ag=7,st=20,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272519"]={id=272519,n="Premier Centurion's Dragonhide Boots",q=4,s="feet",l=65,st={sr=14,ag=10,st=26,["in"]=8,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272520"]={id=272520,n="Premier Champion's Dragonhide Gloves",q=4,s="hands",l=65,st={sr=16,ag=10,st=26,ar=123,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Sanctuary",c={"DRUID"}}
+I["272521"]={id=272521,n="Premier Legionnaire's Dragonhide Belt",q=4,s="waist",l=65,st={sr=14,ag=10,st=26,["in"]=8,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272522"]={id=272522,n="Premier Legionnaire's Shadowhide Girdle",q=4,s="waist",l=65,st={sr=10,ag=17,st=26,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272523"]={id=272523,n="Premier Centurion's Shadowhide Treads",q=4,s="feet",l=65,st={ag=20,st=26,ar=136,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272524"]={id=272524,n="Premier Legionnaire's Shadowhide Armsplints",q=4,s="wrist",l=65,st={ag=13,st=21,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272525"]={id=272525,n="Premier Champion's Shadowhide Mitts",q=4,s="hands",l=65,st={st=26,ap=28,cr=1.0,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272526"]={id=272526,n="Premier Warlord's Shadowhide Helm",q=4,s="head",l=65,st={st=37,ap=16,cr=1.0,dg=1.0,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272527"]={id=272527,n="Premier General's Shadowhide Spaulders",q=4,s="shoulder",l=65,st={st=26,ap=28,cr=1.0,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272528"]={id=272528,n="Premier Warlord's Shadowhide Breastplate",q=4,s="chest",l=65,st={st=37,ap=32,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272529"]={id=272529,n="Premier General's Shadowhide Legguards",q=4,s="legs",l=65,st={ag=17,st=37,dg=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Vestments",c={"ROGUE"}}
+I["272530"]={id=272530,n="Premier Warlord's Chain Chestpiece",q=4,s="chest",l=65,st={ag=18,st=34,["in"]=12,ap=24,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272531"]={id=272531,n="Premier Warlord's Chain Helmet",q=4,s="head",l=65,st={ag=18,st=34,["in"]=12,ap=24,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272532"]={id=272532,n="Premier General's Chain Legguards",q=4,s="legs",l=65,st={ag=17,st=34,["in"]=12,dg=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272533"]={id=272533,n="Premier General's Chain Shoulders",q=4,s="shoulder",l=65,st={ag=17,st=26,ap=18,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272534"]={id=272534,n="Premier Centurion's Chain Sabatons",q=4,s="feet",l=65,st={ag=14,st=26,["in"]=7,ap=18,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272535"]={id=272535,n="Premier Legionnaire's Chain Wristguards",q=4,s="wrist",l=65,st={st=21,["in"]=10,ap=12,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272536"]={id=272536,n="Premier Champion's Chain Gloves",q=4,s="hands",l=65,st={ag=10,st=27,["in"]=10,ap=18,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Pursuit",c={"HUNTER"}}
+I["272537"]={id=272537,n="Premier Legionnaire's Chain Girdle",q=4,s="waist",l=65,st={ag=17,st=26,["in"]=10,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272538"]={id=272538,n="Premier Centurion's Linked Boots",q=4,s="feet",l=65,st={sr=13,st=21,["in"]=10,hl=12,sp=12,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272539"]={id=272539,n="Premier Champion's Linked Gauntlets",q=4,s="hands",l=65,st={sr=11,st=26,["in"]=10,hl=14,sp=14,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272540"]={id=272540,n="Premier Legionnaire's Linked Waistband",q=4,s="waist",l=65,st={sr=15,st=26,["in"]=12,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["272541"]={id=272541,n="Premier Legionnaire's Linked Bracers",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["272542"]={id=272542,n="Premier Warlord's Linked Armor",q=4,s="chest",l=65,st={sr=16,st=34,["in"]=11,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272543"]={id=272543,n="Premier Warlord's Linked Helm",q=4,s="head",l=65,st={sr=16,st=34,["in"]=11,cr=1.0,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272544"]={id=272544,n="Premier General's Linked Leggings",q=4,s="legs",l=65,st={sr=18,st=34,["in"]=10,dg=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272545"]={id=272545,n="Premier General's Linked Spaulders",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Earthshaker",c={"SHAMAN"}}
+I["272548"]={id=272548,n="Premier Felweave Robe",q=3,s="chest",l=60,st={st=25,["in"]=9,hl=18,sp=18,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272549"]={id=272549,n="Premier Felweave Shoulders",q=3,s="shoulder",l=60,st={st=19,["in"]=12,hl=9,sp=9,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272550"]={id=272550,n="Premier Felweave Belt",q=3,s="waist",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272551"]={id=272551,n="Premier Felweave Bracers",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272552"]={id=272552,n="Premier Felweave Boots",q=3,s="feet",l=60,st={st=19,["in"]=7,hl=14,sp=14,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272553"]={id=272553,n="Premier Felweave Gloves",q=3,s="hands",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272554"]={id=272554,n="Premier Centurion's Felweave Boots",q=4,s="feet",l=65,st={st=26,["in"]=12,hl=18,sp=18,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272555"]={id=272555,n="Premier Legionnaire's Felweave Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272556"]={id=272556,n="Premier Champion's Felweave Gloves",q=4,s="hands",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272557"]={id=272557,n="Premier Legionnaire's Felweave Belt",q=4,s="waist",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272558"]={id=272558,n="Premier General's Felweave Mantle",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=14,sp=14,cr=0.5,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272559"]={id=272559,n="Premier Warlord's Felweave Hood",q=4,s="head",l=65,st={st=34,["in"]=20,hl=16,sp=16,ar=81,ba=40},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272560"]={id=272560,n="Premier Warlord's Felweave Robe",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=23,sp=23,cr=0.5,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272561"]={id=272561,n="Premier General's Felweave Pants",q=4,s="legs",l=65,st={st=34,["in"]=20,hl=18,sp=18,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Threads",c={"WARLOCK"}}
+I["272562"]={id=272562,n="Premier Satin Cowl",q=3,s="head",l=60,st={st=25,["in"]=15,hl=11,sp=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272563"]={id=272563,n="Premier Satin Trousers",q=3,s="legs",l=60,st={st=25,["in"]=13,hl=14,sp=14,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272564"]={id=272564,n="Premier Satin Vestments",q=3,s="chest",l=60,st={st=26,["in"]=11,hl=14,sp=14,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272565"]={id=272565,n="Premier Satin Shoulderpads",q=3,s="shoulder",l=60,st={st=19,["in"]=12,hl=11,sp=11,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272566"]={id=272566,n="Premier Satin Sash",q=3,s="waist",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272567"]={id=272567,n="Premier Satin Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272568"]={id=272568,n="Premier Satin Boots",q=3,s="feet",l=60,st={st=18,["in"]=11,hl=14,sp=14,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272569"]={id=272569,n="Premier Satin Gloves",q=3,s="hands",l=60,st={st=19,["in"]=12,hl=8,sp=8,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Raiment",c={"PRIEST"}}
+I["272570"]={id=272570,n="Premier Centurion's Satin Boots",q=4,s="feet",l=65,st={st=26,["in"]=13,hl=19,sp=19,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
+I["272571"]={id=272571,n="Premier Legionnaire's Satin Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272572"]={id=272572,n="Premier Champion's Satin Gloves",q=4,s="hands",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
+I["272573"]={id=272573,n="Premier Legionnaire's Satin Cinch",q=4,s="waist",l=65,st={st=26,["in"]=17,hl=11,sp=11,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272574"]={id=272574,n="Premier General's Satin Mantle",q=4,s="shoulder",l=65,st={st=26,["in"]=14,hl=16,sp=16,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
+I["272575"]={id=272575,n="Premier Warlord's Satin Cowl",q=4,s="head",l=65,st={st=34,["in"]=17,hl=19,sp=19,cr=0.5,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
+I["272576"]={id=272576,n="Premier Warlord's Satin Robes",q=4,s="chest",l=65,st={st=34,["in"]=16,hl=21,sp=21,ar=100,ba=40},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
+I["272577"]={id=272577,n="Premier General's Satin Leggings",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=18,sp=18,cr=0.5,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Raiment",c={"PRIEST"}}
 I["272578"]={id=272578,n="Premier Sergeant's Cloak",q=3,s="back",l=60,st={sr=8,ag=8,st=8,["in"]=8,sv=8,ar=43},src="PvP reward",g="PvP",pvp=1}
+I["272579"]={id=272579,n="Premier Mortarplate Bracers",q=3,s="wrist",l=60,st={sr=9,st=15,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272582"]={id=272582,n="Premier Dragonhide Armguards",q=3,s="wrist",l=60,st={sr=7,ag=4,st=15,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
 I["272589"]={id=272589,n="Premier Sergeant's Cape",q=3,s="back",l=60,st={st=16,ar=43,ba=67},src="PvP reward",g="PvP",pvp=1}
-I["272591"]={id=272591,n="Premier High Warlord's Shield Wall",q=4,s="oh",l=65,st={sr=9,st=21,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1}
-I["272592"]={id=272592,n="Premier High Warlord's Cleaver",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
-I["272600"]={id=272600,n="Premier High Warlord's Bludgeon",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
-I["272681"]={id=272681,n="Premier High Warlord's Battle Mace",q=4,s="mh",l=65,st={st=12,["in"]=7,hl=176,sp=58,mp=5},src="PvP reward",g="PvP",pvp=1}
-I["272684"]={id=272684,n="Premier High Warlord's Quickblade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
-I["272693"]={id=272693,n="Premier Grand Marshal's Longsword",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
+I["272591"]={id=272591,n="Premier High Warlord's Shield Wall",q=4,s="oh",l=65,st={sr=9,st=21,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1,wt=7,h=3}
+I["272592"]={id=272592,n="Premier High Warlord's Cleaver",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=1,h=2}
+I["272593"]={id=272593,n="Premier High Warlord's Battle Axe",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=1,h=4}
+I["272594"]={id=272594,n="Premier High Warlord's Recurve",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=1}
+I["272595"]={id=272595,n="Premier High Warlord's Crossbow",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=2}
+I["272596"]={id=272596,n="Premier High Warlord's Razor",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=2,h=2}
+I["272597"]={id=272597,n="Premier High Warlord's Right Claw",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=3,h=1}
+I["272598"]={id=272598,n="Premier High Warlord's Left Claw",q=4,s="oh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=3,h=3}
+I["272599"]={id=272599,n="Premier High Warlord's Street Sweeper",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=3}
+I["272600"]={id=272600,n="Premier High Warlord's Bludgeon",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=4,h=2}
+I["272601"]={id=272601,n="Premier High Warlord's Pulverizer",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=4,h=4}
+I["272602"]={id=272602,n="Premier High Warlord's Pig Sticker",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=6,h=4}
+I["272603"]={id=272603,n="Premier High Warlord's War Staff",q=4,s="mh",l=65,st={st=36,["in"]=20,hl=94,sp=94},src="PvP reward",g="PvP",pvp=1,wt=8,h=4}
+I["272604"]={id=272604,n="Premier High Warlord's Greatsword",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=4}
+I["272606"]={id=272606,n="Premier Kodohide Treads",q=3,s="feet",l=60,st={st=19,["in"]=12,hl=11,sp=4,sv=4,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272608"]={id=272608,n="Premier Shadowhide Walkers",q=3,s="feet",l=60,st={ag=14,st=19,ar=116,ba=30},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Vestments",c={"ROGUE"}}
+I["272609"]={id=272609,n="Premier Linked Greaves",q=3,s="feet",l=60,st={sr=8,st=17,["in"]=5,hl=7,sp=7,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272611"]={id=272611,n="Premier Silken Walkers",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=15,sp=5,sv=10,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272614"]={id=272614,n="Premier Dragonhide Grips",q=3,s="hands",l=60,st={sr=10,ag=6,st=20,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Sanctuary",c={"DRUID"}}
+I["272617"]={id=272617,n="Premier Mail Vices",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=12,sp=12,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272619"]={id=272619,n="Premier Silken Handwraps",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272625"]={id=272625,n="Premier Linked Hauberk",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=10,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272626"]={id=272626,n="Premier Kodohide Chestpiece",q=3,s="chest",l=60,st={st=26,["in"]=9,hl=33,sp=11,sv=7,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272627"]={id=272627,n="Premier Kodohide Leggings",q=3,s="legs",l=60,st={st=26,["in"]=12,hl=20,sp=7,sv=4,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272630"]={id=272630,n="Premier Felweave Legguards",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=12,sp=12,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272634"]={id=272634,n="Premier Silken Tunic",q=3,s="chest",l=60,st={st=25,["in"]=10,hl=26,sp=9,sv=6,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272636"]={id=272636,n="Premier Mail Legguards",q=3,s="legs",l=60,st={st=26,["in"]=8,hl=14,sp=14,cr=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272637"]={id=272637,n="Premier Mortarplate Shoulders",q=3,s="shoulder",l=60,st={sr=12,st=19,cr=0.5,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Battlegear",c={"WARRIOR"}}
+I["272640"]={id=272640,n="Premier Chain Shoulders",q=3,s="shoulder",l=60,st={ag=13,st=19,ap=12,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Pursuit",c={"HUNTER"}}
+I["272641"]={id=272641,n="Premier Kodohide Headguard",q=3,s="head",l=60,st={st=26,["in"]=9,hl=24,sp=8,sv=6,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272642"]={id=272642,n="Premier Kodohide Shoulders",q=3,s="shoulder",l=60,st={st=20,["in"]=8,hl=15,sp=5,sv=4,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Refuge",c={"DRUID"}}
+I["272643"]={id=272643,n="Premier Felweave Cowl",q=3,s="head",l=60,st={st=26,["in"]=13,hl=11,sp=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Threads",c={"WARLOCK"}}
+I["272647"]={id=272647,n="Premier Linked Headguard",q=3,s="head",l=60,st={sr=12,st=25,["in"]=10,cr=0.5,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Earthshaker",c={"SHAMAN"}}
+I["272648"]={id=272648,n="Premier Mail Pauldrons",q=3,s="shoulder",l=60,st={st=20,["in"]=9,hl=9,sp=9,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Thunderfist",c={"SHAMAN"}}
+I["272649"]={id=272649,n="Premier Silken Hood",q=3,s="head",l=60,st={st=25,["in"]=10,hl=20,sp=7,sv=10,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272650"]={id=272650,n="Premier Silken Mantle",q=3,s="shoulder",l=60,st={st=19,["in"]=8,hl=15,sp=5,sv=8,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272656"]={id=272656,n="Premier Lunarhide Leggings",q=3,s="legs",l=60,st={st=26,["in"]=11,hl=9,sp=9,cr=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["272657"]={id=272657,n="Premier Dreadweave Legguards",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=12,sp=12,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272663"]={id=272663,n="Premier Silken Legguards",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=24,sp=8,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Investiture",c={"PRIEST"}}
+I["272669"]={id=272669,n="Premier Lunarhide Headguard",q=3,s="head",l=60,st={st=26,["in"]=14,hl=9,sp=9,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["272670"]={id=272670,n="Premier Lunarhide Shoulders",q=3,s="shoulder",l=60,st={st=20,["in"]=8,hl=7,sp=7,ar=127,ba=50},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["272671"]={id=272671,n="Premier Dreadweave Cowl",q=3,s="head",l=60,st={st=26,["in"]=13,hl=11,sp=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272677"]={id=272677,n="Premier Mooncloth Hood",q=3,s="head",l=60,st={st=25,["in"]=10,hl=20,sp=7,sv=10,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["272678"]={id=272678,n="Premier Mooncloth Mantle",q=3,s="shoulder",l=60,st={st=19,["in"]=8,hl=15,sp=5,sv=8,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["272680"]={id=272680,n="Premier Magus Mantle",q=3,s="shoulder",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Champion's Regalia",c={"MAGE"}}
+I["272681"]={id=272681,n="Premier High Warlord's Battle Mace",q=4,s="mh",l=65,st={st=12,["in"]=7,hl=176,sp=58,mp=5},src="PvP reward",g="PvP",pvp=1,wt=4,h=1}
+I["272682"]={id=272682,n="Premier High Warlord's Destroyer",q=4,s="mh",l=65,st={sr=15,st=25,["in"]=24,hl=24,sp=24},src="PvP reward",g="PvP",pvp=1,wt=4,h=4}
+I["272683"]={id=272683,n="Premier High Warlord's Spellblade",q=4,s="mh",l=65,st={st=8,["in"]=7,hl=94,sp=94,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=2,h=1}
+I["272684"]={id=272684,n="Premier High Warlord's Quickblade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=2}
+I["272685"]={id=272685,n="Premier High Warlord's Tome of Destruction",q=4,s="oh",l=65,st={st=15,["in"]=14,hl=18,sp=18},src="PvP reward",g="PvP",pvp=1,wt=5,h=3}
+I["272686"]={id=272686,n="Premier High Warlord's Tome of Mending",q=4,s="oh",l=65,st={st=13,["in"]=13,hl=28,sp=9,sv=13},src="PvP reward",g="PvP",pvp=1,wt=5,h=3}
+I["272693"]={id=272693,n="Premier Grand Marshal's Longsword",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=2}
 I["272698"]={id=272698,n="Premier Sergeant's Cloak",q=3,s="back",l=60,st={sr=8,ag=8,st=8,["in"]=8,sv=8,ar=43},src="PvP reward",g="PvP",pvp=1}
 I["272699"]={id=272699,n="Premier Sergeant's Cape",q=3,s="back",l=60,st={st=16,ar=43,ba=67},src="PvP reward",g="PvP",pvp=1}
-I["272718"]={id=272718,n="Premier Chevalier Sabatons",q=3,s="feet",l=60,st={sr=10,st=19,["in"]=7,hl=7,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272719"]={id=272719,n="Premier Chevalier Gauntlets",q=3,s="hands",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272720"]={id=272720,n="Premier Chevalier Cinch",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=7,ar=353},src="PvP reward",g="PvP",pvp=1,a=4}
-I["272721"]={id=272721,n="Premier Chevalier Armsplints",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=274},src="PvP reward",g="PvP",pvp=1,a=4}
-I["272742"]={id=272742,n="Premier Chevalier Breastplate",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=11,cr=0.5,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272743"]={id=272743,n="Premier Chevalier Headguard",q=3,s="head",l=60,st={sr=11,st=25,["in"]=7,hl=7,sp=7,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272744"]={id=272744,n="Premier Chevalier Leggings",q=3,s="legs",l=60,st={sr=13,st=25,hl=7,sp=7,cr=0.5,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272745"]={id=272745,n="Premier Chevalier Shoulders",q=3,s="shoulder",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication"}
-I["272778"]={id=272778,n="Premier Knight-Captain's Chevalier Armguards",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=323},src="PvP reward",g="PvP",pvp=1,a=4}
-I["272779"]={id=272779,n="Premier Knight-Captain's Chevalier Belt",q=4,s="waist",l=65,st={sr=17,st=26,["in"]=10,ar=415},src="PvP reward",g="PvP",pvp=1,a=4}
-I["272780"]={id=272780,n="Premier Lieutenant Commander's Chevalier Gloves",q=4,s="hands",l=65,st={sr=13,st=26,["in"]=7,hl=7,sp=7,cr=0.5,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272781"]={id=272781,n="Premier Knight-Champion's Chevalier Boots",q=4,s="feet",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272782"]={id=272782,n="Premier Field Marshal's Chevalier Chestplate",q=4,s="chest",l=65,st={sr=15,st=34,["in"]=12,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272783"]={id=272783,n="Premier Field Marshal's Chevalier Faceguard",q=4,s="head",l=65,st={sr=12,st=34,["in"]=8,hl=14,sp=14,cr=1.0,ar=599},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272784"]={id=272784,n="Premier Marshal's Chevalier Legplates",q=4,s="legs",l=65,st={sr=15,st=34,hl=14,sp=14,cr=1.0,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272785"]={id=272785,n="Premier Marshal's Chevalier Pauldrons",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication"}
-I["272838"]={id=272838,n="Premier Grand Marshal's Aegis",q=4,s="oh",l=65,st={sr=9,st=21,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1}
-I["272839"]={id=272839,n="Premier Grand Marshal's Handaxe",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
-I["272847"]={id=272847,n="Premier Grand Marshal's Punisher",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
-I["272852"]={id=272852,n="Premier Luminous Breastplate",q=3,s="chest",l=60,st={st=26,["in"]=7,hl=22,sp=7,ar=627,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["272853"]={id=272853,n="Premier Luminous Leggings",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=22,sp=7,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["272854"]={id=272854,n="Premier Luminous Headguard",q=3,s="head",l=60,st={st=25,["in"]=9,hl=24,sp=8,ar=509,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["272855"]={id=272855,n="Premier Luminous Shoulders",q=3,s="shoulder",l=60,st={st=19,["in"]=4,hl=18,sp=6,ar=470,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["272857"]={id=272857,n="Premier Grand Marshal's Warhammer",q=4,s="mh",l=65,st={st=12,["in"]=7,hl=176,sp=58,mp=5},src="PvP reward",g="PvP",pvp=1}
-I["272859"]={id=272859,n="Premier Grand Marshal's Swiftblade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1}
+I["272700"]={id=272700,n="Premier Silk Sash",q=3,s="waist",l=60,st={st=20,["in"]=10,hl=8,sp=8,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272701"]={id=272701,n="Premier Silk Boots",q=3,s="feet",l=60,st={st=19,["in"]=12,hl=9,sp=9,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272702"]={id=272702,n="Premier Silk Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272703"]={id=272703,n="Premier Silk Gloves",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=12,sp=12,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272704"]={id=272704,n="Premier Leather Boots",q=3,s="feet",l=60,st={ag=14,st=19,ar=116,ba=30},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272705"]={id=272705,n="Premier Beasthide Footwraps",q=3,s="feet",l=60,st={sr=12,ag=6,st=19,["in"]=4,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272706"]={id=272706,n="Premier Leather Bracers",q=3,s="wrist",l=60,st={ag=9,st=15,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272707"]={id=272707,n="Premier Beasthide Armsplints",q=3,s="wrist",l=60,st={sr=7,ag=4,st=15,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272708"]={id=272708,n="Premier Leather Gauntlets",q=3,s="hands",l=60,st={st=19,ap=24,cr=0.5,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272709"]={id=272709,n="Premier Beasthide Gloves",q=3,s="hands",l=60,st={sr=10,ag=6,st=20,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272710"]={id=272710,n="Premier Leather Belt",q=3,s="waist",l=60,st={sr=7,ag=12,st=19,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272711"]={id=272711,n="Premier Beasthide Girdle",q=3,s="waist",l=60,st={sr=11,ag=6,st=19,["in"]=5,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272712"]={id=272712,n="Premier Chainmail Girdle",q=3,s="waist",l=60,st={ag=12,st=19,["in"]=7,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272713"]={id=272713,n="Premier Chainmail Boots",q=3,s="feet",l=60,st={ag=11,st=19,["in"]=5,ap=12,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272715"]={id=272715,n="Premier Chainmail Gauntlets",q=3,s="hands",l=60,st={ag=8,st=20,["in"]=6,ap=12,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272716"]={id=272716,n="Premier Plate Boots",q=3,s="feet",l=60,st={sr=9,ag=8,st=20,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272717"]={id=272717,n="Premier Plate Gauntlets",q=3,s="hands",l=60,st={sr=10,ag=10,st=19,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272718"]={id=272718,n="Premier Chevalier Sabatons",q=3,s="feet",l=60,st={sr=10,st=19,["in"]=7,hl=7,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272719"]={id=272719,n="Premier Chevalier Gauntlets",q=3,s="hands",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272720"]={id=272720,n="Premier Chevalier Cinch",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=7,ar=353},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["272721"]={id=272721,n="Premier Chevalier Armsplints",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["272722"]={id=272722,n="Premier Silk Raiment",q=3,s="chest",l=60,st={st=25,["in"]=10,hl=14,sp=14,cr=0.5,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272723"]={id=272723,n="Premier Silk Leggings",q=3,s="legs",l=60,st={st=26,["in"]=11,hl=14,sp=14,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272724"]={id=272724,n="Premier Silk Spaulders",q=3,s="shoulder",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272725"]={id=272725,n="Premier Silk Crown",q=3,s="head",l=60,st={st=25,["in"]=12,hl=11,sp=11,cr=0.5,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Regalia",c={"MAGE"}}
+I["272726"]={id=272726,n="Premier Leather Armor",q=3,s="chest",l=60,st={st=26,ap=16,cr=1.0,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272727"]={id=272727,n="Premier Leather Veil",q=3,s="head",l=60,st={st=25,ap=14,cr=1.0,dg=0.5,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272728"]={id=272728,n="Premier Leather Legguards",q=3,s="legs",l=60,st={ag=15,st=26,dg=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272729"]={id=272729,n="Premier Leather Spaulders",q=3,s="shoulder",l=60,st={st=19,ap=24,cr=0.5,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Vestments",c={"ROGUE"}}
+I["272730"]={id=272730,n="Premier Beasthide Tunic",q=3,s="chest",l=60,st={sr=11,st=26,["in"]=7,cr=0.5,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272731"]={id=272731,n="Premier Beasthide Leggings",q=3,s="legs",l=60,st={sr=12,ag=5,st=26,dg=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272732"]={id=272732,n="Premier Beasthide Epaulets",q=3,s="shoulder",l=60,st={sr=10,ag=5,st=20,["in"]=4,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272733"]={id=272733,n="Premier Beasthide Shroud",q=3,s="head",l=60,st={sr=14,ag=7,st=26,ar=137,ba=30},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Sanctuary",c={"DRUID"}}
+I["272734"]={id=272734,n="Premier Chainmail Hauberk",q=3,s="chest",l=60,st={ag=14,st=19,["in"]=8,ap=14,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272735"]={id=272735,n="Premier Chainmail Leggings",q=3,s="legs",l=60,st={ag=13,st=19,["in"]=9,dg=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272736"]={id=272736,n="Premier Chainmail Pauldrons",q=3,s="shoulder",l=60,st={ag=13,st=19,ap=12,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272737"]={id=272737,n="Premier Chainmail Helmet",q=3,s="head",l=60,st={ag=10,st=19,["in"]=7,ap=12,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Pursuit",c={"HUNTER"}}
+I["272738"]={id=272738,n="Premier Plate Helm",q=3,s="head",l=60,st={sr=16,st=25,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272739"]={id=272739,n="Premier Plate Chestguard",q=3,s="chest",l=60,st={sr=11,st=25,cr=1.0,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272740"]={id=272740,n="Premier Plate Leggings",q=3,s="legs",l=60,st={sr=15,ag=9,st=25,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272741"]={id=272741,n="Premier Plate Pauldrons",q=3,s="shoulder",l=60,st={sr=12,st=19,cr=0.5,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Battlegear",c={"WARRIOR"}}
+I["272742"]={id=272742,n="Premier Chevalier Breastplate",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=11,cr=0.5,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272743"]={id=272743,n="Premier Chevalier Headguard",q=3,s="head",l=60,st={sr=11,st=25,["in"]=7,hl=7,sp=7,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272744"]={id=272744,n="Premier Chevalier Leggings",q=3,s="legs",l=60,st={sr=13,st=25,hl=7,sp=7,cr=0.5,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272745"]={id=272745,n="Premier Chevalier Shoulders",q=3,s="shoulder",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Vindication",c={"PALADIN"}}
+I["272746"]={id=272746,n="Premier Knight-Champion's Silk Footwraps",q=4,s="feet",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272747"]={id=272747,n="Premier Knight-Captain's Silk Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272748"]={id=272748,n="Premier Knight-Captain's Silk Sash",q=4,s="waist",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"MAGE"}}
+I["272749"]={id=272749,n="Premier Lieutenant Commander's Silk Gloves",q=4,s="hands",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272750"]={id=272750,n="Premier Field Marshal's Silk Coronet",q=4,s="head",l=65,st={st=37,["in"]=15,hl=14,sp=14,cr=1.0,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272751"]={id=272751,n="Premier Marshal's Silk Leggings",q=4,s="legs",l=65,st={st=34,["in"]=17,hl=18,sp=18,cr=0.5,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272752"]={id=272752,n="Premier Field Marshal's Silk Vestments",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=18,sp=18,cr=1.0,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272753"]={id=272753,n="Premier Marshal's Silk Spaulders",q=4,s="shoulder",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Regalia",c={"MAGE"}}
+I["272754"]={id=272754,n="Premier Knight-Captain's Beasthide Bracers",q=4,s="wrist",l=65,st={sr=12,ag=7,st=20,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272755"]={id=272755,n="Premier Knight-Champion's Leather Footguards",q=4,s="feet",l=65,st={ag=20,st=26,ar=136,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272756"]={id=272756,n="Premier Knight-Captain's Beasthide Waistguard",q=4,s="waist",l=65,st={sr=14,ag=10,st=26,["in"]=8,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272757"]={id=272757,n="Premier Lieutenant Commander's Beasthide Gauntlets",q=4,s="hands",l=65,st={sr=16,ag=10,st=26,ar=123,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272758"]={id=272758,n="Premier Marshal's Beasthide Spaulders",q=4,s="shoulder",l=65,st={sr=12,ag=8,st=28,["in"]=6,ar=148,ba=40},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272759"]={id=272759,n="Premier Marshal's Beasthide Legguards",q=4,s="legs",l=65,st={sr=17,ag=11,st=34,dg=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272760"]={id=272760,n="Premier Field Marshal's Beasthide Helmet",q=4,s="head",l=65,st={sr=18,ag=9,st=37,ar=160,ba=50},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272761"]={id=272761,n="Premier Field Marshal's Beasthide Breastplate",q=4,s="chest",l=65,st={sr=12,st=37,["in"]=8,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272762"]={id=272762,n="Premier Field Marshal's Leather Chestpiece",q=4,s="chest",l=65,st={st=37,ap=32,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272763"]={id=272763,n="Premier Lieutenant Commander's Leather Handgrips",q=4,s="hands",l=65,st={st=26,ap=28,cr=1.0,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272764"]={id=272764,n="Premier Field Marshal's Leather Mask",q=4,s="head",l=65,st={st=37,ap=16,cr=1.0,dg=1.0,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272765"]={id=272765,n="Premier Marshal's Leather Leggings",q=4,s="legs",l=65,st={ag=17,st=37,dg=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272766"]={id=272766,n="Premier Marshal's Leather Epaulets",q=4,s="shoulder",l=65,st={st=26,ap=28,cr=1.0,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Vestments",c={"ROGUE"}}
+I["272767"]={id=272767,n="Premier Knight-Captain's Leather Cinch",q=4,s="waist",l=65,st={sr=10,ag=17,st=26,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272768"]={id=272768,n="Premier Knight-Champion's Beasthide Boots",q=4,s="feet",l=65,st={sr=14,ag=10,st=26,["in"]=8,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Sanctuary",c={"DRUID"}}
+I["272769"]={id=272769,n="Premier Knight-Captain's Leather Armsplints",q=4,s="wrist",l=65,st={ag=13,st=21,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"ROGUE"}}
+I["272770"]={id=272770,n="Premier Knight-Captain's Chainmail Bracers",q=4,s="wrist",l=65,st={st=21,["in"]=10,ap=12,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272771"]={id=272771,n="Premier Knight-Champion's Chainmail Boots",q=4,s="feet",l=65,st={ag=14,st=26,["in"]=7,ap=18,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272772"]={id=272772,n="Premier Lieutenant Commander's Chainmail Grips",q=4,s="hands",l=65,st={ag=10,st=27,["in"]=10,ap=18,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272773"]={id=272773,n="Premier Knight-Captain's Chainmail Girdle",q=4,s="waist",l=65,st={ag=17,st=26,["in"]=10,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272774"]={id=272774,n="Premier Field Marshal's Chainmail Helm",q=4,s="head",l=65,st={ag=18,st=34,["in"]=12,ap=24,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272775"]={id=272775,n="Premier Field Marshal's Chainmail Breastplate",q=4,s="chest",l=65,st={ag=18,st=34,["in"]=12,ap=24,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272776"]={id=272776,n="Premier Marshal's Chainmail Legguards",q=4,s="legs",l=65,st={ag=17,st=34,["in"]=12,dg=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272777"]={id=272777,n="Premier Marshal's Chainmail Spaulders",q=4,s="shoulder",l=65,st={ag=17,st=26,ap=18,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Pursuit",c={"HUNTER"}}
+I["272778"]={id=272778,n="Premier Knight-Captain's Chevalier Armguards",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["272779"]={id=272779,n="Premier Knight-Captain's Chevalier Belt",q=4,s="waist",l=65,st={sr=17,st=26,["in"]=10,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["272780"]={id=272780,n="Premier Lieutenant Commander's Chevalier Gloves",q=4,s="hands",l=65,st={sr=13,st=26,["in"]=7,hl=7,sp=7,cr=0.5,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272781"]={id=272781,n="Premier Knight-Champion's Chevalier Boots",q=4,s="feet",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272782"]={id=272782,n="Premier Field Marshal's Chevalier Chestplate",q=4,s="chest",l=65,st={sr=15,st=34,["in"]=12,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272783"]={id=272783,n="Premier Field Marshal's Chevalier Faceguard",q=4,s="head",l=65,st={sr=12,st=34,["in"]=8,hl=14,sp=14,cr=1.0,ar=599},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272784"]={id=272784,n="Premier Marshal's Chevalier Legplates",q=4,s="legs",l=65,st={sr=15,st=34,hl=14,sp=14,cr=1.0,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272785"]={id=272785,n="Premier Marshal's Chevalier Pauldrons",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Vindication",c={"PALADIN"}}
+I["272786"]={id=272786,n="Premier Field Marshal's Plate Armor",q=4,s="chest",l=65,st={sr=21,st=34,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272787"]={id=272787,n="Premier Field Marshal's Plate Helm",q=4,s="head",l=65,st={sr=18,st=34,cr=1.0,ar=599,ba=70},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272788"]={id=272788,n="Premier Marshal's Plate Legguards",q=4,s="legs",l=65,st={sr=21,ag=13,st=34,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272789"]={id=272789,n="Premier Marshal's Plate Shoulderguards",q=4,s="shoulder",l=65,st={sr=14,st=26,cr=1.0,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272790"]={id=272790,n="Premier Knight-Captain's Plate Bracers",q=4,s="wrist",l=65,st={sr=13,st=21,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272791"]={id=272791,n="Premier Knight-Captain's Plate Girdle",q=4,s="waist",l=65,st={sr=17,ag=10,st=26,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272792"]={id=272792,n="Premier Knight-Champion's Plate Boots",q=4,s="feet",l=65,st={sr=13,ag=11,st=28,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272793"]={id=272793,n="Premier Lieutenant Commander's Plate Gauntlets",q=4,s="hands",l=65,st={sr=14,ag=14,st=26,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Battlegear",c={"WARRIOR"}}
+I["272794"]={id=272794,n="Premier Dreadweave Boots",q=3,s="feet",l=60,st={st=19,["in"]=7,hl=14,sp=14,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272795"]={id=272795,n="Premier Dreadweave Bracers",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272796"]={id=272796,n="Premier Dreadweave Gloves",q=3,s="hands",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272797"]={id=272797,n="Premier Dreadweave Belt",q=3,s="waist",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272800"]={id=272800,n="Premier Dreadweave Robe",q=3,s="chest",l=60,st={st=25,["in"]=9,hl=18,sp=18,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272801"]={id=272801,n="Premier Dreadweave Mantle",q=3,s="shoulder",l=60,st={st=19,["in"]=12,hl=9,sp=9,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Threads",c={"WARLOCK"}}
+I["272802"]={id=272802,n="Premier Field Marshal's Dreadweave Coronal",q=4,s="head",l=65,st={st=34,["in"]=20,hl=16,sp=16,ar=81,ba=40},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272803"]={id=272803,n="Premier Marshal's Dreadweave Leggings",q=4,s="legs",l=65,st={st=34,["in"]=20,hl=18,sp=18,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272804"]={id=272804,n="Premier Marshal's Dreadweave Shoulders",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=14,sp=14,cr=0.5,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272805"]={id=272805,n="Premier Field Marshal's Dreadweave Robe",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=23,sp=23,cr=0.5,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272806"]={id=272806,n="Premier Knight-Captain's Dreadweave Cuffs",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272807"]={id=272807,n="Premier Knight-Champion's Dreadweave Boots",q=4,s="feet",l=65,st={st=26,["in"]=12,hl=18,sp=18,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272808"]={id=272808,n="Premier Lieutenant Commander's Dreadweave Gloves",q=4,s="hands",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Threads",c={"WARLOCK"}}
+I["272809"]={id=272809,n="Premier Knight-Captain's Dreadweave Sash",q=4,s="waist",l=65,st={st=26,["in"]=17,hl=12,sp=12,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"WARLOCK"}}
+I["272810"]={id=272810,n="Premier Voidcloth Boots",q=3,s="feet",l=60,st={st=18,["in"]=11,hl=14,sp=14,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272811"]={id=272811,n="Premier Voidcloth Cuffs",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272812"]={id=272812,n="Premier Voidcloth Gloves",q=3,s="hands",l=60,st={st=19,["in"]=12,hl=8,sp=8,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272813"]={id=272813,n="Premier Voidcloth Cord",q=3,s="waist",l=60,st={st=19,["in"]=13,hl=7,sp=7,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272814"]={id=272814,n="Premier Voidcloth Diadem",q=3,s="head",l=60,st={st=25,["in"]=15,hl=11,sp=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272815"]={id=272815,n="Premier Voidcloth Leggings",q=3,s="legs",l=60,st={st=25,["in"]=13,hl=14,sp=14,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272816"]={id=272816,n="Premier Voidcloth Robes",q=3,s="chest",l=60,st={st=26,["in"]=11,hl=14,sp=14,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272817"]={id=272817,n="Premier Voidcloth Amice",q=3,s="shoulder",l=60,st={st=19,["in"]=12,hl=11,sp=11,ar=64},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Raiment",c={"PRIEST"}}
+I["272818"]={id=272818,n="Premier Field Marshal's Voidcloth Headdress",q=4,s="head",l=65,st={st=34,["in"]=17,hl=19,sp=19,cr=0.5,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272819"]={id=272819,n="Premier Marshal's Voidcloth Pants",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=18,sp=18,cr=0.5,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272820"]={id=272820,n="Premier Marshal's Voidcloth Mantle",q=4,s="shoulder",l=65,st={st=26,["in"]=14,hl=16,sp=16,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272821"]={id=272821,n="Premier Field Marshal's Voidcloth Vestments",q=4,s="chest",l=65,st={st=34,["in"]=16,hl=21,sp=21,ar=100,ba=40},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272822"]={id=272822,n="Premier Knight-Captain's Voidcloth Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272823"]={id=272823,n="Premier Knight-Champion's Voidcloth Sandals",q=4,s="feet",l=65,st={st=26,["in"]=13,hl=19,sp=19,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272824"]={id=272824,n="Premier Lieutenant Commander's Voidcloth Gloves",q=4,s="hands",l=65,st={st=26,["in"]=15,hl=14,sp=14,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Raiment",c={"PRIEST"}}
+I["272825"]={id=272825,n="Premier Knight-Captain's Voidcloth Sash",q=4,s="waist",l=65,st={st=26,["in"]=17,hl=11,sp=11,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["272828"]={id=272828,n="Premier Plate Wristguards",q=3,s="wrist",l=60,st={sr=9,st=15,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["272830"]={id=272830,n="Premier Chainmail Armguards",q=3,s="wrist",l=60,st={st=15,["in"]=7,ap=8,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"HUNTER"}}
+I["272834"]={id=272834,n="Premier Dreamhide Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272835"]={id=272835,n="Premier Lunarhide Armsplints",q=3,s="wrist",l=60,st={st=15,["in"]=7,hl=5,sp=5,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["272838"]={id=272838,n="Premier Grand Marshal's Aegis",q=4,s="oh",l=65,st={sr=9,st=21,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1,wt=7,h=3}
+I["272839"]={id=272839,n="Premier Grand Marshal's Handaxe",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=1,h=2}
+I["272840"]={id=272840,n="Premier Grand Marshal's Sunderer",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=1,h=4}
+I["272841"]={id=272841,n="Premier Grand Marshal's Bullseye",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=1}
+I["272842"]={id=272842,n="Premier Grand Marshal's Repeater",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=2}
+I["272843"]={id=272843,n="Premier Grand Marshal's Dirk",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=2,h=2}
+I["272844"]={id=272844,n="Premier Grand Marshal's Right Hand Blade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=3,h=1}
+I["272845"]={id=272845,n="Premier Grand Marshal's Left Hand Blade",q=4,s="oh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=3,h=3}
+I["272846"]={id=272846,n="Premier Grand Marshal's Hand Cannon",q=4,s="relic",l=65,st={st=6,ap=32},src="PvP reward",g="PvP",pvp=1,rt=3}
+I["272847"]={id=272847,n="Premier Grand Marshal's Punisher",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=4,h=2}
+I["272848"]={id=272848,n="Premier Grand Marshal's Battle Hammer",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=4,h=4}
+I["272849"]={id=272849,n="Premier Grand Marshal's Glaive",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=6,h=4}
+I["272850"]={id=272850,n="Premier Grand Marshal's Stave",q=4,s="mh",l=65,st={st=36,["in"]=20,hl=94,sp=94},src="PvP reward",g="PvP",pvp=1,wt=8,h=4}
+I["272851"]={id=272851,n="Premier Grand Marshal's Claymore",q=4,s="mh",l=65,st={sr=23,st=35,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=4}
+I["272852"]={id=272852,n="Premier Luminous Breastplate",q=3,s="chest",l=60,st={st=26,["in"]=7,hl=22,sp=7,ar=627,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["272853"]={id=272853,n="Premier Luminous Leggings",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=22,sp=7,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["272854"]={id=272854,n="Premier Luminous Headguard",q=3,s="head",l=60,st={st=25,["in"]=9,hl=24,sp=8,ar=509,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["272855"]={id=272855,n="Premier Luminous Shoulders",q=3,s="shoulder",l=60,st={st=19,["in"]=4,hl=18,sp=6,ar=470,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["272856"]={id=272856,n="Premier Grand Marshal's Mageblade",q=4,s="mh",l=65,st={st=8,["in"]=7,hl=94,sp=94,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=2,h=1}
+I["272857"]={id=272857,n="Premier Grand Marshal's Warhammer",q=4,s="mh",l=65,st={st=12,["in"]=7,hl=176,sp=58,mp=5},src="PvP reward",g="PvP",pvp=1,wt=4,h=1}
+I["272858"]={id=272858,n="Premier Grand Marshal's Demolisher",q=4,s="mh",l=65,st={sr=15,st=25,["in"]=24,hl=24,sp=24},src="PvP reward",g="PvP",pvp=1,wt=4,h=4}
+I["272859"]={id=272859,n="Premier Grand Marshal's Swiftblade",q=4,s="mh",l=65,st={st=2,ap=24,cr=1.0},src="PvP reward",g="PvP",pvp=1,wt=9,h=2}
 I["272957"]={id=272957,n="Theramore Shoulderguards",q=4,s="shoulder",l=65,st={st=12,["in"]=27,hl=16,sp=16,ar=312},src="Reputation: Theramore Expeditionary Force Exalted",g="Reputation",f=1,a=3,r={holy=10,shock=2}}
 I["272958"]={id=272958,n="Darkspear Shoulderguards",q=4,s="shoulder",l=65,st={st=12,["in"]=27,hl=16,sp=16,ar=312},src="Vendor: Creeg Bothunk (The Barrens)",g="Vendors",f=2,a=3,r={holy=11,shock=3}}
-I["273327"]={id=273327,n="Premier Knight-Captain's Luminous Armguards",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=323},src="PvP reward",g="PvP",pvp=1,a=4}
-I["273328"]={id=273328,n="Premier Knight-Captain's Luminous Belt",q=4,s="waist",l=65,st={st=26,["in"]=11,hl=24,sp=8,ar=415,mp=4},src="PvP reward",g="PvP",pvp=1,a=4}
-I["273329"]={id=273329,n="Premier Lieutenant Commander's Luminous Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=8,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273330"]={id=273330,n="Premier Knight-Champion's Luminous Boots",q=4,s="feet",l=65,st={st=26,["in"]=11,hl=26,sp=8,ar=507,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273331"]={id=273331,n="Premier Field Marshal's Luminous Chestplate",q=4,s="chest",l=65,st={st=33,["in"]=13,hl=33,sp=11,cr=0.5,ar=738,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273332"]={id=273332,n="Premier Field Marshal's Luminous Faceguard",q=4,s="head",l=65,st={st=34,["in"]=15,hl=29,sp=10,ar=599,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273333"]={id=273333,n="Premier Marshal's Luminous Legplates",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=33,sp=11,cr=0.5,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273334"]={id=273334,n="Premier Marshal's Luminous Pauldrons",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=24,sp=8,ar=553,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis"}
-I["273363"]={id=273363,n="Premier Luminous Gauntlets",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["273364"]={id=273364,n="Premier Luminous Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=274},src="PvP reward",g="PvP",pvp=1,a=4}
-I["273365"]={id=273365,n="Premier Luminous Sabatons",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=22,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis"}
-I["273366"]={id=273366,n="Premier Luminous Cinch",q=3,s="waist",l=60,st={st=19,["in"]=7,hl=13,sp=4,ar=353,mp=4},src="PvP reward",g="PvP",pvp=1,a=4}
-I["273908"]={id=273908,n="Justice Leggings",q=4,s="legs",l=60,st={sr=18,st=19,["in"]=17,hl=8,sp=8,cr=1.0,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",r={dungeon=7,ehp=11,threat=4,custom=12,ret=8,retshock=7}}
-I["273909"]={id=273909,n="Justice Gauntlets",q=4,s="hands",l=60,st={sr=12,st=14,["in"]=11,hl=13,sp=13,hi=0.9,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",r={dungeon=3,threat=2,ret=1,retshock=1,shock=5}}
-I["273910"]={id=273910,n="Justice Spaulders",q=4,s="shoulder",l=60,st={sr=15,st=11,["in"]=11,hl=10,sp=10,hi=0.9,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",r={dungeon=2,threat=10,ret=1,retshock=1}}
-I["273911"]={id=273911,n="Justice Greaves",q=4,s="feet",l=60,st={sr=14,st=10,["in"]=9,hl=11,sp=11,cr=1.0,ar=470},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",r={dungeon=6,threat=3,ret=4,retshock=2,shock=4}}
-I["273912"]={id=273912,n="Justice Legplates",q=4,s="legs",l=60,st={st=19,["in"]=16,hl=31,sp=10,sv=13,cr=1.0,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",r={dungeon=6,ehp=12,threat=9,custom=13,holy=5,shock=12}}
-I["273913"]={id=273913,n="Justice Gloves",q=4,s="hands",l=60,st={st=14,["in"]=21,hl=24,sp=8,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",r={dungeon=4,ehp=15,threat=15,holy=13}}
-I["273914"]={id=273914,n="Justice Epaulets",q=4,s="shoulder",l=60,st={st=14,["in"]=10,hl=20,sp=6,sv=9,cr=1.0,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",r={dungeon=6,threat=14,holy=5}}
-I["273915"]={id=273915,n="Justice Treads",q=4,s="feet",l=60,st={st=13,["in"]=11,hl=18,sp=6,cr=1.0,ar=470,mp=5,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",r={dungeon=2,ehp=13,threat=7,custom=14,ret=12,retshock=9,holy=2,shock=1}}
-I["273916"]={id=273916,n="Justice Legguards",q=4,s="legs",l=60,st={st=23,["in"]=21,hl=11,sp=11,hi=1.2,df=7,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",r={dungeon=2,ehp=5,threat=2,custom=7,ret=4,retshock=5,shock=10,avoid=9}}
-I["273917"]={id=273917,n="Justice Handguards",q=4,s="hands",l=60,st={st=18,["in"]=13,hl=18,sp=18,df=5,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",r={dungeon=1,ehp=2,threat=1,custom=9,shock=8,avoid=13}}
-I["273918"]={id=273918,n="Justice Pauldrons",q=4,s="shoulder",l=60,st={st=19,["in"]=13,hl=11,sp=11,df=5,bv=11,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",r={dungeon=1,ehp=4,threat=8,custom=5,avoid=13}}
-I["273919"]={id=273919,n="Justice Sabatons",q=4,s="feet",l=60,st={st=19,["in"]=13,hl=11,sp=11,ex=0.7,df=5,ar=470,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",r={dungeon=4,ehp=2,threat=1,custom=2,ret=6,retshock=7,shock=14,avoid=5}}
-I["274226"]={id=274226,n="Premier Scaled Sabatons",q=3,s="feet",l=60,st={sr=10,st=19,["in"]=7,hl=7,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274227"]={id=274227,n="Premier Scaled Gauntlets",q=3,s="hands",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274228"]={id=274228,n="Premier Scaled Cinch",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=7,ar=353},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274229"]={id=274229,n="Premier Scaled Armsplints",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=274},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274230"]={id=274230,n="Premier Scaled Breastplate",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=11,cr=0.5,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274231"]={id=274231,n="Premier Scaled Headguard",q=3,s="head",l=60,st={sr=11,st=25,["in"]=7,hl=7,sp=7,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274232"]={id=274232,n="Premier Scaled Leggings",q=3,s="legs",l=60,st={sr=13,st=25,hl=7,sp=7,cr=0.5,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274233"]={id=274233,n="Premier Scaled Shoulders",q=3,s="shoulder",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication"}
-I["274234"]={id=274234,n="Premier Legionnaire's Scaled Armguards",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=323},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274235"]={id=274235,n="Premier Legionnaire's Scaled Belt",q=4,s="waist",l=65,st={sr=17,st=26,["in"]=10,ar=415},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274236"]={id=274236,n="Premier Champion's Scaled Gloves",q=4,s="hands",l=65,st={sr=13,st=26,["in"]=7,hl=7,sp=7,cr=0.5,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274237"]={id=274237,n="Premier Centurion's Scaled Boots",q=4,s="feet",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274238"]={id=274238,n="Premier Warlord's Scaled Chestplate",q=4,s="chest",l=65,st={sr=15,st=34,["in"]=12,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274239"]={id=274239,n="Premier Warlord's Scaled Faceguard",q=4,s="head",l=65,st={sr=12,st=34,["in"]=8,hl=14,sp=14,cr=1.0,ar=599},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274240"]={id=274240,n="Premier General's Scaled Legplates",q=4,s="legs",l=65,st={sr=15,st=34,hl=14,sp=14,cr=1.0,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274241"]={id=274241,n="Premier General's Scaled Pauldrons",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication"}
-I["274244"]={id=274244,n="Premier Lamellar Breastplate",q=3,s="chest",l=60,st={st=26,["in"]=7,hl=22,sp=7,ar=627,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274245"]={id=274245,n="Premier Lamellar Leggings",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=22,sp=7,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274246"]={id=274246,n="Premier Lamellar Headguard",q=3,s="head",l=60,st={st=25,["in"]=9,hl=24,sp=8,ar=509,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274247"]={id=274247,n="Premier Lamellar Shoulders",q=3,s="shoulder",l=60,st={st=19,["in"]=4,hl=18,sp=6,ar=470,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274248"]={id=274248,n="Premier Legionnaire's Lamellar Armguards",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=323},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274249"]={id=274249,n="Premier Legionnaire's Lamellar Belt",q=4,s="waist",l=65,st={st=26,["in"]=11,hl=24,sp=8,ar=415,mp=4},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274250"]={id=274250,n="Premier Champion's Lamellar Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=8,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274251"]={id=274251,n="Premier Centurion's Lamellar Boots",q=4,s="feet",l=65,st={st=26,["in"]=11,hl=26,sp=8,ar=507,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274252"]={id=274252,n="Premier Warlord's Lamellar Chestplate",q=4,s="chest",l=65,st={st=33,["in"]=13,hl=33,sp=11,cr=0.5,ar=738,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274253"]={id=274253,n="Premier Warlord's Lamellar Faceguard",q=4,s="head",l=65,st={st=34,["in"]=15,hl=29,sp=10,ar=599,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274254"]={id=274254,n="Premier General's Lamellar Legplates",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=33,sp=11,cr=0.5,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274255"]={id=274255,n="Premier General's Lamellar Pauldrons",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=24,sp=8,ar=553,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis"}
-I["274256"]={id=274256,n="Premier Lamellar Gauntlets",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274257"]={id=274257,n="Premier Lamellar Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=274},src="PvP reward",g="PvP",pvp=1,a=4}
-I["274258"]={id=274258,n="Premier Lamellar Sabatons",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=22,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis"}
-I["274259"]={id=274259,n="Premier Lamellar Cinch",q=3,s="waist",l=60,st={st=19,["in"]=7,hl=13,sp=4,ar=353,mp=4},src="PvP reward",g="PvP",pvp=1,a=4}
+I["273324"]={id=273324,n="Premier Mortarplate Girdle",q=3,s="waist",l=60,st={sr=12,ag=7,st=19,ar=353},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["273325"]={id=273325,n="Premier Plate Girdle",q=3,s="waist",l=60,st={sr=12,ag=7,st=19,ar=353},src="PvP reward",g="PvP",pvp=1,a=4,c={"WARRIOR"}}
+I["273327"]={id=273327,n="Premier Knight-Captain's Luminous Armguards",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["273328"]={id=273328,n="Premier Knight-Captain's Luminous Belt",q=4,s="waist",l=65,st={st=26,["in"]=11,hl=24,sp=8,ar=415,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["273329"]={id=273329,n="Premier Lieutenant Commander's Luminous Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=8,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273330"]={id=273330,n="Premier Knight-Champion's Luminous Boots",q=4,s="feet",l=65,st={st=26,["in"]=11,hl=26,sp=8,ar=507,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273331"]={id=273331,n="Premier Field Marshal's Luminous Chestplate",q=4,s="chest",l=65,st={st=33,["in"]=13,hl=33,sp=11,cr=0.5,ar=738,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273332"]={id=273332,n="Premier Field Marshal's Luminous Faceguard",q=4,s="head",l=65,st={st=34,["in"]=15,hl=29,sp=10,ar=599,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273333"]={id=273333,n="Premier Marshal's Luminous Legplates",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=33,sp=11,cr=0.5,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273334"]={id=273334,n="Premier Marshal's Luminous Pauldrons",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=24,sp=8,ar=553,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Field Marshal's Aegis",c={"PALADIN"}}
+I["273336"]={id=273336,n="Premier Centurion's Mail Boots",q=4,s="feet",l=65,st={st=21,["in"]=10,hl=10,sp=10,cr=1.0,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273337"]={id=273337,n="Premier Champion's Mail Gauntlets",q=4,s="hands",l=65,st={st=26,["in"]=14,hl=16,sp=16,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273338"]={id=273338,n="Premier Legionnaire's Mail Waistband",q=4,s="waist",l=65,st={st=28,["in"]=18,hl=14,sp=14,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273339"]={id=273339,n="Premier Legionnaire's Mail Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273340"]={id=273340,n="Premier Warlord's Mail Armor",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273341"]={id=273341,n="Premier Warlord's Mail Helm",q=4,s="head",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273342"]={id=273342,n="Premier General's Mail Leggings",q=4,s="legs",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273343"]={id=273343,n="Premier General's Mail Spaulders",q=4,s="shoulder",l=65,st={st=28,["in"]=12,hl=14,sp=14,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Thunderfist",c={"SHAMAN"}}
+I["273344"]={id=273344,n="Premier Centurion's Ringmail Boots",q=4,s="feet",l=65,st={st=21,["in"]=14,hl=31,sp=10,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273345"]={id=273345,n="Premier Champion's Ringmail Gauntlets",q=4,s="hands",l=65,st={st=26,["in"]=10,hl=26,sp=8,sv=11,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273346"]={id=273346,n="Premier Legionnaire's Ringmail Waistband",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273347"]={id=273347,n="Premier Legionnaire's Ringmail Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273348"]={id=273348,n="Premier Warlord's Ringmail Armor",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=31,sp=10,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273349"]={id=273349,n="Premier Warlord's Ringmail Helm",q=4,s="head",l=65,st={st=37,["in"]=11,hl=33,sp=11,sv=10,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273350"]={id=273350,n="Premier General's Ringmail Leggings",q=4,s="legs",l=65,st={st=34,["in"]=14,hl=31,sp=10,cr=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273351"]={id=273351,n="Premier General's Ringmail Spaulders",q=4,s="shoulder",l=65,st={st=26,["in"]=13,hl=22,sp=7,sv=9,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Warlord's Wartide",c={"SHAMAN"}}
+I["273352"]={id=273352,n="Premier Linked Girdle",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=8,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273353"]={id=273353,n="Premier Mail Wristguards",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273355"]={id=273355,n="Premier Ringmail Walkers",q=3,s="feet",l=60,st={st=17,["in"]=10,hl=15,sp=5,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273356"]={id=273356,n="Premier Ringmail Helm",q=3,s="head",l=60,st={st=26,["in"]=8,hl=22,sp=7,sv=8,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273357"]={id=273357,n="Premier Ringmail Chestpiece",q=3,s="chest",l=60,st={st=25,["in"]=11,hl=22,sp=7,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273358"]={id=273358,n="Premier Ringmail Vices",q=3,s="hands",l=60,st={st=19,["in"]=7,hl=15,sp=5,sv=6,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273359"]={id=273359,n="Premier Ringmail Legguards",q=3,s="legs",l=60,st={st=25,["in"]=11,hl=22,sp=7,cr=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273360"]={id=273360,n="Premier Ringmail Pauldrons",q=3,s="shoulder",l=60,st={st=19,["in"]=9,hl=15,sp=5,sv=6,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Champion's Wartide",c={"SHAMAN"}}
+I["273361"]={id=273361,n="Premier Ringmail Wristguards",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273362"]={id=273362,n="Premier Ringmail Girdle",q=3,s="waist",l=60,st={st=19,["in"]=8,hl=15,sp=5,sv=8,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273363"]={id=273363,n="Premier Luminous Gauntlets",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["273364"]={id=273364,n="Premier Luminous Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["273365"]={id=273365,n="Premier Luminous Sabatons",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=22,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Lieutenant Commander's Aegis",c={"PALADIN"}}
+I["273366"]={id=273366,n="Premier Luminous Cinch",q=3,s="waist",l=60,st={st=19,["in"]=7,hl=13,sp=4,ar=353,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["273367"]={id=273367,n="Premier Kodohide Waistband",q=3,s="waist",l=60,st={st=19,["in"]=10,hl=11,sp=4,sv=8,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273368"]={id=273368,n="Premier Lunarhide Gloves",q=3,s="hands",l=60,st={st=21,["in"]=8,hl=7,sp=7,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["273369"]={id=273369,n="Premier Lunarhide Girdle",q=3,s="waist",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273370"]={id=273370,n="Premier Lunarhide Footwraps",q=3,s="feet",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["273371"]={id=273371,n="Premier Lunarhide Tunic",q=3,s="chest",l=60,st={st=26,["in"]=11,hl=9,sp=9,cr=0.5,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Wildhide",c={"DRUID"}}
+I["273372"]={id=273372,n="Premier Mail Girdle",q=3,s="waist",l=60,st={st=20,["in"]=9,hl=9,sp=9,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["273373"]={id=273373,n="Premier Dreamhide Leggings",q=3,s="legs",l=60,st={st=26,["in"]=12,hl=20,sp=7,sv=4,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273374"]={id=273374,n="Premier Dreamhide Headguard",q=3,s="head",l=60,st={st=26,["in"]=9,hl=24,sp=8,sv=6,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273375"]={id=273375,n="Premier Dreamhide Shoulders",q=3,s="shoulder",l=60,st={st=20,["in"]=8,hl=15,sp=5,sv=4,ar=127},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273377"]={id=273377,n="Premier Dreamhide Gloves",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=11,sp=4,sv=7,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273378"]={id=273378,n="Premier Dreamhide Girdle",q=3,s="waist",l=60,st={st=19,["in"]=10,hl=11,sp=4,sv=8,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273379"]={id=273379,n="Premier Dreamhide Footwraps",q=3,s="feet",l=60,st={st=19,["in"]=12,hl=11,sp=4,sv=4,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273380"]={id=273380,n="Premier Dreamhide Tunic",q=3,s="chest",l=60,st={st=26,["in"]=9,hl=33,sp=11,sv=7,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Lieutenant Commander's Refuge",c={"DRUID"}}
+I["273381"]={id=273381,n="Premier Wyrmhide Armguards",q=3,s="wrist",l=60,st={st=15,["in"]=7,hl=5,sp=5,ar=74},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273382"]={id=273382,n="Premier Wyrmhide Gauntlets",q=3,s="hands",l=60,st={st=21,["in"]=8,hl=7,sp=7,ar=106},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273383"]={id=273383,n="Premier Wyrmhide Treads",q=3,s="feet",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=116},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273384"]={id=273384,n="Premier Wyrmhide Chestpiece",q=3,s="chest",l=60,st={st=26,["in"]=11,hl=9,sp=9,cr=0.5,ar=169},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273385"]={id=273385,n="Premier Wyrmhide Leggings",q=3,s="legs",l=60,st={st=26,["in"]=11,hl=9,sp=9,cr=0.5,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273386"]={id=273386,n="Premier Wyrmhide Headguard",q=3,s="head",l=60,st={st=26,["in"]=14,hl=9,sp=9,ar=137},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273387"]={id=273387,n="Premier Wyrmhide Shoulders",q=3,s="shoulder",l=60,st={st=20,["in"]=8,hl=7,sp=7,ar=127,ba=50},src="PvP reward",g="PvP",pvp=1,a=2,set="Champion's Wildhide",c={"DRUID"}}
+I["273388"]={id=273388,n="Premier Wyrmhide Waistband",q=3,s="waist",l=60,st={st=20,["in"]=10,hl=7,sp=7,ar=95},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273389"]={id=273389,n="Premier Knight-Captain's Lunarhide Bracers",q=4,s="wrist",l=65,st={st=21,["in"]=10,hl=7,sp=7,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273390"]={id=273390,n="Premier Knight-Captain's Lunarhide Waistguard",q=4,s="waist",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273391"]={id=273391,n="Premier Lieutenant Commander's Lunarhide Gauntlets",q=4,s="hands",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273392"]={id=273392,n="Premier Marshal's Lunarhide Spaulders",q=4,s="shoulder",l=65,st={st=28,["in"]=11,hl=11,sp=11,ar=148,ba=70},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273393"]={id=273393,n="Premier Marshal's Lunarhide Legguards",q=4,s="legs",l=65,st={st=34,["in"]=15,hl=14,sp=14,cr=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273394"]={id=273394,n="Premier Field Marshal's Lunarhide Helmet",q=4,s="head",l=65,st={st=37,["in"]=18,hl=13,sp=13,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273395"]={id=273395,n="Premier Field Marshal's Lunarhide Breastplate",q=4,s="chest",l=65,st={st=34,["in"]=15,hl=14,sp=14,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273396"]={id=273396,n="Premier Knight-Champion's Lunarhide Boots",q=4,s="feet",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Wildhide",c={"DRUID"}}
+I["273397"]={id=273397,n="Premier Knight-Captain's Dreamhide Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273398"]={id=273398,n="Premier Knight-Captain's Dreamhide Waistguard",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=18,sp=6,sv=12,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273399"]={id=273399,n="Premier Lieutenant Commander's Dreamhide Gauntlets",q=4,s="hands",l=65,st={st=26,["in"]=14,hl=22,sp=7,sv=8,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273400"]={id=273400,n="Premier Marshal's Dreamhide Spaulders",q=4,s="shoulder",l=65,st={st=28,["in"]=10,hl=22,sp=7,sv=7,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273401"]={id=273401,n="Premier Marshal's Dreamhide Legguards",q=4,s="legs",l=65,st={st=37,["in"]=14,hl=33,sp=11,sv=5,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273402"]={id=273402,n="Premier Field Marshal's Dreamhide Helmet",q=4,s="head",l=65,st={st=34,["in"]=14,hl=33,sp=11,sv=13,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273403"]={id=273403,n="Premier Field Marshal's Dreamhide Breastplate",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=44,sp=15,sv=8,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273404"]={id=273404,n="Premier Knight-Champion's Dreamhide Boots",q=4,s="feet",l=65,st={st=26,["in"]=14,hl=22,sp=7,sv=8,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Field Marshal's Refuge",c={"DRUID"}}
+I["273405"]={id=273405,n="Premier Warlord's Wyrmhide Hauberk",q=4,s="chest",l=65,st={st=34,["in"]=15,hl=14,sp=14,cr=1.0,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273406"]={id=273406,n="Premier Warlord's Wyrmhide Helmet",q=4,s="head",l=65,st={st=37,["in"]=18,hl=13,sp=13,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273407"]={id=273407,n="Premier General's Wyrmhide Epaulets",q=4,s="shoulder",l=65,st={st=28,["in"]=11,hl=11,sp=11,ar=148,ba=70},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273408"]={id=273408,n="Premier General's Wyrmhide Leggings",q=4,s="legs",l=65,st={st=34,["in"]=15,hl=14,sp=14,cr=1.0,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273409"]={id=273409,n="Premier Legionnaire's Wyrmhide Bracers",q=4,s="wrist",l=65,st={st=21,["in"]=10,hl=7,sp=7,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273410"]={id=273410,n="Premier Centurion's Wyrmhide Boots",q=4,s="feet",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273411"]={id=273411,n="Premier Champion's Wyrmhide Gloves",q=4,s="hands",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Wildhide",c={"DRUID"}}
+I["273412"]={id=273412,n="Premier Legionnaire's Wyrmhide Belt",q=4,s="waist",l=65,st={st=28,["in"]=14,hl=11,sp=11,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273413"]={id=273413,n="Premier Warlord's Kodohide Hauberk",q=4,s="chest",l=65,st={st=34,["in"]=12,hl=44,sp=15,sv=8,ar=197},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273414"]={id=273414,n="Premier Warlord's Kodohide Helmet",q=4,s="head",l=65,st={st=34,["in"]=14,hl=33,sp=11,sv=13,ar=160},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273415"]={id=273415,n="Premier General's Kodohide Epaulets",q=4,s="shoulder",l=65,st={st=28,["in"]=10,hl=22,sp=7,sv=7,ar=148},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273416"]={id=273416,n="Premier General's Kodohide Leggings",q=4,s="legs",l=65,st={st=37,["in"]=14,hl=33,sp=11,sv=5,ar=173},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273417"]={id=273417,n="Premier Legionnaire's Kodohide Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=86},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273418"]={id=273418,n="Premier Centurion's Kodohide Boots",q=4,s="feet",l=65,st={st=26,["in"]=14,hl=22,sp=7,sv=8,ar=136},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273419"]={id=273419,n="Premier Champion's Kodohide Gloves",q=4,s="hands",l=65,st={st=26,["in"]=14,hl=22,sp=7,sv=8,ar=123},src="PvP reward",g="PvP",pvp=1,a=2,set="Warlord's Refuge",c={"DRUID"}}
+I["273420"]={id=273420,n="Premier Legionnaire's Kodohide Belt",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=18,sp=6,sv=12,ar=111},src="PvP reward",g="PvP",pvp=1,a=2,c={"DRUID"}}
+I["273421"]={id=273421,n="Premier Field Marshal's Mooncloth Headdress",q=4,s="head",l=65,st={st=34,["in"]=14,hl=33,sp=11,sv=13,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273422"]={id=273422,n="Premier Marshal's Mooncloth Pants",q=4,s="legs",l=65,st={st=34,["in"]=17,hl=33,sp=11,sv=8,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273423"]={id=273423,n="Premier Marshal's Mooncloth Mantle",q=4,s="shoulder",l=65,st={st=26,["in"]=10,hl=26,sp=9,sv=10,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273424"]={id=273424,n="Premier Field Marshal's Mooncloth Vestments",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=40,sp=13,sv=9,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273425"]={id=273425,n="Premier Knight-Captain's Mooncloth Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273426"]={id=273426,n="Premier Knight-Champion's Mooncloth Sandals",q=4,s="feet",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273427"]={id=273427,n="Premier Lieutenant Commander's Mooncloth Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=9,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Field Marshal's Investiture",c={"PRIEST"}}
+I["273428"]={id=273428,n="Premier Knight-Captain's Mooncloth Sash",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273429"]={id=273429,n="Premier Centurion's Silken Boots",q=4,s="feet",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=69},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273430"]={id=273430,n="Premier Legionnaire's Silken Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=44},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273431"]={id=273431,n="Premier Champion's Silken Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=9,ar=63},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273432"]={id=273432,n="Premier Legionnaire's Silken Cinch",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=56},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273433"]={id=273433,n="Premier General's Silken Mantle",q=4,s="shoulder",l=65,st={st=26,["in"]=10,hl=26,sp=9,sv=10,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273434"]={id=273434,n="Premier Warlord's Silken Cowl",q=4,s="head",l=65,st={st=34,["in"]=14,hl=33,sp=11,sv=13,ar=81},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273435"]={id=273435,n="Premier Warlord's Silken Robes",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=40,sp=13,sv=9,ar=100},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273436"]={id=273436,n="Premier General's Silken Leggings",q=4,s="legs",l=65,st={st=34,["in"]=17,hl=33,sp=11,sv=8,ar=88},src="PvP reward",g="PvP",pvp=1,a=1,set="Warlord's Investiture",c={"PRIEST"}}
+I["273443"]={id=273443,n="Premier Mooncloth Boots",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=15,sp=5,sv=10,ar=59},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["273444"]={id=273444,n="Premier Mooncloth Cuffs",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273445"]={id=273445,n="Premier Mooncloth Gloves",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=53},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["273447"]={id=273447,n="Premier Mooncloth Leggings",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=24,sp=8,ar=75},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["273448"]={id=273448,n="Premier Mooncloth Robes",q=3,s="chest",l=60,st={st=25,["in"]=10,hl=26,sp=9,sv=6,ar=85},src="PvP reward",g="PvP",pvp=1,a=1,set="Lieutenant Commander's Investiture",c={"PRIEST"}}
+I["273449"]={id=273449,n="Premier Mooncloth Cord",q=3,s="waist",l=60,st={st=19,["in"]=8,hl=18,sp=6,sv=8,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273450"]={id=273450,n="Premier Silken Cuffs",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=37},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["273884"]={id=273884,n="Grovekeeper Trousers",q=4,s="legs",l=60,st={st=20,["in"]=19,hl=21,sp=21,sv=13,ar=162,rN=9},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Eclipse",c={"DRUID"}}
+I["273885"]={id=273885,n="Grovekeeper Grips",q=4,s="hands",l=60,st={st=15,["in"]=14,hl=20,sp=20,ar=115,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Eclipse",c={"DRUID"}}
+I["273886"]={id=273886,n="Grovekeeper Shoulderpads",q=4,s="shoulder",l=60,st={st=14,["in"]=16,hl=13,sp=13,ar=138,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Eclipse",c={"DRUID"}}
+I["273887"]={id=273887,n="Grovekeeper Stompers",q=4,s="feet",l=60,st={st=14,["in"]=12,hl=13,sp=13,sv=11,hi=0.9,ar=127,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Eclipse",c={"DRUID"}}
+I["273888"]={id=273888,n="Grovekeeper Kilt",q=4,s="legs",l=60,st={sr=18,ag=14,st=21,["in"]=16,ar=162,rN=10},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Ferocity",c={"DRUID"}}
+I["273889"]={id=273889,n="Grovekeeper Mitts",q=4,s="hands",l=60,st={sr=12,ag=14,st=15,["in"]=11,ar=115,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Ferocity",c={"DRUID"}}
+I["273890"]={id=273890,n="Grovekeeper Mantle",q=4,s="shoulder",l=60,st={sr=15,ag=8,st=18,["in"]=12,ar=138,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Ferocity",c={"DRUID"}}
+I["273891"]={id=273891,n="Grovekeeper Sandals",q=4,s="feet",l=60,st={sr=11,ag=18,st=14,["in"]=7,ar=127,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Ferocity",c={"DRUID"}}
+I["273892"]={id=273892,n="Grovekeeper Legguards",q=4,s="legs",l=60,st={st=20,["in"]=19,hl=33,sp=11,sv=16,ar=162,rN=9},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Raiment",c={"DRUID"}}
+I["273893"]={id=273893,n="Grovekeeper Handguards",q=4,s="hands",l=60,st={st=15,["in"]=13,hl=14,sp=5,sv=7,cr=1.0,ar=115,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Raiment",c={"DRUID"}}
+I["273894"]={id=273894,n="Grovekeeper Pauldrons",q=4,s="shoulder",l=60,st={st=14,["in"]=12,hl=24,sp=8,sv=11,ar=138,mp=4,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Raiment",c={"DRUID"}}
+I["273895"]={id=273895,n="Grovekeeper Boots",q=4,s="feet",l=60,st={st=14,["in"]=21,hl=24,sp=8,ar=127,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Raiment",c={"DRUID"}}
+I["273896"]={id=273896,n="Grovekeeper Leggings",q=4,s="legs",l=60,st={sr=19,ag=15,st=22,df=7,ar=162,rN=9},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Rage",c={"DRUID"}}
+I["273897"]={id=273897,n="Grovekeeper Gauntlets",q=4,s="hands",l=60,st={sr=15,st=18,ex=0.9,df=7,ar=115,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Rage",c={"DRUID"}}
+I["273898"]={id=273898,n="Grovekeeper Spaulders",q=4,s="shoulder",l=60,st={sr=13,ag=8,st=22,df=7,ar=138,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Rage",c={"DRUID"}}
+I["273899"]={id=273899,n="Grovekeeper Treads",q=4,s="feet",l=60,st={sr=15,st=18,hi=0.7,df=7,ar=127,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grovekeeper Rage",c={"DRUID"}}
+I["273900"]={id=273900,n="Wildstalker's Legguards",q=4,s="legs",l=60,st={ag=20,st=18,["in"]=18,cr=1.0,ar=338,rN=9},src="Crafted: Leatherworking",g="Crafting",a=3,set="Wildstalker Armor",c={"HUNTER"}}
+I["273901"]={id=273901,n="Wildstalker's Gauntlets",q=4,s="hands",l=60,st={ag=13,st=11,["in"]=12,sv=7,cr=1.0,ar=242,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="Wildstalker Armor",c={"HUNTER"}}
+I["273902"]={id=273902,n="Wildstalker's Spaulders",q=4,s="shoulder",l=60,st={ag=17,st=17,["in"]=11,sv=9,ar=290,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="Wildstalker Armor",c={"HUNTER"}}
+I["273903"]={id=273903,n="Wildstalker's Greaves",q=4,s="feet",l=60,st={ag=15,st=11,["in"]=10,sv=12,hi=0.9,ar=266,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="Wildstalker Armor",c={"HUNTER"}}
+I["273904"]={id=273904,n="Manaflare Pants",q=4,s="legs",l=60,st={st=16,["in"]=19,hl=20,sp=20,sv=9,ar=81,rN=9},src="Crafted: Tailoring",g="Crafting",a=1,set="Manaflare Regalia",c={"MAGE"}}
+I["273905"]={id=273905,n="Manaflare Gloves",q=4,s="hands",l=60,st={st=12,["in"]=14,hl=13,sp=13,sv=10,hi=0.9,ar=58,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Manaflare Regalia",c={"MAGE"}}
+I["273906"]={id=273906,n="Manaflare Mantle",q=4,s="shoulder",l=60,st={st=14,["in"]=12,hl=13,sp=13,hi=0.9,ar=70,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Manaflare Regalia",c={"MAGE"}}
+I["273907"]={id=273907,n="Manaflare Boots",q=4,s="feet",l=60,st={st=14,["in"]=11,hl=25,sp=25,ar=64,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Manaflare Regalia",c={"MAGE"}}
+I["273908"]={id=273908,n="Justice Leggings",q=4,s="legs",l=60,st={sr=18,st=19,["in"]=17,hl=8,sp=8,cr=1.0,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",c={"PALADIN"},r={dungeon=7,ehp=11,threat=4,custom=12,ret=8,retshock=7}}
+I["273909"]={id=273909,n="Justice Gauntlets",q=4,s="hands",l=60,st={sr=12,st=14,["in"]=11,hl=13,sp=13,hi=0.9,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",c={"PALADIN"},r={dungeon=3,threat=2,ret=1,retshock=1,shock=6}}
+I["273910"]={id=273910,n="Justice Spaulders",q=4,s="shoulder",l=60,st={sr=15,st=11,["in"]=11,hl=10,sp=10,hi=0.9,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",c={"PALADIN"},r={dungeon=2,threat=10,ret=1,retshock=1}}
+I["273911"]={id=273911,n="Justice Greaves",q=4,s="feet",l=60,st={sr=14,st=10,["in"]=9,hl=11,sp=11,cr=1.0,ar=470},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battlegear",c={"PALADIN"},r={dungeon=6,threat=3,ret=4,retshock=2,shock=4}}
+I["273912"]={id=273912,n="Justice Legplates",q=4,s="legs",l=60,st={st=19,["in"]=16,hl=31,sp=10,sv=13,cr=1.0,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",c={"PALADIN"},r={dungeon=6,ehp=12,threat=9,custom=13,holy=5,shock=12}}
+I["273913"]={id=273913,n="Justice Gloves",q=4,s="hands",l=60,st={st=14,["in"]=21,hl=24,sp=8,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",c={"PALADIN"},r={dungeon=4,ehp=15,threat=15,holy=14}}
+I["273914"]={id=273914,n="Justice Epaulets",q=4,s="shoulder",l=60,st={st=14,["in"]=10,hl=20,sp=6,sv=9,cr=1.0,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",c={"PALADIN"},r={dungeon=6,threat=14,holy=5}}
+I["273915"]={id=273915,n="Justice Treads",q=4,s="feet",l=60,st={st=13,["in"]=11,hl=18,sp=6,cr=1.0,ar=470,mp=5,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Armor",c={"PALADIN"},r={dungeon=2,ehp=13,threat=7,custom=14,ret=12,retshock=9,holy=2,shock=1}}
+I["273916"]={id=273916,n="Justice Legguards",q=4,s="legs",l=60,st={st=23,["in"]=21,hl=11,sp=11,hi=1.2,df=7,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",c={"PALADIN"},r={dungeon=2,ehp=5,threat=2,custom=7,ret=4,retshock=5,shock=10,avoid=9}}
+I["273917"]={id=273917,n="Justice Handguards",q=4,s="hands",l=60,st={st=18,["in"]=13,hl=18,sp=18,df=5,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",c={"PALADIN"},r={dungeon=1,ehp=2,threat=1,custom=9,shock=9,avoid=13}}
+I["273918"]={id=273918,n="Justice Pauldrons",q=4,s="shoulder",l=60,st={st=19,["in"]=13,hl=11,sp=11,df=5,bv=11,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",c={"PALADIN"},r={dungeon=1,ehp=4,threat=8,custom=5,avoid=13}}
+I["273919"]={id=273919,n="Justice Sabatons",q=4,s="feet",l=60,st={st=19,["in"]=13,hl=11,sp=11,ex=0.7,df=5,ar=470,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Justice Battleplate",c={"PALADIN"},r={dungeon=4,ehp=2,threat=1,custom=2,ret=6,retshock=7,shock=14,avoid=5}}
+I["273920"]={id=273920,n="Pants of Conviction",q=4,s="legs",l=60,st={st=20,["in"]=18,hl=15,sp=15,sv=10,cr=1.0,ar=81,rN=9},src="Crafted: Tailoring",g="Crafting",a=1,set="Raiments of Conviction",c={"PRIEST"}}
+I["273921"]={id=273921,n="Gloves of Conviction",q=4,s="hands",l=60,st={st=15,["in"]=11,hl=11,sp=11,ar=58,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Raiments of Conviction",c={"PRIEST"}}
+I["273922"]={id=273922,n="Mantle of Conviction",q=4,s="shoulder",l=60,st={st=14,["in"]=17,hl=13,sp=13,hi=0.9,ar=70,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Raiments of Conviction",c={"PRIEST"}}
+I["273923"]={id=273923,n="Treads of Conviction",q=4,s="feet",l=60,st={st=14,["in"]=12,hl=13,sp=13,sv=11,hi=0.9,ar=64,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Raiments of Conviction",c={"PRIEST"}}
+I["273924"]={id=273924,n="Leggings of Conviction",q=4,s="legs",l=60,st={st=19,["in"]=16,hl=33,sp=11,sv=20,ar=81,rN=9},src="Crafted: Tailoring",g="Crafting",a=1,set="Vestments of Conviction",c={"PRIEST"}}
+I["273925"]={id=273925,n="Handguards of Conviction",q=4,s="hands",l=60,st={st=14,["in"]=12,hl=20,sp=6,sv=11,ar=58,mp=5,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Vestments of Conviction",c={"PRIEST"}}
+I["273926"]={id=273926,n="Pauldrons of Conviction",q=4,s="shoulder",l=60,st={st=15,["in"]=11,hl=32,sp=11,sv=13,ar=70,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Vestments of Conviction",c={"PRIEST"}}
+I["273927"]={id=273927,n="Boots of Conviction",q=4,s="feet",l=60,st={st=14,["in"]=21,hl=24,sp=8,ar=64,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Vestments of Conviction",c={"PRIEST"}}
+I["273928"]={id=273928,n="Grimstitch Pants",q=4,s="legs",l=60,st={sr=16,ag=19,st=19,hi=1.5,ar=162,rN=9},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grimstitch Armor",c={"ROGUE"}}
+I["273929"]={id=273929,n="Grimstitch Gloves",q=4,s="hands",l=60,st={sr=10,ag=13,st=15,cr=1.0,ar=115,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grimstitch Armor",c={"ROGUE"}}
+I["273930"]={id=273930,n="Grimstitch Spaulders",q=4,s="shoulder",l=60,st={sr=9,ag=16,st=16,cr=1.0,ar=138,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grimstitch Armor",c={"ROGUE"}}
+I["273931"]={id=273931,n="Grimstitch Boots",q=4,s="feet",l=60,st={ag=21,st=14,hi=1.1,ar=127,rN=7},src="Crafted: Leatherworking",g="Crafting",a=2,set="Grimstitch Armor",c={"ROGUE"}}
+I["273932"]={id=273932,n="Spiritcaller Leggings",q=4,s="legs",l=60,st={sr=18,ag=12,st=19,["in"]=14,hl=11,sp=11,ar=338,rN=10},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Rage",c={"SHAMAN"}}
+I["273933"]={id=273933,n="Spiritcaller Grips",q=4,s="hands",l=60,st={sr=14,st=15,["in"]=13,hl=12,sp=12,ar=242,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Rage",c={"SHAMAN"}}
+I["273934"]={id=273934,n="Spiritcaller Spaulders",q=4,s="shoulder",l=60,st={sr=14,st=19,["in"]=10,hl=11,sp=11,ar=290,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Rage",c={"SHAMAN"}}
+I["273935"]={id=273935,n="Spiritcaller Treads",q=4,s="feet",l=60,st={sr=14,st=15,["in"]=12,hl=13,sp=13,ar=266,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Rage",c={"SHAMAN"}}
+I["273936"]={id=273936,n="Spiritcaller Pants",q=4,s="legs",l=60,st={st=20,["in"]=19,hl=22,sp=7,sv=12,cr=1.0,ar=338,rN=9},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller",c={"SHAMAN"}}
+I["273937"]={id=273937,n="Spiritcaller Gauntlets",q=4,s="hands",l=60,st={st=14,["in"]=21,hl=24,sp=8,ar=242,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller",c={"SHAMAN"}}
+I["273938"]={id=273938,n="Spiritcaller Epaulets",q=4,s="shoulder",l=60,st={st=15,["in"]=14,hl=24,sp=8,sv=12,ar=290,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller",c={"SHAMAN"}}
+I["273939"]={id=273939,n="Spiritcaller Greaves",q=4,s="feet",l=60,st={st=14,["in"]=12,hl=34,sp=11,sv=11,ar=266,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller",c={"SHAMAN"}}
+I["273940"]={id=273940,n="Demonheart Leggings",q=4,s="legs",l=60,st={st=16,["in"]=19,hl=20,sp=20,sv=10,hi=1.1,ar=81,rN=9},src="Crafted: Tailoring",g="Crafting",a=1,set="Demonheart Raiment",c={"WARLOCK"}}
+I["273941"]={id=273941,n="Demonheart Gloves",q=4,s="hands",l=60,st={st=15,["in"]=13,hl=13,sp=13,cr=1.0,ar=58,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Demonheart Raiment",c={"WARLOCK"}}
+I["273942"]={id=273942,n="Demonheart Spaulders",q=4,s="shoulder",l=60,st={st=13,["in"]=11,hl=13,sp=13,hi=0.9,cr=1.0,ar=70,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Demonheart Raiment",c={"WARLOCK"}}
+I["273943"]={id=273943,n="Demonheart Boots",q=4,s="feet",l=60,st={st=19,["in"]=15,hl=17,sp=17,ar=64,rN=7},src="Crafted: Tailoring",g="Crafting",a=1,set="Demonheart Raiment",c={"WARLOCK"}}
+I["273944"]={id=273944,n="Legplates of Glory",q=4,s="legs",l=60,st={sr=22,ag=15,st=23,hi=0.9,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battlegear of Glory",c={"WARRIOR"}}
+I["273945"]={id=273945,n="Gauntlets of Glory",q=4,s="hands",l=60,st={sr=15,ag=12,st=14,ex=1.1,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battlegear of Glory",c={"WARRIOR"}}
+I["273946"]={id=273946,n="Shoulders of Glory",q=4,s="shoulder",l=60,st={sr=17,ag=11,st=17,ex=0.9,ar=513,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battlegear of Glory",c={"WARRIOR"}}
+I["273947"]={id=273947,n="Greaves of Glory",q=4,s="feet",l=60,st={sr=21,st=13,cr=1.0,ar=470,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battlegear of Glory",c={"WARRIOR"}}
+I["273948"]={id=273948,n="Legguards of Glory",q=4,s="legs",l=60,st={sr=19,st=20,df=10,pa=1.0,ar=598,rN=9},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battleplate of Glory",c={"WARRIOR"}}
+I["273949"]={id=273949,n="Handguards of Glory",q=4,s="hands",l=60,st={sr=14,ag=6,st=20,df=8,ar=427,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battleplate of Glory",c={"WARRIOR"}}
+I["273950"]={id=273950,n="Pauldrons of Glory",q=4,s="shoulder",l=60,st={sr=13,st=21,ex=0.9,df=7,ar=513,rN=6},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battleplate of Glory",c={"WARRIOR"}}
+I["273951"]={id=273951,n="Sabatons of Glory",q=4,s="feet",l=60,st={sr=13,st=20,ex=0.7,df=8,ar=470,rN=7},src="Crafted: Blacksmithing",g="Crafting",a=4,set="Battleplate of Glory",c={"WARRIOR"}}
+I["274176"]={id=274176,n="Premier Scalemail Walkers",q=3,s="feet",l=60,st={st=16,["in"]=7,hl=7,sp=7,cr=0.5,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274177"]={id=274177,n="Premier Flatmail Grips",q=3,s="hands",l=60,st={sr=8,st=19,["in"]=8,hl=8,sp=8,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274178"]={id=274178,n="Premier Scalemail Helm",q=3,s="head",l=60,st={st=25,["in"]=10,hl=14,sp=14,cr=0.5,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274179"]={id=274179,n="Premier Scalemail Chestpiece",q=3,s="chest",l=60,st={st=25,["in"]=11,hl=12,sp=12,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274180"]={id=274180,n="Premier Flatmail Leggings",q=3,s="legs",l=60,st={sr=14,st=25,["in"]=8,dg=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274181"]={id=274181,n="Premier Flatmail Shoulders",q=3,s="shoulder",l=60,st={sr=10,st=19,["in"]=6,hl=7,sp=7,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274182"]={id=274182,n="Premier Flatmail Wristguards",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274183"]={id=274183,n="Premier Knight-Champion's Flatmail Boots",q=4,s="feet",l=65,st={sr=13,st=21,["in"]=10,hl=12,sp=12,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274184"]={id=274184,n="Premier Lieutenant Commander's Flatmail Gauntlets",q=4,s="hands",l=65,st={sr=11,st=26,["in"]=10,hl=14,sp=14,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274185"]={id=274185,n="Premier Knight-Captain's Flatmail Waistband",q=4,s="waist",l=65,st={sr=15,st=26,["in"]=12,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274186"]={id=274186,n="Premier Knight-Captain's Flatmail Bracers",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274187"]={id=274187,n="Premier Field Marshal's Flatmail Armor",q=4,s="chest",l=65,st={sr=16,st=34,["in"]=11,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274188"]={id=274188,n="Premier Field Marshal's Flatmail Helm",q=4,s="head",l=65,st={sr=16,st=34,["in"]=11,cr=1.0,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274189"]={id=274189,n="Premier Marshal's Flatmail Leggings",q=4,s="legs",l=65,st={sr=18,st=34,["in"]=10,dg=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274190"]={id=274190,n="Premier Marshal's Flatmail Spaulders",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Earthshaker",c={"SHAMAN"}}
+I["274192"]={id=274192,n="Premier Flatmail Greaves",q=3,s="feet",l=60,st={sr=8,st=17,["in"]=5,hl=7,sp=7,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274193"]={id=274193,n="Premier Scalemail Vices",q=3,s="hands",l=60,st={st=19,["in"]=10,hl=12,sp=12,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274194"]={id=274194,n="Premier Flatmail Hauberk",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=10,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274195"]={id=274195,n="Premier Scalemail Legguards",q=3,s="legs",l=60,st={st=26,["in"]=8,hl=14,sp=14,cr=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274196"]={id=274196,n="Premier Flatmail Headguard",q=3,s="head",l=60,st={sr=12,st=25,["in"]=10,cr=0.5,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Earthshaker",c={"SHAMAN"}}
+I["274197"]={id=274197,n="Premier Scalemail Pauldrons",q=3,s="shoulder",l=60,st={st=20,["in"]=9,hl=9,sp=9,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Thunderfist",c={"SHAMAN"}}
+I["274198"]={id=274198,n="Premier Knight-Champion's Scalemail Boots",q=4,s="feet",l=65,st={st=21,["in"]=10,hl=10,sp=10,cr=1.0,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274199"]={id=274199,n="Premier Lieutenant Commander's Scalemail Gauntlets",q=4,s="hands",l=65,st={st=26,["in"]=14,hl=16,sp=16,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274200"]={id=274200,n="Premier Knight-Captain's Scalemail Waistband",q=4,s="waist",l=65,st={st=28,["in"]=18,hl=14,sp=14,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274201"]={id=274201,n="Premier Knight-Captain's Scalemail Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=10,hl=12,sp=12,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274202"]={id=274202,n="Premier Field Marshal's Scalemail Armor",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274203"]={id=274203,n="Premier Field Marshal's Scalemail Helm",q=4,s="head",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274204"]={id=274204,n="Premier Marshal's Scalemail Leggings",q=4,s="legs",l=65,st={st=34,["in"]=14,hl=16,sp=16,cr=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274205"]={id=274205,n="Premier Marshal's Scalemail Spaulders",q=4,s="shoulder",l=65,st={st=28,["in"]=12,hl=14,sp=14,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Thunderfist",c={"SHAMAN"}}
+I["274206"]={id=274206,n="Premier Knight-Champion's Linkmail Boots",q=4,s="feet",l=65,st={st=21,["in"]=14,hl=31,sp=10,ar=286},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274207"]={id=274207,n="Premier Lieutenant Commander's Linkmail Gauntlets",q=4,s="hands",l=65,st={st=26,["in"]=10,hl=26,sp=8,sv=11,ar=260},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274208"]={id=274208,n="Premier Knight-Captain's Linkmail Waistband",q=4,s="waist",l=65,st={st=26,["in"]=12,hl=22,sp=7,sv=11,ar=234},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274209"]={id=274209,n="Premier Knight-Captain's Linkmail Bracers",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=182},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274210"]={id=274210,n="Premier Field Marshal's Linkmail Armor",q=4,s="chest",l=65,st={st=34,["in"]=14,hl=31,sp=10,cr=1.0,ar=416},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274211"]={id=274211,n="Premier Field Marshal's Linkmail Helm",q=4,s="head",l=65,st={st=37,["in"]=11,hl=33,sp=11,sv=10,ar=338},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274212"]={id=274212,n="Premier Marshal's Linkmail Leggings",q=4,s="legs",l=65,st={st=34,["in"]=14,hl=31,sp=10,cr=1.0,ar=364},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274213"]={id=274213,n="Premier Marshal's Linkmail Spaulders",q=4,s="shoulder",l=65,st={st=26,["in"]=13,hl=22,sp=7,sv=9,ar=312},src="PvP reward",g="PvP",pvp=1,a=3,set="Field Marshal's Wartide",c={"SHAMAN"}}
+I["274214"]={id=274214,n="Premier Flatmail Girdle",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=8,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274215"]={id=274215,n="Premier Scalemail Wristguards",q=3,s="wrist",l=60,st={st=15,["in"]=6,hl=7,sp=7,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274217"]={id=274217,n="Premier Linkmail Walkers",q=3,s="feet",l=60,st={st=17,["in"]=10,hl=15,sp=5,ar=244},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274218"]={id=274218,n="Premier Linkmail Helm",q=3,s="head",l=60,st={st=26,["in"]=8,hl=22,sp=7,sv=8,ar=288},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274219"]={id=274219,n="Premier Linkmail Chestpiece",q=3,s="chest",l=60,st={st=25,["in"]=11,hl=22,sp=7,cr=0.5,ar=354},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274220"]={id=274220,n="Premier Linkmail Vices",q=3,s="hands",l=60,st={st=19,["in"]=7,hl=15,sp=5,sv=6,ar=221},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274221"]={id=274221,n="Premier Linkmail Legguards",q=3,s="legs",l=60,st={st=25,["in"]=11,hl=22,sp=7,cr=0.5,ar=310},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274222"]={id=274222,n="Premier Linkmail Pauldrons",q=3,s="shoulder",l=60,st={st=19,["in"]=9,hl=15,sp=5,sv=6,ar=266},src="PvP reward",g="PvP",pvp=1,a=3,set="Lieutenant Commander's Wartide",c={"SHAMAN"}}
+I["274223"]={id=274223,n="Premier Linkmail Wristguards",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=155},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274224"]={id=274224,n="Premier Linkmail Girdle",q=3,s="waist",l=60,st={st=19,["in"]=8,hl=15,sp=5,sv=8,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274225"]={id=274225,n="Premier Scalemail Girdle",q=3,s="waist",l=60,st={st=20,["in"]=9,hl=9,sp=9,ar=199},src="PvP reward",g="PvP",pvp=1,a=3,c={"SHAMAN"}}
+I["274226"]={id=274226,n="Premier Scaled Sabatons",q=3,s="feet",l=60,st={sr=10,st=19,["in"]=7,hl=7,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274227"]={id=274227,n="Premier Scaled Gauntlets",q=3,s="hands",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274228"]={id=274228,n="Premier Scaled Cinch",q=3,s="waist",l=60,st={sr=12,st=19,["in"]=7,ar=353},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274229"]={id=274229,n="Premier Scaled Armsplints",q=3,s="wrist",l=60,st={sr=9,st=14,["in"]=5,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274230"]={id=274230,n="Premier Scaled Breastplate",q=3,s="chest",l=60,st={sr=11,st=25,["in"]=11,cr=0.5,ar=627},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274231"]={id=274231,n="Premier Scaled Headguard",q=3,s="head",l=60,st={sr=11,st=25,["in"]=7,hl=7,sp=7,cr=0.5,ar=509},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274232"]={id=274232,n="Premier Scaled Leggings",q=3,s="legs",l=60,st={sr=13,st=25,hl=7,sp=7,cr=0.5,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274233"]={id=274233,n="Premier Scaled Shoulders",q=3,s="shoulder",l=60,st={sr=11,st=19,["in"]=5,hl=7,sp=7,ar=470},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Vindication",c={"PALADIN"}}
+I["274234"]={id=274234,n="Premier Legionnaire's Scaled Armguards",q=4,s="wrist",l=65,st={sr=12,st=20,["in"]=7,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274235"]={id=274235,n="Premier Legionnaire's Scaled Belt",q=4,s="waist",l=65,st={sr=17,st=26,["in"]=10,ar=415},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274236"]={id=274236,n="Premier Champion's Scaled Gloves",q=4,s="hands",l=65,st={sr=13,st=26,["in"]=7,hl=7,sp=7,cr=0.5,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274237"]={id=274237,n="Premier Centurion's Scaled Boots",q=4,s="feet",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=507},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274238"]={id=274238,n="Premier Warlord's Scaled Chestplate",q=4,s="chest",l=65,st={sr=15,st=34,["in"]=12,cr=1.0,ar=738},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274239"]={id=274239,n="Premier Warlord's Scaled Faceguard",q=4,s="head",l=65,st={sr=12,st=34,["in"]=8,hl=14,sp=14,cr=1.0,ar=599},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274240"]={id=274240,n="Premier General's Scaled Legplates",q=4,s="legs",l=65,st={sr=15,st=34,hl=14,sp=14,cr=1.0,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274241"]={id=274241,n="Premier General's Scaled Pauldrons",q=4,s="shoulder",l=65,st={sr=12,st=26,["in"]=8,hl=14,sp=14,ar=553},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Vindication",c={"PALADIN"}}
+I["274244"]={id=274244,n="Premier Lamellar Breastplate",q=3,s="chest",l=60,st={st=26,["in"]=7,hl=22,sp=7,ar=627,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274245"]={id=274245,n="Premier Lamellar Leggings",q=3,s="legs",l=60,st={st=25,["in"]=14,hl=22,sp=7,ar=548},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274246"]={id=274246,n="Premier Lamellar Headguard",q=3,s="head",l=60,st={st=25,["in"]=9,hl=24,sp=8,ar=509,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274247"]={id=274247,n="Premier Lamellar Shoulders",q=3,s="shoulder",l=60,st={st=19,["in"]=4,hl=18,sp=6,ar=470,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274248"]={id=274248,n="Premier Legionnaire's Lamellar Armguards",q=4,s="wrist",l=65,st={st=20,["in"]=12,hl=18,sp=6,ar=323},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274249"]={id=274249,n="Premier Legionnaire's Lamellar Belt",q=4,s="waist",l=65,st={st=26,["in"]=11,hl=24,sp=8,ar=415,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274250"]={id=274250,n="Premier Champion's Lamellar Gloves",q=4,s="hands",l=65,st={st=28,["in"]=12,hl=26,sp=8,ar=461},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274251"]={id=274251,n="Premier Centurion's Lamellar Boots",q=4,s="feet",l=65,st={st=26,["in"]=11,hl=26,sp=8,ar=507,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274252"]={id=274252,n="Premier Warlord's Lamellar Chestplate",q=4,s="chest",l=65,st={st=33,["in"]=13,hl=33,sp=11,cr=0.5,ar=738,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274253"]={id=274253,n="Premier Warlord's Lamellar Faceguard",q=4,s="head",l=65,st={st=34,["in"]=15,hl=29,sp=10,ar=599,mp=5},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274254"]={id=274254,n="Premier General's Lamellar Legplates",q=4,s="legs",l=65,st={st=34,["in"]=18,hl=33,sp=11,cr=0.5,ar=646},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274255"]={id=274255,n="Premier General's Lamellar Pauldrons",q=4,s="shoulder",l=65,st={st=26,["in"]=12,hl=24,sp=8,ar=553,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,set="Warlord's Aegis",c={"PALADIN"}}
+I["274256"]={id=274256,n="Premier Lamellar Gauntlets",q=3,s="hands",l=60,st={st=20,["in"]=9,hl=18,sp=6,ar=392},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274257"]={id=274257,n="Premier Lamellar Armsplints",q=3,s="wrist",l=60,st={st=14,["in"]=9,hl=11,sp=4,ar=274},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
+I["274258"]={id=274258,n="Premier Lamellar Sabatons",q=3,s="feet",l=60,st={st=19,["in"]=10,hl=22,sp=7,ar=431},src="PvP reward",g="PvP",pvp=1,a=4,set="Champion's Aegis",c={"PALADIN"}}
+I["274259"]={id=274259,n="Premier Lamellar Cinch",q=3,s="waist",l=60,st={st=19,["in"]=7,hl=13,sp=4,ar=353,mp=4},src="PvP reward",g="PvP",pvp=1,a=4,c={"PALADIN"}}
 I["274386"]={id=274386,n="Toy Soldier",q=2,s="trinket",l=58,st={h5=16},src="Quest: Soldier's Solace",g="Quests"}
-I["274418"]={id=274418,n="Burrow Barricade",q=3,s="oh",l=58,st={st=15,bv=36,ar=1994,ba=82},src="World drop or unconfirmed source",g="World drops",r={dungeon=14,ehp=8,custom=11,holy=15,shock=15}}
+I["274417"]={id=274417,n="Barkskin Baubles",q=3,s="oh",l=58,st={st=10,hl=22,sp=7,sv=10},src="World drop or unconfirmed source",g="World drops",wt=5,h=3,r={holy=10}}
+I["274418"]={id=274418,n="Burrow Barricade",q=3,s="oh",l=58,st={st=15,bv=36,ar=1994,ba=82},src="World drop or unconfirmed source",g="World drops",wt=7,h=3,r={dungeon=14,ehp=8,custom=11}}
+I["274419"]={id=274419,n="Bear Poking Stick",q=3,s="mh",l=58,st={ag=24,st=9,ap=27},src="Vendor: Dala Fairmaw (Mount Hyjal)",g="Vendors",wt=6,h=4}
+I["274420"]={id=274420,n="Wisepaw Totem",q=3,s="mh",l=58,st={st=19,["in"]=23,hl=66,sp=66},src="World drop or unconfirmed source",g="World drops",wt=8,h=4}
 I["274759"]={id=274759,n="Everlook Pathcarver",q=3,s="trinket",l=55,st={rN=20},src="Vendor: Zippie Fizzbolt (Winterspring)",g="Vendors"}
 I["274760"]={id=274760,n="Everlook Delivery Bot",q=3,s="trinket",l=55,st={rR=20},src="Vendor: Zippie Fizzbolt (Winterspring)",g="Vendors"}
 I["274761"]={id=274761,n="Parachute-Priest Pager",q=3,s="trinket",l=55,st={rS=20},src="Vendor: Zippie Fizzbolt (Winterspring)",g="Vendors"}
 I["274968"]={id=274968,n="Premier Senior Sergeant's Insignia",q=3,s="neck",l=60,st={st=16,sv=7},src="PvP reward",g="PvP",pvp=1}
 I["274969"]={id=274969,n="Premier Master Sergeant's Insignia",q=3,s="neck",l=60,st={st=16,sv=7},src="PvP reward",g="PvP",pvp=1}
 I["275043"]={id=275043,n="Bloodmaster's Ring",q=3,s="finger",l=45,st={st=7,["in"]=6,hl=9,sp=9},src="Quest: Bloodmaster's Ring (Riverglades)",g="Quests"}
+I["275296"]={id=275296,n="Deadwood Boomstick",q=2,s="relic",l=58,st={st=6,ap=8},src="Quest: Deeproar Down",g="Quests",rt=3}
 I["275347"]={id=275347,n="Lichbane",q=2,s="trinket",l=59,st={rA=4,rF=4,rR=4,rN=4,rS=4},src="Quest: Final Death (Mount Hyjal)",g="Quests"}
+I["275437"]={id=275437,n="Premier Silken Sash",q=3,s="waist",l=60,st={st=19,["in"]=8,hl=18,sp=6,sv=8,ar=48},src="PvP reward",g="PvP",pvp=1,a=1,c={"PRIEST"}}
+I["275439"]={id=275439,n="Blunderflame Bone Bow",q=2,s="relic",l=57,st={},src="Quest: Feathers in Flight (Mount Hyjal)",g="Quests",rt=1}
+I["275441"]={id=275441,n="Cremation Longbow",q=2,s="relic",l=57,st={},src="Quest: Feathers in Flight (Mount Hyjal)",g="Quests",rt=1}
 I["275604"]={id=275604,n="Venomspew Gloves",q=3,s="hands",l=58,st={st=19,["in"]=11,ar=52,rN=5},src="Crafted: Tailoring",g="Crafting",a=1}
 I["275605"]={id=275605,n="Venomspew Cord",q=3,s="waist",l=58,st={st=17,["in"]=14,ar=46,rN=6},src="Crafted: Tailoring",g="Crafting",a=1}
 I["275606"]={id=275606,n="Venomspew Footpads",q=3,s="feet",l=58,st={hl=22,sp=22,sv=8,ar=57,rN=8},src="Crafted: Tailoring",g="Crafting",a=1,r={shock=9}}
@@ -1757,13 +3532,14 @@ I["275625"]={id=275625,n="Clutchlord's Grips",q=3,s="hands",l=58,st={sr=7,st=20,
 I["275626"]={id=275626,n="Clutchlord's Support",q=3,s="waist",l=58,st={sr=7,st=21,ar=341,rN=4},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=8,custom=9}}
 I["275627"]={id=275627,n="Clutchlord's Stompers",q=3,s="feet",l=58,st={sr=19,st=10,ar=417,rN=4},src="Crafted: Blacksmithing",g="Crafting",a=4}
 I["275708"]={id=275708,n="Ghansurok Hide Tunic",q=3,s="chest",l=61,st={ag=26,st=11,ar=172,rN=15},src="Quest: Bait the Beast (Mount Hyjal)",g="Quests",a=2}
-I["275711"]={id=275711,n="Chimaera Wing Cape",q=3,s="back",l=61,st={st=10,hl=22,sp=8,ar=43,rN=10},src="Quest: Bait the Beast (Mount Hyjal)",g="Quests",r={holy=8}}
+I["275711"]={id=275711,n="Chimaera Wing Cape",q=3,s="back",l=61,st={st=10,hl=22,sp=8,ar=43,rN=10},src="Quest: Bait the Beast (Mount Hyjal)",g="Quests",r={holy=11}}
 I["275736"]={id=275736,n="Horn of Ve'han",q=3,s="neck",l=61,st={st=10,hi=1.3,df=5},src="Quest: Work Well Done (Mount Hyjal)",g="Quests",r={ehp=5,threat=5,custom=4,ret=5,retshock=5,avoid=6}}
 I["275737"]={id=275737,n="Hermit's Pauldron",q=3,s="shoulder",l=61,st={sv=13,ap=26,hi=1.3,ar=270},src="Quest: Work Well Done (Mount Hyjal)",g="Quests",a=3,r={ret=3,retshock=3}}
 I["275738"]={id=275738,n="Jereman's Bauble",q=3,s="finger",l=61,st={["in"]=11,hl=15,sp=15,sv=7},src="Quest: Return to Jereman (Mount Hyjal)",g="Quests",r={dungeon=6,shock=13}}
 I["275739"]={id=275739,n="Wild Wristguards",q=3,s="wrist",l=61,st={sr=14,st=7,sv=7,ar=75},src="Quest: Work Well Done (Mount Hyjal)",g="Quests",a=2}
 I["275740"]={id=275740,n="Ring of Nature's Cycles",q=3,s="finger",l=61,st={hl=20,sp=7,sv=14,h5=9},src="Quest: Work Well Done (Mount Hyjal)",g="Quests",r={holy=15}}
 I["275741"]={id=275741,n="Ketharas' Linked Belt",q=3,s="waist",l=61,st={st=10,["in"]=13,hl=20,sp=20,ar=202},src="Quest: Work Well Done (Mount Hyjal)",g="Quests",a=3,r={shock=5}}
+I["275837"]={id=275837,n="Felflick's Fire Flicker",q=2,s="relic",l=58,st={hl=8,sp=8},src="Quest: A Revenge Now Bitter (Mount Hyjal)",g="Quests",rt=5}
 I["275968"]={id=275968,n="Initiate's Signet of Ferocity",q=3,s="finger",l=63,st={st=10,ap=20,hi=1.0},src="Reputation: The Watchers Friendly",g="Reputation",r={ret=9,retshock=9}}
 I["275969"]={id=275969,n="Initiate's Signet of Brilliance",q=3,s="finger",l=63,st={st=6,hl=8,sp=8,cr=1.0},src="Reputation: The Watchers Friendly",g="Reputation"}
 I["275970"]={id=275970,n="Initiate's Signet of Resolve",q=3,s="finger",l=63,st={st=10,hl=22,sp=7,sv=10},src="Reputation: The Watchers Friendly",g="Reputation",r={holy=11}}
@@ -1780,26 +3556,35 @@ I["275981"]={id=275981,n="Warden's Signet of Ferocity",q=4,s="finger",l=65,st={s
 I["275982"]={id=275982,n="Warden's Signet of Brilliance",q=4,s="finger",l=65,st={st=12,hl=17,sp=17,cr=1.0},src="Reputation: The Watchers Exalted",g="Reputation",r={dungeon=1,threat=6,ret=14,retshock=12,holy=9,shock=1}}
 I["275983"]={id=275983,n="Warden's Signet of Resolve",q=4,s="finger",l=65,st={st=10,hl=37,sp=12,sv=14},src="Reputation: The Watchers Exalted",g="Reputation",r={holy=1}}
 I["275984"]={id=275984,n="Warden's Signet of Vigilance",q=4,s="finger",l=65,st={st=18,ex=1.0,df=8},src="Reputation: The Watchers Exalted",g="Reputation",r={ehp=1,threat=1,custom=1,avoid=3}}
+I["276069"]={id=276069,n="Gravetoll Gavel",q=3,s="mh",l=59,st={st=16,["in"]=21,hl=127,sp=42,sv=13},src="Scholomance · Marduk Blackpool",g="Scholomance",wt=4,h=4,r={shock=12}}
 I["276071"]={id=276071,n="The Black Helm",q=3,s="head",l=59,st={sr=13,st=25,df=8,ar=501},src="Scholomance · Marduk Blackpool · 4.2%",g="Scholomance",p=4.2,k=3363,a=4,r={dungeon=15,ehp=3,threat=11,custom=7,avoid=10}}
-I["276072"]={id=276072,n="Soulwoven Drape",q=3,s="back",l=61,st={st=8,hl=20,sp=7,sv=12,ar=43},src="Scholomance · Vectus · 3%",g="Scholomance",p=3,k=3479,r={holy=6}}
+I["276072"]={id=276072,n="Soulwoven Drape",q=3,s="back",l=61,st={st=8,hl=20,sp=7,sv=12,ar=43},src="Scholomance · Vectus · 3%",g="Scholomance",p=3,k=3479,r={holy=8}}
 I["276073"]={id=276073,n="Band of the Damned",q=3,s="finger",l=61,st={["in"]=11,hl=15,sp=15,sv=6},src="Scholomance · Vectus · 4.4%",g="Scholomance",p=4.4,k=3479,r={dungeon=7,shock=14}}
+I["276332"]={id=276332,n="Abigail's Hope",q=2,s="relic",l=57,st={sr=5,st=6},src="Quest: Wood Remains (Mount Hyjal)",g="Quests",rt=2}
 I["276337"]={id=276337,n="Thaelemaches' Talisman",q=2,s="trinket",l=59,st={ap=18,rF=6,rS=6},src="Quest: Blind Vengeance (Mount Hyjal)",g="Quests",r={ret=13,retshock=14}}
 I["276394"]={id=276394,n="Luxurious Smoking Jacket",q=3,s="chest",l=59,st={["in"]=18,hl=17,sp=17,ar=84,rF=20},src="Stratholme · Ezra Grimm",g="Stratholme",a=1,r={shock=12}}
 I["276395"]={id=276395,n="Grimm's Packing Gloves",q=3,s="hands",l=59,st={st=20,hi=1.0,ar=52},src="Stratholme · Ezra Grimm",g="Stratholme",a=1}
 I["276396"]={id=276396,n="Ezra's Seal of Authenticity",q=3,s="finger",l=59,st={sr=9,st=12,df=3,dg=0.5},src="Stratholme · Ezra Grimm",g="Stratholme",r={ehp=14,custom=9,avoid=7}}
-I["276398"]={id=276398,n="Scarlet Malice",q=3,s="mh",l=60,st={st=10,ap=16},src="Stratholme Living · Malor the Zealous · 31.3%",g="Stratholme Living",p=31.3,k=5772}
+I["276397"]={id=276397,n="Hand of the Zealous",q=3,s="mh",l=60,st={st=22,["in"]=16,hl=68,sp=68,cr=1.0},src="Stratholme Living · Malor the Zealous",g="Stratholme Living",wt=4,h=4,r={ret=5,retshock=4,shock=3}}
+I["276398"]={id=276398,n="Scarlet Malice",q=3,s="mh",l=60,st={st=10,ap=16},src="Stratholme Living · Malor the Zealous · 31.3%",g="Stratholme Living",p=31.3,k=5772,wt=4,h=2}
 I["276399"]={id=276399,n="Plate of the Scarlet Bastion",q=3,s="chest",l=60,st={st=18,hl=35,sp=12,ar=627,mp=7},src="Stratholme Living · Malor the Zealous · 31.4%",g="Stratholme Living",p=31.4,k=5772,a=4,r={dungeon=3,holy=5}}
-I["276404"]={id=276404,n="Masterwork Crimson Hammer",q=3,s="mh",l=60,st={st=10,hl=127,sp=42,sv=10},src="Stratholme Living · Crimson Hammersmith",g="Stratholme Living",r={dungeon=10,ehp=14,threat=9,custom=14,ret=14,retshock=11,holy=2,shock=10}}
-I["276419"]={id=276419,n="Lightcrest Hammer",q=3,s="mh",l=60,st={},src="Stratholme Living · Crimson Hammersmith",g="Stratholme Living"}
+I["276403"]={id=276403,n="Scarlet Bonebreaker",q=3,s="mh",l=60,st={st=23,sv=15,ap=22},src="Stratholme Living · Crimson Hammersmith",g="Stratholme Living",wt=4,h=4}
+I["276404"]={id=276404,n="Masterwork Crimson Hammer",q=3,s="mh",l=60,st={st=10,hl=127,sp=42,sv=10},src="Stratholme Living · Crimson Hammersmith",g="Stratholme Living",wt=4,h=1,r={dungeon=10,ehp=14,threat=9,custom=14,holy=2,shock=14}}
+I["276419"]={id=276419,n="Lightcrest Hammer",q=3,s="mh",l=60,st={},src="Stratholme Living · Crimson Hammersmith",g="Stratholme Living",wt=4,h=2}
 I["276434"]={id=276434,n="Black Guard Skullcap",q=3,s="head",l=60,st={st=19,hl=31,sp=10,sv=18,ar=288},src="Stratholme Dead · Black Guard Swordsmith · 33.4%",g="Stratholme Dead",p=33.4,k=3994,a=3}
 I["276455"]={id=276455,n="Swordsmith Mitts",q=3,s="hands",l=60,st={["in"]=8,ar=106,rF=10},src="Stratholme Dead · Black Guard Swordsmith · 31.5%",g="Stratholme Dead",p=31.5,k=3994,a=2}
-I["276456"]={id=276456,n="Plague Defiled Buckler",q=3,s="oh",l=60,st={st=8,hl=13,sp=13,bv=38,ar=2057,rN=10},src="Stratholme Dead · Black Guard Swordsmith · 32%",g="Stratholme Dead",p=32,k=3994,r={dungeon=5,threat=6,ret=10,retshock=9,holy=8,shock=5}}
+I["276456"]={id=276456,n="Plague Defiled Buckler",q=3,s="oh",l=60,st={st=8,hl=13,sp=13,bv=38,ar=2057,rN=10},src="Stratholme Dead · Black Guard Swordsmith · 32%",g="Stratholme Dead",p=32,k=3994,wt=7,h=3,r={dungeon=5,threat=6,shock=13}}
+I["276538"]={id=276538,n="Spiritcaller Kilt",q=4,s="legs",l=60,st={st=20,["in"]=19,hl=27,sp=27,ar=338,rN=9},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Storm",c={"SHAMAN"}}
+I["276539"]={id=276539,n="Spiritcaller Gloves",q=4,s="hands",l=60,st={st=14,["in"]=12,hl=13,sp=13,sv=11,hi=0.9,ar=242,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Storm",c={"SHAMAN"}}
+I["276540"]={id=276540,n="Spiritcaller Mantle",q=4,s="shoulder",l=60,st={st=15,["in"]=13,hl=12,sp=12,cr=1.0,ar=290,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Storm",c={"SHAMAN"}}
+I["276541"]={id=276541,n="Spiritcaller Boots",q=4,s="feet",l=60,st={st=14,["in"]=11,hl=25,sp=25,ar=266,rN=7},src="Crafted: Leatherworking",g="Crafting",a=3,set="The Spiritcaller's Storm",c={"SHAMAN"}}
+I["276632"]={id=276632,n="Wit's Edge",q=3,s="mh",l=65,st={["in"]=4,hl=74,sp=74},src="World drop or unconfirmed source",g="World drops",c={"MAGE"},wt=9,h=1}
 I["276744"]={id=276744,n="Zarla's Snack Pouch",q=3,s="trinket",l=55,st={hl=11,sp=11,rN=13},src="Alcaz Prison · Blazeroar · 32.6%",g="Alcaz Prison",p=32.6,k=4730,r={dungeon=6,threat=7,ret=12,retshock=9,holy=10,shock=3}}
 I["276745"]={id=276745,n="Beastbond Robe",q=3,s="chest",l=55,st={["in"]=16,sv=16,ar=78},src="Alcaz Prison · Blazeroar · 32.7%",g="Alcaz Prison",p=32.7,k=4730,a=1}
 I["276746"]={id=276746,n="Defias Enforcer's Legguards",q=3,s="legs",l=55,st={ag=20,hi=1.0,ar=138,rF=16},src="Alcaz Prison · Blazeroar · 31.8%",g="Alcaz Prison",p=31.8,k=4730,a=2,set="Defias Enforcer's Garb",r={ret=9,retshock=9}}
-I["276754"]={id=276754,n="Sunderbark Vigil",q=3,s="oh",l=55,st={st=12,hl=18,sp=6,bv=34,ar=1898,mp=3},src="Quest: The Dying Ancients (Mount Hyjal)",g="Quests",r={dungeon=4,ret=14,retshock=13,holy=2,shock=7}}
+I["276754"]={id=276754,n="Sunderbark Vigil",q=3,s="oh",l=55,st={st=12,hl=18,sp=6,bv=34,ar=1898,mp=3},src="Quest: The Dying Ancients (Mount Hyjal)",g="Quests",wt=7,h=3,r={dungeon=4,holy=8}}
 I["276877"]={id=276877,n="Brewmancer Nightcap",q=3,s="head",l=55,st={st=12,["in"]=8,ar=64},src="Blackrock Depths · Plugger Spazzring · 23.4%",g="Blackrock Depths",p=23.4,k=2069,a=1}
-I["276879"]={id=276879,n="Backroom Bulwark",q=3,s="oh",l=56,st={st=12,hl=18,sp=6,sv=8,bv=35,ar=1930},src="Blackrock Depths · Phalanx · 23%",g="Blackrock Depths",p=23,k=3769,r={dungeon=9,retshock=15,holy=5,shock=8}}
+I["276879"]={id=276879,n="Backroom Bulwark",q=3,s="oh",l=56,st={st=12,hl=18,sp=6,sv=8,bv=35,ar=1930},src="Blackrock Depths · Phalanx · 23%",g="Blackrock Depths",p=23,k=3769,wt=7,h=3,r={dungeon=9}}
 I["276884"]={id=276884,n="Verek's Loyal Wraps",q=3,s="wrist",l=56,st={hl=20,sp=7,sv=14,ar=35},src="Blackrock Depths · Verek · 30.4%",g="Blackrock Depths",p=30.4,k=3394,a=1,r={holy=14}}
 I["277117"]={id=277117,n="Savage Gladiator Shoulders",q=3,s="shoulder",l=57,st={sr=11,st=16,hi=1.0,ar=254},src="Blackrock Depths · Grizzle · 18.9%",g="Blackrock Depths",p=18.9,k=1221,a=3,set="The Gladiator",r={ret=8,retshock=9}}
 I["277202"]={id=277202,n="Artifact Seeker's Pendant",q=3,s="neck",l=58,st={sr=9,ag=8,st=14},src="Quest: Greater Friend of the Library",g="Quests",r={ehp=4,threat=11,custom=8,avoid=8}}
@@ -1807,56 +3592,73 @@ I["277556"]={id=277556,n="Razza's Heart",q=2,s="trinket",l=60,st={rN=15},src="Wo
 I["277557"]={id=277557,n="Skarr's Broken Gauntlet",q=2,s="trinket",l=60,st={rF=15},src="World drop or unconfirmed source",g="World drops"}
 I["277558"]={id=277558,n="Mushgog's Crown of Thorns",q=2,s="trinket",l=60,st={rS=15},src="World drop or unconfirmed source",g="World drops"}
 I["277559"]={id=277559,n="Shen'dralar Relic",q=3,s="trinket",l=60,st={st=9,rA=7,rF=7,rR=7,rN=7,rS=7},src="Quest: Maul or Nothing!",g="Quests",r={ehp=5,threat=10,custom=8}}
-I["278468"]={id=278468,n="Premier Grand Marshal's Barricade",q=4,s="oh",l=65,st={st=21,["in"]=9,hl=18,sp=6,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1}
-I["278469"]={id=278469,n="Premier High Warlord's Barricade",q=4,s="oh",l=65,st={st=21,["in"]=9,hl=18,sp=6,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1}
+I["278157"]={id=278157,n="Premier Grand Marshal's Tome of Restoration",q=4,s="oh",l=65,st={st=13,["in"]=13,hl=28,sp=9,sv=13},src="PvP reward",g="PvP",pvp=1,wt=5,h=3}
+I["278158"]={id=278158,n="Premier Grand Marshal's Tome of Power",q=4,s="oh",l=65,st={st=15,["in"]=14,hl=18,sp=18},src="PvP reward",g="PvP",pvp=1,wt=5,h=3}
+I["278468"]={id=278468,n="Premier Grand Marshal's Barricade",q=4,s="oh",l=65,st={st=21,["in"]=9,hl=18,sp=6,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1,wt=7,h=3}
+I["278469"]={id=278469,n="Premier High Warlord's Barricade",q=4,s="oh",l=65,st={st=21,["in"]=9,hl=18,sp=6,bv=44,ar=2468},src="PvP reward",g="PvP",pvp=1,wt=7,h=3}
 I["278570"]={id=278570,n="Mardenholde Armbands",q=3,s="wrist",l=63,st={st=10,["in"]=10,hd=15,ar=39},src="World drop or unconfirmed source",g="World drops",a=1,r={shock=4}}
-I["279247"]={id=279247,n="Steadfast Libram",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",r={dungeon=8,ehp=8,threat=8,custom=8,ret=8,retshock=8,holy=8,shock=8,avoid=8}}
-I["279248"]={id=279248,n="Libram of Infusion",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",r={dungeon=9,ehp=9,threat=9,custom=9,ret=9,retshock=9,holy=9,shock=9,avoid=9}}
-I["279252"]={id=279252,n="Elderwild Waistcord",q=4,s="waist",l=65,st={st=21,hl=30,sp=10,sv=18,ar=111},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=10}}
+I["279246"]={id=279246,n="Torch of Light",q=4,s="relic",l=65,st={hl=17,sp=6,sv=11},src="Crafted: Enchanting",g="Crafting",rt=5}
+I["279247"]={id=279247,n="Steadfast Libram",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=7,r={dungeon=8,ehp=8,threat=8,custom=8,ret=8,retshock=8,holy=8,shock=8,avoid=8}}
+I["279248"]={id=279248,n="Libram of Infusion",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=7,r={dungeon=9,ehp=9,threat=9,custom=9,ret=9,retshock=9,holy=9,shock=9,avoid=9}}
+I["279249"]={id=279249,n="Totem of Urgency",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=8}
+I["279250"]={id=279250,n="Idol of Swiftness",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=6}
+I["279251"]={id=279251,n="Idol of the Ursine Twins",q=4,s="relic",l=65,st={},src="Crafted: Enchanting",g="Crafting",rt=6}
+I["279252"]={id=279252,n="Elderwild Waistcord",q=4,s="waist",l=65,st={st=21,hl=30,sp=10,sv=18,ar=111},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=11}}
 I["279253"]={id=279253,n="Outlaw's Collar",q=4,s="head",l=65,st={ag=21,st=31,cr=1.5,ar=160},src="Crafted: Leatherworking",g="Crafting",a=2,r={ret=12,retshock=12}}
 I["279254"]={id=279254,n="Elderwild Pants",q=4,s="legs",l=65,st={st=27,hl=40,sp=13,sv=24,ar=173},src="Crafted: Leatherworking",g="Crafting",a=2,r={holy=9}}
 I["279255"]={id=279255,n="Eternity Pauldrons",q=4,s="shoulder",l=65,st={st=21,hl=30,sp=10,sv=18,ar=312},src="Crafted: Leatherworking",g="Crafting",a=3,r={holy=6}}
 I["279256"]={id=279256,n="Tranquil Wristguards",q=4,s="wrist",l=65,st={sr=16,st=14,["in"]=10,ar=182},src="Crafted: Leatherworking",g="Crafting",a=3,r={ret=13,retshock=13}}
 I["279257"]={id=279257,n="Mourning Handguards",q=4,s="hands",l=65,st={ag=21,st=18,["in"]=14,ar=260},src="Crafted: Leatherworking",g="Crafting",a=3}
-I["279259"]={id=279259,n="Ironwood Blade",q=4,s="mh",l=65,st={sr=8,st=12,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",r={dungeon=14,ehp=8,threat=12,custom=8,ret=10,retshock=13}}
-I["279261"]={id=279261,n="Greenhammer",q=4,s="mh",l=65,st={ag=8,st=12,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",r={dungeon=15,ehp=3,threat=13,custom=3,ret=11,retshock=14,avoid=4}}
-I["279262"]={id=279262,n="Evergreen Shield",q=4,s="oh",l=65,st={st=16,hl=23,sp=8,cr=1.0,bv=44,ar=2468},src="Crafted: Blacksmithing",g="Crafting",r={dungeon=3,ehp=1,threat=1,custom=5,ret=2,retshock=2,holy=1,shock=1}}
+I["279259"]={id=279259,n="Ironwood Blade",q=4,s="mh",l=65,st={sr=8,st=12,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=9,h=2,r={dungeon=14,ehp=8,threat=12,custom=8}}
+I["279260"]={id=279260,n="Forest Defender's Axe",q=4,s="mh",l=65,st={sr=18,st=27,hl=28,sp=28},src="Crafted: Blacksmithing",g="Crafting",wt=1,h=4}
+I["279261"]={id=279261,n="Greenhammer",q=4,s="mh",l=65,st={ag=8,st=12,hi=1.0},src="Crafted: Blacksmithing",g="Crafting",wt=4,h=2,r={dungeon=15,ehp=3,threat=13,custom=3,avoid=4}}
+I["279262"]={id=279262,n="Evergreen Shield",q=4,s="oh",l=65,st={st=16,hl=23,sp=8,cr=1.0,bv=44,ar=2468},src="Crafted: Blacksmithing",g="Crafting",wt=7,h=3,r={dungeon=3,ehp=1,threat=1,custom=5,ret=6,retshock=6,holy=3,shock=5}}
 I["279263"]={id=279263,n="Depleted Thorium Sabatons",q=4,s="feet",l=65,st={sr=14,st=21,sp=21,ar=507},src="Crafted: Blacksmithing",g="Crafting",a=4,r={dungeon=3,ehp=3,threat=2,custom=6,ret=7,retshock=6,shock=8}}
 I["279264"]={id=279264,n="Heavy Thorium Gauntlets",q=4,s="hands",l=65,st={sr=21,st=14,df=12,ar=461},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=1,threat=3,custom=1,avoid=2}}
 I["279265"]={id=279265,n="Azerothium Legplates",q=4,s="legs",l=65,st={sr=24,ag=18,st=27,ar=646},src="Crafted: Blacksmithing",g="Crafting",a=4,r={ehp=4,threat=5,custom=9,ret=13,avoid=13}}
 I["279266"]={id=279266,n="Robes of Fiery Devastation",q=4,s="chest",l=65,st={st=27,["in"]=24,ar=100},src="Crafted: Tailoring",g="Crafting",a=1}
 I["279267"]={id=279267,n="Mana-infused Cord",q=4,s="waist",l=65,st={st=21,sv=18,ar=56},src="Crafted: Tailoring",g="Crafting",a=1}
 I["279268"]={id=279268,n="Rime-encrusted Boots",q=4,s="feet",l=65,st={st=21,sv=18,ar=69},src="Crafted: Tailoring",g="Crafting",a=1}
-I["279269"]={id=279269,n="Fel Cape",q=4,s="back",l=65,st={st=16,cr=1.0,ar=50},src="Crafted: Tailoring",g="Crafting",r={ehp=7,threat=2,custom=8,ret=14,retshock=15,shock=12}}
+I["279269"]={id=279269,n="Fel Cape",q=4,s="back",l=65,st={st=16,cr=1.0,ar=50},src="Crafted: Tailoring",g="Crafting",r={ehp=7,threat=2,custom=8,ret=14}}
+I["279270"]={id=279270,n="Cloak of Earth and Sky",q=4,s="back",l=65,st={st=16,sv=14,ar=50},src="Crafted: Tailoring",g="Crafting",c={"SHAMAN","DRUID"}}
+I["279273"]={id=279273,n="Hyper Deluxe Sniper Rifle Mk XVII",q=4,s="relic",l=65,st={st=8,sv=6},src="Crafted: Engineering",g="Crafting",rt=3}
 I["280009"]={id=280009,n="Titanosaur Scale Pendant",q=3,s="neck",l=63,st={st=10,sv=8,rA=4,rF=4,rR=4,rN=4,rS=4},src="The Shaper's Terrace · Titanosaur · 49.4%",g="The Shaper's Terrace",p=49.4,k=1296}
 I["280010"]={id=280010,n="Gargantuan Wristguards",q=3,s="wrist",l=63,st={st=11,sv=5,ap=20,hi=0.8,ar=287},src="The Shaper's Terrace · Titanosaur · 49.6%",g="The Shaper's Terrace",p=49.6,k=1296,a=4,r={dungeon=14,ehp=9,threat=5,custom=13,ret=5,retshock=5}}
 I["280011"]={id=280011,n="Deeproar Cord",q=3,s="waist",l=63,st={["in"]=12,sv=14,cr=1.0,ar=50},src="The Shaper's Terrace · Titanosaur · 51.2%",g="The Shaper's Terrace",p=51.2,k=1296,a=1}
-I["280012"]={id=280012,n="Talon of Tor'Rel",q=3,s="mh",l=63,st={st=5,ap=16},src="World drop or unconfirmed source",g="World drops"}
+I["280012"]={id=280012,n="Talon of Tor'Rel",q=3,s="mh",l=63,st={st=5,ap=16},src="World drop or unconfirmed source",g="World drops",wt=9,h=2}
 I["280013"]={id=280013,n="Frostfang Mail Vest",q=3,s="chest",l=63,st={st=17,hl=40,sp=13,ar=370,mp=8},src="World drop or unconfirmed source",g="World drops",a=3,r={holy=2}}
-I["280014"]={id=280014,n="Raptorscale Bulwark",q=3,s="oh",l=63,st={sr=12,bv=40,pa=0.6,ar=2153,rN=10},src="World drop or unconfirmed source",g="World drops",r={ret=8,retshock=10,avoid=9}}
+I["280014"]={id=280014,n="Raptorscale Bulwark",q=3,s="oh",l=63,st={sr=12,bv=40,pa=0.6,ar=2153,rN=10},src="World drop or unconfirmed source",g="World drops",wt=7,h=3,r={avoid=9}}
 I["280015"]={id=280015,n="Venomvessel Ring",q=3,s="finger",l=63,st={st=11,sv=9,hi=1.1},src="The Shaper's Terrace · Venomridge · 34%",g="The Shaper's Terrace",p=34,k=2677,r={ret=12,retshock=13}}
 I["280016"]={id=280016,n="Spiderchitin Wrap",q=3,s="chest",l=63,st={sr=18,st=24,ar=176},src="The Shaper's Terrace · Venomridge · 28.8%",g="The Shaper's Terrace",p=28.8,k=2677,a=2}
 I["280017"]={id=280017,n="Octoclaw Chain Boots",q=3,s="feet",l=63,st={ag=11,st=16,["in"]=14,ar=255},src="The Shaper's Terrace · Venomridge · 28.3%",g="The Shaper's Terrace",p=28.3,k=2677,a=3}
+I["280018"]={id=280018,n="Hammer of Thundering Hooves",q=3,s="mh",l=63,st={sr=24,st=17,cr=1.0},src="The Shaper's Terrace · Thunderhoof",g="The Shaper's Terrace",wt=4,h=4}
 I["280019"]={id=280019,n="Dinofrill Casque",q=3,s="head",l=63,st={ag=17,st=24,cr=1.0,ar=301},src="The Shaper's Terrace · Thunderhoof · 32.2%",g="The Shaper's Terrace",p=32.2,k=2126,a=3}
-I["280022"]={id=280022,n="Scaleguard Scimitar",q=3,s="mh",l=63,st={st=8,ap=14,bv=12},src="The Shaper's Terrace · Direhorn Matriarch · 31%",g="The Shaper's Terrace",p=31,k=2556}
+I["280020"]={id=280020,n="Deep Jungle Rifle",q=3,s="relic",l=63,st={st=5,ap=14,hi=0.5},src="The Shaper's Terrace · Thunderhoof",g="The Shaper's Terrace",rt=3}
+I["280021"]={id=280021,n="Tooth of the Matriarch",q=3,s="mh",l=63,st={ag=10,cr=0.5,rN=7},src="The Shaper's Terrace · Direhorn Matriarch",g="The Shaper's Terrace",wt=2,h=2}
+I["280022"]={id=280022,n="Scaleguard Scimitar",q=3,s="mh",l=63,st={st=8,ap=14,bv=12},src="The Shaper's Terrace · Direhorn Matriarch · 31%",g="The Shaper's Terrace",p=31,k=2556,wt=9,h=2}
+I["280023"]={id=280023,n="Nanaya's Control Spire",q=3,s="mh",l=63,st={["in"]=19,hl=72,sp=72,mp=7},src="The Shaper's Terrace · Nanaya",g="The Shaper's Terrace",wt=8,h=4}
 I["280024"]={id=280024,n="Legplates of Reinforced Crystal",q=3,s="legs",l=63,st={sr=18,st=22,cr=1.0,ar=575},src="The Shaper's Terrace · Nanaya · 31.4%",g="The Shaper's Terrace",p=31.4,k=3169,a=4,r={ehp=13,threat=14,custom=14}}
 I["280025"]={id=280025,n="Leggings of Curation",q=3,s="legs",l=63,st={st=19,hl=22,sp=22,ar=78,mp=7},src="The Shaper's Terrace · Nanaya · 31.5%",g="The Shaper's Terrace",p=31.5,k=3169,a=1,r={shock=11}}
 I["280026"]={id=280026,n="Albinofur Grips",q=3,s="hands",l=63,st={ag=12,st=18,ar=231},src="The Shaper's Terrace · King Op · 42.4%",g="The Shaper's Terrace",p=42.4,k=33,a=3}
 I["280027"]={id=280027,n="Crownroar Chestplate",q=3,s="chest",l=63,st={hl=40,sp=13,sv=21,cr=1.0,ar=657},src="The Shaper's Terrace · King Op · 57.6%",g="The Shaper's Terrace",p=57.6,k=33,a=4,r={dungeon=9,holy=3}}
 I["280028"]={id=280028,n="Heartflame Gauntlets",q=3,s="hands",l=63,st={["in"]=14,hd=18,cr=1.0,ar=410},src="The Shaper's Terrace · Cinder · 49.9%",g="The Shaper's Terrace",p=49.9,k=2958,a=4,r={dungeon=2,threat=10,ret=10,retshock=5,shock=1}}
-I["280029"]={id=280029,n="Cinderedge Crescent",q=3,s="mh",l=63,st={st=10,ap=14,cr=0.5},src="The Shaper's Terrace · Cinder · 49.2%",g="The Shaper's Terrace",p=49.2,k=2958}
+I["280029"]={id=280029,n="Cinderedge Crescent",q=3,s="mh",l=63,st={st=10,ap=14,cr=0.5},src="The Shaper's Terrace · Cinder · 49.2%",g="The Shaper's Terrace",p=49.2,k=2958,wt=1,h=2}
+I["280031"]={id=280031,n="Sparklance Wand",q=3,s="relic",l=63,st={sv=4,cr=0.5},src="The Shaper's Terrace · Bolt",g="The Shaper's Terrace",rt=5}
 I["280032"]={id=280032,n="Bolt's Charged Eyeball",q=3,s="trinket",l=63,st={},src="The Shaper's Terrace · Bolt · 50.6%",g="The Shaper's Terrace",p=50.6,k=2702}
-I["280045"]={id=280045,n="Regal Direhorn Drape",q=3,s="back",l=63,st={st=11,hl=12,sp=12,ap=18,ar=45},src="The Shaper's Terrace · Direhorn Matriarch · 32.5%",g="The Shaper's Terrace",p=32.5,k=2556,r={dungeon=13,threat=1,ret=11,retshock=8,shock=9}}
+I["280045"]={id=280045,n="Regal Direhorn Drape",q=3,s="back",l=63,st={st=11,hl=12,sp=12,ap=18,ar=45},src="The Shaper's Terrace · Direhorn Matriarch · 32.5%",g="The Shaper's Terrace",p=32.5,k=2556,r={threat=1,ret=11,retshock=8,shock=13}}
+I["280056"]={id=280056,n="Flameslash Crescent",q=3,s="mh",l=59,st={sr=19,["in"]=8,hi=1.5,cr=1.0},src="Blackmaw Hold · Impaan the Imprisoner",g="Blackmaw Hold",wt=1,h=4,r={ret=2,retshock=5}}
 I["280057"]={id=280057,n="Robes of Dark Summons",q=3,s="chest",l=59,st={st=14,hl=21,sp=21,hi=1.8,ar=84},src="Blackmaw Hold · Impaan the Imprisoner · 31.7%",g="Blackmaw Hold",p=31.7,k=3658,a=1,r={ret=2,retshock=2,shock=1}}
 I["280058"]={id=280058,n="Impish Chain Hood",q=3,s="head",l=59,st={st=19,sv=16,ap=34,ar=284},src="Blackmaw Hold · Impaan the Imprisoner · 30.5%",g="Blackmaw Hold",p=30.5,k=3658,a=3}
+I["280059"]={id=280059,n="Tuskblade Halberd",q=3,s="mh",l=60,st={ag=14,st=18,ex=2.0},src="Blackmaw Hold · Bonesnout the Unbroken",g="Blackmaw Hold",wt=6,h=4,r={ret=14}}
 I["280060"]={id=280060,n="Lucky Shovelnose Tuft",q=3,s="trinket",l=60,st={sr=11,sv=11},src="Blackmaw Hold · Bonesnout the Unbroken · 32.2%",g="Blackmaw Hold",p=32.2,k=3325,r={ret=9,retshock=10,holy=13}}
 I["280061"]={id=280061,n="Spike Crested Bracers",q=3,s="wrist",l=60,st={st=10,ap=20,hi=0.9,ar=274},src="Blackmaw Hold · Bonesnout the Unbroken · 31.3%",g="Blackmaw Hold",p=31.3,k=3325,a=4,r={dungeon=15,threat=7,ret=3,retshock=3}}
 I["280062"]={id=280062,n="Cloak of the Fleshborer",q=3,s="back",l=60,st={sr=6,ag=6,st=6,["in"]=6,sv=6,ar=43},src="Blackmaw Hold · Withermaw · 32.3%",g="Blackmaw Hold",p=32.3,k=2798,r={avoid=13}}
-I["280063"]={id=280063,n="Bloodfur Bulwark",q=3,s="oh",l=60,st={st=10,bl=2.0,bv=53,ar=2057},src="Blackmaw Hold · Withermaw · 29.1%",g="Blackmaw Hold",p=29.1,k=2798,r={ehp=13,threat=9,custom=15,avoid=2}}
-I["280064"]={id=280064,n="Withering Grips",q=3,s="hands",l=60,st={st=14,["in"]=12,hl=16,sp=16,ar=106},src="Blackmaw Hold · Withermaw · 28.8%",g="Blackmaw Hold",p=28.8,k=2798,a=2,r={shock=12}}
+I["280063"]={id=280063,n="Bloodfur Bulwark",q=3,s="oh",l=60,st={st=10,bl=2.0,bv=53,ar=2057},src="Blackmaw Hold · Withermaw · 29.1%",g="Blackmaw Hold",p=29.1,k=2798,wt=7,h=3,r={ehp=13,threat=9,custom=15,avoid=2}}
+I["280064"]={id=280064,n="Withering Grips",q=3,s="hands",l=60,st={st=14,["in"]=12,hl=16,sp=16,ar=106},src="Blackmaw Hold · Withermaw · 28.8%",g="Blackmaw Hold",p=28.8,k=2798,a=2,r={shock=13}}
 I["280065"]={id=280065,n="Behemoth Bones",q=3,s="trinket",l=61,st={ap=34},src="Blackmaw Hold · Blackmaw Behemoth · 33.1%",g="Blackmaw Hold",p=33.1,k=4209,r={threat=14,ret=6,retshock=7}}
 I["280066"]={id=280066,n="Trousers of the Ebon Giant",q=3,s="legs",l=61,st={st=20,hl=21,sp=21,sv=16,ar=76},src="Blackmaw Hold · Blackmaw Behemoth · 32%",g="Blackmaw Hold",p=32,k=4209,a=1}
 I["280067"]={id=280067,n="Blackmaw Chain Belt",q=3,s="waist",l=61,st={ag=17,st=12,dg=1.0,ar=202},src="Blackmaw Hold · Blackmaw Behemoth · 30.2%",g="Blackmaw Hold",p=30.2,k=4209,a=3}
+I["280068"]={id=280068,n="Bloody Claws of Attack",q=3,s="mh",l=61,st={ap=8,cr=0.5},src="Blackmaw Hold · Elder Shaman Bloodmane",g="Blackmaw Hold",wt=3,h=2}
 I["280069"]={id=280069,n="Shamanic Wristguards",q=3,s="wrist",l=61,st={st=13,["in"]=10,ar=157,mp=3},src="Blackmaw Hold · Elder Shaman Bloodmane · 21.9%",g="Blackmaw Hold",p=21.9,k=2136,a=3}
 I["280070"]={id=280070,n="Veilpiercer Girdle",q=3,s="waist",l=61,st={ag=8,st=13,sv=8,df=9,ar=97},src="Blackmaw Hold · Elder Shaman Bloodmane · 23.8%",g="Blackmaw Hold",p=23.8,k=2136,a=2}
 I["280071"]={id=280071,n="Flamebreak Talisman",q=3,s="trinket",l=61,st={rF=17},src="Blackmaw Hold · Unbound Spirit · 32.8%",g="Blackmaw Hold",p=32.8,k=3191}
@@ -1865,30 +3667,69 @@ I["280073"]={id=280073,n="Burnished Pridescales",q=3,s="chest",l=61,st={sr=16,st
 I["280074"]={id=280074,n="Scalding Flamehoof",q=3,s="trinket",l=62,st={sr=4,ag=4,st=4,["in"]=4,sv=4},src="Blackmaw Hold · Varrox Bleakhoof · 32.4%",g="Blackmaw Hold",p=32.4,k=4262,r={dungeon=13,ehp=9,threat=9,custom=11,ret=11,retshock=11,holy=12,shock=15}}
 I["280075"]={id=280075,n="Bleak Eye Shoulderplates",q=3,s="shoulder",l=62,st={ag=14,st=14,["in"]=12,ar=485},src="Blackmaw Hold · Varrox Bleakhoof · 30.8%",g="Blackmaw Hold",p=30.8,k=4262,a=4,r={dungeon=14,avoid=14}}
 I["280076"]={id=280076,n="Horns of Varrox",q=3,s="head",l=62,st={st=18,ap=48,ar=141,rS=12},src="Blackmaw Hold · Varrox Bleakhoof · 31.7%",g="Blackmaw Hold",p=31.7,k=4262,a=2}
+I["280077"]={id=280077,n="Fist of Revelation",q=3,s="mh",l=57,st={st=6,hl=124,sp=41,sv=9,hi=0.6},src="World drop or unconfirmed source",g="World drops",wt=3,h=2}
 I["280078"]={id=280078,n="Apprentice's Protective Treads",q=3,s="feet",l=57,st={ag=11,st=12,cr=1.0,ar=112},src="World drop or unconfirmed source",g="World drops",a=2,r={ret=15}}
 I["280079"]={id=280079,n="Lunarlight Robe",q=3,s="chest",l=57,st={st=17,sv=14,ar=163},src="World drop or unconfirmed source",g="World drops",a=2}
+I["280080"]={id=280080,n="Claymore of Two Moons",q=3,s="mh",l=57,st={st=17},src="World drop or unconfirmed source",g="World drops",wt=9,h=4}
 I["280081"]={id=280081,n="Sad-Sack Sandals",q=3,s="feet",l=57,st={st=13,cr=0.5,ar=56},src="World drop or unconfirmed source",g="World drops",a=1}
+I["280082"]={id=280082,n="Staff of Sorrow",q=3,s="mh",l=57,st={["in"]=15,hl=66,sp=66,sv=21,hi=1.5},src="World drop or unconfirmed source",g="World drops",wt=8,h=4}
+I["280083"]={id=280083,n="Truesight Rifle",q=3,s="relic",l=57,st={st=4,ap=8,cr=0.5},src="World drop or unconfirmed source",g="World drops",rt=3}
 I["280084"]={id=280084,n="Furbolg Rib Protector",q=3,s="chest",l=57,st={ag=20,st=15,hi=1.5,ar=338},src="World drop or unconfirmed source",g="World drops",a=3,r={ret=4,retshock=6}}
+I["280085"]={id=280085,n="Tunnelweb Pincer",q=3,s="mh",l=57,st={ag=7,st=8,cr=0.43},src="World drop or unconfirmed source",g="World drops",wt=2,h=2}
 I["280086"]={id=280086,n="Octofinger Gauntlets",q=3,s="hands",l=57,st={st=16,hi=0.8,dg=1.0,ar=373},src="World drop or unconfirmed source",g="World drops",a=4,r={dungeon=15,avoid=12}}
+I["281600"]={id=281600,n="Wail of Death",q=2,s="relic",l=61,st={st=6,sv=4},src="World drop: Death Wailer (Mount Hyjal)",g="World drops",rt=5}
 I["281636"]={id=281636,n="Museum Keeper's Chain",q=3,s="neck",l=58,st={st=10,["in"]=10,hl=11,sp=11},src="Quest: Greater Friend of the Library",g="Quests",r={dungeon=5,ehp=14,threat=8,holy=13,shock=10}}
-I["281637"]={id=281637,n="Antique Bulwark",q=3,s="oh",l=58,st={st=13,df=8,bv=36,ar=1994},src="Quest: Greater Friend of the Library",g="Quests",r={ehp=7,threat=15,custom=2,avoid=4}}
+I["281637"]={id=281637,n="Antique Bulwark",q=3,s="oh",l=58,st={st=13,df=8,bv=36,ar=1994},src="Quest: Greater Friend of the Library",g="Quests",wt=7,h=3,r={ehp=7,threat=15,custom=2,avoid=4}}
 I["282027"]={id=282027,n="Scales of the Devourer",q=3,s="chest",l=62,st={sr=15,ag=14,st=18,hl=16,sp=16,ar=365},src="World drop or unconfirmed source",g="World drops",a=3,r={ret=14,retshock=14}}
+I["282029"]={id=282029,n="Reaver's Repeater",q=2,s="relic",l=58,st={st=5},src="World drop: Malfunctioning Reaver (Burning Steppes)",g="World drops",rt=3}
+I["282085"]={id=282085,n="Dragonblood Greatsword",q=3,s="mh",l=62,st={sr=14,st=26},src="World drop: Hematos (Burning Steppes)",g="World drops",wt=9,h=4}
 I["282558"]={id=282558,n="Firebird's Cowl",q=3,s="head",l=58,st={st=24,["in"]=7,ar=67,mp=6},src="World drop: Zaricotl (Badlands)",g="World drops",a=1}
+I["284070"]={id=284070,n="Dreadwhisper's Touch",q=2,s="relic",l=60,st={st=11},src="World drop or unconfirmed source",g="World drops",rt=5}
 I["284079"]={id=284079,n="High Clerist's Seal",q=3,s="finger",l=65,st={st=11,hl=16,sp=5,sv=14},src="World drop: Scarlet High Clerist (Western Plaguelands)",g="World drops"}
 I["284086"]={id=284086,n="Scarlet Executioner's Guise",q=3,s="head",l=62,st={sr=24,sv=17,hi=1.5,ar=141},src="World drop: Scarlet Executioner (Western Plaguelands)",g="World drops",a=2,r={ret=4,retshock=4}}
 I["284091"]={id=284091,n="Scarlet Forgemaster's Bindings",q=3,s="wrist",l=64,st={ag=11,st=11,ar=292},src="World drop or unconfirmed source",g="World drops",a=4,r={ehp=6,threat=14,custom=10,avoid=4}}
 I["284097"]={id=284097,n="Everstaring Abomination Eye",q=3,s="neck",l=60,st={st=13,sv=6,hi=1.0},src="World drop: Putridius (Western Plaguelands)",g="World drops",r={ehp=9,threat=14,custom=12,ret=7,retshock=7}}
 I["284100"]={id=284100,n="Horseman's Unyielding Shroud",q=3,s="back",l=62,st={st=13,ap=27,ar=44},src="World drop or unconfirmed source",g="World drops",set="Rider of the Plaguelands",r={ehp=14,custom=14}}
-I["284101"]={id=284101,n="Blade of Senseless Slaughter",q=3,s="mh",l=62,st={sr=11,ag=4,st=5},src="World drop or unconfirmed source",g="World drops",set="Rider of the Plaguelands",r={avoid=8}}
+I["284101"]={id=284101,n="Blade of Senseless Slaughter",q=3,s="mh",l=62,st={sr=11,ag=4,st=5},src="World drop or unconfirmed source",g="World drops",set="Rider of the Plaguelands",wt=9,h=1,r={avoid=8}}
 I["284102"]={id=284102,n="Signet of the Soulless Rider",q=3,s="finger",l=62,st={sr=14,sv=9,hi=0.5},src="World drop or unconfirmed source",g="World drops",set="Rider of the Plaguelands",r={ret=13}}
 I["284215"]={id=284215,n="Ancient Lichen Vestments",q=3,s="chest",l=58,st={["in"]=16,hl=20,sp=20,sv=18,ar=165},src="World drop: Dessecus (Felwood)",g="World drops",a=2,r={shock=9}}
 I["284231"]={id=284231,n="Sayaad Charm",q=3,s="trinket",l=63,st={rS=20},src="World drop: Lady Hederine (Winterspring)",g="World drops"}
 I["284253"]={id=284253,n="Eternally Frozen Band",q=3,s="finger",l=62,st={rR=15},src="World drop: Kashoch the Reaver (Winterspring)",g="World drops"}
+I["284257"]={id=284257,n="Icesworn Decapitator",q=3,s="mh",l=59,st={sr=17,st=18,hl=13,sp=13,rR=10},src="World drop: General Colbatann (Winterspring)",g="World drops",wt=1,h=4}
 I["284261"]={id=284261,n="Magically Fortified Legguards",q=3,s="legs",l=61,st={st=27,hl=16,sp=16,df=6,ar=557},src="World drop: Azurous (Winterspring)",g="World drops",a=4,r={dungeon=10,ehp=8,threat=8,custom=8,avoid=12}}
 I["284270"]={id=284270,n="Ancient Giant's Gaze",q=3,s="head",l=56,st={sr=21,st=16,ar=477,ba=108},src="World drop or unconfirmed source",g="World drops",a=4,r={threat=15}}
+I["284587"]={id=284587,n="Ankle Slicers",q=4,s="relic",l=63,st={st=9,ap=12},src="World drop or unconfirmed source",g="World drops",rt=4}
 I["284716"]={id=284716,n="Band of the Better Half",q=4,s="finger",l=70,st={sr=18,st=10,ex=1.2},src="World drop or unconfirmed source",g="World drops",set="Partners in Crime",r={threat=2,ret=4,retshock=6}}
 I["285066"]={id=285066,n="Ooze Rummagers",q=3,s="hands",l=59,st={st=17,sv=17,ar=52},src="World drop: Rex Ashil (Silithus)",g="World drops",a=1}
+I["285278"]={id=285278,n="Satchel of Dark Iron Bombs",q=2,s="relic",l=57,st={st=8},src="Crafted: Engineering",g="Crafting",rt=4}
+I["285284~12718"]={id=285284,n="Balanced Knives of the Eagle",q=2,s="relic",l=56,st={st=5,["in"]=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12718,rt=4}
+I["285284~12719"]={id=285284,n="Balanced Knives of the Whale",q=2,s="relic",l=56,st={st=5,sv=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12719,rt=4}
+I["285284~12720"]={id=285284,n="Balanced Knives of the Owl",q=2,s="relic",l=56,st={["in"]=5,sv=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12720,rt=4}
+I["285284~12721"]={id=285284,n="Balanced Knives of the Monkey",q=2,s="relic",l=56,st={ag=5,st=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12721,rt=4}
+I["285284~12722"]={id=285284,n="Balanced Knives of the Bear",q=2,s="relic",l=56,st={sr=5,st=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12722,rt=4}
+I["285284~12723"]={id=285284,n="Balanced Knives of the Gorilla",q=2,s="relic",l=56,st={sr=5,["in"]=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12723,rt=4}
+I["285284~12724"]={id=285284,n="Balanced Knives of the Falcon",q=2,s="relic",l=56,st={ag=5,["in"]=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12724,rt=4}
+I["285284~12725"]={id=285284,n="Balanced Knives of the Boar",q=2,s="relic",l=56,st={sr=5,sv=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12725,rt=4}
+I["285284~12726"]={id=285284,n="Balanced Knives of the Wolf",q=2,s="relic",l=56,st={ag=5,sv=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12726,rt=4}
+I["285284~12727"]={id=285284,n="Balanced Knives of the Tiger",q=2,s="relic",l=56,st={sr=5,ag=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12727,rt=4}
+I["285284~12728"]={id=285284,n="Balanced Knives of Agility",q=2,s="relic",l=56,st={ag=8},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12728,rt=4}
+I["285284~12729"]={id=285284,n="Balanced Knives of Intellect",q=2,s="relic",l=56,st={["in"]=8},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12729,rt=4}
+I["285284~12730"]={id=285284,n="Balanced Knives of Spirit",q=2,s="relic",l=56,st={sv=8},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12730,rt=4}
+I["285284~12731"]={id=285284,n="Balanced Knives of Stamina",q=2,s="relic",l=56,st={st=8},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12731,rt=4}
+I["285284~12732"]={id=285284,n="Balanced Knives of Strength",q=2,s="relic",l=56,st={sr=8},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12732,rt=4}
+I["285284~12733"]={id=285284,n="Balanced Knives of Power",q=2,s="relic",l=56,st={ap=16},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12733,rt=4}
+I["285284~12736"]={id=285284,n="Balanced Knives of Defense",q=2,s="relic",l=56,st={df=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12736,rt=4}
+I["285284~12740"]={id=285284,n="Balanced Knives of Arcane Protection",q=2,s="relic",l=56,st={st=5,rA=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12740,rt=4}
+I["285284~12741"]={id=285284,n="Balanced Knives of Fire Protection",q=2,s="relic",l=56,st={st=5,rF=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12741,rt=4}
+I["285284~12742"]={id=285284,n="Balanced Knives of Frost Protection",q=2,s="relic",l=56,st={st=5,rR=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12742,rt=4}
+I["285284~12743"]={id=285284,n="Balanced Knives of Nature Protection",q=2,s="relic",l=56,st={st=5,rN=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12743,rt=4}
+I["285284~12744"]={id=285284,n="Balanced Knives of Shadow Protection",q=2,s="relic",l=56,st={st=5,rS=5},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12744,rt=4}
+I["285284~12751"]={id=285284,n="Balanced Knives of the Bandit",q=2,s="relic",l=56,st={ag=3,st=6,ap=7},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12751,rt=4}
+I["285284~12752"]={id=285284,n="Balanced Knives of the Beast",q=2,s="relic",l=56,st={sr=3,ag=3,st=6},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12752,rt=4}
+I["285284~12753"]={id=285284,n="Balanced Knives of the Champion",q=2,s="relic",l=56,st={sr=3,st=6,df=2},src="World drop: World Drop (Unknown zone)",g="World drops",xs=12753,rt=4}
+I["286408"]={id=286408,n="Sword of Mourning",q=3,s="mh",l=58,st={sr=22,hl=18,sp=18,cr=1.0},src="Quest: The Reliquary of Tyr",g="Quests",c={"PALADIN"},wt=9,h=4}
 I["286590"]={id=286590,n="Silithid Queen's Husk",q=3,s="chest",l=61,st={st=23,ap=24,cr=1.0,ar=637},src="World drop: Zora (Silithus)",g="World drops",a=4,r={dungeon=12,ehp=12,threat=11,custom=12}}
+I["286613"]={id=286613,n="King Mosh's Tooth",q=3,s="mh",l=62,st={ag=11,ap=13},src="World drop: King Mosh (Un'Goro Crater)",g="World drops",wt=2,h=2}
 I["286614"]={id=286614,n="Gruff's Tough Tongue",q=3,s="neck",l=59,st={["in"]=7,sv=13},src="World drop: Gruff (Un'Goro Crater)",g="World drops"}
 I["286640"]={id=286640,n="High Priestess's Kilt",q=3,s="legs",l=59,st={st=23,["in"]=17,ar=73},src="World drop: High Priestess Hai'watna (Stranglethorn Vale)",g="World drops",a=1}
 I["287028"]={id=287028,n="Tormented Cuffs",q=3,s="wrist",l=58,st={st=13,hl=9,sp=9,ar=36,h5=14},src="World drop: Multiple NPCs (Azshara)",g="World drops",a=1}
@@ -1897,7 +3738,9 @@ I["287030"]={id=287030,n="Blackmaw Bindings",q=3,s="wrist",l=59,st={ag=14,hl=10,
 I["287031"]={id=287031,n="Spearfisher's Waders",q=3,s="legs",l=58,st={ag=17,["in"]=19,dg=0.83,ar=301},src="World drop: Multiple NPCs (Azshara)",g="World drops",a=3}
 I["287032"]={id=287032,n="Den Champion's Binding",q=3,s="waist",l=57,st={sr=16,hl=14,sp=14,sv=8,ar=336},src="World drop: Multiple NPCs (Azshara)",g="World drops",a=4,r={dungeon=12}}
 I["287033"]={id=287033,n="Furbolg Berserker's Boots",q=3,s="feet",l=58,st={sr=18,sv=9,ex=1.0,ar=417},src="World drop: Multiple NPCs (Azshara)",g="World drops",a=4,r={threat=6,ret=5,retshock=5}}
+I["287034"]={id=287034,n="Grove Subjugator's Blade",q=3,s="mh",l=60,st={st=6,hl=68,sp=68,cr=1.0},src="World drop: Multiple NPCs (Azshara)",g="World drops",wt=2,h=2}
 I["287035"]={id=287035,n="Demon Worshipper's Necklace",q=3,s="neck",l=59,st={["in"]=13,hl=11,sp=11},src="World drop: Multiple NPCs (Azshara)",g="World drops",r={dungeon=9,ret=15,retshock=15,holy=11,shock=8}}
+I["287036"]={id=287036,n="Satyr's Touch",q=3,s="relic",l=59,st={st=9,hi=0.5},src="World drop: Multiple NPCs (Azshara)",g="World drops",rt=5}
 I["287037"]={id=287037,n="Shaper's Robe",q=3,s="chest",l=60,st={["in"]=15,hl=18,sp=18,sv=15,ar=85},src="World drop or unconfirmed source",g="World drops",a=1,r={shock=13}}
 I["287038"]={id=287038,n="Naturopathy Footpads",q=3,s="feet",l=59,st={hl=22,sp=7,sv=17,ar=58,h5=18},src="World drop or unconfirmed source",g="World drops",a=1}
 I["287039"]={id=287039,n="Tattered Explorer's Cuffs",q=3,s="wrist",l=60,st={sr=8,st=13,hl=15,sp=5,ar=74},src="World drop or unconfirmed source",g="World drops",a=2}
@@ -1905,8 +3748,10 @@ I["287040"]={id=287040,n="Dinosaur Hide Belt",q=3,s="waist",l=61,st={ag=12,st=18
 I["287041"]={id=287041,n="Time-Forgotten Bindings",q=3,s="wrist",l=60,st={st=13,sv=5,hi=1.0,ar=155},src="World drop or unconfirmed source",g="World drops",a=3,r={ret=6,retshock=6}}
 I["287042"]={id=287042,n="Pauldrons of the Stone Guardian",q=3,s="shoulder",l=61,st={st=12,sv=11,ap=24,df=6,ar=478},src="World drop or unconfirmed source",g="World drops",a=4,r={custom=6,avoid=7}}
 I["287043"]={id=287043,n="Predaceous Band",q=3,s="finger",l=60,st={st=14},src="World drop or unconfirmed source",g="World drops"}
-I["287044"]={id=287044,n="Predator's Shroud",q=3,s="back",l=60,st={ag=9,st=14,ap=11,ar=43},src="World drop or unconfirmed source",g="World drops",r={ehp=8,threat=14,custom=9,avoid=10}}
-I["287045"]={id=287045,n="Ancient Mattock",q=3,s="mh",l=61,st={st=8,sv=8},src="World drop or unconfirmed source",g="World drops"}
+I["287044"]={id=287044,n="Predator's Shroud",q=3,s="back",l=60,st={ag=9,st=14,ap=11,ar=43},src="World drop or unconfirmed source",g="World drops",r={ehp=8,threat=15,custom=9,avoid=10}}
+I["287045"]={id=287045,n="Ancient Mattock",q=3,s="mh",l=61,st={st=8,sv=8},src="World drop or unconfirmed source",g="World drops",wt=1,h=2}
+I["287046"]={id=287046,n="Pylon Poker",q=3,s="mh",l=61,st={sr=25,sv=16,hi=1.0},src="World drop or unconfirmed source",g="World drops",wt=8,h=4}
+Bulwark_Data.classes = {WARRIOR={armor={1,2,3,4},ranged={1,2,3,4},dw=true,weapons={{1,2},{2,1},{3,1},{4,2},{5,1},{6,2},{7,1},{8,2},{9,2}}},PALADIN={armor={1,2,3,4},ranged={7},dw=false,weapons={{1,2},{4,2},{5,1},{6,2},{7,1},{9,2}}},HUNTER={armor={1,2,3},ranged={1,2,3},dw=true,weapons={{1,2},{2,1},{3,1},{6,2},{8,2},{9,2}}},ROGUE={armor={1,2},ranged={1,2,3,4},dw=true,weapons={{1,1},{2,1},{3,1},{4,1},{5,1},{9,1}}},PRIEST={armor={1},ranged={5},dw=false,weapons={{2,1},{4,1},{5,1},{8,2}}},SHAMAN={armor={1,2,3},ranged={8},dw=false,weapons={{1,2},{2,1},{3,1},{4,2},{5,1},{7,1},{8,2}}},MAGE={armor={1},ranged={5},dw=false,weapons={{2,1},{5,1},{8,2},{9,1}}},WARLOCK={armor={1},ranged={5},dw=false,weapons={{2,1},{5,1},{8,2},{9,1}}},DRUID={armor={1,2},ranged={6},dw=false,weapons={{2,1},{3,1},{4,2},{5,1},{6,2},{8,2}}}}
 Bulwark_Data.preset = {head="226989",neck="275736",shoulder="14552",back="18495",chest="226992",wrist="226985",hands="250553",waist="250573",legs="22328",feet="226991",finger1="272409",finger2="22331",trinket1="272440",trinket2="14557",mh="22383",oh="12602",relic="272435"}
 Bulwark_Data.final = {["Baron Rivendare"]="Stratholme Dead",Balnazzar="Stratholme Living",["Darkmaster Gandling"]="Scholomance",["General Drakkisath"]="Upper Blackrock Spire",["Overlord Wyrmthalak"]="Lower Blackrock Spire",["Emperor Dagran Thaurissan"]="Blackrock Depths",["King Gordok"]="Dire Maul North",["Alzzin the Wildshaper"]="Dire Maul East",["Prince Tortheldrin"]="Dire Maul West",["Immol'thar"]="Dire Maul West",["Princess Theradras"]="Maraudon",Withermaw="Blackmaw Hold",["Tidemistress Ca'zass"]="Alcaz Island Prison",Venomridge="The Shaper's Terrace"}
 Bulwark_Data.version = "2026-12-10"

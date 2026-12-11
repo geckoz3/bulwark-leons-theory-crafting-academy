@@ -17,15 +17,57 @@ def is_pvp(r):
     return any(x[0] == "pvp" for x in s) and not any(x[0] in ("drop", "quest", "craft", "rep") for x in s)
 
 
-def ok(r, tank=True):
-    if r.get("raid") or is_pvp(r):
+CLASSES = json.load(open(os.path.join(HERE, "classes.json")))["classes"]
+CLASSNAME = {c["id"]: k for k, c in CLASSES.items()}
+
+
+def can_use(r, cls):
+    """Core.lua's NS.canUse: the item's class allowlist, then the armor, weapons and ranged types the class can use."""
+    c = CLASSES[cls]
+    if r.get("c") and c["id"] not in r["c"]:
         return False
-    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != 4:
+    if r.get("a") and r["s"] != "back" and r["a"] not in c["armor"]:
+        return False
+    if r.get("wt"):
+        hands = c["weapons"].get(str(r["wt"]))
+        if not hands or (r.get("h") == 4 and hands < 2):
+            return False
+        if r.get("h") == 3 and r["wt"] not in (5, 7) and not c["dualWield"]:
+            return False
+    if r.get("rt") and r["rt"] not in c["ranged"]:
+        return False
+    return True
+
+
+def best_armor(cls):
+    return max(CLASSES[cls]["armor"])
+
+
+def ok(r, cls="PALADIN", tank=True, role=None):
+    """Core.lua's eligible(): what a goal ranks for a class."""
+    if r.get("raid") or is_pvp(r) or not can_use(r, cls):
+        return False
+    # tank goals rank only the best armor the class can wear (plate for paladins and warriors)
+    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != best_armor(cls):
+        return False
+    # a class that carries a shield keeps its off hand for it when tanking or healing
+    if role in ("tank", "heal") and r.get("h") == 4 and "7" in CLASSES[cls]["weapons"]:
+        return False
+    # ...and a shield tank's off hand is a shield
+    if role == "tank" and r["s"] == "oh" and r.get("wt") != 7 and "7" in CLASSES[cls]["weapons"]:
         return False
     return True
 
 
 GOALS = json.load(open(os.path.join(HERE, "goals.json")))["goals"]
+
+
+def goal_class(g):
+    """The class a goal is for: its "class", or the CLASS of a "CLASS/tree" spec; paladin goals have neither."""
+    G = GOALS.get(g, {})
+    spec = str(G.get("spec", ""))
+    cls = G.get("class") or (spec.split("/")[0].upper() if "/" in spec else "PALADIN")
+    return cls if cls in CLASSES else "PALADIN"
 
 
 def goal(g, s):
@@ -95,9 +137,9 @@ def group(r):
 ranks = {}
 for g in tuple(GOALS) + ("avoid",):
     by = {}
-    tank = g == "avoid" or GOALS[g]["role"] == "tank"
+    role = "tank" if g == "avoid" else GOALS[g]["role"]
     for r in R:
-        if ok(r, tank):
+        if ok(r, goal_class(g), role == "tank", role):
             by.setdefault(r["s"], []).append(r)
     for slot, lst in by.items():
         lst.sort(key=lambda r: (-goal(g, r["st"]), -r["st"].get("df", 0)))
@@ -145,6 +187,11 @@ for r in R:
         rec["set"] = r["set"]
     if r.get("xs"):
         rec["xs"] = r["xs"]
+    if r.get("c"):
+        rec["c"] = [CLASSNAME[c] for c in r["c"] if c in CLASSNAME]
+    for k in ("wt", "h", "rt"):
+        if r.get(k):
+            rec[k] = r[k]
     rk = ranks.get(key(r))
     if rk:
         rec["r"] = rk
@@ -153,6 +200,11 @@ for r in R:
 PRESET = ["Soulforge Faceguard", "Horn of Ve'han", "Stockade Pauldrons", "Redoubt Cloak", "Soulforge Chestguards", "Soulforge Wristguards", "Warder's Gloves", "Warder's Waistguard", "Legplates of Vigilance", "Soulforge Sabatons", "Ring of Awareness", "Band of the Steadfast Hero", "Defender's Grip Stabilizer", "The Lion Horn of Stormwind", "Sageblade", "Draconian Deflector", "Libram of Law"]
 SLOTS = ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger1", "finger2", "trinket1", "trinket2", "mh", "oh", "relic"]
 byname = {r["n"]: key(r) for r in R}
+# what each class can wear and wield (tools/classes.json, from WoWSims Forever): armor and ranged types as lists,
+# weapons as {weapon type, 1 one-hand only or 2 two-hand too}
+lines.append("Bulwark_Data.classes = " + lua_val({k: {"armor": c["armor"], "ranged": c["ranged"], "dw": c["dualWield"],
+                                                     "weapons": [[int(w), h] for w, h in sorted(c["weapons"].items(), key=lambda x: int(x[0]))]}
+                                                 for k, c in CLASSES.items()}))
 lines.append("Bulwark_Data.preset = {" + ",".join(f"{s}={lua_str(byname[n])}" for s, n in zip(SLOTS, PRESET)) + "}")
 # last bosses that mark a dungeon (or wing) cleared, by name as the game reports them
 FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living", "Darkmaster Gandling": "Scholomance",

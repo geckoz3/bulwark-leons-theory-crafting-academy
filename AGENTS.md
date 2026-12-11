@@ -6,8 +6,11 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 ## Layout and flow
 
 - `tools/build_items.py` turns the WoWSims Forever database into `data/items.json`.
-- `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` into `addon/Bulwark/Data.lua`.
+- `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
+- `tools/classes.json` (from `tools/build_classes.py`, WoWSims Forever's class rules) says what each class can wear and wield.
+  Items carry their class list (`c`), weapon type and hands (`wt`, `h`) and ranged type (`rt`); `NS.canUse` in `Core.lua`
+  filters by your class and `build_addon_data.py`'s `can_use` mirrors it for the built ranks.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec

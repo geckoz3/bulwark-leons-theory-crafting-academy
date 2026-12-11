@@ -411,7 +411,7 @@ function CH.list()
   if CH.sets then return CH.sets end
   local by = {}
   for key, it in pairs(I) do
-    if it.set then
+    if it.set and NS.canUse(it) then
       local e = by[it.set] or {name = it.set, slots = {}, best = 0}
       by[it.set] = e
       local cur = e.slots[it.s]

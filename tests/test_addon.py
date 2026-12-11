@@ -329,6 +329,65 @@ for theme in ("paladin", "naxxramas", "scourge", "undermine"):
 goals = list(L.eval("Bulwark_Data.goalOrder").values())
 check("goals in Data.lua", goals[:4] == ["dungeon", "ehp", "threat", "custom"] and "aggr" not in goals, str(goals))
 
+# 7. item data for every class, filtered by what each class can wear and wield
+L, ns = boot()
+r = L.execute("""local NS = ...
+local I, out = NS.I, {}
+local function top(cls, goals, slots, bad)
+  UnitClass = function() return cls, cls end
+  local n = 0
+  for _, g in ipairs(goals) do
+    for _, sl in ipairs(slots) do
+      for _, e in ipairs(NS.W.top(g, sl)) do
+        n = n + 1
+        local why = bad(I[e.key], g)
+        if why then table.insert(out, cls .. " " .. g .. " " .. sl .. ": " .. I[e.key].n .. " (" .. why .. ")") end
+      end
+    end
+  end
+  return n
+end
+local ALL = {"head", "shoulder", "chest", "wrist", "hands", "waist", "legs", "feet", "back", "mh", "oh", "relic"}
+local mage = top("MAGE", {"holy", "shock", "custom"}, ALL, function(it)
+  if it.a and it.a ~= 1 then return "armor " .. it.a end
+  if it.rt and it.rt ~= 5 then return "ranged " .. it.rt end
+  if it.wt == 7 then return "shield" end
+  if it.wt and not ({[2] = 1, [5] = 1, [8] = 1, [9] = 1})[it.wt] then return "weapon " .. it.wt end
+  if it.h == 3 and it.wt ~= 5 then return "off-hand weapon" end
+end)
+local druid = top("DRUID", {"avoid", "ehp"}, ALL, function(it)
+  if it.a and it.s ~= "back" and it.a ~= 2 then return "armor " .. it.a end
+  if it.rt and it.rt ~= 6 then return "ranged " .. it.rt end
+  if it.wt == 7 then return "shield" end
+end)
+local pal = top("PALADIN", {"ehp", "threat", "dungeon", "holy"}, ALL, function(it, g)
+  if it.a and it.s ~= "back" and it.a ~= 4 and g ~= "holy" then return "armor " .. it.a end
+  if it.h == 4 then return "two-hander" end
+  if g ~= "holy" and it.s == "oh" and it.wt ~= 7 then return "not a shield" end
+  if it.rt and it.rt ~= 7 then return "ranged " .. it.rt end
+end)
+local twoH = 0
+for _, e in ipairs(NS.W.top("ret", "mh")) do if I[e.key].h == 4 then twoH = twoH + 1 end end
+UnitClass = function() return "Paladin", "PALADIN" end
+local wand = NS.canUse(I["10836"], "MAGE") and not NS.canUse(I["10836"], "PALADIN")
+return #out, out[1] or "", mage, druid, pal, twoH, wand and 1 or 0
+""", ns)
+check("every class's items: a mage ranks no plate, libram or shield; a druid tank only leather; paladin tanks and healers no two-handers, paladin tanks only shields",
+      r[0] == 0 and r[2] > 50 and r[3] > 50 and r[4] > 50, str(r))
+check("Retribution ranks two-handers", r[5] > 0, str(r))
+check("a wand is a mage's, not a paladin's", r[6] == 1, str(r))
+r = L.execute("""local NS = ...
+local a = NS.keyFromLink("|cffa335ee|Hitem:18469::::::::60:::::|h[Royal Seal of Eldre'Thalas]|h|r")
+local b = NS.keyFromLink("|cffa335ee|Hitem:18472::::::::60:::::|h[Royal Seal of Eldre'Thalas]|h|r")
+return a, b""", ns)
+check("items that share a name are found by id", r[0] == "18469" and r[1] == "18472", str(r))
+r = L.execute("""local D = Bulwark_Data
+local n, cls = 0, {}
+for _, it in pairs(D.items) do n = n + 1; if it.c then for _, c in ipairs(it.c) do cls[c] = true end end end
+local k = 0; for c in pairs(D.classes) do k = k + 1 end
+return n, k, cls.MAGE and cls.ROGUE and cls.DRUID and 1 or 0""")
+check("Data.lua holds items and rules for all nine classes", r[0] > 3000 and r[1] == 9 and r[2] == 1, str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -278,8 +278,10 @@ The old Aggressive Threat goal is gone: it was Threat with nothing for survival,
 WoWSims Forever is the default source: Retribution's two goals use its shipped weights, and EHP and Threat come from
 its Stat Weights tool run on its default pre-raid Protection set (`docs/research/snapshots/`). Intellect isn't simmed
 for Protection, so those goals keep a small weight for mana. Healing, DPS (Protection) and Shockadin are still Leon's Academy's own
-until WoWSims has weights for them. Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank plate only; the 440 Defense goal has
-a switch for that ("Custom: plate only" on the Stat weights page). Raid and PvP-only items are left out of the rankings.
+until WoWSims has weights for them. Tank goals hold the Defense cap: Defense counts in full until you're crit immune. Tank goals rank only the best armor your class
+wears (plate for paladins and warriors, leather for druids); the 440 Defense goal has a switch for that ("Custom: best armor only"
+on the Stat weights page). Rankings hold only items your class can wear and wield, and a class that carries a shield skips
+two-handers for tank and healing goals and tanks with a shield. Raid and PvP-only items are left out of the rankings.
 
 ### Why the picks differ from other tools
 
@@ -405,7 +407,7 @@ On the **Settings** page (and in OneForAll's settings, if you use it):
 | ...in place of the game's stats | on | It covers the game's own stats pane (off: beside the window). Turning it off brings the game's stats back |
 | Theme | Paladin | Accent colour: every class colour, plus Light's Hope, Forsaken, Blackrock, Naxxramas, Scarlet Crusade, Undermine. Reload to apply |
 | Drop weights at caps | on | On the Stat weights page; see [Stat weights](#stat-weights) |
-| Custom: plate only | on | On the Stat weights page |
+| Custom: best armor only | on | On the Stat weights page |
 
 ## Other addons
 
@@ -423,7 +425,8 @@ Leon's Academy never writes to another addon's frames or saved data.
   keep the last reading and say so.
 - **Estimates**, marked where they appear: paper DPS and real DPS against a boss, the size of each heal (tooltip base
   plus your healing × cast time ÷ 3.5 s), what +10 of a stat gets you, and your plan's numbers.
-- **Item data** comes from WoWSims Forever's database, built into `Data.lua`. `/lab check` compares it with the game's
+- **Item data** comes from WoWSims Forever's database for every class, built into `Data.lua`; the addon shows what your
+  class can wear and wield (WoWSims Forever's class rules, `tools/classes.json`). `/lab check` compares it with the game's
   own item data for what you wear. "Your items give" leaves out enchants and buffs.
 - **No internet in game.** Addons can't reach websites or databases while you play: everything live comes from the
   game itself; outside data (items, drop chances, weights) is built in when the addon is released.
@@ -434,7 +437,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 - **Wrong spec.** Auto takes the tree with the most talent points. Pick one at the top of Character or on Talents, or
   `/lab spec 2`.
-- **Other classes.** The stat sheet and Talents work for every class; gear goals and item data are Paladin-only for now.
+- **Other classes.** The stat sheet and Talents work for every class; gear goals are Paladin-only for now, though the item data covers every class.
 
 - **The window or stat sheet doesn't open after an update.** Try `/reload` first; if an update added a file (2.6.0
   added `Talents.lua`) and it still fails, restart the game. If it fails after that, the chat shows the error: send it
@@ -464,7 +467,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 | Folder | What it is |
 |---|---|
 | `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
-| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` → `Data.lua`), `goals.json` (goals and default weights), `research_check.py` |
+| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
@@ -476,6 +479,7 @@ pip install lupa
 python tests/test_addon.py                                   # must print "all passed"
 python tools/build_addon_data.py data/items.json addon/Bulwark/Data.lua
 python tools/build_items.py <wowsims-forever>/assets/database/db.json data/items.json
+python tools/build_classes.py <wowsims-forever>/ui/sim/player/classes/capabilities_auto_gen.ts <commit> tools/classes.json
 python tools/research_check.py
 ```
 
