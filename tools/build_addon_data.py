@@ -215,6 +215,58 @@ FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living",
          "Prince Tortheldrin": "Dire Maul West", "Immol'thar": "Dire Maul West", "Princess Theradras": "Maraudon",
          "Withermaw": "Blackmaw Hold", "Tidemistress Ca'zass": "Alcaz Island Prison", "Venomridge": "The Shaper's Terrace"}
 lines.append("Bulwark_Data.final = " + lua_val(FINAL))
+# Dungeons page: every dungeon and raid with the loot its bosses drop, from each item's drop sources (all of them,
+# not only the first). {n = name, raid = 1, b = {{n = boss, k = kills in the loot data, i = {{id, drop %}, ...}}}};
+# drop % is -1 when the loot data has none; a random-suffix item is listed once, by id, with its base name third.
+RAID_ZONES = {"Molten Core", "Blackwing Lair", "Naxxramas", "Zul'Gurub", "Onyxia's Lair", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj"}
+zones = {}
+for r in R:
+    for s in r.get("src") or []:
+        if s[0] != "drop" or not s[3]:
+            continue
+        zone, boss = s[1].strip(), s[2].strip()
+        b = zones.setdefault(zone, {}).setdefault(boss, {"k": 0, "i": {}})
+        if len(s) > 5:
+            b["k"] = max(b["k"], s[5])
+        pct = s[4] if len(s) > 4 else -1
+        e = b["i"].get(r["i"])
+        if e is None:
+            b["i"][r["i"]] = e = {"p": pct, "r": r}
+        e["p"] = max(e["p"], pct)
+
+
+def boss_order(zone, boss):
+    if boss == "Trash":
+        return (2, boss)
+    return (1 if FINAL.get(boss) == zone else 0, boss)
+
+
+dungeons = []
+for zone in sorted(zones, key=lambda z: (z in RAID_ZONES, z)):
+    bosses = []
+    for boss in sorted(zones[zone], key=lambda b: boss_order(zone, b)):
+        b = zones[zone][boss]
+        # the boss's own loot first: by drop chance (unknown chances last), then quality and item level
+        items = sorted(b["i"].items(), key=lambda kv: (kv[1]["p"] < 0, -kv[1]["p"], -kv[1]["r"]["q"], -kv[1]["r"].get("l", 0), kv[1]["r"]["n"]))
+        ent = []
+        for iid, e in items:
+            r = e["r"]
+            x = [iid, round(e["p"], 1) if e["p"] >= 0 else -1]
+            if r.get("x") and r["n"].endswith(" " + r["x"]):
+                x.append(r["n"][: -len(r["x"]) - 1])
+            ent.append(x)
+        rec = {"n": boss, "i": ent}
+        if b["k"]:
+            rec["k"] = b["k"]
+        bosses.append(rec)
+    d = {"n": zone, "b": bosses}
+    if zone in RAID_ZONES:
+        d["raid"] = 1
+    dungeons.append(d)
+lines.append("local DG = {}")
+lines.append("Bulwark_Data.dungeons = DG")
+for n, d in enumerate(dungeons, 1):
+    lines.append(f"DG[{n}]={lua_val(d)}")
 lines.append(f'Bulwark_Data.version = "{__import__("datetime").date.today().isoformat()}"')
 GJ = json.load(open(os.path.join(HERE, "goals.json")))
 lines.append("Bulwark_Data.goals = " + lua_val({k: {kk: vv for kk, vv in v.items() if kk != "desc"} | {"desc": v["desc"]} for k, v in GJ["goals"].items()}))

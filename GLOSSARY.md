@@ -24,6 +24,7 @@
 | **Show as** | The stat sheet's role (Auto, Tank, Melee, Caster, Healer): picks its three headline tiles. |
 | **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`, edits in `DB.weights`. |
 | **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |
+| **Dungeons page** | Every dungeon and raid with its bosses' loot (`Bulwark_Data.dungeons`), marked BiS, ranked, Plan and Have. |
 | **Best run** | The dungeon (or wing) with the most expected wanted drops per clear. |
 | **Accuracy check** | `/blw check`: the game's own item stats against Bulwark's database, for what you wear. |
 | **Theme** | The window's accent colour and tint: a class colour or a Forever theme. |

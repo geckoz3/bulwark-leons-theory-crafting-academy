@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cfff48cbaLeon's Academy|r
-## Notes: Theorycrafting in game (/lab): live stat sheet, talents now and planned, gear goals by spec, stat weights, item comparisons, farm list.
+## Notes: Theorycrafting in game (/lab): live stat sheet, talents now and planned, gear goals by spec, stat weights, item comparisons, farm list, dungeon loot.
 ## Author: geckoz3
 ## Version: 2.7.1
 ## SavedVariablesPerCharacter: BulwarkDB
@@ -12,5 +12,6 @@ Live.lua
 Core.lua
 Talents.lua
 Sheet.lua
+Dungeons.lua
 UI.lua
 Integrations.lua

@@ -170,7 +170,7 @@ character.
 ## The window
 
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Planner** (Character, Talents, Farm) and **Tools** (Stat weights, Gear, Settings), and at the bottom what you wear and
+**Planner** (Character, Talents, Farm, Dungeons) and **Tools** (Stat weights, Gear, Settings), and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
 
@@ -211,6 +211,17 @@ Your class's three trees, read from the game: every talent with its icon, your r
 The dungeon (or wing) with the most expected wanted drops per clear, from your plan, your farm stars and the
 priorities you set, with drop chances from Wowhead's loot data. Below it, every dungeon with what's left to get there.
 **Mark cleared** (or `/lab cleared` inside the dungeon) hides a dungeon until the daily reset.
+
+### Dungeons
+
+Every dungeon and wing (then the raids) with what each boss drops, from WoWSims Forever's item sources and Wowhead's
+drop chances: blue and better gear for level 50 and up, plus green trinkets and ranged items. Pick a dungeon on the left
+(it opens on the one you're in); the gold number beside it counts the items for your goal you don't have yet. Each item shows what
+it is, its drop chance, and its marks: **BiS** for your goal, its rank in your goal's top 15 (**#3 DPS**), **Plan**,
+and **Have** if you own or wear it. **Usable by me** hides what your class can't wear or wield (off: shown in grey);
+**Goal picks** keeps only BiS, ranked and planned items. **Farm** adds an item to your farm list. Random-suffix items
+are one row; the rank is for the suffix that suits your goal best. Raid items aren't ranked for goals, so they carry
+only Plan and Have. Some loot has no boss in the data and sits under Trash, or under the dungeon without a wing.
 
 ### Stat weights
 
@@ -380,6 +391,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab stats` (or `sheet`) | Open the stat sheet |
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |
+| `/lab dungeons` (or `loot`) | Open Dungeons |
 | `/lab weights` | Open Stat weights |
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |
 | `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
@@ -470,7 +482,7 @@ Leon's Academy never writes to another addon's frames or saved data.
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
