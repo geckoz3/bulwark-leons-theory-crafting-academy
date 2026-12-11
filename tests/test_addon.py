@@ -609,60 +609,18 @@ return fitted, beside, w0
 """, ns)
 check("Forever: the sheet is scaled to fit inside the window over the list (230 of 360 wide)", abs(r[0] - 230 / 360) < 0.01, str(r))
 check("Forever: full size beside the window; the window's own width is never changed", r[1] == 1 and r[2] == 631, str(r))
-# the StatSheet way: while ours covers the list, Forever's UpdateSize puts the window back to its widths and our hook
-# adds the extra; when ours stops covering, Forever's resize alone runs, so the window is exactly Forever's again
+# our stats always replace the game's there: no x on the docked sheet, no Show/Hide button under the screen
 r = L.execute("""local NS = ...
-local oldHook = hooksecurefunc
-hooksecurefunc = function(t, m, fn) local orig = t[m]; t[m] = function(...) local r = orig(...); fn(...); return r end end
-local function sized(f, w) f.w = w; f.SetWidth = function(self, v) self.w = v end; f.GetWidth = function(self) return self.w end; return f end
-local cf = sized(CharacterFrame, 631)
-local host = sized(CreateFrame("Frame", nil, cf), 233)
-local art = sized(CreateFrame("Frame", nil, host), 233); art.GetAtlas = function() return "UI-Character-Info-Stat-StoneBG" end
-host.GetRegions = function() return art end
-cf.RightPaneHost = host
-cf.UpdateSize = function(self) self.w = 631; host.w = 233; art.w = 233 end
-local box = _G.CharacterStatsPaneScrollBox
-box.IsVisible = function() return true end; box.GetWidth = function() return 220 end
-NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
-CharacterFrame:Show(); NS.ui.dock()
-local wide = cf.w .. "/" .. host.w .. "/" .. art.w .. "/" .. NS.__widen()
-cf:UpdateSize() -- Forever resizes on its own (folding the pane, say): ours goes back on top
-local again = cf.w
-NS.DB().cfg.charReplace = false; NS.ui.dock()
-local back = cf.w .. "/" .. host.w .. "/" .. art.w
-NS.DB().cfg.charReplace = true; NS.ui.dock()
-CharacterFrame:Hide(); NS.ui.dock()
-local closed = cf.w
-cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
-hooksecurefunc = oldHook
-return wide, again, back, closed
+local s = _G.BulwarkCharacterSheet
+local xs = 0
+for _, f in ipairs(__frames) do
+  local t = rawget(f, "t"); local txt = type(t) == "table" and rawget(t, "text")
+  if txt == "Hide stats" or txt == "Show stats" then xs = xs + 100 end
+end
+return xs, NS.statsButton == nil, NS.__dockClose == nil
 """, ns)
-check("Forever: the stats pane widens to fit the sheet, the StatSheet way (631/233 -> +140)", r[0] == "771/373/373/140" and r[1] == 771, str(r))
-check("Forever: back to exactly Forever's size when ours stops covering or the screen closes", r[2] == "631/233/233" and r[3] == 631, str(r))
-# the sheet's x hides it only until the character screen opens again; "Hide stats" is the lasting switch
-r = L.execute("""local NS = ...
-local s, box = _G.BulwarkCharacterSheet, _G.CharacterStatsPaneScrollBox
-box.IsVisible = function() return true end
-NS.DB().cfg.charSheet = true
-CharacterFrame:Show(); NS.ui.dock()
-local closeFn = NS.__dockClose
-if closeFn then closeFn() end
-local hidden = not s:IsShown()
-local still = NS.DB().cfg.charSheet
-CharacterFrame:Hide(); NS.ui.dock(); CharacterFrame:Show(); NS.ui.dock()
-local back = s:IsShown()
-NS.statsButton.scripts.OnClick(NS.statsButton)
-local off = not s:IsShown() and NS.DB().cfg.charSheet == false and NS.statsButton.t:GetText() == "Show stats"
-CharacterFrame:Hide(); NS.ui.dock(); CharacterFrame:Show(); NS.ui.dock()
-local stays = not s:IsShown()
-NS.statsButton.scripts.OnClick(NS.statsButton)
-local on = s:IsShown() and NS.statsButton.t:GetText() == "Hide stats"
-CharacterFrame:Hide(); NS.ui.dock()
-return tostring(closeFn ~= nil), hidden, still, back, off, stays, on
-""", ns)
-check("stat sheet: x hides it until the character screen opens again, setting stays on", r[0] == "true" and r[1] and r[2] and r[3], str(r))
-check("stat sheet: Hide stats / Show stats button under the character screen is the lasting switch", r[4] and r[5] and r[6], str(r))
-L3, ns3 = boot("{cfg = {charSheet = false, charSheet2 = true}}")
+check("character screen: no Show/Hide stats button and no x on the docked sheet", r[0] == 0 and r[1] and r[2], str(r))
+L3, ns3 = boot("{cfg = {charSheet = false, charSheet2 = true, charSheet3 = true}}")
 check("stat sheet turned back on once after the update", L3.execute("local NS = ...; return NS.DB().cfg.charSheet", ns3) is True)
 
 # 4h. the strip under the doll shows the goal's top five stats

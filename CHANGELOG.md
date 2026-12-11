@@ -1,23 +1,19 @@
 # Changelog
 
 ## Unreleased
-- Character screen: the stat sheet fits inside the window. While it covers the stats column, the window's right pane
-  widens to the sheet's width the way StatSheet does it: our extra goes on after each of Forever's own resizes
-  (`CharacterFrame:UpdateSize`), and turning it on or off asks Forever to resize, so the width always starts from
-  Forever's own. As a safety net the sheet is also scaled to fit inside the window whatever its width.
+- Character screen: Leon's Academy's stats always replace the game's stats there, fitted inside the window (scaled to
+  span from Forever's stats column to the window's right edge). No Show/Hide button and no x on it; Settings still has
+  the switch. Switched back on once for anyone who had hidden it. The window itself is never resized.
 - Mark of the Chosen is in the item list (a green quest trinket the quality filter left out).
 - Accuracy check (`/lab check`, self-check): an item's bonus armor counts as armor, not block value (Stalwart Cloak showed
   "Block value game 0 / Bulwark 80; Armor game 126 / Bulwark 46"). The item data was right; only the check was wrong.
 - Character screen: the stat sheet docks over Forever's stats column (`CharacterStatsPaneScrollBox`) even when a hidden
   pane named `CharacterStatsPane` exists, re-docks when the column shows or hides (tabs, folding the pane), and keeps the
-  game's list hidden when the game redraws it. The Hide stats button sits right of the Leon's Academy button, clear of the tabs.
+  game's list hidden when the game redraws it.
 - **Stat weights**: the goal is a dropdown (your spec's goals first, then every class and spec under its own heading)
   instead of a column of 40 buttons running off the page.
 - No other addon is named in Leon's Academy's own screens: the BiS list's OneForAll picks and the tooltip's OneForAll
   BiS line are gone (and `oneForAll` from `goals.json`). The page Leon's Academy adds inside OneForAll's window stays.
-- Character screen: the stat sheet's x hides it until you next open the screen instead of turning it off for good, and
-  a **Hide stats / Show stats** button under the screen (next to Leon's Academy) is the lasting switch. Switched back on
-  once, since the old x had turned it off.
 - Self-check: chat text the game hides in combat no longer raises an error in the self-check's chat watcher (it
   fired once per chat line in combat: 113 times in one session).
 - **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,

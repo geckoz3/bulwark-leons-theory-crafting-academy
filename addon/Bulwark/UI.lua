@@ -1433,50 +1433,9 @@ local function keepHidden(pane)
     if DK.hidden == self and a ~= 0 and not DK.setting then DK.setting = true; self:SetAlpha(0); DK.setting = false end
   end)
 end
--- Forever's stats column is narrower than our sheet. While ours covers it, the window's right pane is widened by the
--- difference the way StatSheet does it: after each of Forever's own resizes (CharacterFrame:UpdateSize, which puts the
--- window and its RightPaneHost back to Forever's widths) we add our extra, stone art included. To turn it on or off we
--- ask Forever to resize (UpdateSize), so the widths always start from Forever's own. Not in combat if the window is
--- protected. cfg.charWiden = false turns it off. As a safety net the sheet is also scaled to fit from the column's
--- left edge to the window's right edge, so it stays inside the window whatever its width.
+-- Forever's stats column is narrower than our sheet: ours is scaled to span from the column's left edge to the window's
+-- right edge, so it sits inside the window in place of the game's stats. Nothing of the game's is resized.
 local SHEETW = 360
-local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
-DK.sizeHooked = {}
-local function applyWiden() -- right after Forever's UpdateSize: the widths are its own now
-  local cf = CharacterFrame
-  local host = cf and cf.RightPaneHost
-  DK.applied = 0
-  if not (host and host.SetWidth) then return end
-  local box = frameNamed("CharacterStatsPaneScrollBox")
-  if box then DK.boxBase = box:GetWidth() end
-  local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
-  if not (DK.cover and box and DK.boxBase and not collapsed and NS.DB().cfg.charWiden ~= false) then return end
-  local fs, bs = (dock and dock.frame:GetEffectiveScale()) or 1, box:GetEffectiveScale() or 1
-  local extra = math.max(0, math.floor(SHEETW * fs / bs - DK.boxBase + 0.5))
-  if extra == 0 then return end
-  cf:SetWidth((cf:GetWidth() or 0) + extra)
-  host:SetWidth((host:GetWidth() or 0) + extra)
-  for _, r in ipairs({host:GetRegions()}) do
-    local atlas = r.GetAtlas and r:GetAtlas()
-    if atlas and PANE_ART[atlas] then r:SetWidth((r:GetWidth() or 0) + extra) end
-  end
-  DK.applied = extra
-end
--- cover: whether ours covers the stats list now. Asks Forever to resize when that changes; our hook adds the extra.
-local function setCover(cover)
-  local cf = CharacterFrame
-  if not (cf and type(cf.UpdateSize) == "function") then return end
-  -- hook the UpdateSize the window has now (hooking replaces it; a new one means ours is gone)
-  if DK.sizeHooked[cf] ~= cf.UpdateSize and hooksecurefunc then
-    hooksecurefunc(cf, "UpdateSize", function() pcall(applyWiden) end)
-    DK.sizeHooked[cf] = cf.UpdateSize
-  end
-  cover = cover and true or false
-  if cover == (DK.cover or false) then return end
-  if InCombatLockdown and InCombatLockdown() and cf.IsProtected and cf:IsProtected() then DK.sig = nil return end
-  DK.cover = cover
-  pcall(cf.UpdateSize, cf)
-end
 local function fitScale(pane)
   local cf = CharacterFrame
   local l, r = pane:GetLeft(), cf:GetRight()
@@ -1486,18 +1445,12 @@ local function fitScale(pane)
   if w <= 0 then return 1 end
   return math.max(0.5, math.min(1, w / (SHEETW * us)))
 end
-NS.__widen = function() return DK.applied or 0 end
 NS.__dockScale = function() return dock and dock.frame:GetScale() or 1 end
 local function placeDock()
   local cfg = NS.DB().cfg
-  if NS.statsButton then
-    NS.statsButton:SetLabel(cfg.charSheet and "Hide stats" or "Show stats"); NS.statsButton:SetOn(cfg.charSheet and true or false)
-  end
-  if not (CharacterFrame and CharacterFrame:IsShown()) then DK.closed = nil end -- x hides it only until the screen closes
-  if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet and not DK.closed) then
+  if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet) then
     if dock then dock.frame:Hide() end
     unhide()
-    setCover(false)
     return
   end
   local pane = statsPane()
@@ -1506,7 +1459,6 @@ local function placeDock()
   f:SetFrameStrata("HIGH")
   f:SetFrameLevel((CharacterFrame:GetFrameLevel() or 1) + 40)
   local covering = cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50
-  setCover(covering and pane == frameNamed("CharacterStatsPaneScrollBox"))
   local okS, sc = pcall(fitScale, pane or CharacterFrame)
   f:SetScale(covering and okS and sc or 1)
   if covering then
@@ -1546,28 +1498,12 @@ local function charButton()
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Leon's Academy"); GameTooltip:AddLine("Open the whole window (/lab).", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
   NS.charButton = b
-  -- next to it, the switch for the stat sheet in this screen (the same setting as /lab settings)
-  local s = button(CharacterFrame, "Hide stats", 96, 26)
-  s:SetPoint("TOPLEFT", b, "TOPRIGHT", 4, 0)
-  s:SetScript("OnClick", function()
-    local cfg = NS.DB().cfg
-    cfg.charSheet = not cfg.charSheet; DK.closed = nil
-    if NS.ui and NS.ui.dock then NS.ui.dock() end
-  end)
-  s:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Leon's Academy stats"); GameTooltip:AddLine("Show or hide Leon's Academy's stat sheet in your character screen. It stays the way you leave it.", 1, 1, 1, true); GameTooltip:Show() end)
-  s:SetScript("OnLeave", hideTip)
-  NS.statsButton = s
 end
 local function dockSheet()
   if not CharacterFrame then return end
   charButton()
   if not dock then
-    dock = makeSheet(UIParent, SHEETW, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", fill = true, onClose = function() NS.__dockClose() end})
-    NS.__dockClose = function()
-      -- x hides it until the character screen opens again; "Hide stats" under the screen turns it off for good
-      DK.closed = true; placeDock()
-      NS.say("stats hidden until you next open your character screen. \"Hide stats\" under it keeps them off.")
-    end
+    dock = makeSheet(UIParent, SHEETW, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", fill = true})
     hookShowHide(CharacterFrame)
     if hooksecurefunc then
       -- Forever's right pane: switching its tabs and folding it away
@@ -1583,7 +1519,7 @@ local function dockSheet()
       if self.t < 0.25 then return end
       self.t = 0
       local cfg, p = NS.DB().cfg, statsPane()
-      local sig = tostring(p) .. tostring(p and p:IsVisible()) .. tostring(cfg.charSheet) .. tostring(cfg.charReplace) .. tostring(DK.closed)
+      local sig = tostring(p) .. tostring(p and p:IsVisible()) .. tostring(cfg.charSheet) .. tostring(cfg.charReplace)
       if sig ~= DK.sig then DK.sig = sig; placeDock() end
     end)
   end

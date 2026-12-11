@@ -87,6 +87,8 @@ local function initDB()
   if not c.charSheet2 then c.charSheet2 = true; c.charSheet = true end
   -- its x still turned it off for good (now it only hides it until the character screen opens again): on again once more
   if not c.charSheet3 then c.charSheet3 = true; c.charSheet = true end
+  -- the character screen's Show/Hide stats button is gone (our stats always replace the game's there): on once more
+  if not c.charSheet4 then c.charSheet4 = true; c.charSheet = true end
 end
 
 local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r " .. msg) end
