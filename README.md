@@ -181,7 +181,8 @@ character.
 
 The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over **Bulwark - Theory Crafting**.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Planner** (Character, Talents, Farm, Dungeons) and **Tools** (Stat weights, Gear, Settings), and at the bottom what you wear and
+**Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets) and
+**Tools** (Stat weights, WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
 
@@ -195,13 +196,14 @@ spell hit for Shockadin, healing and mana for Healing.
   keeps your picks in a **custom sim** on the sets line: click it to sim it again, right-click to rename it,
   Shift-right-click to delete it. The Farm page follows the sim, and the stat sheet's headline tiles show the sim's
   gain (green) or loss (red) against what you wear.
-- **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Theory** shows
+- **Paper doll** with your 3D model (drag to turn) and every slot. **Equipped** shows what you have on; **Theory** shows
   your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with
   your theory; green or red where they differ from what you wear.
-- **Spec**: Auto (the tree with the most points in the spec you picked under Talents) or a tree you pick. Each spec
-  remembers its own goal.
-- **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
+- **Class**: its own row at the top; the class you plan for (yours, or any other).
+- **Spec**: the row under the class. Auto (the tree with the most points in the spec you picked under Talents) or a
+  tree you pick. Each spec remembers its own goal.
+- **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
 - **Top picks / BiS list**: both follow the slot you select. **Top picks** lists the best items for that slot; **BiS
   list** shows your goal's best item for it (both rings or both trinkets for a ring or trinket).
@@ -210,7 +212,7 @@ spell hit for Shockadin, healing and mana for Healing.
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Sim** puts an
   item in your sim (a custom sim when you pick), which adds it to Farm too, and reads **In sim** once it's there.
-- **Row headers**: under the sets line, **Class and spec** and **Goal** each have a small header with a divider over
+- **Row headers**: under the sets line, **Class**, **Spec** and **Weights** each have a small header with a divider over
   it, and a divider sets off the slot below them.
 - **Equip theory** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
 

@@ -955,7 +955,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       line("Expertise", t.ex, pt.ex, function(v) return v >= 6.5 end, P2, true)
       line("Health", t.hp, pt.hp, nil, n0, true)
       line("Effective health", t.ehp, pt.ehp, nil, n0, true)
-      table.insert(spec, {"note", "Your plan: your character sheet with the plan's items swapped in (Wearing / Plan on the Character page)."})
+      table.insert(spec, {"note", "Your plan: your character sheet with the plan's items swapped in (Equipped / Theory on the Character page)."})
     end
     return spec
   end

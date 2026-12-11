@@ -288,9 +288,19 @@ end
 -- the sidebar stacks its headers, pages and sub-entries (Talents' specs) in order; navLayout places them again
 -- when a sub-list grows or shrinks
 local navOrder = {}
+-- a sidebar header: the title font in gold, with a thin gold line running to the sidebar's edge
 local function navHeader(s)
-  local l = label(side, s)
+  local l = text(side, 15, C.gold, "", TITLEFONT)
+  l:SetText(s)
+  local ln = tex(side, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
+  ln:SetPoint("LEFT", l, "RIGHT", 8, -1); ln:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+  l.line = ln
   table.insert(navOrder, {"header", l})
+end
+NS.__navHeaders = function()
+  local out = {}
+  for _, e in ipairs(navOrder) do if e[1] == "header" then table.insert(out, e[2]) end end
+  return out
 end
 NS.pageList = {}
 local function addPage(key, name, icon)
@@ -333,15 +343,16 @@ local function navLayout()
   for _, e in ipairs(navOrder) do
     local f = e[2]
     f:ClearAllPoints()
-    if e[1] == "header" then f:SetPoint("TOPLEFT", 18, y - 4); y = y - 24
+    if e[1] == "header" then f:SetPoint("TOPLEFT", 16, y - 6); y = y - 28
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
+  NS.__navBottom, NS.__navRoom = -y, H - HEAD
   -- the summary steps aside when a long list of specs needs its room
   sum:SetShown(-y + 176 + 22 <= H - HEAD)
 end
 local sumRows = {}
-for i, s in ipairs({"Wearing", "Your plan"}) do
+for i, s in ipairs({"Equipped", "Your plan"}) do
   local y = -12 - (i - 1) * 76
   local l = label(sum, s); l:SetPoint("TOPLEFT", 12, y)
   local v = text(sum, 24, C.text, "OUTLINE"); v:SetPoint("TOPLEFT", 10, y - 14)
@@ -415,7 +426,7 @@ NS.kit = kit
 if NS.buildSearch then pcall(NS.buildSearch, head, close, kit) end
 
 -- ---------------------------------------------------------------- Character
-navHeader("Planner")
+navHeader("Theory Crafter")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
 local mode = "wear"
 local sel = "head"
@@ -460,10 +471,10 @@ function CH.gearSetLine()
   CH.gs:SetText("Gear set: " .. (#on > 0 and table.concat(on, " / ") or (GREY .. "none fully on|r"))
     .. (#other > 0 and (GREY .. "  ·  also |r" .. table.concat(other, GREY .. ", |r")) or ""))
 end
--- Wearing or Theory (the plan, the gear your sim picks): the old Set view is gone
+-- Equipped or Theory (the plan, the gear your sim picks): the old Set view is gone
 local bPlan = button(doll, "Theory", 64, 22)
 bPlan:SetPoint("TOPRIGHT", -14, -14)
-local bWear = button(doll, "Wearing", 70, 22)
+local bWear = button(doll, "Equipped", 70, 22)
 bWear:SetPoint("RIGHT", bPlan, "LEFT", -1, 0)
 
 -- model stage
@@ -640,9 +651,10 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
 -- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
--- the right panel's rows, top down: Sets (with Sim), Class and spec, Goal, then the slot. Each row below Sets has a
--- small header and a divider over it; TY1/TY2 push the class and goal rows down, TY everything from the slot on
-CH.TY1, CH.TY2, CH.TY = 44, 86, 64
+-- the right panel's rows, top down: Sets (with Sim), Class, Spec (under the class), Weights (the goal), then the slot.
+-- Each row below Sets has a small header and a divider over it; TY1/TYS/TY2 push the class, spec and weights rows
+-- down, TY everything from the slot on
+CH.TY1, CH.TYS, CH.TY2, CH.TY = 44, 86, 128, 106
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
@@ -864,7 +876,7 @@ end
 -- your spec (auto from talent points, or picked), then that spec's goals
 local specBtns = {}
 -- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
-CH.classBtn = button(right, "", 78, 20, true)
+CH.classBtn = button(right, "", 120, 20, true)
 CH.classBtn.t:SetFont(FONT, 10, "")
 CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY1)
 CH.classMenu = CreateFrame("Frame", nil, right)
@@ -893,11 +905,11 @@ end)
 CH.classBtn:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Plan for"); GameTooltip:AddLine("Plan and build for any class: its specs, goals, gear it can wear, BiS list and enchants. Each class keeps its own plan. The stat sheet and talent trees stay your character's.", 1, 1, 1, true); GameTooltip:Show() end)
 CH.classBtn:SetScript("OnLeave", hideTip)
 right:HookScript("OnHide", function() CH.classMenu:Hide() end)
-local sw = (RW - 28 - 80 - 6) / 4
+local sw = (RW - 28 - 6) / 4
 for i = 0, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12 - CH.TY1)
+  b:SetPoint("TOPLEFT", 14 + i * (sw + 2), -12 - CH.TYS)
   b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
@@ -920,7 +932,7 @@ for i = 1, 5 do
   goalBtns[i] = b
 end
 CH.heads = {}
-for i, h in ipairs({{"Class and spec", -12 - CH.TY1}, {"Goal", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
+for i, h in ipairs({{"Class", -12 - CH.TY1}, {"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
   local top = h[2]
   local ln = tex(right, "ARTWORK", C.line, 0.9); ln:SetHeight(1)
   ln:SetPoint("TOPLEFT", 14, top + (h[1] and 18 or 6)); ln:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, top + (h[1] and 18 or 6))
@@ -931,7 +943,7 @@ end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
 rSlot:SetPoint("TOPLEFT", 14, -70 - CH.TY)
 local rLines = {lab = {}}
-for i, l in ipairs({"Wearing", "Theory"}) do
+for i, l in ipairs({"Equipped", "Theory"}) do
   local y = -98 - (i - 1) * 22 - CH.TY
   local lab = text(right, 10, C.mute); lab:SetPoint("TOPLEFT", 14, y - 3); lab:SetText(string.upper(l)); lab:SetWidth(60)
   rLines.lab[i] = lab
@@ -1432,7 +1444,7 @@ function P3:Refresh()
 end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
-navHeader("Dungeons and sets")
+navHeader("Bulwark")
 do
   local pd = addPage("dungeons", "Dungeons", "Interface\\Icons\\INV_Misc_Key_10")
   NS.makeDungeonsPage(kit, pd, MW, MH)
@@ -1961,6 +1973,8 @@ NS.ui = {
   simToggle = function() CH.simToggle() end,
   charRows = function() return rows end,
   heads = function() return CH.heads end,
+  ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
+  wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   sheetDeltas = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = c.d:GetText() or "" end return o end,
 }
 end -- build

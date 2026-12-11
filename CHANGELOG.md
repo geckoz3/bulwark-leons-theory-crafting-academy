@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.6 (2026-12-11)
+- **Equipped** is the new name of Character's Wearing view (and the Wearing line in the slot panel).
+- **Class** has its own row at the top of Character's right side, with the **Spec** row under it, each with its own
+  header.
+- **Weights** is the new name of the Goal row: the buttons pick which stat weights rank your gear.
+- **Sidebar headers** are bigger, in the title font and gold, each with a gold line: **Theory Crafter** (was Planner),
+  **Bulwark** (was Dungeons and sets) and **Tools**.
+
 ## 2.9.5 (2026-12-11)
 - **Sim** on Character: a toggle at the start of the sets line. On, your theory (the plan) is the best gear for your
   goal by your weights, every slot, and it fills again when you pick another goal. The Farm page follows whatever sim

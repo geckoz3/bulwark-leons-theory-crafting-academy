@@ -6,7 +6,7 @@
 | **Bulwark** | The code name: addon folder, `BulwarkDB`. The command is `/lab` (`/blw` still works). |
 | **Plan** | The gear set the player is working towards (shown on Character as Theory), one item per slot (`DB.plan`): always the picked spec's gear; the other specs' gear waits in `DB.specGear`. |
 | **Gear set** | One of the game's Equipment Manager sets (character screen, Equipment tab), read live (`NS.Live.gearSets()`). Not an item set (tier set). |
-| **Wearing** | What's equipped right now, read live from the game. |
+| **Equipped** | What's equipped right now, read live from the game (Character's Equipped view, once called Wearing). |
 | **Spec** | Your talent tree: the one with the most points in the picked spec (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
 | **Goal** | What the optimiser gears for, per class and spec (`W.specKey()`, the spec's `id`: `paladin_protection`): Paladin Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; one or more for every other spec (WoWSims Forever's shipped weights, or Mage and Warlock weights we simmed with it); Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Theory** | Character's view of your plan (once called Plan): the gear in `DB.plan` on the doll. **Equip theory** puts it on from your bags. |
