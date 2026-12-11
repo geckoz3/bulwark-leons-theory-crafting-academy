@@ -99,7 +99,7 @@ lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
 check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
-check("tooltip: OneForAll BiS rank for your class only", "OneForAll BiS" in txt and "#2 Protection" in txt and "Arms" not in txt, txt[:300])
+check("tooltip: no other addon named in Leon's Academy's lines", "OneForAll" not in txt and "Leon's Academy" in txt, txt[:300])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
 
 # 4c. the stat sheet: every tab in every role draws without an error
@@ -557,7 +557,30 @@ check("Forever: stat sheet covers the stats list on the Character tab", r[0], st
 check("Forever: beside the window on Equipment and Titles, game's list back", r[1], str(r))
 check("Leon's Academy button on the character screen opens the window", r[2] and r[3], str(r))
 check("stat sheet hides with the character screen", not r[4], str(r))
-L3, ns3 = boot("{cfg = {charSheet = false}}")
+# the sheet's x hides it only until the character screen opens again; "Hide stats" is the lasting switch
+r = L.execute("""local NS = ...
+local s, box = _G.BulwarkCharacterSheet, _G.CharacterStatsPaneScrollBox
+box.IsVisible = function() return true end
+NS.DB().cfg.charSheet = true
+CharacterFrame:Show(); NS.ui.dock()
+local closeFn = NS.__dockClose
+if closeFn then closeFn() end
+local hidden = not s:IsShown()
+local still = NS.DB().cfg.charSheet
+CharacterFrame:Hide(); NS.ui.dock(); CharacterFrame:Show(); NS.ui.dock()
+local back = s:IsShown()
+NS.statsButton.scripts.OnClick(NS.statsButton)
+local off = not s:IsShown() and NS.DB().cfg.charSheet == false and NS.statsButton.t:GetText() == "Show stats"
+CharacterFrame:Hide(); NS.ui.dock(); CharacterFrame:Show(); NS.ui.dock()
+local stays = not s:IsShown()
+NS.statsButton.scripts.OnClick(NS.statsButton)
+local on = s:IsShown() and NS.statsButton.t:GetText() == "Hide stats"
+CharacterFrame:Hide(); NS.ui.dock()
+return tostring(closeFn ~= nil), hidden, still, back, off, stays, on
+""", ns)
+check("stat sheet: x hides it until the character screen opens again, setting stays on", r[0] == "true" and r[1] and r[2] and r[3], str(r))
+check("stat sheet: Hide stats / Show stats button under the character screen is the lasting switch", r[4] and r[5] and r[6], str(r))
+L3, ns3 = boot("{cfg = {charSheet = false, charSheet2 = true}}")
 check("stat sheet turned back on once after the update", L3.execute("local NS = ...; return NS.DB().cfg.charSheet", ns3) is True)
 
 # 4h. the strip under the doll shows the goal's top five stats
@@ -594,8 +617,8 @@ NS.DB().cfg.charView = "bis"; NS.W.pick("threat"); NS.ui.open("char"); NS.ui.ref
 NS.DB().cfg.charView = "top"
 return #errs, errs[1] or ""
 """, ns)
-check("BiS list draws with OneForAll's picks", r[0] == 0, str(r))
-# 4j. the goal you pick drives the BiS list's OneForAll line and the Stat weights page
+check("BiS list draws", r[0] == 0, str(r))
+# 4j. the goal you pick drives the BiS list and the Stat weights page
 r = L.execute("""local NS = ...
 local out = {}
 local function click(label) for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == label and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f); return true end end end
@@ -610,15 +633,31 @@ NS.weightsPage.sel = "holy"; NS.weightsPage.draw(); out[#out + 1] = NS.weightsPa
 NS.W.pick("threat"); NS.weightsPage.draw(); out[#out + 1] = NS.weightsPage.sel
 NS.W.pick("avoid"); NS.ui.open("char"); NS.ui.open("weights"); out[#out + 1] = NS.weightsPage.sel
 out[#out + 1] = tostring(NS.DB().weights.avoid)
-click("DPS (dungeon tanking)"); out[#out + 1] = (NS.W.current())
-click("Healing"); out[#out + 1] = (NS.W.current()) .. "/" .. NS.weightsPage.sel
+-- the goal is a dropdown: open it, then pick a row
+local wp = NS.weightsPage
+local function choose(label)
+  wp.pick.scripts.OnClick(wp.pick)
+  for _, r in ipairs(wp.menuRows) do if rawget(r, "g") and r:IsShown() and r.t:GetText() == label then r.scripts.OnClick(r) break end end
+  if wp.menu:IsShown() then wp.menu:Hide() end
+end
+choose("DPS (dungeon tanking)"); out[#out + 1] = (NS.W.current())
+choose("Healing"); out[#out + 1] = (NS.W.current()) .. "/" .. NS.weightsPage.sel
 return table.concat(out, "|")
 """, ns)
 r = r.split("|")
-check("BiS list: OneForAll's list only for a goal it matches", r[:6] == ["blue: OneForAll's Protection BiS", "OneForAll has no DPS list", "blue: OneForAll's Protection BiS",
-      "OneForAll has no 440 Def list", "blue: OneForAll's Retribution BiS", "OneForAll has no Holy Shock list"], str(r[:6]))
+check("BiS list: follows the goal, names no other addon", r[:6] == ["best for Threat", "best for DPS", "best for Avoid", "best for 440 Def", "best for DPS", "best for Holy Shock"], str(r[:6]))
 check("Stat weights opens on your goal and follows it", r[6:10] == ["ehp", "holy", "threat", "avoid"], str(r[6:10]))
-check("Stat weights: Avoid is fixed, picking a goal there picks it on Character", r[10:] == ["nil", "dungeon", "dungeon/holy"], str(r[10:]))
+check("Stat weights: Avoid is fixed, picking a goal there picks it on Character", r[10:13] == ["nil", "dungeon", "dungeon/holy"], str(r[10:13]))
+# the goal is a dropdown: your spec's goals first under one heading, then every class and spec under its own
+h = L.execute("""local NS = ...; local wp = NS.weightsPage
+wp.pick.scripts.OnClick(wp.pick)
+local heads, goals = {}, 0
+for _, r in ipairs(wp.menuRows) do if r:IsShown() then if rawget(r, "g") then goals = goals + 1 else heads[#heads + 1] = (r.t:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end end end
+local open = wp.menu:IsShown()
+wp.pick.scripts.OnClick(wp.pick)
+return heads[1], #heads, goals, #NS.W.EDITABLE, open, wp.menu:IsShown()""", ns)
+check("Stat weights: goal dropdown lists your spec first, then every class and spec",
+      str(h[0]).startswith("YOUR SPEC") and h[1] >= 10 and h[2] == h[3] + 1 and h[4] and not h[5], str(h))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end

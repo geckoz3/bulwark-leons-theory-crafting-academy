@@ -1,5 +1,5 @@
 {
-  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which class and talent tree shows the goal, as NS.spec().id: class_tree in lower case (paladin_protection, druid_feralcombat), a class alone for all its trees (hunter), or any. avoidAfter: Avoid is listed after this goal. armor: the one armor type a tank goal takes; without it, the best armor the goal's class can wear (classes.json: plate for paladins and warriors, leather for druids). wowsims: the shipped WoWSims preset the weights copy (research_check.py compares them). sim: a WoWSims Stat Weights run of ours the weights come from (docs/research/snapshots/): {run, terms} adds columns divided by one stat's value (Protection), {run, build} takes one build's column against the run's reference (Mage, Warlock); tools/sims_math.py reads both. defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef). oneForAll: the OneForAll BiS list (spec name) the BiS list shows in blue for this goal; no oneForAll = OneForAll has no list for it, so none is shown.",
+  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which class and talent tree shows the goal, as NS.spec().id: class_tree in lower case (paladin_protection, druid_feralcombat), a class alone for all its trees (hunter), or any. avoidAfter: Avoid is listed after this goal. armor: the one armor type a tank goal takes; without it, the best armor the goal's class can wear (classes.json: plate for paladins and warriors, leather for druids). wowsims: the shipped WoWSims preset the weights copy (research_check.py compares them). sim: a WoWSims Stat Weights run of ours the weights come from (docs/research/snapshots/): {run, terms} adds columns divided by one stat's value (Protection), {run, build} takes one build's column against the run's reference (Mage, Warlock); tools/sims_math.py reads both. defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef).",
   "order": [
     "dungeon",
     "ehp",
@@ -91,7 +91,6 @@
       "spTarget": 188,
       "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
       "spec": "paladin_protection",
-      "oneForAll": "Protection",
       "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]}
     },
     "threat": {
@@ -126,7 +125,6 @@
       "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0; haste and main hand DPS added 2026-12-10 from the same run",
       "spec": "paladin_protection",
       "avoidAfter": true,
-      "oneForAll": "Protection",
       "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]}
     },
     "custom": {
@@ -185,8 +183,7 @@
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
       },
-      "spec": "paladin_retribution",
-      "oneForAll": "Retribution"
+      "spec": "paladin_retribution"
     },
     "retshock": {
       "name": "DPS (Holy Shock)",
@@ -233,8 +230,7 @@
       },
       "hit": 0,
       "defAfter": 0,
-      "spec": "paladin_holy",
-      "oneForAll": "Holy"
+      "spec": "paladin_holy"
     },
     "shock": {
       "name": "Shockadin",
@@ -253,8 +249,7 @@
       "hit": 8,
       "defAfter": 0,
       "hitKind": "spell",
-      "spec": "paladin_holy",
-      "oneForAll": "Shockadin"
+      "spec": "paladin_holy"
     },
     "warfury": {
       "name": "DPS (Fury)",

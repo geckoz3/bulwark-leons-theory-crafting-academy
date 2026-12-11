@@ -1501,23 +1501,104 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Stat weights")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
   ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: the planner's top picks and the ranks in item tooltips.")
-  local gb = {}
-  for i, g in ipairs(LIST) do
-    local G = goalOf(g)
-    local b = K.button(left, "", LW - 32, 24)
-    b:SetPoint("TOPLEFT", 16, -110 - (i - 1) * 27)
-    b.g = g
-    b:SetScript("OnClick", function()
-      o.sel = g
-      if inSpec(g) and g ~= W.current() then W.pick(g); o.goal = g; if NS.refreshAll then NS.refreshAll() end end
-      o.draw()
-    end)
-    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(G.name); GameTooltip:AddLine(G.desc or "", 1, 1, 1, true); GameTooltip:Show() end)
-    b:SetScript("OnLeave", K.hideTip)
-    gb[g] = b
+  -- the goal: a dropdown (every class and spec has goals, too many for a column of buttons).
+  -- Your spec's goals come first, then every class and spec under its own heading.
+  local CLASSNAME = {paladin = "Paladin", warrior = "Warrior", rogue = "Rogue", hunter = "Hunter", priest = "Priest",
+    shaman = "Shaman", druid = "Druid", mage = "Mage", warlock = "Warlock"}
+  local function specLabel(G)
+    local sp = G and G.spec
+    if not sp or sp == "any" or sp == "protection" then return sp == "protection" and "Paladin · Protection" or "Any spec" end
+    local cl, tr = sp:match("^(%a+)_(%a+)$")
+    cl = cl or sp
+    local name = CLASSNAME[cl] or (cl:sub(1, 1):upper() .. cl:sub(2))
+    if not tr then return name end
+    tr = tr == "feralcombat" and "Feral" or (tr:sub(1, 1):upper() .. tr:sub(2))
+    return name .. " · " .. tr
   end
+  o.specLabel = specLabel
+  local function selectGoal(g)
+    o.sel = g
+    if inSpec(g) and g ~= W.current() then W.pick(g); o.goal = g; if NS.refreshAll then NS.refreshAll() end end
+    o.draw()
+  end
+  o.select = selectGoal
+  local lg = K.text(left, 10, C.mute); lg:SetPoint("TOPLEFT", 16, -96); lg:SetText("GOAL")
+  local pick = K.button(left, "", LW - 32, 28, true)
+  pick:SetPoint("TOPLEFT", 16, -110)
+  pick.t:ClearAllPoints(); pick.t:SetPoint("LEFT", 10, 0); pick.t:SetPoint("RIGHT", -24, 0); pick.t:SetJustifyH("LEFT"); pick.t:SetWordWrap(false)
+  local arrow = pick:CreateTexture(nil, "OVERLAY")
+  arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow"); arrow:SetSize(14, 14); arrow:SetPoint("RIGHT", -8, 0)
+  if arrow.SetRotation then arrow:SetRotation(-math.pi / 2) end
+  local pickSub = K.text(left, 10, C.mute); pickSub:SetPoint("TOPLEFT", pick, "BOTTOMLEFT", 2, -4); pickSub:SetWidth(LW - 36); pickSub:SetWordWrap(false)
+  o.pick = pick
+  -- the list that drops down: over the page, scrolls, closes when you pick or click the box again
+  local menu = CreateFrame("Frame", nil, left)
+  menu:SetFrameStrata("DIALOG")
+  menu:SetPoint("TOPLEFT", pick, "BOTTOMLEFT", 0, -2)
+  local MH = math.min(H0 - 150, 420)
+  menu:SetSize(LW - 32, MH)
+  local mbg = K.tex(menu, "BACKGROUND", C.card2 or {0.1, 0.05, 0.08}); mbg:SetAllPoints()
+  K.border(menu, C.line, 0.8)
+  menu:EnableMouse(true)
+  menu:Hide()
+  local mlist, mbody = K.scroller(menu, LW - 40, MH - 8)
+  mlist:SetPoint("TOPLEFT", 4, -4)
+  local mrows = {}
+  o.menu, o.menuRows = menu, mrows
+  local function buildMenu()
+    for _, r in ipairs(mrows) do r:Hide() end
+    local entries, seen = {}, {}
+    local mine = {}
+    for _, g in ipairs(LIST) do if inSpec(g) then table.insert(mine, g) end end
+    if #mine > 0 then
+      table.insert(entries, {head = "Your spec · " .. ((NS.spec and NS.spec().name) or "")})
+      for _, g in ipairs(mine) do table.insert(entries, {g = g}); seen[g] = true end
+    end
+    local last
+    for _, g in ipairs(LIST) do
+      if not seen[g] then
+        local lab = specLabel(goalOf(g))
+        if lab ~= last then table.insert(entries, {head = lab}); last = lab end
+        table.insert(entries, {g = g})
+      end
+    end
+    local y = 0
+    for i, e in ipairs(entries) do
+      local r = mrows[i]
+      if not r then
+        r = CreateFrame("Button", nil, mbody)
+        r.bg = K.tex(r, "BACKGROUND", C.line, 0); r.bg:SetAllPoints()
+        r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.08); r.hl:SetAllPoints()
+        r.t = K.text(r, 12, C.text); r.t:SetPoint("LEFT", 8, 0); r.t:SetPoint("RIGHT", -6, 0); r.t:SetJustifyH("LEFT"); r.t:SetWordWrap(false)
+        mrows[i] = r
+      end
+      r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetWidth(LW - 50)
+      r.g = e.g
+      if e.head then
+        r:SetHeight(22); r:EnableMouse(false)
+        r.t:SetText("|cff8a8a8a" .. string.upper(e.head) .. "|r"); r.bg:SetAlpha(0)
+        r:SetScript("OnClick", nil); r:SetScript("OnEnter", nil); r:SetScript("OnLeave", nil)
+        y = y + 22
+      else
+        local G = goalOf(e.g)
+        r:SetHeight(24); r:EnableMouse(true)
+        r.t:SetText((G.name or e.g) .. (W.edited(e.g) and "  |cffffd35a(edited)|r" or ""))
+        r.bg:SetAlpha(e.g == o.sel and 0.55 or 0)
+        r:SetScript("OnClick", function() menu:Hide(); selectGoal(e.g) end)
+        r:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(G.name); GameTooltip:AddLine(specLabel(G), 0.6, 0.6, 0.6); GameTooltip:AddLine(G.desc or "", 1, 1, 1, true); GameTooltip:Show() end)
+        r:SetScript("OnLeave", K.hideTip)
+        y = y + 24
+      end
+      r:Show()
+    end
+    mlist:SetContentHeight(y)
+    mlist:Top()
+  end
+  o.buildMenu = buildMenu
+  pick:SetScript("OnClick", function() if menu:IsShown() then menu:Hide() else buildMenu(); menu:Show() end end)
+  P:HookScript("OnHide", function() menu:Hide() end)
   local plate = K.button(left, "", LW - 32, 24)
-  plate:SetPoint("TOPLEFT", 16, -110 - #LIST * 27 - 10)
+  plate:SetPoint("TOPLEFT", 16, -168)
   plate:SetScript("OnClick", function() W.setPlate(NS.DB().cfg.customPlate == false); o.draw() end)
   local pn = K.text(left, 10, C.mute); pn:SetPoint("TOPLEFT", plate, "BOTTOMLEFT", 0, -6); pn:SetWidth(LW - 32); pn:SetWordWrap(true)
   pn:SetText("Custom ranks only the best armor your class wears (plate for paladins and warriors), as tank goals do; turn it off to rank any armor you can wear.")
@@ -1617,10 +1698,9 @@ function NS.makeWeightsPage(K, P, W0, H0)
     if not goalOf(o.sel) then o.sel = W.EDITABLE[1] end
     local G = goalOf(o.sel)
     local fixed = o.sel == "avoid"
-    for g, b in pairs(gb) do
-      b:SetLabel((goalOf(g).name or g) .. (W.edited(g) and "  |cffffd35a(edited)|r" or ""))
-      b:SetOn(g == o.sel)
-    end
+    pick:SetLabel((G.name or o.sel) .. (W.edited(o.sel) and "  |cffffd35a(edited)|r" or ""))
+    pickSub:SetText(specLabel(G) .. (o.sel == cur and "  ·  your goal" or ""))
+    if menu:IsShown() then buildMenu() end
     plate:SetLabel("Custom: best armor only " .. (DB.cfg.customPlate ~= false and "ON" or "OFF"))
     plate:SetOn(DB.cfg.customPlate ~= false)
     capsB:SetLabel("Drop weights at caps: " .. (W.caps() and "ON" or "OFF")); capsB:SetOn(W.caps())

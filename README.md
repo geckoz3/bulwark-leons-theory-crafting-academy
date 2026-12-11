@@ -187,9 +187,7 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
 - **Top picks / BiS list**: both follow the slot you select. **Top picks** lists the best items for that slot; **BiS
-  list** shows your goal's best item for it (both rings or both trinkets for a ring or trinket), and, if you use
-  OneForAll, its BiS pick in blue when OneForAll has a list for that goal: Protection for EHP, Threat and Avoid,
-  Retribution for DPS, Holy for Healing, Shockadin for Shock; otherwise it says OneForAll has no list for the goal.
+  list** shows your goal's best item for it (both rings or both trinkets for a ring or trinket).
   Click the selected slot again to deselect it and see every slot's best item at once. Click a row to plan it.
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
@@ -323,20 +321,21 @@ two-handers for tank and healing goals and tanks with a shield. Raid and PvP-onl
 
 ### Why the picks differ from other tools
 
-Leon's Academy's picks can differ from OneForAll's (or another tool's) for four reasons, usually together:
+Leon's Academy's picks can differ from another tool's for four reasons, usually together:
 
-1. **The goal.** OneForAll's "Protection" is one blend; here DPS, EHP, Threat, Avoid and 440 Defense each rank
-   differently. Compare like with like (Threat is the closest to OneForAll's Protection).
-2. **The weights.** OneForAll uses Geared Forever's hand-built numbers; Leon's Academy uses WoWSims Forever's sims
-   (see the SIMS tab). They agree on hit and crit and disagree on how much avoidance and expertise are worth.
-3. **Caps.** Leon's Academy stops counting hit past 8% and expertise past 6.5% (14% for tanks) for your gear;
-   OneForAll counts every point.
-4. **What it compares with.** OneForAll shows the gain over what you wear; the top picks here show points against your
+1. **The goal.** A tool's single "Protection" list is one blend; here DPS, EHP, Threat, Avoid and 440 Defense each
+   rank differently. Compare like with like (Threat is the closest to a general Protection list).
+2. **The weights.** Leon's Academy uses WoWSims Forever's sims (see the WoWSims data page); hand-built weights tend to
+   agree on hit and crit and disagree on how much avoidance and expertise are worth.
+3. **Caps.** Leon's Academy stops counting hit past 8% and expertise past 6.5% (14% for tanks) for your gear; a tool
+   without caps counts every point.
+4. **What it compares with.** Many tools show the gain over what you wear; the top picks here show points against your
    plan's item for the slot (with Plan selected) or the item's own score.
 
 ## Stat weights
 
-The **Stat weights** page lists every goal on the left; pick one to see and edit its weights on the right. It opens
+The **Stat weights** page picks a goal from the **Goal** dropdown on the left (your spec's goals first, then every
+class and spec under its own heading); its weights show and can be edited on the right. It opens
 on the goal you picked on Character and follows it when you pick another; picking one of your spec's goals here picks
 it on Character too. Avoid's weights show but are fixed.
 
@@ -374,12 +373,10 @@ spell penetration. Pawn's `HasteRating`, `MainHandDps`, `OffHandDps`, `RangedDps
 Hover any item (bags, links, vendors, loot):
 
 Sections are colour-coded and separated: **Leon's Academy** (pink) with the ranks (gold for a top 3), then **Source**,
-**OneForAll BiS** (blue), your plan, then **If you wear it** (gold) with each change green or red.
+your plan, then **If you wear it** (gold) with each change green or red.
 
 - **Ranks**: its best three ranks among your spec's goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
 - **Source**: where it comes from, with kill counts for drops, and whether you've collected it or it's in your plan.
-- **OneForAll pre-raid BiS** (if you use OneForAll): the item's rank on OneForAll's BiS lists for your class's specs,
-  read live through its public API.
 - **Instead of ...**: what changes if you put it on instead of what you wear in that slot: Defense (and how far from
   crit immune), avoidance against your boss, health, armor, effective health (and %), block value, spell power, hit and
   expertise. A two-hander is compared with both hands, and anything that takes your shield off loses the shield's

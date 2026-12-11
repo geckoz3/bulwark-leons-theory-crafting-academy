@@ -85,6 +85,8 @@ local function initDB()
   if c.charSheet == nil then c.charSheet = true end
   -- the character-screen sheet looked for a stats pane Forever doesn't have, and its x turned it off for good: on again once
   if not c.charSheet2 then c.charSheet2 = true; c.charSheet = true end
+  -- its x still turned it off for good (now it only hides it until the character screen opens again): on again once more
+  if not c.charSheet3 then c.charSheet3 = true; c.charSheet = true end
 end
 
 local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r " .. msg) end
@@ -366,8 +368,6 @@ local function onTooltip(tt)
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
-    local xr = NS.crossRef and NS.crossRef(link)
-    if xr then tt:AddLine("|cff8cc8ffOneForAll BiS  |r" .. xr, 0.85, 0.85, 0.85, true) end
     local w = wanted()
     if DB.owned[key] then
       tt:AddLine(GREEN .. "Collected|r" .. (w[key] and GREY .. "  ·  in your plan|r" or ""))
@@ -384,8 +384,6 @@ local function onTooltip(tt)
     end
   else
     tt:AddLine(PINK .. "Leon's Academy|r")
-    local xr = DB.cfg.tips and NS.crossRef and NS.crossRef(link)
-    if xr then tt:AddLine("|cff8cc8ffOneForAll BiS  |r" .. xr, 0.85, 0.85, 0.85, true) end
   end
   if cmp and cmp.d then
     local d = cmp.d
@@ -848,7 +846,7 @@ end
 
 -- Sharing: "LeonsAcademy:1:<goal>:<name>:st=1,hi=12,..." Pawn strings work too: ( Pawn: v1: "Name": Stamina=1, HitRating=1.2 )
 -- Pawn's rating weights are per rating point; Forever's items carry hit, crit and the rest as percent, so they're scaled up
--- by the rating per 1% at level 60 (OneForAll's and WoWSims Forever's numbers; expertise per WoWSims).
+-- by the rating per 1% at level 60 (WoWSims Forever's numbers).
 local PAWN = {
   strength = {"sr"}, agility = {"ag"}, stamina = {"st"}, intellect = {"in"}, spirit = {"sv"}, armor = {"ar"}, bonusarmor = {"ba"},
   ap = {"ap"}, attackpower = {"ap"}, spelldamage = {"sp"}, spellpower = {"sp"}, holyspelldamage = {"hd"}, holydamage = {"hd"},

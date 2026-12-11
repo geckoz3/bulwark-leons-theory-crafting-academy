@@ -427,8 +427,7 @@ end)
 add("integrations", "OneForAll", function()
   local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
   need(loaded and loaded("OneForAll"), "OneForAll isn't loaded")
-  if not NS.crossRef then return "warn", "OneForAll is loaded but its BiS ranks aren't read" end
-  return "pass", "BiS ranks read"
+  return "pass", "loaded (Leon's Academy has a page in its plugins tab)"
 end)
 
 add("saved", "Saved data", function()

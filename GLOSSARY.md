@@ -10,7 +10,7 @@
 | **Spec** | Your talent tree: the one with the most points in the picked spec (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
 | **Goal** | What the optimiser gears for, per class and spec (`W.specKey()`, the spec's `id`: `paladin_protection`): Paladin Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; one or more for every other spec (WoWSims Forever's shipped weights, or Mage and Warlock weights we simmed with it); Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
-| **BiS list** | Your goal's best item per slot (Character, Top picks / BiS list): the selected slot, or every slot when none is selected. OneForAll's pick shows in blue only for a goal with a matching OneForAll list (`oneForAll` in `goals.json`). |
+| **BiS list** | Your goal's best item per slot (Character, Top picks / BiS list): the selected slot, or every slot when none is selected. |
 | **WoWSims data** | The Tools page with every raw WoWSims number and the math from it to each goal's weights (`tools/sims_math.py`, `docs/research/wowsims-math.md`). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
 | **Game spec** | Primary or Secondary: your two talent specs in the game, read from their configs (`NS.specList`, ids `g1`, `g2`). Read-only in Leon's Academy. |

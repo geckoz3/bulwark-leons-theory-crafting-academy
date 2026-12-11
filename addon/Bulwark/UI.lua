@@ -748,27 +748,6 @@ CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH
 CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
 CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
 CH.vNote = text(right, 10, C.mute); CH.vNote:SetPoint("LEFT", CH.vBis, "RIGHT", 8, 0); CH.vNote:SetPoint("RIGHT", right, "RIGHT", -14, 0)
--- OneForAll's BiS list for your goal, read live through its public API (never copied). A goal names the OneForAll list
--- it matches (goals.json "oneForAll"; Avoid goes with Protection). A goal with none gets no blue line, so the BiS list
--- never shows another goal's picks. Returns list, OneForAll's name for it, and whether OneForAll is there at all.
-function CH.ofaBis(goal)
-  local api = _G.OneForAll_API
-  if not (api and api.GetBisSpecs and api.GetBisList) then return nil end
-  local G = GD[goal]
-  local want = goal == "avoid" and "protection" or (G and G.oneForAll)
-  if not want then return nil, nil, true end
-  want = want:lower():gsub("[^%a]", "")
-  local cls = select(2, UnitClass("player"))
-  local ok, specs = pcall(api.GetBisSpecs, cls)
-  if not ok or type(specs) ~= "table" then return nil, nil, true end
-  local pick
-  for _, n in ipairs(specs) do if type(n) == "string" and n:lower():gsub("[^%a]", ""):find(want, 1, true) then pick = n; break end end
-  if not pick then return nil, nil, true end
-  local ok2, list = pcall(api.GetBisList, cls, pick)
-  if not (ok2 and type(list) == "table") then return nil, nil, true end
-  return list, pick, true
-end
-local OFASLOT = {finger1 = "finger1", finger2 = "finger2", trinket1 = "trinket1", trinket2 = "trinket2", mh = "weapon", oh = "offhand", relic = "ranged"}
 local rList = scroller(right, RW - 16, MH - 174)
 rList:SetPoint("TOPLEFT", 8, -168)
 local rows = {}
@@ -844,12 +823,11 @@ local function drawSlots()
 end
 
 -- the BiS list: your goal's best item for each slot (two for rings and trinkets; the hands are a two-hander alone or a
--- one-hander with an off hand, whichever the goal scores higher), and OneForAll's BiS for that goal when you use it.
+-- one-hander with an off hand, whichever the goal scores higher).
 -- only: a slot type ("head", "finger"...) to list just that slot (both rings or trinkets), or nil for every slot
 function CH.drawBis(DB, goal, eq, only)
-  local ofa, ofaSpec, hasOfa = CH.ofaBis(goal)
   local gname = (GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"
-  CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or hasOfa and ("OneForAll has no " .. gname .. " list") or "")
+  CH.vNote:SetText("best for " .. gname)
   local y, i = 0, 0
   local bis = NS.W.bis(goal)
   for _, sl in ipairs(NS.SLOTS) do
@@ -864,10 +842,7 @@ function CH.drawBis(DB, goal, eq, only)
       r.icon:SetItem(iconOf(it.id), it.q)
       r.name:SetText(GREY .. sl.n .. "  |r" .. qhex(it.q) .. it.n .. "|r" .. ((sl.k == "mh" and bis.twoHand) and (GREY .. "  · two-hander, off hand empty|r") or ""))
       local state = eq[sl.k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
-      local of = ofa and ofa[OFASLOT[sl.k] or sl.k]
-      local ofid = type(of) == "table" and of[1]
-      local ofn = ofid and (ofid == it.id and "same" or ((C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(ofid)) or (GetItemInfo and GetItemInfo(ofid)) or ("item " .. ofid)))
-      r.src:SetText(state .. (ofn and ("|cff8cc8ffOneForAll: " .. ofn .. "|r  ·  ") or "") .. it.src)
+      r.src:SetText(state .. it.src)
       r.delta:SetText(DB.plan[sl.k] == e.key and (PINK .. "planned|r") or "")
       r.mark:SetShown(DB.plan[sl.k] == e.key)
       r.farm:SetOn(DB.stars[e.key] and true or false)
@@ -1451,7 +1426,11 @@ local function unhide()
 end
 local function placeDock()
   local cfg = NS.DB().cfg
-  if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet) then
+  if NS.statsButton then
+    NS.statsButton:SetLabel(cfg.charSheet and "Hide stats" or "Show stats"); NS.statsButton:SetOn(cfg.charSheet and true or false)
+  end
+  if not (CharacterFrame and CharacterFrame:IsShown()) then DK.closed = nil end -- x hides it only until the screen closes
+  if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet and not DK.closed) then
     if dock then dock.frame:Hide() end
     unhide()
     return
@@ -1497,15 +1476,28 @@ local function charButton()
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Leon's Academy"); GameTooltip:AddLine("Open the whole window (/lab).", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
   NS.charButton = b
+  -- next to it, the switch for the stat sheet in this screen (the same setting as /lab settings)
+  local s = button(CharacterFrame, "Hide stats", 96, 26)
+  s:SetPoint("TOPRIGHT", b, "TOPLEFT", -4, 0)
+  s:SetScript("OnClick", function()
+    local cfg = NS.DB().cfg
+    cfg.charSheet = not cfg.charSheet; DK.closed = nil
+    if NS.ui and NS.ui.dock then NS.ui.dock() end
+  end)
+  s:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Leon's Academy stats"); GameTooltip:AddLine("Show or hide Leon's Academy's stat sheet in your character screen. It stays the way you leave it.", 1, 1, 1, true); GameTooltip:Show() end)
+  s:SetScript("OnLeave", hideTip)
+  NS.statsButton = s
 end
 local function dockSheet()
   if not CharacterFrame then return end
   charButton()
   if not dock then
-    dock = makeSheet(UIParent, 360, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", fill = true, onClose = function()
-      NS.DB().cfg.charSheet = false; placeDock()
-      NS.say("stat sheet off in the character screen. Turn it back on in /lab settings.")
-    end})
+    dock = makeSheet(UIParent, 360, 600, {name = "BulwarkCharacterSheet", title = "Leon's Academy stats", fill = true, onClose = function() NS.__dockClose() end})
+    NS.__dockClose = function()
+      -- x hides it until the character screen opens again; "Hide stats" under the screen turns it off for good
+      DK.closed = true; placeDock()
+      NS.say("stats hidden until you next open your character screen. \"Hide stats\" under it keeps them off.")
+    end
     hookShowHide(CharacterFrame)
     if hooksecurefunc then
       -- Forever's right pane: switching its tabs and folding it away

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Stat weights**: the goal is a dropdown (your spec's goals first, then every class and spec under its own heading)
+  instead of a column of 40 buttons running off the page.
+- No other addon is named in Leon's Academy's own screens: the BiS list's OneForAll picks and the tooltip's OneForAll
+  BiS line are gone (and `oneForAll` from `goals.json`). The page Leon's Academy adds inside OneForAll's window stays.
+- Character screen: the stat sheet's x hides it until you next open the screen instead of turning it off for good, and
+  a **Hide stats / Show stats** button under the screen (next to Leon's Academy) is the lasting switch. Switched back on
+  once, since the old x had turned it off.
 - Self-check: chat text the game hides in combat no longer raises an error in the self-check's chat watcher (it
   fired once per chat line in combat: 113 times in one session).
 - **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,

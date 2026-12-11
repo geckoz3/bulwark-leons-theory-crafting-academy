@@ -181,27 +181,4 @@ NS.integrationsRefresh = function()
   pcall(updateBroker)
 end
 
--- ---------------------------------------------------------------- other addons' BiS ranks, read live
--- OneForAll's public data API (GetBisRank): its pre-raid BiS lists, read at run time and never copied into our files.
--- Only your own class's specs are shown.
-local xrCache = {}
-function NS.crossRef(link)
-  local api = _G.OneForAll_API
-  if not (api and api.GetBisRank and link) then return nil end
-  local id = tonumber(link:match("item:(%d+)"))
-  if not id then return nil end
-  if xrCache[id] ~= nil then return xrCache[id] or nil end
-  local ok, ranks = pcall(api.GetBisRank, id)
-  local cls = select(2, UnitClass("player"))
-  local parts = {}
-  if ok and type(ranks) == "table" then
-    table.sort(ranks, function(a, b) return (a.rank or 99) < (b.rank or 99) end)
-    for _, r in ipairs(ranks) do
-      if r.class == cls and #parts < 3 then table.insert(parts, string.format("#%d %s", r.rank or 0, r.spec or "?")) end
-    end
-  end
-  local txt = #parts > 0 and (table.concat(parts, "  ·  ") .. " |cff8a8a8a(pre-raid)|r") or false
-  xrCache[id] = txt
-  return txt or nil
-end
 
