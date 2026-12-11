@@ -169,7 +169,19 @@ function X.markFor(link)
   local W = NS.W
   local goal = W.current()
   local eq = NS.equippedKeys()
-  local sig = goal .. "/" .. table.concat({eq.head or "", eq.chest or "", eq.mh or "", eq.oh or "", eq.finger1 or "", eq.trinket1 or "", tostring(DB.cfg.marks)}, ",")
+  -- (2.9.28) judge against the gear of the spec you're looking at: its Equipment Manager set (as saved, bank pieces
+  -- included) when you aren't wearing it, so Holy loot in a dungeon in Prot gear is compared with your Holy set
+  -- (read once a second: marks are drawn for every bag slot, and reading the sets looks through your bags)
+  local now = GetTime and GetTime() or 0
+  if not X.baseAt or now - X.baseAt > 1 or now < X.baseAt then
+    X.baseAt, X.base, X.baseName = now, nil, "worn"
+    local okS, sp = pcall(NS.spec)
+    local set = okS and sp and NS.linkedSet and NS.linkedSet(sp.index)
+    if set and not set.on and NS.setKeys then X.base, X.baseName = NS.setKeys(set), set.name end
+  end
+  local baseName = X.baseName or "worn"
+  eq = X.base or eq
+  local sig = goal .. "/" .. baseName .. "/" .. table.concat({eq.head or "", eq.chest or "", eq.mh or "", eq.oh or "", eq.finger1 or "", eq.trinket1 or "", tostring(DB.cfg.marks)}, ",")
   if sig ~= markSig then markCache, markSig = {}, sig end
   if markCache[key] ~= nil then return markCache[key] or nil end
   local st = NS.slotType and NS.slotType(it.s) or it.s
@@ -184,7 +196,7 @@ function X.markFor(link)
   markCache[key] = up and "up" or false
   return up and "up" or nil
 end
-function X.clearMarks() markCache, markSig = {}, nil end
+function X.clearMarks() markCache, markSig, X.baseAt = {}, nil, nil end
 -- put the mark (or none) on a button
 function X.setMark(button, kind)
   if not button then return end

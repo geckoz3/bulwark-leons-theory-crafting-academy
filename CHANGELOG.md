@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.28 (2026-12-11)
+- **Talents, Gear for this spec:** a spec now follows the Equipment Manager set that goes with its tree: Prot with
+  Protection, Holy with Holy, Ret with Retribution (by the set's name), or the set you pick. It shows what's saved in
+  that set, pieces in your bank included, and its "ready to swap" counts those pieces. The heading names the set.
+- **Set** (was Gear set) on that card picks which set the spec follows, or **No set: my own picks** to go back to the
+  spec's own gear. Picking a set no longer copies it once; the spec follows it as you save it again in the game.
+  **What I wear** shows only for a spec with no set.
+- **Loot marks** (the upgrade arrow on bags, loot and quest rewards) judge an item against the set of the spec you're
+  looking at when you aren't wearing it, so Holy loot picked up while you tank is compared with your Holy set in the
+  bank, not your Prot gear.
 ## 2.9.27 (2026-12-11)
 - **Fixed:** Leon's Academy stats in the character screen were small again. Something set the character window back to
   its own width without the resize Leon's Academy listens for, so the stats shrank to fit the narrow column. While the

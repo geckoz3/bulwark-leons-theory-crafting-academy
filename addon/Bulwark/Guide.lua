@@ -42,7 +42,7 @@ NS.GUIDE = {
     {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one. Save a copy makes a spec you can edit."},
     {"Saved specs", "Theory specs: click a talent for a rank, right-click to take one off. The game's point and row rules hold."},
     {"New spec", "Starts a spec with no talents and the gear you wear. Rename, Copy, Clear and Delete sit above the trees."},
-    {"Gear for this spec", "Each spec keeps its own gear: fill it from what you wear, an Equipment Manager set, or slot by slot on Character."},
+    {"Gear for this spec", "Follows the Equipment Manager set that goes with the spec (Prot, Holy, Ret, or the one you pick with Set), bank pieces included. Loot is judged against it."},
     {"Ready to swap", "Says when you own every piece, the talents fit and you're crit immune (tank) or hit capped (melee), or lists what's missing."},
     {"Export", "The spec's talents and gear as text."},
   }},

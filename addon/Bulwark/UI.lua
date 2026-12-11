@@ -777,8 +777,46 @@ do
   function R.link(set)
     local L = NS.DB().cfg.setLinks
     local l = L and L[set.name]
-    if l then return l.spec, l.goal, true end
+    if l then return l.spec or nil, l.goal, true end
     return R.guess(set.name), nil, false
+  end
+  -- (2.9.28) the Equipment Manager set that goes with a talent tree (1-3): one you linked first, else one whose name
+  -- fits. A set linked to no spec ({spec = false}) goes with none.
+  function NS.linkedSet(tree)
+    if not tree then return nil end
+    local sets = NS.Live.gearSets() or {}
+    local guessed
+    for _, g in ipairs(sets) do
+      local sp, _, linked = R.link(g)
+      if sp == tree then
+        if linked then return g end
+        guessed = guessed or g
+      end
+    end
+    return guessed
+  end
+  -- a set's pieces as item keys by slot (head, finger1...), as Leon's Academy keeps them: pieces in your bank included
+  function NS.setKeys(set)
+    local items = NS.Live.setItems(set)
+    local out = {}
+    for _, s in ipairs(NS.SLOTS) do
+      local id = items[s.inv]
+      if type(id) == "number" and id > 1 and I[tostring(id)] then out[s.k] = tostring(id) end
+    end
+    return out
+  end
+  -- link a set to a talent tree (1-3), or to none (false); one set per tree
+  function NS.linkSet(setName, tree)
+    local cfg = NS.DB().cfg
+    cfg.setLinks = cfg.setLinks or {}
+    if tree then
+      for _, g in ipairs(NS.Live.gearSets() or {}) do
+        local sp = R.link(g)
+        if g.name ~= setName and sp == tree then cfg.setLinks[g.name] = {spec = false} end
+      end
+    end
+    local old = cfg.setLinks[setName]
+    cfg.setLinks[setName] = {spec = tree or false, goal = old and old.goal}
   end
   function R.goalName(g) local G = GD[g]; return G and G.name or (g == "avoid" and "Avoidance") or tostring(g) end
   -- show the set's spec and goal (back on your own class)
