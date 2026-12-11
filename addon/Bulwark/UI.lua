@@ -1285,8 +1285,26 @@ do
   local pt = addPage("talents", "Talents", "Interface\\Icons\\Ability_Marksmanship")
   -- Talents' sub-entries: your specs (all of them on the Talents page, the picked one elsewhere)
   local tsub = addSub()
+  -- the arrow on Talents opens and closes its sub-menu of specs (open by default; Talents.lua's drawSide)
+  local fold = CreateFrame("Button", nil, navs.talents)
+  fold:SetSize(30, 34); fold:SetPoint("RIGHT", -4, 0)
+  fold.t = text(fold, 12, C.mute); fold.t:SetPoint("CENTER"); fold.t:SetText("v")
+  local fhl = tex(fold, "HIGHLIGHT", {1, 1, 1}, 0.06); fhl:SetAllPoints()
+  fold:SetScript("OnClick", function()
+    local cfg = NS.DB().cfg
+    cfg.talentsFold = not cfg.talentsFold or nil
+    if NS.talentsPage and NS.talentsPage.drawSide then NS.talentsPage.drawSide() end
+  end)
+  fold:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(NS.DB().cfg.talentsFold and "Show your specs" or "Hide your specs")
+    GameTooltip:AddLine("Closed, it keeps just the spec you picked.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  fold:SetScript("OnLeave", hideTip)
+  NS.talentsFold = fold
   NS.makeTalentsPage(kit, pt, MW, MH, {frame = tsub, w = SBW - 1, relayout = navLayout, show = function() showPage("talents") end,
-    isOpen = function() return current == "talents" end})
+    isOpen = function() return current == "talents" end, arrow = fold.t})
 end
 local P3 = addPage("runs", "Farm", "Interface\\Icons\\INV_Misc_Map_01")
 local hero = card(P3, MW, 96, C.card2)
@@ -1413,7 +1431,7 @@ if NS.makeDungeonSetsPage then
   NS.makeDungeonSetsPage(kit, pd, MW, MH)
 end
 if NS.makeChainPage then
-  local pc = addPage("chain", "Upgrade chain", "Interface\\Icons\\INV_Misc_Note_06")
+  local pc = addPage("chain", "Tier 0.5 quests", "Interface\\Icons\\INV_Misc_Note_06")
   NS.makeChainPage(kit, pc, MW, MH)
 end
 if NS.makeOtherSetsPage then
@@ -1908,7 +1926,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

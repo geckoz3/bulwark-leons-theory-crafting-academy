@@ -350,7 +350,10 @@ if os.path.exists(snap_p):
     import sims_math
     maths = sims_math.all_math(GJ["goals"], GJ["order"], snap)
     sims["math"] = [{"goal": m["goal"], "kind": m["kind"], "recipe": m["recipe"], "source": m["source"],
-                     "rows": [[r["stat"], r["raw"], sims_math.num(r["derived"]), sims_math.num(r["ships"]), r["verdict"], r["why"]] for r in m["rows"]]}
+                     # grouped by category (the page's headers), in sims_math.CATEGORIES order; the 7th field names it
+                     "rows": [[r["stat"], r["raw"], sims_math.num(r["derived"]), sims_math.num(r["ships"]), r["verdict"], r["why"],
+                               sims_math.category(r["k"], r["stat"])]
+                              for r in sorted(m["rows"], key=lambda r: sims_math.CATEGORIES.index(sims_math.category(r["k"], r["stat"])))]}
                     for m in maths]
     runs = []
     for name in sorted({G["sim"]["run"] for G in GJ["goals"].values() if G.get("sim")}):

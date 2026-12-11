@@ -1,10 +1,11 @@
--- Leon's Academy: the Dungeon sets and Upgrade chain pages, both checklists of sections you open and close.
+-- Leon's Academy: the Dungeon sets and Tier 0.5 quests pages, both checklists of sections you open and close.
 --  * Dungeon sets: for a class, Tier 0 (Dungeon Set 1), Tier 0.5 (Dungeon Set 2, the version for your spec) and its
 --    bonuses. A piece is ticked when it's in your bags, bank or worn, or when you tick it.
 --  * Other dungeon sets: every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and
 --    the rest, the ones new in Forever), the same way.
---  * Upgrade chain: the four parts that turn Tier 0 into Tier 0.5, each with what you get and hand in, a shopping
---    list (with how many you carry) and its steps. A step ticks itself when the game says its quest is done.
+--  * Tier 0.5 quests (once "Upgrade chain"): the four parts that turn Tier 0 into Tier 0.5, each with what you get and
+--    hand in, a shopping list (with how many you carry) and its steps. A step ticks itself when the game says its quest
+--    (or a later one in the part) is done; a part whose last quest is done ticks everything in it.
 -- Data: DungeonSetsData.lua (tools/build_dungeon_sets.py); the other sets' items from Data.lua, their bonuses from the
 -- game's own tooltips.
 local ADDON, NS = ...
@@ -73,26 +74,51 @@ local function questDone(ids)
 end
 NS.dungeonQuestDone = questDone
 
--- a set's bonuses, read from the game's tooltip of one of its pieces ("(2) Set: ..."), kept once read
+-- a set's bonuses, read from the game's tooltip of one of its pieces ("(2) Set: ..."), one line per piece count.
+-- The game fills a bonus's text in from its spell, which it may not have loaded on the first read: such a line comes
+-- back as "(3) Set: " with nothing after it. Those are left out and the read isn't kept, so the next draw reads again
+-- (incomplete = true tells the page to ask once more in a moment). Two bonuses at one count share its line.
 local bonusCache = {}
+local function bonusLine(t)
+  if type(t) ~= "string" then return nil end
+  t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  local n, b = t:match("^%s*%((%d+)%)%s*Set:(.*)$")
+  if not n then return nil end
+  return tonumber(n), (b:gsub("^%s+", ""):gsub("%s+$", ""))
+end
 local function liveBonuses(id)
-  if bonusCache[id] then return bonusCache[id] end
-  local out = {}
+  if bonusCache[id] then return bonusCache[id], false end
+  local out, incomplete = {}, false
   local ok = pcall(function()
     local lines = {}
     if C_TooltipInfo and C_TooltipInfo.GetItemByID then
       local d = C_TooltipInfo.GetItemByID(id)
       for _, l in ipairs(d and d.lines or {}) do table.insert(lines, l.leftText or "") end
     end
+    local byN, order = {}, {}
     for _, t in ipairs(lines) do
-      if type(t) == "string" then
-        local n, b = t:match("^%((%d+)%)%s*Set:%s*(.+)$")
-        if n then table.insert(out, {n = tonumber(n), t = b}) end
+      local n, b = bonusLine(t)
+      if n then
+        if not byN[n] then byN[n] = {}; table.insert(order, n) end
+        if b == "" then incomplete = true
+        else
+          local dup = false
+          for _, x in ipairs(byN[n]) do if x == b then dup = true end end
+          if not dup then table.insert(byN[n], b) end
+        end
       end
     end
+    table.sort(order)
+    for _, n in ipairs(order) do
+      local parts = {}
+      for _, b in ipairs(byN[n]) do table.insert(parts, b:find("[%.!]$") and b or (b .. ".")) end
+      if #parts > 0 then table.insert(out, {n = n, t = table.concat(parts, " ")}) end
+    end
   end)
-  if ok and #out > 0 then bonusCache[id] = out end
-  return out
+  if not ok then incomplete = true end
+  if incomplete and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+  if ok and #out > 0 and not incomplete then bonusCache[id] = out end
+  return out, incomplete
 end
 NS.dungeonSetBonuses = liveBonuses
 
@@ -299,7 +325,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
   local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -334); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
   local bOther = K.button(left, "Other dungeon sets", LW - 32, 24); bOther:SetPoint("BOTTOMLEFT", 16, 72)
   bOther:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("osets") end end)
-  local bChain = K.button(left, "The upgrade chain", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
+  local bChain = K.button(left, "Tier 0.5 quests", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
   bChain:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("chain") end end)
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
   foot:SetText("Facts: Method.gg's guide. Items: WoWSims Forever. Set bonuses: the game's tooltips.")
@@ -348,7 +374,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     end
     L.gap(4)
     if L.head("t05", "Tier 0.5  ·  " .. c.t05 .. "  (" .. v.name .. ")", done05 .. "/" .. #v.pieces, true) then
-      L.text("Dungeon Set 2: each piece is a Tier 0 piece traded in through the upgrade chain; the part is on the right.", nil, 0)
+      L.text("Dungeon Set 2: each piece is a Tier 0 piece traded in through the Tier 0.5 quests; the part is on the right.", nil, 0)
       for _, it in ipairs(v.pieces) do
         L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r",
           (SLOTNAME[it.s] or it.s) .. "  ·  ilvl " .. (it.l or 0) .. "  " .. statText(it.st) .. (it.fx and ("  " .. GOLD .. it.fx .. "|r") or ""),
@@ -370,7 +396,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
   NS.__dsets = o
 end
 
--- ---------------------------------------------------------------- page 2: Upgrade chain
+-- ---------------------------------------------------------------- page 2: Tier 0.5 quests
 function NS.makeChainPage(K, P, W0, H0)
   local C = K.C
   local S = Bulwark_DungeonSets
@@ -384,9 +410,9 @@ function NS.makeChainPage(K, P, W0, H0)
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
-  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Upgrade chain")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Tier 0.5 quests")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps tick themselves when the game says the quest is done; tick the rest as you go.")
+  ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps and finished parts tick themselves from your quests; tick the rest.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
   local cb = classPicker(K, left, LW, S, -120, function(cls) o.cls = cls; st.cls = cls; st.ver = nil; o.draw() end)
   local l2 = K.label(left, "Progress"); l2:SetPoint("TOPLEFT", 16, -208)
@@ -419,14 +445,31 @@ function NS.makeChainPage(K, P, W0, H0)
     for _, it in ipairs(c.t0pieces) do old[it.s] = it end
     L.begin()
     local lines = {}
+    o.parts = {}
     for _, p in ipairs(S.parts) do
       local done, total = 0, #p.steps
       local stepDone = {}
+      -- each part's quests go in order: a quest the game says is done means every step before it is done too, and
+      -- the part's last quest done means the whole part is, so its gold and shopping list tick themselves (handed in)
+      local qDone, later = {}, false
+      for i = total, 1, -1 do later = later or questDone(p.steps[i].ids); qDone[i] = later end
+      local partDone = qDone[total] or false
       for i, s in ipairs(p.steps) do
-        local auto = questDone(s.ids)
+        local auto = qDone[i]
         stepDone[i] = auto or st.ticks["chain:" .. p.n .. ":" .. i .. ":" .. (s.by and o.cls or "")] and true or false
         if stepDone[i] then done = done + 1 end
       end
+      local shopTicked, shopN = 0, 0
+      if p.gold then
+        shopN = shopN + 1
+        if partDone or (GetMoney and GetMoney() or 0) >= p.gold * 10000 or st.ticks["shop:" .. p.n .. ":gold"] then shopTicked = shopTicked + 1 end
+      end
+      for i, item in ipairs(p.shop or {}) do
+        shopN = shopN + 1
+        local n = item.id and countOf(item.id) or nil
+        if partDone or (n and n >= item.c) or st.ticks["shop:" .. p.n .. ":" .. i] then shopTicked = shopTicked + 1 end
+      end
+      o.parts[p.n] = {done = partDone, steps = done, total = total, shop = shopTicked, shopN = shopN}
       table.insert(lines, string.format("%sPart %d  ·  %s|r  %d/%d", done == total and GREEN or "", p.n, p.name, done, total))
       local open = L.head("part" .. p.n, "Part " .. p.n .. "  ·  " .. p.name, done .. "/" .. total, done < total)
       if open then
@@ -447,7 +490,7 @@ function NS.makeChainPage(K, P, W0, H0)
           local rows, cost, priced, toBuy = {}, 0, 0, {}
           for i, item in ipairs(p.shop or {}) do
             local n = item.id and countOf(item.id) or nil
-            local need = math.max(0, item.c - (n or 0))
+            local need = partDone and 0 or math.max(0, item.c - (n or 0))
             local price, age = NS.ahPrice and NS.ahPrice(item.id)
             if price and need > 0 then cost = cost + price * need; priced = priced + 1; table.insert(toBuy, item.n) end
             rows[i] = {n = n, need = need, price = price, age = age}
@@ -457,12 +500,12 @@ function NS.makeChainPage(K, P, W0, H0)
             if p.gold then
               local money = GetMoney and GetMoney() or 0
               local enough = money >= p.gold * 10000
-              L.check("shop:" .. p.n .. ":gold", enough, GOLD .. p.gold .. " gold|r", "Quest fees and vendor items in this part.",
-                (enough and GREEN or MUTE) .. "have " .. (NS.money and NS.money(money) or math.floor(money / 10000) .. "g") .. "|r", nil, 1)
+              L.check("shop:" .. p.n .. ":gold", enough or partDone, GOLD .. p.gold .. " gold|r", "Quest fees and vendor items in this part.",
+                partDone and (GREEN .. "paid|r") or ((enough and GREEN or MUTE) .. "have " .. (NS.money and NS.money(money) or math.floor(money / 10000) .. "g") .. "|r"), nil, 1)
             end
             for i, item in ipairs(p.shop or {}) do
               local r = rows[i]
-              local enough = r.n and r.n >= item.c
+              local enough = partDone or (r.n and r.n >= item.c)
               local sub = {}
               if item.note then table.insert(sub, item.note) end
               if r.price then
@@ -471,7 +514,7 @@ function NS.makeChainPage(K, P, W0, H0)
                   (r.age and r.age > 0 and (MUTE .. " (scanned " .. r.age .. (r.age == 1 and " day" or " days") .. " ago)|r") or ""))
               end
               L.check("shop:" .. p.n .. ":" .. i, enough and true or false, item.c .. "  " .. item.n, table.concat(sub, "  ·  "),
-                r.n and ((enough and GREEN or MUTE) .. "have " .. r.n .. "|r") or "", item.id and {id = item.id} or nil, 1)
+                partDone and (GREEN .. "handed in|r") or (r.n and ((enough and GREEN or MUTE) .. "have " .. r.n .. "|r") or ""), item.id and {id = item.id} or nil, 1)
             end
             if #toBuy > 0 and NS.ahSearch then
               local can, why = NS.ahCanSearch()
@@ -485,7 +528,7 @@ function NS.makeChainPage(K, P, W0, H0)
           for i, s in ipairs(p.steps) do
             local d = s.by and s.by[o.cls] or s
             local key = "chain:" .. p.n .. ":" .. i .. ":" .. (s.by and o.cls or "")
-            local auto = questDone(s.ids)
+            local auto = qDone[i]
             L.check(key, auto, i .. ".  " .. s.q .. ((d.where and d.where ~= "") and (MUTE .. "  ·  " .. d.where .. "|r") or ""),
               d["do"], auto and (GREEN .. "done|r") or "", nil, 1)
           end
@@ -579,10 +622,18 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
             L.check(itemKey(it.id), have(it.id), K.qhex(it.q) .. it.n .. "|r",
               (SLOTNAME[it.s] or it.s) .. "  ·  " .. (type(it.src) == "string" and it.src or table.concat(it.src or {}, "; ")), priceTag(it.id), it, 0)
           end
-          local bon = liveBonuses(e.ids[1])
-          if #bon > 0 then
-            for _, b in ipairs(bon) do L.text(GOLD .. "(" .. b.n .. ")|r  " .. b.t, C.text, 0) end
-          else
+          local bon, incomplete = liveBonuses(e.ids[1])
+          for _, b in ipairs(bon) do L.text(GOLD .. "(" .. b.n .. ")|r  " .. b.t, C.text, 0) end
+          if incomplete then
+            L.text(#bon > 0 and "More bonuses: the game is still loading their text." or "Set bonuses: the game is still loading their text.", nil, 0)
+            -- read again in a moment, a few times, once the game has the bonus spells
+            o.retry = o.retry or {}
+            local id = e.ids[1]
+            if (o.retry[id] or 0) < 5 and C_Timer and C_Timer.After then
+              o.retry[id] = (o.retry[id] or 0) + 1
+              C_Timer.After(1, function() if P:IsShown() then o.draw() end end)
+            end
+          elseif #bon == 0 then
             L.text("Set bonuses: hover a piece for the game's tooltip.", nil, 0)
           end
         end

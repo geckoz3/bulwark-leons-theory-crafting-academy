@@ -922,7 +922,8 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   end
 
   -- ---------------------------------------------------------------- the sidebar's sub-entries under Talents
-  -- On the Talents page: every spec and New spec. Elsewhere: just the spec you picked, so the main screen shows it.
+  -- A sub-menu you open and close with the arrow on Talents (saved; open by default). Open: every spec and New spec,
+  -- on every page. Closed: just the spec you picked, so the sidebar still says whose gear you're planning.
   local rowsSide = {}
   local SF = side and side.frame
   local SW = (side and side.w) or 195
@@ -985,7 +986,8 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     if not SF then return end
     local list = NS.specList()
     local selId = NS.selectedSpecId()
-    local open = side.isOpen and side.isOpen()
+    local open = not NS.DB().cfg.talentsFold
+    if side.arrow then side.arrow:SetText(open and "v" or ">") end
     local show = {}
     for _, e in ipairs(list) do if open or e.id == selId then table.insert(show, e) end end
     if open then table.insert(show, false) end

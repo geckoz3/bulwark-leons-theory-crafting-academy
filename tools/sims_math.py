@@ -38,6 +38,24 @@ NAMES = {"st": "Stamina", "hp": "Health", "ar": "Armor", "ba": "Bonus armor", "d
          "ad": "Arcane damage", "fd": "Fire damage", "frd": "Frost damage", "nd": "Nature damage",
          "shd": "Shadow damage", "spn": "Spell penetration"}
 PCT = {"hi", "cr", "ex", "dg", "pa", "bl"}
+# the WoWSims data page groups each goal's stats under these headers, in this order (category())
+CATEGORIES = ["Attributes", "Attack", "Spell power", "Hit, crit and haste", "Defense", "Health and mana", "Other"]
+CATKEY = {}
+for _cat, _keys in (("Attributes", "sr ag st in sv"), ("Attack", "ap rap dps odps rdps ex fsk"),
+                    ("Spell power", "sp hd hl ad fd frd nd shd spn"), ("Hit, crit and haste", "hi cr hs rhi"),
+                    ("Defense", "ar ba df dg pa bl bv"), ("Health and mana", "hp mp h5")):
+    for _k in _keys.split():
+        CATKEY[_k] = _cat
+# stats a run gives that the addon doesn't weigh (no key), by their name in the run
+CATNAME = {"Armor (No Mods)": "Defense", "ArmorNoMods": "Defense", "Armor Penetration": "Attack",
+           "ArmorPenetration": "Attack", "Main Hand DPS": "Attack", "Main Hand Weapon Skill": "Attack",
+           "PhysicalDamage": "Attack", "Health": "Health and mana", "Mana": "Health and mana",
+           "SchoolHitPercentHoly": "Hit, crit and haste"}
+
+
+def category(k, stat):
+    """The header a stat row goes under on the WoWSims data page."""
+    return CATKEY.get(k) or CATNAME.get(stat) or "Other"
 # why a weight the goal ships isn't the sim's number
 WHY = {"df": "Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim",
        "hp": "Health from items: Stamina's weight / 15 (15 health per Stamina)",

@@ -652,6 +652,26 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return n
   end
   function MAKE.btn() return K.button(body, "", 110, 22) end
+  -- a group header inside a table (the WoWSims data page's Attributes, Attack...), and a picker row's label
+  function MAKE.cat()
+    local h = CreateFrame("Frame", nil, body); h:SetSize(SR, 20)
+    h.t = K.text(h, 10, C.gold); h.t:SetPoint("BOTTOMLEFT", 4, 3)
+    h.ln = K.tex(h, "ARTWORK", C.gold, 0.25); h.ln:SetPoint("BOTTOMLEFT", 4, 0); h.ln:SetPoint("BOTTOMRIGHT", -4, 0); h.ln:SetHeight(1)
+    return h
+  end
+  function MAKE.pickl()
+    local t = K.text(body, 10, C.mute); t:SetJustifyH("LEFT"); t:SetWordWrap(false)
+    return t
+  end
+  -- a button wide enough for its label: never narrower than w, never cut off or running into its neighbour
+  local function fitBtn(b, label, w)
+    b:SetLabel(label)
+    local tw = b.t and b.t.GetStringWidth and b.t:GetStringWidth()
+    if type(tw) ~= "number" or tw <= 0 then tw = #label * 7 end
+    local bw = math.max(w, math.floor(tw + 20))
+    b:SetWidth(bw)
+    return bw
+  end
   -- a table row: a label, then columns left to right (widths, right-aligned unless the width is negative)
   function MAKE.cols()
     local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
@@ -662,6 +682,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return r
   end
 
+  local PICKL = 104 -- the picker rows' label column
   -- one layout pass: a list of entries, stacked top to bottom
   local function layout(spec)
     used = {}
@@ -771,16 +792,39 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         n:SetText(e[2]); n:SetPoint("TOPLEFT", 4, -y)
         y = y + (n:GetStringHeight() or 14) + 8
       elseif k == "btns" then
+        -- a label wider than the button widens it; a row that runs out of room goes on to the next line
         local x, bw = 0, e[3] or 110
         for _, bd in ipairs(e[2]) do
           local b = get("btn", MAKE.btn)
-          b:SetWidth(bw)
-          b:SetLabel(bd[1]); b:SetOn(bd[3] and true or false)
+          local w = fitBtn(b, bd[1], bw)
+          b:SetOn(bd[3] and true or false)
           b:SetScript("OnClick", bd[2])
+          if x > 0 and x + w > SR then x = 0; y = y + 26 end
           b:SetPoint("TOPLEFT", x, -y)
-          x = x + bw + 4
+          x = x + w + 4
         end
         y = y + 28
+      elseif k == "pick" then
+        -- {"pick", label, buttons, min width}: a muted label on the left, the buttons beside it, wrapping under
+        -- themselves (the WoWSims data page's Overall, Class and each spec's goals)
+        local l = get("pickl", MAKE.pickl)
+        l:SetText(string.upper(e[2])); l:SetWidth(PICKL - 8); l:SetPoint("TOPLEFT", 4, -(y + 6))
+        local x0 = PICKL
+        local x = x0
+        for _, bd in ipairs(e[3]) do
+          local b = get("btn", MAKE.btn)
+          local w = fitBtn(b, bd[1], e[4] or 64)
+          b:SetOn(bd[3] and true or false)
+          b:SetScript("OnClick", bd[2])
+          if x > x0 and x + w > SR then x = x0; y = y + 26 end
+          b:SetPoint("TOPLEFT", x, -y)
+          x = x + w + 4
+        end
+        y = y + 28
+      elseif k == "cat" then
+        local h = get("cat", MAKE.cat)
+        h.t:SetText(string.upper(e[2]))
+        h:SetPoint("TOPLEFT", 0, -(y + 4)); y = y + 25
       elseif k == "cols" then
         local r = get("cols", MAKE.cols)
         local LW, ws, cs = e[5] or 150, e[4] or {}, e[6] or {}
@@ -1367,15 +1411,14 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local pick = o.rawGoal or cur
     if not byGoal[pick] then pick = maths[1] and maths[1].goal end
     o.rawGoal = pick
-    local shorts = {}
-    for _, m in ipairs(maths) do local G = NS.D.goals[m.goal]; local sh = G and G.short or m.goal; shorts[sh] = (shorts[sh] or 0) + 1 end
-    local spec = {{"note", "Every number WoWSims Forever gave us, and the math from it to each goal's default weights. Pick a class, then a spec's goal, to see its math. Units: hit, crit, expertise, dodge, parry and block per 1%; the rest per point."}}
-    -- by class, then spec: a goal's spec is "class_tree" (paladin_protection), a class alone (hunter), or any
+    local spec = {{"note", "Every number WoWSims Forever gave us, and the math from it to each goal's default weights. Pick a goal for every class, or a class and then one of its specs' goals, to see its math. Units: hit, crit, expertise, dodge, parry and block per 1%; the rest per point."}}
+    -- top down: goals for every class (Overall), the class, then that class's specs, each with its goals.
+    -- A goal's spec is "class_tree" (paladin_protection), a class alone (hunter, all its specs), or any (every class).
     local function classOf(g)
       local G = NS.D.goals[g]
       local sp = G and G.spec or "any"
       local c = sp:match("^(%a+)_") or (NS.CLASSLABEL and NS.CLASSLABEL[sp:upper()] and sp) or nil
-      return c and c:upper() or "PALADIN"
+      return c and c:upper() or nil
     end
     local function treeOf(g)
       local G = NS.D.goals[g]
@@ -1385,32 +1428,47 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       return tr
     end
     local have = {}
-    for _, m in ipairs(maths) do have[classOf(m.goal)] = true end
-    o.rawClass = o.rawClass or classOf(pick)
-    if o.rawFor == cur and not o.rawPicked then o.rawClass = classOf(pick) end
+    for _, m in ipairs(maths) do local c = classOf(m.goal); if c then have[c] = true end end
+    local mine = NS.playerClass and NS.playerClass() or nil
+    if not (o.rawClass and have[o.rawClass]) then o.rawClass = (mine and have[mine] and mine) or nil end
+    if classOf(pick) and (not o.rawPicked or not o.rawClass) then o.rawClass = classOf(pick) end
+    if not o.rawClass then for _, cls in ipairs(NS.CLASSORDER or {}) do if have[cls] then o.rawClass = cls; break end end end
+    -- a goal's button: its short name, or its full name where two of the class's goals share the short one
+    local function goalBtn(m, shorts)
+      local G = NS.D.goals[m.goal]
+      local label = G and G.short or m.goal
+      if shorts and shorts[label] and shorts[label] > 1 and G then label = G.name end
+      return {label, function() o.rawGoal = m.goal; o.rawPicked = true; o.draw() end, m.goal == pick}
+    end
+    local overall = {}
+    for _, m in ipairs(maths) do if not classOf(m.goal) then table.insert(overall, goalBtn(m)) end end
+    if #overall > 0 then table.insert(spec, {"pick", "Overall", overall}) end
     local crow = {}
     for _, cls in ipairs(NS.CLASSORDER or {}) do
       if have[cls] then
         table.insert(crow, {NS.CLASSLABEL[cls], function() o.rawClass = cls; o.rawPicked = true
           for _, m in ipairs(maths) do if classOf(m.goal) == cls then o.rawGoal = m.goal; break end end
           o.draw() end, cls == o.rawClass})
-        if #crow == 5 then table.insert(spec, {"btns", crow}); crow = {} end
       end
     end
-    if #crow > 0 then table.insert(spec, {"btns", crow}) end
-    local row = {}
+    if #crow > 0 then table.insert(spec, {"pick", "Class", crow, 84}) end
+    local shorts, trees, byTree = {}, {}, {}
     for _, m in ipairs(maths) do
       if classOf(m.goal) == o.rawClass then
         local G = NS.D.goals[m.goal]
-        local label = G and G.short or m.goal
-        if shorts[label] > 1 and G then label = G.name:match("%((.-)%)") or G.name end
-        local tr = treeOf(m.goal)
-        if tr then label = tr .. " · " .. label end
-        table.insert(row, {label, function() o.rawGoal = m.goal; o.rawPicked = true; o.draw() end, m.goal == pick})
-        if #row == 3 then table.insert(spec, {"btns", row}); row = {} end
+        local sh = G and G.short or m.goal
+        shorts[sh] = (shorts[sh] or 0) + 1
+        local tr = treeOf(m.goal) or "All specs"
+        if not byTree[tr] then byTree[tr] = {}; table.insert(trees, tr) end
+        table.insert(byTree[tr], m)
       end
     end
-    if #row > 0 then table.insert(spec, {"btns", row}) end
+    for _, tr in ipairs(trees) do
+      local row = {}
+      for _, m in ipairs(byTree[tr]) do table.insert(row, goalBtn(m, shorts)) end
+      table.insert(spec, {"pick", tr, row})
+    end
+    table.insert(spec, {"gap", 2})
     local m = byGoal[pick]
     if m then
       local G = NS.D.goals[m.goal] or {}
@@ -1420,7 +1478,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local WS = {-300, 78, 78, -96}
       table.insert(spec, {"cols", "STAT", {"RAW", "WORKED OUT", "GOAL SHIPS", ""}, WS, 150, nil, true})
       local why, seen = {}, {}
+      local cat
       for _, r in ipairs(m.rows) do
+        -- the rows come grouped (Attributes, Attack, Spell power...): a header where the group changes
+        if r[7] and r[7] ~= cat then cat = r[7]; table.insert(spec, {"cat", cat}) end
         local vd = VERDICT[r[5]] or VERDICT.own
         table.insert(spec, {"cols", r[1], {r[2] ~= "" and r[2] or "-", r[3], r[4], vd[1]}, WS, 150, {C.mute, C.text, vd[2], vd[2]}})
         if r[6] ~= "" and not seen[r[6]] then seen[r[6]] = true; table.insert(why, r[1] .. ": " .. r[6]) end

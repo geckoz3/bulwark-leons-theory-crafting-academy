@@ -591,6 +591,7 @@ local sp, ss = rawget(Obj, "SetPoint"), rawget(Obj, "SetSize")
 Obj.SetPoint = function(self, ...) self.pt = {...} end
 Obj.SetSize = function(self, w, h) self.w, self.h = w, h end
 NS.DB().cfg.specSel = "g1"
+NS.DB().cfg.talentsFold = nil
 NS.ui.open("talents")
 NS.talentsPage.draw()
 Obj.SetPoint, Obj.SetSize = sp, ss
@@ -621,6 +622,30 @@ check("talents layout: every talent drawn, none on top of another", ncells == 9 
 check("talents layout: ranks in badges", badges == ncells, f"{badges}/{ncells}")
 check("talents layout: an arrow from Redoubt to Improved Righteous Fury", nlines >= 1, str(nlines))
 check("sidebar: Talents lists Primary, Secondary and New spec", side == 3, str(side))
+
+# 4e4. the Talents sub-menu: open by default on every page, closed by its arrow down to the picked spec, saved
+r = L.execute("""local NS = ...
+local function count()
+  local n = 0
+  for _, f in ipairs(__frames) do if rawget(f, "e") ~= nil and rawget(f, "dot") and rawget(f, "shown") then n = n + 1 end end
+  return n
+end
+local cfg = NS.DB().cfg
+cfg.talentsFold = nil
+NS.ui.open("weights")
+local openElsewhere, arrowOpen = count(), NS.talentsFold.t:GetText()
+NS.talentsFold:GetScript("OnClick")(NS.talentsFold)
+local closed, saved, arrowClosed = count(), cfg.talentsFold == true, NS.talentsFold.t:GetText()
+NS.ui.open("talents")
+local closedOnTalents = count()
+NS.talentsFold:GetScript("OnClick")(NS.talentsFold)
+local reopened = count()
+cfg.talentsFold = nil
+return openElsewhere, closed, saved, closedOnTalents, reopened, arrowOpen, arrowClosed
+""", ns)
+check("sidebar: the Talents sub-menu is open by default on other pages too", r[0] == 3, str(r))
+check("sidebar: its arrow closes it to the picked spec, saved, on every page", r[1] == 1 and r[2] is True and r[3] == 1, str(r))
+check("sidebar: the arrow opens it again and shows which way it points", r[4] == 3 and (r[5], r[6]) == ("v", ">"), str(r))
 
 # 4f. another class: a Warrior's sheet and talents draw, and paper DPS reads both of UnitDamage's numbers
 r = L.execute("""local NS = ...
@@ -1114,6 +1139,62 @@ return #errs, errs[1] or "", #m, nRows, nPresets, #(NS.D.sims.runs or {})
 """, ns)
 check("WoWSims data page draws every goal's math", r[0] == 0 and r[2] == len(list(L.eval("Bulwark_Data.goalOrder").values()))
       and r[3] > 15 and r[4] >= 10 and r[5] >= 1, str(r))
+# 4k2. the WoWSims data page's picker, top down: Overall (every class's goals), Class, then each of the class's specs
+#      with its goals; stat rows under headers (Attributes, Attack...); no button narrower than its label or on another
+r = L.execute("""local NS = ...
+local P = NS.simsData
+local Obj = getmetatable(CreateFrame("Frame"))
+local sp, sw = rawget(Obj, "SetPoint"), rawget(Obj, "SetWidth")
+local placed = {}
+local labels = {}
+local errs = {}
+for _, cls in ipairs(NS.CLASSORDER) do
+  for _, m in ipairs(NS.D.sims.math) do
+    local G = NS.D.goals[m.goal]
+    if G and G.spec and G.spec:upper():match("^" .. cls) then
+      P.rawGoal, P.rawPicked, P.rawClass = m.goal, true, cls
+      placed = {}
+      Obj.SetPoint = function(self, a, x, y, ...) placed[#placed + 1] = self; self.pt = {a, x, y, ...}; return sp(self, a, x, y, ...) end
+      Obj.SetWidth = function(self, w) self.__w = w end
+      local ok, e = pcall(P.draw)
+      Obj.SetPoint, Obj.SetWidth = sp, sw
+      if not ok then table.insert(errs, cls .. ": " .. tostring(e)) end
+      local btns = {}
+      for _, f in ipairs(placed) do
+        local t = rawget(f, "t")
+        if rawget(f, "on") ~= nil and type(t) == "table" and rawget(f, "__w") and type(f.pt[2]) == "number" then table.insert(btns, f) end
+      end
+      for i = 1, #btns do
+        local a = btns[i]
+        local lab = a.t:GetText() or ""
+        if a.__w < #lab * 7 + 20 then table.insert(errs, "narrow: " .. lab) end
+        for j = i + 1, #btns do
+          local b = btns[j]
+          if a.pt[3] == b.pt[3] and a.pt[2] < b.pt[2] + b.__w and b.pt[2] < a.pt[2] + a.__w then
+            table.insert(errs, cls .. " overlap: " .. lab .. " / " .. (b.t:GetText() or ""))
+          end
+        end
+      end
+      break
+    end
+  end
+end
+-- the spec, read directly: picker rows and headers
+NS.W.pick("threat"); P.rawGoal, P.rawPicked, P.rawClass = nil, nil, nil
+local spec = NS.sheetSpec("raw")
+local picks, cats = {}, {}
+for _, e in ipairs(spec) do
+  if e[1] == "pick" then local names = {}; for _, b in ipairs(e[3]) do table.insert(names, b[1]) end; table.insert(picks, e[2] .. ": " .. table.concat(names, ", ")) end
+  if e[1] == "cat" then table.insert(cats, e[2]) end
+end
+return #errs, errs[1] or "", table.concat(picks, " | "), table.concat(cats, ", ")
+""", ns)
+check("WoWSims data: every class's picker lays out with no button cut off or on top of another", r[0] == 0, str(r[1]))
+check("WoWSims data: the picker goes Overall, Class, then each spec with its goals",
+      r[2].startswith("Overall: 440 Def | Class: Warrior, Paladin") and "Protection: DPS (dungeon tanking), EHP, Threat" in r[2]
+      and "Retribution: DPS (Unsealed Wrath), Holy Shock" in r[2] and "Holy: Healing, Shock" in r[2], r[2])
+check("WoWSims data: stat rows under Attributes, Attack, Spell power... headers",
+      r[3].startswith("Attributes, Attack, Spell power, Hit, crit and haste, Defense"), r[3])
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import json as _json  # noqa: E402
 import sims_math  # noqa: E402
@@ -1202,6 +1283,70 @@ check("Upgrade chain: a ticked step is saved", r[2] is True, str(r[2]))
 check("Upgrade chain: a finished quest ticks its step", r[3] is True, str(r[3]))
 check("Upgrade chain: every step has a quest id, every part a shopping list", (r[4], r[5]) == (0, 0), str(r[4:6]))
 check("Dungeon sets: 11 other dungeon sets, every piece in the item data", (r[6], r[7]) == (11, 0), str(r[6:8]))
+
+# 4m1. Tier 0.5 quests: a part whose last quest is done ticks everything in it (steps, gold, shopping list); a done
+#      quest ticks the steps before it; a part with nothing done ticks nothing by itself
+r = L.execute("""local NS = ...
+local S = Bulwark_DungeonSets
+local cfg = NS.DB().cfg
+cfg.dsets = nil
+NS.ui.open("chain")
+local c = NS.__dchain
+c.cls = "PALADIN"
+for _, p in ipairs(S.parts) do NS.DB().cfg.dsets.open["part" .. p.n] = true end
+local p2, p3 = S.parts[2], S.parts[3]
+for _, id in ipairs(p2.steps[#p2.steps].ids) do __questsDone[id] = true end
+__questsDone[p3.steps[3].ids[1]] = true
+local ok, e = pcall(c.draw)
+local a, b, d = c.parts[2], c.parts[3], c.parts[4]
+__questsDone = {}
+c.draw()
+local after = c.parts[2]
+cfg.dsets = nil
+return ok, tostring(e), a.done, a.steps, a.total, a.shop, a.shopN, b.done, b.steps, d.shop, after.done, after.shop
+""", ns)
+check("Tier 0.5 quests: the part's last quest done ticks every step, the gold and the whole shopping list",
+      r[0] is True and r[2] is True and r[3] == r[4] and r[5] == r[6] and r[6] > 5, str(r))
+check("Tier 0.5 quests: a done quest ticks the steps before it, not the part", r[7] is False and r[8] == 3, str(r[7:9]))
+check("Tier 0.5 quests: without the quest, only what you carry or tick", r[10] is False and r[11] < r[6], str(r[10:]))
+
+# 4m3. set bonuses from the game's tooltips: every line has its text, one line per piece count; a bonus the game
+#      hasn't filled in yet is left out and read again, not kept blank
+r = L.execute("""local NS = ...
+local id = 99001
+local calls, full = 0, false
+C_TooltipInfo.GetItemByID = function(x)
+  calls = calls + 1
+  local L = {{leftText = "Cadaverous Belt"}, {leftText = "Cadaverous Garb (0/5)"}}
+  if full then
+    table.insert(L, {leftText = "(3) Set: Improves your chance to hit by 2%."})
+    table.insert(L, {leftText = "(3) Set: +10 Attack Power."})
+  else
+    table.insert(L, {leftText = "(3) Set:  "}); table.insert(L, {leftText = "(3) Set: "})
+  end
+  table.insert(L, {leftText = "|cff808080(4) Set: +5 All Resistances.|r"})
+  table.insert(L, {leftText = full and "(5) Set: +15 Defense" or "(5) Set:"})
+  return {lines = L}
+end
+local function show(b) local t = {}; for _, x in ipairs(b) do table.insert(t, "(" .. x.n .. ") " .. x.t) end; return table.concat(t, " | ") end
+local b1, inc1 = NS.dungeonSetBonuses(id)
+local first, empty = show(b1), 0
+for _, x in ipairs(b1) do if not x.t:find("%a") then empty = empty + 1 end end
+full = true
+local b2, inc2 = NS.dungeonSetBonuses(id)
+local n = calls
+local b3 = NS.dungeonSetBonuses(id)
+local kept = calls == n
+-- the Other dungeon sets page draws with a set still loading
+NS.ui.open("osets"); local ok, e = pcall(NS.__osets.draw)
+C_TooltipInfo.GetItemByID = nil
+return first, inc1, empty, show(b2), inc2, kept, ok, tostring(e)
+""", ns)
+check("set bonuses: a bonus the game hasn't filled in yet is left out, never a bare (3)",
+      r[0] == "(4) +5 All Resistances." and r[1] is True and r[2] == 0, str(r[:3]))
+check("set bonuses: once the game has them, one line per piece count with every bonus's text",
+      r[3] == "(3) Improves your chance to hit by 2%. +10 Attack Power. | (4) +5 All Resistances. | (5) +15 Defense." and r[4] is False, r[3])
+check("set bonuses: a complete read is kept; the page draws while one loads", r[5] is True and r[6] is True, str(r[5:]))
 
 # 4m2. Other dungeon sets: its own page; a Paladin sees the plate sets, every set when asked; every class draws
 r = L.execute("""local NS = ...
