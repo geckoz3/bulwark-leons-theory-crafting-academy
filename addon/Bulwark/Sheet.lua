@@ -1369,14 +1369,46 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     o.rawGoal = pick
     local shorts = {}
     for _, m in ipairs(maths) do local G = NS.D.goals[m.goal]; local sh = G and G.short or m.goal; shorts[sh] = (shorts[sh] or 0) + 1 end
-    local spec = {{"note", "Every number WoWSims Forever gave us, and the math from it to each goal's default weights. Pick a goal to see its math. Units: hit, crit, expertise, dodge, parry and block per 1%; the rest per point."}}
+    local spec = {{"note", "Every number WoWSims Forever gave us, and the math from it to each goal's default weights. Pick a class, then a spec's goal, to see its math. Units: hit, crit, expertise, dodge, parry and block per 1%; the rest per point."}}
+    -- by class, then spec: a goal's spec is "class_tree" (paladin_protection), a class alone (hunter), or any
+    local function classOf(g)
+      local G = NS.D.goals[g]
+      local sp = G and G.spec or "any"
+      local c = sp:match("^(%a+)_") or (NS.CLASSLABEL and NS.CLASSLABEL[sp:upper()] and sp) or nil
+      return c and c:upper() or "PALADIN"
+    end
+    local function treeOf(g)
+      local G = NS.D.goals[g]
+      local tr = G and G.spec and G.spec:match("^%a+_(%a+)$")
+      if not tr then return nil end
+      tr = tr == "feralcombat" and "Feral" or tr == "beastmastery" and "Beast Mastery" or (tr:sub(1, 1):upper() .. tr:sub(2))
+      return tr
+    end
+    local have = {}
+    for _, m in ipairs(maths) do have[classOf(m.goal)] = true end
+    o.rawClass = o.rawClass or classOf(pick)
+    if o.rawFor == cur and not o.rawPicked then o.rawClass = classOf(pick) end
+    local crow = {}
+    for _, cls in ipairs(NS.CLASSORDER or {}) do
+      if have[cls] then
+        table.insert(crow, {NS.CLASSLABEL[cls], function() o.rawClass = cls; o.rawPicked = true
+          for _, m in ipairs(maths) do if classOf(m.goal) == cls then o.rawGoal = m.goal; break end end
+          o.draw() end, cls == o.rawClass})
+        if #crow == 5 then table.insert(spec, {"btns", crow}); crow = {} end
+      end
+    end
+    if #crow > 0 then table.insert(spec, {"btns", crow}) end
     local row = {}
     for _, m in ipairs(maths) do
-      local G = NS.D.goals[m.goal]
-      local label = G and G.short or m.goal
-      if shorts[label] > 1 and G then label = G.name:match("%((.-)%)") or G.name end
-      table.insert(row, {label, function() o.rawGoal = m.goal; o.draw() end, m.goal == pick})
-      if #row == 6 then table.insert(spec, {"btns", row}); row = {} end
+      if classOf(m.goal) == o.rawClass then
+        local G = NS.D.goals[m.goal]
+        local label = G and G.short or m.goal
+        if shorts[label] > 1 and G then label = G.name:match("%((.-)%)") or G.name end
+        local tr = treeOf(m.goal)
+        if tr then label = tr .. " · " .. label end
+        table.insert(row, {label, function() o.rawGoal = m.goal; o.rawPicked = true; o.draw() end, m.goal == pick})
+        if #row == 3 then table.insert(spec, {"btns", row}); row = {} end
+      end
     end
     if #row > 0 then table.insert(spec, {"btns", row}) end
     local m = byGoal[pick]

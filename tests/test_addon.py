@@ -337,6 +337,45 @@ return st.name, n == eqN, tostring(called), owned""", ns)
 check("My sets: a set from what you wear, equipped by /lab set", r[0] == "Set 1" and r[1] and r[2] == "Set 1", str(r))
 check("My sets: the items you own for a slot", r[3] >= 1, str(r))
 
+# What's new: once after an update (account-wide), again with /lab news; the addon menu entry opens the window
+r = L.execute("""local NS = ...
+local X = NS.extras
+BulwarkCheckDB = BulwarkCheckDB or {}
+BulwarkCheckDB.newsSeen = nil
+local first = X.showNews(false)
+local f = X.newsFrame
+local title = f and f.title:GetText()
+f.ok.scripts.OnClick(f.ok); if f.scripts.OnHide then f.scripts.OnHide(f) end
+local again = X.showNews(false)
+SlashCmdList.BULWARK("news")
+local forced = f:IsShown()
+f:Hide()
+local win = _G.BulwarkWindow; win:Hide()
+LeonsAcademy_OnCompartmentClick()
+local opened = win:IsShown()
+win:Hide()
+return first, tostring(title), again, forced, opened, #Bulwark_Data.news.items""", ns)
+check("What's new: shown once after an update, again with /lab news", r[0] and "What's new in Leon's Academy" in r[1] and not r[2] and r[3] and r[5] > 0, str(r))
+check("the game's addon menu entry opens the window", r[4], str(r))
+
+# search: items by name, pages, goals, dungeons and bosses; picking one goes there
+r = L.execute("""local NS = ...
+local X = NS.extras
+local function first(q) local f = X.search(q, 8)[1]; return f and (f.kind .. ":" .. f.n) or "none" end
+local item = first("sagebl")
+local page = first("stat weig")
+local dung = first("scholo")
+local boss = first("baron rive")
+local f = X.search("sageblade", 8)[1]
+X.go(f)
+local slot = NS.ui.listed and select(2, NS.ui.listed())
+local d = X.search("stratholme", 8)[1]
+X.go(d)
+local cfgD = NS.DB().cfg.dungeon
+return item, page, dung, boss, tostring(slot), tostring(cfgD), X.searchBox and true or false""", ns)
+check("search: items, pages, dungeons and bosses by name", r[0] == "item:Sageblade" and r[1] == "page:Stat weights" and r[2].startswith("dungeon:Scholo") and r[3].startswith("boss:Baron Rive"), str(r))
+check("search: an item opens its slot, a dungeon opens it on the Dungeons page", r[4] == "mh" and r[5].startswith("Stratholme") and r[6], str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I

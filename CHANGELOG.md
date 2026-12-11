@@ -1,6 +1,32 @@
 # Changelog
 
-## Unreleased
+## 2.8.0 (2026-12-11)
+- **Every item and every enchant**: all 7,429 items in WoWSims Forever's database (every level and quality; level 50+
+  random suffixes spelled out, about 19,000 entries) and all 215 enchants, armor kits, spikes, scopes and arcanums.
+  Rankings, top picks and the BiS list still leave out green and below-50 gear unless Settings, Items, "Rank green and
+  low-level items" is on (random world-drop greens would crowd out what you can farm).
+- **Enchants in your plan**: Character, pick a slot, "Plan an enchant" lists every enchant that fits (your class, a
+  two-hander, a shield or an off-hand item), best for your goal first; "Best for every slot" plans them all. Planned
+  enchants count in your plan's numbers, the strip under the doll and the Set view.
+- **Plan for any class**: the class button by the specs on Character. Its specs, goals, the gear it can wear, rankings,
+  BiS list and enchants; each class keeps its own plan. The stat sheet and talent trees stay your character's.
+- **Talent bonuses count**: Divine Strength, Toughness, Survivalist, Arcane Mind, Demonic Embrace and the rest (read from
+  each talent's own text), and Blessing of Kings, in your plan's numbers, "What +10 of each gets you", item tooltips and
+  rankings: +10 Strength on an item is +11 on you with Divine Strength.
+- **Glancing blows** come from the game itself (its glancing chance and damage for your weapon skill) where it says.
+- **Measured in your fights** (Defense tab): every physical swing enemies aim at you, counted as missed, dodged, parried,
+  blocked, crit, crushing or hit, to check the sheet's numbers. /lab measured shows them, /lab measured reset clears them.
+- **This session** (Gear tab): what each gear swap, Defense skill-up and level did to your numbers since you logged in.
+- **Upgrade marks**: a gold star on items in your plan and a green arrow on upgrades for your goal, in your bags (the
+  game's and EllesmereUIBags), the loot roll window and quest rewards. Settings, Items, "Upgrade marks on items".
+- **My sets** (Gear page): build gear sets from items you own, slot by slot, with an icon; Equip, Plan this set, or
+  /lab set name.
+- **Search** in the window's header: items, pages, goals, dungeons and bosses. An item opens its slot on Character
+  (Shift-click links it), a dungeon or boss opens it on the Dungeons page.
+- **WoWSims data** page: pick a class, then its spec's goal.
+- **What's new** (this box): shown once after each update; /lab news shows it again.
+- Leon's Academy is in the game's addon menu by the minimap.
+- New file (Extras.lua): restart the game once after updating.
 - Character screen: Leon's Academy's stats always replace the game's stats there. The window widens to fit them the way
   StatSheet does: Forever's widths (631, a 233 stats pane) plus the difference, set directly and again after each of
   Forever's own resizes, and back to Forever's widths when they stop covering the list. As a fallback the sheet is

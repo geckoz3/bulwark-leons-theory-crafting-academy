@@ -434,6 +434,53 @@ add("integrations", "OneForAll", function()
   return "pass", "loaded (Leon's Academy has a page in its plugins tab)"
 end)
 
+add("enchants", "Enchants: data, fit and planning", function()
+  local E = Bulwark_Data and Bulwark_Data.enchants
+  need(E and NS.enchantsFor, "no enchant data in this build")
+  local n = count(E)
+  local fits = #NS.enchantsFor("chest", NS.DB().plan.chest)
+  if n < 150 then return "fail", n .. " enchants" end
+  return fits > 0 and "pass" or "fail", n .. " enchants, " .. fits .. " fit your chest"
+end)
+
+add("statmult", "Talent and Kings stat bonuses", function()
+  need(NS.statMult, "not in this build")
+  local M = NS.statMult()
+  local from = M.from and #M.from > 0 and table.concat(M.from, ", ") or "none taken"
+  for _, k in ipairs({"sr", "ag", "st", "in", "sv", "ar"}) do if type(M[k]) ~= "number" or M[k] < 0.5 or M[k] > 2 then return "fail", "odd " .. k .. ": " .. tostring(M[k]) end end
+  return "pass", "counting: " .. from
+end)
+
+add("extras", "Measured swings, session log, marks, search, What's new", function()
+  local X = NS.extras
+  need(X, "Extras.lua isn't loaded (restart the game once after updating)")
+  local m = X.measuredShares and X.measuredShares()
+  local bits = {}
+  table.insert(bits, m and (m.n .. " swings measured") or "no swings yet")
+  table.insert(bits, #(X.log or {}) .. " session changes")
+  if not (hooksecurefunc and SetItemButtonDesaturated) then return "warn", "bag marks can't hook this client; " .. table.concat(bits, ", ") end
+  if not X.searchBox then return "fail", "the search box wasn't made" end
+  local r = X.search("stratholme", 3)
+  if #r == 0 then return "fail", "search found nothing for Stratholme" end
+  if not (Bulwark_Data.news and #(Bulwark_Data.news.items or {}) > 0) then return "warn", "no What's new in this build; " .. table.concat(bits, ", ") end
+  return "pass", table.concat(bits, ", ") .. ", search and What's new ready"
+end)
+
+add("planclass", "Plan for another class", function()
+  need(NS.setPlanClass and NS.realClass, "not in this build")
+  local real = NS.realClass()
+  local other = real == "MAGE" and "WARRIOR" or "MAGE"
+  local before = count(NS.DB().plan)
+  NS.setPlanClass(other)
+  local ok = NS.playerClass() == other and NS.spec().class == other
+  local goal = NS.W.current()
+  NS.setPlanClass(real)
+  local back = NS.playerClass() == real and count(NS.DB().plan) == before
+  if not ok then return "fail", "didn't switch to " .. other end
+  if not back then return "fail", "your plan didn't come back" end
+  return "pass", other .. " goal " .. tostring(goal) .. ", your plan kept"
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end

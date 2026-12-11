@@ -5,7 +5,8 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 ## Layout and flow
 
-- `tools/build_items.py` turns the WoWSims Forever database into `data/items.json`.
+- `tools/build_items.py` turns the WoWSims Forever database into `data/items.json` (every item, all levels and
+  qualities) and `data/enchants.json` (every enchant). Items rankings leave out by default carry `nr` in Data.lua.
 - `tools/build_spells.py` turns WoWSims Forever's copy of the game's spell files into `data/spells.json`, for the spells
   listed in `tools/spells.json` (the stat sheet's heals and damage spells).
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
@@ -18,7 +19,7 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - `tools/build_dungeon_sets.py` turns `tools/dungeon_sets.json` + the WoWSims database into `addon/Bulwark/DungeonSetsData.lua`
   (the Dungeon sets page, built by `DungeonSets.lua`). Never edit it by hand. Sources: `docs/research/dungeon-sets.md`.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
-- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `Dungeons.lua`, `DungeonSets.lua`, `UI.lua`, `Integrations.lua`, `SelfCheck.lua` (`DungeonSetsData.lua` loads right after `Data.lua`). Files share one namespace
+- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `Dungeons.lua`, `DungeonSets.lua`, `UI.lua`, `Extras.lua`, `Integrations.lua`, `SelfCheck.lua` (`DungeonSetsData.lua` loads right after `Data.lua`). Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
   (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page `Dungeons.lua` the Dungeons page and `DungeonSets.lua` the Dungeon sets page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
 

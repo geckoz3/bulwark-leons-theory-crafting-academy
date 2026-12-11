@@ -234,6 +234,27 @@ for e in EN:
     if e.get("src"):
         rec["src"] = ", ".join(e["src"])
     lines.append(f"E[{e['e']}]={lua_val(rec)}")
+# What's new: the newest section of CHANGELOG.md (its heading and bullets, markdown taken out) for the popup that shows
+# once after an update (Extras.lua). An "Unreleased" heading takes the TOC's version.
+def news():
+    import re as _re
+    root = os.path.dirname(HERE)
+    toc = open(os.path.join(root, "addon", "Bulwark", "Bulwark.toc"), encoding="utf-8").read()
+    ver = _re.search(r"## Version: *(\S+)", toc).group(1)
+    text = open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8").read()
+    secs = _re.split(r"(?m)^## ", text)[1:]
+    if not secs:
+        return {"version": ver, "items": []}
+    head, *body = secs[0].split("\n")
+    items, cur = [], None
+    for line in body:
+        if line.startswith("- "):
+            cur = line[2:].strip(); items.append(cur)
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+    clean = lambda t: _re.sub(r"\*\*|`", "", t)
+    return {"version": ver, "title": head.strip(), "items": [clean(i) for i in items]}
+lines.append("Bulwark_Data.news = " + lua_val(news()))
 lines.append("Bulwark_Data.preset = {" + ",".join(f"{s}={lua_str(byname[n])}" for s, n in zip(SLOTS, PRESET)) + "}")
 # last bosses that mark a dungeon (or wing) cleared, by name as the game reports them
 FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living", "Darkmaster Gandling": "Scholomance",

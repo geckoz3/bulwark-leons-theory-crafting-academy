@@ -64,7 +64,14 @@ I'm a wizard.
 What changed, version by version, from the commit history. The player-facing notes are in
 [`CHANGELOG.md`](CHANGELOG.md). Everything below landed on 2026-12-10.
 
-### On main, not released yet
+### Released
+
+- **2.8.0** (2026-12-11): every item and enchant in the data; enchant planning; plan for any class; talent and Kings
+  bonuses in every what-if number; glancing from the game; measured avoidance; a session log; upgrade marks on bags,
+  loot rolls and quest rewards; My sets; search; the WoWSims data page by class; a What's new box after each update;
+  the addon menu entry. Also the 15 branches below, and the character screen's stat sheet fitted inside the window.
+
+### Merged into 2.8.0
 
 Merged into main on 2026-12-11:
 
@@ -89,7 +96,7 @@ Merged into main on 2026-12-11:
 - Character screen: the stat sheet finds WoW: Forever's own stats list, and a **Leon's Academy** button under the
   character screen opens the window.
 
-### Released
+### Earlier
 
 - **2.7.1**: addon only. The web planner, its sims and local server are gone; the Sync page is now Gear;
   `items.json` moved to `data/`.
@@ -245,6 +252,26 @@ Edit, export and import the weights behind every goal. See [Stat weights](#stat-
 ### Gear
 
 Equip your plan from your bags, or make what you wear your new plan. `/lab gear` opens it.
+
+**My sets**: build gear sets from items you own. **New from what I wear** or **New empty set**, then click a slot for
+the items you own for it (best for your goal first; right-click empties it), click the icon to pick one of its items'
+icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
+
+### Planning tools
+
+- **Plan for any class**: the class button by the specs on Character. Its specs, goals, the gear it can wear, rankings,
+  BiS list and enchants. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
+  only gives an addon your own class's tree).
+- **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
+  shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**
+  plans them all. Planned enchants count in your plan's numbers, the strip under the doll and the Set view.
+- **Every item**: all items in WoWSims Forever's database, every level and quality, and every enchant. Rankings leave
+  out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
+- **Upgrade marks**: a gold star on items in your plan, a green arrow on upgrades for your goal, in your bags (the game's
+  and bag addons built on its item buttons, EllesmereUIBags included), the loot roll window and quest rewards.
+- **Search** in the header: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
+  link it in chat.
+- **What's new**: after each update a box shows the newest changelog section, once; `/lab news` shows it again.
 
 ### Settings
 
@@ -414,6 +441,9 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | Command | What it does |
 |---|---|
 | `/lab` | Open or close the window |
+| `/lab set name` | Equip one of My sets |
+| `/lab measured`, `/lab measured reset` | Measured swings at you so far, or start again |
+| `/lab news` | The What's new box |
 | `/lab stats` (or `sheet`) | Open the stat sheet |
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |

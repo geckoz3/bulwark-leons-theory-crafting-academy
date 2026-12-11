@@ -292,7 +292,9 @@ local function navHeader(s)
   local l = label(side, s)
   table.insert(navOrder, {"header", l})
 end
+NS.pageList = {}
 local function addPage(key, name, icon)
+  table.insert(NS.pageList, {key, name, icon})
   local b = CreateFrame("Button", nil, side)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
@@ -408,6 +410,9 @@ local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers
 local kit = {tex = tex, border = border, setBorder = setBorder, text = text, card = card, label = label, button = button,
   bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
   showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
+NS.kit = kit
+-- search (Extras.lua): items, pages, goals, dungeons and bosses, from the header
+if NS.buildSearch then pcall(NS.buildSearch, head, close, kit) end
 
 -- ---------------------------------------------------------------- Character
 navHeader("Planner")
@@ -1734,6 +1739,7 @@ NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
   suggest = function(slot) if slot and NS.SLOTBYKEY[slot] then sel = slot end; win:Show(); showPage("char") end,
+  page = function(key) return pages[key] end,
   refresh = refresh,
   minimap = minimapButton,
   shown = function() return win:IsShown() end,

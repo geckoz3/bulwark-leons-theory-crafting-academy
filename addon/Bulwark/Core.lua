@@ -1111,6 +1111,8 @@ slash = function(msg)
     if NS.ui then NS.ui.open("runs") end
   elseif cmd == "dungeons" or cmd == "dungeon" or cmd == "loot" then
     if NS.ui then NS.ui.open("dungeons") end
+  elseif cmd == "news" or cmd == "whatsnew" then
+    if not (NS.extras and NS.extras.showNews(true)) then say("no news in this build.") end
   elseif cmd == "measured" then
     if arg == "reset" and NS.extras then NS.extras.resetMeasured(); say("measured swings cleared.") ; refreshAll()
     else local m = NS.extras and NS.extras.measuredShares and NS.extras.measuredShares(); say(m and string.format("%d swings at you: miss %.1f%%, dodge %.1f%%, parry %.1f%%, block %.1f%%, crit %.1f%%, crush %.1f%%.", m.n, m.miss, m.dodge, m.parry, m.block, m.crit, m.crush) or "no swings counted yet.") end

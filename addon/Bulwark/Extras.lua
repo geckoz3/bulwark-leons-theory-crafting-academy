@@ -152,7 +152,7 @@ X.frame = ev
 --    game's SetItemButtonDesaturated on every refresh; the mark goes on only when the button's bag, slot and icon
 --    match an item in your bags, so no other button gets one.
 --  * the loot roll window (Need / Greed) and quest rewards and choices.
--- Settings: "Upgrade marks" (cfg.marks, on unless turned off). Values are cached until your gear, goal or plan changes.
+-- Settings, Items: "Upgrade marks on items" (cfg.marks, on unless turned off). Values are cached until your gear, goal or plan changes.
 local PAIRS = {finger = {"finger1", "finger2"}, trinket = {"trinket1", "trinket2"}}
 local markCache, markSig = {}, nil
 local function marksOn() local DB = NS.DB and NS.DB(); return DB and DB.cfg.marks ~= false end
@@ -434,3 +434,190 @@ function NS.buildMySets(P, K, CW, MH)
   X.mySetsDraw = o.draw
 end
 function NS.mySetsRefresh() if X.mySetsDraw then X.mySetsDraw() end end
+
+-- ---------------------------------------------------------------- What's new
+-- After an update, once per account: the newest CHANGELOG.md section (Data.lua's news, from build_addon_data.py), in a
+-- box with a Got it button. /lab news shows it again. Seen versions are kept account-wide (BulwarkCheckDB.newsSeen).
+function X.showNews(force)
+  local N = Bulwark_Data and Bulwark_Data.news
+  if not (N and N.items and #N.items > 0) then return false end
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  if not force and BulwarkCheckDB.newsSeen == N.version then return false end
+  local K = NS.kit
+  local f = X.newsFrame
+  if not f then
+    f = CreateFrame("Frame", "LeonsAcademyNews", UIParent)
+    f:SetSize(560, 460); f:SetPoint("CENTER", 0, 40); f:SetFrameStrata("DIALOG"); f:EnableMouse(true); f:SetMovable(true)
+    f:RegisterForDrag("LeftButton"); f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    if UISpecialFrames then table.insert(UISpecialFrames, "LeonsAcademyNews") end
+    local C = K and K.C or {bg = {0.07, 0.04, 0.07}, text = {1, 1, 1}, mute = {0.7, 0.7, 0.7}, line = {0.96, 0.55, 0.73}, card = {0.1, 0.06, 0.09}}
+    local bg = f:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], 0.97)
+    if K then K.border(f, C.line, 0.7) end
+    f.title = f:CreateFontString(nil, "OVERLAY"); f.title:SetFont((K and K.TITLEFONT) or STANDARD_TEXT_FONT, 22, ""); f.title:SetPoint("TOPLEFT", 18, -14)
+    f.title:SetTextColor(C.text[1], C.text[2], C.text[3])
+    f.sub = f:CreateFontString(nil, "OVERLAY"); f.sub:SetFont((K and K.FONT) or STANDARD_TEXT_FONT, 11, ""); f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 1, -4)
+    f.sub:SetTextColor(C.mute[1], C.mute[2], C.mute[3])
+    local sc, body
+    if K then sc, body = K.scroller(f, 524, 340) else sc = CreateFrame("ScrollFrame", nil, f); sc:SetSize(524, 340); body = CreateFrame("Frame", nil, sc); body:SetSize(514, 1); sc:SetScrollChild(body) end
+    sc:SetPoint("TOPLEFT", 18, -66)
+    f.sc, f.body = sc, body
+    f.text = body:CreateFontString(nil, "OVERLAY"); f.text:SetFont((K and K.FONT) or STANDARD_TEXT_FONT, 12, ""); f.text:SetPoint("TOPLEFT", 0, 0)
+    f.text:SetWidth(500); f.text:SetJustifyH("LEFT"); f.text:SetWordWrap(true); f.text:SetSpacing(3)
+    f.text:SetTextColor(C.text[1], C.text[2], C.text[3])
+    local ok = K and K.button(f, "Got it", 110, 26, true) or CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    if not K then ok:SetSize(110, 26); ok:SetText("Got it") end
+    ok:SetPoint("BOTTOMRIGHT", -16, 14)
+    ok:SetScript("OnClick", function() f:Hide() end)
+    f.ok = ok
+    f:SetScript("OnHide", function() if type(BulwarkCheckDB) == "table" and Bulwark_Data.news then BulwarkCheckDB.newsSeen = Bulwark_Data.news.version end end)
+    X.newsFrame = f
+  end
+  f.title:SetText("What's new in Leon's Academy " .. N.version)
+  f.sub:SetText("Shown once after an update. /lab news shows it again.")
+  local parts = {}
+  for _, it in ipairs(N.items) do table.insert(parts, "|cfff48cba•|r  " .. it) end
+  f.text:SetText(table.concat(parts, "\n\n"))
+  local h = (f.text.GetStringHeight and f.text:GetStringHeight()) or 600
+  f.body:SetHeight(math.max(1, h + 10))
+  if f.sc.SetContentHeight then f.sc:SetContentHeight(h + 10); f.sc:Top() end
+  f:Show()
+  return true
+end
+local login = CreateFrame("Frame")
+login:RegisterEvent("PLAYER_LOGIN")
+login:SetScript("OnEvent", function()
+  if C_Timer and C_Timer.After then C_Timer.After(6, function() pcall(X.showNews, false) end) end
+end)
+
+-- ---------------------------------------------------------------- the game's addon menu (by the minimap)
+-- The TOC's AddonCompartmentFunc: a click opens or closes the window; hovering says what it is.
+function LeonsAcademy_OnCompartmentClick()
+  if NS.ui and NS.ui.toggle then NS.ui.toggle() end
+end
+function LeonsAcademy_OnCompartmentEnter(_, button)
+  if not GameTooltip then return end
+  GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
+  GameTooltip:SetText("Leon's Academy")
+  GameTooltip:AddLine("Theorycrafting in game. Click to open (/lab).", 1, 1, 1, true)
+  GameTooltip:Show()
+end
+function LeonsAcademy_OnCompartmentLeave() if GameTooltip then GameTooltip:Hide() end end
+
+-- ---------------------------------------------------------------- search
+-- One box in the window's header for everything: items (every one in the data, by name), the pages, every goal,
+-- dungeons and raids, and their bosses. Up to 8 matches, best first (a name that starts with what you typed, then
+-- rankable gear before greens, then higher quality). Enter or a click goes there: an item opens its slot on Character
+-- (Shift-click links it in chat), a goal picks it (or shows it on Stat weights), a dungeon or boss opens it.
+local function lower(s) return (s or ""):lower() end
+function X.searchIndex()
+  if X.index then return X.index end
+  local idx = {}
+  for _, p in ipairs(NS.pageList or {}) do table.insert(idx, {kind = "page", n = p[2], key = p[1], q = 6}) end
+  for g, G in pairs(NS.D and NS.D.goals or {}) do table.insert(idx, {kind = "goal", n = G.name, key = g, q = 5}) end
+  for _, d in ipairs(NS.D and NS.D.dungeons or {}) do
+    table.insert(idx, {kind = "dungeon", n = d.n, key = d.n, q = 5})
+    for _, b in ipairs(d.b or {}) do table.insert(idx, {kind = "boss", n = b.n, key = d.n, sub = d.n, q = 4}) end
+  end
+  local seenName = {}
+  for key, it in pairs(NS.I or {}) do
+    local nm = it.n
+    -- one entry per name and level (random suffixes are separate names already)
+    local sig = nm .. "/" .. (it.l or 0)
+    if not seenName[sig] then seenName[sig] = true; table.insert(idx, {kind = "item", n = nm, key = key, q = it.q or 1, nr = it.nr}) end
+  end
+  for _, e in ipairs(idx) do e.low = lower(e.n) end
+  X.index = idx
+  return idx
+end
+function X.search(q, max)
+  q = lower(q):gsub("^%s+", ""):gsub("%s+$", "")
+  if #q < 2 then return {} end
+  local out = {}
+  for _, e in ipairs(X.searchIndex()) do
+    local at = e.low:find(q, 1, true)
+    if at then
+      local rank = (at == 1 and 0 or 1) * 10 + ((e.kind ~= "item") and 0 or (e.nr and 2 or 1)) * 3 - (e.q or 1) * 0.1
+      table.insert(out, {e = e, r = rank})
+    end
+  end
+  table.sort(out, function(a, b) if a.r ~= b.r then return a.r < b.r end return a.e.n < b.e.n end)
+  local res = {}
+  for i = 1, math.min(max or 8, #out) do res[i] = out[i].e end
+  return res
+end
+function X.go(e)
+  local ui = NS.ui
+  if not (e and ui) then return end
+  if e.kind == "page" then ui.open(e.key)
+  elseif e.kind == "goal" then
+    local inSpec = false
+    for _, x in ipairs(select(2, NS.W.current()) or {}) do if x[1] == e.key then inSpec = true end end
+    if inSpec then NS.W.pick(e.key); ui.open("char")
+    else ui.open("weights"); if NS.weightsPage and NS.weightsPage.select then NS.weightsPage.select(e.key) end end
+  elseif e.kind == "dungeon" or e.kind == "boss" then
+    ui.open("dungeons")
+    local P = ui.page and ui.page("dungeons")
+    if P and P.select then P.select(e.key) end
+  elseif e.kind == "item" then
+    local it = NS.I[e.key]
+    if IsShiftKeyDown and IsShiftKeyDown() and ChatEdit_InsertLink and it then
+      local _, link = GetItemInfo and GetItemInfo(it.id)
+      if link then ChatEdit_InsertLink(link) return end
+    end
+    local slot = it and (it.s == "finger" and "finger1" or it.s == "trinket" and "trinket1" or it.s)
+    ui.suggest(slot)
+    X.lastItem = e.key
+  end
+end
+local KIND = {page = "Page", goal = "Goal", dungeon = "Dungeon", boss = "Boss", item = "Item"}
+function NS.buildSearch(head, anchor, K)
+  local C = K.C
+  local box = CreateFrame("EditBox", nil, head)
+  box:SetSize(220, 24)
+  box:SetPoint("RIGHT", anchor, "LEFT", -230, 0)
+  box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(24, 6, 0, 0)
+  box:SetTextColor(C.text[1], C.text[2], C.text[3])
+  local bg = K.tex(box, "BACKGROUND", C.card2); bg:SetAllPoints(); K.border(box, C.line, 0.4)
+  local glass = box:CreateTexture(nil, "OVERLAY"); glass:SetSize(14, 14); glass:SetPoint("LEFT", 6, 0)
+  glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon"); glass:SetVertexColor(0.8, 0.8, 0.8)
+  local hint = K.text(box, 11, C.mute); hint:SetPoint("LEFT", 24, 0); hint:SetText("Search items, goals, dungeons...")
+  local list = CreateFrame("Frame", nil, box)
+  list:SetFrameStrata("DIALOG"); list:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 0, -2); list:SetSize(340, 8 * 26 + 8); list:Hide()
+  local lbg = K.tex(list, "BACKGROUND", C.card2); lbg:SetAllPoints(); K.border(list, C.line, 0.8)
+  local rows = {}
+  for i = 1, 8 do
+    local r = CreateFrame("Button", nil, list); r:SetSize(332, 24); r:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 26)
+    r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.08); r.hl:SetAllPoints()
+    r.on = K.tex(r, "BACKGROUND", C.line, 0.25); r.on:SetAllPoints(); r.on:Hide()
+    r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(20, 20); r.ic:SetPoint("LEFT", 2, 0); r.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    r.n = K.text(r, 12, C.text); r.n:SetPoint("LEFT", 28, 0); r.n:SetWidth(230); r.n:SetWordWrap(false)
+    r.k = K.text(r, 10, C.mute); r.k:SetPoint("RIGHT", -4, 0); r.k:SetJustifyH("RIGHT")
+    r:SetScript("OnClick", function(self) box:ClearFocus(); list:Hide(); X.go(self.e) end)
+    rows[i] = r
+  end
+  local found, at = {}, 1
+  local function draw()
+    for i, r in ipairs(rows) do
+      local e = found[i]
+      if e then
+        r.e = e
+        local it = e.kind == "item" and NS.I[e.key]
+        r.ic:SetTexture(it and K.iconOf(it.id) or (e.kind == "dungeon" or e.kind == "boss") and "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01" or e.kind == "goal" and "Interface\\Icons\\INV_Misc_Note_01" or "Interface\\Icons\\INV_Misc_Book_09")
+        r.n:SetText(it and (K.qhex(it.q) .. e.n .. "|r") or e.n)
+        r.k:SetText(e.sub and (KIND[e.kind] .. ", " .. e.sub) or KIND[e.kind])
+        r.on:SetShown(i == at)
+        r:Show()
+      else r:Hide() end
+    end
+    list:SetHeight(math.max(1, #found) * 26 + 8)
+    list:SetShown(#found > 0 and box:HasFocus())
+  end
+  box:SetScript("OnTextChanged", function(self) hint:SetShown(self:GetText() == ""); found = X.search(self:GetText(), 8); at = 1; draw() end)
+  box:SetScript("OnEditFocusGained", function() draw() end)
+  box:SetScript("OnEditFocusLost", function() if C_Timer and C_Timer.After then C_Timer.After(0.2, function() list:Hide() end) else list:Hide() end end)
+  box:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus(); list:Hide() end)
+  box:SetScript("OnEnterPressed", function(self) local e = found[at]; self:ClearFocus(); list:Hide(); if e then X.go(e) end end)
+  box:SetScript("OnArrowPressed", function(_, key) if key == "DOWN" then at = math.min(#found, at + 1) elseif key == "UP" then at = math.max(1, at - 1) end; draw() end)
+  if box.SetAltArrowKeyMode then box:SetAltArrowKeyMode(false) end
+  X.searchBox = box
+end
