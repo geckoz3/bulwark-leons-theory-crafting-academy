@@ -24,7 +24,8 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - BiS list: your goal's best item for every slot at once.
 - Sim: one click fills your theory with the best gear for your goal; pick items and it keeps them as a custom sim
   you can rename. The stat strip under your character shows what the sim gains or loses against what you wear, counting
-  the picked spec's talents, and Farm follows it. The stat sheet always shows only what the game reports live.
+  the picked spec's talents, and Farm follows it. While Sim is on, the stat sheet's headline tiles and Attributes show
+  the sim'd character, with its gain or loss against what you wear beside each number.
 - Equip your theory from your bags in one click.
 
 **Know where to farm**
@@ -210,8 +211,8 @@ spell hit for Shockadin, healing and mana for Healing.
   Custom 2 and so on) with your change in it, and Best stays as it was. Each custom sim belongs to the spec you picked,
   so the row shows only that spec's sims (sims saved before 2.9.16 show for every spec). The Farm page follows the sim. The stat strip under your character shows the sim's
   gain (green) or loss (red) under each number, counting the talents of the spec you picked on Talents (a saved spec
-  or your other game spec); hover the strip for every number it changes. The stat sheet stays live: it never shows
-  the sim's numbers.
+  or your other game spec); hover the strip for every number it changes. While Sim is on, the stat sheet's headline
+  tiles and Attributes show the sim'd numbers too, each with its green or red change against what you wear.
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Equipped** shows what you have on; **Theory** shows
   your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with
@@ -393,6 +394,11 @@ Academy** button under the character screen's bottom right corner opens the whol
 
 Every number is read live from the game. In combat the game hides some values from addons ("secret values"); the
 sheet then keeps the last reading and says so in its subtitle.
+
+While **Sim** is on (Character page), the three headline tiles and the Overview's Attributes show the sim'd character
+instead: each number with the sim's gain (green), loss (red) or no change (grey =) against what you wear beside it,
+and the subtitle names the sim. Paper DPS comes from the game's own weapon swing, so its tile stays live and shows the
+sim's attack power change. The other tabs stay live. Turn Sim off and the sheet is all live again.
 
 **Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles on every tab: Tank shows avoidance (and
 with block, and with Holy Shield up), effective health and Defense; Melee paper DPS, hit and expertise; Caster spell

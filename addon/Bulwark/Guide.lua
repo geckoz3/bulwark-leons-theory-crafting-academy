@@ -99,7 +99,7 @@ NS.GUIDE = {
     {"Theme", "The accent colour, the same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
-  {"Stat sheet", "Every number live from the game, never the sim's. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
+  {"Stat sheet", "Every number live from the game. While Sim is on, the headline tiles and Attributes show the sim'd character, with its gain (green) or loss (red) against what you wear beside each number. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
     {"Show as", "Tank, Melee, Caster or Healer picks the three headline tiles; Auto uses your spec's role."},
     {"Overview", "Your attributes and what each gives, what +10 of each gets you, and your numbers now and with your plan (hidden while Sim is on)."},
     {"Defense", "Armor, the Defense and crit-immune bars, avoidance, resistances, where a boss's swings land and how far from uncrushable."},

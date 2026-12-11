@@ -965,6 +965,10 @@ out.name = NS.sim.name()
 NS.ui.refresh()
 local tiles, sub = NS.ui.sheetTiles()
 out.tiles, out.sub = table.concat(tiles, ","), sub
+out.attr = 0
+for _, e in ipairs(NS.ui.sheetSpec()) do
+  if e[1] == "row" and type(e[4]) == "string" and e[4]:find("|c") then out.attr = out.attr + 1 end
+end
 out.strip = table.concat(NS.ui.strip(), ",")
 local lines = NS.ui.stripLines() or {}
 out.tip = #lines
@@ -996,6 +1000,7 @@ local neck = DB.plan.neck
 NS.ui.simToggle()
 NS.ui.refresh()
 out.off = not NS.sim.on() and DB.plan.neck == neck and NS.ui.mode() == "wear" and table.concat(NS.ui.strip(), ""):find("|c") == nil and NS.ui.stripLines() == nil
+  and table.concat(NS.ui.sheetTiles(), ""):find("|c") == nil
 -- Best again, then click the custom sim on the sets line: its gear comes back
 NS.ui.simToggle()
 local simBtn
@@ -1048,8 +1053,9 @@ return out
 check("Set view and its button are gone (Theory and Equip theory in their place)", r["setGone"])
 check("Sim: the toggle turns it on and shows the theory", r["on"])
 check("Sim: Best fills the theory with the goal's BiS", r["bestHead"], str(r["name"]))
-check("Sim: the stat sheet's tiles show only live numbers, no gain or loss", "|c" not in r["tiles"] and r["tiles"].count(" ") >= 3, r["tiles"])
-check("Sim: the stat sheet's subtitle doesn't name the sim", "sim" not in r["sub"].lower(), r["sub"])
+check("2.9.21: while Sim is on, the stat sheet's tiles show the change against what you wear", r["tiles"].count("|c") >= 2 and "|cff4fd16a+" in r["tiles"], r["tiles"])
+check("2.9.21: while Sim is on, the stat sheet's subtitle names the sim", "simming" in r["sub"].lower() and r["name"].lower() in r["sub"].lower(), r["sub"])
+check("2.9.21: while Sim is on, the Attributes rows show the sim's change", r["attr"] >= 1, str(r["attr"]))
 check("Sim: the Character strip shows the gain or loss under each number", r["strip"].count("|c") >= 3, r["strip"])
 check("Sim: hovering the strip lists every number the sim changes", r["tip"] >= 3, str(r["tip"]))
 check("Sim: Best follows a new goal", r["follows"])
@@ -1085,7 +1091,8 @@ out.more = sims.sta > mine.sta + 1 and sims.hp > mine.hp + 10
 out.wearSame = math.abs(NS.wearStats().sta - wear.sta) < 0.01
 NS.ui.simToggle(); NS.ui.refresh()
 local tiles = NS.ui.sheetTiles()
-out.live = table.concat(tiles, ","):find("|c") == nil
+out.tiles = table.concat(tiles, ",")
+out.live = out.tiles:find("EFFECTIVE HP [^,]*|cff4fd16a%+") ~= nil
 NS.ui.simToggle()
 NS.deleteSpec(rec.id)
 C_Traits.GetTraitDescription = getDesc
@@ -1096,7 +1103,7 @@ return out
 check("2.9.10: a spec's own talents count in its stat multipliers", r["now"] == 1 and abs(r["spec"] - 1.1) < 1e-9, str((r["now"], r["spec"])))
 check("2.9.10: simming a spec with +10% Stamina raises the theory's Stamina and health", r["more"], r["sta"])
 check("2.9.10: what you wear doesn't change with the picked spec", r["wearSame"])
-check("2.9.10: the stat sheet stays live while simming that spec", r["live"])
+check("2.9.21: simming that spec, the stat sheet's Effective HP tile shows a green gain", r["live"], r["tiles"])
 
 # 4s2. 2.9.6 names and layout: Equipped (was Wearing), sidebar headers Theory Crafter, Bulwark, Tools (title font, gold
 #      line), class on its own row with the spec row under it, then Weights; the sidebar still fits with Talents open

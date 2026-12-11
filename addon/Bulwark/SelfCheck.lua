@@ -601,10 +601,12 @@ add("sim", "Sim mode, custom sims and the sidebar's headers", function()
   local n = 0
   for _, s in ipairs(NS.SLOTS) do if bis[s.k] then n = n + 1 end end
   if n == 0 then return "fail", "Best finds no gear for " .. tostring(g) end
-  -- the stat sheet shows only live numbers: no sim gain or loss, no sim name
+  -- the stat sheet: live while Sim is off; while it's on, the sim'd numbers with their change, and the sim's name
   local ok2, d, sub = pcall(NS.ui.sheetTiles)
   if not ok2 then return "fail", "stat sheet: " .. tostring(d) end
-  if table.concat(d, ","):find("|c") or tostring(sub):lower():find("sim") then return "fail", "the stat sheet shows the sim's numbers" end
+  local hasD = table.concat(d, ","):find("|c") ~= nil
+  if not NS.sim.on() and (hasD or tostring(sub):lower():find("simming")) then return "fail", "the stat sheet shows sim changes while Sim is off" end
+  if NS.sim.on() and #d > 0 and tostring(sub) ~= "" and not tostring(sub):lower():find("simming") then return "fail", "the stat sheet doesn't say it's simming" end
   local pre = false
   for _, p in ipairs(NS.pageList or {}) do if p[2] == "Pre-Raid .5" then pre = true end end
   if not pre then return "fail", "no Pre-Raid .5 page" end

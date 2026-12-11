@@ -2254,7 +2254,10 @@ NS.ui = {
   guideSetting = function() tGuide.Update() end,
   guideButton = function() return bGuide end,
   -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only
-  sheetTiles = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = (c.l:GetText() or "") .. " " .. (c.v:GetText() or "") end
+  sheetSpec = function() return flyout.frame and flyout.frame.spec or {} end,
+  sheetTiles = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do
+      local d = c.d and c.d:GetText() or ""
+      o[i] = (c.l:GetText() or "") .. " " .. (c.v:GetText() or "") .. (d ~= "" and (" " .. d) or "") end
     return o, flyout.st and flyout.st:GetText() or "" end,
 }
 end -- build
