@@ -2,6 +2,7 @@
 --  * Minimap button, made as the addon loads so minimap skins (EllesmereUI's) collect it with the others.
 --  * A LibDataBroker launcher: shows up in EllesmereUI's top bar (Broker plugin block) and OneForAll's info bar.
 --  * OneForAll: a Bulwark page and a settings page in its "3rd party plugins" tab (OneForAll_API, version 1).
+--  * Auctionator: last scanned prices and auction house searches, through its public API (Auctionator.API.v1) only.
 local ADDON, NS = ...
 NS = NS or {}
 local PINK, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
@@ -13,6 +14,57 @@ local function loaded(name)
 end
 -- EllesmereUI's minimap gathers addon buttons itself: then it places ours, not us
 NS.minimapSkinned = function() return loaded("EllesmereUIMinimap") end
+
+-- ---------------------------------------------------------------- Auctionator (public API, read only)
+local AH_CALLER = "Leon's Academy"
+local function ahAPI()
+  local a = rawget(_G, "Auctionator")
+  local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
+  return type(api) == "table" and api or nil
+end
+-- the last price Auctionator scanned for an item, in copper, and how many days ago; nil when it has none
+function NS.ahPrice(id)
+  local api = ahAPI()
+  if not api or type(id) ~= "number" or type(api.GetAuctionPriceByItemID) ~= "function" then return nil end
+  local ok, price = pcall(api.GetAuctionPriceByItemID, AH_CALLER, id)
+  if not ok or type(price) ~= "number" then return nil end
+  local age
+  if type(api.GetAuctionAgeByItemID) == "function" then
+    local ok2, a = pcall(api.GetAuctionAgeByItemID, AH_CALLER, id)
+    if ok2 and type(a) == "number" then age = a end
+  end
+  return price, age
+end
+-- whether a search can run now: Auctionator is there and the auction house is open
+function NS.ahCanSearch()
+  local api = ahAPI()
+  if not api or type(api.MultiSearchExact) ~= "function" then return false, "Auctionator isn't loaded" end
+  local f1, f2 = rawget(_G, "AuctionHouseFrame"), rawget(_G, "AuctionFrame")
+  if not ((f1 and f1:IsShown()) or (f2 and f2:IsShown())) then return false, "open the auction house first" end
+  return true
+end
+-- searches the auction house for these item names, in Auctionator's shopping tab
+function NS.ahSearch(names)
+  local ok, why = NS.ahCanSearch()
+  if not ok then return false, why end
+  local clean = {}
+  for _, n in ipairs(names) do
+    n = tostring(n):gsub("[;%^\"]", "")
+    if n ~= "" then table.insert(clean, n) end
+  end
+  if #clean == 0 then return false, "nothing to buy" end
+  local ok2, e = pcall(ahAPI().MultiSearchExact, AH_CALLER, clean)
+  if not ok2 then return false, tostring(e) end
+  return true
+end
+-- copper as "12g 34s 5c" (shortest form)
+function NS.money(c)
+  c = math.floor((c or 0) + 0.5)
+  local g, s, k = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+  if g > 0 then return s > 0 and string.format("%dg %ds", g, s) or (g .. "g") end
+  if s > 0 then return k > 0 and string.format("%ds %dc", s, k) or (s .. "s") end
+  return k .. "c"
+end
 
 -- ---------------------------------------------------------------- minimap button (visuals now, clicks once Bulwark is up)
 if Minimap and not _G.BulwarkMinimapButton then

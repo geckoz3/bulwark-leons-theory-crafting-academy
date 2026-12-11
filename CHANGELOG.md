@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.1 (2026-12-11)
+- **Shopping lists with prices**: every material in the Upgrade chain's shopping lists is linked by item id: its icon,
+  the game's tooltip on hover (with Auctionator's price line), and how many you carry. With Auctionator, each line shows
+  its last scanned auction price (and how old the scan is), and the list's heading what the rest will cost you.
+- Each part's gold is its own line, ticked when you carry enough.
+- "Search the auction house for ... items you still need" opens them in Auctionator's shopping tab (the auction house
+  must be open).
+- Dungeon set pieces that sell show their auction price too.
+- Fixed: Part 3 needs 4 Dark Runes and 8 Large Brilliant Shards (not 8 and 16). Part 2's list now has the three
+  Ectoplasms, Goblin Rocket Fuel and the Fel Elemental Rod; Part 4's the Bloodkelp and 40 Blackrock Bracers.
 ## 2.9.0 (2026-12-11)
 - **Dungeon sets**, reorganised as a checklist of sections you open and close: Tier 0, Tier 0.5 (the version for your
   spec, with which upgrade part gives each piece) and its bonuses, then every other level 50-60 dungeon set: the

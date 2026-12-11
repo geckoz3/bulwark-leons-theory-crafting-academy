@@ -32,7 +32,7 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets and every other level 50-60 dungeon set,
   with drop sources; pieces you own tick themselves.
 - The Upgrade chain page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
-  finish their quests.
+  finish their quests. With Auctionator, its shopping lists show auction prices and can search the auction house.
 
 **Try it before you equip it**
 - Hover any item anywhere to see its ranks for your goals, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.

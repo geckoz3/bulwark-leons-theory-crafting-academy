@@ -495,7 +495,13 @@ add("dchain", "Dungeon sets and Upgrade chain checklists", function()
   if not ok then return "fail", "Upgrade chain: " .. tostring(e) end
   -- one set's bonuses, read from the game's tooltip (Deathbone Guardian)
   local bon = NS.dungeonSetBonuses and NS.dungeonSetBonuses(S.extra[4].ids[1]) or {}
-  return "pass", string.format("%d chain steps done by quest; %d other sets; tooltip bonuses read: %d", done, #S.extra, #bon)
+  -- Auctionator's prices for the shopping lists (its public API)
+  local mats, priced = 0, 0
+  for _, p in ipairs(S.parts) do for _, it in ipairs(p.shop or {}) do
+    if it.id then mats = mats + 1; if NS.ahPrice and NS.ahPrice(it.id) then priced = priced + 1 end end
+  end end
+  local ah = rawget(_G, "Auctionator") and string.format("Auctionator prices %d of %d materials", priced, mats) or "Auctionator not loaded"
+  return "pass", string.format("%d chain steps done by quest; %d other sets; tooltip bonuses read: %d; %s", done, #S.extra, #bon, ah)
 end)
 
 add("saved", "Saved data", function()

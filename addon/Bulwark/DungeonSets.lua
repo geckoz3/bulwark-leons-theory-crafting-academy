@@ -97,7 +97,7 @@ NS.dungeonSetBonuses = liveBonuses
 
 -- how many of an item you carry (bags and bank), by name; nil when the game can't say
 local function countOf(name)
-  local base = name:gsub("%s*%b()", "")
+  local base = type(name) == "number" and name or (name:gsub("%s*%b()", ""))
   local ok, n = pcall(function()
     if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(base, true) end
     if GetItemCount then return GetItemCount(base, true) end
@@ -225,6 +225,22 @@ local function checklist(K, parent, W, H, store)
     L.y = L.y + h
     r.t2Reset = true
   end
+  -- a line you click to do something (a link-coloured title and a hint)
+  function L.action(title, sub, fn, indent)
+    local r = line()
+    local x = 8 + (indent or 0) * 14
+    r.bg:SetAlpha(0.25)
+    r.t1:SetFont(K.FONT, 12, ""); r.t1:ClearAllPoints(); r.t1:SetPoint("TOPLEFT", x + 24, -4); r.t1:SetPoint("RIGHT", -8, 0)
+    r.t1:SetText("|cff7fc8ff" .. title .. "|r"); r.t1:Show()
+    local h = 22
+    if sub and sub ~= "" then
+      r.t2:ClearAllPoints(); r.t2:SetPoint("TOPLEFT", x + 24, -20)
+      h = 20 + wrapH(r.t2, L.W - x - 36, sub, 10); r.t2:Show()
+    end
+    r:SetHeight(h + 4)
+    r:SetScript("OnClick", function() fn(); L.redraw() end)
+    L.y = L.y + h + 6
+  end
   function L.gap(h) L.y = L.y + (h or 8) end
   function L.finish()
     for i = L.n + 1, #L.pool do L.pool[i]:Hide() end
@@ -297,6 +313,11 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
 
   local function srcOf(it) return table.concat(it.src or {"Source not in the database"}, "; ") end
   local function itemKey(id) return "item:" .. id end
+  -- Auctionator's last scanned price, for pieces that sell (bind on equip)
+  local function priceTag(id)
+    local p = NS.ahPrice and NS.ahPrice(id)
+    return p and ("|cffffd35a" .. NS.money(p) .. "|r") or ""
+  end
   local function haveIt(id) return have(id) end
 
   function o.draw()
@@ -323,7 +344,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     if L.head("t0", "Tier 0  ·  " .. c.t0, done0 .. "/" .. #c.t0pieces, true) then
       L.text("Dungeon Set 1. Wrists, belt and gloves are bind on equip; the rest bind on pickup.", nil, 0)
       for _, it in ipairs(c.t0pieces) do
-        L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r", (SLOTNAME[it.s] or it.s) .. "  ·  " .. srcOf(it), "", it, 0)
+        L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r", (SLOTNAME[it.s] or it.s) .. "  ·  " .. srcOf(it), priceTag(it.id), it, 0)
       end
     end
     L.gap(4)
@@ -356,7 +377,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
           L.text(e.note, nil, 1)
           for _, it in ipairs(items) do
             L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r",
-              (SLOTNAME[it.s] or it.s) .. "  ·  " .. (type(it.src) == "string" and it.src or srcOf(it)), "", it, 1)
+              (SLOTNAME[it.s] or it.s) .. "  ·  " .. (type(it.src) == "string" and it.src or srcOf(it)), priceTag(it.id), it, 1)
           end
           local bon = liveBonuses(e.ids[1])
           if #bon > 0 then
@@ -450,14 +471,42 @@ function NS.makeChainPage(K, P, W0, H0)
         if p.cost then table.insert(facts, p.cost) end
         if p.unlocks then table.insert(facts, "unlocks the " .. p.unlocks) end
         if #facts > 0 then L.text(table.concat(facts, "  ·  "), nil, 0) end
-        if p.shop and #p.shop > 0 then
-          if L.head("shop" .. p.n, "Shopping list", "", true, 1) then
-            for i, item in ipairs(p.shop) do
-              local n = countOf(item.n)
-              local enough = n and n >= item.c
-              local auto = enough and not item.n:find("^Gold") and true or false
-              L.check("shop:" .. p.n .. ":" .. i, auto, item.c .. "  " .. item.n, nil,
-                (n and not item.n:find("^Gold")) and ((enough and GREEN or MUTE) .. "have " .. n .. "|r") or "", nil, 1)
+        if (p.shop and #p.shop > 0) or p.gold then
+          -- what's still to buy, priced from Auctionator's last scan where it has one
+          local rows, cost, priced, toBuy = {}, 0, 0, {}
+          for i, item in ipairs(p.shop or {}) do
+            local n = item.id and countOf(item.id) or nil
+            local need = math.max(0, item.c - (n or 0))
+            local price, age = NS.ahPrice and NS.ahPrice(item.id)
+            if price and need > 0 then cost = cost + price * need; priced = priced + 1; table.insert(toBuy, item.n) end
+            rows[i] = {n = n, need = need, price = price, age = age}
+          end
+          local headRight = cost > 0 and ("about " .. NS.money(cost) .. " to buy") or ""
+          if L.head("shop" .. p.n, "Shopping list", headRight, true, 1) then
+            if p.gold then
+              local money = GetMoney and GetMoney() or 0
+              local enough = money >= p.gold * 10000
+              L.check("shop:" .. p.n .. ":gold", enough, GOLD .. p.gold .. " gold|r", "Quest fees and vendor items in this part.",
+                (enough and GREEN or MUTE) .. "have " .. (NS.money and NS.money(money) or math.floor(money / 10000) .. "g") .. "|r", nil, 1)
+            end
+            for i, item in ipairs(p.shop or {}) do
+              local r = rows[i]
+              local enough = r.n and r.n >= item.c
+              local sub = {}
+              if item.note then table.insert(sub, item.note) end
+              if r.price then
+                table.insert(sub, "Auction house " .. NS.money(r.price) .. " each" ..
+                  (r.need > 0 and item.c > 1 and (", " .. NS.money(r.price * r.need) .. " for the " .. r.need .. " you need") or "") ..
+                  (r.age and r.age > 0 and (MUTE .. " (scanned " .. r.age .. (r.age == 1 and " day" or " days") .. " ago)|r") or ""))
+              end
+              L.check("shop:" .. p.n .. ":" .. i, enough and true or false, item.c .. "  " .. item.n, table.concat(sub, "  ·  "),
+                r.n and ((enough and GREEN or MUTE) .. "have " .. r.n .. "|r") or "", item.id and {id = item.id} or nil, 1)
+            end
+            if #toBuy > 0 and NS.ahSearch then
+              local can, why = NS.ahCanSearch()
+              L.action("Search the auction house for " .. #toBuy .. (#toBuy == 1 and " item" or " items") .. " you still need",
+                can and "Opens Auctionator's shopping tab with them." or ("Auctionator search: " .. tostring(why) .. "."),
+                function() NS.ahSearch(toBuy) end, 1)
             end
           end
         end
