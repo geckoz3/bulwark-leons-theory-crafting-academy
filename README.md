@@ -162,7 +162,8 @@ character.
    drops and how it compares with what you have planned. Click a pick to plan it; click **Farm** to add it to your
    farm list.
 4. Open **Farm** to see which dungeon gives you the most of what you still need per clear.
-5. Open **Talents** to see your trees, and switch to **Plan** to plan ranks.
+5. Open **Talents** to see your specs: Primary and Secondary from the game, and saved specs you plan on paper, each
+   with its own gear. The sidebar lists them under Talents; the one you pick drives your goals and your plan.
 6. Open the **stat sheet** (the STATS tab on the window's right edge, or in your character screen) for every number
    the game knows about your character, explained.
 7. Hover any item anywhere: the tooltip says how it ranks and what it would change if you put it on.
@@ -183,7 +184,7 @@ spell hit for Shockadin, healing and mana for Healing.
   pieces replace what you wear in their slots, the numbers update, and **Plan this set** puts its pieces in your plan.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now, with your
   plan or with the set; green or red where they differ from what you wear.
-- **Spec**: Auto (the tree with the most talent points) or a tree you pick, to plan for another spec. Each spec
+- **Spec**: Auto (the tree with the most points in the spec you picked under Talents) or a tree you pick. Each spec
   remembers its own goal.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
@@ -197,15 +198,29 @@ spell hit for Shockadin, healing and mana for Healing.
 
 ### Talents
 
-Your class's three trees, read from the game: every talent with its icon, your rank, and its description at that rank
-(hover). The tree with the most points is your spec (marked); **Use this spec** picks a tree instead.
+Your specs, one at a time, listed under **Talents** in the sidebar: **Primary** and **Secondary** read from the game (a
+green dot marks the active one), then your **saved specs**, then **+ New spec**. On other pages the sidebar shows only
+the spec you picked. The spec you pick drives the rest of the window: its tree picks your goals and the stat sheet's
+role, and the Character page's **Plan** is that spec's gear (each spec keeps its own).
 
-- **Current**: what you have now.
-- **Plan**: click a talent for one more rank, right-click for one less. Ranks above what you have show green, below red,
-  and each tree shows planned points next to its points now. **Copy current** starts the plan from what you have;
-  **Clear** empties it. The point total is checked against what you can spend; the game still checks row and
-  prerequisite rules when you learn them.
-- **Export**: your plan (or current talents) as text, tree by tree.
+- **Trees**: drawn on the game's grid, four columns by seven rows, with the rank in a badge on each icon's corner and
+  an arrow from a talent to the one it opens. Gold border at full rank, green part-way. Hover for the description at
+  your rank and the next.
+- **Your game specs** are read-only here (change them in the game's talent window). The one that isn't active is read
+  through its own config; if the game won't show it, its last reading stays. **Save a copy** makes a saved spec.
+- **Saved specs** are theory, like a Ret spec you might play: click a talent for one more rank, right-click for one
+  less. The game's rules hold: no more points than you have, 5 points a row above a talent in its tree, and a talent
+  behind an arrow needs the one before it at full rank. **Rename**, **Copy**, **Clear** and **Delete** (click twice).
+  **+ New spec** starts one with no talents and what you wear.
+- **Gear for this spec**: one item per slot, faded and red-edged while you don't own it. Fill it from **What I wear**,
+  a **Gear set** from the game's Equipment Manager, or slot by slot on Character (click a slot). Items in your other
+  specs' gear count for the farm list too, at low priority.
+- **Ready to swap**: you own every piece (worn, in your bags, or seen in your bank), the talents fit the rules, and with
+  that gear a tank spec is crit immune (Defense) and a melee spec is hit capped. Until then it lists what's missing.
+  The Defense and hit are your live numbers with that gear swapped in, on the talents you have on now.
+- **Tooltips**: hover a spec in the sidebar for its points, goal, gear and what's missing. An item's tooltip lists
+  every spec whose gear holds it, **have** or **need**.
+- **Export**: the spec's talents tree by tree, and its gear, as text.
 
 ### Farm
 

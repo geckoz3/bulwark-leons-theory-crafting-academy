@@ -63,8 +63,11 @@ return table.concat(out, "; ")''', ns)
 check("pages and slash commands", res == "", res)
 
 # 2. every button that has a label: click it
+# (only the frames there now: New spec and Save a copy make sidebar rows, which would be clicked in turn)
 res = L.execute('''local out, n = {}, 0
-for _, f in ipairs(__frames) do
+local frames = {}
+for i, f in ipairs(__frames) do frames[i] = f end
+for _, f in ipairs(frames) do
   local t, sc = rawget(f, "t"), rawget(f, "scripts")
   if type(t) == "table" and rawget(t, "text") and sc and sc.OnClick and t.text ~= "Reload to apply" and t.text ~= "Reload" then
     n = n + 1
@@ -163,7 +166,7 @@ check("weights: junk strings are refused, reset clears edits", rejects and not s
 check("weights: hit, expertise and Defense drop at their caps", L.execute("local NS = ...; return NS.__capsOk", ns), "")
 L.execute("local NS = ...; NS.ui.open('weights'); NS.weightsPage.sel = 'holy'; NS.weightsPage.draw()", ns)
 
-# 4e. talents: three trees from where talents sit, your spec from points, a plan you can click, goals per spec
+# 4e. talents: three trees from where talents sit, your spec from points, goals per spec
 r = L.execute("""local NS = ...
 NS.DB().cfg.spec = nil
 local T = NS.talentTree(true)
@@ -178,10 +181,7 @@ local ret = {}
 for _, e in ipairs(NS.W.forSpec("retribution")) do table.insert(ret, e[1]) end
 NS.ui.open("talents")
 local page = NS.talentsPage
-page.mode = "plan"; page.draw()
-NS.DB().talentPlan = {}
-local n7 = T.nodes[7]
-local before = NS.DB().talentPlan[7]
+page.draw()
 NS.setSpec(3)
 local S3 = NS.spec()
 local cur3 = NS.W.current()
@@ -190,11 +190,156 @@ NS.DB().cfg.spec = nil
 return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(ret, ","), S3.name, cur3, #T.list
 """, ns)
 groups, spec, prot, ret, s3, cur3, nnodes = r
-check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=15,Retribution=2,grid2x3", groups)
+check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=17,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
 check("goals per spec: Protection has DPS, EHP, Threat, Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
 check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
+
+# 4e2. specs: Primary and Secondary from the game, saved specs with their own talents and gear, ready to swap
+r = L.execute("""local NS = ...
+local out = {}
+local DB = NS.DB()
+-- start clean: the button clicks above made saved specs
+DB.cfg.spec = nil; DB.cfg.specSel = nil; DB.specs = {}; DB.specGear = {}; DB.cfg.planOf = nil
+NS.talentsDirty = true
+local list = NS.specList()
+local names = {}
+for _, e in ipairs(list) do table.insert(names, e.id .. ":" .. e.name .. "=" .. table.concat(e.pts, "/") .. (e.active and "*" or "")) end
+out.list = table.concat(names, ",")
+-- the plan belongs to your active spec; picking Secondary gives it its own plan and its tree's goals
+local primaryPlan = DB.plan
+primaryPlan.head = "16727"; primaryPlan.oh = "12602"
+NS.selectSpec("g2")
+out.secTree = NS.spec().name
+out.secGoal = NS.W.current()
+out.secPlanNew = DB.plan ~= primaryPlan
+DB.plan.head = "12602"
+NS.selectSpec("g1")
+out.backHead = DB.plan.head
+out.backTree = NS.spec().name
+-- a saved copy of Primary: its own ranks; the rules hold (rows need 5 points above, arrows need the talent before at full)
+local rec = NS.newSpec(NS.specById("g1"))
+out.savedSel = NS.selectedSpecId() == rec.id
+out.savedPlanCopied = DB.plan.head == "16727"
+local e = NS.selectedSpec()
+e.ranks[1] = 4
+out.arrowRule = select(2, NS.checkRanks(e.ranks)) or ""
+e.ranks[1] = 5
+local saveR = {}
+for k, v in pairs(e.ranks) do saveR[k] = v end
+for k in pairs(e.ranks) do e.ranks[k] = 0 end
+e.ranks[5] = 1
+out.rowRule = select(2, NS.checkRanks(e.ranks)) or ""
+for k in pairs(e.ranks) do e.ranks[k] = saveR[k] end
+local GTC = C_Traits.GetTreeCurrencyInfo
+C_Traits.GetTreeCurrencyInfo = function() return {{maxQuantity = 20}} end
+NS.talentsDirty = true
+out.budget = select(2, NS.checkRanks(e.ranks, NS.talentTree(true))) or ""
+C_Traits.GetTreeCurrencyInfo = GTC
+NS.talentsDirty = true
+out.okNow = NS.checkRanks(e.ranks, NS.talentTree(true))
+-- clicking talents on the page: a saved spec takes clicks, a game spec doesn't
+NS.ui.open("talents")
+local page = NS.talentsPage
+page.draw()
+-- ready to swap: own every piece
+DB.owned = {}
+local R1 = NS.specReady(NS.selectedSpec())
+out.notReady = (not R1.ready) and #R1.missing > 0
+for _, key in pairs(DB.plan) do DB.owned[key] = true end
+local R2 = NS.specReady(NS.selectedSpec())
+out.ownAll = #R2.missing == 0 and R2.have == R2.total and R2.total > 0
+out.goal = R2.goal or ""
+-- tooltip: the specs whose gear holds an item
+local sw = NS.specsWithItem("12602")
+local swn = {}
+for _, x in ipairs(sw) do table.insert(swn, x.name .. (x.have and "+" or "-")) end
+table.sort(swn)
+out.tipSpecs = table.concat(swn, ",")
+TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:12602::::::::60:::::|h[Draconian Deflector]|h|r"
+GameTooltip.hooks.OnTooltipSetItem(TT)
+out.tipLine = false
+for _, l in ipairs(TT.lines) do if l:find("Specs") and l:find("Secondary") and l:find("have") then out.tipLine = true end end
+-- a gear set from the Equipment Manager fills the spec's gear
+local before = DB.plan.oh
+DB.plan.oh = nil
+for _, f in ipairs(__frames) do
+  local t, sc = rawget(f, "t"), rawget(f, "scripts")
+  if type(t) == "table" and rawget(t, "text") == "Gear set" and sc and sc.OnClick then sc.OnClick(f) end
+end
+for _, f in ipairs(__frames) do
+  local t, sc = rawget(f, "t"), rawget(f, "scripts")
+  if type(t) == "table" and rawget(t, "text") == "Prot" and sc and sc.OnClick then sc.OnClick(f) end
+end
+out.fromSet = DB.plan.oh == "12602" and DB.plan.head == "16727"
+-- deleting the saved spec hands the plan back to your active spec
+NS.deleteSpec(rec.id)
+out.afterDelete = NS.selectedSpecId()
+out.afterDeleteHead = DB.plan.head
+-- the old talent plan becomes a saved spec
+DB.talentPlan = {[7] = 5, [8] = 2}
+local l2 = NS.specList()
+out.migrated = l2[#l2].name == "My plan" and l2[#l2].ranks[8] == 2 and DB.talentPlan == nil
+NS.deleteSpec(l2[#l2].id)
+DB.cfg.specSel = nil
+return out
+""", ns)
+o = {k: r[k] for k in r.keys()}
+check("specs: Primary and Secondary read from the game", o["list"] == "g1:Primary=5/17/2*,g2:Secondary=10/0/2", o["list"])
+check("specs: picking Secondary picks its tree and goals", o["secTree"] == "Holy" and o["secGoal"] not in ("ehp", "dungeon"), f"{o['secTree']} {o['secGoal']}")
+check("specs: each spec keeps its own gear plan", o["secPlanNew"] and o["backHead"] == "16727" and o["backTree"] == "Protection", str(o))
+check("specs: Save a copy makes a saved spec with the same gear", o["savedSel"] and o["savedPlanCopied"], str(o))
+check("specs: an arrow needs the talent before it at full rank", "full rank" in o["arrowRule"], o["arrowRule"])
+check("specs: a row needs 5 points a row above it", "points in Protection above it" in o["rowRule"], o["rowRule"])
+check("specs: no more points than you have", "more than your" in o["budget"], o["budget"])
+check("specs: a legal spec passes", o["okNow"] is True, str(o["okNow"]))
+check("specs: not ready while you're missing gear", o["notReady"], "")
+check("specs: owning every piece counts", o["ownAll"], "")
+check("specs: a tank spec checks Defense", "Defense" in o["goal"], o["goal"])
+check("specs: item tooltip lists the specs that use it", o["tipSpecs"] == "Primary copy+,Primary+,Secondary+", o["tipSpecs"])
+check("specs: the item tooltip shows them", o["tipLine"], "")
+check("specs: a gear set fills the spec's gear", o["fromSet"], "")
+check("specs: deleting a saved spec goes back to the active one", o["afterDelete"] == "g1" and o["afterDeleteHead"] == "16727", f"{o['afterDelete']} {o['afterDeleteHead']}")
+check("specs: the old talent plan becomes a saved spec", o["migrated"], "")
+
+# 4e3. layout: no two talents share a spot, every rank sits in its badge, arrows draw
+r = L.execute("""local NS = ...
+local Obj = getmetatable(CreateFrame("Frame"))
+local sp, ss = rawget(Obj, "SetPoint"), rawget(Obj, "SetSize")
+Obj.SetPoint = function(self, ...) self.pt = {...} end
+Obj.SetSize = function(self, w, h) self.w, self.h = w, h end
+NS.DB().cfg.specSel = "g1"
+NS.ui.open("talents")
+NS.talentsPage.draw()
+Obj.SetPoint, Obj.SetSize = sp, ss
+local cells, clash, badges, lines = {}, 0, 0, 0
+for _, f in ipairs(__frames) do
+  local n = rawget(f, "n")
+  if type(n) == "table" and n.id and rawget(f, "shown") and rawget(f, "pt") then
+    table.insert(cells, f)
+    local rk = rawget(f, "rk")
+    if rawget(f, "badge") and rk and rawget(rk, "text") then badges = badges + 1 end
+  end
+end
+for i = 1, #cells do for j = i + 1, #cells do
+  local a, b = rawget(cells[i], "pt"), rawget(cells[j], "pt")
+  local w, h = rawget(cells[i], "w"), rawget(cells[i], "h")
+  if a[2] == b[2] and math.abs(a[4] - b[4]) < w and math.abs(a[5] - b[5]) < h then clash = clash + 1 end
+end end
+for _, f in ipairs(__frames) do
+  local ls = rawget(f, "lines")
+  if type(ls) == "table" then for _, l in ipairs(ls) do if type(l) == "table" and rawget(l, "shown") ~= false then lines = lines + 1 end end end
+end
+local side = 0
+for _, f in ipairs(__frames) do if rawget(f, "e") ~= nil and rawget(f, "dot") and rawget(f, "shown") then side = side + 1 end end
+return #cells, clash, badges, lines, side
+""", ns)
+ncells, clash, badges, nlines, side = r
+check("talents layout: every talent drawn, none on top of another", ncells == 9 and clash == 0, f"{ncells} cells, {clash} clashes")
+check("talents layout: ranks in badges", badges == ncells, f"{badges}/{ncells}")
+check("talents layout: an arrow from Redoubt to Improved Righteous Fury", nlines >= 1, str(nlines))
+check("sidebar: Talents lists Primary, Secondary and New spec", side == 3, str(side))
 
 # 4f. another class: a Warrior's sheet and talents draw, and paper DPS reads both of UnitDamage's numbers
 r = L.execute("""local NS = ...

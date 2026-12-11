@@ -4,15 +4,18 @@
 |---|---|
 | **Leon's Academy** | The public name of the project and the addon's window title, in a script font (Great Vibes) over "Bulwark - Theory Crafting" (`NS.BRAND`). |
 | **Bulwark** | The code name: addon folder, `BulwarkDB`. The command is `/lab` (`/blw` still works). |
-| **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`). |
+| **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`): always the picked spec's gear; the other specs' gear waits in `DB.specGear`. |
 | **Gear set** | One of the game's Equipment Manager sets (character screen, Equipment tab), read live (`NS.Live.gearSets()`). Not an item set (tier set). |
 | **Wearing** | What's equipped right now, read live from the game. |
-| **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
+| **Spec** | Your talent tree: the one with the most points in the picked spec (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
 | **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
 | **BiS list** | Your goal's best item for every slot (Character, Top picks / BiS list). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
-| **Talent plan** | Talent ranks you plan on the Talents page (`DB.talentPlan`), shown against your current ranks. |
+| **Game spec** | Primary or Secondary: your two talent specs in the game, read from their configs (`NS.specList`, ids `g1`, `g2`). Read-only in Leon's Academy. |
+| **Saved spec** | A spec planned on paper (`DB.specs`, ids `s1`...): its own talent ranks and its own gear. Replaces the old talent plan (`DB.talentPlan`, turned into a saved spec called My plan). |
+| **Picked spec** | The spec chosen under Talents in the sidebar (`DB.cfg.specSel`, `NS.selectedSpec()`); defaults to your active game spec. Drives Spec, goals and Plan. |
+| **Ready to swap** | A spec whose gear you own in full, whose talents fit the rules, and whose goal's key number holds with that gear (`NS.specReady`). |
 | **Crit immune** | Defense high enough that a boss can't crit you: 440 vs a level 63 raid boss, 435 vs a level 62 dungeon boss. |
 | **Avoid** | Miss + dodge + parry: swings that do nothing. "With block" adds block chance, shown apart because a block still lands. |
 | **Caps (weights)** | Hit counts to 8% (16% spell), expertise to 6.5% (`ex2` to 14%), Defense to the crit-immune target (`dfx` after). |

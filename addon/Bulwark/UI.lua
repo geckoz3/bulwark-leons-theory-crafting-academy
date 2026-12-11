@@ -283,18 +283,19 @@ local function showPage(key)
   end
   NS.DB().cfg.tab = key
   if pages[key] and pages[key].Refresh then pages[key]:Refresh() end
+  if key ~= "talents" and NS.talentsPage and NS.talentsPage.drawSide then NS.talentsPage.drawSide() end
 end
-local ny = -14
+-- the sidebar stacks its headers, pages and sub-entries (Talents' specs) in order; navLayout places them again
+-- when a sub-list grows or shrinks
+local navOrder = {}
 local function navHeader(s)
   local l = label(side, s)
-  l:SetPoint("TOPLEFT", 18, ny - 4)
-  ny = ny - 24
+  table.insert(navOrder, {"header", l})
 end
 local function addPage(key, name, icon)
   local b = CreateFrame("Button", nil, side)
   b:SetSize(SBW - 1, 34)
-  b:SetPoint("TOPLEFT", 0, ny)
-  ny = ny - 36
+  table.insert(navOrder, {"page", b})
   b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
   b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3); b.mark:Hide()
   local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
@@ -315,9 +316,28 @@ local function addPage(key, name, icon)
   return p
 end
 
+local function addSub()
+  local f = CreateFrame("Frame", nil, side)
+  f:SetSize(SBW - 1, 1)
+  f.h = 0
+  table.insert(navOrder, {"sub", f})
+  return f
+end
 -- sidebar summary: now and with your plan, for your goal (Defense, hit or healing)
 local sum = card(side, SBW - 24, 176, C.card)
 sum:SetPoint("BOTTOMLEFT", 12, 14)
+local function navLayout()
+  local y = -14
+  for _, e in ipairs(navOrder) do
+    local f = e[2]
+    f:ClearAllPoints()
+    if e[1] == "header" then f:SetPoint("TOPLEFT", 18, y - 4); y = y - 24
+    elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
+    else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
+  end
+  -- the summary steps aside when a long list of specs needs its room
+  sum:SetShown(-y + 176 + 22 <= H - HEAD)
+end
 local sumRows = {}
 for i, s in ipairs({"Wearing", "Your plan"}) do
   local y = -12 - (i - 1) * 76
@@ -326,7 +346,7 @@ for i, s in ipairs({"Wearing", "Your plan"}) do
   local cap = text(sum, 11, C.mute); cap:SetPoint("BOTTOMLEFT", v, "BOTTOMRIGHT", 4, 3)
   local b = bar(sum, SBW - 48, 5); b:SetPoint("TOPLEFT", 12, y - 46)
   local vd = text(sum, 10, C.mute); vd:SetPoint("TOPLEFT", 12, y - 56)
-  sumRows[i] = {v = v, cap = cap, b = b, vd = vd}
+  sumRows[i] = {v = v, cap = cap, b = b, vd = vd, l = l}
 end
 
 -- ---------------------------------------------------------------- stats: what you wear, and your plan projected from it
@@ -915,7 +935,8 @@ function P1:Refresh()
   local name = UnitName("player") or "?"
   who:SetText(name)
   local e, si, sn = CH.current()
-  local showing = mode == "plan" and "showing your plan" or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
+  local sp = NS.selectedSpec and NS.selectedSpec()
+  local showing = mode == "plan" and ("showing the plan for " .. (sp and sp.name or "your spec")) or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
   who2:SetText(string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
   CH.gearSetLine()
   CH.prev:SetShown(mode == "set"); CH.next:SetShown(mode == "set"); CH.bonus:SetShown(mode == "set")
@@ -967,7 +988,10 @@ NS.planStats = function() return projected(NS.liveStats(), "plan") end
 -- ---------------------------------------------------------------- Talents (Talents.lua builds it)
 do
   local pt = addPage("talents", "Talents", "Interface\\Icons\\Ability_Marksmanship")
-  NS.makeTalentsPage(kit, pt, MW, MH)
+  -- Talents' sub-entries: your specs (all of them on the Talents page, the picked one elsewhere)
+  local tsub = addSub()
+  NS.makeTalentsPage(kit, pt, MW, MH, {frame = tsub, w = SBW - 1, relayout = navLayout, show = function() showPage("talents") end,
+    isOpen = function() return current == "talents" end})
 end
 local P3 = addPage("runs", "Farm", "Interface\\Icons\\INV_Misc_Map_01")
 local hero = card(P3, MW, 96, C.card2)
@@ -1096,6 +1120,7 @@ do
 end
 local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
+navLayout()
 local CW = (MW - 28) / 3
 local function section(x, ttl, note, page)
   local c = card(page or P4, CW, MH)
@@ -1210,6 +1235,9 @@ local function drawChrome()
   local goal = NS.W.current()
   local G = D.goals[goal]
   local kind = (G and G.role == "heal") and "heal" or (G and G.hitKind == "spell") and "spell" or (G and G.role == "dps") and "melee" or "tank"
+  -- the plan is the picked spec's gear (Talents' sub-entries), so the summary names that spec
+  local sp = NS.selectedSpec and NS.selectedSpec()
+  sumRows[2].l:SetText(string.upper(sp and ("Plan · " .. sp.name) or "Your plan"))
   for i, t in ipairs({live, projected(live, "plan")}) do
     local r = sumRows[i]
     if kind == "tank" then
