@@ -48,3 +48,14 @@ Forever gives the Tier 0.5 pieces new ids (226772 to 227024), sold by Deliana in
 - Pieces from different versions of one class share one set id, so they should count toward the same bonuses.
   WoWSims confirms this for Feralheart only (EV-0144).
 - No 8-piece bonus is listed anywhere. Tier 0 set bonuses are not shown, since the guide doesn't cover them.
+
+## Other level 50-60 dungeon sets and the checklists (2.9.0)
+
+- `extraSets` in `tools/dungeon_sets.json` names the other dungeon sets the page lists (by group). Their pieces are
+  every item in the WoWSims Forever database with that set name; names, stats and drop sources come from `Data.lua`,
+  and set bonuses are read in game from the item's own tooltip, so no bonus text is copied in.
+- Left out on purpose: crafted, PvP and reputation sets (not dungeon drops).
+- Each chain step carries its quest ids (`ids`); `C_QuestLog.IsQuestFlaggedCompleted` ticks the step. Quest ids for
+  A Portable Power Source (8925), A Shifty Merchant (8928), Anthion's Parting Words (8952) and Bodley's Unfortunate
+  Fate (8960) are the original game's; a self-check reports how many steps the game reports done.
+- Each part's shopping list (`shop`) is our own summary of the materials and gold the guide lists for that part.

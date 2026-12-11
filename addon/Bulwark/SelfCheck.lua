@@ -481,6 +481,23 @@ add("planclass", "Plan for another class", function()
   return "pass", other .. " goal " .. tostring(goal) .. ", your plan kept"
 end)
 
+add("dchain", "Dungeon sets and Upgrade chain checklists", function()
+  need(NS.dungeonQuestDone and NS.__dchain and Bulwark_DungeonSets and Bulwark_DungeonSets.extra, "not in this build")
+  local S = Bulwark_DungeonSets
+  local api = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted
+  if not api then return "warn", "the game has no quest-completed check: steps only tick by hand" end
+  local done = 0
+  for _, p in ipairs(S.parts) do for _, s in ipairs(p.steps) do if NS.dungeonQuestDone(s.ids) then done = done + 1 end end end
+  local missing = 0
+  for _, e in ipairs(S.extra) do for _, id in ipairs(e.ids) do if not Bulwark_Data.items[tostring(id)] then missing = missing + 1 end end end
+  if missing > 0 then return "fail", missing .. " set pieces missing from Data.lua" end
+  local ok, e = pcall(NS.__dchain.draw)
+  if not ok then return "fail", "Upgrade chain: " .. tostring(e) end
+  -- one set's bonuses, read from the game's tooltip (Deathbone Guardian)
+  local bon = NS.dungeonSetBonuses and NS.dungeonSetBonuses(S.extra[4].ids[1]) or {}
+  return "pass", string.format("%d chain steps done by quest; %d other sets; tooltip bonuses read: %d", done, #S.extra, #bon)
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end

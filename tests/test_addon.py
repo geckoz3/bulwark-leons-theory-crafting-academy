@@ -1063,7 +1063,7 @@ check("goals ship the WoWSims math (Defense follows the cap rule)", not _bad, st
 _runs = [(n, sims_math.load_run(n)) for n in sorted({G["sim"]["run"] for G in _gj["goals"].values() if G.get("sim")})]
 _md = open(os.path.join(ROOT, "docs", "research", "wowsims-math.md")).read()
 check("wowsims-math.md is up to date (run tools/build_addon_data.py)", _md == sims_math.markdown(_maths, _runs, _snap))
-# 4l. Dungeon sets: every class, every version, both views; your class and spec first
+# 4l. Dungeon sets: every class and version draws; your class and spec first
 r = L.execute("""local NS = ...
 local S, errs = Bulwark_DungeonSets, {}
 NS.DB().cfg.dsets = nil
@@ -1076,10 +1076,8 @@ for _, cls in ipairs(S.order) do
   for i, v in ipairs(c.versions) do
     versions = versions + 1
     pieces = pieces + #v.pieces
-    for _, view in ipairs({"pieces", "chain"}) do
-      o.cls, o.ver, o.view = cls, i, view
-      local ok, e = pcall(o.draw); if not ok then table.insert(errs, cls .. " " .. v.name .. " " .. view .. ": " .. tostring(e)) end
-    end
+    o.cls, o.ver = cls, i
+    local ok, e = pcall(o.draw); if not ok then table.insert(errs, cls .. " " .. v.name .. ": " .. tostring(e)) end
   end
 end
 -- Part 4's class steps: a Warrior and a Paladin go to different summons
@@ -1091,10 +1089,56 @@ return #errs, errs[1] or "", "", pieces, t0, versions, left and true or false, #
 L4, ns4 = boot()  # a fresh login: the page opens on your class and spec
 first = L4.execute("""local NS = ...; NS.ui.open("dsets"); local o = NS.__dsets
 return o.cls .. ":" .. Bulwark_DungeonSets.classes[o.cls].versions[o.ver].name""", ns4)
-check("Dungeon sets: every class, version and view draws", r[0] == 0, str(r[1]))
+check("Dungeon sets: every class and version draws", r[0] == 0, str(r[1]))
 check("Dungeon sets: opens on your class and spec (Protection Paladin)", first == "PALADIN:Protection", first)
 check("Dungeon sets: 144 Tier 0.5 pieces in 18 versions, 72 Tier 0 pieces", (r[3], r[5], r[4]) == (144, 18, 72), str(r[3:6]))
 check("Dungeon sets: 4 parts, Part 4 picks your class's components and summons", r[7] == 4 and r[6], str(r[6:]))
+
+# 4m. Dungeon sets sections and the Upgrade chain page: open every section, tick, auto-tick from quests
+r = L.execute("""local NS = ...
+local S, errs = Bulwark_DungeonSets, {}
+local cfg = NS.DB().cfg
+cfg.dsets = nil
+NS.ui.open("dsets")
+local o = NS.__dsets
+o.draw()
+local st = cfg.dsets
+-- every section open, every set shown, every class
+for _, e in ipairs(S.extra) do st.open["x:" .. e.name] = true end
+st.open.t05b = true
+st.allSets = true
+for _, cls in ipairs(S.order) do o.cls, o.ver = cls, nil; local ok, e = pcall(o.draw); if not ok then table.insert(errs, "sets " .. cls .. ": " .. tostring(e)) end end
+-- open the chain page, every class, every section
+NS.ui.open("chain")
+local c = NS.__dchain
+for _, cls in ipairs(S.order) do c.cls = cls; local ok, e = pcall(c.draw); if not ok then table.insert(errs, "chain " .. cls .. ": " .. tostring(e)) end end
+-- a hand tick is saved and counts
+c.cls = "PALADIN"
+cfg.dsets.ticks["chain:1:1:"] = true
+c.draw()
+local ticked = cfg.dsets.ticks["chain:1:1:"] == true
+-- a finished quest ticks its step by itself
+local done8925 = false
+C_QuestLog = C_QuestLog or {}
+local old = rawget(C_QuestLog, "IsQuestFlaggedCompleted")
+C_QuestLog.IsQuestFlaggedCompleted = function(id) return id == 8925 end
+done8925 = NS.dungeonQuestDone({8925}) and not NS.dungeonQuestDone({1})
+C_QuestLog.IsQuestFlaggedCompleted = old
+-- every step in parts 1-4 has a quest id, every part a shopping list; 11 other sets, every piece in Data.lua
+local noIds, noShop, missing = 0, 0, 0
+for _, p in ipairs(S.parts) do
+  if not p.shop or #p.shop == 0 then noShop = noShop + 1 end
+  for _, s in ipairs(p.steps) do if not s.ids or #s.ids == 0 then noIds = noIds + 1 end end
+end
+for _, e in ipairs(S.extra) do for _, id in ipairs(e.ids) do if not Bulwark_Data.items[tostring(id)] then missing = missing + 1 end end end
+cfg.dsets.ticks = {}
+return #errs, errs[1] or "", ticked, done8925, noIds, noShop, #S.extra, missing
+""", ns)
+check("Dungeon sets and Upgrade chain: every class and section draws", r[0] == 0, str(r[1]))
+check("Upgrade chain: a ticked step is saved", r[2] is True, str(r[2]))
+check("Upgrade chain: a finished quest ticks its step", r[3] is True, str(r[3]))
+check("Upgrade chain: every step has a quest id, every part a shopping list", (r[4], r[5]) == (0, 0), str(r[4:6]))
+check("Dungeon sets: 11 other dungeon sets, every piece in the item data", (r[6], r[7]) == (11, 0), str(r[6:8]))
 
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")

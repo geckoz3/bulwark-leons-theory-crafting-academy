@@ -1,9 +1,16 @@
--- Leon's Academy: the Dungeon sets page. Tier 0 (Dungeon Set 1) and Tier 0.5 (Dungeon Set 2) for every class, and the
--- four-part quest chain that upgrades one into the other. Data: DungeonSetsData.lua (tools/build_dungeon_sets.py).
+-- Leon's Academy: the Dungeon sets and Upgrade chain pages, both checklists of sections you open and close.
+--  * Dungeon sets: for a class, Tier 0 (Dungeon Set 1), Tier 0.5 (Dungeon Set 2, the version for your spec) and its
+--    bonuses, then every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and the
+--    rest, the ones new in Forever). A piece is ticked when it's in your bags, bank or worn, or when you tick it.
+--  * Upgrade chain: the four parts that turn Tier 0 into Tier 0.5, each with what you get and hand in, a shopping
+--    list (with how many you carry) and its steps. A step ticks itself when the game says its quest is done.
+-- Data: DungeonSetsData.lua (tools/build_dungeon_sets.py); the other sets' items from Data.lua, their bonuses from the
+-- game's own tooltips.
 local ADDON, NS = ...
 
 local SLOTNAME = {head = "Head", shoulder = "Shoulders", chest = "Chest", wrist = "Wrists", hands = "Hands", waist = "Waist",
-  legs = "Legs", feet = "Feet"}
+  legs = "Legs", feet = "Feet", neck = "Neck", back = "Back", finger = "Ring", trinket = "Trinket", mh = "Main hand",
+  oh = "Off hand", ranged = "Ranged"}
 -- stat keys as items.json has them, in the order the page lists them
 local STATS = {
   {"df", "Defense"}, {"st", "Sta"}, {"sr", "Str"}, {"ag", "Agi"}, {"in", "Int"}, {"sv", "Spi"},
@@ -52,6 +59,196 @@ local function defaultVersion(c)
   return firstName or 1
 end
 
+-- a quest is done when the game flags any of its ids (Alliance and Horde, or each class's, have their own)
+local function questDone(ids)
+  for _, id in ipairs(ids or {}) do
+    local ok, done = pcall(function()
+      if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then return C_QuestLog.IsQuestFlaggedCompleted(id) end
+      if IsQuestFlaggedCompleted then return IsQuestFlaggedCompleted(id) end
+    end)
+    if ok and done == true then return true end
+  end
+  return false
+end
+NS.dungeonQuestDone = questDone
+
+-- a set's bonuses, read from the game's tooltip of one of its pieces ("(2) Set: ..."), kept once read
+local bonusCache = {}
+local function liveBonuses(id)
+  if bonusCache[id] then return bonusCache[id] end
+  local out = {}
+  local ok = pcall(function()
+    local lines = {}
+    if C_TooltipInfo and C_TooltipInfo.GetItemByID then
+      local d = C_TooltipInfo.GetItemByID(id)
+      for _, l in ipairs(d and d.lines or {}) do table.insert(lines, l.leftText or "") end
+    end
+    for _, t in ipairs(lines) do
+      if type(t) == "string" then
+        local n, b = t:match("^%((%d+)%)%s*Set:%s*(.+)$")
+        if n then table.insert(out, {n = tonumber(n), t = b}) end
+      end
+    end
+  end)
+  if ok and #out > 0 then bonusCache[id] = out end
+  return out
+end
+NS.dungeonSetBonuses = liveBonuses
+
+-- how many of an item you carry (bags and bank), by name; nil when the game can't say
+local function countOf(name)
+  local base = name:gsub("%s*%b()", "")
+  local ok, n = pcall(function()
+    if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(base, true) end
+    if GetItemCount then return GetItemCount(base, true) end
+  end)
+  return ok and type(n) == "number" and n or nil
+end
+
+local function store()
+  local cfg = NS.DB().cfg
+  cfg.dsets = cfg.dsets or {}
+  cfg.dsets.open = cfg.dsets.open or {}
+  cfg.dsets.ticks = cfg.dsets.ticks or {}
+  return cfg.dsets
+end
+
+-- ---------------------------------------------------------------- a checklist of sections, opened and closed
+-- One per page. begin(), then head / item / step / text lines in order, then finish(). Lines are pooled buttons,
+-- reused on every draw. open[key] keeps which sections are open (saved), ticks[key] what you ticked by hand.
+local function checklist(K, parent, W, H, store)
+  local C = K.C
+  local GREEN, MUTE = "|cff4fe0a0", "|cffaaaaaa"
+  local list, child = K.scroller(parent, W, H)
+  local L = {list = list, pool = {}, n = 0, y = 0, W = W - 12}
+  local function line()
+    L.n = L.n + 1
+    local r = L.pool[L.n]
+    if not r then
+      r = CreateFrame("Button", nil, child)
+      r.bg = K.tex(r, "BACKGROUND", C.card2 or C.card, 0); r.bg:SetAllPoints()
+      r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.04); r.hl:SetAllPoints()
+      r.arrow = r:CreateTexture(nil, "ARTWORK"); r.arrow:SetSize(14, 14)
+      r.box = CreateFrame("Button", nil, r); r.box:SetSize(16, 16)
+      r.box.bg = K.tex(r.box, "BACKGROUND", C.card2 or C.card); r.box.bg:SetAllPoints()
+      K.border(r.box, C.line, 0.6)
+      r.box.check = r.box:CreateTexture(nil, "OVERLAY"); r.box.check:SetAllPoints(); r.box.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+      r.ic = K.itemIcon(r, 30); r.ic:EnableMouse(true)
+      r.ic:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
+      r.ic:SetScript("OnLeave", K.hideTip)
+      r.t1 = K.text(r, 12, C.text); r.t1:SetJustifyH("LEFT"); r.t1:SetWordWrap(false)
+      r.t2 = K.text(r, 10, C.mute); r.t2:SetJustifyH("LEFT"); r.t2:SetWordWrap(true)
+      r.tr = K.text(r, 11, C.gold); r.tr:SetJustifyH("RIGHT")
+      L.pool[L.n] = r
+    end
+    for _, f in ipairs({r.arrow, r.box, r.ic, r.t1, r.t2, r.tr}) do f:Hide() end
+    r.bg:SetAlpha(0)
+    r:SetScript("OnClick", nil); r.box:SetScript("OnClick", nil)
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -L.y); r:SetWidth(L.W)
+    r:Show()
+    return r
+  end
+  local function wrapH(fs, w, s, size)
+    fs:SetWidth(w); fs:SetText(s or "")
+    local h = fs.GetStringHeight and fs:GetStringHeight()
+    if type(h) ~= "number" or h <= 0 then
+      local per = math.max(1, math.floor(w / (size * 0.5)))
+      h = math.ceil(#(s or "") / per) * (size + 3)
+    end
+    return h
+  end
+  function L.begin() L.n, L.y = 0, 0 end
+  function L.isOpen(key, default) local v = store().open[key]; if v == nil then return default end return v end
+  -- a section heading: click to open or close; right = progress ("3/8")
+  function L.head(key, title, right, default, level)
+    local open = L.isOpen(key, default)
+    local r = line()
+    local x = (level or 0) * 14
+    r:SetHeight(26)
+    r.bg:SetAlpha(level and level > 0 and 0.35 or 0.7)
+    r.arrow:SetTexture(open and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
+    r.arrow:ClearAllPoints(); r.arrow:SetPoint("LEFT", 6 + x, 0); r.arrow:Show()
+    r.t1:SetFont(level and level > 0 and K.FONT or K.TITLEFONT, level and level > 0 and 12 or 14, "")
+    r.t1:ClearAllPoints(); r.t1:SetPoint("LEFT", 26 + x, 0); r.t1:SetPoint("RIGHT", -70, 0); r.t1:SetText(title); r.t1:Show()
+    r.tr:ClearAllPoints(); r.tr:SetPoint("RIGHT", -8, 0); r.tr:SetText(right or ""); r.tr:Show()
+    r:SetScript("OnClick", function() store().open[key] = not open; L.redraw() end)
+    L.y = L.y + 28
+    return open
+  end
+  -- a plain group label (not a section)
+  function L.label(s)
+    local r = line()
+    r:SetHeight(20)
+    r.t1:SetFont(K.FONT, 10, ""); r.t1:ClearAllPoints(); r.t1:SetPoint("LEFT", 8, -2); r.t1:SetPoint("RIGHT", -8, 0)
+    r.t1:SetText(MUTE .. string.upper(s) .. "|r"); r.t1:Show()
+    L.y = L.y + 20
+  end
+  -- a checkbox line: done = auto (from the game) or ticked by hand (key in ticks); it = an item to show
+  function L.check(key, auto, title, sub, right, it, indent)
+    local r = line()
+    local x = 8 + (indent or 0) * 14
+    local ticked = store().ticks[key] and true or false
+    local done = auto or ticked
+    r.box:ClearAllPoints(); r.box:SetPoint("TOPLEFT", x, -(it and 8 or 3)); r.box:Show()
+    r.box.check:SetShown(done)
+    r.box.check:SetVertexColor(auto and 0.3 or 1, auto and 1 or 0.85, auto and 0.45 or 0.2)
+    r.box:SetScript("OnClick", function() if not auto then store().ticks[key] = not ticked or nil; L.redraw() end end)
+    local tx = x + 24
+    if it then
+      r.ic:ClearAllPoints(); r.ic:SetPoint("TOPLEFT", tx, -2); r.ic:SetSize(30, 30)
+      r.ic.id = it.id; r.ic:SetItem(K.iconOf(it.id), it.q); r.ic:Show()
+      tx = tx + 36
+    end
+    r.t1:SetFont(K.FONT, 12, ""); r.t1:ClearAllPoints(); r.t1:SetPoint("TOPLEFT", tx, -3); r.t1:SetPoint("RIGHT", -90, 0)
+    r.t1:SetText((done and (GREEN .. "") or "") .. title .. (done and "|r" or "")); r.t1:Show()
+    r.tr:ClearAllPoints(); r.tr:SetPoint("TOPRIGHT", -8, -4); r.tr:SetText(right or ""); r.tr:Show()
+    local h = 18
+    if sub and sub ~= "" then
+      r.t2:ClearAllPoints(); r.t2:SetPoint("TOPLEFT", tx, -19)
+      h = 19 + wrapH(r.t2, L.W - tx - 12, sub, 10); r.t2:Show()
+    end
+    h = math.max(h, it and 36 or 20) + 4
+    r:SetHeight(h)
+    r:SetScript("OnClick", function() r.box:Click() end)
+    L.y = L.y + h
+    return done
+  end
+  -- wrapped text inside a section
+  function L.text(s, col, indent)
+    local r = line()
+    local x = 8 + (indent or 0) * 14
+    r.t2:SetTextColor((col or C.mute)[1], (col or C.mute)[2], (col or C.mute)[3])
+    r.t2:ClearAllPoints(); r.t2:SetPoint("TOPLEFT", x, -2)
+    local h = wrapH(r.t2, L.W - x - 8, s, 10) + 6
+    r.t2:Show()
+    r:SetHeight(h)
+    L.y = L.y + h
+    r.t2Reset = true
+  end
+  function L.gap(h) L.y = L.y + (h or 8) end
+  function L.finish()
+    for i = L.n + 1, #L.pool do L.pool[i]:Hide() end
+    for i = 1, L.n do local r = L.pool[i]; if not r.t2Reset then r.t2:SetTextColor(C.mute[1], C.mute[2], C.mute[3]) end; r.t2Reset = nil end
+    list:SetContentHeight(L.y + 8)
+  end
+  return L
+end
+
+-- a class picker on a left card, shared by both pages (cfg.dsets.cls)
+local function classPicker(K, left, LW, S, y, onPick)
+  local bw = math.floor((LW - 32 - 8) / 3)
+  local cb = {}
+  for i, cls in ipairs(S.order) do
+    local b = K.button(left, S.classes[cls].name, bw, 22)
+    b:SetPoint("TOPLEFT", 16 + ((i - 1) % 3) * (bw + 4), y - math.floor((i - 1) / 3) * 26)
+    b:SetScript("OnClick", function() onPick(cls) end)
+    cb[cls] = b
+  end
+  return cb
+end
+
+
+-- ---------------------------------------------------------------- page 1: Dungeon sets
 function NS.makeDungeonSetsPage(K, P, W0, H0)
   local C = K.C
   local S = Bulwark_DungeonSets
@@ -61,178 +258,51 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     return
   end
   local GOLD, GREEN, MUTE = "|cffffd35a", "|cff4fe0a0", "|cffaaaaaa"
-  local o = {view = "pieces"}
-  local cfg = NS.DB().cfg
-  cfg.dsets = cfg.dsets or {}
-  local mine = UnitClass and select(2, UnitClass("player"))
-  o.cls = (cfg.dsets.cls and S.classes[cfg.dsets.cls] and cfg.dsets.cls) or (mine and S.classes[mine] and mine) or S.order[1]
-  o.view = cfg.dsets.view == "chain" and "chain" or "pieces"
+  local st = store()
+  local o = {}
+  local mine = NS.playerClass and NS.playerClass() or (UnitClass and select(2, UnitClass("player")))
+  o.cls = (st.cls and S.classes[st.cls] and st.cls) or (mine and S.classes[mine] and mine) or S.order[1]
 
-  -- left: class, version, view
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Dungeon sets")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Tier 0 drops in Scholomance, Stratholme and Blackrock Spire. A four-part quest chain trades it in for Tier 0.5.")
+  ln:SetText("Pre-raid sets from level 50-60 dungeons: Tier 0, its Tier 0.5 upgrade, and every other dungeon set. Tick what you have.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
-  local cb = {}
-  local bw = math.floor((LW - 32 - 8) / 3)
-  for i, cls in ipairs(S.order) do
-    local b = K.button(left, S.classes[cls].name, bw, 22)
-    b:SetPoint("TOPLEFT", 16 + ((i - 1) % 3) * (bw + 4), -120 - math.floor((i - 1) / 3) * 26)
-    b:SetScript("OnClick", function() o.cls = cls; o.ver = nil; cfg.dsets.cls = cls; cfg.dsets.ver = nil; o.draw() end)
-    cb[cls] = b
-  end
-  local l2 = K.label(left, "Version"); l2:SetPoint("TOPLEFT", 16, -208)
+  local cb = classPicker(K, left, LW, S, -120, function(cls) o.cls = cls; o.ver = nil; st.cls = cls; st.ver = nil; o.draw() end)
+  local l2 = K.label(left, "Tier 0.5 version"); l2:SetPoint("TOPLEFT", 16, -208)
   local vb = {}
   for i = 1, 4 do
     local b = K.button(left, "", LW - 32, 22)
     b:SetPoint("TOPLEFT", 16, -224 - (i - 1) * 25)
-    b:SetScript("OnClick", function() o.ver = i; cfg.dsets.ver = i; o.draw() end)
+    b:SetScript("OnClick", function() o.ver = i; st.ver = i; o.draw() end)
     vb[i] = b
   end
-  local l3 = K.label(left, "Show"); l3:SetPoint("TOPLEFT", 16, -330)
-  local half = math.floor((LW - 36) / 2)
-  local bPieces = K.button(left, "Pieces", half, 22); bPieces:SetPoint("TOPLEFT", 16, -346)
-  local bChain = K.button(left, "Upgrade chain", half, 22); bChain:SetPoint("TOPLEFT", 20 + half, -346)
-  bPieces:SetScript("OnClick", function() o.view = "pieces"; cfg.dsets.view = "pieces"; o.draw() end)
-  bChain:SetScript("OnClick", function() o.view = "chain"; cfg.dsets.view = "chain"; o.draw() end)
-  local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 14); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
-  foot:SetText("Pieces and the chain: Method.gg's dungeon set guide. Stats and drops: WoWSims Forever. Hover an icon for the game's tooltip.")
+  local fit = K.button(left, "", LW - 32, 22); fit:SetPoint("TOPLEFT", 16, -334)
+  fit:SetScript("OnClick", function() st.allSets = not st.allSets; o.draw() end)
+  local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -368); prog:SetWidth(LW - 32); prog:SetWordWrap(true)
+  local bChain = K.button(left, "The upgrade chain", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
+  bChain:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("chain") end end)
+  local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
+  foot:SetText("Facts: Method.gg's guide. Items: WoWSims Forever. Set bonuses: the game's tooltips.")
 
-  -- right: the set or the chain
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)
   right:SetPoint("TOPLEFT", LW + 14, 0)
   local rt = K.text(right, 20, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 16, -14)
   local rs = K.text(right, 10, C.mute); rs:SetPoint("TOPLEFT", rt, "BOTTOMLEFT", 1, -2)
-  local list, child = K.scroller(right, RW - 16, H0 - 70)
-  list:SetPoint("TOPLEFT", 8, -62)
-  local CWd = RW - 26
+  local L = checklist(K, right, RW - 16, H0 - 70, store)
+  L.list:SetPoint("TOPLEFT", 8, -62)
 
-  -- pooled font strings and icons, reused on every draw
-  local pool = {fs = {}, ic = {}, nfs = 0, nic = 0}
-  local function fs(size, col, x, y, w, wrap, s)
-    pool.nfs = pool.nfs + 1
-    local t = pool.fs[pool.nfs]
-    if not t then t = K.text(child, size, col); pool.fs[pool.nfs] = t end
-    t:SetFont(K.FONT, size, "")
-    t:SetTextColor(col[1], col[2], col[3], 1)
-    t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, y)
-    t:SetWidth(w); t:SetWordWrap(wrap and true or false)
-    t:SetText(s or "")
-    t:Show()
-    if not wrap then return t, size + 4 end
-    local h = t.GetStringHeight and t:GetStringHeight()
-    if type(h) ~= "number" or h <= 0 then
-      local per = math.max(1, math.floor(w / (size * 0.5)))
-      h = math.ceil(#(s or "") / per) * (size + 3)
-    end
-    return t, h + 2
-  end
-  local function icon(it, x, y, size)
-    pool.nic = pool.nic + 1
-    local f = pool.ic[pool.nic]
-    if not f then
-      f = K.itemIcon(child, size)
-      f:EnableMouse(true)
-      f:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
-      f:SetScript("OnLeave", K.hideTip)
-      pool.ic[pool.nic] = f
-    end
-    f:SetSize(size, size)
-    f.id = it.id
-    f:SetItem(K.iconOf(it.id), it.q)
-    f:ClearAllPoints(); f:SetPoint("TOPLEFT", x, y)
-    f:Show()
-    return f
-  end
-  local function nameOf(it) return K.qhex(it.q) .. it.n .. "|r" .. (have(it.id) and (GREEN .. "  have|r") or "") end
-
-  local function drawPieces(c, v)
-    local y = 0
-    local xp = CWd - 46
-    local x0, w0 = 72, 190
-    local x5 = x0 + w0 + 12
-    local w5 = xp - x5 - 8
-    fs(10, C.mute, 8, y, 60, false, "SLOT")
-    fs(10, C.mute, x0, y, w0, false, "TIER 0 · " .. string.upper(c.t0))
-    fs(10, C.mute, x5, y, w5, false, "TIER 0.5 · " .. string.upper(c.t05))
-    fs(10, C.mute, xp, y, 46, false, "PART")
-    y = y - 20
-    local t0 = {}
-    for _, it in ipairs(c.t0pieces) do t0[it.s] = it end
-    for _, it in ipairs(v.pieces) do
-      local old = t0[it.s]
-      fs(12, C.text, 8, y - 10, 60, false, SLOTNAME[it.s] or it.s)
-      if old then
-        icon(old, x0, y, 34)
-        fs(12, C.text, x0 + 40, y - 1, w0 - 40, false, nameOf(old))
-        fs(10, C.mute, x0 + 40, y - 16, w0 - 40, true, table.concat(old.src or {"Source not in the database"}, "; "))
-      end
-      icon(it, x5, y, 34)
-      fs(12, C.text, x5 + 40, y - 1, w5 - 40, false, nameOf(it))
-      fs(10, C.mute, x5 + 40, y - 16, w5 - 40, true, "ilvl " .. (it.l or 0) .. "  " .. statText(it.st) .. (it.fx and ("  " .. GOLD .. it.fx .. "|r") or ""))
-      fs(11, C.gold, xp, y - 10, 46, false, "Part " .. (it.part or "?"))
-      y = y - 54
-    end
-    y = y - 10
-    fs(10, C.mute, 8, y, CWd - 16, false, "SET BONUSES · " .. string.upper(c.t05))
-    y = y - 18
-    for _, b in ipairs(c.bonuses) do
-      local _, h = fs(12, C.text, 8, y, CWd - 16, true, GOLD .. "(" .. b.n .. ")|r  " .. b.t)
-      y = y - h
-    end
-    y = y - 10
-    fs(10, C.mute, 8, y, CWd - 16, false, "GOOD TO KNOW")
-    y = y - 18
-    for _, n in ipairs(S.notes or {}) do
-      local _, h = fs(11, C.mute, 8, y, CWd - 16, true, n)
-      y = y - h - 2
-    end
-    return -y
-  end
-
-  local function drawChain(c, v)
-    local y = 0
-    local got, old = {}, {}
-    for _, it in ipairs(v.pieces) do got[it.s] = it end
-    for _, it in ipairs(c.t0pieces) do old[it.s] = it end
-    for _, p in ipairs(S.parts) do
-      fs(13, C.gold, 8, y, CWd - 16, false, "PART " .. p.n .. " · " .. string.upper(p.name))
-      y = y - 20
-      local gives, hands = {}, {}
-      for _, s in ipairs(p.slots or {}) do
-        if got[s] then table.insert(gives, nameOf(got[s])) end
-        if old[s] then table.insert(hands, nameOf(old[s])) end
-      end
-      local _, h = fs(11, C.text, 8, y, CWd - 16, true, "You get: " .. table.concat(gives, ", "))
-      y = y - h
-      _, h = fs(11, C.text, 8, y, CWd - 16, true, "You hand in: " .. table.concat(hands, ", "))
-      y = y - h
-      if p.needs then _, h = fs(11, C.mute, 8, y, CWd - 16, true, "Needs: " .. p.needs); y = y - h end
-      if p.cost then _, h = fs(11, C.mute, 8, y, CWd - 16, true, "Cost: " .. p.cost .. (p.level and ("  ·  " .. p.level) or "")); y = y - h end
-      if p.unlocks then _, h = fs(11, C.mute, 8, y, CWd - 16, true, "Unlocks the " .. p.unlocks); y = y - h end
-      y = y - 6
-      for i, st in ipairs(p.steps) do
-        local d = st.by and st.by[o.cls] or st
-        fs(12, C.text, 16, y, CWd - 24, false, i .. ".  " .. st.q .. ((d.where and d.where ~= "") and (MUTE .. "  ·  " .. d.where .. "|r") or ""))
-        y = y - 17
-        if d["do"] and d["do"] ~= "" then
-          _, h = fs(11, C.mute, 34, y, CWd - 42, true, d["do"])
-          y = y - h
-        end
-        y = y - 5
-      end
-      y = y - 12
-    end
-    return -y
-  end
+  local function srcOf(it) return table.concat(it.src or {"Source not in the database"}, "; ") end
+  local function itemKey(id) return "item:" .. id end
+  local function haveIt(id) return have(id) end
 
   function o.draw()
+    st = store()
     local c = S.classes[o.cls]
-    if not o.ver then o.ver = (cfg.dsets.cls == o.cls and cfg.dsets.ver and c.versions[cfg.dsets.ver]) and cfg.dsets.ver or defaultVersion(c) end
+    if not o.ver then o.ver = (st.cls == o.cls and st.ver and c.versions[st.ver]) and st.ver or defaultVersion(c) end
     if not c.versions[o.ver] then o.ver = 1 end
     local v = c.versions[o.ver]
     for cls, b in pairs(cb) do b:SetOn(cls == o.cls) end
@@ -241,17 +311,173 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
       b:SetShown(vv ~= nil)
       if vv then b:SetLabel(vv.name); b:SetOn(i == o.ver) end
     end
-    bPieces:SetOn(o.view == "pieces"); bChain:SetOn(o.view == "chain")
-    rt:SetText(c.t05)
-    rs:SetText(string.upper(c.name .. " · " .. v.name .. (o.view == "chain" and " · the upgrade chain" or " · Tier 0 to Tier 0.5")))
-    pool.nfs, pool.nic = 0, 0
-    local h = o.view == "chain" and drawChain(c, v) or drawPieces(c, v)
-    for i = pool.nfs + 1, #pool.fs do pool.fs[i]:Hide() end
-    for i = pool.nic + 1, #pool.ic do pool.ic[i]:Hide() end
-    list:SetContentHeight(h + 8)
-    list:Top()
+    fit:SetLabel(st.allSets and "Showing every dungeon set" or "Only sets your class wears")
+    fit:SetOn(not st.allSets)
+    rt:SetText(c.name .. " dungeon sets")
+    rs:SetText(string.upper(c.t0 .. "  >  " .. c.t05 .. "  ·  " .. v.name))
+    L.begin()
+    local done0, done05 = 0, 0
+    -- Tier 0
+    local function count(list) local n = 0; for _, it in ipairs(list) do if haveIt(it.id) or st.ticks[itemKey(it.id)] then n = n + 1 end end; return n end
+    done0, done05 = count(c.t0pieces), count(v.pieces)
+    if L.head("t0", "Tier 0  ·  " .. c.t0, done0 .. "/" .. #c.t0pieces, true) then
+      L.text("Dungeon Set 1. Wrists, belt and gloves are bind on equip; the rest bind on pickup.", nil, 0)
+      for _, it in ipairs(c.t0pieces) do
+        L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r", (SLOTNAME[it.s] or it.s) .. "  ·  " .. srcOf(it), "", it, 0)
+      end
+    end
+    L.gap(4)
+    if L.head("t05", "Tier 0.5  ·  " .. c.t05 .. "  (" .. v.name .. ")", done05 .. "/" .. #v.pieces, true) then
+      L.text("Dungeon Set 2: each piece is a Tier 0 piece traded in through the upgrade chain; the part is on the right.", nil, 0)
+      for _, it in ipairs(v.pieces) do
+        L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r",
+          (SLOTNAME[it.s] or it.s) .. "  ·  ilvl " .. (it.l or 0) .. "  " .. statText(it.st) .. (it.fx and ("  " .. GOLD .. it.fx .. "|r") or ""),
+          "Part " .. (it.part or "?"), it, 0)
+      end
+    end
+    L.gap(4)
+    if L.head("t05b", "Tier 0.5 set bonuses", #c.bonuses .. "", false) then
+      for _, b in ipairs(c.bonuses) do L.text(GOLD .. "(" .. b.n .. ")|r  " .. b.t, C.text, 0) end
+      for _, n in ipairs(S.notes or {}) do L.text(n, nil, 0) end
+    end
+    -- every other level 50-60 dungeon set, by group
+    local group
+    local shown = 0
+    for _, e in ipairs(S.extra or {}) do
+      local items = {}
+      for _, id in ipairs(e.ids) do local it = Bulwark_Data and Bulwark_Data.items and Bulwark_Data.items[tostring(id)]; if it then table.insert(items, it) end end
+      local fits = false
+      for _, it in ipairs(items) do if not NS.canUse or NS.canUse(it, o.cls) then fits = true end end
+      if #items > 0 and (fits or st.allSets) then
+        if e.group ~= group then L.gap(8); L.label(e.group); group = e.group end
+        local n = 0
+        for _, it in ipairs(items) do if haveIt(it.id) or st.ticks[itemKey(it.id)] then n = n + 1 end end
+        if L.head("x:" .. e.name, e.name .. (fits and "" or (MUTE .. "  ·  not for a " .. c.name .. "|r")), n .. "/" .. #items, false, 1) then
+          L.text(e.note, nil, 1)
+          for _, it in ipairs(items) do
+            L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r",
+              (SLOTNAME[it.s] or it.s) .. "  ·  " .. (type(it.src) == "string" and it.src or srcOf(it)), "", it, 1)
+          end
+          local bon = liveBonuses(e.ids[1])
+          if #bon > 0 then
+            for _, b in ipairs(bon) do L.text(GOLD .. "(" .. b.n .. ")|r  " .. b.t, C.text, 1) end
+          else
+            L.text("Set bonuses: hover a piece for the game's tooltip.", nil, 1)
+          end
+        end
+        shown = shown + 1
+      end
+    end
+    L.finish()
+    prog:SetText(string.format("Tier 0: %d of 8\nTier 0.5: %d of 8\n%d other dungeon sets listed", done0, done05, shown))
   end
+  o.redraw = o.draw
+  L.redraw = function() o.draw() end
   P.Refresh = o.draw
   o.draw()
   NS.__dsets = o
+end
+
+-- ---------------------------------------------------------------- page 2: Upgrade chain
+function NS.makeChainPage(K, P, W0, H0)
+  local C = K.C
+  local S = Bulwark_DungeonSets
+  if not S then return end
+  local GOLD, GREEN, MUTE = "|cffffd35a", "|cff4fe0a0", "|cffaaaaaa"
+  local st = store()
+  local o = {}
+  local mine = NS.playerClass and NS.playerClass() or (UnitClass and select(2, UnitClass("player")))
+  o.cls = (st.cls and S.classes[st.cls] and st.cls) or (mine and S.classes[mine] and mine) or S.order[1]
+
+  local LW = 212
+  local left = K.card(P, LW, H0, C.card)
+  left:SetPoint("TOPLEFT")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Upgrade chain")
+  local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
+  ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps tick themselves when the game says the quest is done; tick the rest as you go.")
+  local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
+  local cb = classPicker(K, left, LW, S, -120, function(cls) o.cls = cls; st.cls = cls; st.ver = nil; o.draw() end)
+  local l2 = K.label(left, "Progress"); l2:SetPoint("TOPLEFT", 16, -208)
+  local prog = K.text(left, 12, C.text); prog:SetPoint("TOPLEFT", 16, -226); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
+  local bReset = K.button(left, "Clear my ticks", LW - 32, 22); bReset:SetPoint("BOTTOMLEFT", 16, 72)
+  bReset:SetScript("OnClick", function() for k in pairs(st.ticks) do if k:find("^chain:") or k:find("^shop:") then st.ticks[k] = nil end end; o.draw() end)
+  local bSets = K.button(left, "Dungeon sets", LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
+  bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("dsets") end end)
+  local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
+  foot:SetText("Steps and costs: Method.gg's guide, in our words. Quest ids tick the steps.")
+
+  local RW = W0 - LW - 14
+  local right = K.card(P, RW, H0, C.card)
+  right:SetPoint("TOPLEFT", LW + 14, 0)
+  local rt = K.text(right, 20, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 16, -14)
+  local rs = K.text(right, 10, C.mute); rs:SetPoint("TOPLEFT", rt, "BOTTOMLEFT", 1, -2)
+  local L = checklist(K, right, RW - 16, H0 - 70, store)
+  L.list:SetPoint("TOPLEFT", 8, -62)
+
+  function o.draw()
+    st = store()
+    local c = S.classes[o.cls]
+    local ver = (st.ver and c.versions[st.ver]) and st.ver or defaultVersion(c)
+    local v = c.versions[ver] or c.versions[1]
+    for cls, b in pairs(cb) do b:SetOn(cls == o.cls) end
+    rt:SetText("Tier 0  >  Tier 0.5")
+    rs:SetText(string.upper(c.name .. "  ·  " .. c.t0 .. " into " .. c.t05 .. " (" .. v.name .. ")"))
+    local got, old = {}, {}
+    for _, it in ipairs(v.pieces) do got[it.s] = it end
+    for _, it in ipairs(c.t0pieces) do old[it.s] = it end
+    L.begin()
+    local lines = {}
+    for _, p in ipairs(S.parts) do
+      local done, total = 0, #p.steps
+      local stepDone = {}
+      for i, s in ipairs(p.steps) do
+        local auto = questDone(s.ids)
+        stepDone[i] = auto or st.ticks["chain:" .. p.n .. ":" .. i .. ":" .. (s.by and o.cls or "")] and true or false
+        if stepDone[i] then done = done + 1 end
+      end
+      table.insert(lines, string.format("%sPart %d  ·  %s|r  %d/%d", done == total and GREEN or "", p.n, p.name, done, total))
+      local open = L.head("part" .. p.n, "Part " .. p.n .. "  ·  " .. p.name, done .. "/" .. total, done < total)
+      if open then
+        local gives, hands = {}, {}
+        for _, s in ipairs(p.slots or {}) do
+          if got[s] then table.insert(gives, K.qhex(got[s].q) .. got[s].n .. "|r") end
+          if old[s] then table.insert(hands, K.qhex(old[s].q) .. old[s].n .. "|r") end
+        end
+        L.text(GOLD .. "You get|r  " .. table.concat(gives, ", "), C.text, 0)
+        L.text(GOLD .. "You hand in|r  " .. table.concat(hands, ", "), C.text, 0)
+        local facts = {}
+        if p.level then table.insert(facts, p.level) end
+        if p.cost then table.insert(facts, p.cost) end
+        if p.unlocks then table.insert(facts, "unlocks the " .. p.unlocks) end
+        if #facts > 0 then L.text(table.concat(facts, "  ·  "), nil, 0) end
+        if p.shop and #p.shop > 0 then
+          if L.head("shop" .. p.n, "Shopping list", "", true, 1) then
+            for i, item in ipairs(p.shop) do
+              local n = countOf(item.n)
+              local enough = n and n >= item.c
+              local auto = enough and not item.n:find("^Gold") and true or false
+              L.check("shop:" .. p.n .. ":" .. i, auto, item.c .. "  " .. item.n, nil,
+                (n and not item.n:find("^Gold")) and ((enough and GREEN or MUTE) .. "have " .. n .. "|r") or "", nil, 1)
+            end
+          end
+        end
+        if L.head("steps" .. p.n, "Steps", done .. "/" .. total, true, 1) then
+          for i, s in ipairs(p.steps) do
+            local d = s.by and s.by[o.cls] or s
+            local key = "chain:" .. p.n .. ":" .. i .. ":" .. (s.by and o.cls or "")
+            local auto = questDone(s.ids)
+            L.check(key, auto, i .. ".  " .. s.q .. ((d.where and d.where ~= "") and (MUTE .. "  ·  " .. d.where .. "|r") or ""),
+              d["do"], auto and (GREEN .. "done|r") or "", nil, 1)
+          end
+        end
+      end
+      L.gap(6)
+    end
+    L.finish()
+    prog:SetText(table.concat(lines, "\n"))
+  end
+  L.redraw = function() o.draw() end
+  P.Refresh = o.draw
+  o.draw()
+  NS.__dchain = o
 end
