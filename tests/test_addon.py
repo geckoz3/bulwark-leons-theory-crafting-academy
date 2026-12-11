@@ -221,6 +221,55 @@ check("paper DPS from both of UnitDamage's numbers", snap[0] is not None and abs
 check("durability and item level read in full", snap[1] == 30 and snap[2] == 56.8, str(snap))
 check("another class: Warrior trees", wname in ("Arms", "Fury", "Protection"), wname)
 
+# 4f2. class-aware: Show as offers only your class's roles, spec without points follows gear, heals over time count
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local uc = UnitClass
+local NAMES = {PALADIN = "Paladin", WARRIOR = "Warrior", DRUID = "Druid", PRIEST = "Priest", SHAMAN = "Shaman", MAGE = "Mage",
+  WARLOCK = "Warlock", ROGUE = "Rogue", HUNTER = "Hunter"}
+local tanks = {}
+for cls, nm in pairs(NAMES) do
+  UnitClass = function() return nm, cls end
+  NS.talentsDirty = true
+  for _, rl in ipairs({"auto", "tank", "melee", "caster", "healer"}) do
+    for _, tab in ipairs({"over", "def", "off", "heal", "gear", "tal"}) do NS.DB().cfg.sheetRole = rl; NS.DB().cfg.sheetTab = tab; NS.ui.refresh() end
+  end
+  if NS.sheetRole(NS.sheetSnapshot(), "tank") == "tank" then table.insert(tanks, cls) end
+end
+table.sort(tanks)
+local GN = C_Traits.GetNodeInfo
+C_Traits.GetNodeInfo = function(...) local i = GN(...); if type(i) == "table" then i.activeRank, i.currentRank, i.ranksPurchased = 0, 0, 0 end return i end
+UnitClass = uc; NS.talentsDirty = true
+local pal = NS.spec().name
+UnitClass = function() return "Mage", "MAGE" end; NS.talentsDirty = true
+local mage = NS.spec().role
+UnitClass = function() return "Priest", "PRIEST" end; NS.talentsDirty = true
+GetSpellBonusHealing = function() return 400 end
+local priest, pid = NS.spec().role, NS.spec().id
+C_Traits.GetNodeInfo = GN
+local GSI, GSD, IPS = C_Spell.GetSpellInfo, C_Spell.GetSpellDescription, IsPlayerSpell
+C_Spell.GetSpellInfo = function(n) if n == "Renew" then return {spellID = 139, castTime = 0, iconID = 1} end end
+C_Spell.GetSpellDescription = function() return "Heals the target of 45 damage over 15 sec." end
+IsPlayerSpell = function() return true end
+GetSpellBonusHealing = function() return 100 end
+local Obj = getmetatable(CreateFrame("Frame")); local st = Obj.SetText
+local seen = {}
+Obj.SetText = function(self, t) if type(t) == "string" then table.insert(seen, t) end return st(self, t) end
+NS.talentsDirty = true; NS.DB().cfg.sheetRole = "auto"; NS.DB().cfg.sheetTab = "heal"; NS.ui.sheet(); NS.ui.refresh()
+Obj.SetText = st
+C_Spell.GetSpellInfo, C_Spell.GetSpellDescription, IsPlayerSpell, GetSpellBonusHealing = GSI, GSD, IPS, nil
+UnitClass = uc; NS.talentsDirty = true; NS.DB().cfg.sheetTab = "over"; NS.ui.refresh()
+return #errs, errs[1] or "", table.concat(tanks, ","), pal, mage, priest, pid, table.concat(seen, "|"):find("145 over 15s") ~= nil
+""", ns)
+nerr, first, tanks, pal, mage, priest, pid, renew = r
+check("every class: every tab and role draws", nerr == 0, first)
+check("Show as Tank only for classes that tank", tanks == "DRUID,PALADIN,WARRIOR", tanks)
+check("no points: a Paladin with a shield starts on Protection", pal == "Protection", pal)
+check("no points: a Mage starts on a caster tree, a Priest in healing gear on a healing tree", mage == "caster" and priest == "healer", f"{mage} {priest}")
+check("spec id names the class", pid.startswith("priest_"), pid)
+check("healing: a heal over time counts duration / 15 of your healing", renew, "")
+
 # 4g. the stat sheet in the character screen, in place of the game's stats pane, and beside it when that's off
 r = L.execute("""local NS = ...
 CharacterFrame = CharacterFrame or CreateFrame("Frame", "CharacterFrame")

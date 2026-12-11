@@ -7,7 +7,7 @@
 | **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`). |
 | **Gear set** | One of the game's Equipment Manager sets (character screen, Equipment tab), read live (`NS.Live.gearSets()`). Not an item set (tier set). |
 | **Wearing** | What's equipped right now, read live from the game. |
-| **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. |
+| **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
 | **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
 | **BiS list** | Your goal's best item for every slot (Character, Top picks / BiS list). |
@@ -22,7 +22,7 @@
 | **Live numbers** | Values read from the game's API at the moment (`Live.lua`), never estimated from item data. |
 | **Secret value** | A number or aura the game hides from addons in combat. Bulwark shows its last reading. |
 | **Stat sheet** | The tabbed panel (Overview, Defense, Offense, Healing, Gear, Talents) of live numbers; pops out of the window and docks beside the character screen. |
-| **Show as** | The stat sheet's role (Auto, Tank, Melee, Caster, Healer): picks its three headline tiles. |
+| **Show as** | The stat sheet's role (Auto, Tank, Melee, Caster, Healer): picks its three headline tiles. Only the roles your class plays show (`NS.canPlay`). |
 | **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`, edits in `DB.weights`. |
 | **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |
 | **Dungeons page** | Every dungeon and raid with its bosses' loot (`Bulwark_Data.dungeons`), marked BiS, ranked, Plan and Have. |

@@ -22,6 +22,49 @@ NS.CLASS_TREES = {
 }
 
 local function className() return select(2, UnitClass("player")) or "PALADIN" end
+NS.className = className
+
+-- the roles each class can play: its trees' roles, and a Feral druid tanks in Bear Form
+NS.CLASS_ROLES = {}
+for cls, trees in pairs(NS.CLASS_TREES) do
+  local have = {}
+  for _, tr in ipairs(trees) do have[tr[2]] = true end
+  if cls == "DRUID" then have.tank = true end
+  NS.CLASS_ROLES[cls] = have
+end
+function NS.canPlay(role, cls)
+  local have = NS.CLASS_ROLES[cls or className()]
+  return have == nil or have[role] == true
+end
+-- the tree a class starts on when it has no points and none is picked, if gear says nothing
+NS.DEFAULT_SPEC = {PALADIN = 2}
+
+-- a stance or form that says you tank: Righteous Fury, Defensive Stance, Bear Form
+local function inTankStance(cls)
+  local aura = NS.auraOf
+  if cls == "PALADIN" and aura and type(aura("Righteous Fury")) == "table" then return true end
+  local form = GetShapeshiftFormID and V(GetShapeshiftFormID)
+  if cls == "DRUID" and (form == 5 or form == 8) then return true end
+  if cls == "WARRIOR" and (form == 18 or (aura and type(aura("Defensive Stance")) == "table")) then return true end
+  return false
+end
+NS.inTankStance = inTankStance
+
+-- the role your gear and stance point to, among the roles your class can play (live numbers: NS.liveStats().live)
+function NS.guessRole(r, cls)
+  cls = cls or className()
+  r = r or (NS.liveStats and NS.liveStats().live) or {}
+  local can = function(role) return NS.canPlay(role, cls) end
+  if can("tank") and inTankStance(cls) then return "tank" end
+  local heal, sp, ap = r.heal or 0, r.holy or 0, r.ap or 0
+  if can("healer") and heal > sp + 30 then return "healer" end
+  if can("caster") and sp > ap / 2 then return "caster" end
+  local shield = (r.blockSheet or 0) > 0 and GetInventoryItemLink and GetInventoryItemLink("player", 17)
+  if can("tank") and shield and (cls == "WARRIOR" or cls == "PALADIN") then return "tank" end
+  if can("melee") then return "melee" end
+  if can("caster") then return "caster" end
+  return "melee"
+end
 
 -- one axis of a tree's grid: first line, step (the smallest gap that's more than a quarter of the median gap), last line
 function NS.gridAxis(values)
@@ -179,10 +222,19 @@ function NS.spec()
   for i, g in ipairs(T.groups) do if g.points > bestPts then best, bestPts = i, g.points end end
   local auto = true
   if pick and trees[pick] then best, auto = pick, false end
-  if bestPts <= 0 and auto and cls == "PALADIN" then best = 2 end
+  if bestPts <= 0 and auto then
+    -- no points yet: the tree your gear and stance point to, else your class's usual start
+    best = NS.DEFAULT_SPEC[cls] or 1
+    local ok, want = pcall(NS.guessRole, nil, cls)
+    if ok and want and not (want == "melee" and NS.DEFAULT_SPEC[cls]) then
+      for i, tr in ipairs(trees) do if tr[2] == want or (want == "tank" and cls == "DRUID" and tr[2] == "melee") then best = i; break end end
+    end
+  end
   local tr = trees[best] or trees[1]
   local g = T.groups[best]
-  return {index = best, name = tr[1], key = tr[1]:lower():gsub("[^%a]", ""), role = tr[2], points = g and g.points or 0,
+  local key = tr[1]:lower():gsub("[^%a]", "")
+  -- key is the tree's name ("holy", for a Paladin or a Priest); id names the class too ("priest_holy")
+  return {index = best, name = tr[1], key = key, id = cls:lower() .. "_" .. key, role = tr[2], points = g and g.points or 0,
     auto = auto, class = cls, trees = trees}
 end
 function NS.setSpec(i)
