@@ -651,20 +651,29 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
 -- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
--- the right panel's rows, top down: Sets (with Sim), Class, Spec (under the class), Weights (the goal), then the slot.
--- Each row below Sets has a small header and a divider over it; TY1/TYS/TY2 push the class, spec and weights rows
--- down, TY everything from the slot on
-CH.TY1, CH.TYS, CH.TY2, CH.TY = 44, 86, 128, 106
+-- the right panel's rows, top down: Sets, Sim (your custom sims on a Custom row under it), Class, Spec (under the
+-- class), Weights (the goal), then the slot. Sets, Sim and Custom carry their name at the left; each row from Class on
+-- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
+-- rows, TY everything from the slot on
+CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 130, 172, 150
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
   local R = CH.setRow
   R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17); R.lab:SetText("SETS")
-  -- the Sim toggle: your theory (and Farm) follows a sim, Best by your weights or a custom one you made by picking items
-  R.X = 100
-  R.sim = button(right, "Sim", 44, 20)
+  -- the Sim row: the toggle (your theory and Farm follow a sim, Best by your weights or a custom one you made by
+  -- picking items), what it sims, and under it the custom sims' row
+  R.X = 52
+  R.CX, R.CY = 84, -12 - CH.TSIM - 24
+  R.slab = text(right, 10, C.mute); R.slab:SetPoint("TOPLEFT", 14, -17 - CH.TSIM); R.slab:SetText("SIM")
+  R.sim = button(right, "Sim", 60, 20)
   R.sim.t:SetFont(FONT, 10, "")
-  R.sim:SetPoint("TOPLEFT", 52, -12)
+  R.sim:SetPoint("TOPLEFT", R.X, -12 - CH.TSIM)
+  R.simName = text(right, 11, C.mute); R.simName:SetPoint("TOPLEFT", R.X + 68, -16 - CH.TSIM)
+  R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0); R.simName:SetJustifyH("LEFT"); R.simName:SetWordWrap(false)
+  R.clab = text(right, 10, C.mute); R.clab:SetPoint("TOPLEFT", 28, R.CY - 5); R.clab:SetText("CUSTOM")
+  R.noSims = text(right, 11, C.mute); R.noSims:SetPoint("TOPLEFT", R.CX, R.CY - 4); R.noSims:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+  R.noSims:SetJustifyH("LEFT"); R.noSims:SetWordWrap(false); R.noSims:SetText("None yet: pick an item for a slot to make one.")
   R.sim:SetScript("OnClick", function() CH.simToggle() end)
   R.sim:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
@@ -672,7 +681,7 @@ do
     GameTooltip:SetText(on and ("Sim: " .. NS.sim.name()) or "Sim: off")
     GameTooltip:AddLine(on and "Click to stop simming. Your theory keeps this sim's gear."
       or "Click to sim the best gear for your goal by your weights. Your theory and the Farm page follow the sim.", 1, 1, 1, true)
-    GameTooltip:AddLine("Picking an item makes a custom sim on this line: right-click it to rename it.", 0.6, 0.85, 1, true)
+    GameTooltip:AddLine("Picking an item makes a custom sim on the Custom row under it: right-click one to rename it.", 0.6, 0.85, 1, true)
     GameTooltip:AddLine("The stat sheet shows what the sim gains (green) or loses (red) against what you wear.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
@@ -810,50 +819,56 @@ do
     R.btns[i] = b
     return b
   end
-  -- your Equipment Manager sets, then your custom sims (this class's)
+  -- your Equipment Manager sets on the Sets row; your custom sims (this class's) on the Custom row under Sim
   function R.draw()
     local simOn = NS.sim.on()
     R.sim:SetOn(simOn)
     R.sim:SetLabel(simOn and "Sim on" or "Sim")
+    R.simName:SetText(simOn and ("Simming " .. GOLD .. NS.sim.name() .. "|r") or "Off: your theory is your own picks.")
     local sets = NS.Live.gearSets()
     local sims = NS.sim.list()
     for _, b in ipairs(R.btns) do b:Hide() end
-    if (not sets or #sets == 0) and #sims == 0 then
-      R.none:SetText(sets and "No sets yet: save one on the Equipment tab, or pick an item to make a sim." or "This client has no Equipment Manager.")
-      R.none:Show(); return
+    if not sets or #sets == 0 then
+      R.none:SetText(sets and "No sets yet: save one on the Equipment tab." or "This client has no Equipment Manager.")
+      R.none:Show()
+    else
+      R.none:Hide()
     end
-    R.none:Hide()
-    local list = {}
-    for _, g in ipairs(sets or {}) do table.insert(list, {set = g}) end
-    for _, r in ipairs(sims) do table.insert(list, {sim = r}) end
-    local n = math.min(#list, 7)
-    local w = math.min(130, math.floor((RW - R.X - 14 - (n - 1) * 3) / n))
+    if #sims == 0 then R.noSims:Show() else R.noSims:Hide() end
     local mine = NS.playerClass() == (NS.realClass and NS.realClass())
     local S = NS.spec()
     local act = NS.sim.active()
-    for i = 1, n do
-      local e = list[i]
-      local b = R.button(i)
-      b.set, b.simRec = e.set or false, e.sim or false
-      b:SetSize(w, 20)
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", R.X + (i - 1) * (w + 3), -12)
-      if e.sim then
-        b.ic:SetTexture("Interface\\Icons\\INV_Misc_Note_02")
-        b:SetLabel(e.sim.name)
-        b:SetOn(act == e.sim)
-        b.t:SetTextColor(C.line[1], C.line[2], C.line[3])
-      else
-        local g = e.set
-        b.ic:SetTexture(g.icon or 134400)
-        b:SetLabel(g.name)
-        b:SetOn(g.on)
-        -- the set that goes with what's on screen reads gold; one with pieces missing, red
-        local spec = R.link(g)
-        local c = (g.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
-        b.t:SetTextColor(c[1], c[2], c[3])
+    local k = 0
+    local function place(items, x, y, max, isSim)
+      local n = math.min(#items, max)
+      if n == 0 then return end
+      local w = math.min(130, math.floor((RW - x - 14 - (n - 1) * 3) / n))
+      for i = 1, n do
+        k = k + 1
+        local b = R.button(k)
+        local e = items[i]
+        b.set, b.simRec = (not isSim) and e or false, isSim and e or false
+        b:SetSize(w, 20)
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", x + (i - 1) * (w + 3), y)
+        if isSim then
+          b.ic:SetTexture("Interface\\Icons\\INV_Misc_Note_02")
+          b:SetLabel(e.name)
+          b:SetOn(act == e)
+          b.t:SetTextColor(C.line[1], C.line[2], C.line[3])
+        else
+          b.ic:SetTexture(e.icon or 134400)
+          b:SetLabel(e.name)
+          b:SetOn(e.on)
+          -- the set that goes with what's on screen reads gold; one with pieces missing, red
+          local spec = R.link(e)
+          local c = (e.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
+          b.t:SetTextColor(c[1], c[2], c[3])
+        end
+        b:Show()
       end
-      b:Show()
     end
+    place(sets or {}, R.X, -12, 7, false)
+    place(sims, R.CX, R.CY, 6, true)
   end
   -- follow the sets you put on (the Equipment tab, a macro, another addon)
   R.ev = CreateFrame("Frame")
