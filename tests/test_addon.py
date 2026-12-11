@@ -2564,6 +2564,67 @@ check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == 
 check("weights: Restore all puts every goal and both toggles back", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had your own" in r[5] and r[7] == "Restore all to defaults", str(r))
 check("weights: the picked goal is marked in the goal list", r[6] == "picked", str(r))
 
+# 2.9.22: the class row: your class is its own button; the other classes are locked until Sim is on. Save keeps a sim
+# (any class, yours too) as a character on the Characters row, and Sim off brings you back to your own class
+r = L.execute("""local NS = ...
+local S, DB = NS.sim, NS.DB()
+local said = {}
+local say = NS.say; NS.say = function(m) table.insert(said, m) end
+local ob = NS.openBox; NS.openBox = function() end
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.ui.open("char"); NS.ui.refresh()
+local mage
+for _, b in ipairs(NS.__classIcons) do if b.cls == "MAGE" then mage = b end end
+local out = {}
+-- Sim off: the Mage icon is locked
+mage:GetScript("OnClick")(mage)
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() < 1) .. "/" .. tostring((said[#said] or ""):find("turn Sim on") ~= nil)
+local shownPal = false
+for _, b in ipairs(NS.__classIcons) do if b.cls == "PALADIN" and b:IsShown() then shownPal = true end end
+out[#out + 1] = tostring(shownPal)
+-- Sim on: Mage is yours to pick
+S.start(true); NS.ui.refresh()
+mage:GetScript("OnClick")(mage)
+NS.ui.refresh()
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() == 1)
+-- Save: a Mage character, in use, on the Characters row, not on the Custom row
+NS.__charSave:GetScript("OnClick")(NS.__charSave)
+local c = S.chars()[1]
+NS.ui.refresh()
+local row = {}
+for _, b in ipairs(NS.__charBtns) do if b:IsShown() then row[#row + 1] = rawget(b.t, "text") end end
+out[#out + 1] = tostring(c and c.cls) .. "/" .. tostring(c and c.char) .. "/" .. tostring(S.active() == c) .. "/" .. #S.list() .. "/" .. table.concat(row, ",")
+-- what you change while it's on is kept in it
+local key = next(NS.D.items) and nil
+DB.plan.head = "16727"; S.touch()
+out[#out + 1] = tostring(c.gear.head)
+-- your character: back to your class; then the saved Mage again
+NS.__charBtns[1]:GetScript("OnClick")(NS.__charBtns[1], "LeftButton")
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active())
+NS.__charBtns[2]:GetScript("OnClick")(NS.__charBtns[2], "LeftButton")
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active() == c) .. "/" .. tostring(DB.plan.head)
+-- Save works for your own class too
+NS.__classMine:GetScript("OnClick")(NS.__classMine)
+local p = S.saveChar("Second pally")
+out[#out + 1] = tostring(p and p.cls) .. "/" .. #S.chars()
+-- Sim off while simming a Mage: back to your class
+S.useChar(c.id)
+S.stop()
+out[#out + 1] = NS.playerClass()
+NS.say, NS.openBox = say, ob
+DB.sims = {}
+NS.ui.refresh()
+return table.concat(out, "|")
+""", ns)
+r = str(r).split("|")
+check("2.9.22 class row: other classes are locked while Sim is off, your class has its own button", r[0] == "PALADIN/true/true" and r[1] == "false", str(r))
+check("2.9.22 class row: Sim on, another class can be simmed", r[2] == "MAGE/true", str(r))
+check("2.9.22 characters: Save keeps the sim as a character on the Characters row, off the Custom row", r[3].startswith("MAGE/true/true/0/") and "Mage 1" in r[3], str(r))
+check("2.9.22 characters: what you change while one is on is kept in it", r[4] == "16727", str(r))
+check("2.9.22 characters: your character and a saved one switch class and theory", r[5] == "PALADIN/nil" and r[6] == "MAGE/true/16727", str(r))
+check("2.9.22 characters: your own class can be saved too, and Sim off brings you back", r[7] == "PALADIN/2" and r[8] == "PALADIN", str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.22 (2026-12-11)
+- **Class row:** your own class is its own button at the left of Character's Class row, always there. The other eight
+  classes sit to its right as class icons. They're locked (dimmed) while Sim is off; turn Sim on and click one to sim
+  that class: its specs, goals, the gear it can wear, Best and enchants. Each class keeps its own theory, as before.
+- **Characters row** (new, under Class): your character's name first, then the characters you saved, then **Save**.
+  With Sim on, Save keeps the sim on screen as a new character, named Mage 1, Paladin 1 and so on until you name it.
+  It keeps the class, spec, goal, items and enchants, and for your own class the talent spec picked on Talents. Sim
+  works for your own class too, so you can save more than one version of your own character.
+- Click a saved character to sim it; what you change while it's on is kept in it, like a custom sim. Right-click
+  renames it and shift-right-click deletes it. Saved characters show only on the Characters row, not on the Custom row.
+- **Sim off brings you back to your own class.** Logging in with Sim off does too, if you were planning for another
+  class before this version.
+
 ## 2.9.21 (2026-12-11)
 - **Fixed:** the stat sheet lost the sim's green and red changes. While Sim is on, the three headline tiles (Avoidance,
   Effective HP and Defense for a tank, and the tiles for the other roles) and the Overview's Attributes rows now show the

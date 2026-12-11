@@ -217,7 +217,13 @@ spell hit for Shockadin, healing and mana for Healing.
   your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with
   your theory; green or red where they differ from what you wear.
-- **Class**: its own row at the top; the class you plan for (yours, or any other).
+- **Class**: its own row at the top. Your own class is a button at the left, always there. The other eight classes sit
+  to its right as class icons: locked while Sim is off, and yours to pick while Sim is on.
+- **Characters**: the row under Class. Your character first, then the characters you saved, then **Save**. With Sim on,
+  Save keeps the sim on screen as a new character (named Mage 1 and so on, then you name it): its class, spec, goal,
+  items and enchants, and for your own class the talent spec picked on Talents. Click one to sim it (what you change
+  while it's on is kept in it), right-click to rename it, shift-right-click to delete it. Turning Sim off brings you
+  back to your own class.
 - **Spec**: the row under the class. Auto (the tree with the most points in the spec you picked under Talents) or a
   tree you pick. Each spec remembers its own goal.
 - **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 10 and the BiS list. Hover one for what it values. See
@@ -345,8 +351,8 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
 
 ### Planning tools
 
-- **Plan for any class**: the class button by the specs on Character. Its specs, goals, the gear it can wear, rankings,
-  BiS list and enchants. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
+- **Sim any class**: turn Sim on and pick a class icon on Character's Class row. Its specs, goals, the gear it can wear,
+  rankings, BiS list and enchants. Save keeps it as a character on the Characters row. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
   only gives an addon your own class's tree).
 - **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
   shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**
