@@ -12,7 +12,7 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   Items carry their class list (`c`), weapon type and hands (`wt`, `h`) and ranged type (`rt`); `NS.canUse` in `Core.lua`
   filters by your class and `build_addon_data.py`'s `can_use` mirrors it for the built ranks.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
-- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `Dungeons.lua`, `UI.lua`, `Integrations.lua`. Files share one namespace
+- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `Dungeons.lua`, `UI.lua`, `Integrations.lua`, `SelfCheck.lua`. Files share one namespace
   table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
   (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page and `Dungeons.lua` the Dungeons page from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
 
@@ -29,5 +29,6 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 ## Feedback loop
 
-1. `python tests/test_addon.py` after every addon change. It must print `all passed`.
-2. In game, the player is the last check: ask for a screenshot.
+1. `python tests/test_addon.py` and `python tests/test_selfcheck.py` after every addon change. Both must print `all passed`.
+2. In game: the player runs `/lab selftest` and `/reload`; `python tools/read_selfcheck.py` on their PC prints what passed or broke.
+   A new feature gets a check in `SelfCheck.lua`, guarded with `need()` so a build without it skips. Layout and overlap: ask for a screenshot.

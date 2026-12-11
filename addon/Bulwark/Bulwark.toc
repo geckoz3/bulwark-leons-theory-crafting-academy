@@ -4,6 +4,7 @@
 ## Author: geckoz3
 ## Version: 2.7.1
 ## SavedVariablesPerCharacter: BulwarkDB
+## SavedVariables: BulwarkCheckDB
 ## OptionalDeps: OneForAll, EllesmereUI
 ## X-Credits: Item data from the WoWSims Forever database (MIT, github.com/wowsims/forever); drop chances from Wowhead loot data.
 
@@ -15,3 +16,4 @@ Sheet.lua
 Dungeons.lua
 UI.lua
 Integrations.lua
+SelfCheck.lua

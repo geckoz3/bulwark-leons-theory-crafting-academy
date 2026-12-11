@@ -15,3 +15,4 @@ jobs:
           git fetch -q --depth=1 origin "$REF"
           git checkout -q --detach FETCH_HEAD
       - run: pip install lupa && python tests/test_addon.py
+      - run: python tests/test_selfcheck.py

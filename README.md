@@ -397,6 +397,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |
 | `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
 | `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |
+| `/lab selftest` | Self-check: the addon tests itself in game and saves the results for your PC (see [Self-check](#self-check)) |
 | `/lab equip` | Put on your plan from your bags |
 | `/lab cleared [dungeon]` | Mark or unmark today's clear (default: where you are) |
 | `/lab boss 62` or `63` | Boss level for every target: 435 or 440 Defense, hit and swing tables |
@@ -470,6 +471,29 @@ Leon's Academy never writes to another addon's frames or saved data.
   caps" off on the Stat weights page to rank without them.
 - **The window is off screen.** `/lab reset`.
 
+### Self-check
+
+`/lab selftest` (or `/lab test`) has the addon test itself in the game, then saves what it found where a script on
+your PC can read it. Use it after installing a new build, or when something looks broken.
+
+1. Install the build: copy `addon/Bulwark` into `World of Warcraft\_forever_\Interface\AddOns\`. The first time
+   (it adds `SelfCheck.lua`), **restart the game**; `/reload` isn't enough for a new file.
+2. Out of combat, type `/lab selftest`. It takes a second: it opens each page, the stat sheet and your character
+   screen, switches goals and specs for a moment, and puts all of it back when it's done. The result shows in chat and
+   in a copyable box.
+3. `/reload` (or log out). The game writes the results to
+   `WTF\Account\<account>\SavedVariables\Bulwark.lua`.
+4. On your PC: `python tools/read_selfcheck.py`. It finds the file under your WoW: Forever install (any account
+   name) and prints the newest run. Pass the game folder if it's somewhere unusual:
+   `python tools/read_selfcheck.py "D:\Games\World of Warcraft"`. `--all` prints every saved run, `--json` the newest
+   as JSON. It exits 1 when a check failed.
+
+Each check says **pass**, **warn**, **fail** or **skip**. Skip means this build or this character doesn't have what
+the check tests (a feature from another branch, a second talent spec, the Equipment Manager), so it isn't a failure.
+The run records the addon version, client build, your class, spec and goal, and the time. Separately, the addon keeps
+the last 40 Lua errors it raised or reported in chat while you played, so a `/reload` saves those too, even without
+running the check. Layout and overlap still need your eyes: send a screenshot for those.
+
 ## Research and keeping it current
 
 - [`docs/STATS.md`](docs/STATS.md): every conversion, cap and the game call that reads it.
@@ -490,10 +514,13 @@ Leon's Academy never writes to another addon's frames or saved data.
 | `docs/` | Stat chart and research |
 | `data/` | `items.json`, the item list built from the WoWSims Forever database |
 | `.claude/skills/` | Skills for Claude on this repo: `test-addon`, `rebuild-data`, `ship-addon`, `wow-forever-api`, `forever-stats`, `stat-weights`, `refresh-research`, `grill-me` |
+| Self-check | `addon/Bulwark/SelfCheck.lua` (`/lab selftest`, loads last, saves to `BulwarkCheckDB`), `tools/read_selfcheck.py` (prints its results on your PC), `tests/test_selfcheck.py` (runs it on the mock and reads the results back) |
 
 ```
 pip install lupa
 python tests/test_addon.py                                   # must print "all passed"
+python tests/test_selfcheck.py                               # must print "all passed"
+python tools/read_selfcheck.py                               # the in-game self-check's results
 python tools/build_addon_data.py data/items.json addon/Bulwark/Data.lua
 python tools/build_items.py <wowsims-forever>/assets/database/db.json data/items.json
 python tools/build_classes.py <wowsims-forever>/ui/sim/player/classes/capabilities_auto_gen.ts <commit> tools/classes.json
