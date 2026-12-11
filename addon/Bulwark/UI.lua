@@ -398,6 +398,40 @@ local who = text(doll, 16, C.line, "", TITLEFONT)
 who:SetPoint("TOPLEFT", 16, -12)
 local who2 = text(doll, 11, C.mute)
 who2:SetPoint("TOPLEFT", who, "BOTTOMLEFT", 0, -3)
+-- Gear set: the Equipment Manager set you have on, as the character screen's Equipment tab shows it
+CH.gs = text(doll, 11, C.text)
+CH.gs:SetPoint("TOPLEFT", who2, "BOTTOMLEFT", 0, -3)
+CH.gs:SetWidth(360); CH.gs:SetJustifyH("LEFT"); CH.gs:SetWordWrap(false)
+CH.gsHit = CreateFrame("Frame", nil, doll)
+CH.gsHit:SetAllPoints(CH.gs)
+CH.gsHit:EnableMouse(true)
+CH.gsHit:SetScript("OnEnter", function(self)
+  local sets = NS.Live.gearSets() or {}
+  GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+  GameTooltip:SetText("Gear sets")
+  if #sets == 0 then GameTooltip:AddLine("No sets saved. Make one on the character screen's Equipment tab.", 1, 1, 1, true) end
+  for _, g in ipairs(sets) do
+    local st = g.on and (GREEN .. "wearing it|r")
+      or string.format("%d of %d worn, %d in bags%s", g.worn, g.n, g.bags, g.lost > 0 and (RED .. ", " .. g.lost .. " missing|r") or "")
+    GameTooltip:AddDoubleLine((g.icon and ("|T" .. g.icon .. ":14|t ") or "") .. g.name, st, 1, 1, 1, 0.8, 0.8, 0.8)
+  end
+  GameTooltip:AddLine("Read from the game's Equipment Manager.", 0.6, 0.6, 0.6, true)
+  GameTooltip:Show()
+end)
+CH.gsHit:SetScript("OnLeave", hideTip)
+function CH.gearSetLine()
+  local sets = NS.Live.gearSets()
+  CH.gs:SetShown(sets ~= nil); CH.gsHit:SetShown(sets ~= nil)
+  if not sets then return end
+  if #sets == 0 then CH.gs:SetText(GREY .. "Gear set: none saved|r"); return end
+  local on, other = {}, {}
+  for _, g in ipairs(sets) do
+    if g.on then table.insert(on, GREEN .. g.name .. "|r")
+    else table.insert(other, (g.lost > 0 and RED or GREY) .. g.name .. "|r") end
+  end
+  CH.gs:SetText("Gear set: " .. (#on > 0 and table.concat(on, " / ") or (GREY .. "none fully on|r"))
+    .. (#other > 0 and (GREY .. "  ·  also |r" .. table.concat(other, GREY .. ", |r")) or ""))
+end
 local bSet = button(doll, "Set", 48, 22)
 bSet:SetPoint("TOPRIGHT", -14, -14)
 local bPlan = button(doll, "Plan", 56, 22)
@@ -883,6 +917,7 @@ function P1:Refresh()
   local e, si, sn = CH.current()
   local showing = mode == "plan" and "showing your plan" or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
   who2:SetText(string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
+  CH.gearSetLine()
   CH.prev:SetShown(mode == "set"); CH.next:SetShown(mode == "set"); CH.bonus:SetShown(mode == "set")
   if mode == "set" and e then
     local have, parts = 0, {}

@@ -315,6 +315,49 @@ return #errs, errs[1] or "", NS.D.sims and NS.D.sims.prot and #NS.D.sims.prot.st
 """, ns)
 check("Sims tab draws the WoWSims data", r[0] == 0 and r[2] > 10, str(r))
 
+# 4e. gear set line: the Equipment Manager's sets (character screen, Equipment tab), the worn one first
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local O = getmetatable(CreateFrame("Frame"))
+local set = O.SetText
+O.SetText = function(self, t) if type(t) == "string" and t:find("Gear set:", 1, true) then __gs = t end; return set(self, t) end
+__gs = nil
+NS.ui.open("char"); NS.ui.refresh()
+local before = __gs
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {0, 1, 2} end,
+  GetEquipmentSetInfo = function(id)
+    local t = ({[0] = {"Prot", 135874, 0, true, 17, 17, 0, 0, 2}, [1] = {"Holy", 135920, 1, false, 17, 6, 9, 2, 2},
+      [2] = {"Ret", 135891, 2, false, 17, 8, 9, 0, 2}})[id]
+    return unpack(t)
+  end,
+}
+local sets = NS.Live.gearSets()
+NS.ui.refresh()
+local three = __gs
+__tipLines = {}
+local add = GameTooltip.AddDoubleLine
+GameTooltip.AddDoubleLine = function(_, l, r) table.insert(__tipLines, tostring(l) .. "=" .. tostring(r)) end
+for _, f in ipairs(__frames) do
+  local sc = rawget(f, "scripts")
+  if sc and sc.OnEnter then pcall(sc.OnEnter, f) end
+end
+GameTooltip.AddDoubleLine = add
+local tip = table.concat(__tipLines, ";")
+C_EquipmentSet.GetEquipmentSetIDs = function() return {} end
+NS.ui.refresh()
+local none = __gs
+C_EquipmentSet = nil
+NS.ui.refresh()
+return #errs, errs[1] or "", tostring(before), tostring(three), tostring(tip), tostring(none), sets and #sets or -1, sets and tostring(sets[1].on) or ""
+""", ns)
+check("gear set line hidden without an Equipment Manager", r[0] == 0 and r[2] == "nil", str(r))
+check("gear set line names the worn set and the others", r[0] == 0 and r[6] == 3 and r[7] == "true"
+      and "|cff4fe0a0Prot" in r[3] and "|cffff6b7fHoly" in r[3] and "|cffaaaaaaRet" in r[3], str(r))
+check("gear set tooltip lists every set", "Prot=" in r[4] and "Holy=" in r[4] and "2 missing" in r[4] and "Ret=" in r[4], str(r[4])[:300])
+check("gear set line with no sets saved", "none saved" in r[5], str(r))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

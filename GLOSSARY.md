@@ -5,6 +5,7 @@
 | **Leon's Academy** | The public name of the project and the addon's window title, in a script font (Great Vibes) over "Bulwark - Theory Crafting" (`NS.BRAND`). |
 | **Bulwark** | The code name: addon folder, `BulwarkDB`. The command is `/lab` (`/blw` still works). |
 | **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`). |
+| **Gear set** | One of the game's Equipment Manager sets (character screen, Equipment tab), read live (`NS.Live.gearSets()`). Not an item set (tier set). |
 | **Wearing** | What's equipped right now, read live from the game. |
 | **Spec** | Your talent tree: the one with the most points (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. |
 | **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |

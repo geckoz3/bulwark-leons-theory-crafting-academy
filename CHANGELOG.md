@@ -27,6 +27,8 @@
   same item as ring 1 and trinket 1.
 - New title: **Leon's Academy** in a script font (Great Vibes, bundled with its open license) over **Bulwark - Theory Crafting**,
   in the window and on OneForAll's page. The font is a new file: restart the game once after updating.
+- **Gear set** line on Character, under your name: the Equipment Manager set you have on (green), then your other
+  sets (red when some of their items can't be reached). Hover it for each set's pieces worn, in bags and missing.
 
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and
