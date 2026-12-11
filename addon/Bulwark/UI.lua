@@ -894,7 +894,8 @@ do
     R.sim:SetLabel(simOn and "Sim on" or "Sim")
     R.simName:SetText(simOn and ("Simming " .. GOLD .. NS.sim.name() .. "|r") or "Off: your theory is your own picks.")
     local sets = NS.Live.gearSets()
-    local sims = NS.sim.list()
+    -- the custom sims made under the spec on screen
+    local sims = NS.sim.list(NS.sim.specNow())
     for _, b in ipairs(R.btns) do b:Hide() end
     if not sets or #sets == 0 then
       R.none:SetText(sets and "No sets yet: save one on the Equipment tab." or "This client has no Equipment Manager.")
@@ -1498,6 +1499,13 @@ do
   NS.makeTalentsPage(kit, pt, MW, MH, {frame = tsub, w = SBW - 1, relayout = navLayout, show = function() showPage("talents") end,
     isOpen = function() return current == "talents" end, arrow = fold.t})
 end
+-- Gear sets and Stat weights (2.9.16: up from Tools), between Talents and Farm
+do
+  local pg = addPage("gearsets", "Gear sets", "Interface\\Icons\\INV_Chest_Chain_04")
+  NS.makeGearSetsPage(kit, pg, MW, MH)
+  local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
+  NS.makeWeightsPage(kit, pw, MW, MH)
+end
 local P3 = addPage("runs", "Farm", "Interface\\Icons\\INV_Misc_Map_01")
 local hero = card(P3, MW, 96, C.card2)
 hero:SetPoint("TOPLEFT")
@@ -1640,10 +1648,6 @@ end
 
 -- ---------------------------------------------------------------- Gear & settings
 navHeader("Tools")
-do
-  local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
-  NS.makeWeightsPage(kit, pw, MW, MH)
-end
 -- WoWSims data: the raw sim numbers and the math to each goal's weights (Sheet.lua's TAB.raw)
 do
   local pr = addPage("sims", "WoWSims data", "Interface\\Icons\\INV_Misc_Note_01")
@@ -2139,12 +2143,13 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
   suggest = function(slot) if slot and NS.SLOTBYKEY[slot] then sel = slot end; win:Show(); showPage("char") end,
   page = function(key) return pages[key] end,
+  has = function(key) key = ALIAS[key] or key; return key ~= nil and pages[key] ~= nil end,
   refresh = refresh,
   minimap = minimapButton,
   shown = function() return win:IsShown() end,

@@ -189,8 +189,8 @@ The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over
 **search** box; right of it the **theme** switcher (< and >, or click the theme's name; it applies after a reload) and
 **Reload UI**, which reads **Reload to apply** once you pick a new theme.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets, Raids) and
-**Tools** (Stat weights, WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
+**Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets, Raids) and
+**Tools** (WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
 
@@ -202,7 +202,9 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Sim** (its own row, under the sets line): on, your theory follows a sim, and the row names the sim. **Best** fills every slot with your goal's BiS by
   your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
   keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,
-  Shift-right-click to delete it. The Farm page follows the sim. The stat strip under your character shows the sim's
+  Shift-right-click to delete it. Change one slot while Best is on and your theory becomes a new custom sim (Custom 1,
+  Custom 2 and so on) with your change in it, and Best stays as it was. Each custom sim belongs to the spec you picked,
+  so the row shows only that spec's sims (sims saved before 2.9.16 show for every spec). The Farm page follows the sim. The stat strip under your character shows the sim's
   gain (green) or loss (red) under each number, counting the talents of the spec you picked on Talents (a saved spec
   or your other game spec); hover the strip for every number it changes. The stat sheet stays live: it never shows
   the sim's numbers.
@@ -254,6 +256,24 @@ role, and the Character page's **Plan** is that spec's gear (each spec keeps its
   every spec whose gear holds it, **have** or **need**.
 - **Export**: the spec's talents tree by tree, and its gear, as text.
 
+### Gear sets
+
+Every gear set you've made for your class, by spec, under **Theory Crafter**. `/lab gearsets` opens it.
+
+- **Best for <goal>** comes first: the set the optimiser builds for the goal you picked.
+- Then each spec's custom sims, the same ones as Character's Custom row. Click one to see every slot, item and
+  enchant.
+- **Sim it** turns Sim on with that set. **Copy** makes a new set from it (a copy of Best keeps today's BiS as it is).
+  **Rename** and **Delete** (click twice) work on your own sets.
+- **Export** gives a string to share: `LeonsAcademySet:1:name:CLASS:spec:goal:slot=item/enchant,...`. **Import a set**
+  takes it back; items the addon doesn't know are skipped and counted.
+- New sets show on Character's Custom row under Sim for their spec straight away.
+
+### Stat weights
+
+Edit, export and import the weights behind every goal, under **Theory Crafter** since 2.9.16. See
+[Stat weights](#stat-weights). `/lab weights` opens it.
+
 ### Farm
 
 The dungeon (or wing) with the most expected wanted drops per clear, from your plan, your farm stars and the
@@ -290,9 +310,6 @@ Deeps** (10 players, 8 bosses) and **Onyxia's Lair** (40 players). Each has a we
 The raids' loot and bosses come from `tools/raids.json` (sources and open questions in
 [`docs/research/raids.md`](docs/research/raids.md)). Drop chances aren't known yet. `/lab raids` opens the page.
 
-### Stat weights
-
-Edit, export and import the weights behind every goal. See [Stat weights](#stat-weights). `/lab weights` opens it.
 
 ### Gear
 
@@ -427,6 +444,9 @@ it on Character too. Avoid's weights show but are fixed.
   gear caps you.
 - **Edit** a box and press Enter. Every ranking updates at once: top picks, tooltip ranks. Edited goals are marked, and
   **WAS** shows the default beside any weight you changed.
+- **Copy**, **Rename** and **Delete** (under the buttons): Copy makes your own goal from the one shown, with its
+  weights, listed right after it for the same spec. Rename and Delete (click twice) work on your copies only; a spec
+  that used a deleted copy goes back to the goal it came from.
 - **Reset to default** undoes your edits for the goal. **Start from EHP** (or Threat) copies another goal's weights in.
 - **Export** gives a string to share:
   `LeonsAcademy:1:threat:Threat:st=0.15,hi=12,cr=8,ex=8,ex2=4,sp=1,hd=1,in=0.25,...`
@@ -499,6 +519,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab farm` | Open Farm |
 | `/lab dungeons` (or `loot`) | Open Dungeons |
 | `/lab raids` (or `raid`) | Open Raids |
+| `/lab gearsets` | Open Gear sets |
 | `/lab weights` | Open Stat weights |
 | `/lab sims` | Open WoWSims data (the raw sim numbers and the math) |
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |

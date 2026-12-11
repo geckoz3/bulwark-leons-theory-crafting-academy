@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.16 (2026-12-11)
+- **Custom row under Sim** is back on Character and now follows you: change one slot while **Best** is on and your
+  theory becomes a new custom sim (Custom 1, Custom 2 and so on) for your spec, with your change in it. Best stays as it
+  was. Click the custom sim to keep working on it.
+- **Custom sims belong to a spec.** The Custom row shows only the sims for the spec you picked (older sims show for
+  every spec).
+- **Gear sets** is a new page under Theory Crafter, like Talents and Stat weights: Best for your goal first, then your
+  sets by spec, each with its slots, items and enchants. Sim it, Copy, Rename, Export, Delete, and **Import a set**.
+  New sets show on Character's Custom row straight away.
+- **Stat weights** moved up into Theory Crafter, after Gear sets. It gains **Copy**, **Rename** and **Delete**: copy a
+  goal to make your own, listed beside the original.
 ## 2.9.15 (2026-12-11)
 - **Search** moved to the left of the header, right beside the title.
 - **Theme switcher** in the header, right of the search: < and > step through the themes (or click the theme's name;
