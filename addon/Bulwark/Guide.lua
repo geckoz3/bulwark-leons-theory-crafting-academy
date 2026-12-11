@@ -22,6 +22,7 @@ NS.GUIDE = {
     {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item. It counts the talents of the spec picked on Talents."},
     {"Custom sims", "Picking an item, or changing Best, makes a custom sim on the Custom row under Sim, for your spec. Right-click renames; all of them are on Gear sets."},
     {"Class, Spec, Weights", "Your own class is the button at the left. With Sim on, the class icons beside it sim another class. Weights picks the goal (a set of stat weights) that ranks your gear."},
+    {"Spec and Custom", "Tick Auto for the tree with the most points, or click a tree. Custom lists your saved specs from Talents; + New starts one."},
     {"Characters", "With Sim on, Save keeps the sim as a character, any class (yours too). Click to sim it, right-click renames, shift-right-click deletes. Sim off returns you to your class."},
     {"Top 10 and BiS list", "Top 10 lists the ten best items for the selected slot, or every slot's ten. BiS list is your goal's one best item per slot."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},

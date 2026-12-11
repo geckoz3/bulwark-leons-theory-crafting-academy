@@ -172,7 +172,7 @@ character.
 ## Quick start
 
 1. Type `/lab` (or click the minimap button). The window opens on **Character**.
-2. At the top right, check your **spec** (Auto reads it from your talent points; click a tree to pick one), then pick
+2. At the top right, check your **spec** (tick Auto to read it from your talent points, or click a tree), then pick
    a **goal** for it. Protection: DPS, EHP, Threat, Avoid, 440 Defense. Retribution: DPS, Holy Shock, 440 Defense.
    Holy: Healing, Shockadin, 440 Defense.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
@@ -224,8 +224,12 @@ spell hit for Shockadin, healing and mana for Healing.
   items and enchants, and for your own class the talent spec picked on Talents. Click one to sim it (what you change
   while it's on is kept in it), right-click to rename it, shift-right-click to delete it. Turning Sim off brings you
   back to your own class.
-- **Spec**: the row under the class. Auto (the tree with the most points in the spec you picked under Talents) or a
-  tree you pick. Each spec remembers its own goal.
+- **Spec**: the row under the class: your class's three trees. **Auto**, the checkbox on the Spec line, takes the tree
+  with the most points in the spec you picked under Talents (it shows in gold); click a tree to pick one by hand, which
+  unticks Auto. Each spec remembers its own goal.
+- **Custom**: the row under Spec lists your saved specs from Talents (New spec 1 and the rest), up to four. Click one to
+  switch to it, with its talents, goals and gear plan; click it again to go back to the spec the game has active.
+  **+ New** starts a saved spec with no talents and the gear you wear. Saved specs are your own class's.
 - **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 10 and the BiS list. Hover one for what it values. See
   [Goals](#goals).
 - **Top 10 / BiS list**: both follow the slot you select. **Top 10** lists the ten best items for that slot; with no

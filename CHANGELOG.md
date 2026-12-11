@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.24 (2026-12-11)
+- **Spec on Character**: Auto is now a checkbox on the Spec line instead of a button, and your class's three trees
+  fill the row. Ticked, the tree with the most talent points is your spec (it shows in gold). Clicking a tree picks it
+  and unticks Auto; unticking Auto keeps the tree it had found.
+- **Custom row under Spec**: your saved specs from Talents (New spec 1 and the rest) sit on their own row, up to four.
+  Click one to switch to it, with its talents, goals and gear plan, and click it again to go back to the spec the game
+  has active. **+ New** starts a saved spec with no talents and the gear you wear.
+- The Weights row moved down a little to make room, so the item list under it is a bit shorter.
+
 ## 2.9.22 (2026-12-11)
 - **Class row:** your own class is its own button at the left of Character's Class row, always there. The other eight
   classes sit to its right as class icons. They're locked (dimmed) while Sim is off; turn Sim on and click one to sim
