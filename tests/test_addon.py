@@ -2315,6 +2315,42 @@ return a, b, NS.ui.has("nonsense")
 """, ns)
 check("/lab gearsets and /lab raids open their pages", r[0] is True and r[1] is True and r[2] is False, str(r))
 
+# 2.9.17 fix: clicking a set the game won't swap to (UseEquipmentSet returns false) puts on the items not worn yet
+# (the head piece is already worn in the mock, so only the off hand goes on)
+r = L.execute("""local NS = ...
+local mockSets = C_EquipmentSet
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {0} end,
+  GetEquipmentSetInfo = function(id) return "Prot", 135874, 0, false, 2, 0, 2, 0 end,
+  GetItemIDs = function(id) return {[1] = 16727, [17] = 12602} end,
+  UseEquipmentSet = function(id) __usedSet = id; return false end,
+}
+local equipped, said = {}, {}
+local eib = EquipItemByName
+EquipItemByName = function(id, inv) table.insert(equipped, inv .. "=" .. id) end
+local say = NS.say; NS.say = function(m) table.insert(said, m) end
+NS.ui.open("char"); NS.ui.refresh()
+local R = NS.__setRow
+__usedSet = nil
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+local tried = __usedSet
+-- a set the game does swap: nothing more happens once the swap finishes
+C_EquipmentSet.UseEquipmentSet = function(id) return true end
+local n0 = #equipped
+local after = C_Timer.After; local later
+C_Timer.After = function(_, fn) later = later or fn end
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+R.ev:GetScript("OnEvent")(R.ev, "EQUIPMENT_SWAP_FINISHED", true, 0)
+C_Timer.After = after
+if later then later() end
+local n1 = #equipped
+EquipItemByName, NS.say, C_EquipmentSet = eib, say, mockSets
+NS.refreshAll()
+return tried, table.concat(equipped, ","), said[#said] or "", n0, n1
+""", ns)
+check("sets line: a set the game won't swap to goes on item by item", r[0] == 0 and r[1] == "17=12602" and "putting on its 1 item" in r[2], str(r))
+check("sets line: a swap the game finishes needs nothing more", r[3] == r[4], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
