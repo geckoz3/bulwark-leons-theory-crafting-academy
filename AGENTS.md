@@ -34,6 +34,12 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   so keep new state in tables, not new top-level locals.
 - Never write to another addon's frames or saved data. Integrations use public APIs only (OneForAll_API, LibDataBroker).
 
+## Shipping
+
+Every change is a pull request with a detailed description, merged at once, then installed in the player's AddOns
+folder: the `ship-addon` skill (`tools/ship.py pr` and `tools/ship.py install`). Never push to main directly.
+The player's `D:\git\bulwark` follows main through a scheduled task (`tools/windows/`), not through you.
+
 ## Feedback loop
 
 1. `python tests/test_addon.py` and `python tests/test_selfcheck.py` after every addon change. Both must print `all passed`.
