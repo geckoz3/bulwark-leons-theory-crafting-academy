@@ -130,23 +130,23 @@ def add(x, name, stats, suffix=None):
     r['src'] = seen[:4]
     recs.append(r)
 SUF = {s['id']: s for s in d['randomSuffixes']}
-# items the player owns or wears are kept even below the level/quality cut
-EXTRA = set(json.load(open(os.path.join(HERE, 'extra_ids.json'))))
 USERS = {}
 for x in d['items']:
     if not usable(x): continue
     so = x.get('scalingOptions', {}).get('0', {})
     lvl = so.get('ilvl', 0)
-    keep = x['id'] in EXTRA
-    if not keep and not (x.get('reqLvl', 0) >= 50 or (not x.get('reqLvl') and lvl >= 55)): continue
-    if not keep and not (x.get('quality', 0) >= 3 or (x.get('quality') == 2 and x['type'] in (12, 14))): continue
+    # every item in the database: all levels and qualities (the rankings leave out what doesn't fit, see build_addon_data)
     USERS[x['id']] = users(x)
     base = stats_of(so.get('stats', {}))
     for k, v in pseudo_of(x.get('pseudoStats') or so.get('pseudoStats')).items(): base[k] = round(base.get(k, 0) + v, 2)
     # weapon damage per second: melee weapons (not shields or held-in-off-hand items) and ranged weapons
     if x['type'] in (13, 14) and so.get('weaponDamageMin') and x.get('weaponSpeed') and x.get('weaponType') not in (5, 7):
         base['rdps' if x['type'] == 14 else 'dps'] = round((so['weaponDamageMin'] + so['weaponDamageMax']) / 2 / x['weaponSpeed'], 1)
-    if x.get('randomSuffixOptions'):
+    # random suffixes ("of the Bear"): every version for level 50+ gear; below that the base item alone, since twenty
+    # versions of every leveling green would make the data ten times larger (the game reads those live in tooltips)
+    if x.get('randomSuffixOptions') and not (x.get('reqLvl', 0) >= 50 or (not x.get('reqLvl') and lvl >= 55)):
+        add(x, x['name'], base)
+    elif x.get('randomSuffixOptions'):
         rp = so.get('randPropPoints', 0)
         for sid in x['randomSuffixOptions']:
             sf = SUF.get(sid)
@@ -162,3 +162,46 @@ print(len(recs), dict(c))
 zc = collections.Counter(s[1] for r in recs for s in r['src'] if s[0] == 'drop' and s[3])
 print(zc.most_common(60))
 print('per class', {k: sum(1 for r in recs if c['id'] in USERS[r['i']]) for k, c in CLASSES.items()})
+
+# ---- every enchant in the database (armor kits, spikes, scopes, arcanums and shoulder enchants too), for planning
+# enchants per slot. slots: the item slots it fits; two-hand only (h2), shield only (sh), held-in-off-hand (ho).
+# WoWSims enchantType: 1 two-hander, 2 shield, 5 held in the off hand. classAllowlist: the classes it's for (arcanums).
+ITYPE = {1: 'head', 2: 'neck', 3: 'shoulder', 4: 'back', 5: 'chest', 6: 'wrist', 7: 'hands', 8: 'waist', 9: 'legs',
+         10: 'feet', 11: 'finger', 12: 'trinket', 13: 'weapon', 14: 'ranged'}
+def ench_source(e):
+    out = []
+    for sc in e.get('sources', []):
+        k, v = next(iter(sc.items()))
+        if k == 'crafted': out.append(PROF.get(v.get('profession'), 'Crafted'))
+        elif k == 'soldBy': out.append('Vendor: ' + v.get('npcName', 'vendor'))
+        elif k == 'quest': out.append('Quest: ' + v.get('name', 'quest'))
+        elif k == 'rep': out.append(FAC.get(v.get('repFactionId'), 'Reputation') + ' ' + REP.get(v.get('repLevel'), ''))
+        elif k == 'drop': out.append('Drop' + (': ' + NPC[v['npcId']] if v.get('npcId') in NPC else ''))
+    return list(dict.fromkeys(out))[:3]
+ench = {}
+for e in d['enchants']:
+    types = [ITYPE.get(t) for t in [e.get('type')] + (e.get('extraTypes') or []) if ITYPE.get(t)]
+    slots = []
+    for t in types:
+        if t == 'weapon':
+            et = e.get('enchantType')
+            slots += ['oh'] if et in (2, 5) else ['mh'] if et == 1 else ['mh', 'oh']
+        elif t == 'ranged': slots.append('relic')
+        else: slots.append(t)
+    if not slots: continue
+    st = stats_of({i: v for i, v in enumerate(e.get('stats', [])) if v})
+    for k, v in pseudo_of(e.get('pseudoStats')).items(): st[k] = round(st.get(k, 0) + v, 2)
+    if e.get('weaponDamage'): st['wd'] = e['weaponDamage']
+    rec = {'e': e['effectId'], 'n': e['name'], 's': sorted(set(slots)), 'st': st, 'q': e.get('quality', 1)}
+    if e.get('enchantType') == 1: rec['h2'] = 1
+    if e.get('enchantType') == 2: rec['sh'] = 1
+    if e.get('enchantType') == 5: rec['ho'] = 1
+    if e.get('classAllowlist'): rec['c'] = sorted(e['classAllowlist'])
+    if e.get('phase', 1) != 1: rec['p'] = e['phase']
+    if e.get('itemId'): rec['i'] = e['itemId']
+    if e.get('spellId'): rec['sp'] = e['spellId']
+    src = ench_source(e)
+    if src: rec['src'] = src
+    ench[e['effectId']] = rec  # one record per effect (several items can give the same one)
+json.dump(sorted(ench.values(), key=lambda r: r['e']), open(os.path.join(os.path.dirname(os.path.abspath(out)), 'enchants.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+print('enchants', len(ench))

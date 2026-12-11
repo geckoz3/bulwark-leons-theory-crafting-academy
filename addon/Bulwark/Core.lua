@@ -178,13 +178,17 @@ local function scanOwned(announce)
 end
 
 -- ---------------------------------------------------------------- stats
-local function itemTotals(eq)
+-- en: optional enchants per slot (effect ids, Bulwark_Data.enchants); an enchant counts only on a slot with an item
+local function itemTotals(eq, en)
   local g, sets = {}, {}
+  local E = D.enchants or {}
   for _, s in ipairs(SLOTS) do
     local it = eq[s.k] and I[eq[s.k]]
     if it then
       for k, v in pairs(it.st) do g[k] = (g[k] or 0) + v end
       if it.set then sets[it.set] = (sets[it.set] or 0) + 1 end
+      local e = en and en[s.k] and E[en[s.k]]
+      if e then for k, v in pairs(e.st or {}) do g[k] = (g[k] or 0) + v end end
     end
   end
   for name, n in pairs(sets) do
@@ -762,6 +766,9 @@ end
 -- healing, so its tank and healing goals skip two-handers, and its tank goals rank only shields in the off hand
 local function eligible(it, g)
   if it.raid or it.g == "PvP" then return false end
+  -- green and low-level gear is in the data but ranks only when Settings says so (random world-drop greens would crowd
+  -- out everything you can farm)
+  if it.nr and not DB.cfg.rankAll then return false end
   if not NS.canUse(it) then return false end
   local G = D.goals and D.goals[g]
   local role = (g == "avoid") and "tank" or (G and G.role)
@@ -778,7 +785,7 @@ end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
 function W.top(g, slot)
   local b = W.caps() and W.base(slot) or nil
-  local sig = NS.playerClass() .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
+  local sig = NS.playerClass() .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end
@@ -910,7 +917,35 @@ NS.LAB, NS.LABORDER, NS.PCT, NS.PRI, NS.SETBONUS = LAB, LABORDER, PCT, PRI, SETS
 NS.DB = function() return DB end
 NS.W = W
 NS.f1, NS.now, NS.say = f1, now, say
+-- short stat names for lists ("+9 Stamina"), from the weights list; "wd" is flat weapon damage from an enchant
+NS.STATNAME = {wd = "weapon damage"}
+for _, st in ipairs(W.STATS or {}) do NS.STATNAME[st[1]] = NS.STATNAME[st[1]] or st[2] end
 NS.keyFromLink, NS.equippedKeys, NS.itemTotals, NS.liveStats = keyFromLink, equippedKeys, itemTotals, liveStats
+-- the enchants that fit slot k (a slot key: head, finger1, mh...) for your class, on item key ik (the planned one):
+-- two-hander only on a two-hander, shield enchants on a shield, off-hand ones on a held-in-off-hand item
+function NS.enchantsFor(k, ik)
+  local out, E = {}, D.enchants or {}
+  local st = slotType(k)
+  local it = ik and I[ik]
+  local cls = NS.playerClass and NS.playerClass()
+  for id, e in pairs(E) do
+    local fits = false
+    for _, x in ipairs(e.s or {}) do if x == st or x == k then fits = true end end
+    if fits and e.c then
+      local any = false
+      for _, c in ipairs(e.c) do if c == cls then any = true end end
+      fits = any
+    end
+    if fits and it then
+      if e.h2 and it.h ~= 4 then fits = false end
+      if e.sh and it.wt ~= 7 then fits = false end
+      if e.ho and not (it.s == "oh" and (it.wt == 5 or it.wt == nil) and it.h == 3) then fits = false end
+      if k == "oh" and not (e.sh or e.ho) and it.wt == 7 then fits = false end
+    end
+    if fits then table.insert(out, id) end
+  end
+  return out
+end
 NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
 NS.findInBags = findInBags
 NS.refreshPanel, NS.refreshAll, NS.issecret = refreshPanel, refreshAll, issecret

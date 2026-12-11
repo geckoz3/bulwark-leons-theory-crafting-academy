@@ -43,9 +43,19 @@ def best_armor(cls):
     return max(CLASSES[cls]["armor"])
 
 
+def rankable(r):
+    """Whether rankings consider an item by default: level 50+ gear (item level 55+ with no level), rare or better, or a
+    green trinket or relic. Every other item is in the data ("nr" = not ranked) for tooltips, bags and sets, and ranks
+    only with Settings' "Rank green and low-level items" (cfg.rankAll), since random world-drop greens would crowd out
+    everything you can actually farm."""
+    lvl_ok = r.get("r", 0) >= 50 or (not r.get("r") and r.get("l", 0) >= 55)
+    q_ok = r.get("q", 0) >= 3 or (r.get("q") == 2 and r["s"] in ("trinket", "relic"))
+    return lvl_ok and q_ok
+
+
 def ok(r, cls="PALADIN", tank=True, role=None, armor=None):
     """Core.lua's eligible(): what a goal ranks for a class. armor: the goal's own armor type (goals.json "armor")."""
-    if r.get("raid") or is_pvp(r) or not can_use(r, cls):
+    if r.get("raid") or is_pvp(r) or not can_use(r, cls) or not rankable(r):
         return False
     # tank goals rank one armor type: the goal's own, else the best the class can wear (plate for paladins and warriors)
     if tank and r["s"] in ARMOR and r.get("a") and r["a"] != (armor or best_armor(cls)):
@@ -182,6 +192,8 @@ for r in R:
         rec["k"] = p[5]
     if r.get("raid"):
         rec["raid"] = 1
+    if not rankable(r):
+        rec["nr"] = 1
     if is_pvp(r):
         rec["pvp"] = 1
     if r.get("f"):
@@ -210,6 +222,18 @@ byname = {r["n"]: key(r) for r in R}
 lines.append("Bulwark_Data.classes = " + lua_val({k: {"armor": c["armor"], "ranged": c["ranged"], "dw": c["dualWield"],
                                                      "weapons": [[int(w), h] for w, h in sorted(c["weapons"].items(), key=lambda x: int(x[0]))]}
                                                  for k, c in CLASSES.items()}))
+# every enchant (data/enchants.json from build_items.py): E[effectId] = {n, s = slots, st, q, h2/sh/ho, c = classes, i, sp, src}
+EN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "enchants.json")))
+lines.append("local E = {}")
+lines.append("Bulwark_Data.enchants = E")
+for e in EN:
+    rec = {k: v for k, v in e.items() if k not in ("e", "c", "st", "src")}
+    rec["st"] = {k: v for k, v in e["st"].items() if v}
+    if e.get("c"):
+        rec["c"] = [CLASSNAME[c] for c in e["c"] if c in CLASSNAME]
+    if e.get("src"):
+        rec["src"] = ", ".join(e["src"])
+    lines.append(f"E[{e['e']}]={lua_val(rec)}")
 lines.append("Bulwark_Data.preset = {" + ",".join(f"{s}={lua_str(byname[n])}" for s, n in zip(SLOTS, PRESET)) + "}")
 # last bosses that mark a dungeon (or wing) cleared, by name as the game reports them
 FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living", "Darkmaster Gandling": "Scholomance",

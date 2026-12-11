@@ -355,7 +355,8 @@ local function projected(live, m)
   -- "wear": your live numbers as they are (no swaps), with the same fields filled in
   local wear = m ~= "plan"
   local a, b = {}, {}
-  if not wear then a, b = NS.itemTotals((NS.equippedKeys())), NS.itemTotals(m == "set" and CH.map() or NS.DB().plan) end
+  -- with enchants: what you wear has its own (in your live numbers), the plan and a set take your planned ones
+  if not wear then local eq, en = NS.equippedKeys(); a, b = NS.itemTotals(eq, en), NS.itemTotals(m == "set" and CH.map() or NS.DB().plan, NS.DB().ench) end
   local function d(k) return (b[k] or 0) - (a[k] or 0) end
   local t = {}
   for k, v in pairs(live) do t[k] = v end
@@ -736,6 +737,83 @@ for i, l in ipairs({"Wearing", "Plan"}) do
   local t = text(right, 12, C.text); t:SetPoint("LEFT", ic, "RIGHT", 6, 0); t:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   rLines[i] = {ic = ic, t = t}
 end
+-- the planned enchant for the selected slot: a button on the Plan line, and a list of every enchant that fits,
+-- best for your goal first ("Best for every slot" plans the best one everywhere)
+CH.enchBtn = button(right, "", 150, 20)
+CH.enchBtn:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -119)
+CH.enchBtn.t:SetFont(FONT, 10, ""); CH.enchBtn.t:SetWidth(140); CH.enchBtn.t:SetWordWrap(false)
+CH.enchMenu = CreateFrame("Frame", nil, right)
+CH.enchMenu:SetFrameStrata("DIALOG"); CH.enchMenu:SetSize(300, 330); CH.enchMenu:EnableMouse(true); CH.enchMenu:Hide()
+CH.enchMenu:SetPoint("TOPRIGHT", CH.enchBtn, "BOTTOMRIGHT", 0, -2)
+do local bg = tex(CH.enchMenu, "BACKGROUND", C.card2); bg:SetAllPoints(); border(CH.enchMenu, C.line, 0.8) end
+CH.enchBest = button(CH.enchMenu, "Best for every slot", 140, 20, true); CH.enchBest:SetPoint("TOPLEFT", 6, -6)
+CH.enchNone = button(CH.enchMenu, "No enchant", 80, 20); CH.enchNone:SetPoint("LEFT", CH.enchBest, "RIGHT", 4, 0)
+CH.enchList, CH.enchBody = scroller(CH.enchMenu, 288, 292)
+CH.enchList:SetPoint("TOPLEFT", 6, -32)
+CH.enchRows = {}
+local function enchText(e)
+  local parts = {}
+  for k, v in pairs(e.st or {}) do table.insert(parts, "+" .. NS.f1(v) .. " " .. ((NS.STATNAME and NS.STATNAME[k]) or k)) end
+  table.sort(parts)
+  return #parts > 0 and table.concat(parts, ", ") or "an effect (no stats to count)"
+end
+CH.enchText = enchText
+-- the enchants that fit, best for the goal first
+function CH.enchChoices(k, goal)
+  local E = Bulwark_Data.enchants or {}
+  local list = {}
+  for _, id in ipairs(NS.enchantsFor(k, NS.DB().plan[k])) do
+    table.insert(list, {id = id, e = E[id], v = NS.W.score({st = E[id].st, s = k}, goal)})
+  end
+  table.sort(list, function(x, y) if x.v ~= y.v then return x.v > y.v end return x.e.n < y.e.n end)
+  return list
+end
+function CH.drawEnch()
+  local DB, goal = NS.DB(), NS.W.current()
+  local list = CH.enchChoices(sel, goal)
+  local y = 0
+  for i, c in ipairs(list) do
+    local r = CH.enchRows[i]
+    if not r then
+      r = CreateFrame("Button", nil, CH.enchBody); r:SetSize(278, 34)
+      r.hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.08); r.hl:SetAllPoints()
+      r.mark = tex(r, "BACKGROUND", C.line, 0.4); r.mark:SetAllPoints()
+      r.n = text(r, 11, C.text); r.n:SetPoint("TOPLEFT", 6, -3); r.n:SetWidth(266); r.n:SetWordWrap(false)
+      r.d = text(r, 10, C.mute); r.d:SetPoint("TOPLEFT", 6, -18); r.d:SetWidth(266); r.d:SetWordWrap(false)
+      CH.enchRows[i] = r
+    end
+    r:SetPoint("TOPLEFT", 0, -y); y = y + 36
+    r.id = c.id
+    r.mark:SetShown(DB.ench[sel] == c.id)
+    r.n:SetText((i == 1 and (GOLD .. "Best  |r") or "") .. qhex(c.e.q or 1) .. c.e.n .. "|r")
+    r.d:SetText(enchText(c.e) .. (c.e.src and (GREY .. "  ·  " .. c.e.src .. "|r") or ""))
+    r:SetScript("OnClick", function() DB.ench[sel] = c.id; CH.enchMenu:Hide(); NS.say("planned " .. c.e.n .. " for " .. NS.SLOTBYKEY[sel].n .. "."); NS.refreshAll() end)
+    r:Show()
+  end
+  for i = #list + 1, #CH.enchRows do CH.enchRows[i]:Hide() end
+  CH.enchList:SetContentHeight(y)
+  CH.enchList:Top()
+end
+CH.enchBtn:SetScript("OnClick", function() if CH.enchMenu:IsShown() then CH.enchMenu:Hide() else CH.drawEnch(); CH.enchMenu:Show() end end)
+CH.enchNone:SetScript("OnClick", function() NS.DB().ench[sel] = nil; CH.enchMenu:Hide(); NS.refreshAll() end)
+-- the best enchant for your goal on every planned item
+function CH.planBestEnchants()
+  local DB, goal, n = NS.DB(), NS.W.current(), 0
+  for _, s in ipairs(NS.SLOTS) do
+    if DB.plan[s.k] then
+      local E = Bulwark_Data.enchants or {}
+      local best, bv = nil, 0
+      for _, id in ipairs(NS.enchantsFor(s.k, DB.plan[s.k])) do
+        local v = NS.W.score({st = E[id].st, s = s.k}, goal)
+        if v > bv then best, bv = id, v end
+      end
+      if best then DB.ench[s.k] = best; n = n + 1 end
+    end
+  end
+  return n
+end
+CH.enchBest:SetScript("OnClick", function() local n = CH.planBestEnchants(); CH.enchMenu:Hide(); NS.say(string.format("planned the best enchant for your goal on %d slots.", n)); NS.refreshAll() end)
+right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
 CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
 CH.hint:SetText("Every slot's best item. Click a slot to see only its gear.")
@@ -883,6 +961,7 @@ local function drawRight()
   CH.hint:SetShown(not s)
   CH.listed = {}
   if not s then
+    CH.enchBtn:Hide(); CH.enchMenu:Hide()
     -- no slot selected: the BiS list for every slot, in either view
     rSlot:SetText("All slots")
     CH.drawBis(DB, goal, eq, nil)
@@ -896,6 +975,11 @@ local function drawRight()
   local pit = pk and I[pk]
   rLines[2].ic:SetTexture(pit and iconOf(pit.id) or emptyTex(sel))
   rLines[2].t:SetText(pit and (qhex(pit.q) .. pit.n .. "|r") or (GREY .. "nothing planned|r"))
+  local pe = DB.ench[sel] and Bulwark_Data.enchants and Bulwark_Data.enchants[DB.ench[sel]]
+  CH.enchBtn:SetLabel(pe and (GREEN .. pe.n:gsub("^Enchant [%a%s%-]+ %- ", "") .. "|r") or "Plan an enchant")
+  CH.enchBtn:SetShown(#NS.enchantsFor(sel, pk) > 0)
+  rLines[2].t:SetPoint("RIGHT", right, "RIGHT", -170, 0)
+  if CH.enchMenu:IsShown() then CH.drawEnch() end
   if view == "bis" then
     CH.drawBis(DB, goal, eq, NS.slotType(sel))
     return
@@ -1211,6 +1295,12 @@ local tg = {
   toggle(c3, -284, "Stat sheet in the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
   toggle(c3, -312, "...in place of the game's stats (off: beside it)", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
 }
+-- a second Settings card: what the rankings and marks consider
+local c4 = section(CW + 14, "Items", "Which items Leon's Academy ranks and marks.", P5)
+NS.settingsCard2 = c4
+table.insert(tg, toggle(c4, -110, "Rank green and low-level items", function() return cfg().rankAll end, function(v) cfg().rankAll = v end))
+local rn = text(c4, 10, C.mute); rn:SetPoint("TOPLEFT", 16, -136); rn:SetWidth(CW - 32); rn:SetWordWrap(true)
+rn:SetText("Every item is in Leon's Academy's data, all levels and qualities. Rankings, top picks and the BiS list leave out green and below-50 gear unless this is on: random world-drop greens would crowd out what you can farm.")
 local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -354); thL:SetText("Theme")
 local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -372)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
@@ -1609,6 +1699,7 @@ NS.ui = {
   shown = function() return win:IsShown() end,
   sheet = function() win:Show(); setSheet(true) end,
   dock = function() tryDock() end,
+  planBestEnchants = function() return CH.planBestEnchants() end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
   bisNote = function() return CH.vNote:GetText() end,
   listed = function() return CH.listed or {}, sel end, -- the Character list's slot for each row, and the selected slot

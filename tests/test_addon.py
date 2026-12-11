@@ -200,10 +200,33 @@ NS.DB().cfg.sheetRole = "auto"; NS.DB().cfg.sheetTab = "over"; NS.ui.refresh()
 return #errs, errs[1] or "", counts.PRIEST, counts.MAGE, counts.WARLOCK, counts.DRUID, counts.SHAMAN""", ns)
 check("every caster and healer class: spells work out and the sheet draws", r[0] == 0 and all(c and c >= 4 for c in r[2:]), str(r))
 
+# enchants: every one in the data; the ones that fit a slot, class and planned item; plan the best; they count in totals
+r = L.execute("""local NS = ...
+local E, I, DB = Bulwark_Data.enchants, NS.I, NS.DB()
+local n = 0; for _ in pairs(E) do n = n + 1 end
+local shieldKey; for k, it in pairs(I) do if it.s == "oh" and it.wt == 7 and not it.nr then shieldKey = k break end end
+local names = {}
+for _, id in ipairs(NS.enchantsFor("oh", shieldKey)) do names[E[id].n] = true end
+local shieldOk = names["Enchant Shield - Greater Stamina"] and not names["Enchant Off-Hand - Superior Intellect"]
+local headNames = {}
+for _, id in ipairs(NS.enchantsFor("head", DB.plan.head)) do headNames[E[id].n] = true end
+local arcanum = headNames["Syncretist's Sigil"] and not headNames["Presence of Might"] -- the paladin's arcanum, not the warrior's
+local slots = 0; for _ in pairs(DB.plan) do slots = slots + 1 end
+local planned = NS.ui.planBestEnchants and NS.ui.planBestEnchants() or 0
+local chest = DB.ench.chest and E[DB.ench.chest]
+local a = NS.itemTotals(DB.plan); local b = NS.itemTotals(DB.plan, DB.ench)
+local more = (b.st or 0) > (a.st or 0)
+DB.ench = {}
+return n, shieldOk and true or false, arcanum and true or false, planned, chest and chest.n or "none", more, slots, NS.W.current()""", ns)
+check("every enchant in the data (200+)", r[0] >= 200, str(r))
+check("enchants fit their slot, class and item (shield enchants on a shield, your class's arcanum)", r[1] and r[2], str(r))
+check("Best for every slot plans enchants, and they count in the plan's stats", r[3] >= 1 and r[5], str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
 W.setCaps(false)
+NS.DB().cfg.rankAll = nil -- clicking every button above turned "Rank green and low-level items" on
 local same, total = 0, 0
 for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
   for _, slot in ipairs({"head", "chest", "finger", "trinket", "shield"}) do
@@ -242,6 +265,14 @@ return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad
 """, ns)
 same, total, spTop, moved, rt, pawn, rejects, still = r
 check("weights: defaults give the build's ranks", total > 0 and same / total > 0.9, f"{same}/{total}")
+r = L.execute("""local NS = ...
+local W, I = NS.W, NS.I
+local function nrIn() local n = 0; for _, e in ipairs(W.top("ehp", "head")) do if I[e.key].nr then n = n + 1 end end; return n end
+local off = nrIn()
+NS.DB().cfg.rankAll = true; local on = nrIn(); NS.DB().cfg.rankAll = nil
+local total, nr = 0, 0; for _, it in pairs(I) do total = total + 1; if it.nr then nr = nr + 1 end end
+return off, on, total, nr""", ns)
+check("every item is in the data; green and low-level ones rank only with the setting on", r[0] == 0 and r[1] > 0 and r[2] > 15000 and r[3] > 10000, str(r))
 check("weights: an edit re-ranks items", spTop and moved, f"{spTop} {moved}")
 check("weights: export and import round-trip", rt, "")
 check("weights: Pawn strings scale ratings to percent", pawn, "")
