@@ -15,6 +15,10 @@ Never push to main directly. `tools/ship.py` does the mechanics; you write the d
 - Player-facing change: add it to `CHANGELOG.md` under the top section (it's also the in-game What's new box, built
   into Data.lua by `tools/build_addon_data.py`: rebuild after editing the changelog). A release bumps
   `## Version` in `addon/Bulwark/Bulwark.toc` and renames the section `## X.Y.Z (date)`.
+- Feature guide: a pull request that adds, renames, moves or removes a feature updates its entry in `NS.GUIDE`
+  (`addon/Bulwark/Guide.lua`), the in-game guide that shows after updates. One entry per feature, under its page, in
+  the same plain words as the changelog: a name and one or two short sentences. A new sidebar page gets its own area
+  (a test fails without one).
 - One request, one pull request. When the player sends several notes (several screenshots, say), each gets its own
   branch, version and pull request, in the order they asked.
 

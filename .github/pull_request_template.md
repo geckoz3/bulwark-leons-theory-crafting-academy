@@ -4,6 +4,7 @@ One or two sentences: what the player gets, and which request it answers.
 
 ## What changed in game
 - **Feature or page name:** what it looks like or does now.
+- Feature guide: which entries were added or changed (or "no change").
 
 ## Why
 - The request, report or screenshot it answers, and how it was read.

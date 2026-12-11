@@ -469,7 +469,17 @@ function X.showNews(force)
     ok:SetPoint("BOTTOMRIGHT", -16, 14)
     ok:SetScript("OnClick", function() f:Hide() end)
     f.ok = ok
-    f:SetScript("OnHide", function() if type(BulwarkCheckDB) == "table" and Bulwark_Data.news then BulwarkCheckDB.newsSeen = Bulwark_Data.news.version end end)
+    -- the feature guide (Guide.lua): every feature, page by page
+    local gd = K and K.button(f, "Feature guide", 120, 26) or CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    if not K then gd:SetSize(120, 26); gd:SetText("Feature guide") end
+    gd:SetPoint("RIGHT", ok, "LEFT", -8, 0)
+    gd:SetScript("OnClick", function() f.thenGuide = nil; f:Hide(); if NS.guide then NS.guide.show(true) end end)
+    f.guideBtn = gd
+    f:SetScript("OnHide", function()
+      if type(BulwarkCheckDB) == "table" and Bulwark_Data.news then BulwarkCheckDB.newsSeen = Bulwark_Data.news.version end
+      -- after an update the guide follows What's new (unless you ticked Don't show this after updates)
+      if f.thenGuide then f.thenGuide = nil; if NS.guide then NS.guide.show(false) end end
+    end)
     X.newsFrame = f
   end
   f.title:SetText("What's new in Leon's Academy " .. N.version)
@@ -486,7 +496,8 @@ end
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
-  if C_Timer and C_Timer.After then C_Timer.After(6, function() pcall(X.showNews, false) end) end
+  -- What's new, then the feature guide (Guide.lua), once after an update
+  if C_Timer and C_Timer.After then C_Timer.After(6, function() pcall(NS.guide and NS.guide.afterUpdate or X.showNews, false) end) end
 end)
 
 -- ---------------------------------------------------------------- the game's addon menu (by the minimap)

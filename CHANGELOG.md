@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.11 (2026-12-11)
+- **Feature guide** is a new window with every feature, page by page in the sidebar's order, a name and a line or two
+  each. It shows once after an update, when you close What's new.
+- **Don't show this after updates** at the bottom of the guide stops it showing after updates, for your whole account.
+  Settings has **Show the feature guide after updates** to turn it back on.
+- Open the guide any time with `/lab guide`, the **Feature guide** button on What's new, or **Open the feature guide**
+  in Settings.
+
 ## 2.9.10 (2026-12-11)
 - **The stat sheet shows only live numbers.** The window's Stat Sheet and the Leon's Academy panel on the game's
   Character frame no longer show the sim's green and red changes on their headline tiles, or the sim's name in the

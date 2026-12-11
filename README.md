@@ -293,6 +293,9 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
 - **Search** in the header: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
   link it in chat.
 - **What's new**: after each update a box shows the newest changelog section, once; `/lab news` shows it again.
+- **Feature guide**: every feature, page by page, a line or two each. It shows after an update, once, after What's
+  new. Tick **Don't show this after updates** to stop that (saved for your whole account; Settings turns it back on).
+  `/lab guide`, What's new's **Feature guide** button and Settings' **Open the feature guide** open it any time.
 
 ### Settings
 
@@ -465,6 +468,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab set name` | Equip one of My sets |
 | `/lab measured`, `/lab measured reset` | Measured swings at you so far, or start again |
 | `/lab news` | The What's new box |
+| `/lab guide` | The feature guide: every feature, page by page |
 | `/lab stats` (or `sheet`) | Open the stat sheet |
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |
@@ -501,6 +505,7 @@ On the **Settings** page (and in OneForAll's settings, if you use it):
 | Stat sheet in the character screen | on | The stat sheet shows with your character screen |
 | ...in place of the game's stats | on | It covers the game's own stats pane (off: beside the window). Turning it off brings the game's stats back |
 | Theme | Paladin | Accent colour: every class colour, plus Light's Hope, Forsaken, Blackrock, Naxxramas, Scarlet Crusade, Undermine. Reload to apply |
+| Show the feature guide after updates | on | The feature guide after What's new, once per update (saved for your whole account) |
 | Drop weights at caps | on | On the Stat weights page; see [Stat weights](#stat-weights) |
 | Custom: best armor only | on | On the Stat weights page |
 

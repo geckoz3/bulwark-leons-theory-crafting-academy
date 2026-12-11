@@ -1232,6 +1232,8 @@ slash = function(msg)
     if NS.ui then NS.ui.open("runs") end
   elseif cmd == "dungeons" or cmd == "dungeon" or cmd == "loot" then
     if NS.ui then NS.ui.open("dungeons") end
+  elseif cmd == "guide" or cmd == "features" then
+    if NS.guide then NS.guide.toggle() end
   elseif cmd == "news" or cmd == "whatsnew" then
     if not (NS.extras and NS.extras.showNews(true)) then say("no news in this build.") end
   elseif cmd == "measured" then
@@ -1274,6 +1276,7 @@ slash = function(msg)
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
+    say("/lab guide  the feature guide; /lab news  what's new")
     say("/lab cleared [dungeon]  toggle today's clear (default: where you are)")
     say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
     say("/blw and /bulwark still work.")
