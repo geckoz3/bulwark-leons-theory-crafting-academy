@@ -516,6 +516,8 @@ NS.report = function(w, e) table.insert(errs, tostring(e)) end
 local O = getmetatable(CreateFrame("Frame"))
 local set = O.SetText
 O.SetText = function(self, t) if type(t) == "string" and t:find("Gear set:", 1, true) then __gs = t end; return set(self, t) end
+local mockSets = C_EquipmentSet  -- the mock's Equipment Manager (saved specs use it); this check starts without one
+C_EquipmentSet = nil
 __gs = nil
 NS.ui.open("char"); NS.ui.refresh()
 local before = __gs
@@ -544,6 +546,7 @@ NS.ui.refresh()
 local none = __gs
 C_EquipmentSet = nil
 NS.ui.refresh()
+C_EquipmentSet = mockSets
 return #errs, errs[1] or "", tostring(before), tostring(three), tostring(tip), tostring(none), sets and #sets or -1, sets and tostring(sets[1].on) or ""
 """, ns)
 check("gear set line hidden without an Equipment Manager", r[0] == 0 and r[2] == "nil", str(r))
