@@ -496,6 +496,28 @@ add("guide", "Feature guide", function()
   return "pass", string.format("%d areas, %d entries; %s after updates", #NS.GUIDE, n, NS.guide.never() and "hidden" or "shown")
 end)
 
+add("raids", "Raids page", function()
+  need(NS.makeRaidsPage, "Raids.lua isn't loaded (restart the game once after updating)")
+  local R = NS.D.raids or {}
+  need(#R >= 3, "no raid data in Data.lua")
+  local cx = NS.dungeonContext()
+  local bosses, items, missing = 0, 0, 0
+  for _, rd in ipairs(R) do
+    for _, g in ipairs(NS.raidLoot(rd, cx, true)) do
+      bosses = bosses + 1
+      items = items + #g.rows
+      if #g.rows < #(g.boss.i or {}) then missing = missing + #(g.boss.i or {}) - #g.rows end
+    end
+  end
+  if missing > 0 then return "fail", missing .. " raid items aren't in the item data" end
+  local P = NS.ui and NS.ui.page and NS.ui.page("raids")
+  if P and P.Refresh then
+    local ok, err = pcall(P.Refresh, P)
+    if not ok then return "fail", "the page: " .. tostring(err) end
+  end
+  return "pass", string.format("%d raids, %d bosses, %d items", #R, bosses, items)
+end)
+
 add("planclass", "Plan for another class", function()
   need(NS.setPlanClass and NS.realClass, "not in this build")
   local real = NS.realClass()

@@ -20,6 +20,7 @@ Talents.lua
 Sheet.lua
 Dungeons.lua
 DungeonSets.lua
+Raids.lua
 UI.lua
 Extras.lua
 Guide.lua

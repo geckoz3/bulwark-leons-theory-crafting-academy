@@ -156,6 +156,32 @@ for x in d['items']:
             add(x, f"{x['name']} {sf['name']}", st, (sf['name'], sid))
     else:
         add(x, x['name'], base)
+# the new raids' loot (tools/raids.json, from raid logs): the item data has these items but not where they drop, so
+# each one named there gets its raid and boss as a drop source, and the raid flag that keeps raid gear out of the
+# goal rankings. "unplaced" items drop in the raid from a boss nobody has confirmed yet.
+RJ = json.load(open(os.path.join(HERE, 'raids.json')))['raids']
+RAIDLOOT = {}
+for rd in RJ:
+    for wg in rd.get('wings', []):
+        for b in wg['b']:
+            for nm in b.get('loot') or []: RAIDLOOT.setdefault(nm, (rd['n'], b['n']))
+    for nm in rd.get('unplaced') or []: RAIDLOOT.setdefault(nm, (rd['n'], 'Boss not confirmed'))
+placed = set()
+for r in recs:
+    hit = RAIDLOOT.get(r['n'])
+    if hit:
+        if not r['src']: r['raid'] = 1
+        r['src'] = [['drop', hit[0], hit[1], 1]] + r['src'][:3]
+        placed.add(r['n'])
+# Forever's own new level 60 epics (item ids from 278000, item level 65) that have no source anywhere yet: the tier
+# sets traded from the raids' Corrupted tokens and raid loot that hasn't shown up in logs. They're raid gear too, so they
+# stay out of the goal rankings like the rest of it.
+unplaced = 0
+for r in recs:
+    if not r['src'] and r['i'] >= 278000 and r.get('q') == 4 and r.get('l') == 65 and r.get('r') == 60 and not r.get('raid'):
+        r['raid'] = 1; unplaced += 1
+print('new raid-level epics with no source yet', unplaced)
+print('raid loot placed', len(placed), 'of', len(RAIDLOOT), 'missing', sorted(set(RAIDLOOT) - placed))
 json.dump(recs, open(out, 'w'), separators=(',', ':'), ensure_ascii=False)
 c = collections.Counter(r['s'] for r in recs)
 print(len(recs), dict(c))

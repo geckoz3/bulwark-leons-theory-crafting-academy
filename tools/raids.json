@@ -1,0 +1,574 @@
+{
+ "note": "The three WoW: Forever raids that opened December 9, 2026: who can get in, how, bosses and loot. Loot names are matched to item ids by tools/build_items.py; boss loot with \"zone\": true comes from the item data's own drop sources. Checked 2026-12-11.",
+ "raids": [
+  {
+   "n": "Hyjal Summit",
+   "size": 20,
+   "level": 60,
+   "lockout": "Weekly",
+   "opened": "December 9, 2026",
+   "where": "The Summit of Mount Hyjal, by Nordrassil.",
+   "unlock": {
+    "kind": "open",
+    "text": "No attunement. Any level 60 can walk in."
+   },
+   "wings": [
+    {
+     "n": "The Rootspire",
+     "note": "Bandalar opens the three wings. Clear them in any order.",
+     "b": [
+      {
+       "n": "Bandalar, Summit Guardian",
+       "loot": [
+        "Eskhandar's Left Claw",
+        "Dreampiercer",
+        "Moonwoven Leggings",
+        "Wildkeeper's Cord",
+        "Longwatch Handguards",
+        "Dreamcaller's Visage",
+        "Ironoak Breastplate",
+        "Seed of Eternity",
+        "Bandalar's Grasp",
+        "Moonwake Bands",
+        "Grovewalker Treads",
+        "Mantle of the Greatstag",
+        "Stormroot Bindings",
+        "Rootbreaker Boots",
+        "Drape of the Black Thorn",
+        "Starbreaker Gauntlets",
+        "Vest of the Lightless Sky",
+        "Belt of Fallen Kingdoms",
+        "Votive Ring"
+       ]
+      }
+     ]
+    },
+    {
+     "n": "Undergrove",
+     "b": [
+      {
+       "n": "Old Gloomlurker",
+       "loot": [
+        "Wand of Forgotten Wails",
+        "Dreadmire Hatchet",
+        "Mirewoven Mitts",
+        "Miststalker Leggings",
+        "Belt of Faded Steps",
+        "Helm of the Murkwatch",
+        "Suffocating Gauntlets",
+        "Old Gloomlurker Eye",
+        "Robe of Unseen Whispers",
+        "Spaulders of Lost Paths",
+        "Gloomhide Chestguard",
+        "Girdle of the Drowned",
+        "Patient Terror Pauldrons",
+        "Gloomrunner's Ring",
+        "Boots of Hidden Tracks",
+        "Last Seer's Handwraps",
+        "Thunderwake Handguards",
+        "Shroud of Bygone Thrones"
+       ]
+      },
+      {
+       "n": "Gharalis the Abyssal",
+       "loot": [
+        "Halberd of Regret",
+        "Cincture of Possession",
+        "Pauldrons of the Hollow God",
+        "Helm of the Empty Vessel",
+        "Specterskin Bracers",
+        "Bands of the Abyss",
+        "Leggings of Borrowed Flesh",
+        "Monolith Sabatons",
+        "Sunken Spaulders",
+        "Gharalis' Nightmare",
+        "Dawnbloom Bracers",
+        "Stagspeaker Sash",
+        "Boots of Gentle Rain",
+        "Abysswalker Greathammer"
+       ]
+      },
+      {
+       "n": "Kathris the Haunted",
+       "loot": [
+        "Soulrip Staff",
+        "Vambraces of Bound Spirit",
+        "Tunic of the Restless",
+        "Phantomspeaker Mask",
+        "Whisperchain Amulet",
+        "Corrupted Pauldrons of the Warden",
+        "Corrupted Pauldrons of the Sentinel",
+        "Corrupted Pauldrons of the Harbinger"
+       ]
+      }
+     ]
+    },
+    {
+     "n": "Verdant Labyrinth",
+     "b": [
+      {
+       "n": "Ancient of Decay",
+       "loot": [
+        "Valiant's Waistguard",
+        "Wyr'raendor, the Rotcleaver",
+        "Robe of Withered Boughs",
+        "Mask of Festering Madness",
+        "Thornrot Treads",
+        "Grips of Fading Life",
+        "Rootbound Girdle",
+        "Hood of Twisted Renewal",
+        "Leggings of Forgotten Duty",
+        "Sporebloom Bracers",
+        "Blightbark Hauberk",
+        "Fallen Grove Sabatons",
+        "Decayer's Drape",
+        "Seed of Unreason",
+        "Kaldorei Resistance Leggings",
+        "Shawl of the Seventh Vision",
+        "Gloves of Unbound Thought",
+        "Dynastic Breastplate"
+       ]
+      },
+      {
+       "n": "Time-Lost Battalion",
+       "loot": [
+        "Rumination",
+        "Footwraps of the Fallen Watch",
+        "Belt of Endless Marches",
+        "Spiritbound Wristguards",
+        "Phantom Commander Cloak",
+        "Wraithfang Knives",
+        "Vaelorian's Clutches",
+        "Legionstriders",
+        "Legguards of the Last Stand",
+        "Basaltus' Seal",
+        "Moonscribe Trousers",
+        "Pauldrons of Zin-Azshari",
+        "Starcaller Cord"
+       ]
+      },
+      {
+       "n": "Sylvestris Dusksong",
+       "loot": [
+        "Eskhandar's Right Claw",
+        "Featherstorm Longbow",
+        "Stormwraith's Talon",
+        "Belt of Restorative Gales",
+        "Roostkeeper's Visage",
+        "Cuirass of the Broken Oath",
+        "Libram of the Wild Sky",
+        "Tempestwing Circlet",
+        "Dusksong Dungarees",
+        "Shockseed Amulet"
+       ]
+      }
+     ]
+    },
+    {
+     "n": "Southern Peaks",
+     "b": [
+      {
+       "n": "Anara Chillwind",
+       "loot": [
+        "Eventide Blade",
+        "Robe of Veiled Stars",
+        "Astral Bindings",
+        "Phasewalkers",
+        "Crown of the Crescent Hunt",
+        "Shattering Star Girdle",
+        "Prism of Duality",
+        "Wand of Pale Light",
+        "Moonstep Slippers",
+        "Starshaper Vestments",
+        "Starfall Leggings",
+        "Gauntlets of Lunar Resolve",
+        "Ring of Last Light",
+        "Moon Guard Warhelm"
+       ]
+      },
+      {
+       "n": "Elder Minderel",
+       "loot": [
+        "Frozen Shoulderpads",
+        "Cowl of Winter's Grace",
+        "Shroud of Vitality",
+        "Headdress of Enduring Faith",
+        "Leggings of the White Summit",
+        "Waistband of Ala'ro",
+        "Foreststalker Treads",
+        "Vest of Unshackled Beasts",
+        "Dreamsap Wristguards"
+       ]
+      },
+      {
+       "n": "Tracker Stillwind",
+       "loot": [
+        "Tome of Tranquilizing Shot",
+        "Wildweave Pants",
+        "Godhunter Grips",
+        "Cloak of the Unerring",
+        "Corrupted Boots of the Warden",
+        "Corrupted Boots of the Sentinel",
+        "Corrupted Boots of the Harbinger"
+       ]
+      }
+     ]
+    },
+    {
+     "n": "Back at the Rootspire",
+     "note": "Opens once the three wings are cleared.",
+     "b": [
+      {
+       "n": "Council of Thorns",
+       "loot": [
+        "Leggings of Ancient Council",
+        "Rootbinder's Boots"
+       ]
+      },
+      {
+       "n": "Nythus the Dreambound",
+       "loot": [
+        "Drake Root Pauldrons",
+        "Despair's End",
+        "Dreambound Husk",
+        "Gloves of Bitter Service",
+        "Sky-Shorn Bracers",
+        "Gorget of Remorse"
+       ]
+      },
+      {
+       "n": "The Wild King",
+       "loot": [
+        "Sorlandris, Branch of a Thousand Shapes",
+        "Corrupted Chestguard of the Warden",
+        "Corrupted Chestguard of the Sentinel",
+        "Corrupted Chestguard of the Harbinger",
+        "Darkened Apotheosis Signet"
+       ]
+      }
+     ]
+    }
+   ],
+   "unplaced": [
+    "Bulwark of Lost Seasons"
+   ],
+   "notes": [
+    "Loot comes from raid logs gathered by timesaver.gg since the raid opened. Drop chances aren't known yet.",
+    "The Corrupted tier pieces are class tokens for three sets: Warden (hunter, mage, druid), Sentinel (paladin, rogue, priest) and Harbinger (warrior, shaman, warlock)."
+   ],
+   "unconfirmed": [
+    "Which boss drops Bulwark of Lost Seasons (seen in two raid logs).",
+    "Where the head, hands and legs tier tokens drop. They're only in the game files so far.",
+    "The legendary, Taldramir, the Whispering Wood: Wowhead names it, but it isn't in the item data yet."
+   ],
+   "sources": [
+    [
+     "Wowhead raids overview",
+     "https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations"
+    ],
+    [
+     "Wowhead raid news",
+     "https://www.wowhead.com/forever/news/learn-more-about-the-wow-forever-raids-and-attunements-383508"
+    ],
+    [
+     "Warcraft Tavern Hyjal Summit guide",
+     "https://www.warcrafttavern.com/forever/guides/hyjal-summit/"
+    ],
+    [
+     "timesaver.gg Hyjal Summit loot",
+     "https://timesaver.gg/tools/wow-forever/bis/raids/hyjal-summit"
+    ]
+   ]
+  },
+  {
+   "n": "The Barrow Deeps",
+   "size": 10,
+   "level": 60,
+   "lockout": "Weekly",
+   "opened": "December 9, 2026",
+   "where": "Entrances in Mount Hyjal (around 70, 62) and Winterspring (Ruins of Kel'Theril, around 51, 47), and a portal in Blackmaw Hold behind Varrox Bleakhoof.",
+   "unlock": {
+    "kind": "partial",
+    "text": "The first five bosses are open to anyone at 60. The last three are behind the Vord'anaar Prison door, which needs the Brooch of the Wardens.",
+    "steps": [
+     {
+      "n": "Collect five Corrupted Shards",
+      "who": "One from each of the first five bosses",
+      "where": "Chillhowl, Khalith the Dreadspinner, Amethrax, Elder Tangleclaw, Well of Sorrow"
+     },
+     {
+      "n": "Earn reputation with The Watchers",
+      "who": "Nelanna Keeneye, the quartermaster",
+      "where": "Winterspring, 52.8, 40.4, west of Everlook on Lake Kel'Theril"
+     },
+     {
+      "n": "Make the Brooch of the Wardens",
+      "who": "Not known yet",
+      "where": "Not known yet"
+     },
+     {
+      "n": "Open the Vord'anaar Prison door",
+      "who": "Brooch of the Wardens",
+      "where": "Inside the raid, after the first five bosses"
+     }
+    ]
+   },
+   "wings": [
+    {
+     "n": "Open to everyone",
+     "b": [
+      {
+       "n": "Chillhowl",
+       "loot": [
+        "Eskhandar's Pelt",
+        "Deepscar Knucklebreaker",
+        "Auroral Epaulets",
+        "Legguards of Bitter Cold",
+        "Crown of the Hollow Queen",
+        "Winterhide Cinch",
+        "Snowrunners",
+        "Deepwell Armguards",
+        "Crystalstring Hornbow",
+        "Chillhowl's Dominion"
+       ]
+      },
+      {
+       "n": "Elder Tangleclaw",
+       "loot": [
+        "The Tangleclaw",
+        "Blackmaw Chopper",
+        "Hands of the Ancestors",
+        "Greatbear Legguards",
+        "Crown of the Blackmaw",
+        "Earthshaker Sabatons",
+        "Omenfur Pelt",
+        "Totem of Elders",
+        "Warbelt of the Wildlord"
+       ]
+      },
+      {
+       "n": "Khalith the Dreadspinner",
+       "loot": [
+        "Webwoven Sash",
+        "Twin Fang Mantle",
+        "Gallowsbough",
+        "Dreadspun Legwraps",
+        "Scarletfang Vest",
+        "Venomclasp Gauntlets",
+        "The Hanging Thread",
+        "Gravesilk Mantle",
+        "Broodweaver's Sabatons"
+       ]
+      },
+      {
+       "n": "Well of Sorrow",
+       "loot": [
+        "Hexcalibur",
+        "Purified Loop",
+        "Breastplate of the Drowned Moon",
+        "Riptide Pendant"
+       ]
+      },
+      {
+       "n": "Amethrax",
+       "loot": [
+        "Strataspike",
+        "Crystalline Rampart",
+        "Garb of Endless Gleam",
+        "Cabochon-Stitched Leggings",
+        "Crystalheart Skullcap",
+        "Gemcutter's Grips",
+        "Pulsewalker Boots",
+        "Ring of Violet Diamonds",
+        "Vambraces of Echoing Stone"
+       ]
+      }
+     ]
+    },
+    {
+     "n": "Behind the Vord'anaar Prison door",
+     "note": "Needs the Brooch of the Wardens.",
+     "b": [
+      {
+       "n": "Del'lynar Songwood",
+       "loot": []
+      },
+      {
+       "n": "Ravus and Darlissa",
+       "loot": []
+      },
+      {
+       "n": "Sonya Darkhollow",
+       "loot": []
+      }
+     ]
+    }
+   ],
+   "unplaced": [
+    "Schematic: Force Reactive Disk",
+    "Barrow Bastion",
+    "Rootsilk Cuffs",
+    "Ring of Feral Hunger"
+   ],
+   "rep": {
+    "faction": "The Watchers",
+    "notes": [
+     "Raid trash gives reputation up to Friendly.",
+     "Unsullied Owl Statuettes from trash give 1,500 each when handed in.",
+     "The first five bosses give 770 each."
+    ]
+   },
+   "notes": [
+    "Loot comes from raid logs gathered by timesaver.gg since the raid opened. Drop chances aren't known yet.",
+    "The Watchers rings come in four tiers, from Friendly to Exalted."
+   ],
+   "unconfirmed": [
+    "What Watchers standing the brooch needs. The only official word is \"enough reputation\". Some guides guess Honored from a quest item's tooltip.",
+    "Where the brooch is made and who makes it.",
+    "Whether one brooch opens the door for the whole raid.",
+    "What the last three bosses drop. Nothing has shown up in logs yet.",
+    "Which bosses drop the four items listed without one, and the head, hands and legs tier tokens."
+   ],
+   "sources": [
+    [
+     "Wowhead raids overview",
+     "https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations"
+    ],
+    [
+     "Warcraft Tavern Barrow Deeps guide",
+     "https://www.warcrafttavern.com/forever/guides/barrow-deeps/"
+    ],
+    [
+     "timesaver.gg Barrow Deeps loot",
+     "https://timesaver.gg/tools/wow-forever/bis/raids/barrow-deeps"
+    ],
+    [
+     "Gamingcy Brooch of the Wardens guide",
+     "https://gamingcy.com/blog/wow-forever-brooch-of-the-wardens-guide"
+    ],
+    [
+     "Method Watchers reputation guide",
+     "https://www.method.gg/wow-forever/the-watchers-reputation-guide-and-all-reputation-rewards-in-wow-forever"
+    ]
+   ]
+  },
+  {
+   "n": "Onyxia's Lair",
+   "size": 40,
+   "level": 60,
+   "lockout": "Weekly",
+   "opened": "December 9, 2026",
+   "where": "Wyrmbog, Dustwallow Marsh (around 56, 71).",
+   "unlock": {
+    "kind": "attune",
+    "text": "Every raider needs a Drakefire Amulet in their bags to enter. The amulet is the end of a long quest chain that runs through Blackrock Depths and Upper Blackrock Spire.",
+    "Alliance": [
+     {
+      "n": "Dragonkin Menace",
+      "who": "Helendis Riverhorn",
+      "where": "Morgan's Vigil, Burning Steppes"
+     },
+     {
+      "n": "The True Masters",
+      "who": "Marshal Maxwell",
+      "where": "Morgan's Vigil, Burning Steppes. A run of talk quests that ends at Marshal Windsor."
+     },
+     {
+      "n": "Abandoned Hope, A Crumpled Up Note, A Shred of Hope, Jail Break!",
+      "who": "Marshal Windsor",
+      "where": "Blackrock Depths. Free Windsor from the prison."
+     },
+     {
+      "n": "Stormwind Rendezvous, The Great Masquerade, The Dragon's Eye",
+      "who": "Marshal Windsor, Highlord Bolvar Fordragon",
+      "where": "Stormwind"
+     },
+     {
+      "n": "Blood of the Black Dragon Champion",
+      "who": "General Drakkisath",
+      "where": "Upper Blackrock Spire"
+     },
+     {
+      "n": "Drakefire Amulet",
+      "who": "Turn in the blood",
+      "where": "The amulet goes in your bags."
+     }
+    ],
+    "Horde": [
+     {
+      "n": "Blood and Thunder, Warlord's Command",
+      "who": "Warlord Goretooth",
+      "where": "Kargath, Badlands. Lower Blackrock Spire for the orders."
+     },
+     {
+      "n": "Eitrigg's Wisdom, For the Horde!, What the Wind Carries",
+      "who": "Eitrigg and Thrall",
+      "where": "Orgrimmar"
+     },
+     {
+      "n": "The Champion of the Horde, The Testament of Rexxar",
+      "who": "Rexxar, then Myranda the Hag",
+      "where": "Desolace, then Western Plaguelands"
+     },
+     {
+      "n": "Oculus Illusions",
+      "who": "Myranda the Hag",
+      "where": "Western Plaguelands"
+     },
+     {
+      "n": "Emberstrife",
+      "who": "Emberstrife",
+      "where": "Wyrmbog, Dustwallow Marsh"
+     },
+     {
+      "n": "The Test of Skulls (four parts)",
+      "who": "Emberstrife",
+      "where": "Scryer, Somnus, Chronalis and Axtroz"
+     },
+     {
+      "n": "Ascension...",
+      "who": "Emberstrife",
+      "where": "Gives the Dull Drakefire Amulet"
+     },
+     {
+      "n": "Blood of the Black Dragon Champion",
+      "who": "General Drakkisath",
+      "where": "Upper Blackrock Spire"
+     },
+     {
+      "n": "Drakefire Amulet",
+      "who": "Turn in the blood",
+      "where": "The amulet goes in your bags."
+     }
+    ]
+   },
+   "wings": [
+    {
+     "n": "The lair",
+     "b": [
+      {
+       "n": "Onyxia",
+       "zone": true
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Onyxia's loot is in the WoWSims item data with Wowhead drop chances where they exist."
+   ],
+   "unconfirmed": [
+    "Whether Forever changed any step of the attunement chain. Guides list 16 quests for Alliance and 15 for Horde, the same chain as Classic."
+   ],
+   "sources": [
+    [
+     "Wowhead raids overview",
+     "https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations"
+    ],
+    [
+     "Wowhead raid and attunement news",
+     "https://www.wowhead.com/forever/news/learn-more-about-the-wow-forever-raids-and-attunements-383508"
+    ]
+   ]
+  }
+ ]
+}

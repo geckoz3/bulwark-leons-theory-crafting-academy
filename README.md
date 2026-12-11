@@ -31,6 +31,8 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
 - Mark a dungeon cleared and it stays hidden until the daily reset.
 - The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
+- The Raids page covers the three WoW: Forever raids (Hyjal Summit, The Barrow Deeps, Onyxia's Lair): how to get in,
+  every boss by wing with the loot seen in raid logs, The Watchers' rings, and what isn't confirmed yet.
 - The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
   tick themselves. Other dungeon sets lists every other level 50-60 dungeon set the same way.
 - The Pre-Raid .5 page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
@@ -185,7 +187,7 @@ character.
 The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over the sidebar's headers in their order,
 **Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets) and
+**Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets, Raids) and
 **Tools** (Stat weights, WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
@@ -266,6 +268,25 @@ and **Have** if you own or wear it. **Usable by me** hides what your class can't
 **Goal picks** keeps only BiS, ranked and planned items. **Farm** adds an item to your farm list. Random-suffix items
 are one row; the rank is for the suffix that suits your goal best. Raid items aren't ranked for goals, so they carry
 only Plan and Have. Some loot has no boss in the data and sits under Trash, or under the dungeon without a wing.
+
+### Raids
+
+The three WoW: Forever raids that opened December 9, 2026: **Hyjal Summit** (20 players, 13 bosses), **The Barrow
+Deeps** (10 players, 8 bosses) and **Onyxia's Lair** (40 players). Each has a weekly lockout. Pick one on the left.
+
+- **How to get in:** where the raid is and what unlocks it. Hyjal Summit is open to every level 60. The Barrow Deeps
+  opens its first five bosses to everyone; the last three sit behind the Vord'anaar Prison door, which needs the Brooch
+  of the Wardens (five Corrupted Shards and Watchers reputation). Onyxia's Lair needs the Drakefire Amulet; the page
+  shows your faction's quest chain, and **Horde chain** or **Alliance chain** shows the other.
+- **Bosses and loot:** every boss by wing, with the loot seen in raid logs, marked **Plan** and **Have** like the
+  Dungeons page (raid items aren't ranked for goals). Tier tokens are listed by name. **Usable by me** hides what your
+  class can't use; **Farm** adds an item to your farm list.
+- **The Watchers reputation** (The Barrow Deeps): how it's earned and the sixteen rings its quartermaster sells.
+- **Notes**, **Not confirmed yet** and **Sources**: what no source has settled is kept apart, and a click on a source
+  puts its address in a box to copy.
+
+The raids' loot and bosses come from `tools/raids.json` (sources and open questions in
+[`docs/research/raids.md`](docs/research/raids.md)). Drop chances aren't known yet. `/lab raids` opens the page.
 
 ### Stat weights
 
@@ -474,6 +495,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab talents` | Open Talents |
 | `/lab farm` | Open Farm |
 | `/lab dungeons` (or `loot`) | Open Dungeons |
+| `/lab raids` (or `raid`) | Open Raids |
 | `/lab weights` | Open Stat weights |
 | `/lab sims` | Open WoWSims data (the raw sim numbers and the math) |
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |

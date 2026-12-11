@@ -11,6 +11,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   listed in `tools/spells.json` (the stat sheet's heals and damage spells).
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
+- `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by
+  name (from raid logs), what isn't confirmed and the sources. `build_items.py` gives each named item its raid and boss
+  as a drop source and the raid flag; `build_addon_data.py` writes it into `Data.lua` as `raids`. Sources and open
+  questions: `docs/research/raids.md`. Update both when a source confirms something.
 - `tools/classes.json` (from `tools/build_classes.py`, WoWSims Forever's class rules) says what each class can wear and wield.
   Items carry their class list (`c`), weapon type and hands (`wt`, `h`) and ranged type (`rt`); `NS.canUse` in `Core.lua`
   filters by your class and `build_addon_data.py`'s `can_use` mirrors it for the built ranks.
