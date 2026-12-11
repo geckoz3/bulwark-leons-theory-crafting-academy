@@ -33,10 +33,13 @@ Each level the enemy has over you: −0.2% each to your miss, dodge, parry and b
 | Agility | `ag` | 2 armor; Paladin 19.8 per 1% crit and 19.8 per 1% dodge | `GetCritChanceFromStat(2, n)`, `GetDodgeChanceFromAttribute()` (both fractions) | Rogue 29.0 / 14.5, Hunter 52.9 / 26.5 |
 | Intellect | `in` | first 20: 1 mana; then 15; Paladin 59.9 per 1% spell crit | `GetSpellCritChanceFromStat(4, n)` (fraction) | some guides say 54: Classic's formula, not Forever's table |
 | Spirit | `sv` | mana and health regen out of the five-second rule | `GetManaRegenFromSpirit()`, `GetHealthRegenFromSpirit()` (per second; standing = 0.75 × sitting) | Forever's formula changes at 50 Spirit |
-| Spell damage | `sp`, holy `hd` | — | `GetSpellBonusDamage(2)` | |
+| Spell damage | `sp`, holy `hd`, arcane `ad`, fire `fd`, frost `frd`, nature `nd`, shadow `shd` | — | `GetSpellBonusDamage(2)` (school 2 holy … 7 arcane) | a school's damage adds to `sp` for that school only |
+| Spell penetration | `spn` | lowers the target's resistance by that much | — | |
 | Healing | `hl` | — | `GetSpellBonusHealing()` | |
 | Mana per 5 | `mp` | — | `GetManaRegen()` → resting, casting (per second) | item key is `mp`; `h5` is health per 5 |
-| Attack power | `ap` | 14 AP = 1 DPS | `UnitAttackPower("player")` | |
+| Attack power | `ap` | 14 AP = 1 DPS | `UnitAttackPower("player")` | `ap` counts for melee and ranged; `rap` is ranged-only attack power, `fap` feral attack power (cat and bear forms) |
+| Weapon DPS | `dps`, `odps`, `rdps` | the weapon's (min + max) / 2 / speed | `GetItemStats` `ITEM_MOD_DAMAGE_PER_SECOND_SHORT` | items carry `dps` (melee) or `rdps` (ranged); goals weight `dps` in the main hand, `odps` in the off hand |
+| Percent bonuses | `rhi` ranged hit, `scr` spell crit, `fsk` feral combat skill | as written on the item | — | WoWSims' pseudo stats; an item's "+1% crit" (melee or ranged) goes to `cr` |
 | Resistance | `rF rN rR rS rA` | boss average resisted = R / (5 × 63) × 75%, at most 75% | `UnitResistance("player", 2..6)` | |
 
 ## Other live calls the sheet uses

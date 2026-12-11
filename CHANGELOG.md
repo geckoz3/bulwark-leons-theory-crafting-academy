@@ -13,6 +13,15 @@
 - The off-hand and ranged slots are named for your class (Shield, Off hand, Libram, Totem, Idol, Ranged), and only
   paladins start with the Protection starter plan.
 - Custom's switch is now "best armor only" (was "plate only").
+- Item data now carries weapon DPS (main hand, off hand and ranged), haste, arcane, fire, frost, nature and shadow
+  damage, spell penetration, ranged-only and feral attack power, and the percent bonuses WoWSims keeps apart (ranged
+  hit, spell crit, Blackhand's Breadth's crit, feral combat skill). Same 3,749 items; no stat on an item changed.
+- Stat weights has a row for each of those (the list scrolls), and Pawn strings import them.
+- Retribution weights now count main hand DPS, haste and spell penetration (WoWSims Forever's presets), and Threat
+  counts haste and main hand DPS (the same WoWSims run as its other weights). Ret's best main hand is now a two-hander.
+- BiS list: the hands show the better of a two-hander alone or a one-hander with an off hand (the off hand stays empty
+  under a two-hander); a class that dual wields can get a weapon in the off hand; ring 2 and trinket 2 are never the
+  same item as ring 1 and trinket 1.
 
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and

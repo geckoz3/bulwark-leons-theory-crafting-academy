@@ -49,7 +49,10 @@ def users(x):
     return out
 def usable(x): return bool(users(x))
 SLOT = {1:'head',2:'neck',3:'shoulder',4:'back',5:'chest',6:'wrist',7:'hands',8:'waist',9:'legs',10:'feet',11:'finger',12:'trinket'}
-MAP = {0:'sr',1:'ag',2:'st',3:'in',4:'hl',5:'sp',9:'hd',13:'sv',14:'ap',27:'ar',28:'ba',29:'hp',31:'mp',24:'bv',22:'df',32:'rA',33:'rF',34:'rR',35:'rN',36:'rS',39:'h5'}
+# WoWSims stat ids (proto/common.proto) -> item keys. Points stay points; ratings become percent at level 60.
+# School damage: 6 arcane, 7 fire, 8 frost, 9 holy, 10 nature, 11 shadow; 12 spell penetration; 16 feral attack power.
+MAP = {0:'sr',1:'ag',2:'st',3:'in',4:'hl',5:'sp',6:'ad',7:'fd',8:'frd',9:'hd',10:'nd',11:'shd',12:'spn',13:'sv',14:'ap',16:'fap',
+       27:'ar',28:'ba',29:'hp',31:'mp',24:'bv',22:'df',32:'rA',33:'rF',34:'rR',35:'rN',36:'rS',39:'h5'}
 RATE = {17:('hi',10),18:('cr',14),21:('ex',10),23:('bl',5),25:('dg',12),26:('pa',15),19:('hs',10)}
 def stats_of(raw):
     s = {}
@@ -57,6 +60,19 @@ def stats_of(raw):
         k = int(k)
         if k in MAP and v: s[MAP[k]] = round(v)
         elif k in RATE and v: key, r = RATE[k]; s[key] = round(v / r, 2)
+    # ranged attack power: generic attack power carries both 14 and 15, so only what 15 adds past 14 is ranged-only
+    rap = round(raw.get('15', raw.get(15, 0)) or 0) - round(raw.get('14', raw.get(14, 0)) or 0)
+    if rap > 0: s['rap'] = rap
+    return s
+# percent bonuses WoWSims keeps apart (pseudoStats): melee or ranged crit, spell crit, ranged hit, feral combat skill
+def pseudo_of(ps):
+    s = {}
+    if not ps: return s
+    g = lambda i: ps[i] if i < len(ps) else 0
+    if max(g(14), g(25)): s['cr'] = max(g(14), g(25))
+    if g(15): s['scr'] = g(15)
+    if g(24): s['rhi'] = g(24)
+    if g(37): s['fsk'] = g(37)
     return s
 dropzones = collections.Counter()
 DROPS = json.load(open(os.path.join(HERE, 'drops.json')))
@@ -126,6 +142,10 @@ for x in d['items']:
     if not keep and not (x.get('quality', 0) >= 3 or (x.get('quality') == 2 and x['type'] in (12, 14))): continue
     USERS[x['id']] = users(x)
     base = stats_of(so.get('stats', {}))
+    for k, v in pseudo_of(x.get('pseudoStats') or so.get('pseudoStats')).items(): base[k] = round(base.get(k, 0) + v, 2)
+    # weapon damage per second: melee weapons (not shields or held-in-off-hand items) and ranged weapons
+    if x['type'] in (13, 14) and so.get('weaponDamageMin') and x.get('weaponSpeed') and x.get('weaponType') not in (5, 7):
+        base['rdps' if x['type'] == 14 else 'dps'] = round((so['weaponDamageMin'] + so['weaponDamageMax']) / 2 / x['weaponSpeed'], 1)
     if x.get('randomSuffixOptions'):
         rp = so.get('randPropPoints', 0)
         for sid in x['randomSuffixOptions']:

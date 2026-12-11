@@ -83,11 +83,13 @@
         "dg": 2.497,
         "ar": 0.059,
         "hp": 0.067,
-        "in": 0.25
+        "in": 0.25,
+        "hs": 9.73,
+        "dps": 2.97
       },
       "hit": 8.082,
       "defAfter": 0.1,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0",
+      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0; haste and main hand DPS added 2026-12-10 from the same run",
       "spec": "protection"
     },
     "custom": {
@@ -124,7 +126,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "DPS",
-      "desc": "Two-handed melee damage, Unsealed Wrath build. Weights simmed by WoWSims Forever (pre-raid set, attack power = 1, MIT): hit to the cap, expertise to 6.5%, crit, Strength, spell damage.",
+      "desc": "Two-handed melee damage, Unsealed Wrath build. Weights simmed by WoWSims Forever (pre-raid set, attack power = 1, MIT): weapon DPS first, then hit to the cap, expertise to 6.5%, haste, crit, Strength, spell damage.",
       "w": {
         "sr": 2.4,
         "ag": 1.91,
@@ -134,11 +136,14 @@
         "ap": 1,
         "cr": 38.36,
         "ex": 54.5,
-        "mp": 0.01
+        "mp": 0.01,
+        "hs": 35.3,
+        "dps": 14.14,
+        "spn": 0.66
       },
       "hit": 77.6,
       "defAfter": 0,
-      "source": "WoWSims Forever ui/specs/paladin/retribution/presets.ts, UnsealedWrathEpWeights (per rating point; hit x10, crit x14, expertise x10 to per 1%)",
+      "source": "WoWSims Forever ui/specs/paladin/retribution/presets.ts, UnsealedWrathEpWeights (per rating point; hit x10, crit x14, haste and expertise x10 to per 1%; main hand DPS and spell penetration as they are)",
       "wowsims": {
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
@@ -161,11 +166,14 @@
         "ap": 1,
         "cr": 42.0,
         "ex": 48.1,
-        "mp": 0.01
+        "mp": 0.01,
+        "hs": 27.3,
+        "dps": 14.02,
+        "spn": 0.84
       },
       "hit": 72.3,
       "defAfter": 0,
-      "source": "WoWSims Forever ui/specs/paladin/retribution/presets.ts, HolyShockEpWeights (per rating point; hit x10, crit x14, expertise x10 to per 1%)",
+      "source": "WoWSims Forever ui/specs/paladin/retribution/presets.ts, HolyShockEpWeights (per rating point; hit x10, crit x14, haste and expertise x10 to per 1%; main hand DPS and spell penetration as they are)",
       "wowsims": {
         "spec": "paladin/retribution",
         "preset": "Holy Shock"

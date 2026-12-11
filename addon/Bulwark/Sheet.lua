@@ -886,7 +886,7 @@ end
 -- Every goal's weights, editable. Edits re-rank every item at once (the planner, the tooltips).
 -- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string.
 -- rating per 1% at level 60, to show each weight per rating point too
-local RPER = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5}
+local RPER = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5, hs = 10, rhi = 10, scr = 14}
 function NS.makeWeightsPage(K, P, W0, H0)
   local C, W, D = K.C, NS.W, NS.D
   local o = {sel = "custom"}
@@ -925,7 +925,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local rs = K.text(right, 10, C.mute); rs:SetPoint("TOPLEFT", rt, "BOTTOMLEFT", 1, -2)
   local rd = K.text(right, 11, C.mute); rd:SetPoint("TOPLEFT", 16, -62); rd:SetWidth(RW - 32); rd:SetWordWrap(true)
   local hd = K.text(right, 10, C.mute); hd:SetPoint("TOPLEFT", 16, -96); hd:SetText("STAT")
-  local colW = (RW - 32 - 16) / 2
+  -- the stats scroll in two columns; twelve rows show at once
+  local colW = (RW - 32 - 10 - 16) / 2
   local hd2 = K.text(right, 10, C.mute); hd2:SetPoint("TOPLEFT", 16 + colW + 16, -96); hd2:SetText("STAT")
   for _, x in ipairs({16 + colW - 96, 16 + colW + 16 + colW - 96}) do
     local a = K.text(right, 10, C.mute); a:SetPoint("TOPLEFT", x, -96); a:SetText("WEIGHT")
@@ -933,10 +934,14 @@ function NS.makeWeightsPage(K, P, W0, H0)
   end
   local rows = {}
   local perCol = math.ceil(#W.STATS / 2)
+  local shown = math.min(perCol, 12)
+  local list, body = K.scroller(right, RW - 32, shown * 23)
+  list:SetPoint("TOPLEFT", 16, -114)
+  list:SetContentHeight(perCol * 23)
   for i, st in ipairs(W.STATS) do
     local col, rr = math.floor((i - 1) / perCol), (i - 1) % perCol
-    local x, y = 16 + col * (colW + 16), -114 - rr * 23
-    local r = CreateFrame("Frame", nil, right); r:SetSize(colW, 21); r:SetPoint("TOPLEFT", x, y)
+    local x, y = col * (colW + 16), -rr * 23
+    local r = CreateFrame("Frame", nil, body); r:SetSize(colW, 21); r:SetPoint("TOPLEFT", x, y)
     r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
     r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 6, 0)
     r.l:SetText(st[2] .. (st[3] and ("  |cff8a8a8a" .. st[3] .. "|r") or ""))
@@ -958,14 +963,19 @@ function NS.makeWeightsPage(K, P, W0, H0)
     e:SetScript("OnEditFocusLost", apply)
     e:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
     e:SetScript("OnTabPressed", function(self) self:ClearFocus(); local nx = rows[i + 1] or rows[1]; nx.e:SetFocus() end)
+    -- keep the box you're typing in on screen
+    e:SetScript("OnEditFocusGained", function()
+      local top, cur = rr * 23, list:GetVerticalScroll() or 0
+      if top < cur then list:SetVerticalScroll(top) elseif top + 23 > cur + shown * 23 then list:SetVerticalScroll(top + 23 - shown * 23) end
+    end)
     r.e = e
     r.l:SetPoint("RIGHT", e, "LEFT", -4, 0); r.l:SetJustifyH("LEFT"); r.l:SetWordWrap(false)
     r.d = K.text(r, 10, C.mute); r.d:SetPoint("RIGHT", -4, 0); r.d:SetJustifyH("RIGHT")
     rows[i] = r
   end
-  local by = -114 - perCol * 23 - 10
+  local by = -114 - shown * 23 - 10
   local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
-  note:SetText("Hit, crit, expertise, dodge, parry and block are per 1%, as items show them in Forever. Each goal's scale is its own: only the ratios inside a goal matter. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
+  note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%, as items show them in Forever; weapon DPS is per 1 damage per second. Each goal's scale is its own: only the ratios inside a goal matter. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
   local btnY = by - 52
   local bExp = K.button(right, "Export", 110, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY)
   local bImp = K.button(right, "Import", 110, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 8, 0)

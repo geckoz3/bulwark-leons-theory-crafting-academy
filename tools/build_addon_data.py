@@ -70,10 +70,12 @@ def goal_class(g):
     return cls if cls in CLASSES else "PALADIN"
 
 
-def goal(g, s):
+def goal(g, s, slot=None):
     if g in GOALS:
         G = GOALS[g]
-        v = sum(w * s.get(k, 0) for k, w in G["w"].items())
+        # Core.lua's W.score: weapon DPS counts at the off-hand weight ("odps") for an off-hand item
+        v = sum(w * s.get(k, 0) for k, w in G["w"].items() if k not in ("dps", "odps"))
+        v += G["w"].get("odps" if slot == "oh" else "dps", 0) * s.get("dps", 0)
         v += G["hit"] * s.get("hi", 0)
         # tank goals hold the Defense cap, so Defense counts towards them
         v += s.get("df", 0) * (G.get("defToCap", 1.0) if G["keepDef"] else G["defAfter"])
@@ -142,7 +144,7 @@ for g in tuple(GOALS) + ("avoid",):
         if ok(r, goal_class(g), role == "tank", role):
             by.setdefault(r["s"], []).append(r)
     for slot, lst in by.items():
-        lst.sort(key=lambda r: (-goal(g, r["st"]), -r["st"].get("df", 0)))
+        lst.sort(key=lambda r: (-goal(g, r["st"], r["s"]), -r["st"].get("df", 0)))
         for n, r in enumerate(lst[:15], 1):
             ranks.setdefault(key(r), {})[g] = n
 

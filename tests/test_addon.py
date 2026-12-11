@@ -376,6 +376,56 @@ check("every class's items: a mage ranks no plate, libram or shield; a druid tan
       r[0] == 0 and r[2] > 50 and r[3] > 50 and r[4] > 50, str(r))
 check("Retribution ranks two-handers", r[5] > 0, str(r))
 check("a wand is a mage's, not a paladin's", r[6] == 1, str(r))
+# 7b. stats the item data used to leave out, and the BiS list's hands, rings and trinkets
+r = L.execute("""local NS = ...
+local I = NS.I
+local bow, staff, bb, eye, tg = I["18323"].st, I["944"].st, I["13965"].st, I["13968"].st, I["13255"].st
+return bow.rdps, staff.dps, staff.fd, staff.spn, bb.cr, eye.scr, tg.rhi, I["18508"].st.rap""", ns)
+check("items carry weapon DPS, school damage, spell penetration, ranged AP and percent bonuses",
+      abs(r[0] - 29.8) < 0.05 and r[1] > 40 and r[2] == 100 and r[3] == 8 and r[4] == 1 and r[5] == 1 and r[6] == 3 and r[7] == 41, str(r))
+r = L.execute("""local NS = ...
+local W, I, out = NS.W, NS.I, {}
+local function bis(cls, g, w)
+  UnitClass = function() return cls, cls end
+  NS.DB().weights = {}
+  if w then W.setAll(g, w) end
+  local b = W.bis(g)
+  local mh, oh = b.mh and I[b.mh.key], b.oh and I[b.oh.key]
+  if mh and mh.h == 4 and oh then table.insert(out, cls .. " " .. g .. ": two-hander with " .. oh.n) end
+  if b.twoHand and oh then table.insert(out, cls .. " " .. g .. ": twoHand with an off hand") end
+  for _, p in ipairs({{"finger1", "finger2"}, {"trinket1", "trinket2"}}) do
+    local x, y = b[p[1]], b[p[2]]
+    if x and y and I[x.key].id == I[y.key].id then table.insert(out, cls .. " " .. g .. ": " .. I[x.key].n .. " twice") end
+  end
+  return b, mh, oh
+end
+local _, retMH, retOH = bis("PALADIN", "ret")
+local _, rMH, rOH = bis("ROGUE", "custom", {ag = 1, ap = 0.5, dps = 10, odps = 5, hi = 10})
+local _, wMH, wOH = bis("WARRIOR", "custom", {sr = 1, ap = 0.5, dps = 2, odps = 6, hi = 10})
+local _, cMH, cOH = bis("MAGE", "custom", {sp = 1, fd = 1, ["in"] = 0.4})
+local _, hMH = bis("PALADIN", "holy")
+NS.DB().weights = {}
+UnitClass = function() return "Paladin", "PALADIN" end
+return #out, out[1] or "", retMH and retMH.h or 0, retOH and 1 or 0, rOH and rOH.st.dps and 1 or 0, rMH and rMH.h or 0,
+  wOH and wOH.st.dps and 1 or 0, (cMH and cMH.h == 4 and not cOH or cMH and cMH.h ~= 4) and 1 or 0, hMH and hMH.h or 0""", ns)
+check("BiS list: never a two-hander with an off hand, never one ring or trinket twice", r[0] == 0, str(r))
+check("BiS list: Retribution takes a two-hander and leaves the off hand empty", r[2] == 4 and r[3] == 0, str(r))
+check("BiS list: dual wielders put a weapon in the off hand", r[4] == 1 and r[5] in (1, 2) and r[6] == 1, str(r))
+check("BiS list: casters and healers get a sensible pair", r[7] == 1 and r[8] != 4, str(r))
+r = L.execute("""local NS = ...
+local w = NS.W.parse('( Pawn: v1: "T": HasteRating=2, MainHandDps=3, OffHandDps=1, RangedDps=2, FireSpellDamage=0.5, SpellPenetration=0.2 )')
+return w.hs, w.dps, w.odps, w.rdps, w.fd, w.spn, #NS.W.STATS""", ns)
+check("weights: Pawn strings carry haste, weapon DPS and school damage", r[0] == 20 and r[1] == 3 and r[2] == 1 and r[3] == 2 and r[4] == 0.5 and r[5] == 0.2 and r[6] >= 39, str(r))
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.DB().cfg.charView = "bis"
+for _, g in ipairs({"ret", "retshock", "threat", "holy", "custom"}) do NS.W.pick(g); NS.ui.open("char"); NS.ui.refresh() end
+NS.DB().cfg.charView = "top"
+NS.ui.open("weights"); NS.weightsPage.sel = "ret"; NS.weightsPage.draw()
+return #errs, errs[1] or ""
+""", ns)
+check("BiS list and Stat weights draw for every paladin goal", r[0] == 0, str(r))
 r = L.execute("""local NS = ...
 local a = NS.keyFromLink("|cffa335ee|Hitem:18469::::::::60:::::|h[Royal Seal of Eldre'Thalas]|h|r")
 local b = NS.keyFromLink("|cffa335ee|Hitem:18472::::::::60:::::|h[Royal Seal of Eldre'Thalas]|h|r")
