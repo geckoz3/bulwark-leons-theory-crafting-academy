@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.9.23 (2026-12-11)
+## 2.9.25 (2026-12-11)
 - **Enchanting** is a new page in the sidebar, right under Character (`/lab enchants`). It's laid out like Character,
   your model with every slot around it, with **Equipped** and **Theory**, but each slot shows its enchant: the one on
   it now, read from the game, or the one you planned.
@@ -14,6 +14,28 @@
 - **Best for every slot** plans the best enchant everywhere, and **Plan what I have on** copies the enchants you wear
   into your plan.
 - The game needs a full restart, not just a reload, to load the new page.
+
+## 2.9.24 (2026-12-11)
+- **Spec on Character**: Auto is now a checkbox on the Spec line instead of a button, and your class's three trees
+  fill the row. Ticked, the tree with the most talent points is your spec (it shows in gold). Clicking a tree picks it
+  and unticks Auto; unticking Auto keeps the tree it had found.
+- **Custom row under Spec**: your saved specs from Talents (New spec 1 and the rest) sit on their own row, up to four.
+  Click one to switch to it, with its talents, goals and gear plan, and click it again to go back to the spec the game
+  has active. **+ New** starts a saved spec with no talents and the gear you wear.
+- The Weights row moved down a little to make room, so the item list under it is a bit shorter.
+
+## 2.9.22 (2026-12-11)
+- **Class row:** your own class is its own button at the left of Character's Class row, always there. The other eight
+  classes sit to its right as class icons. They're locked (dimmed) while Sim is off; turn Sim on and click one to sim
+  that class: its specs, goals, the gear it can wear, Best and enchants. Each class keeps its own theory, as before.
+- **Characters row** (new, under Class): your character's name first, then the characters you saved, then **Save**.
+  With Sim on, Save keeps the sim on screen as a new character, named Mage 1, Paladin 1 and so on until you name it.
+  It keeps the class, spec, goal, items and enchants, and for your own class the talent spec picked on Talents. Sim
+  works for your own class too, so you can save more than one version of your own character.
+- Click a saved character to sim it; what you change while it's on is kept in it, like a custom sim. Right-click
+  renames it and shift-right-click deletes it. Saved characters show only on the Characters row, not on the Custom row.
+- **Sim off brings you back to your own class.** Logging in with Sim off does too, if you were planning for another
+  class before this version.
 
 ## 2.9.21 (2026-12-11)
 - **Fixed:** the stat sheet lost the sim's green and red changes. While Sim is on, the three headline tiles (Avoidance,

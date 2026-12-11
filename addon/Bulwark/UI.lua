@@ -496,7 +496,7 @@ end
 -- ---------------------------------------------------------------- Character
 navHeader("Theory Crafter")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
--- (2.9.23) Enchanting, right under Character (Enchanting.lua builds it; a new file needs a full restart)
+-- (2.9.25) Enchanting, right under Character (Enchanting.lua builds it; a new file needs a full restart)
 if NS.makeEnchantPage then
   local pen = addPage("enchanting", "Enchanting", "Interface\\Icons\\Trade_Engraving")
   NS.makeEnchantPage(kit, pen, MW, MH)
@@ -726,8 +726,8 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- the right panel's rows, top down: Sets, Sim (your custom sims on a Custom row under it), Class, Spec (under the
 -- class), Weights (the goal), then the slot. Sets, Sim and Custom carry their name at the left; each row from Class on
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
--- rows, TY everything from the slot on
-CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 130, 172, 150
+-- rows, TY everything from the slot on. (2.9.24) The Spec row has a Custom row under it, so Weights moved down 24.
+CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 156, 222, 200
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
@@ -1039,45 +1039,253 @@ do
 end
 -- your spec (auto from talent points, or picked), then that spec's goals
 local specBtns = {}
--- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
-CH.classBtn = button(right, "", 120, 20, true)
-CH.classBtn.t:SetFont(FONT, 10, "")
-CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY1)
-CH.classMenu = CreateFrame("Frame", nil, right)
-CH.classMenu:SetFrameStrata("DIALOG"); CH.classMenu:SetSize(150, 9 * 22 + 30); CH.classMenu:EnableMouse(true); CH.classMenu:Hide()
-CH.classMenu:SetPoint("TOPLEFT", CH.classBtn, "BOTTOMLEFT", 0, -2)
-do local bg = tex(CH.classMenu, "BACKGROUND", C.card2); bg:SetAllPoints(); border(CH.classMenu, C.line, 0.8) end
-do
-  local hd = text(CH.classMenu, 10, C.mute); hd:SetPoint("TOPLEFT", 8, -8); hd:SetText("PLAN FOR")
-  CH.classRows = {}
-  for i, cls in ipairs(NS.CLASSORDER) do
-    local b = button(CH.classMenu, NS.CLASSLABEL[cls], 134, 20)
-    b:SetPoint("TOPLEFT", 8, -24 - (i - 1) * 22)
-    b.cls = cls
-    b:SetScript("OnClick", function() CH.classMenu:Hide(); NS.setPlanClass(cls) end)
-    CH.classRows[i] = b
-  end
-end
-CH.classBtn:SetScript("OnClick", function()
-  if CH.classMenu:IsShown() then CH.classMenu:Hide() return end
-  local cur, real = NS.playerClass(), NS.realClass()
-  for _, b in ipairs(CH.classRows) do
-    b:SetLabel(NS.CLASSLABEL[b.cls] .. (b.cls == real and "  |cff8a8a8a(you)|r" or "")); b:SetOn(b.cls == cur)
-  end
-  CH.classMenu:Show()
+-- (2.9.22) the class row: your own class is its own button at the left, always there; the other eight sit to its
+-- right as class icons, locked while Sim is off and yours to pick while it's on (each class keeps its own theory).
+-- Under it, the Characters row: your character first, then the characters you saved with Save (a sim of any class,
+-- yours too), and Save itself.
+CH.CHY = -12 - CH.TY1 - 26
+CH.myClass = button(right, "", 92, 20, true)
+CH.myClass.t:SetFont(FONT, 10, "")
+CH.myClass:SetPoint("TOPLEFT", 14, -12 - CH.TY1)
+CH.myClass:SetScript("OnClick", function() NS.sim.useClass(NS.realClass()) end)
+CH.myClass:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(NS.CLASSLABEL[NS.realClass()] .. " (your class)")
+  GameTooltip:AddLine("Your own class: its specs, goals and the gear it can wear. With Sim on, the icons beside it sim another class.", 1, 1, 1, true)
+  GameTooltip:Show()
 end)
-CH.classBtn:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Plan for"); GameTooltip:AddLine("Plan and build for any class: its specs, goals, gear it can wear, BiS list and enchants. Each class keeps its own plan. The stat sheet and talent trees stay your character's.", 1, 1, 1, true); GameTooltip:Show() end)
-CH.classBtn:SetScript("OnLeave", hideTip)
-right:HookScript("OnHide", function() CH.classMenu:Hide() end)
-local sw = (RW - 28 - 6) / 4
-for i = 0, 3 do
+CH.myClass:SetScript("OnLeave", hideTip)
+CH.classIcons = {}
+for i, cls in ipairs(NS.CLASSORDER) do
+  local b = CreateFrame("Button", nil, right)
+  b:SetSize(26, 20)
+  b.bg = tex(b, "BACKGROUND", C.card2); b.bg:SetAllPoints()
+  border(b, C.line, 0.45)
+  b.hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.1); b.hl:SetAllPoints()
+  b.ic = b:CreateTexture(nil, "ARTWORK"); b.ic:SetSize(16, 16); b.ic:SetPoint("CENTER")
+  local tc = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[cls]
+  if tc then
+    b.ic:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"); b.ic:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+  else
+    b.ic:Hide()
+    b.t = text(b, 10, C.text); b.t:SetPoint("CENTER"); b.t:SetText(NS.CLASSLABEL[cls]:sub(1, 2))
+  end
+  b.cls = cls
+  b:SetScript("OnClick", function(self)
+    if not NS.sim.on() then NS.say("turn Sim on to sim another class."); return end
+    NS.sim.useClass(self.cls)
+  end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(NS.CLASSLABEL[self.cls])
+    if NS.sim.on() then GameTooltip:AddLine("Sim a " .. NS.CLASSLABEL[self.cls] .. ": its specs, goals, the gear it can wear and its BiS. Save keeps it as a character.", 1, 1, 1, true)
+    else GameTooltip:AddLine("Locked: turn Sim on to sim another class.", 1, 0.45, 0.45, true) end
+    GameTooltip:AddLine("The stat sheet and talent trees stay your character's.", 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", hideTip)
+  CH.classIcons[i] = b
+end
+CH.chLab = text(right, 10, C.mute); CH.chLab:SetPoint("TOPLEFT", 28, CH.CHY - 5); CH.chLab:SetText("CHARACTERS")
+CH.charBtns = {}
+CH.charSave = button(right, "Save", 44, 20)
+CH.charSave.t:SetFont(FONT, 10, "")
+CH.charSave:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, CH.CHY)
+CH.charSave:SetScript("OnClick", function()
+  if not NS.sim.on() then NS.say("turn Sim on, then Save keeps the sim as a character."); return end
+  local r = NS.sim.saveChar()
+  if r then NS.sim.askRename(r.id) end
+end)
+CH.charSave:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Save as a character")
+  GameTooltip:AddLine(NS.sim.on() and "Keeps the sim on screen as a new character: its class, spec, goal, items and enchants (and your talent spec, for your own class). Name it next."
+    or "Turn Sim on first: Save keeps a sim as a character.", 1, 1, 1, true)
+  GameTooltip:Show()
+end)
+CH.charSave:SetScript("OnLeave", hideTip)
+function CH.charBtn(i)
+  local b = CH.charBtns[i]
+  if b then return b end
+  b = button(right, "", 60, 20)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b.t:SetFont(FONT, 10, ""); b.t:ClearAllPoints(); b.t:SetPoint("LEFT", 4, 0); b.t:SetPoint("RIGHT", -4, 0); b.t:SetWordWrap(false)
+  b:SetScript("OnMouseDown", nil); b:SetScript("OnMouseUp", nil)
+  b:SetScript("OnClick", function(self, mb)
+    local r = self.rec
+    if not r then NS.sim.useClass(NS.realClass()); return end
+    if mb == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then NS.sim.delete(r.id)
+    elseif mb == "RightButton" then NS.sim.askRename(r.id)
+    elseif not NS.sim.on() then NS.say("turn Sim on to use " .. r.name .. ".")
+    else NS.sim.useChar(r.id) end
+  end)
+  b:SetScript("OnEnter", function(self)
+    local r = self.rec
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    if not r then
+      GameTooltip:SetText((UnitName and UnitName("player") or "You") .. " (your character)")
+      GameTooltip:AddLine("Your own character: your class, specs and gear.", 1, 1, 1, true)
+    else
+      GameTooltip:SetText(r.name)
+      GameTooltip:AddLine(string.format("A saved %s%s.", NS.CLASSLABEL[r.cls] or r.cls or "", r.goal and (" · " .. NS.sim.goalName(r.goal)) or ""), 1, 1, 1, true)
+      if not NS.sim.on() then GameTooltip:AddLine("Locked: turn Sim on to use it.", 1, 0.45, 0.45, true) end
+      GameTooltip:AddLine(" ")
+      GameTooltip:AddLine("Click: sim it. What you change while it's on is kept in it.", 0.6, 0.85, 1, true)
+      GameTooltip:AddLine("Right-click: rename it", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Shift-right-click: delete it", 0.6, 0.85, 1)
+    end
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", hideTip)
+  CH.charBtns[i] = b
+  return b
+end
+NS.__classIcons, NS.__charBtns, NS.__charSave, NS.__classMine = CH.classIcons, CH.charBtns, CH.charSave, CH.myClass
+-- the class row and Characters row, drawn with the rest of the right panel
+function CH.drawClassRow()
+  local real, pc, on = NS.realClass(), NS.playerClass(), NS.sim.on()
+  local act = NS.sim.active()
+  CH.myClass:SetLabel((NS.CLASSLABEL[real] or real) .. "  |cff8a8a8a(you)|r")
+  CH.myClass:SetOn(pc == real)
+  local x = 14 + 92 + 8
+  for _, b in ipairs(CH.classIcons) do
+    if b.cls == real then b:Hide()
+    else
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, -12 - CH.TY1); b:Show()
+      x = x + 26 + 3
+      local sel = pc == b.cls
+      b.bg:SetColorTexture(unpack(sel and {0.62, 0.25, 0.45, 1} or C.card2))
+      b.locked = not on
+      b:SetAlpha(on and 1 or 0.35)
+      if b.ic.SetDesaturated then b.ic:SetDesaturated(not on) end
+    end
+  end
+  -- your character, your saved characters, Save
+  local chars = NS.sim.chars()
+  local n = 1 + math.min(#chars, 4)
+  local x0, xr = 104, RW - 14 - 44 - 6
+  local w = math.min(90, math.floor((xr - x0 - (n - 1) * 3) / n))
+  for _, b in ipairs(CH.charBtns) do b:Hide() end
+  for i = 1, n do
+    local b = CH.charBtn(i)
+    local r = i > 1 and chars[i - 1] or false
+    b.rec = r
+    b:SetSize(w, 20); b:ClearAllPoints(); b:SetPoint("TOPLEFT", x0 + (i - 1) * (w + 3), CH.CHY)
+    if r then
+      b:SetLabel(r.name); b:SetOn(act == r)
+      b:SetAlpha(on and 1 or 0.45)
+    else
+      b:SetLabel(UnitName and UnitName("player") or "You")
+      b:SetOn(pc == real and not (act and act.char)); b:SetAlpha(1)
+    end
+    b:Show()
+  end
+  CH.charSave:SetAlpha(on and 1 or 0.45)
+end
+-- (2.9.24) the Spec row: the three trees, and Auto as a checkbox on the Spec header's line (ticked: the tree with the
+-- most points; a tree you click unticks it). Under it, the Custom row: your saved specs from Talents (New spec 1 and
+-- the rest) to switch to, and + New to start one.
+local function setSpecPick(v)
+  local cfg = NS.DB().cfg
+  cfg.spec = cfg.spec or {}
+  cfg.spec[NS.playerClass()] = v
+  if NS.specsChanged then NS.specsChanged() end
+  NS.refreshAll()
+end
+local sw = (RW - 28 - 4) / 3
+for i = 1, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 14 + i * (sw + 2), -12 - CH.TYS)
-  b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
-  b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
+  b:SetPoint("TOPLEFT", 14 + (i - 1) * (sw + 2), -12 - CH.TYS)
+  b:SetScript("OnClick", function() setSpecPick(i) end)
+  b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Use this spec"); GameTooltip:AddLine("Shows this spec's goals and stats, whatever your points say. Tick Auto to go back to your points.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
   specBtns[i] = b
+end
+CH.auto = CreateFrame("Button", nil, right)
+CH.auto:SetSize(64, 16)
+CH.auto:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -12 - CH.TYS + 15)
+CH.auto.box = CreateFrame("Frame", nil, CH.auto); CH.auto.box:SetSize(14, 14); CH.auto.box:SetPoint("LEFT", 0, 0)
+CH.auto.box.bg = tex(CH.auto.box, "BACKGROUND", C.card2); CH.auto.box.bg:SetAllPoints()
+border(CH.auto.box, C.line, 0.6)
+CH.auto.check = CH.auto.box:CreateTexture(nil, "OVERLAY"); CH.auto.check:SetAllPoints()
+CH.auto.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+CH.auto.t = text(CH.auto, 10, C.text); CH.auto.t:SetPoint("LEFT", CH.auto.box, "RIGHT", 4, 0); CH.auto.t:SetText("Auto")
+CH.auto.on = false
+CH.auto:SetScript("OnClick", function(self)
+  -- unticking keeps the tree Auto found, now picked by hand
+  if self.on then setSpecPick(NS.spec().index or 1) else setSpecPick(nil) end
+end)
+CH.auto:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Auto spec")
+  GameTooltip:AddLine("Ticked: the tree with the most talent points is your spec (it shows in gold). Click a tree to pick one by hand.", 1, 1, 1, true)
+  GameTooltip:Show()
+end)
+CH.auto:SetScript("OnLeave", hideTip)
+CH.CSY = -12 - CH.TYS - 26
+CH.csLab = text(right, 10, C.mute); CH.csLab:SetPoint("TOPLEFT", 28, CH.CSY - 4); CH.csLab:SetText("CUSTOM")
+CH.csNone = text(right, 11, C.mute); CH.csNone:SetPoint("TOPLEFT", 104, CH.CSY - 3); CH.csNone:SetPoint("RIGHT", right, "RIGHT", -64, 0)
+CH.csNone:SetJustifyH("LEFT"); CH.csNone:SetWordWrap(false)
+CH.csBtns = {}
+CH.csNew = button(right, "+ New", 44, 18)
+CH.csNew.t:SetFont(FONT, 10, "")
+CH.csNew:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, CH.CSY)
+CH.csNew:SetScript("OnClick", function()
+  if NS.playerClass() ~= NS.realClass() then NS.say("saved specs are your own class's: pick your class first."); return end
+  NS.newSpec(); NS.refreshAll()
+end)
+CH.csNew:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("New spec")
+  GameTooltip:AddLine("Starts a saved spec with no talents and the gear you wear. Spend its points on Talents.", 1, 1, 1, true)
+  GameTooltip:Show()
+end)
+CH.csNew:SetScript("OnLeave", hideTip)
+function CH.csBtn(i)
+  local b = CH.csBtns[i]
+  if b then return b end
+  b = button(right, "", 80, 18)
+  b.t:SetFont(FONT, 10, "")
+  b:SetScript("OnClick", function(self)
+    local e = self.spec
+    if not e then return end
+    if NS.selectedSpecId() == e.id then
+      -- clicking the spec you're on goes back to the spec the game has active
+      for _, g in ipairs((NS.specList())) do if g.kind == "game" and g.active then NS.selectSpec(g.id); return end end
+    else NS.selectSpec(e.id) end
+  end)
+  b:SetScript("OnEnter", function(self)
+    local e = self.spec
+    if not e then return end
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(e.name)
+    GameTooltip:AddLine(NS.specLine(e), 1, 0.82, 0)
+    GameTooltip:AddLine("Your saved spec from Talents: its talents, goals and gear plan. Click again to go back to your active spec.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", hideTip)
+  CH.csBtns[i] = b
+  return b
+end
+function CH.drawCustomSpecs()
+  for _, b in ipairs(CH.csBtns) do b:Hide() end
+  local mine = NS.playerClass() == NS.realClass()
+  local list = {}
+  if mine then for _, e in ipairs((NS.specList())) do if e.kind == "saved" then table.insert(list, e) end end end
+  CH.csNew:SetAlpha(mine and 1 or 0.45)
+  if #list == 0 then
+    CH.csNone:SetText(mine and "None yet: + New starts one, or make one on Talents." or "Saved specs are your own class's.")
+    CH.csNone:Show()
+    return list
+  end
+  CH.csNone:Hide()
+  local n = math.min(#list, 4)
+  local x0, xr = 104, RW - 14 - 44 - 6
+  local w = math.min(90, math.floor((xr - x0 - (n - 1) * 3) / n))
+  local cur = NS.selectedSpecId()
+  for i = 1, n do
+    local b, e = CH.csBtn(i), list[i]
+    b.spec = e
+    b:SetSize(w, 18); b:ClearAllPoints(); b:SetPoint("TOPLEFT", x0 + (i - 1) * (w + 3), CH.CSY)
+    b:SetLabel(e.name); b:SetOn(cur == e.id)
+    b:Show()
+  end
+  return list
 end
 local goalBtns = {}
 local gw = (RW - 28 - 4) / 5
@@ -1394,13 +1602,15 @@ local function drawRight()
   local goal, glist = NS.W.current()
   local S = NS.spec()
   local pc = NS.playerClass()
-  CH.classBtn:SetLabel(NS.CLASSLABEL[pc] or pc)
-  for i = 0, 3 do
+  CH.drawClassRow()
+  CH.auto.on = S.auto and true or false
+  CH.auto.check:SetShown(CH.auto.on)
+  CH.drawCustomSpecs()
+  for i = 1, 3 do
     local b = specBtns[i]
     local tr = S.trees[i]
     -- short labels that fit; the tree Auto found shows in gold
-    if i == 0 then b:SetLabel("Auto"); b:SetOn(S.auto); b:Show()
-    elseif tr then
+    if tr then
       b:SetLabel(tr[1]); b:SetOn(not S.auto and S.index == i); b:Show()
       local c = (S.auto and S.index == i) and C.gold or C.text
       b.t:SetTextColor(c[1], c[2], c[3])
@@ -2255,6 +2465,7 @@ NS.ui = {
   topLabel = function() return rawget(CH.vTop.t, "text") end,
   secHeads = function() local o = {} for _, h in ipairs(CH.secHeads) do if h:IsShown() then table.insert(o, rawget(h, "text") or "?") end end return o end,
   ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
+  specRow = function() return specBtns, CH.auto, CH.csBtns, CH.csNone, CH.csNew, CH.CSY end,
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   guideSetting = function() tGuide.Update() end,
   guideButton = function() return bGuide end,

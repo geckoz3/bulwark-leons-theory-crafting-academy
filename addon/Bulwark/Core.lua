@@ -1103,9 +1103,25 @@ do
     DB.sims = DB.sims or {}
     local out, cls = {}, NS.playerClass()
     for _, r in ipairs(DB.sims) do
-      if (r.cls or cls) == cls and (not spec or not r.spec or r.spec == spec) then table.insert(out, r) end
+      if not r.char and (r.cls or cls) == cls and (not spec or not r.spec or r.spec == spec) then table.insert(out, r) end
     end
     return out
+  end
+  -- (2.9.22) saved characters: a sim you saved with Save on Character's Characters row, any class (yours too). Each
+  -- keeps its class, spec, goal, items, enchants and, for your own class, the talent spec picked on Talents. Using one
+  -- makes it the sim in use, so what you change while it's on is kept in it, like a custom sim.
+  function S.chars()
+    local out = {}
+    for _, r in ipairs(DB.sims or {}) do if r.char then table.insert(out, r) end end
+    return out
+  end
+  -- Sim on, the class row picks the class you sim: yours or any other (each class keeps its own theory); Best fills it
+  function S.useClass(cls)
+    if not S.on() and cls ~= NS.realClass() then return false end
+    DB.cfg.simSet, DB.cfg.simBestOf = nil, nil
+    NS.setPlanClass(cls)
+    refreshAll()
+    return true
   end
   -- the spec a new sim is filed under: the one you picked, else the one Auto reads
   local function specNow()
@@ -1149,12 +1165,21 @@ do
   end
   function S.stop()
     DB.cfg.simOn = false
-    say("Sim off: your theory keeps the last sim's gear.")
+    -- other classes are for simming: Sim off, you're back on your own class (2.9.22)
+    local back = NS.playerClass() ~= NS.realClass()
+    if back then NS.setPlanClass(NS.realClass()) end
+    say("Sim off: your theory keeps the last sim's gear." .. (back and " Back to your own class." or ""))
     refreshAll()
   end
   function S.toggle() if S.on() then S.stop() else S.start() end end
   -- Best follows your goal and class: fill again when either changed (called as the Character page draws)
   function S.tick()
+    -- a saved character in use follows the spec, goal and talent spec you pick while it's on
+    local a = S.active()
+    if a and a.char then
+      a.spec, a.goal = DB.cfg.spec and DB.cfg.spec[NS.playerClass()] or nil, W.current()
+      if a.cls == NS.realClass() then a.talents = DB.cfg.specSel end
+    end
     if S.on() and not S.active() then
       DB.cfg.simSet = nil
       local sig = NS.playerClass() .. "/" .. tostring(W.current())
@@ -1182,6 +1207,29 @@ do
     DB.cfg.simOn, DB.cfg.simSet = true, r.id
     return r
   end
+  -- Save: the sim on screen becomes a saved character (named "Mage 1" and so on until you rename it), and stays in use
+  function S.saveChar(name)
+    if not S.on() then return nil end
+    DB.cfg.charSeq = (DB.cfg.charSeq or 0) + 1
+    local cls = NS.playerClass()
+    local r = S.new(name or ((NS.CLASSLABEL[cls] or cls) .. " " .. DB.cfg.charSeq))
+    r.char = true
+    r.spec = DB.cfg.spec and DB.cfg.spec[cls] or nil
+    if cls == NS.realClass() then r.talents = DB.cfg.specSel end
+    say("saved " .. r.name .. " as a character: a " .. (NS.CLASSLABEL[cls] or cls) .. " with this theory, spec and goal. Right-click it to rename it.")
+    refreshAll()
+    return r
+  end
+  -- use a saved character: its class, then (your own class) its talent spec, then its items, spec and goal
+  function S.useChar(id)
+    local r = S.byId(id)
+    if not r or not r.char then return end
+    if r.cls ~= NS.playerClass() then NS.setPlanClass(r.cls) end
+    if r.talents and r.cls == NS.realClass() and DB.cfg.specSel ~= r.talents and NS.selectSpec and NS.specById and NS.specById(r.talents) then
+      NS.selectSpec(r.talents)
+    end
+    S.use(id)
+  end
   -- you picked an item for a slot: into the custom sim in use, or a new one (sim turns on)
   function S.pick(slot, key)
     local r = S.active()
@@ -1198,6 +1246,8 @@ do
     copyInto(DB.plan, r.gear); copyInto(DB.ench, r.ench)
     -- its spec shows (left alone when Auto already reads it, so Auto stays on)
     if r.spec and r.spec ~= specNow() then DB.cfg.spec = DB.cfg.spec or {}; DB.cfg.spec[NS.playerClass()] = r.spec end
+    -- a saved character saved on Auto goes back to Auto
+    if r.char and not r.spec and DB.cfg.spec then DB.cfg.spec[NS.playerClass()] = nil end
     if r.goal then W.pick(r.goal) end
     say("simming " .. r.name .. ".")
     refreshAll()
@@ -1308,6 +1358,8 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
       panel:ClearAllPoints()
       panel:SetPoint(DB.cfg.pos[1], UIParent, DB.cfg.pos[2], DB.cfg.pos[3], DB.cfg.pos[4])
     end
+    -- (2.9.22) other classes are for simming: logging in with Sim off puts you back on your own class
+    if not DB.cfg.simOn and DB.cfg.planClass then pcall(NS.setPlanClass, NS.realClass()) end
     pcall(hookTooltips)
     scanOwned(false)
     if NS.buildUI and NS.buildUI() then

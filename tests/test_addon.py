@@ -2564,7 +2564,132 @@ check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == 
 check("weights: Restore all puts every goal and both toggles back", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had your own" in r[5] and r[7] == "Restore all to defaults", str(r))
 check("weights: the picked goal is marked in the goal list", r[6] == "picked", str(r))
 
-# 2.9.23: the Enchanting page, under Character: each slot's enchant (live or planned) against the best for the goal;
+# 2.9.22: the class row: your class is its own button; the other classes are locked until Sim is on. Save keeps a sim
+# (any class, yours too) as a character on the Characters row, and Sim off brings you back to your own class
+r = L.execute("""local NS = ...
+local S, DB = NS.sim, NS.DB()
+local said = {}
+local say = NS.say; NS.say = function(m) table.insert(said, m) end
+local ob = NS.openBox; NS.openBox = function() end
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.ui.open("char"); NS.ui.refresh()
+local mage
+for _, b in ipairs(NS.__classIcons) do if b.cls == "MAGE" then mage = b end end
+local out = {}
+-- Sim off: the Mage icon is locked
+mage:GetScript("OnClick")(mage)
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() < 1) .. "/" .. tostring((said[#said] or ""):find("turn Sim on") ~= nil)
+local shownPal = false
+for _, b in ipairs(NS.__classIcons) do if b.cls == "PALADIN" and b:IsShown() then shownPal = true end end
+out[#out + 1] = tostring(shownPal)
+-- Sim on: Mage is yours to pick
+S.start(true); NS.ui.refresh()
+mage:GetScript("OnClick")(mage)
+NS.ui.refresh()
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() == 1)
+-- Save: a Mage character, in use, on the Characters row, not on the Custom row
+NS.__charSave:GetScript("OnClick")(NS.__charSave)
+local c = S.chars()[1]
+NS.ui.refresh()
+local row = {}
+for _, b in ipairs(NS.__charBtns) do if b:IsShown() then row[#row + 1] = rawget(b.t, "text") end end
+out[#out + 1] = tostring(c and c.cls) .. "/" .. tostring(c and c.char) .. "/" .. tostring(S.active() == c) .. "/" .. #S.list() .. "/" .. table.concat(row, ",")
+-- what you change while it's on is kept in it
+local key = next(NS.D.items) and nil
+DB.plan.head = "16727"; S.touch()
+out[#out + 1] = tostring(c.gear.head)
+-- your character: back to your class; then the saved Mage again
+NS.__charBtns[1]:GetScript("OnClick")(NS.__charBtns[1], "LeftButton")
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active())
+NS.__charBtns[2]:GetScript("OnClick")(NS.__charBtns[2], "LeftButton")
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active() == c) .. "/" .. tostring(DB.plan.head)
+-- Save works for your own class too
+NS.__classMine:GetScript("OnClick")(NS.__classMine)
+local p = S.saveChar("Second pally")
+out[#out + 1] = tostring(p and p.cls) .. "/" .. #S.chars()
+-- Sim off while simming a Mage: back to your class
+S.useChar(c.id)
+S.stop()
+out[#out + 1] = NS.playerClass()
+NS.say, NS.openBox = say, ob
+DB.sims = {}
+NS.ui.refresh()
+return table.concat(out, "|")
+""", ns)
+r = str(r).split("|")
+check("2.9.22 class row: other classes are locked while Sim is off, your class has its own button", r[0] == "PALADIN/true/true" and r[1] == "false", str(r))
+check("2.9.22 class row: Sim on, another class can be simmed", r[2] == "MAGE/true", str(r))
+check("2.9.22 characters: Save keeps the sim as a character on the Characters row, off the Custom row", r[3].startswith("MAGE/true/true/0/") and "Mage 1" in r[3], str(r))
+check("2.9.22 characters: what you change while one is on is kept in it", r[4] == "16727", str(r))
+check("2.9.22 characters: your character and a saved one switch class and theory", r[5] == "PALADIN/nil" and r[6] == "MAGE/true/16727", str(r))
+check("2.9.22 characters: your own class can be saved too, and Sim off brings you back", r[7] == "PALADIN/2" and r[8] == "PALADIN", str(r))
+
+# 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
+#        lists your saved specs from Talents with + New
+r = L.execute("""local NS = ...
+local out = {}
+local cfg0 = NS.DB().cfg
+cfg0.spec = cfg0.spec or {}
+local was = cfg0.spec[NS.playerClass()]
+cfg0.spec[NS.playerClass()] = nil
+NS.ui.open("char"); NS.ui.refresh()
+local trees, auto, cs, none, new, csy = NS.ui.specRow()
+local function click(b) b:GetScript("OnClick")(b) end
+local function y(f) local p = f.points and f.points[1]; return p and p[#p] end
+out.n = #trees
+out.labels = {}
+for i = 1, 3 do out.labels[i] = rawget(trees[i].t, "text") or "?" end
+out.noAutoBtn = trees[0] == nil
+out.ticked0 = auto.on and auto.check:IsShown()
+out.dbg = tostring(auto.on) .. "|" .. tostring(auto.check:IsShown()) .. "|" .. tostring(NS.DB().cfg.spec and NS.DB().cfg.spec[NS.playerClass()])
+local cls = NS.playerClass()
+click(trees[2])
+out.pick2 = NS.DB().cfg.spec[cls] == 2 and NS.spec().index == 2
+out.unticked = not auto.on and not auto.check:IsShown()
+click(auto)
+out.back = NS.DB().cfg.spec[cls] == nil and auto.on
+local idx = NS.spec().index
+click(auto)
+out.keeps = NS.DB().cfg.spec[cls] == idx and not auto.on
+click(auto)
+-- the Custom row
+local saved = 0
+for _, e in ipairs((NS.specList())) do if e.kind == "saved" then saved = saved + 1 end end
+out.saved0 = saved
+out.noneShown = saved > 0 or (none:IsShown() and (rawget(none, "text") or ""):find("None yet") ~= nil)
+click(new)
+NS.ui.refresh()
+local sel = NS.selectedSpecId()
+local shown = {}
+for _, b in ipairs(cs) do if b:IsShown() then table.insert(shown, b) end end
+out.shownN = #shown
+local last = shown[#shown]
+out.lastOn = last and last.spec and last.spec.id == sel and rawget(last, "on") ~= false
+out.noneHidden = not none:IsShown()
+click(last)
+NS.ui.refresh()
+local g = NS.selectedSpec()
+out.backGame = g and g.kind == "game" or false
+-- the rows stack: spec trees, Custom under them, then Weights
+local t1, ts, t2, ty = NS.ui.ty()
+out.stack = y(trees[1]) == -12 - ts and csy <= -12 - ts - 22 and csy - 18 >= -12 - t2 + 18 + 2 and y(new) == csy
+if NS.deleteSpec and sel then NS.deleteSpec(sel) end
+NS.DB().cfg.spec[NS.playerClass()] = was
+NS.ui.refresh()
+return out
+""", ns)
+check("2.9.24 spec row: three tree buttons and no Auto button", r["n"] == 3 and r["noAutoBtn"], str(list(r["labels"].values())))
+check("2.9.24 spec row: Auto is a ticked checkbox by default", r["ticked0"], r["dbg"])
+check("2.9.24 spec row: clicking a tree picks it and unticks Auto", r["pick2"] and r["unticked"])
+check("2.9.24 spec row: ticking Auto goes back to your points", r["back"])
+check("2.9.24 spec row: unticking Auto keeps the tree it found", r["keeps"])
+check("2.9.24 custom row: with no saved specs it says how to make one", r["noneShown"], str(r["saved0"]))
+check("2.9.24 custom row: + New makes a saved spec that shows on the row, picked", r["shownN"] >= 1 and r["lastOn"] and r["noneHidden"], str(r["shownN"]))
+check("2.9.24 custom row: clicking the picked saved spec goes back to your active spec", r["backGame"])
+check("2.9.24 custom row: Spec, Custom and Weights rows stack without overlapping", r["stack"])
+
+# 2.9.25: the Enchanting page, under Character: each slot's enchant (live or planned) against the best for the goal;
 # a slot lists every enchant that fits, best first, and a click plans it; Best for every slot; what's still to get
 r = L.execute("""local NS = ...
 local errs = {}
@@ -2637,15 +2762,15 @@ NS.ui.open("char"); NS.ui.refresh()
 out.errs = #errs .. (errs[1] or "")
 return out
 """, ns)
-check("2.9.23 Enchanting: /lab enchants opens the page", r["open"])
-check("2.9.23 Enchanting: each slot is marked best, could be better or none", r["states"] == "best,ok,none", r["states"])
-check("2.9.23 Enchanting: each slot names its enchant, or says it has none", "no enchant" in r["text"] and not r["text"].startswith("|cffff6b7fno"), r["text"])
-check("2.9.23 Enchanting: a slot lists every enchant that fits, best first", r["list"])
-check("2.9.23 Enchanting: clicking an enchant plans it", r["planned"])
-check("2.9.23 Enchanting: Plan what I have on copies the enchants you wear", r["copied"])
-check("2.9.23 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
-check("2.9.23 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
-check("2.9.23 Enchanting: no errors", r["errs"] == "0", r["errs"])
+check("2.9.25 Enchanting: /lab enchants opens the page", r["open"])
+check("2.9.25 Enchanting: each slot is marked best, could be better or none", r["states"] == "best,ok,none", r["states"])
+check("2.9.25 Enchanting: each slot names its enchant, or says it has none", "no enchant" in r["text"] and not r["text"].startswith("|cffff6b7fno"), r["text"])
+check("2.9.25 Enchanting: a slot lists every enchant that fits, best first", r["list"])
+check("2.9.25 Enchanting: clicking an enchant plans it", r["planned"])
+check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear", r["copied"])
+check("2.9.25 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
+check("2.9.25 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
+check("2.9.25 Enchanting: no errors", r["errs"] == "0", r["errs"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

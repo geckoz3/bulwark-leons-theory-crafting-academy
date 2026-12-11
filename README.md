@@ -172,7 +172,7 @@ character.
 ## Quick start
 
 1. Type `/lab` (or click the minimap button). The window opens on **Character**.
-2. At the top right, check your **spec** (Auto reads it from your talent points; click a tree to pick one), then pick
+2. At the top right, check your **spec** (tick Auto to read it from your talent points, or click a tree), then pick
    a **goal** for it. Protection: DPS, EHP, Threat, Avoid, 440 Defense. Retribution: DPS, Holy Shock, 440 Defense.
    Holy: Healing, Shockadin, 440 Defense.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
@@ -217,9 +217,19 @@ spell hit for Shockadin, healing and mana for Healing.
   your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
 - **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with
   your theory; green or red where they differ from what you wear.
-- **Class**: its own row at the top; the class you plan for (yours, or any other).
-- **Spec**: the row under the class. Auto (the tree with the most points in the spec you picked under Talents) or a
-  tree you pick. Each spec remembers its own goal.
+- **Class**: its own row at the top. Your own class is a button at the left, always there. The other eight classes sit
+  to its right as class icons: locked while Sim is off, and yours to pick while Sim is on.
+- **Characters**: the row under Class. Your character first, then the characters you saved, then **Save**. With Sim on,
+  Save keeps the sim on screen as a new character (named Mage 1 and so on, then you name it): its class, spec, goal,
+  items and enchants, and for your own class the talent spec picked on Talents. Click one to sim it (what you change
+  while it's on is kept in it), right-click to rename it, shift-right-click to delete it. Turning Sim off brings you
+  back to your own class.
+- **Spec**: the row under the class: your class's three trees. **Auto**, the checkbox on the Spec line, takes the tree
+  with the most points in the spec you picked under Talents (it shows in gold); click a tree to pick one by hand, which
+  unticks Auto. Each spec remembers its own goal.
+- **Custom**: the row under Spec lists your saved specs from Talents (New spec 1 and the rest), up to four. Click one to
+  switch to it, with its talents, goals and gear plan; click it again to go back to the spec the game has active.
+  **+ New** starts a saved spec with no talents and the gear you wear. Saved specs are your own class's.
 - **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 10 and the BiS list. Hover one for what it values. See
   [Goals](#goals).
 - **Top 10 / BiS list**: both follow the slot you select. **Top 10** lists the ten best items for that slot; with no
@@ -360,8 +370,8 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
 
 ### Planning tools
 
-- **Plan for any class**: the class button by the specs on Character. Its specs, goals, the gear it can wear, rankings,
-  BiS list and enchants. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
+- **Sim any class**: turn Sim on and pick a class icon on Character's Class row. Its specs, goals, the gear it can wear,
+  rankings, BiS list and enchants. Save keeps it as a character on the Characters row. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
   only gives an addon your own class's tree).
 - **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
   shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**

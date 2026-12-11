@@ -33,6 +33,8 @@ function Obj:GetWidth() return rawget(self, "_w") end
 function Obj:GetHeight() return rawget(self, "_h") end
 function Obj:SetVerticalScroll(v) rawset(self, "_vs", v) end
 function Obj:GetVerticalScroll() return rawget(self, "_vs") or 0 end
+function Obj:SetAlpha(v) rawset(self, "_a", v) end
+function Obj:GetAlpha() return rawget(self, "_a") or 1 end
 function Obj:SetScale(v) self.scale = v end
 function Obj:GetScale() return self.scale or 1 end
 function Obj:GetPoint(i)
