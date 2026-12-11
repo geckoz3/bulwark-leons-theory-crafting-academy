@@ -9,7 +9,7 @@ Last checked 2026-12-10 (WoWSims Forever master 0bc8bf0, StatSheet's calls on th
 
 | Stat | Item key | Rating per 1% | Cap vs level 63 | Live call (client) | `Live.read` field | Weight keys |
 |---|---|---|---|---|---|---|
-| Hit (melee = ranged = spell) | `hi` (%) | 10 | 8% melee (raw 9%, the first 1% is free); 16% spell (17% raw, 1% never lands) | `GetCombatRatingBonus(CR_HIT_MELEE)` + `GetHitModifier()`; spell: `CR_HIT_SPELL` + `GetSpellHitModifier()` | `hit`, `spellHit` | `hi` to the cap, then 0 |
+| Hit (melee = ranged = spell) | `hi` (%) | 10 | 8% melee and ranged (raw 9%, the first 1% is free); 16% spell (17% raw, 1% never lands); dual-wield white hits 27% (8% + 19%) | `GetCombatRatingBonus(CR_HIT_MELEE)` + `GetHitModifier()`; ranged: `CR_HIT_RANGED` + `GetHitModifier()`; spell: `CR_HIT_SPELL` + `GetSpellHitModifier()` | `hit`, `rangedHit`, `spellHit` | `hi` to the cap, `hi2` to the dual-wield cap (dual-wield goals), then 0 |
 | Crit | `cr` (%) | 14 | none (boss crit cap: 100 − 40 glance − miss − dodge, white hits) | `GetCritChance()`, `GetSpellCritChance(2)` | `mcrit`, `scrit` | `cr` |
 | Haste | none yet | 10 | none | `GetMeleeHaste()`, `GetCombatRatingBonus(CR_HASTE_MELEE)` | (sheet) | — |
 | Expertise | `ex` (%) | 10 (2.5 = one 0.25% point) | 6.5% no dodges; 14% no parries (front only) | `GetCombatRatingBonus(CR_EXPERTISE)`, then `GetExpertise()` | `ex` | `ex` to 6.5%, `ex2` to 14%, then 0 |
@@ -19,6 +19,15 @@ Last checked 2026-12-10 (WoWSims Forever master 0bc8bf0, StatSheet's calls on th
 | Block chance | `bl` (%) | 5 | same | `GetBlockChance()` | `blockSheet` | `bl` |
 | Block value | `bv` | — | — | `GetShieldBlock()` | `bv` | `bv` |
 | Armor | `ar`, `ba` | — | 75% reduction | `UnitArmor("player")`; reduction `C_PaperDollInfo.GetArmorEffectiveness(armor, 63)` (fraction) | `armor` | `ar`, `ba` |
+
+**Dual wield** (WoWSims Forever `sim/core/spell_outcome.go`, `GetPhysicalMissChance`): with a weapon in each hand, auto
+attacks (both hands) miss 19% more, so white hits cap at 27% vs a level 63 boss (25% vs 62). Specials, ranged attacks,
+Heroic Strike and Cleave don't take the penalty: they cap at 8%. No talent or racial changes the 19% in Forever (Dual
+Wield Specialization changes off-hand damage and rage). Who can: Warrior, Rogue, Hunter (`SpecCanDualWieldCapabilities`;
+Shamans can't). Live: `UnitAttackSpeed("player")` gives an off-hand speed only while dual wielding (`Live.read` field
+`dualWield`; `NS.DW_PENALTY = 19`).
+**Ranged** uses the same table as melee (`target.go`: base miss 5% + 0.2% per point of skill gap when the gap is over 10,
+0.1% otherwise, so 8% vs 63 and 6% vs 62), and its hit adds any ranged-only hit (WoWSims `RangedHitPercent`). Goals set `hitKind: "ranged"` to rank on ranged hit.
 
 Each Defense point over 5 × your level: +0.04% each to miss, dodge, parry and block, −0.04% crit taken.
 Each level the enemy has over you: −0.2% each to your miss, dodge, parry and block.
@@ -59,7 +68,7 @@ Each level the enemy has over you: −0.2% each to your miss, dodge, parry and b
 
 Against you, enemy `over` levels above, skill gap = your Defense − 5 × (your level + over):
 miss = 5 + gap × 0.04; dodge, parry, block = sheet value − 0.2 × over; crit = 5 − gap × 0.04; crush (over ≥ 3) = up to 15%
-of what's left; hit = the rest. Your swings at a boss from behind: miss = 8 − hit, dodge = 6.5 − expertise, glance 40%
+of what's left; hit = the rest. Your swings at a boss from behind: miss = 8 − hit (27 − hit for a dual-wielder's white swings), dodge = 6.5 − expertise, glance 40%
 (65% damage), crit up to the crit cap, hit = the rest.
 
 ## Not reachable from an addon

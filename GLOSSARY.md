@@ -17,8 +17,9 @@
 | **Picked spec** | The spec chosen under Talents in the sidebar (`DB.cfg.specSel`, `NS.selectedSpec()`); defaults to your active game spec. Drives Spec, goals and Plan. |
 | **Ready to swap** | A spec whose gear you own in full, whose talents fit the rules, and whose goal's key number holds with that gear (`NS.specReady`). |
 | **Crit immune** | Defense high enough that a boss can't crit you: 440 vs a level 63 raid boss, 435 vs a level 62 dungeon boss. |
+| **Dual wield** | A weapon in each hand (Warrior, Rogue, Hunter). Auto attacks miss 19% more: white hits cap at 27% vs a level 63 boss, specials at 8%. |
 | **Avoid** | Miss + dodge + parry: swings that do nothing. "With block" adds block chance, shown apart because a block still lands. |
-| **Caps (weights)** | Hit counts to 8% (16% spell), expertise to 6.5% (`ex2` to 14%), Defense to the crit-immune target (`dfx` after). |
+| **Caps (weights)** | Hit counts to 8% (16% spell; ranged goals read ranged hit), `hi2` from 8% to 27% for dual-wield goals, expertise to 6.5% (`ex2` to 14%), Defense to the crit-immune target (`dfx` after). |
 | **Expertise units** | Percent (10 rating = 1%, as items show it), rating, or points (1 point = 0.25% = 2.5 rating). |
 | **Uncrushable** | Miss + dodge + parry + block at 102.4% or more vs a level 63 boss: no crushing blows. |
 | **EHP** | Effective health: health divided by the share of a physical hit that gets through armor. |
