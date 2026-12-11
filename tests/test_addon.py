@@ -1006,13 +1006,67 @@ out.wear = NS.ui.wearLabel()
 local t1, ts, t2, ty = NS.ui.ty()
 out.rows = t1 + 40 <= ts and ts + 40 <= t2 and 12 + t2 + 22 <= 70 + ty - 6
 out.fits = NS.__navBottom <= NS.__navRoom
+local sf = NS.__navScroll and NS.__navScroll()
+out.scrolls = sf and sf.over and sf.child:GetHeight() >= NS.__navBottom or false
 out.nav = NS.__navBottom .. "/" .. NS.__navRoom
 return out
 """, ns)
 check("2.9.6: sidebar headers are Theory Crafter, Bulwark and Tools, each with its line", r["heads"] == "Theory Crafter+line,Bulwark+line,Tools+line", r["heads"])
 check("2.9.6: Character's Wearing button reads Equipped", r["wear"] == "Equipped", str(r["wear"]))
 check("2.9.6: Class, Spec and Weights rows stack without overlapping the slot", r["rows"])
-check("2.9.6: the sidebar's pages fit with Talents open", r["fits"], r["nav"])
+check("2.9.6: the sidebar's pages fit with Talents open (or scroll, 2.9.9)", r["fits"] or r["scrolls"], r["nav"])
+# 4s2c. 2.9.9 Talents sidebar: a tiny SIM MODE header sits over every spec that isn't Primary or Secondary (saved
+#       specs and New spec), only while the sub-menu is open; with many specs the sidebar scrolls inside the window
+r = L.execute("""local NS = ...
+local out = {}
+NS.DB().cfg.talentsFold = nil
+NS.ui.open("talents")
+local o = NS.talentsPage
+o.drawSide()
+local function y(f) local p = f.points and f.points[1]; return p and p[#p] end
+out.text = o.simHead and rawget(o.simHead, "text") or ""
+out.shown = o.simHead and o.simHead:IsShown() or false
+-- the header sits under Secondary (2 game specs of 22 each) and above New spec
+out.at = o.simHeadAt
+local made = {}
+for i = 1, 6 do table.insert(made, NS.newSpec(NS.specById("g1"))) end
+o.drawSide()
+-- every saved spec is under the header: rows after the game specs sit below it
+local list = NS.specList()
+local games = 0
+for _, e in ipairs(list) do if e.kind == "game" then games = games + 1 end end
+out.games = games
+out.at2 = o.simHeadAt
+local sf = NS.__navScroll()
+out.over = sf.over and true or false
+out.content = sf.child:GetHeight()
+out.room = NS.__navRoom
+out.viewport = sf:GetHeight()
+-- the wheel scrolls it, and not past the end
+sf.scripts.OnMouseWheel(sf, -1)
+local s1 = sf:GetVerticalScroll() or 0
+for i = 1, 40 do sf.scripts.OnMouseWheel(sf, -1) end
+local s2 = sf:GetVerticalScroll() or 0
+out.wheel = s1 > 0 and s2 <= out.content - out.room + 1 and s2 >= s1
+-- closed: just the picked spec, no header
+NS.DB().cfg.talentsFold = true
+o.drawSide()
+out.closed = not o.simHead:IsShown()
+NS.DB().cfg.talentsFold = nil
+for _, r in ipairs(made) do NS.deleteSpec(r.id) end
+o.drawSide()
+sf.scripts.OnMouseWheel(sf, 40)
+out.back = (sf:GetVerticalScroll() or 0) == 0
+return out
+""", ns)
+check("2.9.9: Talents' sub-menu has a SIM MODE header", r["text"] == "SIM MODE" and r["shown"], str((r["text"], r["shown"])))
+check("2.9.9: the SIM MODE header sits under Primary and Secondary", r["at"] == -22 * r["games"] and r["at2"] == r["at"], str((r["at"], r["at2"], r["games"])))
+check("2.9.9: with many specs the sidebar scrolls inside the window", r["over"] and r["content"] > r["room"] and r["viewport"] <= r["room"],
+      str((r["content"], r["room"], r["viewport"])))
+check("2.9.9: the mouse wheel scrolls the sidebar and stops at the end", r["wheel"], str(r))
+check("2.9.9: with the sub-menu closed there's no SIM MODE header", r["closed"])
+check("2.9.9: with fewer specs the sidebar scrolls back into place", r["back"])
+
 # 4s3. Top 10 and BiS list differ: with no slot, Top 10 lists each slot's ten best under a header per slot (rings and
 #      trinkets once); a selected slot shows only its ten and no headers; BiS list is one best item per slot
 r = L.execute("""local NS = ...
