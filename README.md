@@ -193,9 +193,9 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Sets line** (top right): your Equipment Manager sets. Each goes with a spec (by its name, Prot / Holy / Ret, or
   the spec and goal you right-click it to). Click wears it and shows that spec and goal; Shift-click plans its items;
   when the game puts a set on, the page follows.
-- **Sim** (start of the sets line): on, your theory follows a sim. **Best** fills every slot with your goal's BiS by
+- **Sim** (its own row, under the sets line): on, your theory follows a sim, and the row names the sim. **Best** fills every slot with your goal's BiS by
   your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
-  keeps your picks in a **custom sim** on the sets line: click it to sim it again, right-click to rename it,
+  keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,
   Shift-right-click to delete it. The Farm page follows the sim, and the stat sheet's headline tiles show the sim's
   gain (green) or loss (red) against what you wear.
 - **Paper doll** with your 3D model (drag to turn) and every slot. **Equipped** shows what you have on; **Theory** shows

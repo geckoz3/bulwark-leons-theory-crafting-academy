@@ -969,7 +969,9 @@ for _, rw in ipairs(rws) do if rawget(rw, "farm") then farmBtn = true end end
 out.noFarmBtn = not farmBtn
 -- the right panel's rows have headers and dividers
 local hs = NS.ui.heads()
-out.heads = (hs[1].t and rawget(hs[1].t, "text") or "?") .. "," .. (hs[2].t and rawget(hs[2].t, "text") or "?") .. "," .. (hs[3].t and rawget(hs[3].t, "text") or "?") .. "," .. #hs
+local hn = {}
+for i = 1, #hs - 1 do table.insert(hn, hs[i].t and rawget(hs[i].t, "text") or "?") end
+out.heads = table.concat(hn, ",") .. "," .. #hs
 -- leave it as we found it
 DB.cfg.simOn, DB.cfg.simSet, DB.cfg.simBestOf, DB.sims = false, nil, nil, nil
 for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keep) do DB.plan[k] = v end
@@ -1015,6 +1017,55 @@ check("2.9.6: sidebar headers are Theory Crafter, Bulwark and Tools, each with i
 check("2.9.6: Character's Wearing button reads Equipped", r["wear"] == "Equipped", str(r["wear"]))
 check("2.9.6: Class, Spec and Weights rows stack without overlapping the slot", r["rows"])
 check("2.9.6: the sidebar's pages fit with Talents open (or scroll, 2.9.9)", r["fits"] or r["scrolls"], r["nav"])
+# 4s2b. 2.9.8 Sim row: Sim leaves the Sets line for its own row under a Sim header, your custom sims sit on a Custom
+#       row under it (indented), the Sets line keeps only Equipment Manager sets, and nothing overlaps the Class row
+r = L.execute("""local NS = ...
+local out = {}
+local mockSets = C_EquipmentSet
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {0, 1} end,
+  GetEquipmentSetInfo = function(id)
+    local t = ({[0] = {"Prot", 135874, 0, true, 17, 17, 0, 0}, [1] = {"Holy", 135920, 1, false, 17, 6, 9, 2}})[id]
+    return unpack(t)
+  end,
+  GetItemIDs = function(id) return {} end,
+  UseEquipmentSet = function(id) return true end,
+}
+NS.ui.open("char"); NS.ui.refresh()
+local R = NS.ui.setRow()
+local function y(f) local p = f.points and f.points[1]; return p and p[#p] end
+local function x(f) local p = f.points and f.points[1]; return p and p[#p - 1] end
+out.noneShown = R.noSims:IsShown() and rawget(R.noSims, "text") or false
+-- two custom sims
+local top = NS.W.top(NS.W.current(), "neck")
+NS.ui.pickItem("neck", top[1].key)
+NS.ui.pickItem("head", NS.W.top(NS.W.current(), "head")[1].key)
+NS.sim.rename(NS.sim.list()[1].id, "Custom 1")
+NS.ui.refresh()
+local sets, sims = {}, {}
+for _, b in ipairs(R.btns) do
+  if b:IsShown() and b.set then table.insert(sets, rawget(b.t, "text") .. "@" .. y(b)) end
+  if b:IsShown() and b.simRec then table.insert(sims, rawget(b.t, "text") .. "@" .. y(b) .. ":" .. x(b)) end
+end
+out.sets = table.concat(sets, ",")
+out.sims = table.concat(sims, ",")
+out.simY, out.simX = y(R.sim), x(R.sim)
+out.noSimsHidden = not R.noSims:IsShown()
+out.simName = rawget(R.simName, "text") or ""
+local t1 = NS.ui.ty()
+out.cy, out.t1 = R.CY, t1
+out.clear = R.CY - 20 >= -12 - t1 + 18 + 2 and R.CY < y(R.sim) - 20 and y(R.sim) < -12 - 20
+for _, s in ipairs(NS.sim.list()) do NS.sim.delete(s.id) end
+C_EquipmentSet = mockSets
+NS.ui.refresh()
+return out
+""", ns)
+check("2.9.8: Sets line holds only your Equipment Manager sets", r["sets"] == "Prot@-12,Holy@-12", r["sets"])
+check("2.9.8: Sim has its own row under the Sets line, lined up with the sets", r["simX"] == 52 and r["simY"] <= -36, str((r["simX"], r["simY"])))
+check("2.9.8: custom sims sit on the Custom row under Sim", r["sims"] == "Custom 1@%d:%d" % (r["cy"], 84), r["sims"])
+check("2.9.8: with no custom sims the Custom row says how to make one", bool(r["noneShown"]) and r["noSimsHidden"], str(r["noneShown"]))
+check("2.9.8: the Sim row says what it sims", "Simming" in r["simName"], r["simName"])
+check("2.9.8: Sets, Sim and Custom rows stack above the Class row without overlapping", r["clear"], str((r["cy"], r["t1"])))
 # 4s2c. 2.9.9 Talents sidebar: a tiny SIM MODE header sits over every spec that isn't Primary or Secondary (saved
 #       specs and New spec), only while the sub-menu is open; with many specs the sidebar scrolls inside the window
 r = L.execute("""local NS = ...

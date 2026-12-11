@@ -368,8 +368,8 @@ add("setrow", "Sets line on Character (Equipment Manager sets and their specs)",
   local ok, e = pcall(R.draw)
   if not ok then return "fail", tostring(e) end
   local shown = 0
-  for _, b in ipairs(R.btns) do if b:IsShown() then shown = shown + 1 end end
-  if shown ~= math.min(#sets, 8) then return "fail", string.format("%d buttons for %d sets", shown, #sets) end
+  for _, b in ipairs(R.btns) do if b:IsShown() and b.set then shown = shown + 1 end end
+  if shown ~= math.min(#sets, 7) then return "fail", string.format("%d buttons for %d sets", shown, #sets) end
   local S, out = NS.spec(), {}
   for _, g in ipairs(sets) do
     local sp, goal, linked = R.link(g)
@@ -547,6 +547,16 @@ add("sim", "Sim mode, custom sims and the sidebar's headers", function()
   need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetDeltas, "not in this build")
   local R = NS.ui.setRow()
   if not (R and R.sim) then return "fail", "no Sim toggle on the sets line" end
+  if R.CY and R.draw then
+    local ok0, e0 = pcall(R.draw)
+    if not ok0 then return "fail", "Sim row: " .. tostring(e0) end
+    for _, b in ipairs(R.btns) do
+      if b:IsShown() and b.simRec then
+        local _, _, _, _, by = b:GetPoint(1)
+        if by and math.abs(by - R.CY) > 0.5 then return "fail", "a custom sim isn't on the Custom row" end
+      end
+    end
+  end
   -- read-only: Best's gear for your goal, without changing your theory
   local g = NS.W.current()
   local ok, bis = pcall(NS.W.bis, g)

@@ -6,6 +6,13 @@
 - **The sidebar scrolls** with the mouse wheel when it's taller than the window (Talents open with several saved
   specs), so the last pages no longer run off the bottom.
 
+## 2.9.8 (2026-12-11)
+- **Sim** has its own row on Character, under the Sets line, and the row says what it's simming (Best for your
+  weights, or a custom sim's name).
+- **Custom** is a new row under Sim that holds your custom sims (Custom 1, Custom 2 and so on). With none yet, it says
+  how to make one.
+- **Sets** now holds only your Equipment Manager sets, so set names have more room.
+
 ## 2.9.7 (2026-12-11)
 - **Clear and sync** replaces Clear my ticks on the Pre-Raid .5 page. It clears the steps and shopping items you ticked
   by hand, asks the game to load the Tier 0.5 items, and reads everything again from the game: your quests, bags, bank,
