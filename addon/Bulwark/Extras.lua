@@ -584,8 +584,9 @@ local KIND = {page = "Page", goal = "Goal", dungeon = "Dungeon", boss = "Boss", 
 function NS.buildSearch(head, anchor, K)
   local C = K.C
   local box = CreateFrame("EditBox", nil, head)
-  box:SetSize(220, 24)
-  box:SetPoint("RIGHT", anchor, "LEFT", -230, 0)
+  box:SetSize(200, 24)
+  -- at the left, beside the title (2.9.15)
+  box:SetPoint("LEFT", anchor, "RIGHT", 28, 0)
   box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(24, 6, 0, 0)
   box:SetTextColor(C.text[1], C.text[2], C.text[3])
   local bg = K.tex(box, "BACKGROUND", C.card2); bg:SetAllPoints(); K.border(box, C.line, 0.4)
@@ -593,7 +594,7 @@ function NS.buildSearch(head, anchor, K)
   glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon"); glass:SetVertexColor(0.8, 0.8, 0.8)
   local hint = K.text(box, 11, C.mute); hint:SetPoint("LEFT", 24, 0); hint:SetText("Search items, goals, dungeons...")
   local list = CreateFrame("Frame", nil, box)
-  list:SetFrameStrata("DIALOG"); list:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 0, -2); list:SetSize(340, 8 * 26 + 8); list:Hide()
+  list:SetFrameStrata("DIALOG"); list:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -2); list:SetSize(340, 8 * 26 + 8); list:Hide()
   local lbg = K.tex(list, "BACKGROUND", C.card2); lbg:SetAllPoints(); K.border(list, C.line, 0.8)
   local rows = {}
   for i = 1, 8 do
@@ -631,4 +632,5 @@ function NS.buildSearch(head, anchor, K)
   box:SetScript("OnArrowPressed", function(_, key) if key == "DOWN" then at = math.min(#found, at + 1) elseif key == "UP" then at = math.max(1, at - 1) end; draw() end)
   if box.SetAltArrowKeyMode then box:SetAltArrowKeyMode(false) end
   X.searchBox = box
+  return box
 end

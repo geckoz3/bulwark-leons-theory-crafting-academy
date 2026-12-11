@@ -2194,6 +2194,33 @@ check("title: script font, Morpheus when the file is missing",
 check("title: the font and its license ship in the addon folder",
       os.path.isfile(os.path.join(ADDON, "Fonts", fontfile)) and os.path.isfile(os.path.join(ADDON, "Fonts", "GreatVibes-OFL.txt")), fontfile)
 
+# 2.9.15: the header: search at the left beside the title; a theme switcher and Reload UI right of it
+r = L.execute("""local NS = ...
+NS.ui.open("char")
+local HB = NS.__headBar
+local cfg = NS.DB().cfg
+local was = cfg.theme
+local p1 = HB.prev.pt or {}
+local name0 = HB.name.t:GetText()
+HB.next.scripts.OnClick(HB.next)
+local after = cfg.theme
+local name1, rl1 = HB.name.t:GetText(), HB.reload.t:GetText()
+HB.prev.scripts.OnClick(HB.prev)
+local back, rl2 = cfg.theme, HB.reload.t:GetText()
+local reloaded = false
+local keep = ReloadUI
+ReloadUI = function() reloaded = true end
+HB.reload.scripts.OnClick(HB.reload)
+ReloadUI = keep
+cfg.theme = was
+return tostring(was), tostring(after), name0, name1, rl1, tostring(back), rl2, reloaded""", ns)
+check("header: the theme switcher steps through the themes and names each", r[1] != r[0] and r[2] != r[3] and r[5] == (r[0] if r[0] != "nil" else "paladin"), str(r))
+check("header: Reload UI asks to reload once the theme changes, and reloads", r[4] == "Reload to apply" and r[6] == "Reload UI" and r[7] is True, str(r))
+_ex = open(os.path.join(ADDON, "Extras.lua")).read()
+_ui = open(os.path.join(ADDON, "UI.lua")).read()
+check("header: search sits at the left, beside the title", 'box:SetPoint("LEFT", anchor, "RIGHT", 28, 0)' in _ex
+      and "pcall(NS.buildSearch, head, title, kit)" in _ui, "")
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

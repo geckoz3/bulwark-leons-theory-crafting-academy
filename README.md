@@ -185,7 +185,9 @@ character.
 ## The window
 
 The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over the sidebar's headers in their order,
-**Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match.
+**Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match. Beside the title sits the
+**search** box; right of it the **theme** switcher (< and >, or click the theme's name; it applies after a reload) and
+**Reload UI**, which reads **Reload to apply** once you pick a new theme.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets, Raids) and
 **Tools** (Stat weights, WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
@@ -312,7 +314,7 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
   out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
 - **Upgrade marks**: a gold star on items in your plan, a green arrow on upgrades for your goal, in your bags (the game's
   and bag addons built on its item buttons, EllesmereUIBags included), the loot roll window and quest rewards.
-- **Search** in the header: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
+- **Search** beside the title: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
   link it in chat.
 - **What's new**: after each update a box shows the newest changelog section, once; `/lab news` shows it again.
 - **Feature guide**: every feature, page by page, a line or two each. It shows after an update, once, after What's
