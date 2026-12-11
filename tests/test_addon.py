@@ -65,6 +65,8 @@ check("pages and slash commands", res == "", res)
 
 # 2. every button that has a label: click it
 # (only the frames there now: New spec and Save a copy make sidebar rows, which would be clicked in turn)
+# Sim fills the theory with BiS: keep the plan to put back after
+L.execute("local NS = ...; __planKeep = {}; for k, v in pairs(NS.DB().plan) do __planKeep[k] = v end", ns)
 res = L.execute('''local out, n = {}, 0
 local frames = {}
 for i, f in ipairs(__frames) do frames[i] = f end
@@ -80,6 +82,9 @@ n, errs = res.split("|", 1)
 check("click every labelled button (%s)" % n, errs == "", errs)
 # clicking every button also picked each class in "Plan for" (last: Druid): back to your own
 L.execute("local NS = ...; NS.setPlanClass(NS.realClass())", ns)
+# ...and the Sim it turned on: off, its sims gone, the plan as it was
+L.execute("""local NS = ...; local DB = NS.DB(); DB.cfg.simOn, DB.cfg.simSet, DB.cfg.simBestOf, DB.sims = false, nil, nil, nil
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(__planKeep) do DB.plan[k] = v end""", ns)
 
 # 3. defense comes from UnitDefenseSkill (Forever), not UnitDefense
 t = ns.liveStats()
@@ -876,21 +881,125 @@ return table.concat(a, ","), table.concat(b, ",")
 check("strip: EHP's top stats are Defense and Stamina", set(r[0].split(",")[:2]) == {"STAMINA", "DEFENSE"}, r[0])
 check("strip: 440 Defense leads with Defense", r[1].startswith("DEFENSE"), r[1])
 
-# 4i. the Set view: an item set on you, its numbers, and planning it
+# 4i. Sim mode: Best fills the theory with the goal's BiS and follows the goal; picking an item makes a custom sim
+# (renamed, used again, deleted); the stat sheet's tiles show the gain or loss; Farm follows; the Set view is gone
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local DB = NS.DB()
+local keep = {}
+for k, v in pairs(DB.plan) do keep[k] = v end
+local out = {}
+local setBtn = false
+for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and (t.text == "Set" or t.text == "Equip plan") then setBtn = true end end
+out.setGone = not setBtn
+NS.W.pick("ehp"); NS.ui.open("char"); NS.ui.sheet(); NS.DB().cfg.sheetRole = "tank"; NS.DB().cfg.sheetTab = "over"
+NS.ui.simToggle()
+out.on = NS.sim.on() and NS.ui.mode() == "plan"
+local bis = NS.W.bis("ehp")
+out.bestHead = DB.plan.head == bis.head.key and DB.plan.chest == bis.chest.key
+out.name = NS.sim.name()
+NS.ui.refresh()
+local d = NS.ui.sheetDeltas()
+out.deltas = table.concat(d, ",")
+-- the goal changes: Best fills again with the new goal's BiS
+NS.W.pick("threat"); NS.refreshAll()
+out.follows = DB.plan.head == NS.W.bis("threat").head.key
+-- Farm names the sim it follows
+NS.ui.open("runs")
+out.farm = NS.ui.page("runs") ~= nil
 NS.ui.open("char")
-for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == "Set" and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) end end
-NS.DB().cfg.viewSet = 1; NS.ui.refresh()
-local before = 0
-for _ in pairs(NS.DB().plan) do before = before + 1 end
-for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and t.text == "Plan this set" and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) end end
-local hasSet = false
-for _, key in pairs(NS.DB().plan) do if NS.I[key] and NS.I[key].set then hasSet = true end end
-return #errs, errs[1] or "", hasSet
+-- pick an item: a custom sim made from the theory, in use
+local top = NS.W.top("threat", "neck")
+local pickKey = top[#top].key
+NS.ui.pickItem("neck", pickKey)
+local list = NS.sim.list()
+out.custom = #list == 1 and NS.sim.active() == list[1] and list[1].gear.neck == pickKey and DB.plan.neck == pickKey
+-- a second pick goes into the same sim
+NS.ui.pickItem("head", top[1] and NS.W.top("threat", "head")[2].key)
+out.same = #NS.sim.list() == 1 and list[1].gear.head == DB.plan.head
+-- rename it; the sets line shows it
+NS.sim.rename(list[1].id, "  My tank sim  ")
+NS.ui.refresh()
+local R = NS.ui.setRow()
+local shown = {}
+for _, b in ipairs(R.btns) do if b:IsShown() and b.simRec then table.insert(shown, rawget(b.t, "text")) end end
+out.line = table.concat(shown, ",")
+-- Sim off: the theory keeps the sim's gear, the view goes back to what you wear, no deltas
+local neck = DB.plan.neck
+NS.ui.simToggle()
+NS.ui.refresh()
+out.off = not NS.sim.on() and DB.plan.neck == neck and NS.ui.mode() == "wear" and table.concat(NS.ui.sheetDeltas(), "") == ""
+-- Best again, then click the custom sim on the sets line: its gear comes back
+NS.ui.simToggle()
+local simBtn
+for _, b in ipairs(R.btns) do if b:IsShown() and b.simRec then simBtn = b end end
+simBtn:GetScript("OnClick")(simBtn, "LeftButton")
+out.used = NS.sim.active() == list[1] and DB.plan.neck == pickKey
+-- shift-right-click deletes it: back to Best
+IsShiftKeyDown = function() return true end
+simBtn:GetScript("OnClick")(simBtn, "RightButton")
+IsShiftKeyDown = function() return false end
+NS.refreshAll()
+out.deleted = #NS.sim.list() == 0 and NS.sim.active() == nil and DB.plan.head == NS.W.bis("threat").head.key
+-- a top-picks row's Sim button (it was Farm): puts that item in a custom sim, so the Farm page wants it
+NS.DB().cfg.charView = "top"; NS.ui.suggest("head"); NS.ui.refresh()
+local rws = NS.ui.charRows()
+local rb
+for _, rw in ipairs(rws) do if rw:IsShown() and rw.simB and rawget(rw.simB.t, "text") == "Sim" then rb = rw; break end end
+out.rowSim = rb ~= nil
+local dbg = {}
+for _, rw in ipairs(rws) do table.insert(dbg, tostring(rw:IsShown()) .. ":" .. tostring(rawget(rw.simB.t, "text"))) end
+out.dbg = table.concat(dbg, ",")
+if rb then
+  local before = #NS.sim.list()
+  rb.simB:GetScript("OnClick")(rb.simB)
+  local after = NS.sim.list()
+  local a = NS.sim.active()
+  local inPlan = false
+  for _, k in pairs(DB.plan) do if a and k and a.gear and k == DB.plan.head then inPlan = true end end
+  out.rowSim = NS.sim.on() and a ~= nil and a.id ~= nil and #after == math.max(before, 1) and inPlan
+  NS.ui.refresh()
+  local lit = 0
+  for _, rw in ipairs(rws) do if rw:IsShown() and rawget(rw.simB.t, "text") == "In sim" then lit = lit + 1 end end
+  out.rowLit = lit
+end
+local farmBtn = false
+for _, rw in ipairs(rws) do if rawget(rw, "farm") then farmBtn = true end end
+out.noFarmBtn = not farmBtn
+-- the right panel's rows have headers and dividers
+local hs = NS.ui.heads()
+out.heads = (hs[1].t and rawget(hs[1].t, "text") or "?") .. "," .. (hs[2].t and rawget(hs[2].t, "text") or "?") .. "," .. #hs
+-- leave it as we found it
+DB.cfg.simOn, DB.cfg.simSet, DB.cfg.simBestOf, DB.sims = false, nil, nil, nil
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keep) do DB.plan[k] = v end
+NS.W.pick("ehp"); NS.ui.refresh()
+out.errs = #errs .. (errs[1] or "")
+return out
 """, ns)
-check("Set view draws and plans a set", r[0] == 0 and r[2], str(r))
+check("Set view and its button are gone (Theory and Equip theory in their place)", r["setGone"])
+check("Sim: the toggle turns it on and shows the theory", r["on"])
+check("Sim: Best fills the theory with the goal's BiS", r["bestHead"], str(r["name"]))
+check("Sim: the stat sheet's tiles show the gain or loss against what you wear", r["deltas"].count("|cff") >= 1, r["deltas"])
+check("Sim: Best follows a new goal", r["follows"])
+check("Sim: picking an item makes a custom sim with the pick, in use", r["custom"])
+check("Sim: a second pick goes into the same custom sim", r["same"])
+check("Sim: renamed sims show on the sets line", r["line"] == "My tank sim", r["line"])
+check("Sim: a top-picks row's Sim button puts the item in a custom sim (Farm follows)", r["rowSim"], str(r["dbg"]))
+check("Sim: the row of the item in your sim reads In sim", (r["rowLit"] or 0) >= 1, str(r["rowLit"]))
+check("Character: the rows' Farm buttons are gone (Sim in their place)", r["noFarmBtn"])
+check("Character: Class and spec and Goal rows have headers and dividers", r["heads"] == "CLASS AND SPEC,GOAL,3", r["heads"])
+check("Sim: off keeps the theory, shows what you wear, no tile changes", r["off"])
+check("Sim: clicking a custom sim on the sets line uses its gear", r["used"])
+check("Sim: shift-right-click deletes a custom sim, back to Best", r["deleted"])
+check("Sim: no errors", r["errs"] == "0", r["errs"])
+r = L.execute("""local NS = ...
+local names = {}
+for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end
+NS.ui.open("quests")
+return table.concat(names, ","), NS.DB().cfg.tab""", ns)
+check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
+check("sidebar: the dungeon pages sit together after Farm", r[0].split(",")[2:7] == ["Farm", "Dungeons", "Dungeon sets", "Pre-Raid .5", "Other dungeon sets"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end

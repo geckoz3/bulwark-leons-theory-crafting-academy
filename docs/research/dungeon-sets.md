@@ -25,7 +25,7 @@ The script stops if a piece name isn't in the database, a stat isn't known, or a
 - **Pieces**: for your class and version, each slot's Tier 0 piece (where it drops) beside its Tier 0.5 upgrade
   (item level, stats, effects) and the quest chain part that upgrades it. A green "have" mark when the piece is in your
   bags or worn. Then the set bonuses and short notes.
-- **Tier 0.5 quests** (the page was called Upgrade chain until 2.9.4): Parts 1 to 4, what each gives, what you hand in, what you need first, cost, what it unlocks, and
+- **Pre-Raid .5** (the page was called Upgrade chain until 2.9.4, then Tier 0.5 quests until 2.9.5): Parts 1 to 4, what each gives, what you hand in, what you need first, cost, what it unlocks, and
   numbered steps. Part 4 shows your class's own components and summon.
 - It opens on your class and the version that matches your spec and role. The choice is saved.
 

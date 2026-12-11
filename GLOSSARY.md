@@ -4,12 +4,13 @@
 |---|---|
 | **Leon's Academy** | The public name of the project and the addon's window title, in a script font (Great Vibes) over "Bulwark - Theory Crafting" (`NS.BRAND`). |
 | **Bulwark** | The code name: addon folder, `BulwarkDB`. The command is `/lab` (`/blw` still works). |
-| **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`): always the picked spec's gear; the other specs' gear waits in `DB.specGear`. |
+| **Plan** | The gear set the player is working towards (shown on Character as Theory), one item per slot (`DB.plan`): always the picked spec's gear; the other specs' gear waits in `DB.specGear`. |
 | **Gear set** | One of the game's Equipment Manager sets (character screen, Equipment tab), read live (`NS.Live.gearSets()`). Not an item set (tier set). |
 | **Wearing** | What's equipped right now, read live from the game. |
 | **Spec** | Your talent tree: the one with the most points in the picked spec (Auto) or the one you picked (`NS.spec()`, `/lab spec`). Decides which goals show and the stat sheet's role. With no points, your stance and gear pick it (`NS.guessRole`). `key` is the tree (`holy`), `id` adds the class (`priest_holy`). |
 | **Goal** | What the optimiser gears for, per class and spec (`W.specKey()`, the spec's `id`: `paladin_protection`): Paladin Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; one or more for every other spec (WoWSims Forever's shipped weights, or Mage and Warlock weights we simmed with it); Custom (440 Defense) for every spec (`tools/goals.json`). |
-| **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
+| **Theory** | Character's view of your plan (once called Plan): the gear in `DB.plan` on the doll. **Equip theory** puts it on from your bags. |
+| **Sim** | Character's toggle (`NS.sim`, `cfg.simOn`): your theory follows a sim and the stat sheet's tiles show its gain or loss against what you wear. **Best** fills every slot with the goal's BiS and follows the goal; a **custom sim** (`DB.sims`) keeps the items you picked and can be renamed. Farm follows the sim. |
 | **BiS list** | Your goal's best item per slot (Character, Top picks / BiS list): the selected slot, or every slot when none is selected. |
 | **WoWSims data** | The Tools page with every raw WoWSims number and the math from it to each goal's weights (`tools/sims_math.py`, `docs/research/wowsims-math.md`). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |

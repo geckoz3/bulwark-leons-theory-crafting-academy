@@ -499,7 +499,7 @@ add("planclass", "Plan for another class", function()
   return "pass", other .. " goal " .. tostring(goal) .. ", your plan kept"
 end)
 
-add("dchain", "Dungeon sets and Tier 0.5 quests checklists", function()
+add("dchain", "Dungeon sets and Pre-Raid .5 checklists", function()
   need(NS.dungeonQuestDone and NS.__dchain and Bulwark_DungeonSets and Bulwark_DungeonSets.extra, "not in this build")
   local S = Bulwark_DungeonSets
   local api = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted
@@ -510,7 +510,7 @@ add("dchain", "Dungeon sets and Tier 0.5 quests checklists", function()
   for _, e in ipairs(S.extra) do for _, id in ipairs(e.ids) do if not Bulwark_Data.items[tostring(id)] then missing = missing + 1 end end end
   if missing > 0 then return "fail", missing .. " set pieces missing from Data.lua" end
   local ok, e = pcall(NS.__dchain.draw)
-  if not ok then return "fail", "Tier 0.5 quests: " .. tostring(e) end
+  if not ok then return "fail", "Pre-Raid .5: " .. tostring(e) end
   -- one set's bonuses, read from the game's tooltip (Deathbone Guardian)
   local bon = NS.dungeonSetBonuses and NS.dungeonSetBonuses(S.extra[4].ids[1]) or {}
   -- Auctionator's prices for the shopping lists (its public API)
@@ -525,7 +525,7 @@ end)
 add("polish", "Talents sub-menu, WoWSims data picker and headers, finished Tier 0.5 parts", function()
   need(NS.talentsFold and NS.simsData and NS.__dchain and NS.sheetSpec, "not in this build")
   local ok, e = pcall(NS.__dchain.draw)
-  if not ok then return "fail", "Tier 0.5 quests: " .. tostring(e) end
+  if not ok then return "fail", "Pre-Raid .5: " .. tostring(e) end
   local parts, finished = NS.__dchain.parts or {}, 0
   for _, p in pairs(parts) do if p.done then finished = finished + 1; if p.shop < p.shopN then return "fail", "a finished part left boxes empty" end end end
   local ok2, spec = pcall(NS.sheetSpec, "raw")
@@ -541,6 +541,26 @@ add("polish", "Talents sub-menu, WoWSims data picker and headers, finished Tier 
   if bonEmpty > 0 then return "fail", bonEmpty .. " set bonus lines without text" end
   return "pass", string.format("Talents sub-menu %s; %d picker rows, %d headers; %d Tier 0.5 parts finished; %d set bonus lines",
     NS.DB().cfg.talentsFold and "closed" or "open", picks, cats, finished, bon)
+end)
+
+add("sim", "Sim mode, custom sims and the sidebar's headers", function()
+  need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetDeltas, "not in this build")
+  local R = NS.ui.setRow()
+  if not (R and R.sim) then return "fail", "no Sim toggle on the sets line" end
+  -- read-only: Best's gear for your goal, without changing your theory
+  local g = NS.W.current()
+  local ok, bis = pcall(NS.W.bis, g)
+  if not ok then return "fail", "Best: " .. tostring(bis) end
+  local n = 0
+  for _, s in ipairs(NS.SLOTS) do if bis[s.k] then n = n + 1 end end
+  if n == 0 then return "fail", "Best finds no gear for " .. tostring(g) end
+  local ok2, d = pcall(NS.ui.sheetDeltas)
+  if not ok2 then return "fail", "stat sheet: " .. tostring(d) end
+  local pre = false
+  for _, p in ipairs(NS.pageList or {}) do if p[2] == "Pre-Raid .5" then pre = true end end
+  if not pre then return "fail", "no Pre-Raid .5 page" end
+  return "pass", string.format("Sim %s (%s); Best fills %d slots; %d custom sims", NS.sim.on() and "on" or "off",
+    NS.sim.name(), n, #NS.sim.list())
 end)
 
 add("saved", "Saved data", function()

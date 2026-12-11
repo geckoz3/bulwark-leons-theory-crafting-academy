@@ -352,13 +352,13 @@ for i, s in ipairs({"Wearing", "Your plan"}) do
 end
 
 -- ---------------------------------------------------------------- stats: what you wear, and your plan projected from it
-local CH = {} -- the Character page's Set view (filled in below)
+local CH = {} -- the Character page's parts (filled in below)
 local function projected(live, m)
   -- "wear": your live numbers as they are (no swaps), with the same fields filled in
   local wear = m ~= "plan"
   local a, b = {}, {}
-  -- with enchants: what you wear has its own (in your live numbers), the plan and a set take your planned ones
-  if not wear then local eq, en = NS.equippedKeys(); a, b = NS.itemTotals(eq, en), NS.itemTotals(m == "set" and CH.map() or NS.DB().plan, NS.DB().ench) end
+  -- with enchants: what you wear has its own (in your live numbers), the plan takes your planned ones
+  if not wear then local eq, en = NS.equippedKeys(); a, b = NS.itemTotals(eq, en), NS.itemTotals(NS.DB().plan, NS.DB().ench) end
   -- talents and Kings that scale a stat (Divine Strength, Toughness...): +10 Strength on items is +11 on you
   local M = NS.statMult and NS.statMult() or {}
   local function d(k) return ((b[k] or 0) - (a[k] or 0)) * (M[k] or 1) end
@@ -460,65 +460,11 @@ function CH.gearSetLine()
   CH.gs:SetText("Gear set: " .. (#on > 0 and table.concat(on, " / ") or (GREY .. "none fully on|r"))
     .. (#other > 0 and (GREY .. "  ·  also |r" .. table.concat(other, GREY .. ", |r")) or ""))
 end
-local bSet = button(doll, "Set", 48, 22)
-bSet:SetPoint("TOPRIGHT", -14, -14)
-local bPlan = button(doll, "Plan", 56, 22)
-bPlan:SetPoint("RIGHT", bSet, "LEFT", -1, 0)
+-- Wearing or Theory (the plan, the gear your sim picks): the old Set view is gone
+local bPlan = button(doll, "Theory", 64, 22)
+bPlan:SetPoint("TOPRIGHT", -14, -14)
 local bWear = button(doll, "Wearing", 70, 22)
 bWear:SetPoint("RIGHT", bPlan, "LEFT", -1, 0)
--- Set: an item set on you (what you wear, with the set's pieces in their slots), owned or not
-CH.prev = button(doll, "<", 22, 18); CH.prev:SetPoint("TOPRIGHT", -40, -38)
-CH.next = button(doll, ">", 22, 18); CH.next:SetPoint("TOPRIGHT", -14, -38)
-CH.bonus = text(doll, 10, C.gold); CH.bonus:SetPoint("TOPLEFT", 76, -66); CH.bonus:SetWidth(300); CH.bonus:SetJustifyH("CENTER"); CH.bonus:SetWordWrap(true)
-function CH.list()
-  if CH.sets then return CH.sets end
-  local by = {}
-  for key, it in pairs(I) do
-    if it.set and NS.canUse(it) then
-      local e = by[it.set] or {name = it.set, slots = {}, best = 0}
-      by[it.set] = e
-      local cur = e.slots[it.s]
-      if not cur or (I[cur].l or 0) < (it.l or 0) then e.slots[it.s] = key end
-      e.best = math.max(e.best, it.l or 0)
-    end
-  end
-  local out = {}
-  for _, e in pairs(by) do
-    e.n = 0
-    for _ in pairs(e.slots) do e.n = e.n + 1 end
-    if e.n >= 2 then table.insert(out, e) end
-  end
-  table.sort(out, function(a, b) if a.best ~= b.best then return a.best > b.best end return a.name < b.name end)
-  CH.sets = out
-  return out
-end
-function CH.current()
-  local L = CH.list()
-  local DB = NS.DB()
-  local i = DB.cfg.viewSet or 1
-  if i > #L then i = 1 end
-  return L[i], i, #L
-end
--- what you wear, with the set's pieces in their slots
-function CH.map()
-  local m = {}
-  for k, v in pairs(NS.equippedKeys()) do m[k] = v end
-  local e = CH.current()
-  if e then
-    for sl, key in pairs(e.slots) do
-      if sl == "finger" then m.finger1 = key elseif sl == "trinket" then m.trinket1 = key
-      else for _, s in ipairs(NS.SLOTS) do if NS.slotType(s.k) == sl then m[s.k] = key; break end end end
-    end
-  end
-  return m
-end
-function CH.isSet(k)
-  local e = CH.current()
-  local key = CH.map()[k]
-  return e and key and I[key] and I[key].set == e.name
-end
-CH.prev:SetScript("OnClick", function() local _, i, n = CH.current(); NS.DB().cfg.viewSet = (i - 2) % math.max(1, n) + 1; P1:Refresh() end)
-CH.next:SetScript("OnClick", function() local _, i, n = CH.current(); NS.DB().cfg.viewSet = i % math.max(1, n) + 1; P1:Refresh() end)
 
 -- model stage
 local stage = CreateFrame("Frame", nil, doll)
@@ -538,7 +484,7 @@ local function updateModel(force)
   if not model then return end
   local DB = NS.DB()
   local sig = mode
-  local src = mode == "set" and CH.map() or DB.plan
+  local src = DB.plan
   if mode ~= "wear" then for _, s in ipairs(NS.SLOTS) do sig = sig .. (src[s.k] or "-") end
   else for _, s in ipairs(NS.SLOTS) do sig = sig .. (GetInventoryItemLink("player", s.inv) or "-") end end
   if sig == modelSig and not force then return end
@@ -569,11 +515,6 @@ if model then
   end)
   model:SetScript("OnShow", function() updateModel(true) end)
 end
--- the set's bonuses sit over the model, on a layer above it
-CH.over = CreateFrame("Frame", nil, stage)
-CH.over:SetAllPoints()
-CH.over:SetFrameLevel((stage:GetFrameLevel() or 1) + 20)
-CH.bonus:SetParent(CH.over); CH.bonus:ClearAllPoints(); CH.bonus:SetPoint("TOP", CH.over, "TOP", 0, -6); CH.bonus:SetWidth(300)
 local hint = text(stage, 10, C.mute)
 hint:SetPoint("BOTTOM", 0, 8)
 hint:SetText("drag to turn")
@@ -607,7 +548,7 @@ local function slotButton(k, x, y)
   b.k, b.inv, b.s, b.extra = k, s.inv, s, EXTRA[k] and true or false
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    if (mode == "wear" or self.extra) or (mode == "set" and not self.id) then
+    if mode == "wear" or self.extra then
       if not GameTooltip:SetInventoryItem("player", self.inv) then GameTooltip:SetText(self.s.n) end
     elseif self.id then GameTooltip:SetHyperlink("item:" .. self.id)
     else GameTooltip:SetText(self.s.n .. ": nothing planned") end
@@ -629,17 +570,9 @@ end
 for i, k in ipairs({"head", "neck", "shoulder", "back", "chest", "shirt", "tabard", "wrist"}) do slotButton(k, 16, -60 - (i - 1) * STEP) end
 for i, k in ipairs({"hands", "waist", "legs", "feet", "finger1", "finger2", "trinket1", "trinket2"}) do slotButton(k, 452 - 16 - SZ, -60 - (i - 1) * STEP) end
 for i, k in ipairs({"mh", "oh", "relic"}) do slotButton(k, 226 - 70 + (i - 1) * (SZ + 10), -452) end
-local bEquip = button(doll, "Equip plan", 92, 22, true)
+local bEquip = button(doll, "Equip theory", 100, 22, true)
 bEquip:SetPoint("TOPRIGHT", -14, -461)
-bEquip:SetScript("OnClick", function()
-  if mode ~= "set" then NS.equipPlan() return end
-  -- put the set's pieces in your plan
-  local DB, m, e = NS.DB(), CH.map(), CH.current()
-  local n = 0
-  for _, sl in ipairs(NS.SLOTS) do if CH.isSet(sl.k) then DB.plan[sl.k] = m[sl.k]; n = n + 1 end end
-  NS.say(string.format("%s: %d pieces put in your plan.", e and e.name or "set", n))
-  NS.refreshAll()
-end)
+bEquip:SetScript("OnClick", function() NS.equipPlan() end)
 
 -- stat strip
 local strip = CreateFrame("Frame", nil, doll)
@@ -707,13 +640,32 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
 -- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
-CH.TY = 26
+-- the right panel's rows, top down: Sets (with Sim), Class and spec, Goal, then the slot. Each row below Sets has a
+-- small header and a divider over it; TY1/TY2 push the class and goal rows down, TY everything from the slot on
+CH.TY1, CH.TY2, CH.TY = 44, 86, 64
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
   local R = CH.setRow
   R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17); R.lab:SetText("SETS")
-  R.none = text(right, 11, C.mute); R.none:SetPoint("TOPLEFT", 52, -16); R.none:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+  -- the Sim toggle: your theory (and Farm) follows a sim, Best by your weights or a custom one you made by picking items
+  R.X = 100
+  R.sim = button(right, "Sim", 44, 20)
+  R.sim.t:SetFont(FONT, 10, "")
+  R.sim:SetPoint("TOPLEFT", 52, -12)
+  R.sim:SetScript("OnClick", function() CH.simToggle() end)
+  R.sim:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    local on = NS.sim.on()
+    GameTooltip:SetText(on and ("Sim: " .. NS.sim.name()) or "Sim: off")
+    GameTooltip:AddLine(on and "Click to stop simming. Your theory keeps this sim's gear."
+      or "Click to sim the best gear for your goal by your weights. Your theory and the Farm page follow the sim.", 1, 1, 1, true)
+    GameTooltip:AddLine("Picking an item makes a custom sim on this line: right-click it to rename it.", 0.6, 0.85, 1, true)
+    GameTooltip:AddLine("The stat sheet shows what the sim gains (green) or loses (red) against what you wear.", 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end)
+  R.sim:SetScript("OnLeave", hideTip)
+  R.none = text(right, 11, C.mute); R.none:SetPoint("TOPLEFT", R.X, -16); R.none:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   R.none:SetJustifyH("LEFT"); R.none:SetWordWrap(false)
   -- the spec index (1-3) a set's name points to: "Prot" > Protection, "holy" > Holy; nil when none fits
   function R.guess(name)
@@ -762,6 +714,7 @@ do
         if I[tostring(id)] then DB.plan[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
       end
     end
+    NS.sim.touch()
     NS.say(string.format("planned %d slot%s from your %s set.%s", n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
     NS.refreshAll()
@@ -792,12 +745,34 @@ do
     b.t:SetFont(FONT, 10, ""); b.t:SetJustifyH("LEFT"); b.t:SetWordWrap(false)
     b:SetScript("OnMouseDown", nil); b:SetScript("OnMouseUp", nil)
     b:SetScript("OnClick", function(self, mb)
+      local sim = self.simRec
+      if sim then
+        if mb == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then NS.sim.delete(sim.id)
+        elseif mb == "RightButton" then NS.sim.askRename(sim.id)
+        else CH.mode("plan"); NS.sim.use(sim.id) end
+        return
+      end
       if not self.set then return end
       if mb == "RightButton" then R.setLink(self.set)
       elseif IsShiftKeyDown and IsShiftKeyDown() then R.plan(self.set)
       else R.wear(self.set) end
     end)
     b:SetScript("OnEnter", function(self)
+      local sim = self.simRec
+      if sim then
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(sim.name)
+        local n = 0
+        for _ in pairs(sim.gear or {}) do n = n + 1 end
+        GameTooltip:AddLine(string.format("A custom sim: %d slots%s.", n, sim.goal and (" · " .. R.goalName(sim.goal)) or ""), 1, 1, 1, true)
+        GameTooltip:AddLine((NS.sim.active() == sim) and (GREEN .. "Simming it now|r") or "Not in use", 1, 1, 1)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Click: sim it (your theory and Farm follow it)", 0.6, 0.85, 1)
+        GameTooltip:AddLine("Right-click: rename it", 0.6, 0.85, 1)
+        GameTooltip:AddLine("Shift-right-click: delete it", 0.6, 0.85, 1)
+        GameTooltip:Show()
+        return
+      end
       local g = self.set
       if not g then return end
       local spec, goal, linked = R.link(g)
@@ -823,31 +798,48 @@ do
     R.btns[i] = b
     return b
   end
+  -- your Equipment Manager sets, then your custom sims (this class's)
   function R.draw()
+    local simOn = NS.sim.on()
+    R.sim:SetOn(simOn)
+    R.sim:SetLabel(simOn and "Sim on" or "Sim")
     local sets = NS.Live.gearSets()
+    local sims = NS.sim.list()
     for _, b in ipairs(R.btns) do b:Hide() end
-    if not sets or #sets == 0 then
-      R.none:SetText(sets and "None saved yet: save one on the character screen's Equipment tab." or "This client has no Equipment Manager.")
+    if (not sets or #sets == 0) and #sims == 0 then
+      R.none:SetText(sets and "No sets yet: save one on the Equipment tab, or pick an item to make a sim." or "This client has no Equipment Manager.")
       R.none:Show(); return
     end
     R.none:Hide()
-    local n = math.min(#sets, 8)
-    local w = math.min(130, math.floor((RW - 52 - 14 - (n - 1) * 3) / n))
+    local list = {}
+    for _, g in ipairs(sets or {}) do table.insert(list, {set = g}) end
+    for _, r in ipairs(sims) do table.insert(list, {sim = r}) end
+    local n = math.min(#list, 7)
+    local w = math.min(130, math.floor((RW - R.X - 14 - (n - 1) * 3) / n))
     local mine = NS.playerClass() == (NS.realClass and NS.realClass())
     local S = NS.spec()
+    local act = NS.sim.active()
     for i = 1, n do
-      local g = sets[i]
+      local e = list[i]
       local b = R.button(i)
-      b.set = g
+      b.set, b.simRec = e.set or false, e.sim or false
       b:SetSize(w, 20)
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 52 + (i - 1) * (w + 3), -12)
-      b.ic:SetTexture(g.icon or 134400)
-      b:SetLabel(g.name)
-      b:SetOn(g.on)
-      -- the set that goes with what's on screen reads gold; one with pieces missing, red
-      local spec = R.link(g)
-      local c = (g.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
-      b.t:SetTextColor(c[1], c[2], c[3])
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", R.X + (i - 1) * (w + 3), -12)
+      if e.sim then
+        b.ic:SetTexture("Interface\\Icons\\INV_Misc_Note_02")
+        b:SetLabel(e.sim.name)
+        b:SetOn(act == e.sim)
+        b.t:SetTextColor(C.line[1], C.line[2], C.line[3])
+      else
+        local g = e.set
+        b.ic:SetTexture(g.icon or 134400)
+        b:SetLabel(g.name)
+        b:SetOn(g.on)
+        -- the set that goes with what's on screen reads gold; one with pieces missing, red
+        local spec = R.link(g)
+        local c = (g.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
+        b.t:SetTextColor(c[1], c[2], c[3])
+      end
       b:Show()
     end
   end
@@ -874,7 +866,7 @@ local specBtns = {}
 -- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
 CH.classBtn = button(right, "", 78, 20, true)
 CH.classBtn.t:SetFont(FONT, 10, "")
-CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY)
+CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY1)
 CH.classMenu = CreateFrame("Frame", nil, right)
 CH.classMenu:SetFrameStrata("DIALOG"); CH.classMenu:SetSize(150, 9 * 22 + 30); CH.classMenu:EnableMouse(true); CH.classMenu:Hide()
 CH.classMenu:SetPoint("TOPLEFT", CH.classBtn, "BOTTOMLEFT", 0, -2)
@@ -905,7 +897,7 @@ local sw = (RW - 28 - 80 - 6) / 4
 for i = 0, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12 - CH.TY)
+  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12 - CH.TY1)
   b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
@@ -915,8 +907,8 @@ local goalBtns = {}
 local gw = (RW - 28 - 4) / 5
 for i = 1, 5 do
   local b = button(right, "", gw, 22)
-  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -38 - CH.TY)
-  b:SetScript("OnClick", function(self) NS.W.pick(self.g); P1:Refresh() end)
+  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -12 - CH.TY2)
+  b:SetScript("OnClick", function(self) NS.W.pick(self.g); NS.refreshAll() end)
   b:SetScript("OnEnter", function(self)
     local G = GD[self.g]
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -927,10 +919,19 @@ for i = 1, 5 do
   b:SetScript("OnLeave", hideTip)
   goalBtns[i] = b
 end
+CH.heads = {}
+for i, h in ipairs({{"Class and spec", -12 - CH.TY1}, {"Goal", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
+  local top = h[2]
+  local ln = tex(right, "ARTWORK", C.line, 0.9); ln:SetHeight(1)
+  ln:SetPoint("TOPLEFT", 14, top + (h[1] and 18 or 6)); ln:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, top + (h[1] and 18 or 6))
+  local hd = h[1] and label(right, h[1])
+  if hd then hd:SetPoint("TOPLEFT", 14, top + 12) end
+  CH.heads[i] = {line = ln, t = hd or false}
+end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
 rSlot:SetPoint("TOPLEFT", 14, -70 - CH.TY)
 local rLines = {lab = {}}
-for i, l in ipairs({"Wearing", "Plan"}) do
+for i, l in ipairs({"Wearing", "Theory"}) do
   local y = -98 - (i - 1) * 22 - CH.TY
   local lab = text(right, 10, C.mute); lab:SetPoint("TOPLEFT", 14, y - 3); lab:SetText(string.upper(l)); lab:SetWidth(60)
   rLines.lab[i] = lab
@@ -988,7 +989,7 @@ function CH.drawEnch()
     r.mark:SetShown(DB.ench[sel] == c.id)
     r.n:SetText((i == 1 and (GOLD .. "Best  |r") or "") .. qhex(c.e.q or 1) .. c.e.n .. "|r")
     r.d:SetText(enchText(c.e) .. (c.e.src and (GREY .. "  ·  " .. c.e.src .. "|r") or ""))
-    r:SetScript("OnClick", function() DB.ench[sel] = c.id; CH.enchMenu:Hide(); NS.say("planned " .. c.e.n .. " for " .. NS.SLOTBYKEY[sel].n .. "."); NS.refreshAll() end)
+    r:SetScript("OnClick", function() DB.ench[sel] = c.id; NS.sim.touch(); CH.enchMenu:Hide(); NS.say("planned " .. c.e.n .. " for " .. NS.SLOTBYKEY[sel].n .. "."); NS.refreshAll() end)
     r:Show()
   end
   for i = #list + 1, #CH.enchRows do CH.enchRows[i]:Hide() end
@@ -996,7 +997,7 @@ function CH.drawEnch()
   CH.enchList:Top()
 end
 CH.enchBtn:SetScript("OnClick", function() if CH.enchMenu:IsShown() then CH.enchMenu:Hide() else CH.drawEnch(); CH.enchMenu:Show() end end)
-CH.enchNone:SetScript("OnClick", function() NS.DB().ench[sel] = nil; CH.enchMenu:Hide(); NS.refreshAll() end)
+CH.enchNone:SetScript("OnClick", function() NS.DB().ench[sel] = nil; NS.sim.touch(); CH.enchMenu:Hide(); NS.refreshAll() end)
 -- the best enchant for your goal on every planned item
 function CH.planBestEnchants()
   local DB, goal, n = NS.DB(), NS.W.current(), 0
@@ -1013,7 +1014,7 @@ function CH.planBestEnchants()
   end
   return n
 end
-CH.enchBest:SetScript("OnClick", function() local n = CH.planBestEnchants(); CH.enchMenu:Hide(); NS.say(string.format("planned the best enchant for your goal on %d slots.", n)); NS.refreshAll() end)
+CH.enchBest:SetScript("OnClick", function() local n = CH.planBestEnchants(); NS.sim.touch(); CH.enchMenu:Hide(); NS.say(string.format("planned the best enchant for your goal on %d slots.", n)); NS.refreshAll() end)
 right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
 CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101 - CH.TY); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
@@ -1050,9 +1051,18 @@ local function row(i)
   r.delta = text(r, 12, C.green)
   r.delta:SetPoint("RIGHT", -52, 0)
   r.delta:SetJustifyH("RIGHT")
-  r.farm = button(r, "Farm", 38, 18)
-  r.farm.t:SetFont(FONT, 10, "")
-  r.farm:SetPoint("RIGHT", -8, 0)
+  -- Sim: puts this item in your sim (a custom one when you pick), and the Farm page follows the sim
+  r.simB = button(r, "Sim", 38, 18)
+  r.simB.t:SetFont(FONT, 10, "")
+  r.simB:SetPoint("RIGHT", -8, 0)
+  r.simB:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText(self.inSim and "In your sim" or "Sim this item")
+    GameTooltip:AddLine(self.inSim and "Your sim wears it, so the Farm page farms it."
+      or "Puts it in your sim (a custom sim, made now if you were on Best or off). The Farm page follows the sim, so it's farmed too.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  r.simB:SetScript("OnLeave", hideTip)
   r:SetScript("OnEnter", function(self) if self.id then showItemTip(self, self.id) end end)
   r:SetScript("OnLeave", hideTip)
   rows[i] = r
@@ -1065,22 +1075,14 @@ local function drawSlots()
   for k, b in pairs(slotBtns) do
     b.glow:SetShown(k == sel)
     b.id = nil
-    if mode == "set" and not b.extra and CH.isSet(k) then
-      local it = I[CH.map()[k]]
-      b.icon:SetItem(iconOf(it.id), it.q)
-      b.id = it.id
-      b.icon.icon:SetDesaturated(false)
-      b.dot:Show()
-      local c = (eq[k] == CH.map()[k] or DB.owned[CH.map()[k]]) and C.green or C.gold
-      b.dot:SetColorTexture(c[1], c[2], c[3], 1)
-    elseif mode == "wear" or b.extra or mode == "set" then
+    if mode == "wear" or b.extra then
       local l = GetInventoryItemLink("player", b.inv)
       if l then
         b.icon:SetItem(GetInventoryItemTexture("player", b.inv), GetInventoryItemQuality and GetInventoryItemQuality("player", b.inv) or 1)
       else
         b.icon:SetItem(emptyTex(k)); b.icon.icon:SetAlpha(0.5)
       end
-      b.icon.icon:SetDesaturated((b.extra and mode ~= "wear") or (mode == "set"))
+      b.icon.icon:SetDesaturated(b.extra and mode ~= "wear")
       local pk = DB.plan[k]
       b.dot:SetShown(mode == "wear" and not b.extra and pk ~= nil and eq[k] ~= pk)
       b.dot:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
@@ -1099,6 +1101,15 @@ local function drawSlots()
       end
     end
   end
+end
+
+-- a row's Sim button: lit when the sim (your theory) has this item in that slot
+function CH.simBtn(r, DB, slot, key)
+  local on = NS.sim.on() and DB.plan[slot] == key
+  r.simB.inSim = on
+  r.simB:SetOn(on)
+  r.simB:SetLabel(on and "In sim" or "Sim")
+  r.simB:SetScript("OnClick", function() CH.pickItem(slot, key) end)
 end
 
 -- the BiS list: your goal's best item for each slot (two for rings and trinkets; the hands are a two-hander alone or a
@@ -1124,9 +1135,8 @@ function CH.drawBis(DB, goal, eq, only)
       r.src:SetText(state .. it.src)
       r.delta:SetText(DB.plan[sl.k] == e.key and (PINK .. "planned|r") or "")
       r.mark:SetShown(DB.plan[sl.k] == e.key)
-      r.farm:SetOn(DB.stars[e.key] and true or false)
-      r.farm:SetScript("OnClick", function() DB.stars[e.key] = (not DB.stars[e.key]) and true or nil; NS.refreshAll() end)
-      r:SetScript("OnClick", function() DB.plan[sl.k] = e.key; NS.say(string.format("planned %s for %s.", it.n, sl.n)); NS.refreshAll() end)
+      CH.simBtn(r, DB, sl.k, e.key)
+      r:SetScript("OnClick", function() CH.pickItem(sl.k, e.key) end)
       y = y + 50
     end
   end
@@ -1211,13 +1221,8 @@ local function drawRight()
       r.delta:SetText(string.format(fmt, d > 0 and GREEN or d < 0 and RED or GREY, d > 0 and "+" or "", d, goal == "avoid" and "%" or unit))
     end
     r.mark:SetShown(pk == e.key)
-    r.farm:SetOn(DB.stars[e.key] and true or false)
-    r.farm:SetScript("OnClick", function() DB.stars[e.key] = (not DB.stars[e.key]) and true or nil; NS.refreshAll() end)
-    r:SetScript("OnClick", function()
-      DB.plan[sel] = e.key
-      NS.say(string.format("planned %s for %s.", it.n, s.n))
-      NS.refreshAll()
-    end)
+    CH.simBtn(r, DB, sel, e.key)
+    r:SetScript("OnClick", function() CH.pickItem(sel, e.key) end)
     y = y + 50
   end
   for i = #list + 1, #rows do rows[i]:Hide() end
@@ -1225,27 +1230,16 @@ local function drawRight()
 end
 
 function P1:Refresh()
-  bWear:SetOn(mode == "wear"); bPlan:SetOn(mode == "plan"); bSet:SetOn(mode == "set")
+  CH.simTick()
+  bWear:SetOn(mode == "wear"); bPlan:SetOn(mode == "plan")
   local name = UnitName("player") or "?"
   who:SetText(name)
-  local e, si, sn = CH.current()
   local sp = NS.selectedSpec and NS.selectedSpec()
-  local showing = mode == "plan" and ("showing the plan for " .. (sp and sp.name or "your spec")) or mode == "set" and ("set " .. si .. "/" .. sn .. ": " .. (e and e.name or "none")) or "showing what you wear"
+  local simName = NS.sim.on() and NS.sim.name()
+  local showing = mode == "plan" and (simName and ("simming " .. simName) or ("showing the theory for " .. (sp and sp.name or "your spec"))) or "showing what you wear"
   local pc = NS.playerClass()
   who2:SetText(pc ~= NS.realClass() and string.format("Planning a %s  ·  %s", NS.CLASSLABEL[pc] or pc, showing) or string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
   CH.gearSetLine()
-  CH.prev:SetShown(mode == "set"); CH.next:SetShown(mode == "set"); CH.bonus:SetShown(mode == "set")
-  if mode == "set" and e then
-    local have, parts = 0, {}
-    for _, key in pairs(e.slots) do if NS.DB().owned[key] then have = have + 1 end end
-    for _, b in ipairs(NS.SETBONUS[e.name] or {}) do
-      local st = {}
-      for k, v in pairs(b[2]) do table.insert(st, "+" .. v .. " " .. (NS.LAB[k] or k)) end
-      table.insert(parts, b[1] .. ": " .. table.concat(st, ", "))
-    end
-    CH.bonus:SetText(string.format("%d pieces, %d collected%s", e.n, have, #parts > 0 and ("\n" .. table.concat(parts, "  ·  ")) or "\nHover a piece for its set bonuses"))
-  end
-  bEquip:SetLabel(mode == "set" and "Plan this set" or "Equip plan")
   drawSlots()
   drawRight()
   local live = NS.liveStats()
@@ -1272,12 +1266,29 @@ function P1:Refresh()
   updateModel()
 end
 bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh() end)
+-- the view follows the Sim: on shows your theory (what the sim picked), off what you wear
+function CH.mode(m) mode = m end
+function CH.simTick() NS.sim.tick() end
+function CH.simToggle()
+  mode = NS.sim.on() and "wear" or "plan"
+  NS.sim.toggle()
+end
+-- you picked an item: it goes into a custom sim (made now if Best or nothing was in use), and Sim turns on
+function CH.pickItem(slot, key)
+  local it, s = I[key], NS.SLOTBYKEY[slot]
+  local r, made = NS.sim.pick(slot, key)
+  mode = "plan"
+  NS.say(string.format("%s for %s in %s.%s", it and it.n or key, s and s.n or slot, r.name,
+    made and " Sim on: a custom sim keeps your picks (right-click it on the sets line to rename it)." or ""))
+  NS.refreshAll()
+end
 bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh() end)
-bSet:SetScript("OnClick", function() mode = "set"; P1:Refresh() end)
 
 -- ---------------------------------------------------------------- Defense: what you wear vs your plan
 -- the plan's numbers for the stat sheet (what you'd have with the plan's items swapped in)
 NS.planStats = function() return projected(NS.liveStats(), "plan") end
+-- the same numbers for what you wear, filled in the same way: the sim's gain or loss is planStats minus these
+NS.wearStats = function() return projected(NS.liveStats(), "wear") end
 
 -- ---------------------------------------------------------------- Best runs
 -- ---------------------------------------------------------------- Talents (Talents.lua builds it)
@@ -1363,6 +1374,7 @@ local function iRow(i)
 end
 function P3:Refresh()
   local DB = NS.DB()
+  heroL:SetText(string.upper(NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
   local list = NS.farmGroups()
   local best
   for _, g in ipairs(list) do if g.inst and not g.cleared and g.need > 0 then best = g break end end
@@ -1420,6 +1432,7 @@ function P3:Refresh()
 end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
+navHeader("Dungeons and sets")
 do
   local pd = addPage("dungeons", "Dungeons", "Interface\\Icons\\INV_Misc_Key_10")
   NS.makeDungeonsPage(kit, pd, MW, MH)
@@ -1431,7 +1444,7 @@ if NS.makeDungeonSetsPage then
   NS.makeDungeonSetsPage(kit, pd, MW, MH)
 end
 if NS.makeChainPage then
-  local pc = addPage("chain", "Tier 0.5 quests", "Interface\\Icons\\INV_Misc_Note_06")
+  local pc = addPage("chain", "Pre-Raid .5", "Interface\\Icons\\INV_Misc_Note_06")
   NS.makeChainPage(kit, pc, MW, MH)
 end
 if NS.makeOtherSetsPage then
@@ -1477,6 +1490,7 @@ bUse:SetScript("OnClick", function()
   local n = 0
   for k, v in pairs(eq) do DB.plan[k] = v; n = n + 1 end
   for k, v in pairs(en) do DB.ench[k] = v end
+  NS.sim.touch()
   NS.say(string.format("your plan is now what you're wearing (%d slots).", n))
   NS.refreshAll()
 end)
@@ -1941,6 +1955,13 @@ NS.ui = {
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
   bisNote = function() return CH.vNote:GetText() end,
   listed = function() return CH.listed or {}, sel end, -- the Character list's slot for each row, and the selected slot
+  mode = function() return mode end, -- the Character view: "wear" or "plan" (Theory)
+  setRow = function() return CH.setRow end,
+  pickItem = function(slot, key) CH.pickItem(slot, key) end,
+  simToggle = function() CH.simToggle() end,
+  charRows = function() return rows end,
+  heads = function() return CH.heads end,
+  sheetDeltas = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = c.d:GetText() or "" end return o end,
 }
 end -- build
 

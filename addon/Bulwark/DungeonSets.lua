@@ -1,9 +1,9 @@
--- Leon's Academy: the Dungeon sets and Tier 0.5 quests pages, both checklists of sections you open and close.
+-- Leon's Academy: the Dungeon sets and Pre-Raid .5 pages, both checklists of sections you open and close.
 --  * Dungeon sets: for a class, Tier 0 (Dungeon Set 1), Tier 0.5 (Dungeon Set 2, the version for your spec) and its
 --    bonuses. A piece is ticked when it's in your bags, bank or worn, or when you tick it.
 --  * Other dungeon sets: every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and
 --    the rest, the ones new in Forever), the same way.
---  * Tier 0.5 quests (once "Upgrade chain"): the four parts that turn Tier 0 into Tier 0.5, each with what you get and
+--  * Pre-Raid .5 (once "Upgrade chain", then "Tier 0.5 quests"): the four parts that turn Tier 0 into Tier 0.5, each with what you get and
 --    hand in, a shopping list (with how many you carry) and its steps. A step ticks itself when the game says its quest
 --    (or a later one in the part) is done; a part whose last quest is done ticks everything in it.
 -- Data: DungeonSetsData.lua (tools/build_dungeon_sets.py); the other sets' items from Data.lua, their bonuses from the
@@ -325,7 +325,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
   local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -334); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
   local bOther = K.button(left, "Other dungeon sets", LW - 32, 24); bOther:SetPoint("BOTTOMLEFT", 16, 72)
   bOther:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("osets") end end)
-  local bChain = K.button(left, "Tier 0.5 quests", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
+  local bChain = K.button(left, "Pre-Raid .5", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
   bChain:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("chain") end end)
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
   foot:SetText("Facts: Method.gg's guide. Items: WoWSims Forever. Set bonuses: the game's tooltips.")
@@ -374,7 +374,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     end
     L.gap(4)
     if L.head("t05", "Tier 0.5  ·  " .. c.t05 .. "  (" .. v.name .. ")", done05 .. "/" .. #v.pieces, true) then
-      L.text("Dungeon Set 2: each piece is a Tier 0 piece traded in through the Tier 0.5 quests; the part is on the right.", nil, 0)
+      L.text("Dungeon Set 2: each piece is a Tier 0 piece traded in through the Pre-Raid .5 quests; the part is on the right.", nil, 0)
       for _, it in ipairs(v.pieces) do
         L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r",
           (SLOTNAME[it.s] or it.s) .. "  ·  ilvl " .. (it.l or 0) .. "  " .. statText(it.st) .. (it.fx and ("  " .. GOLD .. it.fx .. "|r") or ""),
@@ -396,7 +396,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
   NS.__dsets = o
 end
 
--- ---------------------------------------------------------------- page 2: Tier 0.5 quests
+-- ---------------------------------------------------------------- page 2: Pre-Raid .5
 function NS.makeChainPage(K, P, W0, H0)
   local C = K.C
   local S = Bulwark_DungeonSets
@@ -410,7 +410,7 @@ function NS.makeChainPage(K, P, W0, H0)
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
-  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Tier 0.5 quests")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Pre-Raid .5")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
   ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps and finished parts tick themselves from your quests; tick the rest.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
