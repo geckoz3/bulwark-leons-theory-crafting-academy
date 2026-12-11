@@ -5,7 +5,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **Leon's Academy** is a theorycrafting addon for WoW: Forever. It reads your character live from the game, explains every number on your sheet, ranks gear for the goal you pick, tells you which dungeon drops what you still need, and shows what any item would change before you put it on. Type **/lab** in game.
 
-Built around the Protection Paladin, with Retribution and Holy too. More classes are on the way.
+Built around the Protection Paladin, and now every class and spec has its own goals, gear, talents and heals.
 
 ## What it does
 
@@ -19,6 +19,7 @@ Built around the Protection Paladin, with Retribution and Holy too. More classes
 
 **Gear for the goal you pick**
 - Protection: DPS, EHP, Threat, Avoid and 440 Defense. Retribution: DPS, Holy Shock and 440 Defense. Holy: Healing, Shockadin and 440 Defense.
+- Every other class and spec has goals too, from WoWSims Forever's weights, and rankings show only what your class can wear and wield.
 - Click any slot for its top 15 picks, with where each one drops and how it compares with your plan.
 - BiS list: your goal's best item for every slot at once.
 - Set view: try on any item set (Lightforge, Soulforge, Deathbone and more), owned or not, and see your numbers change.
@@ -27,6 +28,8 @@ Built around the Protection Paladin, with Retribution and Holy too. More classes
 **Know where to farm**
 - Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
 - Mark a dungeon cleared and it stays hidden until the daily reset.
+- The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
+- The Dungeon sets page walks your class's Tier 0 to Tier 0.5 set, piece by piece, and the upgrade chain.
 
 **Try it before you equip it**
 - Hover any item anywhere to see its ranks for your goals, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.
@@ -48,15 +51,9 @@ Built around the Protection Paladin, with Retribution and Holy too. More classes
 
 `/lab help` lists every command.
 
-## Coming soon
-- Every class and spec, with item data, goals, talents and heals for each
-- Dual wield and ranged hit
-- Stat weights and the BiS list that follow the goal you pick
-- A gear list that follows the slot you select, and your equipment set shown on Character
-- A new title: "Leon's Academy" in script over "Bulwark - Theory Crafting"
-
 ## Good to know
-- Made for WoW: Forever (client 1.60.x). Gear rankings are Paladin only for now; the stat sheet and Talents work for every class.
+- Made for WoW: Forever (client 1.60.x). Gear rankings, the stat sheet and Talents work for every class.
+- `/lab selftest` checks the addon inside the game and saves a report.
 - Addons can't reach the internet in game, so item data, drop chances and weights are built in with each release.
 - Item and set data and the Retribution weights come from WoWSims Forever (MIT). Drop chances come from Wowhead.
 
@@ -67,26 +64,27 @@ I'm a wizard.
 What changed, version by version, from the commit history. The player-facing notes are in
 [`CHANGELOG.md`](CHANGELOG.md). Everything below landed on 2026-12-10.
 
-### In review (branches on GitHub, not merged into main)
+### On main, not released yet
+
+Merged into main on 2026-12-11:
 
 - **`rebrand-title`**: new title, "Leon's Academy" in a script font over "Bulwark - Theory Crafting".
 - **`all-class-items`**: item data for every class, filtered by what each class can wear and wield; the test
   workflow checks out with git itself (the repo uses SHA-256 commit ids).
-- **`class-aware-talents-healing-roles`**: Talents, Healing and roles follow your class.
-- **`goal-driven-weights-and-gear`**: the goal you pick drives the Stat weights page and the BiS list.
-- **`hit-dual-wield-ranged`**: dual-wield and ranged hit.
-- **`slot-filtered-gear-list`**: the gear list follows the slot you select.
 - **`gear-set-line`**: a Gear set line on Character shows your equipped Equipment Manager set.
-
-### Planned (not on GitHub yet)
-
-- Goals for every spec from WoWSims' weight sets, with Mage, Warlock and both Restoration specs simmed
-- Talents reworked into saved theory specs
-- WoWSims raw data under Tools
-- A Dungeons tab
-- An in-game self-check
-
-### On main, not released yet
+- **`self-check`**: `/lab selftest`, the addon's own checks run in the game.
+- **`class-aware-talents-healing-roles`**: Talents, Healing and roles follow your class.
+- **`talents-saved-specs`**: Talents reworked into saved theory specs.
+- **`gear-audit-fixes`**: item data carries weapon DPS, haste, school damage and the other stats WoWSims keeps.
+- **`dungeons-tab`**: a Dungeons tab with every boss's loot.
+- **`hit-dual-wield-ranged`**: dual-wield and ranged hit.
+- **`goal-driven-weights-and-gear`**: the goal you pick drives the Stat weights page and the BiS list.
+- **`slot-filtered-gear-list`**: the gear list follows the slot you select.
+- **`wowsims-raw-data`**: WoWSims raw data and the math to each goal's weights, under Tools.
+- **`goals-every-spec`**: goals for every spec from WoWSims' weight sets, with Mage, Warlock and both Restoration specs simmed.
+- **`dungeon-sets-tab`**: a Dungeon sets tab, Tier 0 to Tier 0.5 for every class.
+- **`expanded-stats`**: heals and damage spells from the game's spell files, melee and Auto Shot damage per second,
+  and block procs alone and together.
 
 - Character screen: the stat sheet finds WoW: Forever's own stats list, and a **Leon's Academy** button under the
   character screen opens the window.
