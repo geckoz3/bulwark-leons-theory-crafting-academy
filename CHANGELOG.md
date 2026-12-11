@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.18 (2026-12-11)
+- **Item database** is a new page at the top of Bulwark in the sidebar: every item Leon's Academy knows, in one list.
+  Search by name or where it comes from, filter by slot, source and **Usable by me**, and sort by your goal's score,
+  item level or name. Hover a row for the item's tooltip; **Sim** puts it in your theory, like Top 10. `/lab items`
+  opens it.
+- **Renamed:** the Tier 0 and Tier 0.5 page is now **Tiered sets**, and the page for every other level 50-60 dungeon
+  set is now **Dungeon sets** (it was Other dungeon sets).
+- **Tiered sets:** a Tier 0 piece ticks itself when you have the Tier 0.5 piece it became, since the Pre-Raid .5 quests
+  take the Tier 0 piece. Soulforge Sabatons tick Lightforge Boots, and the row says which upgrade you have.
 ## 2.9.17 (2026-12-11)
 - **Fixed:** clicking one of your Equipment Manager sets on Character's Sets row (Prot, Holy, Ret) didn't put it on.
   The game's swap can say no without an error, and Leon's Academy took that as done. It now checks what the game says

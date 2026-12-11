@@ -52,21 +52,28 @@ NS.GUIDE = {
     {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, farm stars and Wowhead drop chances."},
     {"Mark cleared", "Hides a dungeon until the daily reset. /lab cleared inside the dungeon does the same."},
   }},
+  {"Item database", "Every item Leon's Academy knows, in one list you can search.", {
+    {"Search", "Type part of a name or where it comes from (a dungeon, a vendor, Crafting)."},
+    {"Filters", "Slot, Source (click for the next, right-click to go back) and Usable by me. Clear filters undoes them all."},
+    {"Sort", "By your goal's score, item level or name. Score uses your weights, like Top 10."},
+    {"Sim", "Puts the item in your theory, like Top 10's Sim. Hover a row for the item's tooltip."},
+  }},
   {"Dungeons", "Every dungeon and raid with each boss's loot.", {
     {"Loot", "Each item shows its drop chance and marks: BiS for your goal, its rank (#3 DPS), Plan and Have."},
     {"Filters", "Usable by me hides what your class can't use. Goal picks keeps only BiS, ranked and planned items."},
     {"Farm", "Adds an item to your farm list."},
   }},
-  {"Dungeon sets", "Your class's Tier 0 and Tier 0.5 sets as a checklist.", {
+  {"Tiered sets", "Your class's Tier 0 and Tier 0.5 sets as a checklist.", {
     {"Checklist", "Every piece with where it drops. Pieces you own tick themselves."},
+    {"Upgraded pieces", "A Tier 0 piece ticks itself when you have the Tier 0.5 piece it became."},
   }},
   {"Pre-Raid .5", "Tier 0 to Tier 0.5 in four parts.", {
     {"Steps", "Each part's quests in order. Steps tick themselves as you finish their quests."},
     {"Shopping lists", "What each part needs from the auction house. A finished part ticks its whole list. With Auctionator, prices show and a click searches."},
     {"Clear and sync", "Clears what you ticked by hand and reads your quests, bags, bank, gear and gold again from the game."},
   }},
-  {"Other dungeon sets", "Every other level 50 to 60 dungeon set.", {
-    {"Checklist", "The same checklist as Dungeon sets, for the rest."},
+  {"Dungeon sets", "Every other level 50 to 60 dungeon set.", {
+    {"Checklist", "The same checklist as Tiered sets, for the rest."},
   }},
   {"Raids", "Hyjal Summit, The Barrow Deeps and Onyxia's Lair, the three raids that opened December 9.", {
     {"How to get in", "Where each raid is and what unlocks it: open at 60, the Brooch of the Wardens door, or Onyxia's attunement chain for your faction."},
