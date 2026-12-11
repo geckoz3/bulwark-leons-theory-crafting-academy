@@ -50,6 +50,10 @@
   a Hunter, against its 8% cap.
 - Stat weights: **Hit past it (dual-wield)** (`hi2`) counts from 8% to 27%; goals can set `hitDW` for it and
   `hitKind: "ranged"` to rank on ranged hit. Item tooltips compare a one-hander with your off hand too while you dual wield.
+- The goal you pick drives everything: the **Stat weights** page opens on it and follows it (picking one of your
+  spec's goals there picks it on Character), and Avoid's fixed weights show there too.
+- **BiS list**: OneForAll's blue picks show only for a goal OneForAll has a list for (`oneForAll` in `goals.json`);
+  DPS, 440 Defense and Holy Shock say OneForAll has no list instead of showing Protection's or Retribution's.
 
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and

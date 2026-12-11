@@ -740,20 +740,25 @@ CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH
 CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
 CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
 CH.vNote = text(right, 10, C.mute); CH.vNote:SetPoint("LEFT", CH.vBis, "RIGHT", 8, 0); CH.vNote:SetPoint("RIGHT", right, "RIGHT", -14, 0)
--- OneForAll's BiS list for your spec, read live through its public API (never copied)
-function CH.ofaBis()
+-- OneForAll's BiS list for your goal, read live through its public API (never copied). A goal names the OneForAll list
+-- it matches (goals.json "oneForAll"; Avoid goes with Protection). A goal with none gets no blue line, so the BiS list
+-- never shows another goal's picks. Returns list, OneForAll's name for it, and whether OneForAll is there at all.
+function CH.ofaBis(goal)
   local api = _G.OneForAll_API
   if not (api and api.GetBisSpecs and api.GetBisList) then return nil end
+  local G = GD[goal]
+  local want = goal == "avoid" and "protection" or (G and G.oneForAll)
+  if not want then return nil, nil, true end
+  want = want:lower():gsub("[^%a]", "")
   local cls = select(2, UnitClass("player"))
   local ok, specs = pcall(api.GetBisSpecs, cls)
-  if not ok or type(specs) ~= "table" then return nil end
-  local goal = NS.W.current()
-  local want = (goal == "shock") and "shock" or NS.spec().key
+  if not ok or type(specs) ~= "table" then return nil, nil, true end
   local pick
-  for _, n in ipairs(specs) do if n:lower():gsub("[^%a]", ""):find(want, 1, true) then pick = n; break end end
-  if not pick then return nil end
+  for _, n in ipairs(specs) do if type(n) == "string" and n:lower():gsub("[^%a]", ""):find(want, 1, true) then pick = n; break end end
+  if not pick then return nil, nil, true end
   local ok2, list = pcall(api.GetBisList, cls, pick)
-  return ok2 and type(list) == "table" and list or nil, pick
+  if not (ok2 and type(list) == "table") then return nil, nil, true end
+  return list, pick, true
 end
 local OFASLOT = {finger1 = "finger1", finger2 = "finger2", trinket1 = "trinket1", trinket2 = "trinket2", mh = "weapon", oh = "offhand", relic = "ranged"}
 local rList = scroller(right, RW - 16, MH - 174)
@@ -862,9 +867,10 @@ local function drawRight()
   local view = DB.cfg.charView or "top"
   CH.vTop:SetOn(view == "top"); CH.vBis:SetOn(view == "bis")
   if view == "bis" then
-    -- every slot: your goal's best item (two for rings and trinkets), and OneForAll's BiS when you use it
-    local ofa, ofaSpec = CH.ofaBis()
-    CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or "")
+    -- every slot: your goal's best item (two for rings and trinkets), and OneForAll's BiS for that goal when you use it
+    local ofa, ofaSpec, hasOfa = CH.ofaBis(goal)
+    local gname = (GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"
+    CH.vNote:SetText(ofa and ("blue: OneForAll's " .. ofaSpec .. " BiS") or hasOfa and ("OneForAll has no " .. gname .. " list") or "")
     local y, i = 0, 0
     -- the hands: a two-hander alone or a one-hander with an off hand, whichever the goal scores higher
     local bis = NS.W.bis(goal)
@@ -1510,6 +1516,7 @@ NS.ui = {
   sheet = function() win:Show(); setSheet(true) end,
   dock = function() tryDock() end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
+  bisNote = function() return CH.vNote:GetText() end,
 }
 end -- build
 

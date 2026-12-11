@@ -1,5 +1,5 @@
 {
-  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which talent spec shows the goal (any = every spec). defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef).",
+  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which talent spec shows the goal (any = every spec). defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef). oneForAll: the OneForAll BiS list (spec name) the BiS list shows in blue for this goal; no oneForAll = OneForAll has no list for it, so none is shown.",
   "order": [
     "dungeon",
     "ehp",
@@ -58,6 +58,7 @@
       "defAfter": 0.4,
       "spTarget": 188,
       "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
+      "oneForAll": "Protection",
       "spec": "protection"
     },
     "threat": {
@@ -90,6 +91,7 @@
       "hit": 8.082,
       "defAfter": 0.1,
       "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0; haste and main hand DPS added 2026-12-10 from the same run",
+      "oneForAll": "Protection",
       "spec": "protection"
     },
     "custom": {
@@ -148,6 +150,7 @@
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
       },
+      "oneForAll": "Retribution",
       "spec": "retribution"
     },
     "retshock": {
@@ -195,6 +198,7 @@
       },
       "hit": 0,
       "defAfter": 0,
+      "oneForAll": "Holy",
       "spec": "holy"
     },
     "shock": {
@@ -214,6 +218,7 @@
       "hit": 8,
       "defAfter": 0,
       "hitKind": "spell",
+      "oneForAll": "Shockadin",
       "spec": "holy"
     }
   }

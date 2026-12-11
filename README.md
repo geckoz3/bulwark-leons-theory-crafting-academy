@@ -189,7 +189,9 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
   [Goals](#goals).
 - **Top picks / BiS list**: **BiS list** shows your goal's best item for every slot at once (and, if you use
-  OneForAll, its BiS pick for your spec in blue). Click a row to plan it.
+  OneForAll, its BiS pick in blue when OneForAll has a list for that goal: Protection for EHP, Threat and Avoid,
+  Retribution for DPS, Holy for Healing, Shockadin for Shock; otherwise it says OneForAll has no list for the goal).
+  Click a row to plan it.
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an
@@ -325,7 +327,9 @@ Leon's Academy's picks can differ from OneForAll's (or another tool's) for four 
 
 ## Stat weights
 
-The **Stat weights** page lists every goal on the left; pick one to see and edit its weights on the right.
+The **Stat weights** page lists every goal on the left; pick one to see and edit its weights on the right. It opens
+on the goal you picked on Character and follows it when you pick another; picking one of your spec's goals here picks
+it on Character too. Avoid's weights show but are fixed.
 
 - **Units.** Hit, crit, expertise, dodge, parry and block are weighted **per 1%**, the way Forever's items and character
   sheet show them. Each row also shows the weight **per rating point** (10 hit, 14 crit, 10 expertise, 12 dodge,
