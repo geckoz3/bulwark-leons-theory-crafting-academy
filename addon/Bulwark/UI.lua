@@ -784,13 +784,59 @@ do
     if goal then NS.W.pick(goal) end
     NS.refreshAll()
   end
+  -- put a set's items on one by one (when the game's own swap didn't): each slot whose item isn't worn, from the bags
+  function R.equipItems(set)
+    local E = C_EquipmentSet
+    local items = E and E.GetItemIDs and NS.Live.V(E.GetItemIDs, set.id)
+    if type(items) ~= "table" then NS.say("couldn't read " .. set.name .. "'s items."); return 0 end
+    local todo = {}
+    for _, s in ipairs(NS.SLOTS) do
+      local id = items[s.inv]
+      if type(id) == "number" and id > 0 and GetInventoryItemID("player", s.inv) ~= id then table.insert(todo, {inv = s.inv, id = id}) end
+    end
+    local i = 0
+    local function step()
+      i = i + 1
+      local t = todo[i]
+      if not t then NS.refreshAll(); return end
+      if not (InCombatLockdown and InCombatLockdown()) and EquipItemByName then pcall(EquipItemByName, t.id, t.inv) end
+      C_Timer.After(0.25, step)
+    end
+    if #todo > 0 then step() end
+    return #todo
+  end
+  -- is the set on now (every slot it has), read fresh from the game
+  function R.isOn(set)
+    for _, g in ipairs(NS.Live.gearSets() or {}) do if g.id == set.id then return g.on, g end end
+    return false
+  end
   function R.wear(set)
     R.show(set)
     if set.on then return end
     if InCombatLockdown and InCombatLockdown() then NS.say("in combat: wear " .. set.name .. " after the fight."); return end
     local E = C_EquipmentSet
-    local ok = E and E.UseEquipmentSet and pcall(E.UseEquipmentSet, set.id)
-    if not ok then NS.say("couldn't put on " .. set.name .. ": use the character screen's Equipment tab.") end
+    -- the game's swap; it returns false (without an error) when it won't do it, so check what it says, not only that
+    -- it ran (2.9.17: a false here used to pass as done, and the set never went on)
+    local ran, res = false, nil
+    if E and E.UseEquipmentSet then ran, res = pcall(E.UseEquipmentSet, set.id) end
+    if (not ran or res == false) and UseEquipmentSet then ran, res = pcall(UseEquipmentSet, set.name) end
+    local asked = ran and res ~= false
+    R.pending = set.id
+    -- then make sure: if the set still isn't on a moment later, put its items on ourselves
+    C_Timer.After(asked and 1.5 or 0, function()
+      if R.pending ~= set.id then return end
+      R.pending = nil
+      if R.isOn(set) then NS.refreshAll(); return end
+      local n = R.equipItems(set)
+      local _, g = R.isOn(set)
+      local lost = g and g.lost or 0
+      if n > 0 then
+        NS.say(string.format("the game didn't put on %s, so Leon's Academy is putting on its %d item%s.%s", set.name, n,
+          n == 1 and "" or "s", lost > 0 and string.format(" %d %s missing from your bags.", lost, lost == 1 and "is" or "are") or ""))
+      elseif lost > 0 then
+        NS.say(string.format("couldn't put on all of %s: %d item%s missing from your bags.", set.name, lost, lost == 1 and " is" or "s are"))
+      end
+    end)
   end
   function R.plan(set)
     local E = C_EquipmentSet
@@ -944,6 +990,7 @@ do
   R.ev:RegisterEvent("EQUIPMENT_SWAP_FINISHED")
   R.ev:RegisterEvent("EQUIPMENT_SETS_CHANGED")
   R.ev:SetScript("OnEvent", function(_, ev, ok, setID)
+    if ev == "EQUIPMENT_SWAP_FINISHED" and ok and R.pending == setID then R.pending = nil end
     if ev == "EQUIPMENT_SWAP_FINISHED" and ok and NS.DB().cfg.setFollow ~= false then
       for _, g in ipairs(NS.Live.gearSets() or {}) do
         if g.id == setID and NS.playerClass() == NS.realClass() then

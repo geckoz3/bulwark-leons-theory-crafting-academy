@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.17 (2026-12-11)
+- **Fixed:** clicking one of your Equipment Manager sets on Character's Sets row (Prot, Holy, Ret) didn't put it on.
+  The game's swap can say no without an error, and Leon's Academy took that as done. It now checks what the game says
+  and, a moment later, whether the set is really on; if not, it puts the set's items on itself, one at a time, and says
+  which are missing from your bags. `R.wear` in `UI.lua` read only `pcall`'s first result, never `UseEquipmentSet`'s own
+  `false`.
 ## 2.9.16 (2026-12-11)
 - **Custom row under Sim** is back on Character and now follows you: change one slot while **Best** is on and your
   theory becomes a new custom sim (Custom 1, Custom 2 and so on) for your spec, with your change in it. Best stays as it

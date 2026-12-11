@@ -72,6 +72,7 @@ local function link(key, ench)
 end
 _G.__link = link
 function GetInventoryItemLink(_, inv) local e = __equipped[inv]; return e and link(e[1], e[2]) end
+function GetInventoryItemID(_, inv) local e = __equipped[inv]; return e and tonumber(e[1]) end
 C_Container = {
   GetContainerNumSlots = function(bag) return __bags[bag] and 16 or 0 end,
   GetContainerItemLink = function(bag, slot) local k = __bags[bag] and __bags[bag][slot]; return k and link(k) end,
