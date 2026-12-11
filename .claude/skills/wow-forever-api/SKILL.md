@@ -26,6 +26,6 @@ Stat conversions, caps and the full call-to-field chart: `docs/STATS.md` (and th
 - Item stats: `C_Item.GetItemStats(link)`; Equip lines and a shield's own block come from `C_TooltipInfo.GetHyperlink(link)`.
 - Tooltips: `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, fn)`.
 - `RegisterEvent` errors on an unknown event: wrap it in `pcall`.
-- A new file or a TOC change needs a full game restart; `/reload` only re-runs existing files.
+- A new, removed or renamed file, or a TOC change beyond `## Version`, needs a full game restart; `/reload` re-runs the files the game already knows (a version bump alone is fine with `/reload`).
 - Forever Protection talents that matter: Anticipation, Redoubt (block proc), Holy Shield, Improved Righteous Fury
   (damage taken), Iron Creed (damage taken after Holy Strike), Reckoning, Shieldsworn (Holy Strike with the shield).
