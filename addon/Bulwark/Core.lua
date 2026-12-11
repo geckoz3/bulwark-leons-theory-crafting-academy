@@ -1157,7 +1157,35 @@ do
     DB.cfg.simBestOf = NS.playerClass() .. "/" .. tostring(g)
     return n
   end
+  -- (2.9.29) your own theory, before Sim replaces it with Best: kept as a profile under your character (a saved
+  -- character, on Character's Characters row), unless it's empty or already kept in a sim or profile
+  local function same(a, b)
+    for k, v in pairs(a or {}) do if (b or {})[k] ~= v then return false end end
+    for k, v in pairs(b or {}) do if (a or {})[k] ~= v then return false end end
+    return true
+  end
+  function S.keepTheory()
+    if S.on() or not next(DB.plan or {}) then return nil end
+    -- what Sim left in your theory when it stopped isn't your own: keep only a theory you changed since
+    if DB.cfg.simLeft and same(DB.cfg.simLeft.gear, DB.plan) and same(DB.cfg.simLeft.ench, DB.ench) then return nil end
+    for _, r in ipairs(DB.sims or {}) do if same(r.gear, DB.plan) and same(r.ench, DB.ench) then return nil end end
+    local cls = NS.playerClass()
+    local base = ((UnitName and UnitName("player")) or "My") .. " theory"
+    local name, n = base, 1
+    local taken = {}
+    for _, r in ipairs(DB.sims or {}) do taken[r.name] = true end
+    while taken[name] do n = n + 1; name = base .. " " .. n end
+    DB.sims = DB.sims or {}
+    DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
+    local r = {id = "sim" .. DB.cfg.simSeq, name = name:sub(1, 24), cls = cls, gear = cp(DB.plan), ench = cp(DB.ench),
+      spec = DB.cfg.spec and DB.cfg.spec[cls] or nil, goal = W.current(), char = true, auto = false}
+    if cls == NS.realClass() then r.talents = DB.cfg.specSel end
+    table.insert(DB.sims, r)
+    return r
+  end
   function S.start(quiet)
+    local kept = S.keepTheory()
+    if kept and not quiet then say("kept your own theory as " .. kept.name .. " on Character's Characters row, before Sim fills Best.") end
     DB.cfg.simOn, DB.cfg.simSet = true, nil
     local n = S.fillBest()
     if not quiet then say(string.format("Sim on: your theory is the best gear for %s (%d slots). Farm follows it.", S.goalName(W.current()), n)) end
@@ -1165,6 +1193,7 @@ do
   end
   function S.stop()
     DB.cfg.simOn = false
+    DB.cfg.simLeft = {gear = cp(DB.plan), ench = cp(DB.ench)}
     -- other classes are for simming: Sim off, you're back on your own class (2.9.22)
     local back = NS.playerClass() ~= NS.realClass()
     if back then NS.setPlanClass(NS.realClass()) end
@@ -1188,14 +1217,44 @@ do
   end
   -- a custom sim keeps what's in your theory now (items and enchants). Changing Best (an item, an enchant, a set
   -- planned in) makes a new custom sim under your spec, so Best stays Best and your change is kept
+  -- (2.9.29) a custom sim nobody named (made when you changed Best). Renaming one keeps it.
+  function S.unnamed(r) return r and not r.char and (r.auto or (r.auto == nil and tostring(r.name):match("^Custom %d+$") ~= nil)) end
   function S.touch()
     local r = S.active()
     if r then r.gear, r.ench = cp(DB.plan), cp(DB.ench); return r, false end
     if S.on() then
+      -- reuse this spec's newest unnamed custom sim instead of piling up Custom 1, Custom 2...: your change to Best
+      -- replaces what was in it. Rename a sim to keep it.
+      local list, reuse = S.list(specNow()), nil
+      for i = #list, 1, -1 do if S.unnamed(list[i]) then reuse = list[i]; break end end
+      if reuse then
+        reuse.gear, reuse.ench, reuse.goal = cp(DB.plan), cp(DB.ench), W.current()
+        DB.cfg.simSet = reuse.id
+        say("you changed Best: your theory is now " .. reuse.name .. ", which held your last change. Rename it to keep it.")
+        return reuse, false
+      end
       r = S.new()
-      say("you changed Best, so your theory is now " .. r.name .. ": it keeps your changes. Best is still there.")
+      r.auto = true
+      say("you changed Best, so your theory is now " .. r.name .. ": it keeps your changes. Rename it to keep it; your next change to Best replaces it.")
       return r, true
     end
+  end
+  -- delete this spec's unnamed custom sims (all = every custom sim of this spec, named or not; saved characters stay)
+  function S.clear(all)
+    local spec, n = specNow(), 0
+    DB.sims = DB.sims or {}
+    local keep = {}
+    for _, r in ipairs(DB.sims) do
+      local mineNow = not r.char and (r.cls or NS.playerClass()) == NS.playerClass() and (not spec or not r.spec or r.spec == spec)
+      if mineNow and (all or S.unnamed(r)) then
+        n = n + 1
+        if DB.cfg.simSet == r.id then DB.cfg.simSet, DB.cfg.simBestOf = nil, nil end
+      else table.insert(keep, r) end
+    end
+    DB.sims = keep
+    say(n == 0 and "no custom sims to delete." or string.format("deleted %d custom sim%s.", n, n == 1 and "" or "s"))
+    refreshAll()
+    return n
   end
   function S.new(name)
     DB.sims = DB.sims or {}
@@ -1257,6 +1316,7 @@ do
     name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n]", "")
     if not r or name == "" then return false, "a sim needs a name." end
     r.name = name:sub(1, 24)
+    r.auto = false
     refreshAll()
     return true, "renamed to " .. r.name .. "."
   end
