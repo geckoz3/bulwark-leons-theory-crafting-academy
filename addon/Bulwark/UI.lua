@@ -270,6 +270,9 @@ sbg:SetAllPoints()
 local sline = tex(side, "ARTWORK", C.line, 0.25)
 sline:SetPoint("TOPRIGHT"); sline:SetPoint("BOTTOMRIGHT"); sline:SetWidth(1)
 
+-- the sidebar's headers, pages and specs scroll inside it (mouse wheel) when they don't fit the window
+local navSF, navC = scroller(side, SBW, H - HEAD)
+navSF:SetPoint("TOPLEFT")
 local pages, navs = {}, {}
 local current
 local function showPage(key)
@@ -290,9 +293,9 @@ end
 local navOrder = {}
 -- a sidebar header: the title font in gold, with a thin gold line running to the sidebar's edge
 local function navHeader(s)
-  local l = text(side, 15, C.gold, "", TITLEFONT)
+  local l = text(navC, 15, C.gold, "", TITLEFONT)
   l:SetText(s)
-  local ln = tex(side, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
+  local ln = tex(navC, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
   ln:SetPoint("LEFT", l, "RIGHT", 8, -1); ln:SetPoint("RIGHT", side, "RIGHT", -14, 0)
   l.line = ln
   table.insert(navOrder, {"header", l})
@@ -305,7 +308,7 @@ end
 NS.pageList = {}
 local function addPage(key, name, icon)
   table.insert(NS.pageList, {key, name, icon})
-  local b = CreateFrame("Button", nil, side)
+  local b = CreateFrame("Button", nil, navC)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
   b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
@@ -329,7 +332,7 @@ local function addPage(key, name, icon)
 end
 
 local function addSub()
-  local f = CreateFrame("Frame", nil, side)
+  local f = CreateFrame("Frame", nil, navC)
   f:SetSize(SBW - 1, 1)
   f.h = 0
   table.insert(navOrder, {"sub", f})
@@ -347,10 +350,14 @@ local function navLayout()
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
-  NS.__navBottom, NS.__navRoom = -y, H - HEAD
-  -- the summary steps aside when a long list of specs needs its room
-  sum:SetShown(-y + 176 + 22 <= H - HEAD)
+  local room = H - HEAD
+  NS.__navBottom, NS.__navRoom = -y, room
+  -- the summary steps aside when a long list of specs needs its room; past the window's bottom, the list scrolls
+  sum:SetShown(-y + 176 + 22 <= room)
+  navSF:SetContentHeight(-y + 10)
+  navSF.over = -y + 10 > room
 end
+NS.__navScroll = function() return navSF end
 local sumRows = {}
 for i, s in ipairs({"Equipped", "Your plan"}) do
   local y = -12 - (i - 1) * 76
