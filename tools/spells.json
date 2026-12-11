@@ -1,0 +1,27 @@
+{
+  "about": "The heals and damage spells the stat sheet works out per class. tools/build_spells.py reads every rank of these from WoWSims Forever's game data (spell coefficients, base amounts, ticks, mana) into data/spells.json; tools/build_addon_data.py bakes that into Data.lua.",
+  "classes": {
+    "PALADIN": {
+      "heal": ["Holy Light", "Flash of Light", "Holy Shock", "Lay on Hands"],
+      "damage": ["Holy Shock", "Exorcism", "Hammer of Wrath", "Holy Wrath", "Consecration"]
+    },
+    "PRIEST": {
+      "heal": ["Lesser Heal", "Heal", "Greater Heal", "Flash Heal", "Renew", "Prayer of Healing", "Power Word: Shield", "Penance"],
+      "damage": ["Smite", "Holy Fire", "Mind Blast", "Mind Flay", "Shadow Word: Pain", "Shadow Word: Death", "Devouring Plague", "Penance"]
+    },
+    "DRUID": {
+      "heal": ["Healing Touch", "Regrowth", "Rejuvenation", "Swiftmend", "Wild Growth", "Tranquility"],
+      "damage": ["Wrath", "Starfire", "Moonfire", "Insect Swarm"]
+    },
+    "SHAMAN": {
+      "heal": ["Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide"],
+      "damage": ["Lightning Bolt", "Chain Lightning", "Earth Shock", "Flame Shock", "Frost Shock"]
+    },
+    "MAGE": {
+      "damage": ["Frostbolt", "Fireball", "Frostfire Bolt", "Arcane Missiles", "Arcane Blast", "Scorch", "Fire Blast", "Pyroblast", "Ice Lance"]
+    },
+    "WARLOCK": {
+      "damage": ["Shadow Bolt", "Incinerate", "Searing Pain", "Soul Fire", "Shadowburn", "Conflagrate", "Immolate", "Corruption", "Bane of Agony", "Unstable Affliction", "Haunt", "Siphon Life", "Drain Life", "Death Coil"]
+    }
+  }
+}

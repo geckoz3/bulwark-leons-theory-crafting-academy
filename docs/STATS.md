@@ -62,14 +62,52 @@ Each level the enemy has over you: −0.2% each to your miss, dodge, parry and b
 | Item stats | `C_Item.GetItemStats(link)`; equip lines and a shield's block from `C_TooltipInfo.GetHyperlink(link)` |
 | Talents | `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetTreeNodes/GetNodeInfo/GetEntryInfo/GetDefinitionInfo`, numbers from `C_Traits.GetTraitDescription(entryID, rank)`; points you can spend from `C_Traits.GetTreeCurrencyInfo` (fallback level − 9). The three specs are trait groups: `C_Traits.GetGroupDisplayInfoByTreeID(treeID)` (name, order) and each node's `groupIDs`; spent per tree `C_Traits.GetGroupCurrencyInfo(configID, groupIDs)`. Grid from `posX`/`posY` with a step (some nodes sit a few units off, some have an extra zero). Arrows from each node's `visibleEdges` (`targetNode`). Your two specs: `C_SpecializationInfo.GetNumSpecGroups`, `GetActiveSpecGroup`, `GetCombatConfigIDForSpecGroup(g)`, then `C_Traits.GetNodeInfo(configID, nodeID)` for the other spec's ranks. Gear sets: `C_EquipmentSet.GetEquipmentSetIDs/GetEquipmentSetInfo/GetItemIDs` (inventory slot to item id) |
 | Auras | `C_UnitAuras.GetAuraDataBySpellName("player", name, "HELPFUL")`; hidden in combat when secret |
-| Heals | `C_Spell.GetSpellInfo`, `C_Spell.GetSpellDescription`, `C_Spell.GetSpellPowerCost` |
+| Heals and spells | `C_Spell.GetSpellInfo(name)` (the rank you know, live cast time), `IsPlayerSpell`, `C_Spell.GetSpellPowerCost`; `GetSpellBonusDamage(school)`, `GetSpellCritChance(school)`, `GetSpellBonusHealing()`; `C_Spell.GetSpellDescription` only for a rank missing from `Data.lua` |
+| Ranged | `UnitRangedDamage("player")`, `GetRangedCritChance()` |
 
 ## Swing tables (what the sheet draws)
 
 Against you, enemy `over` levels above, skill gap = your Defense − 5 × (your level + over):
 miss = 5 + gap × 0.04; dodge, parry, block = sheet value − 0.2 × over; crit = 5 − gap × 0.04; crush (over ≥ 3) = up to 15%
-of what's left; hit = the rest. Your swings at a boss from behind: miss = 8 − hit (27 − hit for a dual-wielder's white swings), dodge = 6.5 − expertise, glance 40%
-(65% damage), crit up to the crit cap, hit = the rest.
+of what's left; hit = the rest. Your swings at a boss from behind: miss = 8 − hit (27 − hit for a dual-wielder's white swings),
+dodge = 6.5 − expertise, glance 40%,crit (less suppression) up to the crit cap, hit = the rest. From the front, parry = 14 − expertise too.
+
+Melee details, from WoWSims Forever `sim/core/target.go` (`newAttackTableHand`), with level difference `d` (at most 3) and
+`bonus` = weapon skill − 5 × your level:
+- Glance chance = 10% + 2% × (5d − min(bonus, 0)): 40% at +3. Glance damage: the middle of
+  clamp(1.3 − 0.05 × sd, 0.01, 0.91) and clamp(1.2 − 0.03 × sd, 0.2, 0.99), sd = 5d − bonus: 65% at no bonus skill.
+- Crit suppression at +3: 3% (0.2% × 15), plus up to 1.8% of crit that isn't base or Agility's (the sheet counts all
+  crit beyond Agility's). Crit cap = 100 − glance − miss − dodge (− parry from the front) + suppression.
+- Ranged (Auto Shot, `outcomeRangedHitAndCrit`): miss, then crit on its own roll; no dodge, parry or glance from behind.
+- Crits: melee and ranged 200%, spells and heals 150% (`Spell.CritDamageMultiplier`).
+
+## Spells: heals and damage (Healing and Offense tabs)
+
+Each spell's base amount, its gain per level, its roll (variance), its spell power coefficient, ticks, cooldown and mana
+come from the game's own spell files, through WoWSims Forever's copy (`sim/core/spelldata/spells_auto_gen.go`, MIT):
+`tools/build_spells.py` reads the spells listed in `tools/spells.json` into `data/spells.json`, and
+`tools/build_addon_data.py` puts them in `Data.lua` (`Bulwark_Data.spells`, `Bulwark_Data.spellList`).
+
+- Amount at your level = base + per-level × (min(level, max level) − base level); the roll is ± base × variance / 2.
+- One cast = amount + your spell power (healing for heals) × coefficient. A DoT or HoT's coefficient is per tick.
+  A spell that fires another (Holy Shock, Consecration, Arcane Missiles) takes that spell's numbers; Penance fires
+  three bolts. Lay on Hands heals for the target's full health.
+- Spells land on a boss 3 levels up 83% of the time before hit (17% miss, `spellMissChance`), 99% at most. There's no
+  level-based resistance in Forever: only the boss's own resistance, which raid bosses don't have. Heals always land.
+- Per second: one cast (crits and misses averaged in, every tick counted) ÷ max(cast time, 1.5s global cooldown).
+- Burst: the first 10 seconds, each cast going to the ready spell worth the most per second, every cooldown used, a DoT
+  or HoT cast again only when it ends, a shield every 15 seconds (Weakened Soul). Sustained: the same over a 1, 3 or 5
+  minute fight, keeping to spells your mana (now plus regen while casting) can pay for to the end; when none can, the one
+  worth the most per mana. Spells that only work some of the time (Exorcism and Holy Wrath on undead and demons,
+  Hammer of Wrath below 20%) are shown but left out.
+- Estimates, labelled on the sheet: one target, no overhealing, no talents or set bonuses that add damage or healing,
+  ticks don't crit, chain spells (Chain Heal, Prayer of Healing, Wild Growth, Chain Lightning) count one target.
+
+## Block procs (Talents tab, Paladin)
+
+Holy Shield and Redoubt each add block (their own talent text gives how much). The sheet takes any proc that's up now
+out of your block chance, then shows four cases against the boss: neither, each alone, and both up together, with
+block, miss + dodge + parry + block (uncrushable at 102.4%) and the crushing blows left.
 
 ## Not reachable from an addon
 

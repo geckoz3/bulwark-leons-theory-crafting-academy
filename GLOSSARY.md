@@ -27,6 +27,9 @@
 | **Live numbers** | Values read from the game's API at the moment (`Live.lua`), never estimated from item data. |
 | **Secret value** | A number or aura the game hides from addons in combat. Bulwark shows its last reading. |
 | **Stat sheet** | The tabbed panel (Overview, Defense, Offense, Healing, Gear, Talents) of live numbers; pops out of the window and docks beside the character screen. |
+| **Burst (HPS, DPS)** | Healing or spell damage per second over your first 10 seconds, every cooldown used, mana not counted (stat sheet). |
+| **Sustained (HPS, DPS)** | The same over a 1, 3 or 5 minute fight, keeping to what your mana and regen can pay for. |
+| **Top, Crit top** | A spell's or swing's biggest roll without a crit, and with one (150% spells and heals, 200% melee and ranged). |
 | **Show as** | The stat sheet's role (Auto, Tank, Melee, Caster, Healer): picks its three headline tiles. Only the roles your class plays show (`NS.canPlay`). |
 | **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`, edits in `DB.weights`. |
 | **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |

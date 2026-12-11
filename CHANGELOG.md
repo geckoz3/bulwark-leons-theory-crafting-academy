@@ -13,6 +13,15 @@
 - **Dungeon sets** tab: every class's Tier 0 to Tier 0.5 set, piece by piece (where Tier 0 drops, the Tier 0.5
   stats, which part upgrades it, set bonuses), and the four-part upgrade chain with your class's Part 4 steps.
   Facts from Method.gg's guide, checked against the WoWSims Forever database. New files: needs a full game restart.
+- Stat sheet, **Healing** tab: your biggest heal with and without a crit, its average, Lay on Hands, burst HPS (first 10
+  seconds), sustained HPS over a 1, 3 or 5 minute fight on your mana, when you'd run out at burst pace, and healing from a
+  full bar. Each heal in a table: average, top, crit top, per second, per mana, casts from full. Every healing class.
+- **Offense** tab: the same for damage spells (with your chance to land them on a boss), your biggest swing and crit,
+  melee DPS from behind and from the front (glances, crit suppression, parries counted), and Auto Shot for hunters.
+- **Talents** tab (Paladin): block, avoidance with block and crushing blows with neither proc, Holy Shield alone,
+  Redoubt alone, and **both up**, plus the swing table with both. The tank tile shows avoidance with both procs.
+- Spell numbers come from the game's own spell files (WoWSims Forever's copy): `tools/build_spells.py`, `data/spells.json`.
+- Readable: long labels wrap instead of running under their value or being cut off, talent descriptions show in full.
 - Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
   Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
   or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.

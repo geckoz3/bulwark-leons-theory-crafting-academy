@@ -330,5 +330,24 @@ if os.path.exists(snap_p):
     md = sims_math.markdown(maths, runs, snap)
     open(os.path.join(HERE, "..", "docs", "research", "wowsims-math.md"), "w").write(md)
 lines.append("Bulwark_Data.sims = " + lua_val(sims))
+# the stat sheet's spells (tools/build_spells.py): base amounts, coefficients, ticks and mana from the game's spell files
+spells_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "spells.json")
+if os.path.exists(spells_p):
+    SP = json.load(open(spells_p))
+
+    def lua_exact(v):
+        # coefficients need their four places (0.4286, not 0.43)
+        if isinstance(v, float):
+            return repr(round(v, 4))
+        if isinstance(v, list):
+            return "{" + ",".join(lua_exact(x) for x in v) + "}"
+        if isinstance(v, dict):
+            return "{" + ",".join(f"{k}=" + lua_exact(x) for k, x in v.items()) + "}"
+        return lua_val(v)
+    lines.append("Bulwark_Data.spells = {")
+    for sid, s in SP["spells"].items():
+        lines.append(f"[{sid}]=" + lua_exact(s) + ",")
+    lines.append("}")
+    lines.append("Bulwark_Data.spellList = " + lua_val(json.load(open(os.path.join(HERE, "spells.json")))["classes"]))
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

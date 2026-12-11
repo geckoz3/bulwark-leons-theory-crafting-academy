@@ -125,6 +125,205 @@ local function pct(v, d) if not v then return nil end return string.format("%." 
 local function f1(v) return NS.f1 and NS.f1(v) or string.format("%.1f", v) end
 local function n0(v) if not v then return nil end v = math.floor(v + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v) end
 
+-- ---------------------------------------------------------------- spells: heals and damage, worked out
+-- Base amounts, spell power coefficients, ticks and mana come from the game's own spell files (Data.lua's spells,
+-- built by tools/build_spells.py from WoWSims Forever's copy). Cast time, mana cost, spell power, healing, crit and
+-- hit are read live. Crits: spells and heals 150%, melee and ranged 200% (WoWSims Forever, Spell.CritDamageMultiplier).
+-- Spell miss against a boss 3 levels up: 17% before hit, 1% always misses (docs/STATS.md). Damage-raising talents and
+-- set bonuses aren't counted, nor ticks of a DoT or HoT critting: the sheet labels these numbers as estimates.
+local SM = {FIGHTS = {60, 180, 300}, BURST = 10}
+local SCHOOL_IDX = {[1] = 1, [2] = 2, [4] = 3, [8] = 4, [16] = 5, [32] = 6, [64] = 7}
+SM.SCHOOL_IDX = SCHOOL_IDX
+SM.CRIT_SPELL, SM.CRIT_MELEE = 1.5, 2.0
+SM.GCD = 1.5
+-- spells that only work some of the time: shown, but left out of burst and sustained
+SM.ONLY = {["Exorcism"] = "undead and demons only", ["Holy Wrath"] = "undead and demons only", ["Hammer of Wrath"] = "below 20% health only"}
+-- the rank you know: its id, the game's spell info, and its row in Data.lua
+function SM.find(name, cls, lvl)
+  local info = C_Spell and C_Spell.GetSpellInfo and V(C_Spell.GetSpellInfo, name)
+  if type(info) ~= "table" then
+    local sid, castMs, icon
+    if GetSpellInfo then local r = {V(GetSpellInfo, name)}; icon, castMs, sid = r[3], r[4], r[7] end
+    info = sid and {spellID = sid, castTime = castMs, iconID = icon} or nil
+  end
+  local id = info and info.spellID
+  if not id then return nil end
+  if IsPlayerSpell and not V(IsPlayerSpell, id) then return nil end
+  local all = NS.D and NS.D.spells or {}
+  local d = all[id]
+  if not d then
+    -- an id the data doesn't know: the highest rank of that name you could have at your level
+    for _, s in pairs(all) do
+      if s.n == name and s.cls == cls and s.lvl <= (lvl or 60) and (not d or s.lvl > d.lvl) then d = s end
+    end
+  end
+  return id, info, d
+end
+-- an effect's amount at your level, and half its roll
+local function amountAt(fx, lvl)
+  local top = (fx.ml and fx.ml > 0) and math.min(lvl, fx.ml) or lvl
+  return fx.b + math.max(0, top - (fx.bl or lvl)) * (fx.ppl or 0), math.abs(fx.b) * (fx.v or 0) / 2
+end
+-- one spell, for "heal" or "damage": nil when you don't know it
+function SM.work(name, kind, x)
+  local r = x.r
+  local lvl = r.level or 60
+  local id, info, d = SM.find(name, x.cls, lvl)
+  if not id then return nil end
+  local w = {name = name, id = id, icon = info.iconID or 134400, rank = d and d.r, only = SM.ONLY[name]}
+  local school = d and SCHOOL_IDX[d.s] or 2
+  local heal = kind == "heal"
+  local power = heal and (r.heal or 0) or (V(GetSpellBonusDamage, school) or r.holy or 0)
+  w.power = power
+  w.crit = V(GetSpellCritChance, school) or r.scrit or 0
+  -- your chance to land it: heals always land; spells against the boss, 1% always misses
+  if heal then w.land = 1
+  else
+    local over = math.max(0, (x.boss or 63) - lvl)
+    local miss = over >= 3 and 17 or (4 + over)
+    w.land = math.min(99, 100 - miss + (r.spellHit or 0)) / 100
+  end
+  -- time: the cast (live, with haste and talents), a channel's length; never under the global cooldown
+  local cast = (info.castTime or 0) / 1000
+  w.channel = d and d.ch or false
+  if w.channel and cast == 0 then cast = (d.dur or 0) / 1000 end
+  w.cast, w.time = cast, math.max(cast, SM.GCD)
+  w.cd = d and (d.cd or 0) / 1000 or 0
+  local pc = C_Spell and C_Spell.GetSpellPowerCost and V(C_Spell.GetSpellPowerCost, id)
+  if type(pc) == "table" and type(pc[1]) == "table" and pc[1].cost then w.cost = pc[1].cost
+  elseif d and d.mana and d.mana > 0 then w.cost = d.mana
+  elseif d and d.pct and d.pct > 0 then
+    -- a share of base mana (Arcane Blast): your mana less Intellect's, roughly
+    w.cost, w.costGuess = d.pct / 100 * math.max(0, (r.mana or 0) - (x.manaFromInt or 0)), true
+  end
+  -- the amounts: what lands at once (it can crit) and what ticks (it doesn't)
+  local lo, hi, tick, ticks, dur, absorb, whole, direct = 0, 0, 0, 0, 0, nil, false, false
+  local want = heal and {heal = 1, hot = 2, absorb = 3, whole = 4} or {dmg = 1, dot = 2}
+  for _, fx in ipairs(d and d.fx or {}) do
+    local k = want[fx.k]
+    if k then
+      local a, half = amountAt(fx, lvl)
+      local bonus = power * (fx.c or 0)
+      if k == 1 then
+        -- n: bolts a channel fires (Penance's three)
+        local nb = fx.n or 1
+        lo, hi, direct = lo + nb * (a - half + bonus), hi + nb * (a + half + bonus), true
+        if nb > 1 then w.bolts = nb end
+      elseif k == 2 then
+        tick = tick + a + bonus; ticks = math.max(ticks, fx.t or 1); dur = math.max(dur, (fx.t or 1) * (fx.p or 3000) / 1000)
+      elseif k == 3 then absorb = (absorb or 0) + a + bonus
+      else whole = true end
+    end
+  end
+  if not d then
+    -- not in the data: the tooltip's "X to Y" plus your power at its cast-time share (cast / 3.5s, 1.5s at least)
+    local desc = C_Spell and C_Spell.GetSpellDescription and V(C_Spell.GetSpellDescription, id)
+    local a, b = tostring(desc or ""):match("(%d+) to (%d+)")
+    a, b = tonumber(a), tonumber(b)
+    if not a then return nil end
+    local coeff = math.min(3.5, math.max(1.5, cast)) / 3.5
+    lo, hi, direct, w.guess = a + power * coeff, b + power * coeff, true, true
+  end
+  if whole then w.whole = r.hp; return w end
+  -- a heal of a token 1 (Swiftmend's, which eats a HoT) says nothing on its own
+  if direct and hi <= 2 then direct = false end
+  if not direct and ticks == 0 and not absorb then return nil end
+  w.direct = direct
+  local now = 0
+  if direct then
+    w.lo, w.hi, w.avg = lo, hi, (lo + hi) / 2
+    w.hiCrit = hi * SM.CRIT_SPELL
+    now = w.avg * (1 + math.min(100, w.crit) / 100 * (SM.CRIT_SPELL - 1))
+  end
+  if ticks > 0 then w.tick, w.ticks, w.dur, w.overTime = tick, ticks, dur, tick * ticks end
+  if absorb then w.absorb = absorb; now = now + absorb end
+  -- expected per cast: lands x (what lands at once, crits averaged in, plus every tick)
+  w.per = w.land * (now + (w.overTime or 0))
+  if w.per <= 0 then return nil end
+  w.rate = w.per / w.time
+  if w.cost and w.cost > 0 then w.perMana = w.per / w.cost end
+  -- a DoT or HoT (not a channel) is kept up, not cast again before it ends; a shield waits out Weakened Soul
+  if ticks > 0 and not w.channel then w.keep = dur end
+  if absorb then w.keep = 15 end
+  return w
+end
+-- every spell of a kind you know, worked out
+function SM.list(kind, x)
+  local L = NS.D and NS.D.spellList and NS.D.spellList[x.cls]
+  local out = {}
+  for _, name in ipairs(L and L[kind] or {}) do
+    local ok, w = pcall(SM.work, name, kind, x)
+    if ok and w then table.insert(out, w)
+    elseif not ok and NS.report then NS.report(name .. "'s numbers", w) end
+  end
+  return out
+end
+-- A fight of T seconds on one target. Each cast goes to the ready spell worth the most per second of casting;
+-- with mana counted, only among spells your mana keeps up to the end of the fight (mana left plus regen over the
+-- time left), else the one that gives the most per mana. Ticks past the end don't count.
+-- Returns the amount per second, the casting time each spell got, and when mana ran out (without mana counted).
+function SM.sim(list, T, mana, regen, useMana)
+  local pool = {}
+  for _, w in ipairs(list) do if w.per and not w.only and not w.whole then table.insert(pool, w) end end
+  if #pool == 0 then return nil end
+  local t, m, total, oom = 0, mana or 0, 0, nil
+  local ready, kept, share = {}, {}, {}
+  local function worth(w, left)
+    if w.keep and not w.direct and w.dur and w.dur > left then return w.per * left / w.dur end
+    return w.per
+  end
+  local n = 0
+  while t < T - 0.001 and n < 5000 do
+    n = n + 1
+    local left = T - t
+    local budget = useMana and (m + (regen or 0) * left) / left or math.huge
+    local best, bestV, thrift, thriftV
+    for _, w in ipairs(pool) do
+      local cost = w.cost or 0
+      if (ready[w] or 0) <= t + 0.001 and (kept[w] or 0) <= t + 0.001 and (not useMana or m >= cost) then
+        local v = worth(w, left)
+        if cost / w.time <= budget + 1e-6 and (not best or v / w.time > bestV) then best, bestV = w, v / w.time end
+        local pm = cost > 0 and v / cost or math.huge
+        if not thrift or pm > thriftV then thrift, thriftV = w, pm end
+      end
+    end
+    local w = best or thrift
+    if not w then
+      -- nothing ready or affordable: wait for the next cooldown, or a second of regen
+      local step = 1
+      for _, p in ipairs(pool) do
+        local at = math.max(ready[p] or 0, kept[p] or 0)
+        if at > t + 0.001 then step = math.min(step, at - t) end
+      end
+      t = t + step; m = math.min(mana or 0, m + (regen or 0) * step)
+    else
+      total = total + worth(w, left)
+      m = m - (w.cost or 0)
+      if m < 0 and not oom then oom = t end
+      ready[w] = t + math.max(w.cd or 0, w.time)
+      if w.keep then kept[w] = t + w.keep end
+      share[w] = (share[w] or 0) + w.time
+      t = t + w.time
+      m = m + (regen or 0) * w.time
+      if useMana then m = math.min(mana, m) end
+    end
+  end
+  return total / T, share, oom
+end
+-- the spells a sim leaned on, most-cast first: "60% Flash of Light, 40% Holy Light"
+function SM.mix(share)
+  local L, sum = {}, 0
+  for w, s in pairs(share or {}) do table.insert(L, {w.name, s}); sum = sum + s end
+  table.sort(L, function(a, b) return a[2] > b[2] end)
+  local out = {}
+  for i = 1, math.min(3, #L) do
+    local p = math.floor(L[i][2] / math.max(0.001, sum) * 100 + 0.5)
+    if p >= 5 then table.insert(out, p .. "% " .. L[i][1]) end
+  end
+  return table.concat(out, ", ")
+end
+NS.spellMath = SM
+
 -- What a swing does against you: miss, dodge, parry, block, crit, crush, hit, for an enemy `over` levels above you.
 local function swingTable(r, over)
   local lvl = r.level or 60
@@ -142,6 +341,38 @@ local function swingTable(r, over)
   s.avoid = s.miss + s.dodge + s.parry + s.block
   return s
 end
+
+-- Your white swings at a boss (WoWSims Forever's attack table, sim/core/target.go): with your weapon skill's bonus
+-- over 5 x your level, against a boss up to 3 levels over you. Glances: 10% + 2% a level-skill point (40% at +3),
+-- for 65% damage at no bonus skill (more with it). The boss takes 3% off your crit at +3, and up to 1.8% more
+-- of crit that isn't your base or Agility's. Expertise takes dodge off first (6.5%), and parry from the front (14%).
+local function meleeTable(x, front)
+  local t, r = x.t, x.r
+  local lvl = r.level or 60
+  local diff = math.min(3, math.max(0, x.boss - lvl))
+  local bonus = (x.wskill or 5 * lvl) - 5 * lvl
+  local sd = 5 * diff - bonus
+  local base = 5 * diff - math.min(bonus, 0)
+  local m = {}
+  m.glance = math.min(100, math.max(0, 10 + base * 2))
+  local gmin = math.min(0.91, math.max(0.01, 1.3 - 0.05 * sd))
+  local gmax = math.min(0.99, math.max(0.2, 1.2 - 0.03 * sd))
+  m.glanceDmg = (gmin + gmax) / 2
+  local aura = math.max(0, (r.mcrit or 0) - (x.critFromAgi or 0))
+  m.supp = (base > 0 and base * 0.2 or 0) + (diff >= 3 and math.min(1.8, aura) or 0)
+  -- a dual-wielder's white swings miss more (to 27% at +3)
+  m.miss = math.max(0, ((t.dw and t.dwCap) or t.hitCap or 8) - (t.hit or 0))
+  m.dodge = math.max(0, 6.5 - (t.ex or 0))
+  m.parry = front and math.max(0, 14 - (t.ex or 0)) or 0
+  m.cap = 100 - m.glance - m.miss - m.dodge - m.parry + m.supp
+  m.crit = math.max(0, math.min((r.mcrit or 0) - m.supp, 100 - m.glance - m.miss - m.dodge - m.parry))
+  m.hit = math.max(0, 100 - m.miss - m.dodge - m.parry - m.glance - m.crit)
+  -- what a swing does on average, as a share of a plain hit
+  m.mult = (m.hit + m.glance * m.glanceDmg + m.crit * 2) / 100
+  m.dps = x.paperDPS and x.paperDPS * m.mult or nil
+  return m
+end
+NS.meleeTable = meleeTable
 
 local function snapshot()
   local t = NS.liveStats()
@@ -180,9 +411,10 @@ local function snapshot()
   local spHp = V(GetHealthRegenFromSpirit)
   x.hp5FromSpi = spHp and spHp * 0.75 * 5 or x.spi * 0.75
   -- offense
-  local minD, maxD = V(UnitDamage, "player")
-  local speed = V(UnitAttackSpeed, "player")
+  local minD, maxD, minOff, maxOff = V(UnitDamage, "player")
+  local speed, offSpeed = V(UnitAttackSpeed, "player")
   x.minD, x.maxD, x.speed = minD, maxD, speed
+  if minOff and maxOff and maxOff > 0 and offSpeed and offSpeed > 0 then x.minOff, x.maxOff, x.offSpeed = minOff, maxOff, offSpeed end
   x.paperDPS = (minD and maxD and speed and speed > 0) and ((minD + maxD) / 2 / speed) or nil
   local wb, wm = V(UnitAttackBothHands, "player")
   x.wskill = wb and (wb + (wm or 0)) or nil
@@ -334,12 +566,27 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     h:SetScript("OnClick", function(self) local fo = NS.DB().cfg.sheetFold or {}; NS.DB().cfg.sheetFold = fo; fo[self.key] = not fo[self.key] or nil; o.draw() end)
     return h
   end
+  -- a row's label wraps onto more lines beside its value, rather than running under it or being cut off
   function MAKE.row()
     local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
     r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
-    r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 4, 0)
-    r.v = K.text(r, 12, C.text); r.v:SetPoint("RIGHT", -4, 0); r.v:SetJustifyH("RIGHT")
-    r.l:SetPoint("RIGHT", r.v, "LEFT", -6, 0)
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -4); r.l:SetJustifyH("LEFT"); r.l:SetWordWrap(true)
+    r.v = K.text(r, 12, C.text); r.v:SetPoint("TOPRIGHT", -4, -4); r.v:SetJustifyH("RIGHT")
+    return r
+  end
+  -- a table row: a label (and a muted line under it) and three right-aligned columns
+  local GW = 60
+  function MAKE.grid()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
+    r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -4); r.l:SetJustifyH("LEFT"); r.l:SetWordWrap(true); r.l:SetWidth(SR - 14 - 3 * GW)
+    r.s = K.text(r, 10, C.mute); r.s:SetPoint("TOPLEFT", r.l, "BOTTOMLEFT", 0, -2); r.s:SetJustifyH("LEFT"); r.s:SetWordWrap(true); r.s:SetWidth(SR - 14 - 3 * GW)
+    r.c = {}
+    for i = 1, 3 do
+      local c = K.text(r, 12, C.text); c:SetJustifyH("RIGHT"); c:SetWidth(GW)
+      c:SetPoint("TOPRIGHT", -4 - (3 - i) * GW, -4)
+      r.c[i] = c
+    end
     return r
   end
   function MAKE.pair()
@@ -353,7 +600,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   end
   function MAKE.bar()
     local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 34)
-    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -2)
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("TOPLEFT", 4, -2); r.l:SetJustifyH("LEFT"); r.l:SetWordWrap(true)
     r.v = K.text(r, 12, C.text); r.v:SetPoint("TOPRIGHT", -4, -2); r.v:SetJustifyH("RIGHT")
     r.b = K.bar(r, SR - 8, 4); r.b:SetPoint("TOPLEFT", 4, -19)
     r.n = K.text(r, 10, C.mute); r.n:SetPoint("TOPLEFT", 4, -26); r.n:SetWidth(SR - 8); r.n:SetWordWrap(true)
@@ -424,10 +671,30 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         -- skipped
       elseif k == "row" then
         local r = get("row", MAKE.row)
-        r.l:SetText(e[2] .. (e[3] and e[3] ~= "" and ("  " .. GREY .. e[3] .. "|r") or ""))
         r.v:SetText(e[4] or (GREY .. "-|r"))
         local c = e[5] or C.text; r.v:SetTextColor(c[1], c[2], c[3])
-        r:SetPoint("TOPLEFT", 0, -y); y = y + 21
+        local vw = r.v:GetStringWidth() or 60
+        r.l:SetWidth(math.max(90, SR - 16 - vw))
+        r.l:SetText(e[2] .. (e[3] and e[3] ~= "" and ("  " .. GREY .. e[3] .. "|r") or ""))
+        local h = math.max(20, (r.l:GetStringHeight() or 12) + 8)
+        r:SetHeight(h)
+        r:SetPoint("TOPLEFT", 0, -y); y = y + h + 1
+      elseif k == "grid" then
+        -- {"grid", label, {three cells}, sub, colour, head}
+        local r = get("grid", MAKE.grid)
+        local head = e[6]
+        r.bg:SetShown(not head)
+        local lc = head and C.mute or C.text
+        r.l:SetTextColor(lc[1], lc[2], lc[3]); r.l:SetText(e[2] or "")
+        for i = 1, 3 do
+          local cc = head and C.mute or (i == 3 and e[5]) or C.text
+          r.c[i]:SetTextColor(cc[1], cc[2], cc[3]); r.c[i]:SetText(e[3][i] or "")
+        end
+        local h = 8 + ((e[2] and e[2] ~= "") and (r.l:GetStringHeight() or 12) or 12)
+        if e[4] and e[4] ~= "" then r.s:Show(); r.s:SetText(e[4]); h = h + (r.s:GetStringHeight() or 11) + 2 else r.s:Hide() end
+        h = math.max(head and 18 or 20, h)
+        r:SetHeight(h)
+        r:SetPoint("TOPLEFT", 0, -y); y = y + h + 1
       elseif k == "pair" then
         local r = get("pair", MAKE.pair)
         r.l1:SetText(e[2]); r.v1:SetText(e[3] or "-"); r.l2:SetText(e[4] or ""); r.v2:SetText(e[5] or "")
@@ -436,11 +703,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         r:SetPoint("TOPLEFT", 0, -y); y = y + 21
       elseif k == "bar" then
         local r = get("bar", MAKE.bar)
-        r.l:SetText(e[2]); r.v:SetText(e[3] or "-")
+        r.v:SetText(e[3] or "-")
+        r.l:SetWidth(math.max(90, SR - 16 - (r.v:GetStringWidth() or 60)))
+        r.l:SetText(e[2])
+        local lh = math.max(12, r.l:GetStringHeight() or 12)
         local col = e[5] or C.line
         r.b:Set(e[4] or 0, col)
+        r.b:ClearAllPoints(); r.b:SetPoint("TOPLEFT", 4, -(lh + 7))
+        r.n:ClearAllPoints(); r.n:SetPoint("TOPLEFT", 4, -(lh + 14))
         r.n:SetText(e[6] or "")
-        local h = 26 + ((e[6] and e[6] ~= "") and math.max(12, r.n:GetStringHeight() or 12) + 2 or 0)
+        local h = lh + 14 + ((e[6] and e[6] ~= "") and math.max(12, r.n:GetStringHeight() or 12) + 2 or 0)
         r:SetHeight(h)
         r:SetPoint("TOPLEFT", 0, -y); y = y + h + 4
       elseif k == "stack" then
@@ -484,7 +756,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         c.t:SetText(e[4] or ""); c.r:SetText(e[5] or "")
         local col = e[6] or C.mute; c.r:SetTextColor(col[1], col[2], col[3])
         c.s:SetText(e[7] or "")
-        local h = math.max(40, 26 + math.min(c.s:GetStringHeight() or 12, 52))
+        local h = math.max(40, 28 + (c.s:GetStringHeight() or 12))
         c:SetHeight(h)
         c:SetPoint("TOPLEFT", 0, -y); y = y + h + 4
       elseif k == "note" then
@@ -492,13 +764,14 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         n:SetText(e[2]); n:SetPoint("TOPLEFT", 4, -y)
         y = y + (n:GetStringHeight() or 14) + 8
       elseif k == "btns" then
-        local x = 0
+        local x, bw = 0, e[3] or 110
         for _, bd in ipairs(e[2]) do
           local b = get("btn", MAKE.btn)
+          b:SetWidth(bw)
           b:SetLabel(bd[1]); b:SetOn(bd[3] and true or false)
           b:SetScript("OnClick", bd[2])
           b:SetPoint("TOPLEFT", x, -y)
-          x = x + 114
+          x = x + bw + 4
         end
         y = y + 28
       elseif k == "cols" then
@@ -645,17 +918,128 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return spec
   end
 
-  function TAB.off(x)
+  -- ---------------------------------------------------------------- spells, for the Healing and Offense tabs
+  local SMx = NS.spellMath
+  local function dur(s)
+    if not s then return "-" end
+    s = math.floor(s + 0.5)
+    if s < 60 then return s .. "s" end
+    return string.format("%dm %02ds", math.floor(s / 60), s % 60)
+  end
+  local function fightBtns(spec)
+    local cur = NS.DB().cfg.fightLen or 180
+    local b = {}
+    for _, sec in ipairs(SMx.FIGHTS) do
+      table.insert(b, {(sec / 60) .. " min fight", function() NS.DB().cfg.fightLen = sec; o.draw() end, cur == sec})
+    end
+    table.insert(spec, {"btns", b, 96})
+  end
+  local function castWords(w)
+    local s = w.channel and ("channel " .. f1(w.cast) .. "s") or (w.cast > 0 and (f1(w.cast) .. "s cast") or "instant")
+    if (w.cd or 0) > SMx.GCD then s = s .. ", " .. dur(w.cd) .. " cooldown" end
+    if w.rank and w.rank ~= "" then s = "rank " .. w.rank .. ", " .. s end
+    return s
+  end
+  -- kind: "heal" or "damage". Adds the biggest, per second and each-spell sections to spec.
+  local function spellSpec(x, kind, spec)
+    local heal = kind == "heal"
+    local r = x.r
+    local L = SMx.list(kind, x)
+    if #L == 0 then
+      table.insert(spec, {"note", heal and "No healing spells known yet." or "No damage spells known yet."})
+      return spec
+    end
+    local mana, regen = r.mana or 0, r.regenIn or 0
+    local fight = NS.DB().cfg.fightLen or 180
+    local PS = heal and "HPS" or "DPS"
+    -- the biggest
+    local big, thrift, wholes = nil, nil, {}
+    for _, w in ipairs(L) do
+      if w.whole then table.insert(wholes, w)
+      else
+        if w.direct and not w.only and (not big or w.hi > big.hi) then big = w end
+        if w.perMana and not w.only and (not thrift or w.perMana > thrift.perMana) then thrift = w end
+      end
+    end
+    table.insert(spec, {"sec", heal and "Your biggest heal" or "Your biggest hit"})
+    if big then
+      table.insert(spec, {"row", "Without a crit", big.name .. ", top of its roll", n0(big.hi)})
+      table.insert(spec, {"row", "With a crit", "spell and heal crits do 150%", n0(big.hiCrit), C.gold})
+      table.insert(spec, {"row", "On average", string.format("one %s, with your %s crit%s", big.name, pct(big.crit), heal and "" or " and chance to land"), n0(big.per)})
+    end
+    for _, w in ipairs(wholes) do
+      table.insert(spec, {"row", w.name, "heals for the target's full health; yours is shown", n0(w.whole)})
+    end
+    if not heal then
+      local land = L[1].land * 100
+      table.insert(spec, {"row", "Spells landing", string.format("on a level %d boss: spell hit %s of 16%%", x.boss, pct(r.spellHit or 0)), pct(land), land >= 99 and C.gold or nil})
+    end
+    -- per second
+    table.insert(spec, {"sec", heal and "Healing per second (HPS)" or "Spell damage per second (DPS)"})
+    fightBtns(spec)
+    local burst, bShare = SMx.sim(L, SMx.BURST, mana, regen, false)
+    local sus, sShare = SMx.sim(L, fight, mana, regen, true)
+    local _, _, oom = SMx.sim(L, 600, mana, regen, false)
+    if burst then
+      table.insert(spec, {"row", "Burst " .. PS, "your first " .. SMx.BURST .. " seconds, cooldowns used: " .. SMx.mix(bShare), n0(burst), C.gold})
+      table.insert(spec, {"row", "Sustained " .. PS, string.format("a %d min fight on the mana you have: %s", math.floor(fight / 60 + 0.5), SMx.mix(sShare)), n0(sus)})
+      table.insert(spec, {"row", "Out of mana", "casting at burst pace from a full bar", oom and ("after " .. dur(oom)) or "not in 10 min"})
+    end
+    if thrift and mana > 0 then
+      table.insert(spec, {"row", "From a full bar", string.format("all of it into %s, no regen", thrift.name), n0(mana * thrift.perMana)})
+    end
+    table.insert(spec, {"note", string.format("Estimates for one target%s. Each cast goes to the ready spell worth the most per second; Sustained keeps to what your mana and %d mp5 while casting can pay for. Talents and set bonuses that add %s aren't counted, nor ticks critting.",
+      heal and ", every point landing (no overhealing)" or ", crits and misses averaged in", math.floor(regen * 5 + 0.5), heal and "healing" or "damage")})
+    -- each spell
+    table.insert(spec, {"sec", heal and "Each heal" or "Each spell"})
+    table.insert(spec, {"grid", "", {"Average", "Top", "Crit top"}, nil, nil, true})
+    for _, w in ipairs(L) do
+      local sub = castWords(w)
+      if w.only then sub = sub .. ", " .. w.only end
+      if w.guess then sub = sub .. ", from its tooltip" end
+      if w.bolts then sub = sub .. ", " .. w.bolts .. " bolts" end
+      if w.whole then
+        table.insert(spec, {"grid", w.name, {n0(w.whole), n0(w.whole), "-"}, sub .. ", the target's full health"})
+      elseif w.direct then
+        if w.overTime then sub = sub .. string.format(", then %s over %s", n0(w.overTime), dur(w.dur)) end
+        table.insert(spec, {"grid", w.name, {n0(w.avg), n0(w.hi), n0(w.hiCrit)}, sub, C.gold})
+      elseif w.absorb then
+        table.insert(spec, {"grid", w.name, {n0(w.absorb), n0(w.absorb), "-"}, sub .. ", absorbs damage"})
+      else
+        table.insert(spec, {"grid", w.name, {n0(w.overTime), n0(w.overTime), "-"}, sub .. string.format(", %s ticks over %s", w.ticks, dur(w.dur))})
+      end
+    end
+    table.insert(spec, {"grid", "", {"Per sec", "Per mana", "Casts"}, nil, nil, true})
+    for _, w in ipairs(L) do
+      if not w.whole then
+        local casts = (w.cost and w.cost > 0) and tostring(math.floor(mana / w.cost)) or "-"
+        table.insert(spec, {"grid", w.name, {n0(w.rate), w.perMana and f1(w.perMana) or "-", casts}, w.cost and ((w.costGuess and "about " or "") .. n0(w.cost) .. " mana") or "no mana cost in the spell data"})
+      end
+    end
+    table.insert(spec, {"note", string.format("Average and Top: one cast, without a crit (Top is the top of its roll; a DoT or HoT shows all its ticks). Per sec: per second of casting, %s. Casts: from a full bar. Base amounts, %s coefficients and mana come from the game's spell files; cast times, costs, %s and crit are live.",
+      heal and "crits counted" or "crits and misses counted", heal and "healing" or "spell power", heal and "healing" or "spell power")})
+    return spec
+  end
+
+  -- both units: percent (as the sheet and items show it) and rating (10 hit or expertise rating per 1%)
+  local function rating(cr, p2) local v = _G[cr] and V(GetCombatRating, _G[cr]); return math.floor((v or (p2 or 0) * 10) + 0.5) end
+  local MELEE_CLASS = {WARRIOR = true, PALADIN = true, SHAMAN = true, DRUID = true, ROGUE = true, HUNTER = true}
+  local function meleeSpec(x, spec)
     local t, r = x.t, x.r
-    local spec = {{"sec", "Melee"}}
+    table.insert(spec, {"sec", "Melee"})
     table.insert(spec, {"row", "Attack power", x.paperDPS and string.format("+%s DPS", f1((r.ap or 0) / 14)) or nil, n0(r.ap)})
     table.insert(spec, {"pair", "Crit", pct(r.mcrit), "Haste", pct(x.haste)})
-    if x.minD then table.insert(spec, {"row", "Weapon", string.format("%d-%d damage  ·  %.2fs swing", x.minD, x.maxD, x.speed or 0), x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil}) end
+    if x.minD then table.insert(spec, {"row", "Weapon", string.format("%d-%d damage, %.2fs swing", x.minD, x.maxD, x.speed or 0), x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil}) end
+    if x.maxD then
+      table.insert(spec, {"sec", "Your biggest swing"})
+      table.insert(spec, {"grid", "", {"Average", "Top", "Crit top"}, nil, nil, true})
+      table.insert(spec, {"grid", "Main hand", {n0((x.minD + x.maxD) / 2), n0(x.maxD), n0(x.maxD * 2)}, "white hit, from the character sheet", C.gold})
+      if x.maxOff then table.insert(spec, {"grid", "Off hand", {n0((x.minOff + x.maxOff) / 2), n0(x.maxOff), n0(x.maxOff * 2)}, "white hit, already halved", C.gold}) end
+      table.insert(spec, {"note", "Melee and ranged crits do 200%. Abilities, seals and weapon procs add their own amounts on top."})
+    end
     table.insert(spec, {"sec", "Caps"})
     local cap = 5 * (r.level or 60)
     if x.wskill then table.insert(spec, {"bar", "Weapon skill", string.format("%d/%d", x.wskill, cap), x.wskill / cap, x.wskill >= cap and C.gold or nil, "Short of the enemy's defense, you miss and glance more"}) end
-    -- both units: percent (as the sheet and items show it) and rating (10 hit or expertise rating per 1%)
-    local function rating(cr, p2) local v = _G[cr] and V(GetCombatRating, _G[cr]); return math.floor((v or (p2 or 0) * 10) + 0.5) end
     table.insert(spec, {"bar", t.dw and "Hit vs a boss (specials)" or "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
       t.hitLive and "Melee hit from the game: gear, talents and buffs" or "From your gear (the game gave no hit number)"})
     if t.dw then
@@ -665,92 +1049,72 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     end
     table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%  |cff8a8a8a" .. rating("CR_EXPERTISE", t.ex) .. " rating|r", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil,
       string.format("10 rating = 1%%: takes the boss's dodge off your swings up to 6.5%% (65 rating); past that, parries from the front, to 14%% (140). Some sheets count expertise in points: 1 point = 0.25%% = 2.5 rating, so you have %s points.", f1(t.ex * 4))})
-    -- white swings: a dual-wielder's miss more
-    local miss = math.max(0, (t.dw and t.dwCap or t.hitCap) - t.hit)
-    local dodge = math.max(0, 6.5 - t.ex)
-    local critCap = 100 - 40 - miss - dodge
-    table.insert(spec, {"bar", "Crit cap (boss)", pct(r.mcrit) .. " of " .. pct(critCap), (r.mcrit or 0) / math.max(1, critCap), nil,
-      string.format("%s more crit before white hits stop gaining (40%% glance, %s miss, %s dodge)", pct(math.max(0, critCap - (r.mcrit or 0))), pct(miss), pct(dodge))})
-    table.insert(spec, {"sec", t.dw and "Where your white swings go (boss, from behind, both hands)" or "Where your swings go (boss, from behind)"})
-    local glance = 40
-    local crit = math.min(r.mcrit or 0, critCap)
-    local hit = math.max(0, 100 - miss - dodge - glance - crit)
-    table.insert(spec, {"stack", "Level " .. x.boss .. " boss", x.paperDPS and (f1(x.paperDPS * (hit / 100 + glance / 100 * 0.65 + crit / 100 * 2)) .. " real DPS") or "",
-      {{"Miss", miss, SW[1][3]}, {"Dodge", dodge, SW[2][3]}, {"Glance", glance, {0.75, 0.6, 0.3}}, {"Crit", crit, SW[5][3]}, {"Hit", hit, SW[7][3]}}})
-    if x.ranged or x.cls == "HUNTER" then
-      local rh = t.rangedHit or t.hit or 0
-      table.insert(spec, {"sec", "Ranged"})
-      table.insert(spec, {"bar", "Ranged hit vs a boss", pct(rh) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_RANGED", rh) .. " rating|r", rh / t.hitCap, rh >= t.hitCap and C.gold or nil,
-        t.rangedLive and "Ranged hit from the game. Hit rating counts for melee and ranged alike; a few talents add ranged hit only." or "Same as your melee hit (the game gave no ranged number)"})
-      table.insert(spec, {"pair", "Ranged misses", pct(math.max(0, t.hitCap - rh)), "Shots that land", pct(100 - math.max(0, t.hitCap - rh))})
+    local back, front = meleeTable(x, false), meleeTable(x, true)
+    table.insert(spec, {"bar", "Crit cap (boss)", pct(r.mcrit) .. " of " .. pct(back.cap), (r.mcrit or 0) / math.max(1, back.cap), nil,
+      string.format("%s more crit before white hits stop gaining: %s%% glance, %s miss, %s dodge, and the boss takes %s off your crit", pct(math.max(0, back.cap - (r.mcrit or 0))), f1(back.glance), pct(back.miss), pct(back.dodge), pct(back.supp))})
+    table.insert(spec, {"sec", "Melee damage per second (boss)"})
+    table.insert(spec, {"row", "On paper", "the character sheet's: every swing a plain hit", x.paperDPS and f1(x.paperDPS) or nil})
+    table.insert(spec, {"row", "From behind", "misses, dodges, glances and crits counted", back.dps and f1(back.dps) or nil, C.gold})
+    table.insert(spec, {"row", "From the front", "parries too: " .. pct(front.parry), front.dps and f1(front.dps) or nil})
+    table.insert(spec, {"note", string.format("Main-hand white swings only, the same every second: burst and sustained are the same for them. Glancing blows do %s%% damage at your weapon skill.%s Off hand, abilities, seals and procs aren't counted yet.", f1(back.glanceDmg * 100), x.t.dw and string.format(" With a weapon in each hand, white swings miss up to %d%%.", x.t.dwCap) or "")})
+    table.insert(spec, {"sec", x.t.dw and "Where your white swings go (boss, from behind, both hands)" or "Where your swings go (boss, from behind)"})
+    table.insert(spec, {"stack", "Level " .. x.boss .. " boss", back.dps and (f1(back.dps) .. " DPS") or "",
+      {{"Miss", back.miss, SW[1][3]}, {"Dodge", back.dodge, SW[2][3]}, {"Glance", back.glance, {0.75, 0.6, 0.3}}, {"Crit", back.crit, SW[5][3]}, {"Hit", back.hit, SW[7][3]}}})
+  end
+  -- Auto Shot: misses and crits on their own rolls, no dodge or glance from behind (WoWSims Forever, outcomeRangedHitAndCrit)
+  local function rangedSpec(x, spec)
+    local t, r = x.t, x.r
+    local speed, minR, maxR = V(UnitRangedDamage, "player")
+    if not speed or speed <= 0 or not maxR or maxR <= 0 then return end
+    local crit = V(GetRangedCritChance) or r.mcrit or 0
+    local m = meleeTable(x, false)
+    local rh = t.rangedHit or t.hit or 0
+    local rmiss = math.max(0, (t.hitCap or 8) - rh)
+    local landing = (100 - rmiss) / 100
+    local critOn = math.max(0, crit - m.supp)
+    local paper = (minR + maxR) / 2 / speed
+    table.insert(spec, {"sec", "Ranged"})
+    table.insert(spec, {"bar", "Ranged hit vs a boss", pct(rh) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_RANGED", rh) .. " rating|r", rh / t.hitCap, rh >= t.hitCap and C.gold or nil,
+      t.rangedLive and "Ranged hit from the game. Hit rating counts for melee and ranged alike; a few talents add ranged hit only." or "Same as your melee hit (the game gave no ranged number)"})
+    table.insert(spec, {"pair", "Ranged misses", pct(rmiss), "Shots that land", pct(100 - rmiss)})
+    table.insert(spec, {"pair", "Ranged crit", pct(crit), "Speed", string.format("%.2fs", speed)})
+    table.insert(spec, {"grid", "", {"Average", "Top", "Crit top"}, nil, nil, true})
+    table.insert(spec, {"grid", "Auto Shot", {n0((minR + maxR) / 2), n0(maxR), n0(maxR * 2)}, "from the character sheet", C.gold})
+    table.insert(spec, {"row", "On paper", "every shot a plain hit", f1(paper)})
+    table.insert(spec, {"row", "Vs the boss", string.format("%s miss, the boss takes %s off your crit", pct(rmiss), pct(m.supp)), f1(paper * landing * (1 + critOn / 100)), C.gold})
+    table.insert(spec, {"note", "Auto Shot only, with your ranged hit: shots like Aimed, Multi and Arcane Shot aren't counted yet."})
+  end
+  function TAB.off(x, rl)
+    local r = x.r
+    local spec = {}
+    local casterFirst = rl == "caster" or rl == "healer" or not MELEE_CLASS[x.cls]
+    local function spells()
+      table.insert(spec, {"sec", "Spells"})
+      table.insert(spec, {"pair", x.spSchool .. " damage", n0(x.sp), "Spell crit", pct(r.scrit)})
+      table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
+      spellSpec(x, "damage", spec)
     end
-    table.insert(spec, {"sec", "Spells and threat"})
-    table.insert(spec, {"pair", x.spSchool .. " damage", n0(x.sp), "Spell crit", pct(r.scrit)})
-    table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
+    local hasSpells = NS.D and NS.D.spellList and NS.D.spellList[x.cls] and true or false
+    if casterFirst and hasSpells then spells() end
+    if x.cls == "HUNTER" or x.ranged then rangedSpec(x, spec) end
+    if MELEE_CLASS[x.cls] or rl == "melee" or rl == "tank" then meleeSpec(x, spec) end
+    if not casterFirst and hasSpells then spells() end
     return spec
   end
 
-  local HEALSBY = {
-    PALADIN = {"Holy Light", "Flash of Light", "Holy Shock", "Lay on Hands"},
-    PRIEST = {"Lesser Heal", "Heal", "Greater Heal", "Flash Heal", "Renew", "Prayer of Healing", "Power Word: Shield"},
-    DRUID = {"Healing Touch", "Regrowth", "Rejuvenation", "Swiftmend", "Tranquility"},
-    SHAMAN = {"Healing Wave", "Lesser Healing Wave", "Chain Heal", "Riptide"},
-  }
   function TAB.heal(x)
     local r = x.r
     local spec = {{"sec", "Healing"}}
     table.insert(spec, {"pair", "Mana", n0(r.mana), "Healing", n0(r.heal)})
+    table.insert(spec, {"pair", "Heal crit", pct(r.scrit, 2), "Spell damage", n0(r.holy)})
     table.insert(spec, {"pair", "Regen resting", math.floor((r.regenOut or 0) * 5 + 0.5) .. " mp5", "Casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5"})
     table.insert(spec, {"note", string.format("While casting (the five-second rule) you keep %s of your resting regen: Spirit stops, mana per 5 from gear keeps going.", (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) or "-")})
-    table.insert(spec, {"sec", "Your heals"})
-    local any = false
-    for _, name in ipairs(HEALSBY[x.cls] or {}) do
-      local info = C_Spell and C_Spell.GetSpellInfo and V(C_Spell.GetSpellInfo, name)
-      local id = type(info) == "table" and info.spellID
-      if id and (not IsPlayerSpell or V(IsPlayerSpell, id)) then
-        any = true
-        local cast = (info.castTime or 0) / 1000
-        local desc = C_Spell.GetSpellDescription and V(C_Spell.GetSpellDescription, id) or ""
-        local lo, hi = desc:match("(%d+) to (%d+)")
-        lo, hi = tonumber(lo), tonumber(hi)
-        -- a heal over time ("45 damage over 15 sec": Renew, Rejuvenation) gets duration / 15 of your healing, all of it at 15s or more;
-        -- on a heal that lands at once too (Regrowth) only the part that lands at once is counted
-        local hot, dur = desc:match("(%d+) [%a ]-over (%d+) sec")
-        hot, dur = tonumber(hot), tonumber(dur)
-        local absorb = tonumber(desc:match("[Aa]bsorb[^%d]-(%d+) damage") or "")
-        local whole = desc:find("maximum health") and r.hp or nil
-        local cost
-        local pc = C_Spell.GetSpellPowerCost and V(C_Spell.GetSpellPowerCost, id)
-        if type(pc) == "table" and pc[1] then cost = pc[1].cost end
-        local coeff = math.min(3.5, math.max(1.5, cast)) / 3.5
-        local avg = lo and hi and ((lo + hi) / 2 + (r.heal or 0) * coeff) or nil
-        local over = false
-        if not avg and hot and dur and dur > 0 then avg, over = hot + (r.heal or 0) * math.min(1, dur / 15), true end
-        if not avg then avg = whole end
-        local sub = {}
-        if cast > 0 then table.insert(sub, string.format("%.1fs cast", cast)) else table.insert(sub, "instant") end
-        if cost then table.insert(sub, n0(cost) .. " mana") end
-        if absorb and not avg then
-          table.insert(sub, string.format("absorbs %s", n0(absorb)))
-        elseif avg then
-          table.insert(sub, over and string.format("%s over %ds", n0(avg), dur) or string.format("%s a heal", n0(avg)))
-          if lo and hot and dur then table.insert(sub, string.format("then %s over %ds", n0(hot), dur)) end
-          if over then table.insert(sub, string.format("%s a second", n0(avg / dur)))
-          elseif cast > 0 then table.insert(sub, string.format("%s a second", n0(avg / cast))) end
-          if cost and cost > 0 then table.insert(sub, string.format("%s per mana", f1(avg / cost))) end
-          if cost and cost > 0 and r.mana then table.insert(sub, string.format("%d casts from full", math.floor(r.mana / cost))) end
-        end
-        table.insert(spec, {"card", info.iconID or 134400, 1, name, (avg and n0(avg)) or (absorb and n0(absorb)) or "", C.gold, table.concat(sub, "  ·  ")})
-      end
-    end
-    if not HEALSBY[x.cls] then
+    if not (NS.D and NS.D.spellList and NS.D.spellList[x.cls] and NS.D.spellList[x.cls].heal) then
       local mana = x.cls ~= "WARRIOR" and x.cls ~= "ROGUE"
       table.insert(spec, {"note", string.format("%ss have no healing spells%s", (UnitClass("player")) or "Your class", mana and "; your mana and its regen are above." or ".")})
-    elseif not any then table.insert(spec, {"note", "No healing spells known yet."})
-    else
-      table.insert(spec, {"note", "A heal's size is its tooltip's base plus your healing times its cast-time share (cast time / 3.5s, 1.5s at least). A heal over time gets its duration / 15s of your healing."})
+      return spec
     end
-    return spec
+    return spellSpec(x, "heal", spec)
   end
 
   function TAB.gear(x)
@@ -838,21 +1202,48 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local any = false
     for _, w in ipairs(TANK) do if w.pat and tal[w.n] and tal[w.n].rank > 0 then any = true end end
     if rl ~= "tank" and not any then return TAB.talList(x, {}) end
-    local spec = {{"sec", any and "Procs and what they add" or "Damage taken"}}
+    local spec = {}
     local hsInfo, hsA = tal["Holy Shield"], auraOf("Holy Shield")
     local hsP = pctFrom(WANT["Holy Shield"], 30)
-    if hsInfo and hsInfo.rank > 0 then
-      local add = (type(hsA) == "table") and 0 or (hsP or 0)
-      table.insert(spec, {"bar", "With Holy Shield up", pct(x.sBoss.avoid + add) .. " / 102.4%", (x.sBoss.avoid + add) / 102.4, (x.sBoss.avoid + add) >= 102.4 and C.gold or nil,
-        type(hsA) == "table" and "Up now: already in your block chance" or string.format("+%d%% block while it's up", hsP or 0)})
-    end
     local rdInfo, rdA = tal["Redoubt"], auraOf("Redoubt")
     local rdP = pctFrom(WANT["Redoubt"])
-    if rdInfo and rdInfo.rank > 0 and rdP then
-      local add = (type(rdA) == "table") and 0 or rdP
-      table.insert(spec, {"bar", "With a Redoubt proc", pct(x.sBoss.avoid + add) .. " / 102.4%", (x.sBoss.avoid + add) / 102.4, nil,
-        type(rdA) == "table" and "Proc active: already in your block chance" or string.format("+%d%% block for a short while after it procs", rdP)})
+    local hasHS = hsInfo and hsInfo.rank > 0 and hsP and true or false
+    local hasRD = rdInfo and rdInfo.rank > 0 and rdP and true or false
+    if hasHS or hasRD then
+      table.insert(spec, {"sec", "Block procs, alone and together"})
+      -- your block chance right now has any proc that's up in it: take those out, then add each case back
+      local s = x.sBoss
+      local hsUp, rdUp = hasHS and type(hsA) == "table", hasRD and type(rdA) == "table"
+      local baseBlock = math.max(0, s.block - (hsUp and hsP or 0) - (rdUp and rdP or 0))
+      local crushes = (x.boss - (x.r.level or 60)) >= 3
+      local function case(add)
+        local c = {}
+        for k2, v in pairs(s) do c[k2] = v end
+        c.block = baseBlock + add
+        local used = c.miss + c.dodge + c.parry + c.block + c.crit
+        c.crush = crushes and math.max(0, math.min(15, 100 - used)) or 0
+        c.hit = math.max(0, 100 - used - c.crush)
+        c.avoid = c.miss + c.dodge + c.parry + c.block
+        return c
+      end
+      local rows = {{"Neither up", 0, not hsUp and not rdUp}}
+      if hasHS then table.insert(rows, {"Holy Shield up", hsP, hsUp and not rdUp}) end
+      if hasRD then table.insert(rows, {"Redoubt proc up", rdP, rdUp and not hsUp}) end
+      if hasHS and hasRD then table.insert(rows, {"Both up", hsP + rdP, hsUp and rdUp}) end
+      table.insert(spec, {"grid", "Level " .. x.boss .. " boss", {"Block", "With block", "Crush"}, nil, nil, true})
+      local last
+      for _, rw in ipairs(rows) do
+        last = case(rw[2])
+        local sub = (rw[2] > 0 and ("+" .. rw[2] .. "% block") or "your block alone") .. (rw[3] and ", as you are now" or "")
+        table.insert(spec, {"grid", rw[1], {pct(last.block), pct(last.avoid), last.crush > 0.005 and pct(last.crush) or "none"}, sub, last.avoid >= 102.4 and C.gold or nil})
+      end
+      table.insert(spec, {"stack", rows[#rows][1], string.format("avoid %s  |cff8a8a8a%s with block|r", pct(last.miss + last.dodge + last.parry), pct(last.avoid)), swingSegs(last)})
+      table.insert(spec, {"note", "With block: miss, dodge, parry and block together. At 102.4% a boss can't crush you (150% damage). "
+        .. (hasHS and string.format("Holy Shield: +%d%% block while it's up. ", hsP) or "")
+        .. (hasRD and string.format("Redoubt: +%d%% block for a short while after a hit procs it. ", rdP) or "")
+        .. "Procs that are up now are taken out of your block first, so no case counts one twice."})
     end
+    table.insert(spec, {"sec", "Damage taken"})
     local irfP = pctFrom(WANT["Improved Righteous Fury"])
     local icP = pctFrom(WANT["Iron Creed"])
     local rf = auraOf("Righteous Fury")
@@ -1057,16 +1448,24 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       else
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
         local sub = string.format("%s with block", pct(x.sBoss.avoid, 2))
-        local hsInfo = readTalents()["Holy Shield"]
-        if hsInfo and hsInfo.rank > 0 and type(auraOf("Holy Shield")) ~= "table" then
-          sub = sub .. string.format("\n%s with Holy Shield", pct(x.sBoss.avoid + (pctFrom(WANT["Holy Shield"], 30) or 30), 1))
+        local tl = readTalents()
+        local hsInfo, rdInfo = tl["Holy Shield"], tl["Redoubt"]
+        local hsP, rdP = pctFrom(WANT["Holy Shield"], 30) or 30, pctFrom(WANT["Redoubt"])
+        if hsInfo and hsInfo.rank > 0 then
+          -- the most block your procs give: both up when you have both (what's up now is already counted)
+          local add = type(auraOf("Holy Shield")) == "table" and 0 or hsP
+          local both = rdInfo and rdInfo.rank > 0 and rdP
+          if both and type(auraOf("Redoubt")) ~= "table" then add = add + rdP end
+          if add > 0 then sub = sub .. string.format("\n%s with %s", pct(x.sBoss.avoid + add, 1), both and "both procs" or "Holy Shield") end
         end
         tile(1, "Avoidance", pct(mdp, 2), sub, C.line)
         tile(2, "Effective HP", n0(t.ehp), n0(t.hp) .. " HP, armor " .. pct(t.dr, 0), {0.55, 0.8, 1})
         local short = t.target - t.def
         tile(3, "Defense", t.def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(t.crit)) or "crit immune", short > 0 and nil or C.gold)
       end
-      layout(TAB[tab](x, rl))
+      local spec = TAB[tab](x, rl)
+      f.spec = spec -- what's on the sheet, for tests and /lab check
+      layout(spec)
     end)
     if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Leon's Academy stat sheet: " .. tostring(err)) end
   end
