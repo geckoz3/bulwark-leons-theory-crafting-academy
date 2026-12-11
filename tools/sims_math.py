@@ -7,6 +7,9 @@ A goal says where its weights come from in tools/goals.json:
   "sim": {"run": "<file in snapshots/>", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]}
       a Stat Weights run we did: each term is a column divided by one stat's value in that column, negatives as 0,
       and the terms are added.
+  "sim": {"run": "<file in snapshots/>", "build": "Arcane"}
+      a run over several builds (Mage, Warlock): that build's column against the run's one reference stat (Spell
+      Damage = 1); rating stats are per rating point and become per 1% (hit 10, crit 14, haste 10).
   "wowsims": {"spec": "paladin/retribution", "preset": "Unsealed Wrath"}
       a preset WoWSims ships: per rating point, times the rating per 1% (hit 10, crit 14, expertise 10, ...).
 Anything else is Leon's Academy's own weights.
@@ -23,11 +26,17 @@ COLUMNS = ["DPS", "TPS", "DTPS", "TMI", "Death"]  # a run's ep columns, in order
 RUNKEY = {"Strength": "sr", "Agility": "ag", "Stamina": "st", "Intellect": "in", "Spirit": "sv", "Spell Damage": "sp",
           "Holy Spell Damage": "hd", "Attack Power": "ap", "Hit": "hi", "Crit": "cr", "Expertise": "ex",
           "Defense": "df", "Block": "bl", "Block Value": "bv", "Dodge": "dg", "Parry": "pa", "Armor": "ar",
-          "Bonus Armor": "ba", "HP5": "h5", "MP5": "mp", "Healing Power": "hl"}
+          "Bonus Armor": "ba", "HP5": "h5", "MP5": "mp", "Healing Power": "hl", "Arcane Damage": "ad",
+          "Fire Damage": "fd", "Frost Damage": "frd", "Nature Damage": "nd", "Shadow Damage": "shd",
+          "Spell Penetration": "spn", "Haste": "hs", "Mana": None}
+# stats a run gives per rating point (the Mage and Warlock runs): our key and the rating per 1%
+RATING = {"Hit Rating": ("hi", 10), "Crit Rating": ("cr", 14), "Haste Rating": ("hs", 10)}
 NAMES = {"st": "Stamina", "hp": "Health", "ar": "Armor", "ba": "Bonus armor", "df": "Defense", "dg": "Dodge",
          "pa": "Parry", "bl": "Block", "bv": "Block value", "sr": "Strength", "ag": "Agility", "ap": "Attack power",
          "hi": "Hit", "cr": "Crit", "ex": "Expertise", "sp": "Spell damage", "hd": "Holy damage", "hl": "Healing",
-         "in": "Intellect", "sv": "Spirit", "mp": "Mana per 5", "h5": "Health per 5"}
+         "in": "Intellect", "sv": "Spirit", "mp": "Mana per 5", "h5": "Health per 5", "hs": "Haste",
+         "ad": "Arcane damage", "fd": "Fire damage", "frd": "Frost damage", "nd": "Nature damage",
+         "shd": "Shadow damage", "spn": "Spell penetration"}
 PCT = {"hi", "cr", "ex", "dg", "pa", "bl"}
 # why a weight the goal ships isn't the sim's number
 WHY = {"df": "Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim",
@@ -48,7 +57,8 @@ def num(v):
 
 def load_run(name):
     run = json.load(open(os.path.join(SNAPS, name)))
-    run.setdefault("columns", COLUMNS)
+    # a run over several builds has one column per build
+    run.setdefault("columns", run.get("builds") or COLUMNS)
     return run
 
 
@@ -73,24 +83,35 @@ def verdict(k, derived, ships):
     return "differs", WHY.get(k, "Differs from the sim")
 
 
+def sim_terms(sim, run):
+    """[(column, reference stat)]: the goal's own terms, or its build's column against the run's reference stat."""
+    if sim.get("terms"):
+        return sim["terms"]
+    refs = run.get("references") or {}
+    ref = next(iter(refs.values()), "Spell Damage = 1").split("=")[0].strip()
+    return [[sim["build"], ref]]
+
+
 def from_run(G, sim):
     run = load_run(sim["run"])
     cols = run["columns"]
     terms = []
-    for col, ref in sim["terms"]:
+    for col, ref in sim_terms(sim, run):
         i = cols.index(col)
         terms.append((col, ref, i, run["ep"][ref][i]))
     recipe = " + ".join(f"{col} / {ref}'s {col} ({num(base)})" for col, ref, i, base in terms)
     recipe += ", negatives as 0" if len(terms) == 1 else ", each term's negatives as 0"
+    if any(s in RATING for s in run["ep"]):
+        recipe += "; hit, crit and haste ratings x10, x14 and x10 to per 1%"
     ships = shipped(G)
     rows, seen = [], set()
     for stat, vals in run["ep"].items():
-        k = RUNKEY.get(stat)
+        k, per = RATING.get(stat, (RUNKEY.get(stat), 1))
         parts, total = [], 0.0
         for col, ref, i, base in terms:
-            x = vals[i] / base
+            x = vals[i] / base * per
             total += max(0.0, x)
-            parts.append(f"{col} {num(vals[i])} / {num(base)}")
+            parts.append(f"{col} {num(vals[i])} / {num(base)}" + (f" x {per}" if per != 1 else ""))
         k_ships = ships.get(k) if k else None
         v, why = verdict(k or stat, r3(total), k_ships)
         rows.append({"k": k or "", "stat": stat, "raw": " + ".join(parts), "derived": r3(total), "ships": k_ships,
@@ -115,10 +136,17 @@ def from_preset(G, ws, snap):
         k = KEY.get(stat)
         per = PER.get(stat, 1)
         d = r3(v * per)
+        # our "ap" counts for melee and ranged alike, so it is worth WoWSims' attack power plus its ranged attack power
+        rap = w.get("StatRangedAttackPower")
+        if k == "ap" and rap is not None:
+            d = r3(v + rap)
         s = ships.get(k) if k else None
         vd, why = verdict(k or stat, d, s)
         name = stat.replace("PseudoStat", "").replace("Stat", "")
-        rows.append({"k": k or "", "stat": name, "raw": f"{num(v)} per rating x {per}" if per != 1 else f"{num(v)} per point",
+        raw = f"{num(v)} per rating x {per}" if per != 1 else f"{num(v)} per point"
+        if k == "ap" and rap is not None:
+            raw += f" + ranged attack power {num(rap)}"
+        rows.append({"k": k or "", "stat": name, "raw": raw,
                      "derived": d, "ships": s, "verdict": vd, "why": why})
         if k:
             seen.add(k)

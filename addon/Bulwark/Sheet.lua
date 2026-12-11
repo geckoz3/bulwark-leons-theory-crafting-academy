@@ -896,7 +896,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       end
       table.insert(spec, {"note", NS.W.edited(goal) and "|cffffd35aYou've edited these weights|r (Stat weights page)." or "Default weights. Edit them on the Stat weights page."})
     end
-    if SM.prot then
+    -- the Protection Paladin run backs the Paladin tank goals (and Avoid and Custom); other specs skip it
+    if SM.prot and (not G or G.spec == "paladin_protection" or G.spec == "any") then
       local P = SM.prot
       table.insert(spec, {"sec", "WoWSims Protection run (" .. P.date .. ")"})
       table.insert(spec, {"note", P.run .. ". " .. P.units})
@@ -908,9 +909,13 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       end
       table.insert(spec, {"note", "Threat is per Strength = 1, survival per Armor = 1. EHP = survival scaled to Stamina = 1; Threat = threat (spell power = 1) plus survival, one to one. Not measured: " .. table.concat(P.notMeasured or {}, ", ") .. "."})
     end
+    -- the shipped WoWSims weights your goal copies, as WoWSims has them
+    local src = G and G.wowsims
     for _, ps in ipairs(SM.presets or {}) do
-      table.insert(spec, {"sec", "WoWSims " .. ps.name .. " (shipped)"})
-      for _, r in ipairs(ps.stats) do table.insert(spec, {"row", r[1], "per rating point, AP = 1", g2(r[2])}) end
+      if src and ps.spec == src.spec and ps.name == src.preset then
+        table.insert(spec, {"sec", "WoWSims " .. ps.spec .. ", " .. ps.name .. " (shipped)"})
+        for _, r in ipairs(ps.stats) do table.insert(spec, {"row", r[1], "per rating point", g2(r[2])}) end
+      end
     end
     table.insert(spec, {"sec", "WoWSims Forever"})
     if SM.ratings then

@@ -1,0 +1,122 @@
+{
+ "run": "WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target)",
+ "date": "2026-12-10",
+ "wowsims": "694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs",
+ "builds": [
+  "Affliction (Wrack)",
+  "Demonology (Fire Brand)",
+  "Destruction"
+ ],
+ "references": {
+  "DPS": "Spell Damage = 1"
+ },
+ "units": "per rating point (hit, crit, haste ratings included: x10, x14, x10 for per 1%); the rest per point",
+ "iterations": 12500,
+ "seed": 1,
+ "ep": {
+  "Intellect": [
+   0.375,
+   0.351,
+   0.344
+  ],
+  "Spell Damage": [
+   1,
+   1,
+   1
+  ],
+  "Shadow Damage": [
+   1,
+   0.258,
+   0.348
+  ],
+  "Spell Penetration": [
+   0.18,
+   1.28,
+   1.395
+  ],
+  "Spirit": [
+   0.046,
+   0.088,
+   0.141
+  ],
+  "Hit Rating": [
+   0.736,
+   1.277,
+   1.03
+  ],
+  "Crit Rating": [
+   0.762,
+   0.606,
+   0.713
+  ],
+  "Haste Rating": [
+   0.355,
+   0.66,
+   0.759
+  ],
+  "MP5": [
+   0.326,
+   0.289,
+   0.278
+  ],
+  "Fire Damage": [
+   0,
+   0.742,
+   0.652
+  ]
+ },
+ "epStdev": {
+  "Intellect": [
+   1.679,
+   2.555,
+   3.257
+  ],
+  "Spell Damage": [
+   0.035,
+   0.036,
+   0.044
+  ],
+  "Shadow Damage": [
+   0.035,
+   0.011,
+   0.026
+  ],
+  "Spell Penetration": [
+   0.168,
+   0.407,
+   0.47
+  ],
+  "Spirit": [
+   0.653,
+   1.848,
+   2.195
+  ],
+  "Hit Rating": [
+   1.753,
+   3.064,
+   2.958
+  ],
+  "Crit Rating": [
+   0.489,
+   0.502,
+   0.701
+  ],
+  "Haste Rating": [
+   0.901,
+   3.643,
+   4.42
+  ],
+  "MP5": [
+   1.751,
+   2.749,
+   3.195
+  ],
+  "Fire Damage": [
+   0,
+   0.034,
+   0.035
+  ]
+ },
+ "stdev_note": "epStdev is WoWSims' spread, the same figure the site shows after the +/-. Rerunning Arcane at 100000 iterations with another seed moved no weight by more than 0.03 (hit 1.474 vs 1.476 per rating), so the means are steady.",
+ "differences": "The site also adds the potions and conjured items it lists for the spec when it sims; this run didn't (one Major Mana Potion for the Mage is in its consumables)."
+}

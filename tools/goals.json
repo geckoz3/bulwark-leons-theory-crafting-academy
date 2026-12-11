@@ -1,5 +1,5 @@
 {
-  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which talent spec shows the goal (any = every spec). defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef). oneForAll: the OneForAll BiS list (spec name) the BiS list shows in blue for this goal; no oneForAll = OneForAll has no list for it, so none is shown.",
+  "_note": "Goals and default weights for the addon (Data.lua ranks). Weights are per point of each stat as items carry it: hi/cr/ex/dg/pa/bl are percent, the rest are points; mp is mana per 5, h5 health per 5. hit = weight per 1% hit up to the cap. defAfter = weight per Defense point past the target. spTarget = spell power the goal aims for and then stops chasing. hitKind 'spell' uses spell hit and a 16% cap. Hit counts to the cap, expertise to 6.5% (tank goals: half from 6.5% to 14%), Defense to the crit-immune target then defAfter. spec: which class and talent tree shows the goal, as NS.spec().id: class_tree in lower case (paladin_protection, druid_feralcombat), a class alone for all its trees (hunter), or any. avoidAfter: Avoid is listed after this goal. armor: the one armor type a tank goal takes; without it, the best armor the goal's class can wear (classes.json: plate for paladins and warriors, leather for druids). wowsims: the shipped WoWSims preset the weights copy (research_check.py compares them). sim: a WoWSims Stat Weights run of ours the weights come from (docs/research/snapshots/): {run, terms} adds columns divided by one stat's value (Protection), {run, build} takes one build's column against the run's reference (Mage, Warlock); tools/sims_math.py reads both. defToCap: Defense weight per point up to the crit-immune target (default 1 when keepDef). oneForAll: the OneForAll BiS list (spec name) the BiS list shows in blue for this goal; no oneForAll = OneForAll has no list for it, so none is shown.",
   "order": [
     "dungeon",
     "ehp",
@@ -8,7 +8,39 @@
     "ret",
     "retshock",
     "holy",
-    "shock"
+    "shock",
+    "warfury",
+    "warfury2h",
+    "wararms",
+    "warprot",
+    "warprotoff",
+    "roguecombat",
+    "roguedagger",
+    "rogueassn",
+    "roguesub",
+    "huntweave",
+    "huntturret",
+    "huntmelee",
+    "discraid",
+    "discst",
+    "holyraid",
+    "holyst",
+    "smite",
+    "shadow",
+    "ele",
+    "enh",
+    "boomkin",
+    "cat",
+    "bear",
+    "feralhybrid",
+    "rdruid",
+    "rsham",
+    "arcane",
+    "fire",
+    "frost",
+    "affli",
+    "demo",
+    "destro"
   ],
   "goals": {
     "dungeon": {
@@ -28,7 +60,7 @@
       },
       "hit": 4,
       "defAfter": 0.01,
-      "spec": "protection"
+      "spec": "paladin_protection"
     },
     "ehp": {
       "name": "EHP",
@@ -58,9 +90,9 @@
       "defAfter": 0.4,
       "spTarget": 188,
       "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
+      "spec": "paladin_protection",
       "oneForAll": "Protection",
-      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]},
-      "spec": "protection"
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]}
     },
     "threat": {
       "name": "Threat",
@@ -92,9 +124,10 @@
       "hit": 8.082,
       "defAfter": 0.1,
       "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0; haste and main hand DPS added 2026-12-10 from the same run",
+      "spec": "paladin_protection",
+      "avoidAfter": true,
       "oneForAll": "Protection",
-      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]},
-      "spec": "protection"
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]}
     },
     "custom": {
       "name": "440 Defense",
@@ -152,15 +185,15 @@
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
       },
-      "oneForAll": "Retribution",
-      "spec": "retribution"
+      "spec": "paladin_retribution",
+      "oneForAll": "Retribution"
     },
     "retshock": {
       "name": "DPS (Holy Shock)",
       "role": "dps",
       "keepDef": false,
       "short": "Holy Shock",
-      "spec": "retribution",
+      "spec": "paladin_retribution",
       "desc": "Two-handed melee with Holy Shock, WoWSims Forever's Holy Shock build. Weights simmed by WoWSims Forever (pre-raid set, attack power = 1, MIT): more spell damage and crit than Unsealed Wrath.",
       "w": {
         "sr": 2.4,
@@ -200,8 +233,8 @@
       },
       "hit": 0,
       "defAfter": 0,
-      "oneForAll": "Holy",
-      "spec": "holy"
+      "spec": "paladin_holy",
+      "oneForAll": "Holy"
     },
     "shock": {
       "name": "Shockadin",
@@ -220,8 +253,770 @@
       "hit": 8,
       "defAfter": 0,
       "hitKind": "spell",
-      "oneForAll": "Shockadin",
-      "spec": "holy"
+      "spec": "paladin_holy",
+      "oneForAll": "Shockadin"
+    },
+    "warfury": {
+      "name": "DPS (Fury)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Fury",
+      "desc": "Dual-wield Fury damage, WoWSims Forever's default Warrior weights (pre-raid set, attack power = 1): hit, Strength, crit and expertise.",
+      "w": {
+        "ag": 1.7,
+        "ap": 1.0,
+        "cr": 31.64,
+        "ex": 23.5,
+        "sr": 2.2
+      },
+      "hit": 16.9,
+      "defAfter": 0,
+      "spec": "warrior_fury",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "wowsims": {
+        "spec": "warrior/dps",
+        "preset": "Pre-BiS - Fury"
+      }
+    },
+    "warfury2h": {
+      "name": "DPS (Fury two-hander)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Fury 2H",
+      "desc": "Fury with a two-handed weapon, WoWSims Forever's weights for it (pre-raid set, attack power = 1).",
+      "w": {
+        "ag": 1.94,
+        "ap": 1.0,
+        "cr": 35.7,
+        "ex": 22.6,
+        "sr": 2.2
+      },
+      "hit": 51.7,
+      "defAfter": 0,
+      "spec": "warrior_fury",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury 2H' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "wowsims": {
+        "spec": "warrior/dps",
+        "preset": "Pre-BiS - Fury 2H"
+      }
+    },
+    "wararms": {
+      "name": "DPS (Arms)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Arms",
+      "desc": "Two-handed Arms damage, WoWSims Forever's weights for it (pre-raid set, attack power = 1).",
+      "w": {
+        "ag": 1.76,
+        "ap": 1.0,
+        "cr": 32.48,
+        "ex": 15.7,
+        "sr": 2.2
+      },
+      "hit": 50.3,
+      "defAfter": 0,
+      "spec": "warrior_arms",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Arms' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "wowsims": {
+        "spec": "warrior/dps",
+        "preset": "Pre-BiS - Arms"
+      }
+    },
+    "warprot": {
+      "name": "Threat (balanced)",
+      "role": "tank",
+      "keepDef": true,
+      "short": "Threat",
+      "desc": "Threat and survival, WoWSims Forever's default Protection Warrior weights (pre-raid set). Defense is held at the crit-immune cap, then counts at WoWSims' weight.",
+      "w": {
+        "ag": 0.58,
+        "ar": 0.07,
+        "ap": 0.27,
+        "bl": 0.0,
+        "bv": 0.8,
+        "ba": 0.07,
+        "cr": 6.02,
+        "dg": 1.32,
+        "ex": 20.6,
+        "h5": 0.07,
+        "pa": 1.95,
+        "st": 1.15,
+        "sr": 0.63
+      },
+      "hit": 0.4,
+      "defAfter": 0.41,
+      "avoidAfter": true,
+      "spec": "warrior_protection",
+      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Balanced' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, haste, main-hand DPS",
+      "wowsims": {
+        "spec": "warrior/protection",
+        "preset": "Pre-BiS - Balanced"
+      }
+    },
+    "warprotoff": {
+      "name": "Threat (offensive)",
+      "role": "tank",
+      "keepDef": true,
+      "short": "Offensive",
+      "desc": "More threat, less survival: WoWSims Forever's Offensive Protection Warrior weights. Defense is held at the crit-immune cap.",
+      "w": {
+        "ag": 0.6,
+        "ar": 0.09,
+        "ap": 0.27,
+        "bl": 0.0,
+        "bv": 0.78,
+        "ba": 0.09,
+        "cr": 6.16,
+        "dg": 1.32,
+        "ex": 35.5,
+        "h5": 0.13,
+        "pa": 2.55,
+        "st": 1.15,
+        "sr": 0.62
+      },
+      "hit": 0.7,
+      "defAfter": 0.54,
+      "spec": "warrior_protection",
+      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Offensive' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, haste, main-hand DPS",
+      "wowsims": {
+        "spec": "warrior/protection",
+        "preset": "Pre-BiS - Offensive"
+      }
+    },
+    "roguecombat": {
+      "name": "DPS (Combat, Sinister Strike)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Sinister",
+      "desc": "Combat with Sinister Strike, WoWSims Forever's default Rogue weights (attack power = 1).",
+      "w": {
+        "ag": 1.96,
+        "ap": 1.0,
+        "cr": 23.8,
+        "ex": 25.5,
+        "st": 0.01,
+        "sr": 1.1
+      },
+      "hit": 24.2,
+      "defAfter": 0,
+      "spec": "rogue_combat",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Sinister' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "wowsims": {
+        "spec": "rogue/dps",
+        "preset": "Combat Sinister"
+      }
+    },
+    "roguedagger": {
+      "name": "DPS (Combat, daggers)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Daggers",
+      "desc": "Combat with daggers and Backstab, WoWSims Forever's weights for it (attack power = 1).",
+      "w": {
+        "ag": 1.95,
+        "ap": 1.0,
+        "cr": 23.52,
+        "ex": 22.1,
+        "st": 0.01,
+        "sr": 1.1
+      },
+      "hit": 23.5,
+      "defAfter": 0,
+      "spec": "rogue_combat",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Daggers' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "wowsims": {
+        "spec": "rogue/dps",
+        "preset": "Combat Daggers"
+      }
+    },
+    "rogueassn": {
+      "name": "DPS (Assassination)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Assassination",
+      "desc": "Assassination damage, WoWSims Forever's weights for it (attack power = 1).",
+      "w": {
+        "ag": 2.06,
+        "ap": 1.0,
+        "cr": 28.28,
+        "ex": 27.7,
+        "st": 0.01,
+        "sr": 1.1
+      },
+      "hit": 28.0,
+      "defAfter": 0,
+      "spec": "rogue_assassination",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Assassination' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "wowsims": {
+        "spec": "rogue/dps",
+        "preset": "Assassination"
+      }
+    },
+    "roguesub": {
+      "name": "DPS (Subtlety)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Subtlety",
+      "desc": "Subtlety damage, WoWSims Forever's weights for it (attack power = 1).",
+      "w": {
+        "ag": 1.93,
+        "ap": 1.0,
+        "cr": 22.82,
+        "ex": 24.2,
+        "st": 0.01,
+        "sr": 1.1
+      },
+      "hit": 21.2,
+      "defAfter": 0,
+      "spec": "rogue_subtlety",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Subtlety' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "wowsims": {
+        "spec": "rogue/dps",
+        "preset": "Subtlety"
+      }
+    },
+    "huntweave": {
+      "name": "DPS (melee weave)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Weave",
+      "desc": "Ranged with melee weaving, WoWSims Forever's default Hunter weights (Agility = 1). Hit here is melee hit; ranged hit comes with the dual-wield and ranged hit work.",
+      "w": {
+        "ag": 1.0,
+        "ap": 0.39,
+        "cr": 11.62,
+        "ex": 6.4,
+        "in": 0.44,
+        "mp": 0.1,
+        "sv": 0.03,
+        "sr": 0.22
+      },
+      "hit": 14.3,
+      "defAfter": 0,
+      "spec": "hunter",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Weave' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, ranged DPS",
+      "wowsims": {
+        "spec": "hunter/dps",
+        "preset": "Weave"
+      }
+    },
+    "huntturret": {
+      "name": "DPS (ranged)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Ranged",
+      "desc": "Standing at range, WoWSims Forever's Turret weights (Agility = 1).",
+      "w": {
+        "ag": 1.0,
+        "cr": 12.18,
+        "in": 0.81,
+        "mp": 0.66,
+        "ap": 0.34,
+        "sv": 0.21
+      },
+      "hit": 13.2,
+      "defAfter": 0,
+      "spec": "hunter",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Turret' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, ranged DPS",
+      "wowsims": {
+        "spec": "hunter/dps",
+        "preset": "Turret"
+      }
+    },
+    "huntmelee": {
+      "name": "DPS (melee)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Melee",
+      "desc": "Melee Hunter, WoWSims Forever's weights for it (Agility = 1).",
+      "w": {
+        "ag": 1.0,
+        "ap": 0.48,
+        "cr": 15.82,
+        "ex": 18.4,
+        "in": 0.69,
+        "mp": 0.22,
+        "sr": 0.38
+      },
+      "hit": 23.2,
+      "defAfter": 0,
+      "spec": "hunter",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Melee' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, ranged DPS",
+      "wowsims": {
+        "spec": "hunter/dps",
+        "preset": "Melee"
+      }
+    },
+    "discraid": {
+      "name": "Healing (raid)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Raid heal",
+      "desc": "Discipline raid healing, WoWSims Forever's weights (healing = 1): healing, crit, mana per 5, Intellect.",
+      "w": {
+        "cr": 6.72,
+        "hl": 1.0,
+        "in": 0.2,
+        "mp": 0.19,
+        "sv": 0.1
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "priest_discipline",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Disc Raid Healing"
+      }
+    },
+    "discst": {
+      "name": "Healing (single target)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Tank heal",
+      "desc": "Discipline healing on one target, WoWSims Forever's weights (healing = 1).",
+      "w": {
+        "cr": 9.8,
+        "hl": 1.0,
+        "in": 0.2,
+        "mp": 0.4,
+        "sv": 0.15
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "priest_discipline",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Disc Single-Target"
+      }
+    },
+    "holyraid": {
+      "name": "Healing (raid)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Raid heal",
+      "desc": "Holy raid healing, WoWSims Forever's weights (healing = 1).",
+      "w": {
+        "cr": 3.22,
+        "hl": 1.0,
+        "in": 0.3,
+        "mp": 0.6,
+        "sv": 0.25
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "priest_holy",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Holy Raid Healing"
+      }
+    },
+    "holyst": {
+      "name": "Healing (single target)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Tank heal",
+      "desc": "Holy healing on one target, WoWSims Forever's weights (healing = 1).",
+      "w": {
+        "cr": 4.2,
+        "hl": 1.0,
+        "in": 0.35,
+        "mp": 0.6,
+        "sv": 0.3
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "priest_holy",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Holy Single-Target"
+      }
+    },
+    "smite": {
+      "name": "DPS (Smite)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Smite",
+      "desc": "Holy damage with Smite, WoWSims Forever's weights (spell damage = 1).",
+      "w": {
+        "cr": 4.48,
+        "hd": 0.81,
+        "in": 0.58,
+        "mp": 1.46,
+        "sp": 1.0,
+        "sv": 0.57
+      },
+      "hit": 3.7,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "priest_holy",
+      "source": "WoWSims Forever ui/specs/priest/dps, 'Smite' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste, shadow damage",
+      "wowsims": {
+        "spec": "priest/dps",
+        "preset": "Smite"
+      }
+    },
+    "shadow": {
+      "name": "DPS (Shadow)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Shadow",
+      "desc": "Shadow damage, WoWSims Forever's default Priest weights (spell damage = 1). Shadow damage on items isn't in the item data yet, so it isn't counted.",
+      "w": {
+        "cr": 13.86,
+        "in": 0.26,
+        "mp": 0.01,
+        "sp": 1.0
+      },
+      "hit": 12.0,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "priest_shadow",
+      "source": "WoWSims Forever ui/specs/priest/dps, 'Shadow' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste, shadow damage, spell penetration",
+      "wowsims": {
+        "spec": "priest/dps",
+        "preset": "Shadow"
+      }
+    },
+    "ele": {
+      "name": "DPS (Elemental)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Elemental",
+      "desc": "Elemental damage, WoWSims Forever's weights (spell damage = 1). Nature and fire damage on items aren't in the item data yet.",
+      "w": {
+        "cr": 8.54,
+        "in": 0.19,
+        "mp": 0.04,
+        "sp": 1.0,
+        "sv": 0.02
+      },
+      "hit": 11.8,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "shaman_elemental",
+      "source": "WoWSims Forever ui/specs/shaman/elemental, 'Default' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: fire damage, haste, nature damage, spell penetration",
+      "wowsims": {
+        "spec": "shaman/elemental",
+        "preset": "Default"
+      }
+    },
+    "enh": {
+      "name": "DPS (Enhancement)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Enhancement",
+      "desc": "Enhancement damage, WoWSims Forever's weights (pre-raid set, attack power = 1).",
+      "w": {
+        "ag": 1.54,
+        "ap": 1.0,
+        "cr": 40.74,
+        "ex": 50.2,
+        "in": 2.21,
+        "sp": 1.38,
+        "sv": 0.28,
+        "sr": 2.2
+      },
+      "hit": 77.0,
+      "defAfter": 0,
+      "spec": "shaman_enhancement",
+      "source": "WoWSims Forever ui/specs/shaman/enhancement, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, fire damage, haste, main-hand DPS, nature damage, spell penetration",
+      "wowsims": {
+        "spec": "shaman/enhancement",
+        "preset": "Pre-BiS"
+      }
+    },
+    "boomkin": {
+      "name": "DPS (Balance)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Balance",
+      "desc": "Balance damage, WoWSims Forever's weights (pre-raid set, spell damage = 1). Arcane and nature damage on items aren't in the item data yet.",
+      "w": {
+        "cr": 10.08,
+        "in": 0.23,
+        "mp": 0.08,
+        "sp": 1.0,
+        "sv": 0.02
+      },
+      "hit": 11.5,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "druid_balance",
+      "source": "WoWSims Forever ui/specs/druid/balance, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: arcane damage, haste, nature damage",
+      "wowsims": {
+        "spec": "druid/balance",
+        "preset": "Pre-BiS"
+      }
+    },
+    "cat": {
+      "name": "DPS (Cat)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Cat",
+      "desc": "Cat damage, WoWSims Forever's default Feral weights (physical damage per point as simmed). Feral attack power and feral skill aren't in the item data.",
+      "w": {
+        "ag": 0.677,
+        "ap": 0.245,
+        "cr": 7.424,
+        "ex": 5.498,
+        "in": 0.051,
+        "mp": 0.072,
+        "sv": 0.021,
+        "sr": 0.598
+      },
+      "hit": 5.751,
+      "defAfter": 0,
+      "spec": "druid_feralcombat",
+      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Cat' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, feral combat skill, haste, main-hand DPS, physical damage",
+      "wowsims": {
+        "spec": "druid/feralcat",
+        "preset": "Cat"
+      }
+    },
+    "bear": {
+      "name": "Tank (Bear)",
+      "role": "tank",
+      "keepDef": false,
+      "short": "Bear",
+      "desc": "Bear tanking, WoWSims Forever's default Bear weights: Stamina, expertise, Defense and armor. Leather only; Defense counts at WoWSims' weight everywhere.",
+      "w": {
+        "ag": 0.44,
+        "ar": 0.202,
+        "ap": 0.209,
+        "ba": 0.202,
+        "cr": 4.83,
+        "dg": 2.67,
+        "ex": 21.49,
+        "h5": 0.052,
+        "in": 0.001,
+        "st": 1.111,
+        "sr": 0.459
+      },
+      "hit": 7.335,
+      "defAfter": 1.871,
+      "armor": 2,
+      "spec": "druid_feralcombat",
+      "source": "WoWSims Forever ui/specs/druid/feralbear, 'Bear' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, feral combat skill, haste, health, main-hand DPS, physical damage",
+      "wowsims": {
+        "spec": "druid/feralbear",
+        "preset": "Bear"
+      }
+    },
+    "feralhybrid": {
+      "name": "Hybrid (Cat and Bear)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Hybrid",
+      "desc": "One set for both forms, WoWSims Forever's Hybrid weights (half Cat, half Bear).",
+      "w": {
+        "ag": 0.51,
+        "ar": 0.101,
+        "ap": 0.218,
+        "ba": 0.101,
+        "cr": 6.0,
+        "dg": 0.0,
+        "ex": 10.204,
+        "h5": 0.005,
+        "in": 0.026,
+        "mp": 0.036,
+        "sv": 0.011,
+        "st": 0.51,
+        "sr": 0.51
+      },
+      "hit": 6.705,
+      "defAfter": 0.223,
+      "spec": "druid_feralcombat",
+      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Hybrid' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, feral combat skill, haste, health, main-hand DPS, physical damage",
+      "wowsims": {
+        "spec": "druid/feralcat",
+        "preset": "Hybrid"
+      }
+    },
+    "rdruid": {
+      "name": "Healing (stand-in)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Healing",
+      "desc": "Healing power first, then crit, mana per 5 and Intellect. WoWSims Forever can't sim Restoration Druids yet (no healing spells), so these are its Holy Priest raid-healing weights as a stand-in, not simmed for this spec.",
+      "w": {
+        "cr": 3.22,
+        "hl": 1.0,
+        "in": 0.3,
+        "mp": 0.6,
+        "sv": 0.25
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "druid_restoration",
+      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste. Not simmed for Restoration Druids: WoWSims Forever's druid/restoration page is a gear planner only",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Holy Raid Healing"
+      }
+    },
+    "rsham": {
+      "name": "Healing (stand-in)",
+      "role": "heal",
+      "keepDef": false,
+      "short": "Healing",
+      "desc": "Healing power first, then crit, mana per 5 and Intellect. WoWSims Forever can't sim Restoration Shamans yet (no healing spells), so these are its Holy Priest raid-healing weights as a stand-in, not simmed for this spec.",
+      "w": {
+        "cr": 3.22,
+        "hl": 1.0,
+        "in": 0.3,
+        "mp": 0.6,
+        "sv": 0.25
+      },
+      "hit": 0,
+      "defAfter": 0,
+      "spec": "shaman_restoration",
+      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste. Not simmed for Restoration Shamans: WoWSims Forever's shaman/restoration page is a gear planner only",
+      "wowsims": {
+        "spec": "priest/healer",
+        "preset": "Holy Raid Healing"
+      }
+    },
+    "arcane": {
+      "name": "DPS (Arcane)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Arcane",
+      "desc": "Arcane Mage damage, simmed with WoWSims Forever on its default Arcane build (pre-raid set, spell damage = 1): spell damage, hit to the cap, crit, Intellect.",
+      "w": {
+        "in": 0.99,
+        "sp": 1,
+        "sv": 0.25,
+        "cr": 9.06,
+        "mp": 0.28
+      },
+      "hit": 14.8,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "mage_arcane",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Arcane build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: arcane and fire damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-mage-run.json",
+        "build": "Arcane"
+      }
+    },
+    "fire": {
+      "name": "DPS (Fire)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Fire",
+      "desc": "Fire Mage damage, simmed with WoWSims Forever on its Fire build (pre-raid set, spell damage = 1): spell damage, hit to the cap, crit.",
+      "w": {
+        "in": 0.45,
+        "sp": 1,
+        "sv": 0.12,
+        "cr": 12.27,
+        "mp": 0.22
+      },
+      "hit": 15.2,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "mage_fire",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Fire build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and arcane damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-mage-run.json",
+        "build": "Fire"
+      }
+    },
+    "frost": {
+      "name": "DPS (Frost)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Frost",
+      "desc": "Frost Mage damage, simmed with WoWSims Forever on its Frost Incin build (pre-raid set, spell damage = 1): spell damage, hit to the cap, crit, mana per 5.",
+      "w": {
+        "in": 0.57,
+        "sp": 1,
+        "sv": 0.37,
+        "cr": 9.55,
+        "mp": 0.82
+      },
+      "hit": 15.3,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "mage_frost",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Frost Incin build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: frost damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-mage-run.json",
+        "build": "Frost Incin"
+      }
+    },
+    "affli": {
+      "name": "DPS (Affliction)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Affliction",
+      "desc": "Affliction damage, simmed with WoWSims Forever on its aff_wrack build (spell damage = 1). Hit counts less here: the tree has its own hit talent.",
+      "w": {
+        "in": 0.38,
+        "sp": 1,
+        "sv": 0.05,
+        "cr": 10.67,
+        "mp": 0.33
+      },
+      "hit": 7.4,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "warlock_affliction",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Affliction (Wrack) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: shadow damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-warlock-run.json",
+        "build": "Affliction (Wrack)"
+      }
+    },
+    "demo": {
+      "name": "DPS (Demonology)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Demonology",
+      "desc": "Demonology damage, simmed with WoWSims Forever on its default build, demo_fire_brand (spell damage = 1).",
+      "w": {
+        "in": 0.35,
+        "sp": 1,
+        "sv": 0.09,
+        "cr": 8.49,
+        "mp": 0.29
+      },
+      "hit": 12.8,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "warlock_demonology",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Demonology (Fire Brand) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and shadow damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-warlock-run.json",
+        "build": "Demonology (Fire Brand)"
+      }
+    },
+    "destro": {
+      "name": "DPS (Destruction)",
+      "role": "dps",
+      "keepDef": false,
+      "short": "Destruction",
+      "desc": "Destruction damage, simmed with WoWSims Forever on its destro build (spell damage = 1).",
+      "w": {
+        "in": 0.34,
+        "sp": 1,
+        "sv": 0.14,
+        "cr": 9.98,
+        "mp": 0.28
+      },
+      "hit": 10.3,
+      "defAfter": 0,
+      "hitKind": "spell",
+      "spec": "warlock_destruction",
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Destruction build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and shadow damage, haste, spell penetration",
+      "sim": {
+        "run": "wowsims-warlock-run.json",
+        "build": "Destruction"
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 """Turns Bulwark's items.json into the addon's Data.lua (Lua 5.1 table)."""
-import json, sys, os
+import json, sys, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 R = json.load(open(sys.argv[1]))
@@ -43,12 +43,12 @@ def best_armor(cls):
     return max(CLASSES[cls]["armor"])
 
 
-def ok(r, cls="PALADIN", tank=True, role=None):
-    """Core.lua's eligible(): what a goal ranks for a class."""
+def ok(r, cls="PALADIN", tank=True, role=None, armor=None):
+    """Core.lua's eligible(): what a goal ranks for a class. armor: the goal's own armor type (goals.json "armor")."""
     if r.get("raid") or is_pvp(r) or not can_use(r, cls):
         return False
-    # tank goals rank only the best armor the class can wear (plate for paladins and warriors)
-    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != best_armor(cls):
+    # tank goals rank one armor type: the goal's own, else the best the class can wear (plate for paladins and warriors)
+    if tank and r["s"] in ARMOR and r.get("a") and r["a"] != (armor or best_armor(cls)):
         return False
     # a class that carries a shield keeps its off hand for it when tanking or healing
     if role in ("tank", "heal") and r.get("h") == 4 and "7" in CLASSES[cls]["weapons"]:
@@ -63,10 +63,12 @@ GOALS = json.load(open(os.path.join(HERE, "goals.json")))["goals"]
 
 
 def goal_class(g):
-    """The class a goal is for: its "class", or the CLASS of a "CLASS/tree" spec; paladin goals have neither."""
+    """The class a goal is for: its "class", or the class its spec names; "any" (Custom) ranks for paladins."""
     G = GOALS.get(g, {})
     spec = str(G.get("spec", ""))
-    cls = G.get("class") or (spec.split("/")[0].upper() if "/" in spec else "PALADIN")
+    # "paladin_protection" / "hunter" (class and tree, or a class alone); "CLASS/tree" in older goals
+    head = re.split(r"[/_]", spec)[0].upper() if spec and spec != "any" else ""
+    cls = G.get("class") or (head if head in CLASSES else "PALADIN")
     return cls if cls in CLASSES else "PALADIN"
 
 
@@ -140,8 +142,9 @@ ranks = {}
 for g in tuple(GOALS) + ("avoid",):
     by = {}
     role = "tank" if g == "avoid" else GOALS[g]["role"]
+    armor = GOALS[g].get("armor") if g in GOALS else None
     for r in R:
-        if ok(r, goal_class(g), role == "tank", role):
+        if ok(r, goal_class(g), role == "tank", role, armor):
             by.setdefault(r["s"], []).append(r)
     for slot, lst in by.items():
         lst.sort(key=lambda r: (-goal(g, r["st"], r["s"]), -r["st"].get("df", 0)))
@@ -286,8 +289,15 @@ if os.path.exists(snap_p):
     sims["checked"] = snap.get("checked", "")
     sims["ratings"] = [[k, v] for k, v in sorted(snap.get("ratings", {}).items())]
     presets = []
-    for spec in ("paladin/retribution",):
-        for name, w in snap.get("specs", {}).get(spec, {}).get("presets", {}).items():
+    # every shipped preset a goal copies (goals.json "wowsims"), once each
+    used = []
+    for G in GOALS.values():
+        src = G.get("wowsims")
+        if src and (src["spec"], src["preset"]) not in used:
+            used.append((src["spec"], src["preset"]))
+    for spec, name in used:
+        w = snap.get("specs", {}).get(spec, {}).get("presets", {}).get(name)
+        if w:
             presets.append({"spec": spec, "name": name, "stats": [[k.replace("PseudoStat", "").replace("Stat", ""), round(v, 2)] for k, v in w.items()]})
     sims["presets"] = presets
     sims["noWeights"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("page") and not e.get("presets")]

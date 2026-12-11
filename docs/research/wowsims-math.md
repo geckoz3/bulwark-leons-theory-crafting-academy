@@ -44,7 +44,7 @@ Math: TMI / Stamina's TMI (17.0), negatives as 0.
 | Attack Power | TMI 0.00 / 17.0 | 0.00 | - | not used: The goal doesn't weigh it |
 | Hit | TMI -2.87 / 17.0 | 0.00 | - | not used: The goal doesn't weigh it |
 | Crit | TMI 0.82 / 17.0 | 0.048 | 0.048 | same |
-| Haste | TMI -15.2 / 17.0 | 0.00 | - | not used: Not a stat the addon weighs |
+| Haste | TMI -15.2 / 17.0 | 0.00 | - | not used: The goal doesn't weigh it |
 | Armor Penetration | TMI 0.00 / 17.0 | 0.00 | - | not used: Not a stat the addon weighs |
 | Expertise | TMI 75.7 / 17.0 | 4.45 | 4.45 | same |
 | Defense | TMI 16.4 / 17.0 | 0.96 | 1.00 | **differs**: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
@@ -77,7 +77,7 @@ Math: TPS / Spell Damage's TPS (1.96) + TMI / Stamina's TMI (17.0), each term's 
 | Attack Power | TPS 0.45 / 1.96 + TMI 0.00 / 17.0 | 0.23 | 0.23 | same |
 | Hit | TPS 15.8 / 1.96 + TMI -2.87 / 17.0 | 8.08 | 8.08 | same |
 | Crit | TPS 21.2 / 1.96 + TMI 0.82 / 17.0 | 10.9 | 10.9 | same |
-| Haste | TPS 19.1 / 1.96 + TMI -15.2 / 17.0 | 9.73 | - | not used: Not a stat the addon weighs |
+| Haste | TPS 19.1 / 1.96 + TMI -15.2 / 17.0 | 9.73 | 9.73 | same |
 | Armor Penetration | TPS 0.060 / 1.96 + TMI 0.00 / 17.0 | 0.031 | - | not used: Not a stat the addon weighs |
 | Expertise | TPS 44.0 / 1.96 + TMI 75.7 / 17.0 | 26.9 | 26.9 | same |
 | Defense | TPS -0.71 / 1.96 + TMI 16.4 / 17.0 | 0.96 | 1.00 | **differs**: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
@@ -93,7 +93,6 @@ Math: TPS / Spell Damage's TPS (1.96) + TMI / Stamina's TMI (17.0), each term's 
 | Main Hand Weapon Skill | TPS 8.14 / 1.96 + TMI -0.97 / 17.0 | 4.15 | - | not used: Not a stat the addon weighs |
 | dps |  | - | 2.97 | own: Not in the sim: Leon's Academy's own number |
 | Health |  | - | 0.067 | own: Health from items: Stamina's weight / 15 (15 health per Stamina) |
-| hs |  | - | 9.73 | own: Not in the sim: Leon's Academy's own number |
 | Intellect |  | - | 0.25 | own: Intellect isn't in the sim: a small weight for mana |
 
 ## Goal: 440 Defense (`custom`)
@@ -197,6 +196,685 @@ Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
 | Intellect |  | - | 0.40 | own |
 | Stamina |  | - | 0.050 | own |
 
+## Goal: DPS (Fury) (`warfury`)
+
+Source: WoWSims Forever ui/specs/warrior/dps/presets.ts, 'Pre-BiS - Fury' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 12.6 per point | 12.6 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 2.66 per point | 2.66 | - | not used: Not a stat the addon weighs |
+| Agility | 1.70 per point | 1.70 | 1.70 | same |
+| ArmorPenetration | 0.39 per point | 0.39 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 2.26 per rating x 14 | 31.6 | 31.6 | same |
+| ExpertiseRating | 2.35 per rating x 10 | 23.5 | 23.5 | same |
+| HasteRating | 1.76 per rating x 10 | 17.6 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.69 per rating x 10 | 16.9 | 16.9 | same |
+| Strength | 2.20 per point | 2.20 | 2.20 | same |
+
+## Goal: DPS (Fury two-hander) (`warfury2h`)
+
+Source: WoWSims Forever ui/specs/warrior/dps/presets.ts, 'Pre-BiS - Fury 2H' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 13.9 per point | 13.9 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 0.00 per point | 0.00 | - | not used: Not a stat the addon weighs |
+| Agility | 1.94 per point | 1.94 | 1.94 | same |
+| ArmorPenetration | 0.46 per point | 0.46 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 2.55 per rating x 14 | 35.7 | 35.7 | same |
+| ExpertiseRating | 2.26 per rating x 10 | 22.6 | 22.6 | same |
+| HasteRating | 2.06 per rating x 10 | 20.6 | - | not used: The goal doesn't weigh it |
+| HitRating | 5.17 per rating x 10 | 51.7 | 51.7 | same |
+| Strength | 2.20 per point | 2.20 | 2.20 | same |
+
+## Goal: DPS (Arms) (`wararms`)
+
+Source: WoWSims Forever ui/specs/warrior/dps/presets.ts, 'Pre-BiS - Arms' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 16.7 per point | 16.7 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 0.00 per point | 0.00 | - | not used: Not a stat the addon weighs |
+| Agility | 1.76 per point | 1.76 | 1.76 | same |
+| ArmorPenetration | 0.46 per point | 0.46 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 2.32 per rating x 14 | 32.5 | 32.5 | same |
+| ExpertiseRating | 1.57 per rating x 10 | 15.7 | 15.7 | same |
+| HasteRating | 1.29 per rating x 10 | 12.9 | - | not used: The goal doesn't weigh it |
+| HitRating | 5.03 per rating x 10 | 50.3 | 50.3 | same |
+| Strength | 2.20 per point | 2.20 | 2.20 | same |
+
+## Goal: Threat (balanced) (`warprot`)
+
+Source: WoWSims Forever ui/specs/warrior/protection/presets.ts, 'Pre-BiS - Balanced' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 1.38 per point | 1.38 | - | not used: Not a stat the addon weighs |
+| Agility | 0.58 per point | 0.58 | 0.58 | same |
+| Armor | 0.070 per point | 0.070 | 0.070 | same |
+| ArmorNoMods | 0.070 per point | 0.070 | - | not used: Not a stat the addon weighs |
+| ArmorPenetration | 0.11 per point | 0.11 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.27 per point | 0.27 | 0.27 | same |
+| BlockRating | 0.00 per rating x 5 | 0.00 | 0.00 | same |
+| BlockValue | 0.80 per point | 0.80 | 0.80 | same |
+| BonusArmor | 0.070 per point | 0.070 | 0.070 | same |
+| CritRating | 0.43 per rating x 14 | 6.02 | 6.02 | same |
+| DefenseRating | 0.41 per point | 0.41 | 1.00 | **differs**: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
+| DodgeRating | 0.11 per rating x 12 | 1.32 | 1.32 | same |
+| ExpertiseRating | 2.06 per rating x 10 | 20.6 | 20.6 | same |
+| HP5 | 0.070 per point | 0.070 | 0.070 | same |
+| HasteRating | 0.26 per rating x 10 | 2.60 | - | not used: The goal doesn't weigh it |
+| HitRating | 0.040 per rating x 10 | 0.40 | 0.40 | same |
+| ParryRating | 0.13 per rating x 15 | 1.95 | 1.95 | same |
+| Stamina | 1.15 per point | 1.15 | 1.15 | same |
+| Strength | 0.63 per point | 0.63 | 0.63 | same |
+
+## Goal: Threat (offensive) (`warprotoff`)
+
+Source: WoWSims Forever ui/specs/warrior/protection/presets.ts, 'Pre-BiS - Offensive' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 1.41 per point | 1.41 | - | not used: Not a stat the addon weighs |
+| Agility | 0.60 per point | 0.60 | 0.60 | same |
+| Armor | 0.090 per point | 0.090 | 0.090 | same |
+| ArmorNoMods | 0.090 per point | 0.090 | - | not used: Not a stat the addon weighs |
+| ArmorPenetration | 0.11 per point | 0.11 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.27 per point | 0.27 | 0.27 | same |
+| BlockRating | 0.00 per rating x 5 | 0.00 | 0.00 | same |
+| BlockValue | 0.78 per point | 0.78 | 0.78 | same |
+| BonusArmor | 0.090 per point | 0.090 | 0.090 | same |
+| CritRating | 0.44 per rating x 14 | 6.16 | 6.16 | same |
+| DefenseRating | 0.54 per point | 0.54 | 1.00 | **differs**: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
+| DodgeRating | 0.11 per rating x 12 | 1.32 | 1.32 | same |
+| ExpertiseRating | 3.55 per rating x 10 | 35.5 | 35.5 | same |
+| HP5 | 0.13 per point | 0.13 | 0.13 | same |
+| HasteRating | 0.27 per rating x 10 | 2.70 | - | not used: The goal doesn't weigh it |
+| HitRating | 0.070 per rating x 10 | 0.70 | 0.70 | same |
+| ParryRating | 0.17 per rating x 15 | 2.55 | 2.55 | same |
+| Stamina | 1.15 per point | 1.15 | 1.15 | same |
+| Strength | 0.62 per point | 0.62 | 0.62 | same |
+
+## Goal: DPS (Combat, Sinister Strike) (`roguecombat`)
+
+Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Combat Sinister' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 10.6 per point | 10.6 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 2.93 per point | 2.93 | - | not used: Not a stat the addon weighs |
+| Agility | 1.96 per point | 1.96 | 1.96 | same |
+| ArmorPenetration | 0.41 per point | 0.41 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 1.70 per rating x 14 | 23.8 | 23.8 | same |
+| ExpertiseRating | 2.55 per rating x 10 | 25.5 | 25.5 | same |
+| HasteRating | 1.72 per rating x 10 | 17.2 | - | not used: The goal doesn't weigh it |
+| HitRating | 2.42 per rating x 10 | 24.2 | 24.2 | same |
+| PhysicalDamage | 7.97 per point | 7.97 | - | not used: Not a stat the addon weighs |
+| SpellPiercing | 0.19 per point | 0.19 | - | not used: The goal doesn't weigh it |
+| Stamina | 0.010 per point | 0.010 | 0.010 | same |
+| Strength | 1.10 per point | 1.10 | 1.10 | same |
+
+## Goal: DPS (Combat, daggers) (`roguedagger`)
+
+Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Combat Daggers' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 10.2 per point | 10.2 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 2.97 per point | 2.97 | - | not used: Not a stat the addon weighs |
+| Agility | 1.95 per point | 1.95 | 1.95 | same |
+| ArmorPenetration | 0.43 per point | 0.43 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 1.68 per rating x 14 | 23.5 | 23.5 | same |
+| ExpertiseRating | 2.21 per rating x 10 | 22.1 | 22.1 | same |
+| HasteRating | 1.70 per rating x 10 | 17.0 | - | not used: The goal doesn't weigh it |
+| HitRating | 2.35 per rating x 10 | 23.5 | 23.5 | same |
+| PhysicalDamage | 9.90 per point | 9.90 | - | not used: Not a stat the addon weighs |
+| SpellPiercing | 0.21 per point | 0.21 | - | not used: The goal doesn't weigh it |
+| Stamina | 0.010 per point | 0.010 | 0.010 | same |
+| Strength | 1.10 per point | 1.10 | 1.10 | same |
+
+## Goal: DPS (Assassination) (`rogueassn`)
+
+Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Assassination' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 8.44 per point | 8.44 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 4.16 per point | 4.16 | - | not used: Not a stat the addon weighs |
+| Agility | 2.06 per point | 2.06 | 2.06 | same |
+| ArmorPenetration | 0.40 per point | 0.40 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 2.02 per rating x 14 | 28.3 | 28.3 | same |
+| ExpertiseRating | 2.77 per rating x 10 | 27.7 | 27.7 | same |
+| HasteRating | 1.93 per rating x 10 | 19.3 | - | not used: The goal doesn't weigh it |
+| HitRating | 2.80 per rating x 10 | 28.0 | 28.0 | same |
+| PhysicalDamage | 10.6 per point | 10.6 | - | not used: Not a stat the addon weighs |
+| SpellPiercing | 0.65 per point | 0.65 | - | not used: The goal doesn't weigh it |
+| Stamina | 0.010 per point | 0.010 | 0.010 | same |
+| Strength | 1.10 per point | 1.10 | 1.10 | same |
+
+## Goal: DPS (Subtlety) (`roguesub`)
+
+Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Subtlety' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 10.5 per point | 10.5 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 2.27 per point | 2.27 | - | not used: Not a stat the addon weighs |
+| Agility | 1.93 per point | 1.93 | 1.93 | same |
+| ArmorPenetration | 0.33 per point | 0.33 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 1.63 per rating x 14 | 22.8 | 22.8 | same |
+| ExpertiseRating | 2.42 per rating x 10 | 24.2 | 24.2 | same |
+| HasteRating | 1.43 per rating x 10 | 14.3 | - | not used: The goal doesn't weigh it |
+| HitRating | 2.12 per rating x 10 | 21.2 | 21.2 | same |
+| PhysicalDamage | 6.83 per point | 6.83 | - | not used: Not a stat the addon weighs |
+| SpellPiercing | 0.16 per point | 0.16 | - | not used: The goal doesn't weigh it |
+| Stamina | 0.010 per point | 0.010 | 0.010 | same |
+| Strength | 1.10 per point | 1.10 | 1.10 | same |
+
+## Goal: DPS (melee weave) (`huntweave`)
+
+Source: WoWSims Forever ui/specs/hunter/dps/presets.ts, 'Weave' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 2.93 per point | 2.93 | - | not used: Not a stat the addon weighs |
+| RangedDps | 1.63 per point | 1.63 | - | not used: Not a stat the addon weighs |
+| Agility | 1.00 per point | 1.00 | 1.00 | same |
+| ArmorPenetration | 0.14 per point | 0.14 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.20 per point + ranged attack power 0.19 | 0.39 | 0.39 | same |
+| CritRating | 0.83 per rating x 14 | 11.6 | 11.6 | same |
+| ExpertiseRating | 0.64 per rating x 10 | 6.40 | 6.40 | same |
+| HasteRating | 0.52 per rating x 10 | 5.20 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.43 per rating x 10 | 14.3 | 14.3 | same |
+| Intellect | 0.44 per point | 0.44 | 0.44 | same |
+| MP5 | 0.10 per point | 0.10 | 0.10 | same |
+| RangedAttackPower | 0.19 per point | 0.19 | - | not used: Not a stat the addon weighs |
+| Spirit | 0.030 per point | 0.030 | 0.030 | same |
+| Strength | 0.22 per point | 0.22 | 0.22 | same |
+
+## Goal: DPS (ranged) (`huntturret`)
+
+Source: WoWSims Forever ui/specs/hunter/dps/presets.ts, 'Turret' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| RangedDps | 3.29 per point | 3.29 | - | not used: Not a stat the addon weighs |
+| Agility | 1.00 per point | 1.00 | 1.00 | same |
+| ArmorPenetration | 0.12 per point | 0.12 | - | not used: Not a stat the addon weighs |
+| CritRating | 0.87 per rating x 14 | 12.2 | 12.2 | same |
+| HasteRating | 0.71 per rating x 10 | 7.10 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.32 per rating x 10 | 13.2 | 13.2 | same |
+| Intellect | 0.81 per point | 0.81 | 0.81 | same |
+| MP5 | 0.66 per point | 0.66 | 0.66 | same |
+| RangedAttackPower | 0.34 per point | 0.34 | - | not used: Not a stat the addon weighs |
+| Spirit | 0.21 per point | 0.21 | 0.21 | same |
+| Attack power |  | - | 0.34 | own: Not in the sim: Leon's Academy's own number |
+
+## Goal: DPS (melee) (`huntmelee`)
+
+Source: WoWSims Forever ui/specs/hunter/dps/presets.ts, 'Melee' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 4.50 per point | 4.50 | - | not used: Not a stat the addon weighs |
+| OffHandDps | 1.08 per point | 1.08 | - | not used: Not a stat the addon weighs |
+| RangedDps | 0.23 per point | 0.23 | - | not used: Not a stat the addon weighs |
+| Agility | 1.00 per point | 1.00 | 1.00 | same |
+| ArmorPenetration | 0.15 per point | 0.15 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.34 per point + ranged attack power 0.14 | 0.48 | 0.48 | same |
+| CritRating | 1.13 per rating x 14 | 15.8 | 15.8 | same |
+| ExpertiseRating | 1.84 per rating x 10 | 18.4 | 18.4 | same |
+| HasteRating | 0.83 per rating x 10 | 8.30 | - | not used: The goal doesn't weigh it |
+| HitRating | 2.32 per rating x 10 | 23.2 | 23.2 | same |
+| Intellect | 0.69 per point | 0.69 | 0.69 | same |
+| MP5 | 0.22 per point | 0.22 | 0.22 | same |
+| RangedAttackPower | 0.14 per point | 0.14 | - | not used: Not a stat the addon weighs |
+| Strength | 0.38 per point | 0.38 | 0.38 | same |
+
+## Goal: Healing (raid) (`discraid`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Disc Raid Healing' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.48 per rating x 14 | 6.72 | 6.72 | same |
+| HasteRating | 0.10 per rating x 10 | 1.00 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.20 per point | 0.20 | 0.20 | same |
+| MP5 | 0.19 per point | 0.19 | 0.19 | same |
+| Spirit | 0.10 per point | 0.10 | 0.10 | same |
+
+## Goal: Healing (single target) (`discst`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Disc Single-Target' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.70 per rating x 14 | 9.80 | 9.80 | same |
+| HasteRating | 0.15 per rating x 10 | 1.50 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.20 per point | 0.20 | 0.20 | same |
+| MP5 | 0.40 per point | 0.40 | 0.40 | same |
+| Spirit | 0.15 per point | 0.15 | 0.15 | same |
+
+## Goal: Healing (raid) (`holyraid`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Raid Healing' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.23 per rating x 14 | 3.22 | 3.22 | same |
+| HasteRating | 0.48 per rating x 10 | 4.80 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.30 per point | 0.30 | 0.30 | same |
+| MP5 | 0.60 per point | 0.60 | 0.60 | same |
+| Spirit | 0.25 per point | 0.25 | 0.25 | same |
+
+## Goal: Healing (single target) (`holyst`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Single-Target' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.30 per rating x 14 | 4.20 | 4.20 | same |
+| HasteRating | 0.50 per rating x 10 | 5.00 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.35 per point | 0.35 | 0.35 | same |
+| MP5 | 0.60 per point | 0.60 | 0.60 | same |
+| Spirit | 0.30 per point | 0.30 | 0.30 | same |
+
+## Goal: DPS (Smite) (`smite`)
+
+Source: WoWSims Forever ui/specs/priest/dps/presets.ts, 'Smite' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.32 per rating x 14 | 4.48 | 4.48 | same |
+| HasteRating | 0.43 per rating x 10 | 4.30 | - | not used: The goal doesn't weigh it |
+| HitRating | 0.37 per rating x 10 | 3.70 | 3.70 | same |
+| HolyDamage | 0.81 per point | 0.81 | 0.81 | same |
+| Intellect | 0.58 per point | 0.58 | 0.58 | same |
+| MP5 | 1.46 per point | 1.46 | 1.46 | same |
+| ShadowDamage | 0.19 per point | 0.19 | - | not used: The goal doesn't weigh it |
+| SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
+| Spirit | 0.57 per point | 0.57 | 0.57 | same |
+
+## Goal: DPS (Shadow) (`shadow`)
+
+Source: WoWSims Forever ui/specs/priest/dps/presets.ts, 'Shadow' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.99 per rating x 14 | 13.9 | 13.9 | same |
+| HasteRating | -0.090 per rating x 10 | -0.90 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.20 per rating x 10 | 12.0 | 12.0 | same |
+| Intellect | 0.26 per point | 0.26 | 0.26 | same |
+| MP5 | 0.010 per point | 0.010 | 0.010 | same |
+| ShadowDamage | 1.00 per point | 1.00 | - | not used: The goal doesn't weigh it |
+| SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
+| SpellPiercing | 2.49 per point | 2.49 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Elemental) (`ele`)
+
+Source: WoWSims Forever ui/specs/shaman/elemental/presets.ts, 'Default' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.61 per rating x 14 | 8.54 | 8.54 | same |
+| FireDamage | 0.31 per point | 0.31 | - | not used: The goal doesn't weigh it |
+| HasteRating | 1.23 per rating x 10 | 12.3 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.18 per rating x 10 | 11.8 | 11.8 | same |
+| Intellect | 0.19 per point | 0.19 | 0.19 | same |
+| MP5 | 0.040 per point | 0.040 | 0.040 | same |
+| NatureDamage | 0.69 per point | 0.69 | - | not used: The goal doesn't weigh it |
+| SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
+| SpellPiercing | 1.81 per point | 1.81 | - | not used: The goal doesn't weigh it |
+| Spirit | 0.020 per point | 0.020 | 0.020 | same |
+
+## Goal: DPS (Enhancement) (`enh`)
+
+Source: WoWSims Forever ui/specs/shaman/enhancement/presets.ts, 'Pre-BiS' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| MainHandDps | 14.4 per point | 14.4 | - | not used: Not a stat the addon weighs |
+| Agility | 1.54 per point | 1.54 | 1.54 | same |
+| ArmorPenetration | 0.39 per point | 0.39 | - | not used: Not a stat the addon weighs |
+| AttackPower | 1.00 per point | 1.00 | 1.00 | same |
+| CritRating | 2.91 per rating x 14 | 40.7 | 40.7 | same |
+| ExpertiseRating | 5.02 per rating x 10 | 50.2 | 50.2 | same |
+| FireDamage | 0.69 per point | 0.69 | - | not used: The goal doesn't weigh it |
+| HasteRating | 2.52 per rating x 10 | 25.2 | - | not used: The goal doesn't weigh it |
+| HitRating | 7.70 per rating x 10 | 77.0 | 77.0 | same |
+| Intellect | 2.21 per point | 2.21 | 2.21 | same |
+| NatureDamage | 0.69 per point | 0.69 | - | not used: The goal doesn't weigh it |
+| SpellDamage | 1.38 per point | 1.38 | 1.38 | same |
+| SpellPiercing | 3.09 per point | 3.09 | - | not used: The goal doesn't weigh it |
+| Spirit | 0.28 per point | 0.28 | 0.28 | same |
+| Strength | 2.20 per point | 2.20 | 2.20 | same |
+
+## Goal: DPS (Balance) (`boomkin`)
+
+Source: WoWSims Forever ui/specs/druid/balance/presets.ts, 'Pre-BiS' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| ArcaneDamage | 0.62 per point | 0.62 | - | not used: The goal doesn't weigh it |
+| CritRating | 0.72 per rating x 14 | 10.1 | 10.1 | same |
+| HasteRating | 1.00 per rating x 10 | 10.0 | - | not used: The goal doesn't weigh it |
+| HitRating | 1.15 per rating x 10 | 11.5 | 11.5 | same |
+| Intellect | 0.23 per point | 0.23 | 0.23 | same |
+| MP5 | 0.080 per point | 0.080 | 0.080 | same |
+| NatureDamage | 0.38 per point | 0.38 | - | not used: The goal doesn't weigh it |
+| SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
+| Spirit | 0.020 per point | 0.020 | 0.020 | same |
+
+## Goal: DPS (Cat) (`cat`)
+
+Source: WoWSims Forever ui/specs/druid/feralcat/presets.ts, 'Cat' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| FeralCombatSkill | 4.84 per point | 4.84 | - | not used: Not a stat the addon weighs |
+| MainHandDps | 2.17 per point | 2.17 | - | not used: Not a stat the addon weighs |
+| Agility | 0.68 per point | 0.68 | 0.68 | same |
+| ArmorPenetration | 0.083 per point | 0.083 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.24 per point | 0.24 | 0.24 | same |
+| CritRating | 0.53 per rating x 14 | 7.42 | 7.42 | same |
+| ExpertiseRating | 0.55 per rating x 10 | 5.50 | 5.50 | same |
+| HasteRating | 0.21 per rating x 10 | 2.07 | - | not used: The goal doesn't weigh it |
+| HitRating | 0.58 per rating x 10 | 5.75 | 5.75 | same |
+| Intellect | 0.051 per point | 0.051 | 0.051 | same |
+| MP5 | 0.072 per point | 0.072 | 0.072 | same |
+| PhysicalDamage | 1.88 per point | 1.88 | - | not used: Not a stat the addon weighs |
+| Spirit | 0.021 per point | 0.021 | 0.021 | same |
+| Strength | 0.60 per point | 0.60 | 0.60 | same |
+
+## Goal: Tank (Bear) (`bear`)
+
+Source: WoWSims Forever ui/specs/druid/feralbear/presets.ts, 'Bear' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| FeralCombatSkill | 6.77 per point | 6.77 | - | not used: Not a stat the addon weighs |
+| MainHandDps | 2.92 per point | 2.92 | - | not used: Not a stat the addon weighs |
+| Agility | 0.44 per point | 0.44 | 0.44 | same |
+| Armor | 0.20 per point | 0.20 | 0.20 | same |
+| ArmorNoMods | 0.044 per point | 0.044 | - | not used: Not a stat the addon weighs |
+| ArmorPenetration | 0.073 per point | 0.073 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.21 per point | 0.21 | 0.21 | same |
+| BonusArmor | 0.20 per point | 0.20 | 0.20 | same |
+| CritRating | 0.35 per rating x 14 | 4.83 | 4.83 | same |
+| DefenseRating | 1.87 per point | 1.87 | 1.87 | same |
+| DodgeRating | 0.22 per rating x 12 | 2.67 | 2.67 | same |
+| ExpertiseRating | 2.15 per rating x 10 | 21.5 | 21.5 | same |
+| HP5 | 0.052 per point | 0.052 | 0.052 | same |
+| HasteRating | 0.15 per rating x 10 | 1.49 | - | not used: The goal doesn't weigh it |
+| Health | 0.052 per point | 0.052 | - | not used: Not a stat the addon weighs |
+| HitRating | 0.73 per rating x 10 | 7.33 | 7.33 | same |
+| Intellect | 0.001 per point | 0.001 | 0.001 | same |
+| PhysicalDamage | 1.05 per point | 1.05 | - | not used: Not a stat the addon weighs |
+| Stamina | 1.11 per point | 1.11 | 1.11 | same |
+| Strength | 0.46 per point | 0.46 | 0.46 | same |
+
+## Goal: Hybrid (Cat and Bear) (`feralhybrid`)
+
+Source: WoWSims Forever ui/specs/druid/feralcat/presets.ts, 'Hybrid' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| FeralCombatSkill | 3.51 per point | 3.51 | - | not used: Not a stat the addon weighs |
+| MainHandDps | 2.43 per point | 2.43 | - | not used: Not a stat the addon weighs |
+| Agility | 0.51 per point | 0.51 | 0.51 | same |
+| Armor | 0.10 per point | 0.10 | 0.10 | same |
+| ArmorNoMods | 0.022 per point | 0.022 | - | not used: Not a stat the addon weighs |
+| ArmorPenetration | 0.080 per point | 0.080 | - | not used: Not a stat the addon weighs |
+| AttackPower | 0.22 per point | 0.22 | 0.22 | same |
+| BonusArmor | 0.10 per point | 0.10 | 0.10 | same |
+| CritRating | 0.43 per rating x 14 | 6.00 | 6.00 | same |
+| DefenseRating | 0.22 per point | 0.22 | 0.22 | same |
+| DodgeRating | 0.00 per rating x 12 | 0.00 | 0.00 | same |
+| ExpertiseRating | 1.02 per rating x 10 | 10.2 | 10.2 | same |
+| HP5 | 0.005 per point | 0.005 | 0.005 | same |
+| HasteRating | 0.25 per rating x 10 | 2.45 | - | not used: The goal doesn't weigh it |
+| Health | 0.039 per point | 0.039 | - | not used: Not a stat the addon weighs |
+| HitRating | 0.67 per rating x 10 | 6.71 | 6.71 | same |
+| Intellect | 0.026 per point | 0.026 | 0.026 | same |
+| MP5 | 0.036 per point | 0.036 | 0.036 | same |
+| PhysicalDamage | 1.53 per point | 1.53 | - | not used: Not a stat the addon weighs |
+| Spirit | 0.011 per point | 0.011 | 0.011 | same |
+| Stamina | 0.51 per point | 0.51 | 0.51 | same |
+| Strength | 0.51 per point | 0.51 | 0.51 | same |
+
+## Goal: Healing (stand-in) (`rdruid`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Raid Healing' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.23 per rating x 14 | 3.22 | 3.22 | same |
+| HasteRating | 0.48 per rating x 10 | 4.80 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.30 per point | 0.30 | 0.30 | same |
+| MP5 | 0.60 per point | 0.60 | 0.60 | same |
+| Spirit | 0.25 per point | 0.25 | 0.25 | same |
+
+## Goal: Healing (stand-in) (`rsham`)
+
+Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Raid Healing' (commit fec824a96).
+
+Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 10, expertise 10, dodge 12, parry 15, block 5).
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| CritRating | 0.23 per rating x 14 | 3.22 | 3.22 | same |
+| HasteRating | 0.48 per rating x 10 | 4.80 | - | not used: The goal doesn't weigh it |
+| HealingPower | 1.00 per point | 1.00 | 1.00 | same |
+| Intellect | 0.30 per point | 0.30 | 0.30 | same |
+| MP5 | 0.60 per point | 0.60 | 0.60 | same |
+| Spirit | 0.25 per point | 0.25 | 0.25 | same |
+
+## Goal: DPS (Arcane) (`arcane`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target).
+
+Math: Arcane / Spell Damage's Arcane (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Arcane 0.99 / 1.00 | 0.99 | 0.99 | same |
+| Spell Damage | Arcane 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Arcane Damage | Arcane 0.89 / 1.00 | 0.89 | - | not used: The goal doesn't weigh it |
+| Fire Damage | Arcane 0.11 / 1.00 | 0.11 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Arcane 2.57 / 1.00 | 2.57 | - | not used: The goal doesn't weigh it |
+| Spirit | Arcane 0.25 / 1.00 | 0.25 | 0.25 | same |
+| Hit Rating | Arcane 1.48 / 1.00 x 10 | 14.8 | 14.8 | same |
+| Crit Rating | Arcane 0.65 / 1.00 x 14 | 9.06 | 9.06 | same |
+| Haste Rating | Arcane 0.79 / 1.00 x 10 | 7.89 | - | not used: The goal doesn't weigh it |
+| Mana | Arcane 0.023 / 1.00 | 0.023 | - | not used: Not a stat the addon weighs |
+| MP5 | Arcane 0.28 / 1.00 | 0.28 | 0.28 | same |
+| Frost Damage | Arcane 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Fire) (`fire`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target).
+
+Math: Fire / Spell Damage's Fire (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Fire 0.45 / 1.00 | 0.45 | 0.45 | same |
+| Spell Damage | Fire 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Arcane Damage | Fire 0.12 / 1.00 | 0.12 | - | not used: The goal doesn't weigh it |
+| Fire Damage | Fire 0.88 / 1.00 | 0.88 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Fire 2.25 / 1.00 | 2.25 | - | not used: The goal doesn't weigh it |
+| Spirit | Fire 0.12 / 1.00 | 0.12 | 0.12 | same |
+| Hit Rating | Fire 1.52 / 1.00 x 10 | 15.2 | 15.2 | same |
+| Crit Rating | Fire 0.88 / 1.00 x 14 | 12.3 | 12.3 | same |
+| Haste Rating | Fire 0.70 / 1.00 x 10 | 7.02 | - | not used: The goal doesn't weigh it |
+| Mana | Fire 0.008 / 1.00 | 0.008 | - | not used: Not a stat the addon weighs |
+| MP5 | Fire 0.22 / 1.00 | 0.22 | 0.22 | same |
+| Frost Damage | Fire 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Frost) (`frost`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target).
+
+Math: Frost Incin / Spell Damage's Frost Incin (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Frost Incin 0.57 / 1.00 | 0.57 | 0.57 | same |
+| Spell Damage | Frost Incin 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Arcane Damage | Frost Incin 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+| Fire Damage | Frost Incin 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Frost Incin 2.17 / 1.00 | 2.17 | - | not used: The goal doesn't weigh it |
+| Spirit | Frost Incin 0.37 / 1.00 | 0.37 | 0.37 | same |
+| Hit Rating | Frost Incin 1.53 / 1.00 x 10 | 15.3 | 15.3 | same |
+| Crit Rating | Frost Incin 0.68 / 1.00 x 14 | 9.55 | 9.55 | same |
+| Haste Rating | Frost Incin 0.71 / 1.00 x 10 | 7.14 | - | not used: The goal doesn't weigh it |
+| Mana | Frost Incin 0.021 / 1.00 | 0.021 | - | not used: Not a stat the addon weighs |
+| MP5 | Frost Incin 0.82 / 1.00 | 0.82 | 0.82 | same |
+| Frost Damage | Frost Incin 1.00 / 1.00 | 1.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Affliction) (`affli`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target).
+
+Math: Affliction (Wrack) / Spell Damage's Affliction (Wrack) (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Affliction (Wrack) 0.38 / 1.00 | 0.38 | 0.38 | same |
+| Spell Damage | Affliction (Wrack) 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Shadow Damage | Affliction (Wrack) 1.00 / 1.00 | 1.00 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Affliction (Wrack) 0.18 / 1.00 | 0.18 | - | not used: The goal doesn't weigh it |
+| Spirit | Affliction (Wrack) 0.046 / 1.00 | 0.046 | 0.050 | same |
+| Hit Rating | Affliction (Wrack) 0.74 / 1.00 x 10 | 7.36 | 7.40 | same |
+| Crit Rating | Affliction (Wrack) 0.76 / 1.00 x 14 | 10.7 | 10.7 | same |
+| Haste Rating | Affliction (Wrack) 0.35 / 1.00 x 10 | 3.55 | - | not used: The goal doesn't weigh it |
+| MP5 | Affliction (Wrack) 0.33 / 1.00 | 0.33 | 0.33 | same |
+| Fire Damage | Affliction (Wrack) 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Demonology) (`demo`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target).
+
+Math: Demonology (Fire Brand) / Spell Damage's Demonology (Fire Brand) (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Demonology (Fire Brand) 0.35 / 1.00 | 0.35 | 0.35 | same |
+| Spell Damage | Demonology (Fire Brand) 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Shadow Damage | Demonology (Fire Brand) 0.26 / 1.00 | 0.26 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Demonology (Fire Brand) 1.28 / 1.00 | 1.28 | - | not used: The goal doesn't weigh it |
+| Spirit | Demonology (Fire Brand) 0.088 / 1.00 | 0.088 | 0.090 | same |
+| Hit Rating | Demonology (Fire Brand) 1.28 / 1.00 x 10 | 12.8 | 12.8 | same |
+| Crit Rating | Demonology (Fire Brand) 0.61 / 1.00 x 14 | 8.48 | 8.49 | same |
+| Haste Rating | Demonology (Fire Brand) 0.66 / 1.00 x 10 | 6.60 | - | not used: The goal doesn't weigh it |
+| MP5 | Demonology (Fire Brand) 0.29 / 1.00 | 0.29 | 0.29 | same |
+| Fire Damage | Demonology (Fire Brand) 0.74 / 1.00 | 0.74 | - | not used: The goal doesn't weigh it |
+
+## Goal: DPS (Destruction) (`destro`)
+
+Source: WoWSims Forever Stat Weights run, 2026-12-10 (694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs): WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target).
+
+Math: Destruction / Spell Damage's Destruction (1.00), negatives as 0; hit, crit and haste ratings x10, x14 and x10 to per 1%.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Intellect | Destruction 0.34 / 1.00 | 0.34 | 0.34 | same |
+| Spell Damage | Destruction 1.00 / 1.00 | 1.00 | 1.00 | same |
+| Shadow Damage | Destruction 0.35 / 1.00 | 0.35 | - | not used: The goal doesn't weigh it |
+| Spell Penetration | Destruction 1.40 / 1.00 | 1.40 | - | not used: The goal doesn't weigh it |
+| Spirit | Destruction 0.14 / 1.00 | 0.14 | 0.14 | same |
+| Hit Rating | Destruction 1.03 / 1.00 x 10 | 10.3 | 10.3 | same |
+| Crit Rating | Destruction 0.71 / 1.00 x 14 | 9.98 | 9.98 | same |
+| Haste Rating | Destruction 0.76 / 1.00 x 10 | 7.59 | - | not used: The goal doesn't weigh it |
+| MP5 | Destruction 0.28 / 1.00 | 0.28 | 0.28 | same |
+| Fire Damage | Destruction 0.65 / 1.00 | 0.65 | - | not used: The goal doesn't weigh it |
+
+## Raw run: `wowsims-mage-run.json`
+
+WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target). 2026-12-10, WoWSims 694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs.
+
+References: DPS: Spell Damage = 1. per rating point (hit, crit, haste ratings included: x10, x14, x10 for per 1%); the rest per point
+
+Not measured: . epStdev is WoWSims' spread, the same figure the site shows after the +/-. Rerunning Arcane at 100000 iterations with another seed moved no weight by more than 0.03 (hit 1.474 vs 1.476 per rating), so the means are steady.
+
+| Stat | Arcane | Fire | Frost Incin |
+|---|---:|---:|---:|
+| Intellect | 0.99 | 0.45 | 0.57 |
+| Spell Damage | 1.00 | 1.00 | 1.00 |
+| Arcane Damage | 0.89 | 0.12 | 0.00 |
+| Fire Damage | 0.11 | 0.88 | 0.00 |
+| Spell Penetration | 2.57 | 2.25 | 2.17 |
+| Spirit | 0.25 | 0.12 | 0.37 |
+| Hit Rating | 1.48 | 1.52 | 1.53 |
+| Crit Rating | 0.65 | 0.88 | 0.68 |
+| Haste Rating | 0.79 | 0.70 | 0.71 |
+| Mana | 0.023 | 0.008 | 0.021 |
+| MP5 | 0.28 | 0.22 | 0.82 |
+| Frost Damage | 0.00 | 0.00 | 1.00 |
+
 ## Raw run: `wowsims-protection-paladin-run.json`
 
 wowsims.com/forever/paladin/protection, Stat Weights, default settings (pre-raid gear, default talents, APL, raid buffs, single level 63 target). 2026-12-10, WoWSims fec824a (site build of that day).
@@ -230,6 +908,27 @@ Not measured: Intellect, Spirit, MP5. TMI standard deviations are large for dodg
 | Main Hand DPS | 6.09 | 5.82 | 0.00 | 0.00 | 0.00 |
 | Main Hand Weapon Skill | 8.91 | 8.14 | -0.030 | -0.97 | -11.8 |
 
+## Raw run: `wowsims-warlock-run.json`
+
+WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target). 2026-12-10, WoWSims 694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs.
+
+References: DPS: Spell Damage = 1. per rating point (hit, crit, haste ratings included: x10, x14, x10 for per 1%); the rest per point
+
+Not measured: . epStdev is WoWSims' spread, the same figure the site shows after the +/-. Rerunning Arcane at 100000 iterations with another seed moved no weight by more than 0.03 (hit 1.474 vs 1.476 per rating), so the means are steady.
+
+| Stat | Affliction (Wrack) | Demonology (Fire Brand) | Destruction |
+|---|---:|---:|---:|
+| Intellect | 0.38 | 0.35 | 0.34 |
+| Spell Damage | 1.00 | 1.00 | 1.00 |
+| Shadow Damage | 1.00 | 0.26 | 0.35 |
+| Spell Penetration | 0.18 | 1.28 | 1.40 |
+| Spirit | 0.046 | 0.088 | 0.14 |
+| Hit Rating | 0.74 | 1.28 | 1.03 |
+| Crit Rating | 0.76 | 0.61 | 0.71 |
+| Haste Rating | 0.35 | 0.66 | 0.76 |
+| MP5 | 0.33 | 0.29 | 0.28 |
+| Fire Damage | 0.00 | 0.74 | 0.65 |
+
 ## WoWSims' shipped weights, every spec
 
 Per rating point (or per point), as `ui/specs/<spec>/presets.ts` ships them.
@@ -250,11 +949,57 @@ Per rating point (or per point), as `ui/specs/<spec>/presets.ts` ships them.
 
 ### druid/feralbear
 
-_presets Bear, Hybrid are built in a way the snapshot doesn't read yet._
+| Stat | Bear | Hybrid |
+|---|---:|---:|
+| FeralCombatSkill | 6.77 | 3.51 |
+| MainHandDps | 2.92 | 2.43 |
+| Agility | 0.44 | 0.51 |
+| Armor | 0.20 | 0.10 |
+| ArmorNoMods | 0.044 | 0.022 |
+| ArmorPenetration | 0.073 | 0.080 |
+| AttackPower | 0.21 | 0.22 |
+| BonusArmor | 0.20 | 0.10 |
+| CritRating | 0.35 | 0.43 |
+| DefenseRating | 1.87 | 0.22 |
+| DodgeRating | 0.22 | 0.00 |
+| ExpertiseRating | 2.15 | 1.02 |
+| HP5 | 0.052 | 0.005 |
+| HasteRating | 0.15 | 0.25 |
+| Health | 0.052 | 0.039 |
+| HitRating | 0.73 | 0.67 |
+| Intellect | 0.001 | 0.026 |
+| PhysicalDamage | 1.05 | 1.53 |
+| Stamina | 1.11 | 0.51 |
+| Strength | 0.46 | 0.51 |
+| MP5 | - | 0.036 |
+| Spirit | - | 0.011 |
 
 ### druid/feralcat
 
-_presets Cat, Hybrid are built in a way the snapshot doesn't read yet._
+| Stat | Cat | Hybrid |
+|---|---:|---:|
+| FeralCombatSkill | 4.84 | 3.51 |
+| MainHandDps | 2.17 | 2.43 |
+| Agility | 0.68 | 0.51 |
+| ArmorPenetration | 0.083 | 0.080 |
+| AttackPower | 0.24 | 0.22 |
+| CritRating | 0.53 | 0.43 |
+| ExpertiseRating | 0.55 | 1.02 |
+| HasteRating | 0.21 | 0.25 |
+| HitRating | 0.58 | 0.67 |
+| Intellect | 0.051 | 0.026 |
+| MP5 | 0.072 | 0.036 |
+| PhysicalDamage | 1.88 | 1.53 |
+| Spirit | 0.021 | 0.011 |
+| Strength | 0.60 | 0.51 |
+| Armor | - | 0.10 |
+| ArmorNoMods | - | 0.022 |
+| BonusArmor | - | 0.10 |
+| DefenseRating | - | 0.22 |
+| DodgeRating | - | 0.00 |
+| HP5 | - | 0.005 |
+| Health | - | 0.039 |
+| Stamina | - | 0.51 |
 
 ### druid/restoration
 
