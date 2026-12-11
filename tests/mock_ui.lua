@@ -119,3 +119,6 @@ function UnitDamage() return 149, 184, 0, 0, 0, 0, 1 end
 function UnitAttackSpeed() return 2.09, nil end
 function GetInventoryItemDurability(inv) if inv == 5 then return 30, 100 end return 100, 100 end
 function GetAverageItemLevel() return 57.4, 56.8 end
+-- quests the game says are done (the Tier 0.5 quests page): tests put ids in __questsDone
+__questsDone = {}
+C_QuestLog = {IsQuestFlaggedCompleted = function(id) return __questsDone[id] == true end}

@@ -499,7 +499,7 @@ add("planclass", "Plan for another class", function()
   return "pass", other .. " goal " .. tostring(goal) .. ", your plan kept"
 end)
 
-add("dchain", "Dungeon sets and Upgrade chain checklists", function()
+add("dchain", "Dungeon sets and Tier 0.5 quests checklists", function()
   need(NS.dungeonQuestDone and NS.__dchain and Bulwark_DungeonSets and Bulwark_DungeonSets.extra, "not in this build")
   local S = Bulwark_DungeonSets
   local api = (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted) or IsQuestFlaggedCompleted
@@ -510,7 +510,7 @@ add("dchain", "Dungeon sets and Upgrade chain checklists", function()
   for _, e in ipairs(S.extra) do for _, id in ipairs(e.ids) do if not Bulwark_Data.items[tostring(id)] then missing = missing + 1 end end end
   if missing > 0 then return "fail", missing .. " set pieces missing from Data.lua" end
   local ok, e = pcall(NS.__dchain.draw)
-  if not ok then return "fail", "Upgrade chain: " .. tostring(e) end
+  if not ok then return "fail", "Tier 0.5 quests: " .. tostring(e) end
   -- one set's bonuses, read from the game's tooltip (Deathbone Guardian)
   local bon = NS.dungeonSetBonuses and NS.dungeonSetBonuses(S.extra[4].ids[1]) or {}
   -- Auctionator's prices for the shopping lists (its public API)
@@ -520,6 +520,27 @@ add("dchain", "Dungeon sets and Upgrade chain checklists", function()
   end end
   local ah = rawget(_G, "Auctionator") and string.format("Auctionator prices %d of %d materials", priced, mats) or "Auctionator not loaded"
   return "pass", string.format("%d chain steps done by quest; %d other sets; tooltip bonuses read: %d; %s", done, #S.extra, #bon, ah)
+end)
+
+add("polish", "Talents sub-menu, WoWSims data picker and headers, finished Tier 0.5 parts", function()
+  need(NS.talentsFold and NS.simsData and NS.__dchain and NS.sheetSpec, "not in this build")
+  local ok, e = pcall(NS.__dchain.draw)
+  if not ok then return "fail", "Tier 0.5 quests: " .. tostring(e) end
+  local parts, finished = NS.__dchain.parts or {}, 0
+  for _, p in pairs(parts) do if p.done then finished = finished + 1; if p.shop < p.shopN then return "fail", "a finished part left boxes empty" end end end
+  local ok2, spec = pcall(NS.sheetSpec, "raw")
+  if not ok2 then return "fail", "WoWSims data: " .. tostring(spec) end
+  local picks, cats = 0, 0
+  for _, x in ipairs(spec) do if x[1] == "pick" then picks = picks + 1 elseif x[1] == "cat" then cats = cats + 1 end end
+  if picks < 3 or cats < 2 then return "fail", string.format("WoWSims data: %d picker rows, %d headers", picks, cats) end
+  local bon, bonEmpty = 0, 0
+  local S = Bulwark_DungeonSets
+  for _, x in ipairs(S and S.extra or {}) do
+    for _, b in ipairs(NS.dungeonSetBonuses(x.ids[1])) do bon = bon + 1; if not b.t:find("%a") then bonEmpty = bonEmpty + 1 end end
+  end
+  if bonEmpty > 0 then return "fail", bonEmpty .. " set bonus lines without text" end
+  return "pass", string.format("Talents sub-menu %s; %d picker rows, %d headers; %d Tier 0.5 parts finished; %d set bonus lines",
+    NS.DB().cfg.talentsFold and "closed" or "open", picks, cats, finished, bon)
 end)
 
 add("saved", "Saved data", function()

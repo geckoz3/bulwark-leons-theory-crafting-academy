@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.4 (2026-12-11)
+- **Tier 0.5 quests** is the new name of the Upgrade chain page (/lab quests opens it). A part whose last quest the game
+  says is done ticks everything in it: its steps, its gold and its whole shopping list (shown as handed in). A step whose
+  quest is done ticks the steps before it too, since each part's quests go in order.
+- **Talents** in the sidebar has an arrow that opens and closes its specs (Primary, Secondary, your saved specs and New
+  spec). It starts open and lists them on every page; closed, it keeps just the spec you picked.
+- **WoWSims data**: the picker reads top down: Overall (the goals for every class), Class, then each of that class's
+  specs with its goals. Buttons fit their names and wrap to a new line, so none is cut off or runs into the next.
+- **WoWSims data**: each goal's stats sit under headers: Attributes, Attack, Spell power, Hit, crit and haste, Defense,
+  Health and mana.
+- Fixed: set bonuses on Other dungeon sets showed bare "(3)" lines when the game hadn't filled the bonus text in yet.
+  Those wait and are read again a moment later; two bonuses at one piece count share one line with both texts.
 ## 2.9.3 (2026-12-11)
 - **Other dungeon sets** is its own page, under Upgrade chain: the Scholomance class sets, Ironweave, the Postmaster,
   the Gladiator, Spider's Kiss, Dal'Rend's Arms and Forever's own sets, each a section with its pieces, drops, prices and
