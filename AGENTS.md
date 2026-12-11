@@ -25,7 +25,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 ## Rules that bite
 
-- **Adding a file or changing the TOC needs a full game restart.** That includes `Fonts/` (the title font, set through `NS.brandFont`). Editing existing files needs only `/reload`.
+- **Adding, removing or renaming a file, or changing the TOC's file list or settings, needs a full game restart.** That
+  includes `Fonts/` (the title font, set through `NS.brandFont`). Editing existing files, and bumping `## Version`, need
+  only `/reload` (the AddOns list shows the new number after the next start). Avoid restarts: put new code in an
+  existing file unless a new one is really needed, and don't tell the player to restart for a version bump.
 - **Read live numbers through `Live.lua`.** Forever uses `UnitDefenseSkill`, not `UnitDefense`, and
   `C_PaperDollInfo.GetArmorEffectiveness` for armor. Combat can hide values ("secret values"): every read goes through
   `Live.V`, which returns nil for a hidden value, and the last reading is kept.

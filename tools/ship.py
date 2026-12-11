@@ -73,11 +73,17 @@ def cmd_pr(a):
     run("git", "commit", "-q", "-m", a.title)
     files = run("git", "diff", "--name-only", base, "HEAD").splitlines()
     addon = [f[len("addon/Bulwark/"):] for f in files if f.startswith("addon/Bulwark/")]
-    added = run("git", "diff", "--name-only", "--diff-filter=A", base, "HEAD").splitlines()
-    restart = any(f.startswith("addon/Bulwark/") for f in added) or "addon/Bulwark/Bulwark.toc" in files
+    # A restart is only for what the game reads at startup: files added, removed or renamed, or a TOC change other than
+    # its version line (the file list, the icon, the addon menu). A new version number works with /reload; only the
+    # AddOns list shows the old one until the next start.
+    moved = run("git", "diff", "--name-only", "--diff-filter=ADR", base, "HEAD").splitlines()
+    toc = run("git", "diff", "-U0", base, "HEAD", "--", "addon/Bulwark/Bulwark.toc").splitlines()
+    tocChanged = [l for l in toc if l[:1] in "+-" and not l.startswith(("+++", "---"))
+                  and not l[1:].startswith("## Version:")]
+    restart = any(f.startswith("addon/Bulwark/") for f in moved) or bool(tocChanged)
     auto = ["", "## Checks", *t, "", "## Files", *[f"- `{f}`" for f in files], "",
             "## In game", ("No addon files changed: nothing to do in game." if not addon else
-                           "Full game restart needed (a new file or the TOC changed)." if restart else "`/reload` is enough."),
+                           "Full game restart needed (a file was added, removed or renamed, or the TOC's file list or settings changed)." if restart else "`/reload` is enough."),
             "", "_Opened and merged by Claude through tools/ship.py._"]
     run("git", "push", "-q", "-f", "-u", "origin", a.branch)
     pr = gh("POST", "pulls", title=a.title, head=a.branch, base="main", body=body + "\n" + "\n".join(auto))

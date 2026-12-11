@@ -47,7 +47,7 @@ You can't write `.git` folders on the PC. The player's scheduled task "Leon's Ac
 itself. If `D:\git\bulwark` has no `.git` yet, remind the player to run that script once.
 
 ## 5. Tell the player
-One short message: the PR link, what changed, `/reload` or full restart, and what to check in game (`/lab selftest`
+One short message: the PR link, what changed, `/reload` or full restart (restart only when ship.py says so: never for a version bump), and what to check in game (`/lab selftest`
 then `/reload` lets you read the results from their WTF folder with `tools/read_selfcheck.py`).
 
 ## Release (only when the player asks)
