@@ -33,8 +33,10 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
 - The Raids page covers the three WoW: Forever raids (Hyjal Summit, The Barrow Deeps, Onyxia's Lair): how to get in,
   every boss by wing with the loot seen in raid logs, The Watchers' rings, and what isn't confirmed yet.
-- The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
-  tick themselves. Other dungeon sets lists every other level 50-60 dungeon set the same way.
+- The Tiered sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
+  tick themselves, and a Tier 0 piece ticks when you have its Tier 0.5 upgrade. Dungeon sets lists every other level
+  50-60 dungeon set the same way.
+- The Item database lists every item the addon knows: search, filter by slot and source, sort by your goal's score.
 - The Pre-Raid .5 page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
   finish their quests, and a finished part (its last quest done, or its Tier 0.5 pieces in your bags, bank or on you)
   ticks its whole shopping list. The page follows the game while it's open, and Clear and sync clears your own ticks
@@ -189,7 +191,7 @@ The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over
 **search** box; right of it the **theme** switcher (< and >, or click the theme's name; it applies after a reload) and
 **Reload UI**, which reads **Reload to apply** once you pick a new theme.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets, Raids) and
+**Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Item database, Dungeons, Tiered sets, Pre-Raid .5, Dungeon sets, Raids) and
 **Tools** (WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
@@ -279,6 +281,25 @@ Edit, export and import the weights behind every goal, under **Theory Crafter** 
 The dungeon (or wing) with the most expected wanted drops per clear, from your plan, your farm stars and the
 priorities you set, with drop chances from Wowhead's loot data. Below it, every dungeon with what's left to get there.
 **Mark cleared** (or `/lab cleared` inside the dungeon) hides a dungeon until the daily reset.
+
+### Item database
+
+Every item Leon's Academy knows, in one list, at the top of **Bulwark**. `/lab items` opens it.
+
+- **Search** by part of a name or where it comes from (a dungeon or boss, a vendor, Crafting).
+- **Slot** buttons, **Source** (Dungeons, Raids, Crafting, Quests, Vendors, Reputation, PvP, World drops; click for the
+  next, right-click for the one before) and **Usable by me**. **Clear filters** undoes them all.
+- **Sort by** your goal's score (your weights, like Top 10), item level or name. The first 100 show; narrow the list
+  for the rest.
+- Each row shows the item, its slot, item level, source and stats, **Wearing** or **Have** when it's yours, and its
+  points for your goal. Hover for the tooltip; **Sim** puts it in your theory (rings and trinkets replace the lower
+  scoring of your two).
+
+### Tiered sets and Dungeon sets
+
+**Tiered sets** (Dungeon sets before 2.9.18) is your class's Tier 0 and Tier 0.5 checklist. A Tier 0 piece ticks itself
+when you have the Tier 0.5 piece it became, since the Pre-Raid .5 quests take it. **Dungeon sets** (Other dungeon sets
+before 2.9.18) is every other level 50-60 dungeon set the same way.
 
 ### Dungeons
 
@@ -520,6 +541,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab dungeons` (or `loot`) | Open Dungeons |
 | `/lab raids` (or `raid`) | Open Raids |
 | `/lab gearsets` | Open Gear sets |
+| `/lab items` | Open the Item database |
 | `/lab weights` | Open Stat weights |
 | `/lab sims` | Open WoWSims data (the raw sim numbers and the math) |
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |

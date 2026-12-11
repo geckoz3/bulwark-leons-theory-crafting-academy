@@ -1,7 +1,7 @@
--- Leon's Academy: the Dungeon sets and Pre-Raid .5 pages, both checklists of sections you open and close.
---  * Dungeon sets: for a class, Tier 0 (Dungeon Set 1), Tier 0.5 (Dungeon Set 2, the version for your spec) and its
+-- Leon's Academy: the Tiered sets, Pre-Raid .5 and Dungeon sets pages, checklists of sections you open and close.
+--  * Tiered sets (Dungeon sets before 2.9.18): for a class, Tier 0 (Dungeon Set 1), Tier 0.5 (Dungeon Set 2, the version for your spec) and its
 --    bonuses. A piece is ticked when it's in your bags, bank or worn, or when you tick it.
---  * Other dungeon sets: every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and
+--  * Dungeon sets (Other dungeon sets before 2.9.18): every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and
 --    the rest, the ones new in Forever), the same way.
 --  * Pre-Raid .5 (once "Upgrade chain", then "Tier 0.5 quests"): the four parts that turn Tier 0 into Tier 0.5, each with what you get and
 --    hand in, a shopping list (with how many you carry) and its steps. A step ticks itself when the game says its quest
@@ -309,7 +309,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
-  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Dungeon sets")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Tiered sets")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
   ln:SetText("Tier 0 (Dungeon Set 1) and its Tier 0.5 upgrade for each class. Pieces you own tick themselves; tick the rest.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
@@ -323,7 +323,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     vb[i] = b
   end
   local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -334); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
-  local bOther = K.button(left, "Other dungeon sets", LW - 32, 24); bOther:SetPoint("BOTTOMLEFT", 16, 72)
+  local bOther = K.button(left, "Dungeon sets", LW - 32, 24); bOther:SetPoint("BOTTOMLEFT", 16, 72)
   bOther:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("osets") end end)
   local bChain = K.button(left, "Pre-Raid .5", LW - 32, 24, true); bChain:SetPoint("BOTTOMLEFT", 16, 44)
   bChain:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("chain") end end)
@@ -346,6 +346,15 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     return p and ("|cffffd35a" .. NS.money(p) .. "|r") or ""
   end
   local function haveIt(id) return have(id) end
+  -- a Tier 0 piece counts as owned when you have it, or the Tier 0.5 piece it becomes (any version, same slot):
+  -- the Pre-Raid .5 quests take the Tier 0 piece, so owning the upgrade means you had it (2.9.18)
+  local function upgradeOf(c, it)
+    for _, v in ipairs(c.versions or {}) do
+      for _, p in ipairs(v.pieces or {}) do if p.s == it.s and p.id and haveIt(p.id) then return p end end
+    end
+  end
+  local function haveT0(c, it) return haveIt(it.id) or upgradeOf(c, it) ~= nil end
+  o.haveT0 = haveT0
 
   function o.draw()
     st = store()
@@ -359,17 +368,19 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
       b:SetShown(vv ~= nil)
       if vv then b:SetLabel(vv.name); b:SetOn(i == o.ver) end
     end
-    rt:SetText(c.name .. " dungeon sets")
+    rt:SetText(c.name .. " tiered sets")
     rs:SetText(string.upper(c.t0 .. "  >  " .. c.t05 .. "  ·  " .. v.name))
     L.begin()
     local done0, done05 = 0, 0
     -- Tier 0
-    local function count(list) local n = 0; for _, it in ipairs(list) do if haveIt(it.id) or st.ticks[itemKey(it.id)] then n = n + 1 end end; return n end
-    done0, done05 = count(c.t0pieces), count(v.pieces)
+    local function count(list, t0) local n = 0; for _, it in ipairs(list) do if (t0 and haveT0(c, it) or haveIt(it.id)) or st.ticks[itemKey(it.id)] then n = n + 1 end end; return n end
+    done0, done05 = count(c.t0pieces, true), count(v.pieces)
     if L.head("t0", "Tier 0  ·  " .. c.t0, done0 .. "/" .. #c.t0pieces, true) then
-      L.text("Dungeon Set 1. Wrists, belt and gloves are bind on equip; the rest bind on pickup.", nil, 0)
+      L.text("Dungeon Set 1. Wrists, belt and gloves are bind on equip; the rest bind on pickup. A piece you've already upgraded to Tier 0.5 counts as yours.", nil, 0)
       for _, it in ipairs(c.t0pieces) do
-        L.check(itemKey(it.id), haveIt(it.id), K.qhex(it.q) .. it.n .. "|r", (SLOTNAME[it.s] or it.s) .. "  ·  " .. srcOf(it), priceTag(it.id), it, 0)
+        local up = not haveIt(it.id) and upgradeOf(c, it) or nil
+        L.check(itemKey(it.id), haveT0(c, it), K.qhex(it.q) .. it.n .. "|r",
+          (SLOTNAME[it.s] or it.s) .. "  ·  " .. (up and (GREEN .. "Upgraded: you have " .. up.n .. "|r") or srcOf(it)), up and "" or priceTag(it.id), it, 0)
       end
     end
     L.gap(4)
@@ -388,6 +399,7 @@ function NS.makeDungeonSetsPage(K, P, W0, H0)
     end
     L.finish()
     prog:SetText(string.format("Tier 0: %d of 8\nTier 0.5: %d of 8", done0, done05))
+    o.prog = prog
   end
   o.redraw = o.draw
   L.redraw = function() o.draw() end
@@ -447,7 +459,7 @@ function NS.makeChainPage(K, P, W0, H0)
     if C_Timer and C_Timer.After then C_Timer.After(0.5, go) else go() end
   end)
   o.ev, o.page = ev, P
-  local bSets = K.button(left, "Dungeon sets", LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
+  local bSets = K.button(left, "Tiered sets", LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
   bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("dsets") end end)
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
   foot:SetText("Steps and costs: Method.gg's guide, in our words. Quest ids tick the steps.")
@@ -586,7 +598,7 @@ function NS.makeChainPage(K, P, W0, H0)
   NS.__dchain = o
 end
 
--- ---------------------------------------------------------------- page 3: Other dungeon sets
+-- ---------------------------------------------------------------- page 3: Dungeon sets (once Other dungeon sets)
 -- Every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and the rest, Forever's own),
 -- by group: pieces, where they drop, auction prices, the game's own set bonus text, and a have-checklist.
 function NS.makeOtherSetsPage(K, P, W0, H0)
@@ -602,7 +614,7 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
-  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Other dungeon sets")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Dungeon sets")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
   ln:SetText("Every other set from level 50-60 dungeons. Pieces you own tick themselves; tick the rest.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
@@ -640,7 +652,7 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
     for cls, b in pairs(cb) do b:SetOn(cls == o.cls) end
     fit:SetLabel(st.allSets and "Showing every dungeon set" or "Only sets a " .. c.name .. " wears")
     fit:SetOn(not st.allSets)
-    rt:SetText("Other dungeon sets")
+    rt:SetText("Dungeon sets")
     rs:SetText(string.upper((st.allSets and "every set" or ("for a " .. c.name)) .. "  ·  level 50-60 dungeons"))
     L.begin()
     local group

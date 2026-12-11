@@ -1669,14 +1669,20 @@ end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
 navHeader("Bulwark")
+-- Item database (ItemDB.lua builds it; a new file needs a full restart): every item, searchable and filtered
+if NS.makeItemDBPage then
+  local pi = addPage("itemdb", "Item database", "Interface\\Icons\\INV_Misc_Book_09")
+  NS.makeItemDBPage(kit, pi, MW, MH)
+end
 do
   local pd = addPage("dungeons", "Dungeons", "Interface\\Icons\\INV_Misc_Key_10")
   NS.makeDungeonsPage(kit, pd, MW, MH)
 end
 
--- ---------------------------------------------------------------- Dungeon sets (DungeonSets.lua builds it; a new file needs a full restart)
+-- ---------------------------------------------------------------- Tiered sets (DungeonSets.lua builds it; a new file needs a full restart)
+-- (2.9.18: Tier 0 and 0.5 are "Tiered sets"; the page once called Other dungeon sets is "Dungeon sets")
 if NS.makeDungeonSetsPage then
-  local pd = addPage("dsets", "Dungeon sets", "Interface\\Icons\\INV_Shoulder_10")
+  local pd = addPage("dsets", "Tiered sets", "Interface\\Icons\\INV_Shoulder_10")
   NS.makeDungeonSetsPage(kit, pd, MW, MH)
 end
 if NS.makeChainPage then
@@ -1684,7 +1690,7 @@ if NS.makeChainPage then
   NS.makeChainPage(kit, pc, MW, MH)
 end
 if NS.makeOtherSetsPage then
-  local po = addPage("osets", "Other dungeon sets", "Interface\\Icons\\INV_Chest_Plate03")
+  local po = addPage("osets", "Dungeon sets", "Interface\\Icons\\INV_Chest_Plate03")
   NS.makeOtherSetsPage(kit, po, MW, MH)
 end
 -- Raids (Raids.lua builds it; a new file needs a full restart)
@@ -2190,7 +2196,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

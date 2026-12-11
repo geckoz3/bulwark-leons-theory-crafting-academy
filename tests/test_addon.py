@@ -16,7 +16,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "ItemDB.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -1262,7 +1262,7 @@ NS.ui.open("quests")
 return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
-check("sidebar: the dungeon pages sit together after Farm", _sb[_sb.index("Farm"):_sb.index("Farm") + 5] == ["Farm", "Dungeons", "Dungeon sets", "Pre-Raid .5", "Other dungeon sets"], r[0])
+check("sidebar: the dungeon pages sit together after Farm", _sb[_sb.index("Farm"):_sb.index("Farm") + 6] == ["Farm", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
 check("sidebar: Theory Crafter is Character, Talents, Gear sets, Stat weights, Farm (2.9.16)", _sb[:5] == ["Character", "Talents", "Gear sets", "Stat weights", "Farm"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
@@ -2159,7 +2159,7 @@ return table.concat(names, ","), table.concat(errs, "; "), out["Hyjal Summit"], 
   side1 .. ">" .. side2 .. ">" .. side3, copied, NS.DB().cfg.tab, (dg["Hyjal Summit"] and dg["The Barrow Deeps"]) and 1 or 0, hordeFirst
 """, ns)
 names = r[0].split(",")
-check("sidebar: Raids closes the Bulwark group, after Other dungeon sets", names.index("Raids") == names.index("Other dungeon sets") + 1 and names.index("Raids") < names.index("WoWSims data"), r[0])
+check("sidebar: Raids closes the Bulwark group, after Dungeon sets", names.index("Raids") == names.index("Dungeon sets") + 1 and names.index("Raids") < names.index("WoWSims data"), r[0])
 check("Raids page: every raid draws with both filters, no errors", r[1] == "", r[1])
 hy, hya = [int(x) for x in r[2].split("/")[:2]], [int(x) for x in r[3].split("/")[:2]]
 check("Raids page: Hyjal lists a paladin's loot, more with every class's", hy[0] > 20 and hya[0] > hy[0] and hy[1] >= 13, r[2] + " " + r[3])
@@ -2350,6 +2350,105 @@ return tried, table.concat(equipped, ","), said[#said] or "", n0, n1
 """, ns)
 check("sets line: a set the game won't swap to goes on item by item", r[0] == 0 and r[1] == "17=12602" and "putting on its 1 item" in r[2], str(r))
 check("sets line: a swap the game finishes needs nothing more", r[3] == r[4], str(r))
+
+# 2.9.18: owning a Tier 0.5 piece counts as owning the Tier 0 piece it came from (Soulforge Sabatons -> Lightforge Boots)
+r = L.execute("""local NS = ...
+local cfg = NS.DB().cfg
+cfg.dsets = nil
+local oc = C_Item
+local own = {}
+C_Item = setmetatable({GetItemCount = function(id) return own[id] and 1 or 0 end}, {__index = oc})
+NS.ui.open("dsets")
+local o = NS.__dsets
+o.cls, o.ver = "PALADIN", nil
+local c = Bulwark_DungeonSets.classes.PALADIN
+local boots
+for _, it in ipairs(c.t0pieces) do if it.id == 16725 then boots = it end end
+local before = o.haveT0(c, boots)
+own[226991] = true
+local after = o.haveT0(c, boots)
+o.draw()
+local prog = o.prog:GetText() or ""
+-- the helm isn't upgraded, so it still isn't owned
+local helm
+for _, it in ipairs(c.t0pieces) do if it.s == "head" then helm = it end end
+local helmOwned = o.haveT0(c, helm)
+C_Item = oc
+o.draw()
+return tostring(before), tostring(after), prog, tostring(helmOwned)
+""", ns)
+check("Tiered sets: Soulforge Sabatons tick Lightforge Boots", r[0] == "false" and r[1] == "true", str(r))
+check("Tiered sets: an upgraded piece counts toward Tier 0", r[2].startswith("Tier 0: 1 of 8"), str(r))
+check("Tiered sets: a piece without its upgrade stays unticked", r[3] == "false", str(r))
+
+# 2.9.18: the Item database page: search, slot, source, usable, sort, Sim
+r = L.execute("""local NS = ...
+NS.ui.open("itemdb")
+local o = NS.itemDBPage
+o.slot, o.src, o.sort, o.usable = "all", "All", "score", true
+o.search("")
+local all = #o.keys
+o.slotB.head:GetScript("OnClick")(o.slotB.head)
+local heads, onlyHead = #o.keys, true
+for _, k in ipairs(o.keys) do if NS.I[k].s ~= "head" then onlyHead = false end end
+local goal = NS.W.current()
+local sorted = true
+for i = 2, math.min(#o.keys, 50) do if NS.W.score(NS.I[o.keys[i - 1]], goal) < NS.W.score(NS.I[o.keys[i]], goal) then sorted = false end end
+-- usable: every listed helm is one you can wear; with it off, more show
+local cloth = 0
+for _, k in ipairs(o.keys) do if not NS.canUse(NS.I[k]) then cloth = cloth + 1 end end
+o.bUsable:GetScript("OnClick")(o.bUsable)
+local cloth2 = #o.keys - heads
+o.bUsable:GetScript("OnClick")(o.bUsable)
+-- search by name and by source
+o.search("lightforge helm")
+local byName = #o.keys >= 1 and NS.I[o.keys[1]].n == "Lightforge Helm"
+o.slotB.all:GetScript("OnClick")(o.slotB.all)
+o.search("stratholme")
+local byWhere = #o.keys > 5
+-- source: Raids keeps raid items only
+o.search("")
+o.src = "Raids"; o.draw()
+local raidsOnly = #o.keys > 0
+for _, k in ipairs(o.keys) do if NS.itemSourceOf(NS.I[k]) ~= "Raids" then raidsOnly = false end end
+o.bSrc:GetScript("OnClick")(o.bSrc, "LeftButton")
+local nextSrc = o.src
+o.bSrc:GetScript("OnClick")(o.bSrc, "RightButton")
+local backSrc = o.src
+-- sort by name and item level
+o.src = "All"; o.slotB.neck:GetScript("OnClick")(o.slotB.neck)
+o.sortB.name:GetScript("OnClick")(o.sortB.name)
+local byAZ = NS.I[o.keys[1]].n <= NS.I[o.keys[2]].n
+o.sortB.ilvl:GetScript("OnClick")(o.sortB.ilvl)
+local byIlvl = (NS.I[o.keys[1]].l or 0) >= (NS.I[o.keys[2]].l or 0)
+-- Sim: the top ring goes into your theory, a custom sim
+o.sortB.score:GetScript("OnClick")(o.sortB.score)
+o.slotB.finger:GetScript("OnClick")(o.slotB.finger)
+local DB = NS.DB()
+local key = o.keys[1]
+o.rows[1].simB:GetScript("OnClick")(o.rows[1].simB)
+local inPlan = DB.plan.finger1 == key or DB.plan.finger2 == key
+local simOn = NS.sim.on()
+o.draw()
+local lit = o.rows[1].simB.t:GetText()
+-- Clear filters
+o.bClear:GetScript("OnClick")(o.bClear)
+local cleared = o.slot == "all" and o.src == "All" and o.sort == "score" and #o.keys == all
+-- /lab items opens it
+NS.ui.open("char"); SlashCmdList.BULWARK("items")
+local opened = NS.ui.page("itemdb"):IsShown()
+local act = NS.sim.active(); NS.sim.stop(); if act then NS.sim.delete(act.id) end
+return all, heads, tostring(onlyHead), tostring(sorted), cloth, cloth2, tostring(byName), tostring(byWhere), tostring(raidsOnly),
+  nextSrc, backSrc, tostring(byAZ), tostring(byIlvl), tostring(inPlan and simOn), lit, tostring(cleared), tostring(opened), tostring(o.more)
+""", ns)
+check("item database: lists thousands of items, a slot keeps only that slot", r[0] > 3000 and 0 < r[1] < r[0] and r[2] == "true", str(r))
+check("item database: sorted by your goal's score", r[3] == "true", str(r))
+check("item database: Usable by me hides what you can't wear", r[4] == 0 and r[5] > 0, str(r))
+check("item database: search finds by name and by where it drops", r[6] == "true" and r[7] == "true", str(r))
+check("item database: Source keeps one source; click and right-click step through", r[8] == "true" and r[9] == "Crafting" and r[10] == "Raids", str(r))
+check("item database: sorts by name and item level", r[11] == "true" and r[12] == "true", str(r))
+check("item database: Sim puts the item in your theory and reads In sim", r[13] == "true" and r[14] == "In sim", str(r))
+check("item database: Clear filters and /lab items", r[15] == "true" and r[16] == "true" and r[17] == "true", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
