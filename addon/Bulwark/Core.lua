@@ -629,6 +629,9 @@ W.KNOWN = {}
 for _, st in ipairs(W.STATS) do W.KNOWN[st[1]] = st end
 W.EDITABLE = {}
 for _, k in ipairs(D.goalOrder or {}) do if D.goals[k] then table.insert(W.EDITABLE, k) end end
+-- every goal in order, your copies right after the goal they came from (the data's own list stays as shipped)
+W.ORDER = {}
+for _, k in ipairs(D.goalOrder or {}) do table.insert(W.ORDER, k) end
 local ARMORSLOT = {head = true, shoulder = true, chest = true, wrist = true, hands = true, waist = true, legs = true, feet = true}
 -- Caps: hit is worth "hi" up to the hit cap (8% melee and ranged, 16% spell); a dual-wield goal's "hi2" counts from
 -- there to the white-hit cap (19% more) and nothing after; expertise is worth "ex" to 6.5% (no more dodges),
@@ -653,7 +656,7 @@ end
 function W.forSpec(specKey)
   local out, last = {}, {}
   local cls = specKey and specKey:match("^(%a+)_") or specKey
-  for _, k in ipairs(D.goalOrder or {}) do
+  for _, k in ipairs(W.ORDER) do
     local G = D.goals[k]
     if G and (G.spec == specKey or G.spec == cls or G.spec == "any" or not G.spec) then
       table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
@@ -682,6 +685,60 @@ function W.current()
 end
 function W.pick(g) DB.cfg.goals = DB.cfg.goals or {}; DB.cfg.goals[W.specKey()] = g; DB.cfg.goal = g end
 function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
+-- your copies of a goal (Stat weights' Copy): DB.goalCopies {id, base, name}. Each is a goal of its own, listed with the
+-- spec of the goal it came from, right after it; its weights are yours (DB.weights[id]), its defaults the original's
+local function addCopy(rec)
+  local base = D.goals[rec.base]
+  if not base or D.goals[rec.id] then return end
+  D.goals[rec.id] = setmetatable({name = rec.name, short = rec.name, userCopy = true, base = rec.base}, {__index = base})
+  for i, k in ipairs(W.ORDER) do if k == rec.base then table.insert(W.ORDER, i + 1, rec.id); break end end
+  for i, k in ipairs(W.EDITABLE) do if k == rec.base then table.insert(W.EDITABLE, i + 1, rec.id); break end end
+end
+local function dropCopy(id)
+  D.goals[id] = nil
+  for i = #W.ORDER, 1, -1 do if W.ORDER[i] == id then table.remove(W.ORDER, i) end end
+  for i = #W.EDITABLE, 1, -1 do if W.EDITABLE[i] == id then table.remove(W.EDITABLE, i) end end
+end
+function W.loadCopies()
+  DB.goalCopies = DB.goalCopies or {}
+  for _, rec in ipairs(DB.goalCopies) do addCopy(rec) end
+end
+function W.isCopy(g) return D.goals[g] and D.goals[g].userCopy and true or false end
+function W.copyGoal(g, name)
+  if g == "avoid" or not D.goals[g] then return nil end
+  DB.goalCopies = DB.goalCopies or {}
+  DB.cfg.goalSeq = (DB.cfg.goalSeq or 0) + 1
+  local base = D.goals[g].userCopy and D.goals[g].base or g
+  local rec = {id = "copy" .. DB.cfg.goalSeq, base = base, name = (name or ((D.goals[g].short or D.goals[g].name) .. " copy")):sub(1, 24)}
+  table.insert(DB.goalCopies, rec)
+  addCopy(rec)
+  DB.weights[rec.id] = W.edited(g) and copy(W.get(g)) or nil
+  if NS.refreshAll then NS.refreshAll() end
+  return rec.id
+end
+function W.renameGoal(g, name)
+  name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n:]", "")
+  if not W.isCopy(g) then return false, "only your copies can be renamed." end
+  if name == "" then return false, "a goal needs a name." end
+  name = name:sub(1, 24)
+  for _, rec in ipairs(DB.goalCopies or {}) do if rec.id == g then rec.name = name end end
+  local G = rawget(D.goals, g)
+  G.name, G.short = name, name
+  if NS.refreshAll then NS.refreshAll() end
+  return true, "renamed to " .. name .. "."
+end
+function W.deleteGoal(g)
+  if not W.isCopy(g) then return false end
+  local base = D.goals[g].base
+  for i = #(DB.goalCopies or {}), 1, -1 do if DB.goalCopies[i].id == g then table.remove(DB.goalCopies, i) end end
+  DB.weights[g] = nil
+  dropCopy(g)
+  -- a spec that had it picked goes back to the goal it came from
+  for sk, v in pairs(DB.cfg.goals or {}) do if v == g then DB.cfg.goals[sk] = base end end
+  if DB.cfg.goal == g then DB.cfg.goal = base end
+  if NS.refreshAll then NS.refreshAll() end
+  return true
+end
 function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
 function W.caps() return DB.cfg.caps ~= false end
 local wcache = {}
@@ -1026,12 +1083,25 @@ do
   local function copyInto(dst, src) for k in pairs(dst) do dst[k] = nil end; for k, v in pairs(src or {}) do dst[k] = v end end
   local function cp(t) local o = {}; for k, v in pairs(t or {}) do o[k] = v end; return o end
   function S.on() return DB and DB.cfg.simOn == true end
-  function S.list()
+  -- your class's custom sims; with spec (a tree's index), only those made under that spec (and any made before sims
+  -- kept their spec)
+  function S.list(spec)
     DB.sims = DB.sims or {}
     local out, cls = {}, NS.playerClass()
-    for _, r in ipairs(DB.sims) do if (r.cls or cls) == cls then table.insert(out, r) end end
+    for _, r in ipairs(DB.sims) do
+      if (r.cls or cls) == cls and (not spec or not r.spec or r.spec == spec) then table.insert(out, r) end
+    end
     return out
   end
+  -- the spec a new sim is filed under: the one you picked, else the one Auto reads
+  local function specNow()
+    local cls = NS.playerClass()
+    local pick = DB.cfg.spec and DB.cfg.spec[cls]
+    if pick then return pick end
+    local ok, sp = pcall(NS.spec)
+    return ok and sp and sp.index or nil
+  end
+  S.specNow = specNow
   function S.byId(id) for _, r in ipairs(DB.sims or {}) do if r.id == id then return r end end end
   -- the custom sim in use (nil: Best, or sim off)
   function S.active()
@@ -1077,15 +1147,21 @@ do
       if DB.cfg.simBestOf ~= sig then S.fillBest(); return true end
     end
   end
-  -- a custom sim keeps what's in your theory now (items and enchants)
+  -- a custom sim keeps what's in your theory now (items and enchants). Changing Best (an item, an enchant, a set
+  -- planned in) makes a new custom sim under your spec, so Best stays Best and your change is kept
   function S.touch()
     local r = S.active()
-    if r then r.gear, r.ench = cp(DB.plan), cp(DB.ench) end
+    if r then r.gear, r.ench = cp(DB.plan), cp(DB.ench); return r, false end
+    if S.on() then
+      r = S.new()
+      say("you changed Best, so your theory is now " .. r.name .. ": it keeps your changes. Best is still there.")
+      return r, true
+    end
   end
   function S.new(name)
     DB.sims = DB.sims or {}
     DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
-    local spec = DB.cfg.spec and DB.cfg.spec[NS.playerClass()]
+    local spec = specNow()
     local r = {id = "sim" .. DB.cfg.simSeq, name = name or ("Custom " .. DB.cfg.simSeq), cls = NS.playerClass(),
       gear = cp(DB.plan), ench = cp(DB.ench), spec = spec, goal = W.current()}
     table.insert(DB.sims, r)
@@ -1106,7 +1182,8 @@ do
     if not r then return end
     DB.cfg.simOn, DB.cfg.simSet = true, r.id
     copyInto(DB.plan, r.gear); copyInto(DB.ench, r.ench)
-    if r.spec then DB.cfg.spec = DB.cfg.spec or {}; DB.cfg.spec[NS.playerClass()] = r.spec end
+    -- its spec shows (left alone when Auto already reads it, so Auto stays on)
+    if r.spec and r.spec ~= specNow() then DB.cfg.spec = DB.cfg.spec or {}; DB.cfg.spec[NS.playerClass()] = r.spec end
     if r.goal then W.pick(r.goal) end
     say("simming " .. r.name .. ".")
     refreshAll()
@@ -1123,6 +1200,55 @@ do
     local r = S.byId(id)
     if not r then return end
     openBox("paste", "Leon's Academy: rename " .. r.name, "Type the sim's new name.", r.name, function(t) return S.rename(id, t) end, "Save")
+  end
+  -- a copy, beside the original (not put in use)
+  function S.copy(id)
+    local r = S.byId(id)
+    if not r then return end
+    DB.sims = DB.sims or {}
+    DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
+    local c = {id = "sim" .. DB.cfg.simSeq, name = (r.name .. " copy"):sub(1, 24), cls = r.cls, gear = cp(r.gear), ench = cp(r.ench),
+      spec = r.spec, goal = r.goal}
+    table.insert(DB.sims, c)
+    say("copied " .. r.name .. " to " .. c.name .. ".")
+    refreshAll()
+    return c
+  end
+  -- a set as one line: LeonsAcademySet:1:name:CLASS:spec:goal:slot=item/enchant,... (anyone with the addon can import it)
+  function S.export(id)
+    local r = S.byId(id)
+    if not r then return "" end
+    local parts = {}
+    for _, sl in ipairs(SLOTS) do
+      local k, e = r.gear and r.gear[sl.k], r.ench and r.ench[sl.k]
+      if k or e then table.insert(parts, sl.k .. "=" .. tostring(k or "") .. (e and ("/" .. tostring(e)) or "")) end
+    end
+    local function clean(v) return (tostring(v or ""):gsub("[:,|\n]", " ")) end
+    return "LeonsAcademySet:1:" .. clean(r.name) .. ":" .. clean(r.cls) .. ":" .. clean(r.spec) .. ":" .. clean(r.goal) .. ":" .. table.concat(parts, ",")
+  end
+  -- import a set string as a new custom sim; returns the record (or nil, why) and a message
+  function S.import(str)
+    str = (str or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local name, cls, spec, goal, body = str:match("^LeonsAcademySet:%d+:([^:]*):([^:]*):([^:]*):([^:]*):(.*)$")
+    if not body then return nil, "that isn't a Leon's Academy gear set string." end
+    local gear, ench, n, skipped = {}, {}, 0, 0
+    for sk, v in body:gmatch("([%w]+)=([^,]*)") do
+      local k, e = v:match("^([^/]*)/?(.*)$")
+      if SLOTBYKEY[sk] then
+        if k ~= "" then if I[k] then gear[sk] = k; n = n + 1 else skipped = skipped + 1 end end
+        if e ~= "" then ench[sk] = tonumber(e) or e end
+      end
+    end
+    if n == 0 then return nil, "no items Leon's Academy knows in that string." end
+    DB.sims = DB.sims or {}
+    DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
+    name = (name or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local r = {id = "sim" .. DB.cfg.simSeq, name = (name ~= "" and name or ("Custom " .. DB.cfg.simSeq)):sub(1, 24),
+      cls = (cls ~= "" and cls:upper()) or NS.playerClass(), gear = gear, ench = ench, spec = tonumber(spec), goal = goal ~= "" and goal or nil}
+    table.insert(DB.sims, r)
+    refreshAll()
+    local msg = string.format("imported %s (%d items%s).", r.name, n, skipped > 0 and string.format(", %d skipped: not in the item list", skipped) or "")
+    return r, msg
   end
   function S.delete(id)
     DB.sims = DB.sims or {}
@@ -1161,8 +1287,9 @@ end
 ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   if event == "ADDON_LOADED" and a1 == ADDON then
     initDB()
+    W.loadCopies()
   elseif event == "PLAYER_LOGIN" then
-    if not DB then initDB() end
+    if not DB then initDB(); W.loadCopies() end
     if DB.cfg.pos then
       panel:ClearAllPoints()
       panel:SetPoint(DB.cfg.pos[1], UIParent, DB.cfg.pos[2], DB.cfg.pos[3], DB.cfg.pos[4])
@@ -1281,10 +1408,12 @@ slash = function(msg)
   elseif cmd == "tips" then
     DB.cfg.tips = not DB.cfg.tips
     say("item tooltips " .. (DB.cfg.tips and "on." or "off."))
+  elseif cmd ~= "" and NS.ui and NS.ui.has and NS.ui.has(cmd) then
+    NS.ui.open(cmd)
   else
     say("commands:")
     say("/lab  open or close the window")
-    say("/lab talents, farm, dungeons, gear, weights, sims, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab talents, gearsets, weights, farm, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")

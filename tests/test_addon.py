@@ -16,7 +16,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -84,6 +84,9 @@ check("click every labelled button (%s)" % n, errs == "", errs)
 # clicking every button also picked each class in "Plan for" (last: Druid): back to your own
 L.execute("local NS = ...; NS.setPlanClass(NS.realClass())", ns)
 # ...and the Sim it turned on: off, its sims gone, the plan as it was
+L.execute("""local NS = ...
+local ids = {}; for _, r in ipairs(NS.DB().goalCopies or {}) do table.insert(ids, r.id) end
+for _, id in ipairs(ids) do NS.W.deleteGoal(id) end""", ns)
 L.execute("""local NS = ...; local DB = NS.DB(); DB.cfg.simOn, DB.cfg.simSet, DB.cfg.simBestOf, DB.sims = false, nil, nil, nil
 for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(__planKeep) do DB.plan[k] = v end""", ns)
 
@@ -1258,7 +1261,9 @@ for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end
 NS.ui.open("quests")
 return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
-check("sidebar: the dungeon pages sit together after Farm", r[0].split(",")[2:7] == ["Farm", "Dungeons", "Dungeon sets", "Pre-Raid .5", "Other dungeon sets"], r[0])
+_sb = r[0].split(",")
+check("sidebar: the dungeon pages sit together after Farm", _sb[_sb.index("Farm"):_sb.index("Farm") + 5] == ["Farm", "Dungeons", "Dungeon sets", "Pre-Raid .5", "Other dungeon sets"], r[0])
+check("sidebar: Theory Crafter is Character, Talents, Gear sets, Stat weights, Farm (2.9.16)", _sb[:5] == ["Character", "Talents", "Gear sets", "Stat weights", "Farm"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2154,7 +2159,7 @@ return table.concat(names, ","), table.concat(errs, "; "), out["Hyjal Summit"], 
   side1 .. ">" .. side2 .. ">" .. side3, copied, NS.DB().cfg.tab, (dg["Hyjal Summit"] and dg["The Barrow Deeps"]) and 1 or 0, hordeFirst
 """, ns)
 names = r[0].split(",")
-check("sidebar: Raids closes the Bulwark group, after Other dungeon sets", names.index("Raids") == names.index("Other dungeon sets") + 1 and names.index("Raids") < names.index("Stat weights"), r[0])
+check("sidebar: Raids closes the Bulwark group, after Other dungeon sets", names.index("Raids") == names.index("Other dungeon sets") + 1 and names.index("Raids") < names.index("WoWSims data"), r[0])
 check("Raids page: every raid draws with both filters, no errors", r[1] == "", r[1])
 hy, hya = [int(x) for x in r[2].split("/")[:2]], [int(x) for x in r[3].split("/")[:2]]
 check("Raids page: Hyjal lists a paladin's loot, more with every class's", hy[0] > 20 and hya[0] > hy[0] and hy[1] >= 13, r[2] + " " + r[3])
@@ -2220,6 +2225,95 @@ _ex = open(os.path.join(ADDON, "Extras.lua")).read()
 _ui = open(os.path.join(ADDON, "UI.lua")).read()
 check("header: search sits at the left, beside the title", 'box:SetPoint("LEFT", anchor, "RIGHT", 28, 0)' in _ex
       and "pcall(NS.buildSearch, head, title, kit)" in _ui, "")
+
+# 2.9.16: changing Best makes a Custom sim under your spec; Gear sets page; Stat weights copies
+r = L.execute("""local NS = ...
+local DB, S, W = NS.DB(), NS.sim, NS.W
+local keepPlan = {}; for k, v in pairs(DB.plan) do keepPlan[k] = v end
+DB.sims, DB.cfg.simSet, DB.cfg.simOn = {}, nil, false
+S.start(true)
+local before = #S.list()
+-- an enchant planned while Best is simmed: a new custom sim takes it
+DB.ench.head = 999
+local r1, made = S.touch()
+local spec = S.specNow()
+local okFork = made == true and S.active() == r1 and r1.spec == spec and r1.ench.head == 999 and #S.list() == before + 1
+-- a sim from another spec doesn't show on that spec's Custom row
+local other = {id = "simX", name = "Other", cls = NS.playerClass(), gear = {}, ench = {}, spec = (spec == 1) and 2 or 1}
+table.insert(DB.sims, other)
+local okSpec = #S.list(spec) == 1 and #S.list() == 2
+-- export and import: the same items and enchants come back as a new set
+local str = S.export(r1.id)
+local r2, msg = S.import(str)
+local same = r2 and r2.id ~= r1.id
+if same then for k, v in pairs(r1.gear) do if r2.gear[k] ~= v then same = false end end end
+same = same and r2.ench.head == 999 and r2.spec == r1.spec
+local bad = S.import("nonsense")
+local c = S.copy(r1.id)
+local okCopy = c and c.name == r1.name .. " copy" and c.gear.head == r1.gear.head and S.active() == r1
+-- the Gear sets page: Best first, then the spec's header; pick a set, Sim it, Export, Delete twice
+NS.ui.open("gearsets")
+local P = NS.gearSetsPage
+P.draw()
+local first = P.rows[1].t:GetText()
+local heads = {}
+for _, rw in ipairs(P.rows) do if rawget(rw, "head") then table.insert(heads, rw.t:GetText()) end end
+P.id = c.id; P.draw()
+P.bUse.scripts.OnClick(P.bUse)
+local usedC = S.active() == c
+local n0 = #DB.sims
+P.bDel.scripts.OnClick(P.bDel)
+local armed = P.bDel.t:GetText()
+P.bDel.scripts.OnClick(P.bDel)
+local gone = #DB.sims == n0 - 1 and not S.byId(c.id)
+-- Best's own row: Copy keeps it as a set
+P.id = nil; P.draw()
+local n1 = #DB.sims
+P.bCopy.scripts.OnClick(P.bCopy)
+local bestCopy = #DB.sims == n1 + 1 and DB.sims[#DB.sims].name == "Best copy"
+-- clean up
+DB.sims, DB.cfg.simSet, DB.cfg.simOn, DB.cfg.simBestOf = nil, nil, false, nil
+DB.ench.head = nil
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keepPlan) do DB.plan[k] = v end
+return okFork, okSpec, same, bad == nil, okCopy, first, table.concat(heads, "|"), usedC, armed, gone, bestCopy, tostring(msg)""", ns)
+check("sim: changing Best (an enchant) makes Custom N under your spec, in use", r[0] is True, str(r))
+check("sim: the Custom row lists the sims of the spec on screen", r[1] is True, str(r))
+check("gear sets: export and import give the same items, enchants and spec; junk is refused", r[2] is True and r[3] is True, str(r))
+check("gear sets: Copy makes a copy and leaves the one in use", r[4] is True, str(r))
+check("gear sets page: Best first, then a header for the spec", r[5].startswith("Best for") and r[6] != "", str(r))
+check("gear sets page: Sim it uses the set; Delete asks twice", r[7] is True and r[8] == "Sure?" and r[9] is True, str(r))
+check("gear sets page: Copy on Best keeps it as a set", r[10] is True, str(r))
+r = L.execute("""local NS = ...
+local W, DB = NS.W, NS.DB()
+local function keys(sk) local t = {}; for _, e in ipairs(W.forSpec(sk)) do table.insert(t, e[1]) end; return table.concat(t, ",") end
+W.set("ehp", "st", 2.5)
+local id = W.copyGoal("ehp")
+local listed = keys("paladin_protection")
+local wOk = W.get(id).st == 2.5 and W.isCopy(id) and not W.isCopy("ehp")
+local okRen, msgRen = W.renameGoal(id, "My EHP")
+local name = NS.D.goals[id].name
+local noRen = W.renameGoal("ehp", "x")
+W.pick(id)
+local wp = NS.weightsPage
+NS.ui.open("weights"); wp.select(id)
+local enR, enD = wp.bRen:IsEnabled() ~= false, wp.bDel:IsEnabled() ~= false
+W.deleteGoal(id)
+local after = keys("paladin_protection")
+local back = W.current()
+W.reset("ehp")
+return listed, tostring(wOk), name, tostring(noRen), after, back, tostring(enR and enD), tostring(DB.weights[id])""", ns)
+check("weights: Copy lists your goal right after the one it came from, with its weights", r[0].startswith("dungeon,ehp,copy") and r[1] == "true", str(r))
+check("weights: copies can be renamed, built-in goals can't", r[2] == "My EHP" and r[3] == "false", str(r))
+check("weights: deleting a copy takes it off and its spec goes back to the original", "copy" not in r[4] and r[5] == "ehp" and r[7] == "nil", str(r))
+
+r = L.execute("""local NS = ...
+NS.ui.open("char"); SlashCmdList.BULWARK("gearsets")
+local a = NS.ui.page("gearsets"):IsShown()
+NS.ui.open("char"); SlashCmdList.BULWARK("raids")
+local b = NS.ui.page("raids"):IsShown()
+return a, b, NS.ui.has("nonsense")
+""", ns)
+check("/lab gearsets and /lab raids open their pages", r[0] is True and r[1] is True and r[2] is False, str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

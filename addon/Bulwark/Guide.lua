@@ -8,7 +8,7 @@ NS = NS or {}
 -- {area, note, {{name, what it does}, ...}}
 NS.GUIDE = {
   {"The window", "Open and close it with /lab or the minimap button.", {
-    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon and raid pages) and Tools. It scrolls with the mouse wheel when it runs past the window."},
+    {"Sidebar", "Three groups: Theory Crafter (your character and how you gear it), Bulwark (the dungeon and raid pages) and Tools. It scrolls with the mouse wheel past the window."},
     {"Search", "The box beside the title finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
     {"Theme", "Right of the search: < and > (or click the name) step through the themes. It applies after a reload."},
     {"Reload UI", "Beside the theme. Reloads the interface; it reads Reload to apply once you pick a new theme."},
@@ -19,7 +19,7 @@ NS.GUIDE = {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
     {"Sets", "The top row holds your Equipment Manager sets. Click wears one, Shift-click plans its items."},
     {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item. It counts the talents of the spec picked on Talents."},
-    {"Custom sims", "Picking an item makes a custom sim on the Custom row under Sim. Click to use it, right-click to rename, Shift-right-click to delete."},
+    {"Custom sims", "Picking an item, or changing Best, makes a custom sim on the Custom row under Sim, for your spec. Right-click renames; all of them are on Gear sets."},
     {"Class, Spec, Weights", "Plan for any class and spec. Weights picks the goal (a set of stat weights) that ranks your gear."},
     {"Top 10 and BiS list", "Top 10 lists the ten best items for the selected slot, or every slot's ten. BiS list is your goal's one best item per slot."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},
@@ -35,6 +35,18 @@ NS.GUIDE = {
     {"Gear for this spec", "Each spec keeps its own gear: fill it from what you wear, an Equipment Manager set, or slot by slot on Character."},
     {"Ready to swap", "Says when you own every piece, the talents fit and you're crit immune (tank) or hit capped (melee), or lists what's missing."},
     {"Export", "The spec's talents and gear as text."},
+  }},
+  {"Gear sets", "Your custom sims, in Theory Crafter under Talents.", {
+    {"Sets by spec", "Best for your goal first, then your sets under the spec you made each in. Click one to see every item and enchant."},
+    {"Made for you", "Change anything while Best is simmed (an item, an enchant, a set) and a new Custom set takes it, under your spec. Best stays as it is."},
+    {"Sim it", "Makes the set your theory, Sim on. It shows on Character's Custom row while you're on its spec."},
+    {"Manage", "Copy, Rename, Export and Delete. Copy keeps a set (or Best) as a new one. Export gives a line to share; Delete asks twice."},
+    {"Import a set", "Paste a gear set line to add it as a new set. Nothing you have changes."},
+  }},
+  {"Stat weights", "The weights behind every goal, now in Theory Crafter.", {
+    {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
+    {"Share", "Export and import weight strings."},
+    {"Your copies", "Copy makes your own goal from any goal, listed right after it for the same spec. Your copies can be renamed and deleted."},
   }},
   {"Farm", "Where to go next.", {
     {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, farm stars and Wowhead drop chances."},
@@ -61,10 +73,6 @@ NS.GUIDE = {
     {"Bosses and loot", "Every boss by wing with the loot seen in raid logs, marked Have and Plan. Farm adds an item to your farm list."},
     {"The Watchers", "For The Barrow Deeps: how the reputation is earned and the sixteen rings it sells."},
     {"Not confirmed yet", "What no source has settled, kept apart from the rest. Sources lists where it came from; click one to copy its address."},
-  }},
-  {"Stat weights", "The weights behind every goal.", {
-    {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
-    {"Share", "Export and import weight strings."},
   }},
   {"WoWSims data", "The raw sim numbers and the math behind each goal.", {
     {"Per goal", "Each stat's raw sim value, how the weight is worked out, what the goal ships and whether they match."},

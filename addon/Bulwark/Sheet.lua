@@ -1845,7 +1845,12 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local bImp = K.button(right, "Import", 110, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 8, 0)
   local bRes = K.button(right, "Reset to default", 140, 26); bRes:SetPoint("LEFT", bImp, "RIGHT", 8, 0)
   local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 8, 0)
-  local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 36); status:SetWidth(RW - 32); status:SetWordWrap(true)
+  -- your own copies of a goal: Copy makes one (listed with the goal's spec, right after it), Rename and Delete for copies
+  local bDup = K.button(right, "Copy", 90, 26); bDup:SetPoint("TOPLEFT", 16, btnY - 34)
+  local bRen = K.button(right, "Rename", 90, 26); bRen:SetPoint("LEFT", bDup, "RIGHT", 8, 0)
+  local bDel = K.button(right, "Delete", 90, 26); bDel:SetPoint("LEFT", bRen, "RIGHT", 8, 0); bDel.armed = false
+  o.bDup, o.bRen, o.bDel = bDup, bRen, bDel
+  local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 70); status:SetWidth(RW - 32); status:SetWordWrap(true)
   local function nameOf(g) return goalOf(g) and goalOf(g).name or g end
   bExp:SetScript("OnClick", function()
     NS.openBox("text", "Leon's Academy: " .. nameOf(o.sel) .. " weights", "Ctrl+C to copy. Anyone with Leon's Academy can paste it into Stat weights, Import.", W.export(o.sel))
@@ -1861,6 +1866,36 @@ function NS.makeWeightsPage(K, P, W0, H0)
     if o.sel == "avoid" then return end
     local src = o.sel == "ehp" and "threat" or "ehp"
     W.setAll(o.sel, W.get(src)); status:SetText(nameOf(o.sel) .. " now starts from " .. nameOf(src) .. "'s weights."); o.draw()
+  end)
+
+  bDup:SetScript("OnClick", function()
+    if o.sel == "avoid" then return end
+    local id = W.copyGoal(o.sel)
+    if not id then return end
+    status:SetText("Copied " .. nameOf(o.sel) .. " to " .. nameOf(id) .. ". It's listed with " .. specLabel(goalOf(id)) .. "'s goals; change it here.")
+    selectGoal(id)
+  end)
+  bRen:SetScript("OnClick", function()
+    local g = o.sel
+    if not W.isCopy(g) then return end
+    NS.openBox("paste", "Leon's Academy: rename " .. nameOf(g), "Type the goal's new name.", nameOf(g), function(t) local ok, msg = W.renameGoal(g, t); o.draw(); return ok, msg end, "Save")
+  end)
+  -- Delete asks twice: the first click arms it for a few seconds
+  bDel:SetScript("OnClick", function(self)
+    local g = o.sel
+    if not W.isCopy(g) then return end
+    local now = GetTime and GetTime() or 0
+    if self.armed and now - self.armed < 4 then
+      self.armed = false; self:SetLabel("Delete")
+      local name, base = nameOf(g), goalOf(g).base
+      W.deleteGoal(g)
+      status:SetText(name .. " deleted.")
+      o.goal = W.current(); o.sel = base or o.goal
+      o.draw()
+    else
+      self.armed = now; self:SetLabel("Sure?")
+      if C_Timer then C_Timer.After(4, function() if self.armed and (GetTime and GetTime() or 0) - self.armed >= 4 then self.armed = false; self:SetLabel("Delete") end end) end
+    end
   end)
 
   function o.draw()
@@ -1897,6 +1932,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
     bCopy:SetLabel(o.sel == "ehp" and "Start from Threat" or "Start from EHP")
     bRes:SetEnabled(W.edited(o.sel))
     bImp:SetEnabled(not fixed); bCopy:SetEnabled(not fixed)
+    bDup:SetEnabled(not fixed)
+    bRen:SetEnabled(W.isCopy(o.sel)); bDel:SetEnabled(W.isCopy(o.sel))
   end
   P.Refresh = function() o.draw() end
   -- opening the page shows the goal you picked, even after browsing another
