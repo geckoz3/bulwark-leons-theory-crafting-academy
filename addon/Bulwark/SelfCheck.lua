@@ -575,6 +575,20 @@ add("sim", "Sim mode, custom sims and the sidebar's headers", function()
     NS.sim.name(), n, #NS.sim.list())
 end)
 
+add("sidebar", "Sidebar fits the window (scrolls when it's long) and Talents' Sim mode header", function()
+  local sf = need(NS.__navScroll and NS.__navScroll(), "not in this build")
+  local o = NS.talentsPage
+  if o and o.drawSide then
+    local ok, e = pcall(o.drawSide)
+    if not ok then return "fail", tostring(e) end
+  end
+  local bottom, room = NS.__navBottom or 0, NS.__navRoom or 0
+  if bottom > room and not sf.over then return "fail", string.format("pages run %d past the window and don't scroll", bottom - room) end
+  local head = o and o.simHead and o.simHead:IsShown()
+  return "pass", string.format("%d of %d tall%s; Sim mode header %s", bottom, room, bottom > room and " (scrolls)" or "",
+    head and "shown" or "hidden (sub-menu closed)")
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end

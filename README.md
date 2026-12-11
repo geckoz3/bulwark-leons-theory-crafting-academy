@@ -225,8 +225,9 @@ spell hit for Shockadin, healing and mana for Healing.
 ### Talents
 
 Your specs, one at a time, listed under **Talents** in the sidebar: **Primary** and **Secondary** read from the game (a
-green dot marks the active one), then your **saved specs**, then **+ New spec**. On other pages the sidebar shows only
-the spec you picked. The spec you pick drives the rest of the window: its tree picks your goals and the stat sheet's
+green dot marks the active one), then a small **Sim mode** header over your **saved specs** and **+ New spec**. On other
+pages the sidebar shows only the spec you picked. When the list runs past the window, the sidebar scrolls with the mouse
+wheel. The spec you pick drives the rest of the window: its tree picks your goals and the stat sheet's
 role, and the Character page's **Plan** is that spec's gear (each spec keeps its own).
 
 - **Trees**: drawn on the game's grid, four columns by seven rows, with the rank in a badge on each icon's corner and

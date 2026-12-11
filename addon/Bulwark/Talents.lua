@@ -991,10 +991,19 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     local show = {}
     for _, e in ipairs(list) do if open or e.id == selId then table.insert(show, e) end end
     if open then table.insert(show, false) end
+    -- a tiny "Sim mode" header over every spec that isn't one of the game's two (Primary, Secondary): your saved
+    -- specs and New spec, the ones you only sim
+    if not o.simHead and SF then
+      o.simHead = K.text(SF, 9, C.mute); o.simHead:SetText("SIM MODE")
+      o.simLine = K.tex(SF, "ARTWORK", C.line, 0.35); o.simLine:SetHeight(1)
+    end
+    local y, headAt = 0, nil
     for i, e in ipairs(show) do
+      if not headAt and open and not (e and e.kind == "game") then headAt = y; y = y - 18 end
       local b = sideRow(i)
       b.e = e or false
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -(i - 1) * 22)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, y)
+      y = y - 22
       b:Show()
       if e then
         local on = e.id == selId
@@ -1010,7 +1019,15 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
       end
     end
     for i = #show + 1, #rowsSide do rowsSide[i]:Hide(); rowsSide[i].e = false end
-    local h = #show * 22 + (#show > 0 and 4 or 0)
+    if o.simHead then
+      o.simHead:ClearAllPoints(); o.simHead:SetShown(headAt ~= nil); o.simLine:SetShown(headAt ~= nil)
+      if headAt then
+        o.simHead:SetPoint("TOPLEFT", 38, headAt - 6)
+        o.simLine:ClearAllPoints(); o.simLine:SetPoint("LEFT", o.simHead, "RIGHT", 6, 0); o.simLine:SetPoint("RIGHT", SF, "RIGHT", -14, 0)
+      end
+    end
+    o.simHeadAt = headAt
+    local h = -y + (#show > 0 and 4 or 0)
     if SF.h ~= h then SF.h = h; SF:SetHeight(math.max(1, h)); if side.relayout then side.relayout() end end
   end
 
