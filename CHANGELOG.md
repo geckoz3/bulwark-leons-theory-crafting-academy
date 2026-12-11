@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.3 (2026-12-11)
+- **Other dungeon sets** is its own page, under Upgrade chain: the Scholomance class sets, Ironweave, the Postmaster,
+  the Gladiator, Spider's Kiss, Dal'Rend's Arms and Forever's own sets, each a section with its pieces, drops, prices and
+  set bonuses. The sets your class wears start open; "Open all" and "Close all" on the left, with what you've collected.
+- Dungeon sets now holds Tier 0 and Tier 0.5 only.
 ## 2.9.2 (2026-12-11)
 - **Sets line** at the top of Character: a button for each of your Equipment Manager sets (the character screen's
   Equipment tab), with its icon. The set you wear is lit; the one that goes with the spec on screen reads gold; one with

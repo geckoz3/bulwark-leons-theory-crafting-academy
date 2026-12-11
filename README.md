@@ -29,8 +29,8 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
 - Mark a dungeon cleared and it stays hidden until the daily reset.
 - The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
-- The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets and every other level 50-60 dungeon set,
-  with drop sources; pieces you own tick themselves.
+- The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
+  tick themselves. Other dungeon sets lists every other level 50-60 dungeon set the same way.
 - The Upgrade chain page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
   finish their quests. With Auctionator, its shopping lists show auction prices and can search the auction house.
 

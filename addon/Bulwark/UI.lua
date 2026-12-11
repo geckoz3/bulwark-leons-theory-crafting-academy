@@ -1416,6 +1416,10 @@ if NS.makeChainPage then
   local pc = addPage("chain", "Upgrade chain", "Interface\\Icons\\INV_Misc_Note_06")
   NS.makeChainPage(kit, pc, MW, MH)
 end
+if NS.makeOtherSetsPage then
+  local po = addPage("osets", "Other dungeon sets", "Interface\\Icons\\INV_Chest_Plate03")
+  NS.makeOtherSetsPage(kit, po, MW, MH)
+end
 
 -- ---------------------------------------------------------------- Gear & settings
 navHeader("Tools")
