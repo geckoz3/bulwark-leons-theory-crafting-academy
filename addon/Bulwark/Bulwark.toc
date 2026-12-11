@@ -9,11 +9,13 @@
 ## X-Credits: Item data from the WoWSims Forever database (MIT, github.com/wowsims/forever); drop chances from Wowhead loot data.
 
 Data.lua
+DungeonSetsData.lua
 Live.lua
 Core.lua
 Talents.lua
 Sheet.lua
 Dungeons.lua
+DungeonSets.lua
 UI.lua
 Integrations.lua
 SelfCheck.lua

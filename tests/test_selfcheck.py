@@ -73,7 +73,10 @@ local function key(k) if type(k) == "string" then return string.format("[%q]", k
 local function val(v, ind)
   if type(v) == "table" then
     local out = {"{"}
-    for k, x in pairs(v) do table.insert(out, ind .. "\\t" .. key(k) .. " = " .. val(x, ind .. "\\t") .. ",") end
+    local ks = {}  -- keys in a fixed order, so two equal tables write the same text
+    for k in pairs(v) do table.insert(ks, k) end
+    table.sort(ks, function(a, b) return key(a) < key(b) end)
+    for _, k in ipairs(ks) do table.insert(out, ind .. "\\t" .. key(k) .. " = " .. val(v[k], ind .. "\\t") .. ",") end
     table.insert(out, ind .. "}")
     return table.concat(out, "\\n")
   elseif type(v) == "string" then return string.format("%q", v)
