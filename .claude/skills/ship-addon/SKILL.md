@@ -45,6 +45,10 @@ deletes the branch, and leaves you on an up-to-date main. Its JSON output has th
 You can't write `.git` folders on the PC. The player's scheduled task "Leon's Academy git sync" (set up by
 `D:\git\Turn on automatic sync.bat`, copies in `tools/windows/`) pulls main every 10 minutes, so a merge reaches it by
 itself. If `D:\git\bulwark` has no `.git` yet, remind the player to run that script once.
+After each pull, `Bulwark sync quiet.bat` also copies `addon\Bulwark` into the WoW AddOns folder (adds and
+updates files, never deletes), so a merge reaches the game within 10 minutes even without step 3's install.
+The task runs the copy in `D:\git`, not the one in `tools/windows/`: when that script changes, ask the player to copy
+it up to `D:\git` once.
 
 ## 5. Tell the player
 One short message: the PR link, what changed, `/reload` or full restart (restart only when ship.py says so: never for a version bump), and what to check in game (`/lab selftest`

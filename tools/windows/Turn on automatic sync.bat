@@ -1,5 +1,6 @@
 @echo off
 rem Leon's Academy: run once. Keeps D:\git\bulwark up to date with GitHub by itself.
+rem Each sync also copies addon\Bulwark into your WoW AddOns folder (see Bulwark sync quiet.bat).
 rem Makes a scheduled task, "Leon's Academy git sync", that runs "bulwark sync hidden.vbs" (no window) every 10 minutes
 rem and when you log on, then syncs once now. To stop it: Task Scheduler, or
 rem   schtasks /Delete /TN "Leon's Academy git sync" /F
