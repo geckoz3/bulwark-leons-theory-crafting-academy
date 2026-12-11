@@ -1563,6 +1563,36 @@ check("WoWSims data: the picker goes Overall, Class, then each spec with its goa
       and "Retribution: DPS (Unsealed Wrath), Holy Shock" in r[2] and "Holy: Healing, Shock" in r[2], r[2])
 check("WoWSims data: stat rows under Attributes, Attack, Spell power... headers",
       r[3].startswith("Attributes, Attack, Spell power, Hit, crit and haste, Defense"), r[3])
+# 4k3. 2.9.14: the raw runs and shipped weights sit with the class and spec they feed, closed until opened
+r = L.execute("""local NS = ...
+local P = NS.simsData
+local function secs(goal, cls)
+  NS.W.pick(goal); P.rawGoal, P.rawPicked, P.rawClass, P.rawFor = goal, true, cls, NS.W.current()
+  local out = {}
+  for _, e in ipairs(P.spec("raw")) do if e[1] == "sec" then table.insert(out, e[2] .. (e[3] and "#closed" or "")) end end
+  return table.concat(out, " | ")
+end
+local prot = secs("ehp", "PALADIN")
+local mage = secs("fire", "MAGE")
+local hunt = secs("huntweave", "HUNTER")
+-- folding: a closed section opens on a click and stays open
+NS.DB().cfg.sheetFold = {}
+NS.W.pick("fire"); P.rawGoal, P.rawPicked, P.rawClass, P.rawFor = "fire", true, "MAGE", NS.W.current()
+P.draw()
+local title = "Raw run behind " .. NS.D.goals.fire.name .. ": wowsims-mage-run (" .. NS.D.sims.runs[1].date .. ")"
+local found
+for _, f in ipairs(__frames or {}) do if rawget(f, "key") == title then found = f end end
+local opened
+if found and found.scripts and found.scripts.OnClick then found.scripts.OnClick(found); opened = NS.DB().cfg.sheetFold[title] end
+return prot, mage, hunt, found ~= nil, tostring(opened)
+""", ns)
+check("WoWSims data: a goal's raw run sits under it, closed; no Raw run list at the bottom",
+      "Raw run behind EHP: wowsims-protection-paladin-run" in r[0] and "#closed" in r[0] and "warlock" not in r[0]
+      and "Raw run behind" in r[1] and "wowsims-mage-run" in r[1] and "protection-paladin" not in r[1], str(r))
+check("WoWSims data: shipped weights sit under the class whose goals use them",
+      "Shipped weights behind" in r[2] and "hunter/dps" in r[2] and "rogue/" not in r[2] and "paladin/retribution" not in r[2]
+      and "Paladin shipped weights: paladin/retribution" in r[0], str(r))
+check("WoWSims data: a closed section opens on a click and stays open", r[4] == "false", str(r))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import json as _json  # noqa: E402
 import sims_math  # noqa: E402

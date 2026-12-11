@@ -405,7 +405,9 @@ if os.path.exists(snap_p):
     sims["runs"] = [{"file": n, "date": r["date"], "run": r["run"], "wowsims": r["wowsims"], "columns": r["columns"],
                      "references": [[k, v] for k, v in r["references"].items()], "units": r["units"],
                      "notMeasured": r.get("notMeasured", []), "stdev": r.get("stdev_note", ""),
-                     "stats": [[k] + [round(x, 2) for x in v] for k, v in r["ep"].items()]} for n, r in runs]
+                     "stats": [[k] + [round(x, 2) for x in v] for k, v in r["ep"].items()],
+                     # the goals this run feeds, so the page files it under their class and spec
+                     "goals": [k for k in GJ["order"] if (GJ["goals"][k].get("sim") or {}).get("run") == n]} for n, r in runs]
     allp = []
     for spec, e in sorted(snap.get("specs", {}).items()):
         ps = {n: w for n, w in e.get("presets", {}).items() if w}
@@ -415,6 +417,8 @@ if os.path.exists(snap_p):
         for w in ps.values():
             stats += [k for k in w if k not in stats]
         allp.append({"spec": spec, "names": list(ps),
+                     # the goals that copy one of these presets, so the page files them under their class and spec
+                     "goals": [k for k in GJ["order"] if (GJ["goals"][k].get("wowsims") or {}).get("spec") == spec],
                      "stats": [[k.replace("PseudoStat", "").replace("Stat", "")] + [round(ps[n][k], 2) if k in ps[n] else False for n in ps] for k in stats]})
     sims["allPresets"] = allp
     sims["unread"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("presets") and not any(e["presets"].values())]

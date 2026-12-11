@@ -66,7 +66,7 @@ NS.GUIDE = {
   }},
   {"WoWSims data", "The raw sim numbers and the math behind each goal.", {
     {"Per goal", "Each stat's raw sim value, how the weight is worked out, what the goal ships and whether they match."},
-    {"Raw runs", "Each WoWSims run the weights came from, with its settings, so you can sim it yourself and compare."},
+    {"Raw runs", "Under the class and spec they feed, closed until you click them: the goal's own first. Each with its settings, to sim yourself."},
   }},
   {"Gear", "Your gear and your own sets.", {
     {"Plan", "Equip your plan from your bags, or make what you wear your plan."},
