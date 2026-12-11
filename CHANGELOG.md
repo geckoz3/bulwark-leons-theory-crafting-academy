@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.15 (2026-12-11)
+- **Search** moved to the left of the header, right beside the title.
+- **Theme switcher** in the header, right of the search: < and > step through the themes (or click the theme's name;
+  right-click goes back). Like the Settings page's switcher, a new theme applies after a reload.
+- **Reload UI** button beside it. Once you pick a new theme it reads **Reload to apply**.
+- The Sets row already lists only your Equipment Manager sets, with Sim on its own row under it (since 2.9.8), so it
+  is unchanged here.
+
 ## 2.9.14 (2026-12-11)
 - **WoWSims data:** the raw runs and shipped weight sets now sit with the class and spec they feed, under the goal's
   math, instead of in one long list at the bottom. The one behind the goal you picked comes first, then the rest of

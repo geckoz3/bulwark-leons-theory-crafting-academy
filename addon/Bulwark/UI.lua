@@ -446,7 +446,52 @@ local kit = {tex = tex, border = border, setBorder = setBorder, text = text, car
   showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
 NS.kit = kit
 -- search (Extras.lua): items, pages, goals, dungeons and bosses, from the header
-if NS.buildSearch then pcall(NS.buildSearch, head, close, kit) end
+-- the header's tools, right of the search: the theme (< name >, applies on a reload) and Reload UI
+do
+  local _, sbox = false, nil
+  if NS.buildSearch then _, sbox = pcall(NS.buildSearch, head, title, kit) end
+  local HB = {}
+  NS.__headBar = HB
+  local function tip(b, head1, line)
+    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText(head1); GameTooltip:AddLine(line(), 0.8, 0.8, 0.8, true); GameTooltip:Show() end)
+    b:SetScript("OnLeave", hideTip)
+  end
+  local function idx() local k = NS.DB().cfg.theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
+  HB.prev = button(head, "<", 20, 22)
+  if type(sbox) == "table" then HB.prev:SetPoint("LEFT", sbox, "RIGHT", 16, 0) else HB.prev:SetPoint("LEFT", title, "RIGHT", 28, 0) end
+  HB.name = button(head, "", 100, 22); HB.name:SetPoint("LEFT", HB.prev, "RIGHT", 3, 0)
+  HB.name.t:SetFont(FONT, 11, "")
+  HB.next = button(head, ">", 20, 22); HB.next:SetPoint("LEFT", HB.name, "RIGHT", 3, 0)
+  HB.reload = button(head, "Reload UI", 80, 22); HB.reload:SetPoint("LEFT", HB.next, "RIGHT", 10, 0)
+  HB.reload.t:SetFont(FONT, 11, "")
+  -- the theme you picked, in its own colour; Reload UI lights up when it differs from the one the window was built in
+  function HB.show()
+    local t = NS.THEMES[idx()]
+    HB.name:SetLabel(t[2])
+    HB.name.t:SetTextColor(t[3][1], t[3][2], t[3][3])
+    HB.changed = t[1] ~= TH[1]
+    HB.reload:SetOn(HB.changed)
+    HB.reload:SetLabel(HB.changed and "Reload to apply" or "Reload UI")
+    HB.reload:SetWidth(HB.changed and 104 or 80)
+    if NS.__themeShow then NS.__themeShow() end
+  end
+  function HB.step(d)
+    local i = idx() + d
+    if i < 1 then i = #NS.THEMES elseif i > #NS.THEMES then i = 1 end
+    NS.DB().cfg.theme = NS.THEMES[i][1]
+    HB.show()
+  end
+  HB.prev:SetScript("OnClick", function() HB.step(-1) end)
+  HB.next:SetScript("OnClick", function() HB.step(1) end)
+  HB.name:SetScript("OnClick", function(_, btn) HB.step(btn == "RightButton" and -1 or 1) end)
+  HB.name:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  HB.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
+  tip(HB.prev, "Theme", function() return "The theme before this one. It applies after a reload." end)
+  tip(HB.next, "Theme", function() return "The next theme. It applies after a reload." end)
+  tip(HB.name, "Theme", function() return "Click for the next theme, right-click for the one before. Class colours, or a theme from Forever's world. It applies after a reload." end)
+  tip(HB.reload, "Reload UI", function() return HB.changed and "Reloads the interface so the window is built in your new theme." or "Reloads the interface, the same as /reload." end)
+  HB.show()
+end
 
 -- ---------------------------------------------------------------- Character
 navHeader("Theory Crafter")
@@ -1718,7 +1763,9 @@ local function showTheme()
   local changed = t[1] ~= TH[1]
   thNote:SetText(changed and "Applies after a reload." or "Class colours, or a theme from Forever's world.")
   thReload:SetShown(changed)
+  if NS.__headBar and not NS.__headBar.busy then NS.__headBar.busy = true; NS.__headBar.show(); NS.__headBar.busy = nil end
 end
+NS.__themeShow = function() if not (NS.__headBar and NS.__headBar.busy) then showTheme() end end
 thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then i = #NS.THEMES end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 local help = text(c3, 10, C.mute)

@@ -9,7 +9,9 @@ NS = NS or {}
 NS.GUIDE = {
   {"The window", "Open and close it with /lab or the minimap button.", {
     {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon and raid pages) and Tools. It scrolls with the mouse wheel when it runs past the window."},
-    {"Search", "The box in the header finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
+    {"Search", "The box beside the title finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
+    {"Theme", "Right of the search: < and > (or click the name) step through the themes. It applies after a reload."},
+    {"Reload UI", "Beside the theme. Reloads the interface; it reads Reload to apply once you pick a new theme."},
     {"Move it", "Drag the header. /lab reset puts the window back in the middle."},
     {"What's new", "After each update a box shows the newest changes, once. /lab news shows it again."},
   }},
@@ -76,7 +78,7 @@ NS.GUIDE = {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
     {"Items", "Rank green and low-level items, off by default."},
-    {"Theme", "The accent colour. Reload to apply."},
+    {"Theme", "The accent colour, the same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
   {"Stat sheet", "Every number live from the game, never the sim's. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
