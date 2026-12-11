@@ -21,12 +21,16 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - `tools/sims_math.py` works out each goal's weights from the raw WoWSims data in `docs/research/snapshots/`;
   `build_addon_data.py` puts it in `Data.lua` (WoWSims data page) and writes `docs/research/wowsims-math.md`. Never edit that file by hand.
 - `tools/build_dungeon_sets.py` turns `tools/dungeon_sets.json` + the WoWSims database into `addon/Bulwark/DungeonSetsData.lua`
-  (the Dungeon sets, Pre-Raid .5 and Other dungeon sets pages, built by `DungeonSets.lua`). Never edit it by hand. Sources: `docs/research/dungeon-sets.md`.
+  (the Tiered sets, Pre-Raid .5 and Dungeon sets pages, built by `DungeonSets.lua`). Never edit it by hand. Sources: `docs/research/dungeon-sets.md`.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
-- Addon load order (TOC): `Data.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`, `Dungeons.lua`, `DungeonSets.lua`, `UI.lua`, `Extras.lua`, `Integrations.lua`, `SelfCheck.lua` (`DungeonSetsData.lua` loads right after `Data.lua`). Files share one namespace
-  table (`NS`, the TOC's second vararg). `Core.lua` owns saved data, events and the weights engine (`NS.W`); `Talents.lua` reads the talent tree, your spec
-  (`NS.spec`) and builds the Talents page; `Sheet.lua` builds the stat sheet and the Stat weights page `Dungeons.lua` the Dungeons page and `DungeonSets.lua` the Dungeon sets, Pre-Raid .5 and Other dungeon sets pages from `UI.lua`'s toolkit; `UI.lua` builds the window once at login.
-
+- Addon load order (TOC): `Data.lua`, `DungeonSetsData.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`,
+  `GearSets.lua`, `Dungeons.lua`, `DungeonSets.lua`, `Raids.lua`, `ItemDB.lua`, `Enchanting.lua`, `UI.lua`, `Extras.lua`,
+  `Guide.lua`, `Integrations.lua`, `SelfCheck.lua`. Files share one namespace table (`NS`, the TOC's second vararg).
+  `Core.lua` owns saved data, events, the weights engine (`NS.W`) and Sim (`NS.sim`); `Talents.lua` reads the talent
+  tree and your spec (`NS.spec`) and builds the Talents page; `Sheet.lua` the stat sheet, Stat weights and WoWSims data;
+  `GearSets.lua` Gear sets; `Dungeons.lua` Dungeons; `DungeonSets.lua` Tiered sets, Pre-Raid .5 and Dungeon sets;
+  `Raids.lua` Raids; `ItemDB.lua` Item database; `Enchanting.lua` Enchanting; `Guide.lua` the feature guide
+  (`NS.GUIDE`). All build from `UI.lua`'s toolkit (`NS.kit`); `UI.lua` builds the window once at login.
 ## Rules that bite
 
 - **Adding, removing or renaming a file, or changing the TOC's file list or settings, needs a full game restart.** That

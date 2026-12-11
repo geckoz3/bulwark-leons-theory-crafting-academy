@@ -41,6 +41,8 @@ local function slotState(k, mode, goal, eq, en)
   if mode == "wear" and not GetInventoryItemLink("player", NS.SLOTBYKEY[k].inv) then st = "na"
   elseif mode ~= "wear" and not ik then st = "na"
   elseif #list == 0 then st = have and "ok" or "na"
+  -- nothing that fits adds to your goal (a spell power necklace for a tank): nothing to get, so not red
+  elseif best and best.v <= 0 then st = have and "best" or "na"
   elseif have and best and (have == best.id or (E()[have] and NS.W.score({st = E()[have].st, s = k}, goal) >= best.v - 1e-9)) then st = "best"
   elseif have then st = "ok"
   else st = "none" end
@@ -141,7 +143,12 @@ function NS.makeEnchantPage(K, P, W0, H0)
   o.wline = K.text(doll, 10, C.text); o.wline:SetPoint("TOPLEFT", 16, -498); o.wline:SetWidth(DW - 32); o.wline:SetJustifyH("LEFT"); o.wline:SetWordWrap(false)
   -- the counts and what the marks mean, at the stage's bottom left (under the left column of slots)
   o.legend = K.text(stage, 10, C.mute); o.legend:SetPoint("BOTTOMLEFT", 8, 6); o.legend:SetWidth(200); o.legend:SetJustifyH("LEFT")
-  o.legend:SetText(GREEN .. "■|r best   " .. GOLD .. "■|r a better one fits   " .. RED .. "■|r none")
+  -- the game font has no "■", so the squares are textures, tinted (r, g, b as 0-255)
+  local function sq(hex)
+    local r, g, b = tonumber(hex:sub(5, 6), 16), tonumber(hex:sub(7, 8), 16), tonumber(hex:sub(9, 10), 16)
+    return string.format("|TInterface\\Buttons\\WHITE8X8:9:9:0:0:8:8:0:8:0:8:%d:%d:%d|t", r, g, b)
+  end
+  o.legend:SetText(sq(GREEN) .. " best   " .. sq(GOLD) .. " a better one fits   " .. sq(RED) .. " none")
   o.total = K.text(stage, 10, C.text); o.total:SetPoint("BOTTOMLEFT", o.legend, "TOPLEFT", 0, 3); o.total:SetWidth(200); o.total:SetJustifyH("LEFT"); o.total:SetWordWrap(true)
   o.bBest = K.button(doll, "Best for every slot", 140, 22, true); o.bBest:SetPoint("BOTTOMLEFT", 14, 12)
   o.bBest:SetScript("OnClick", function()
@@ -309,7 +316,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
           local we, pe = en[s.k] and E()[en[s.k]], DB.ench[s.k] and E()[DB.ench[s.k]]
           local same = en[s.k] and en[s.k] == DB.ench[s.k]
           local d = "Planned: " .. (pe and ((same and GREEN or GOLD) .. short(pe) .. "|r") or (GREY .. "none|r"))
-            .. ((ps.best and ps.best.id ~= DB.ench[s.k]) and (GREY .. "  ·  best: " .. short(ps.best.e) .. "|r") or "")
+            .. ((ps.best and ps.best.v > 0 and ps.best.id ~= DB.ench[s.k]) and (GREY .. "  ·  best: " .. short(ps.best.e) .. "|r") or "")
           R(slotLabel(s.k) .. ":  " .. (we and ((st.state == "best" and GREEN or GOLD) .. short(we) .. "|r") or (en[s.k] and "enchanted" or (RED .. "no enchant|r"))),
             d, "", same and (GREEN .. "on|r") or (pe and (GOLD .. "to get|r") or ""), false,
             function() o.sel = s.k; o.draw() end)
