@@ -17,5 +17,6 @@ Sheet.lua
 Dungeons.lua
 DungeonSets.lua
 UI.lua
+Extras.lua
 Integrations.lua
 SelfCheck.lua

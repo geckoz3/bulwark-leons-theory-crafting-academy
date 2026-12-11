@@ -926,6 +926,15 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"note", "Avoid is miss, dodge and parry: those swings do nothing. A block still lands, less your block value, so it's counted apart. Other stat sheets often show avoid against an enemy your own level; a level " .. x.boss .. " boss takes " .. pct((x.boss - (r.level or 60)) * 0.2, 1) .. " off each of miss, dodge, parry and block."})
     table.insert(spec, {"bar", "Uncrushable", pct(x.sBoss.avoid) .. " / 102.4%", x.sBoss.avoid / 102.4, x.sBoss.avoid >= 102.4 and C.gold or nil,
       x.sBoss.avoid >= 102.4 and "No crushing blows" or string.format("%s short: a boss's swing can still crush you (150%% damage)", pct(102.4 - x.sBoss.avoid))})
+    -- what enemies' swings have actually done (Extras.lua counts them): a check on the numbers above
+    local ms = NS.extras and NS.extras.measuredShares and NS.extras.measuredShares()
+    table.insert(spec, {"sec", "Measured in your fights"})
+    if ms then
+      table.insert(spec, {"stack", string.format("%s swings at you", n0(ms.n)), string.format("avoid %s  |cff8a8a8a%s with block|r", pct(ms.avoid), pct(ms.avoid + ms.block)), swingSegs(ms)})
+      table.insert(spec, {"note", "Every physical swing enemies have aimed at you, all levels mixed (the boss row above is against a level " .. x.boss .. "), not counted while a bleed is on you. Fewer than a few hundred swings and the shares still wander. /lab measured reset starts again."})
+    else
+      table.insert(spec, {"note", "No swings counted yet. Every physical swing an enemy aims at you is counted here (missed, dodged, parried, blocked, crit, crushing or hit), to check the numbers above against your fights."})
+    end
     return spec
   end
 
@@ -1130,6 +1139,22 @@ function NS.makeSheet(K, parent, W0, H0, opts)
 
   function TAB.gear(x)
     local spec = {{"sec", "Summary"}}
+    -- what changed since you logged in (Extras.lua): gear swaps, skill-ups, levels, each with what it did
+    local log = NS.extras and NS.extras.log
+    if log and #log > 0 then
+      table.insert(spec, {"sec", "This session"})
+      for i = 1, math.min(8, #log) do
+        local e = log[i]
+        local parts = {}
+        for _, d in ipairs(e.d) do
+          local v = string.format(d[3], math.abs(d[2]))
+          table.insert(parts, (d[2] > 0 and "|cff4fe0a0+" or "|cffff6b7f-") .. v .. "|r " .. d[1])
+        end
+        table.insert(spec, {"row", e.title, #parts > 0 and table.concat(parts, "  ·  ") or "no change to your numbers", date and date("%H:%M", e.at) or "", nil})
+      end
+      table.insert(spec, {"sec", "Summary"})
+      table.remove(spec, 1)
+    end
     table.insert(spec, {"pair", "Item level", x.ilvl and f1(x.ilvl) or nil, "Durability", pct(x.durability, 0), nil, x.durability < 25 and C.red or nil})
     table.insert(spec, {"row", "Weapon", x.minD and string.format("%d-%d damage  ·  %.2fs swing", x.minD, x.maxD, x.speed or 0) or nil, x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil})
     table.insert(spec, {"sec", "Your items give"})

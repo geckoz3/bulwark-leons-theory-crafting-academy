@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "UI.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "UI.lua", "Extras.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -239,6 +239,28 @@ return ds.sr, tough.ar, de.st, de.sv, hotw["in"], hotw.st, surv.hp, am.mana, boo
 check("talent bonuses: Divine Strength, Toughness, Demonic Embrace, Heart of the Wild, Survivalist, Arcane Mind",
       [round(x, 2) for x in r[:8]] == [1.1, 1.1, 1.15, 0.99, 1.2, 1.0, 1.1, 1.1], str(r))
 check("talent bonuses: an item's Strength scores 10% more with Divine Strength", abs(r[8] - 1.1) < 1e-6, str(r))
+
+# measured avoidance (enemy swings at you, from the combat feedback) and the session log
+r = L.execute("""local NS = ...
+local X = NS.extras
+X.resetMeasured()
+for _, e in ipairs({{"MISS"}, {"DODGE"}, {"DODGE"}, {"PARRY"}, {"BLOCK"}, {"WOUND", "BLOCK_REDUCED"}, {"WOUND", "CRITICAL"}, {"WOUND", "CRUSHING"}, {"WOUND"}, {"WOUND"}}) do X.onSwing(e[1], e[2], 1) end
+X.onSwing("WOUND", nil, 4) -- a fire spell: not counted
+local m = X.measuredShares()
+local spec = NS.sheetSpec("def")
+local shown = false
+for _, row in ipairs(spec) do if row[1] == "sec" and row[2] == "Measured in your fights" then shown = true end end
+-- the session log: a gear swap logs what it changed
+X.log = {}
+X.snap = {def = 300, hp = 5000, avoid = 20, armor = 7000, ehp = 13000}
+X.addLog("Equipped [Test Helm]", nil, X.deltas(X.snap, {def = 310, hp = 5150, avoid = 20.4, armor = 7000, ehp = 13400}))
+local gear = NS.sheetSpec("gear")
+local logged = false
+for _, row in ipairs(gear) do if row[1] == "row" and row[2] == "Equipped [Test Helm]" then logged = row[3] end end
+X.resetMeasured(); X.log = {}
+return m.n, m.dodge, m.block, m.crit, m.crush, shown, logged or 'none'""", ns)
+check("measured avoidance: swings counted by kind, spells left out, shown on the Defense tab", r[0] == 10 and abs(r[1] - 20) < 1e-6 and abs(r[2] - 20) < 1e-6 and r[5], str(r))
+check("session log: a gear swap lists what it changed on the Gear tab", "Defense" in str(r[6]) and "Health" in str(r[6]), str(r))
 
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
