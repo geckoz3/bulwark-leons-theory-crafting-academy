@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.0 (2026-12-11)
+- **Dungeon sets**, reorganised as a checklist of sections you open and close: Tier 0, Tier 0.5 (the version for your
+  spec, with which upgrade part gives each piece) and its bonuses, then every other level 50-60 dungeon set: the
+  Scholomance class sets (Necropile, Cadaverous, Bloodmail, Deathbone), Ironweave, the Postmaster, the Gladiator,
+  Spider's Kiss, Dal'Rend's Arms, and Forever's Defias Enforcer's Garb and Partners in Crime. Each piece shows where it
+  drops and ticks itself when it's in your bags, bank or worn; tick the rest by hand. Bonuses of the other sets come from
+  the game's own tooltips. Sets your class can't wear are hidden; "Showing every dungeon set" shows them all.
+- **Upgrade chain** is its own page: Parts 1 to 4 as sections, each with what you get and hand in, the cost, a shopping
+  list (with how many you carry) and every step. A step ticks itself when the game says its quest is done; tick the
+  others as you go. Part 4's steps are your class's own.
 ## 2.8.0 (2026-12-11)
 - **Every item and every enchant**: all 7,429 items in WoWSims Forever's database (every level and quality; level 50+
   random suffixes spelled out, about 19,000 entries) and all 215 enchants, armor kits, spikes, scopes and arcanums.

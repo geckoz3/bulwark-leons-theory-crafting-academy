@@ -57,6 +57,19 @@
      "bonuses": [[2, "+8 to all resistances"], [3, "Restores 8 mana every 5 sec"], [4, "Spells: 3% to restore 300 mana. Melee swings: 7% to restore Energy. Melee hits taken: 4% to give you 10 Rage"], [5, "When struck, 5% to raise your movement speed by 10% for 8 sec (once a minute)"], [6, "+40 attack power and +23 spell damage and healing"]]}
   ],
   "slotPart": {"wrist": 1, "waist": 2, "hands": 2, "feet": 3, "legs": 3, "shoulder": 3, "head": 4, "chest": 4},
+  "extraSets": [
+    {"group": "Scholomance class sets", "name": "Necropile Raiment", "note": "Cloth, 5 pieces: Scholomance."},
+    {"group": "Scholomance class sets", "name": "Cadaverous Garb", "note": "Leather, 5 pieces: Scholomance."},
+    {"group": "Scholomance class sets", "name": "Bloodmail Regalia", "note": "Mail, 5 pieces: Scholomance."},
+    {"group": "Scholomance class sets", "name": "Deathbone Guardian", "note": "Plate, 5 pieces: Scholomance. A tanking set: Defense and armor."},
+    {"group": "Other dungeon sets", "name": "Ironweave Battlesuit", "note": "Cloth, 8 pieces from several dungeons: spell resistance and Stamina."},
+    {"group": "Other dungeon sets", "name": "The Postmaster", "note": "Cloth, 5 pieces: the Postmaster in Stratholme."},
+    {"group": "Other dungeon sets", "name": "The Gladiator", "note": "Plate: Blackrock Depths."},
+    {"group": "Other dungeon sets", "name": "Spider's Kiss", "note": "Two pieces: Lower Blackrock Spire."},
+    {"group": "Other dungeon sets", "name": "Dal'Rend's Arms", "note": "Two swords: Upper Blackrock Spire."},
+    {"group": "New in WoW: Forever", "name": "Defias Enforcer's Garb", "note": "Alcaz Prison."},
+    {"group": "New in WoW: Forever", "name": "Partners in Crime", "note": "The Deadmines at level 60."}
+  ],
   "notes": [
     "Each class has one 8-piece Tier 0.5 set. Where a class has more than one version, every version is the same item set in the game's data, so pieces from different versions count toward the same bonuses.",
     "The 3-piece bonus opens up after Part 2 and the 6-piece bonus after Part 3.",
@@ -81,25 +94,25 @@
     "second": {"WARRIOR": ["relic", "isalien"], "ROGUE": ["relic", "isalien"], "PALADIN": ["remains", "mor"], "DRUID": ["remains", "mor"], "SHAMAN": ["remains", "mor"], "PRIEST": ["sword", "jarien"], "MAGE": ["sword", "jarien"], "HUNTER": ["ashes", "kormok"], "WARLOCK": ["ashes", "kormok"]}
   },
   "parts": [
-    {"n": 1, "name": "Wrists", "level": "Level 58", "cost": "20 gold",
+    {"n": 1, "shop": [["Winterspring Blood Samples (Alliance) or Silithus Venom Samples (Horde)", 15], ["Gold", 20]], "name": "Wrists", "level": "Level 58", "cost": "20 gold",
      "needs": "Your Tier 0 bracers",
      "steps": [
        {"q": "An Earnest Proposition", "ids": [8906, 8914], "where": "Deliana (Ironforge) or Mokvar (Orgrimmar)",
         "do": "Alliance: bring 15 Winterspring Blood Samples, taken from Frostsabers and other beasts in Winterspring. Horde: bring 15 Silithus Venom Samples, taken from Stonelash scorpids, Sand Skitterers and Rock Stalkers in Silithus. Hand in your Tier 0 bracers with them."}
      ]},
-    {"n": 2, "name": "Belt and gloves", "cost": "80 gold",
+    {"n": 2, "shop": [["Delicate Arcanite Converter", 1], ["Greater Eternal Essence", 4], ["Stonescale Oil", 10], ["Volcanic Ash", 25], ["Fel Elemental Rod (40 gold, Vi'el in Winterspring)", 1], ["Gold for the Distiller", 40]], "name": "Belt and gloves", "cost": "80 gold",
      "needs": "Your Tier 0 belt and gloves; 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash",
      "unlocks": "3-piece bonus",
      "steps": [
        {"q": "A Supernatural Device", "ids": [8922, 8923], "where": "Mux Manascrambler, Gadgetzan (Tanaris)", "do": "Deliana or Mokvar sends you to Mux."},
        {"q": "The Ectoplasmic Distiller", "ids": [8921], "where": "Mux Manascrambler", "do": "Pay Mux 40 gold with the converter, the essences, the oil and the Volcanic Ash (gathered in the Burning Steppes)."},
        {"q": "Hunting for Ectoplasm", "ids": [8924], "where": "Eastern Plaguelands, Winterspring, Silithus", "do": "Use the distiller on ghosts for 12 each of Stable Ectoplasm (Eastern Plaguelands: Unseen Servants, Hate Shriekers, Eyeless Watchers, Death Singers), Frozen Ectoplasm (Winterspring: Anguished and Suffering Highborne) and Scorched Ectoplasm (Silithus: Tortured Sentinels and Druids). Each use burns 1 Goblin Rocket Fuel and lasts 5 minutes; you start with 8."},
-       {"q": "A Portable Power Source", "where": "Burning Steppes, the lava pool west of the Pillar of Ash", "do": "Kill Magma Lord Bokk for the Magma Core."},
-       {"q": "A Shifty Merchant", "where": "Vi'el, Darkwhisper Gorge (Winterspring)", "do": "Buy the Fel Elemental Rod for 40 gold and give it to Mux."},
+       {"q": "A Portable Power Source", "ids": [8925], "where": "Burning Steppes, the lava pool west of the Pillar of Ash", "do": "Kill Magma Lord Bokk for the Magma Core."},
+       {"q": "A Shifty Merchant", "ids": [8928], "where": "Vi'el, Darkwhisper Gorge (Winterspring)", "do": "Buy the Fel Elemental Rod for 40 gold and give it to Mux."},
        {"q": "Return to Deliana or Mokvar", "ids": [8977, 8978], "where": "Ironforge or Orgrimmar", "do": "Report back."},
        {"q": "Just Compensation", "ids": [8931, 8938], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 belt and gloves for the Tier 0.5 ones."}
      ]},
-    {"n": 3, "name": "Boots, legs and shoulders", "cost": "About 300 gold, mostly materials",
+    {"n": 3, "shop": [["Enchanted Leather", 20], ["Mooncloth", 3], ["Dark Iron Bar", 3], ["Cured Rugged Hide", 4], ["Dark Rune", 8], ["Large Brilliant Shard", 16], ["Ogre Warbeads", 25], ["Crescent Key (Pusillin, Dire Maul East)", 1]], "name": "Boots, legs and shoulders", "cost": "About 300 gold, mostly materials",
      "needs": "Honored with the Argent Dawn; your Tier 0 boots, legs and shoulders; 20 Enchanted Leather, 3 Mooncloth, 3 Dark Iron Bars, 4 Cured Rugged Hides, 4 Dark Runes, 8 Large Brilliant Shards",
      "unlocks": "6-piece bonus",
      "steps": [
@@ -110,12 +123,12 @@
        {"q": "Falrin's Vendetta", "ids": [8949], "where": "Dire Maul North (or Blackrock Spire)", "do": "Collect 25 Ogre Warbeads from ogres."},
        {"q": "The Instigator's Enchantment", "ids": [8950], "where": "Dire Maul West", "do": "Take a Jeering Spectre's Essence from the ghosts, and bring the Dark Runes and Large Brilliant Shards."},
        {"q": "The Challenge", "ids": [9015], "where": "Ring of Law, Blackrock Depths", "do": "Plant the Banner of Provocation before High Justice Grimstone appears (otherwise the normal arena starts and you have to reset the dungeon). Kill Theldren for the Top Piece of Lord Valthalak's Amulet and bring it to Anthion."},
-       {"q": "Anthion's Parting Words", "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 boots, legs and shoulders for the Tier 0.5 ones."}
+       {"q": "Anthion's Parting Words", "ids": [8952], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 boots, legs and shoulders for the Tier 0.5 ones."}
      ]},
-    {"n": 4, "name": "Helm and chest", "cost": "About 140 gold: the Hallowed Brazier (120) and a Flask of Supreme Power",
+    {"n": 4, "shop": [["Hallowed Brazier (120 gold, an Argent Quartermaster)", 1], ["Flask of Supreme Power", 1], ["Blackrock Bracers", 40], ["Bloodkelp", 20]], "name": "Helm and chest", "cost": "About 140 gold: the Hallowed Brazier (120) and a Flask of Supreme Power",
      "needs": "Honored with the Argent Dawn; your Tier 0 helm and chest; 1 Flask of Supreme Power; 40 Blackrock Bracers; 20 Bloodkelp",
      "steps": [
-       {"q": "Bodley's Unfortunate Fate", "where": "Outside Blackrock Spire (32.2, 25.6)", "do": "Find Bodley's ghost. You need the Extra-Dimensional Ghost Revealer."},
+       {"q": "Bodley's Unfortunate Fate", "ids": [8960], "where": "Outside Blackrock Spire (32.2, 25.6)", "do": "Find Bodley's ghost. You need the Extra-Dimensional Ghost Revealer."},
        {"q": "Three Kings of Flame", "ids": [8961], "where": "Blackrock Depths, Upper Blackrock Spire, Burning Steppes", "do": "Kill Lord Incendius at the Black Anvil (enter with the Shadowforge Key from Dark Iron Legacy), Pyroguard Emberseer in Upper Blackrock Spire, and Executor Asharell in the cave near the Redridge entrance of the Burning Steppes (new in Forever, bring 5 or more). Buy the Hallowed Brazier (120 gold) from an Argent Dawn quartermaster: Miranda Breechlock (Eastern Plaguelands 71.6, 50.2), Lightspark (Western Plaguelands 42.8, 83.8) or Hasana (Tirisfal Glades 83.2, 68.2)."},
        {"q": "Components of Importance", "pick": "first.component", "ids": [8962, 8963, 8964, 8965]},
        {"q": "Left Piece of Lord Valthalak's Amulet", "pick": "first.summon", "ids": [8966, 8967, 8968, 8969]},
