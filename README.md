@@ -450,8 +450,10 @@ Leon's Academy's picks can differ from another tool's for four reasons, usually 
 
 ## Stat weights
 
-The **Stat weights** page picks a goal from the **Goal** dropdown on the left (your spec's goals first, then every
-class and spec under its own heading); its weights show and can be edited on the right. It opens
+The **Stat weights** page picks a goal from the **Goal** dropdown on the left: your spec's goals first (the one you
+picked is marked), then your class's other specs, then every other class. Each class is a heading you click to open or
+close; yours starts open, and its specs are subheadings under it. Goals for any spec come last. The weights show and
+can be edited on the right. It opens
 on the goal you picked on Character and follows it when you pick another; picking one of your spec's goals here picks
 it on Character too. Avoid's weights show but are fixed.
 
@@ -467,10 +469,15 @@ it on Character too. Avoid's weights show but are fixed.
   gear caps you.
 - **Edit** a box and press Enter. Every ranking updates at once: top picks, tooltip ranks. Edited goals are marked, and
   **WAS** shows the default beside any weight you changed.
-- **Copy**, **Rename** and **Delete** (under the buttons): Copy makes your own goal from the one shown, with its
+- The buttons sit in two rows. **Share and copy this goal**: Export, Import, Copy, Rename, Delete. **Start over**:
+  Reset this goal, Start from EHP (or Threat), Restore all to defaults.
+- **Copy**, **Rename** and **Delete**: Copy makes your own goal from the one shown, with its
   weights, listed right after it for the same spec. Rename and Delete (click twice) work on your copies only; a spec
   that used a deleted copy goes back to the goal it came from.
-- **Reset to default** undoes your edits for the goal. **Start from EHP** (or Threat) copies another goal's weights in.
+- **Reset this goal** undoes your edits for the goal. **Start from EHP** (or Threat) copies another goal's weights in.
+- **Restore all to defaults** (click twice) puts every goal's weights back to default, your copies' too (they take
+  the weights of the goal they came from), and turns Drop weights at caps and Custom's best armor only back on. Your
+  copies stay.
 - **Export** gives a string to share:
   `LeonsAcademy:1:threat:Threat:st=0.15,hi=12,cr=8,ex=8,ex2=4,sp=1,hd=1,in=0.25,...`
 - **Import** takes that string, or a **Pawn** string: `( Pawn: v1: "Name": Stamina=1, HitRating=1.2, ... )`. Pawn's

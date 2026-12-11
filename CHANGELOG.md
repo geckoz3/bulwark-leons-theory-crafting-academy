@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.20 (2026-12-11)
+- **Stat weights is tidier.** The Goal list now starts with your spec's goals, with the one you picked marked, then
+  your class's other specs, then every other class. Each class is a heading in its class color that you click to open
+  or close: yours starts open and the others start closed, so the list is short. Specs are subheadings under their
+  class, and goals for any spec come last.
+- The left card's parts each sit under their own label (Goal, then Ranking, every goal), so the intro text no longer
+  runs into the Goal box.
+- The buttons are in two labelled rows: **Share and copy this goal** (Export, Import, Copy, Rename, Delete) and
+  **Start over** (Reset this goal, Start from EHP or Threat, Restore all to defaults).
+- **Restore all to defaults** is new: it puts every goal's weights back to default, turns Drop weights at caps and
+  Custom's best armor only back on, and keeps your copies. It asks twice, like Delete.
 ## 2.9.19 (2026-12-11)
 - **Fixed:** a gear set on Character's Sets row lost its pieces when they weren't on you. When a piece of a set is in
   your bank, the game's Equipment Manager can drop it from the set, so the set no longer held what you saved. Leon's
