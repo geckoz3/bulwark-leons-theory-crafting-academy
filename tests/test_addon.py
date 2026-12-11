@@ -1140,6 +1140,38 @@ check("Upgrade chain: a finished quest ticks its step", r[3] is True, str(r[3]))
 check("Upgrade chain: every step has a quest id, every part a shopping list", (r[4], r[5]) == (0, 0), str(r[4:6]))
 check("Dungeon sets: 11 other dungeon sets, every piece in the item data", (r[6], r[7]) == (11, 0), str(r[6:8]))
 
+# 4n. Auctionator: prices through its public API, an auction house search, nothing when it isn't loaded
+r = L.execute("""local NS = ...
+local S = Bulwark_DungeonSets
+local none = NS.ahPrice(14342) == nil
+local searched, caller
+Auctionator = {API = {v1 = {
+  GetAuctionPriceByItemID = function(c, id) caller = c; if id == 14342 then return 583000 end end,
+  GetAuctionAgeByItemID = function(c, id) return 2 end,
+  MultiSearchExact = function(c, terms) searched = terms end,
+}}}
+local price, age = NS.ahPrice(14342)
+local fmt = NS.money(583000) .. "|" .. NS.money(1250) .. "|" .. NS.money(7) .. "|" .. NS.money(20000)
+local closed = NS.ahCanSearch() == false
+AuctionHouseFrame = CreateFrame("Frame"); AuctionHouseFrame:Show()
+local ok = NS.ahSearch({"Mooncloth", "Dark Rune"})
+-- the chain page draws with prices, every part open
+NS.ui.open("chain")
+local c = NS.__dchain
+for _, p in ipairs(S.parts) do NS.DB().cfg.dsets.open["part" .. p.n] = true end
+local okDraw, e = pcall(c.draw)
+local ids = 0
+for _, p in ipairs(S.parts) do for _, it in ipairs(p.shop) do if it.id then ids = ids + 1 end end end
+Auctionator, AuctionHouseFrame = nil, nil
+NS.DB().cfg.dsets.open = {}
+return none, price, age, fmt, closed, ok, searched and #searched or 0, caller, okDraw, tostring(e), ids
+""", ns)
+check("Auctionator: no price when it isn't loaded", r[0] is True, str(r[0]))
+check("Auctionator: last scanned price and its age", (r[1], r[2], r[7]) == (583000, 2, "Leon's Academy"), str(r[1:3]) + str(r[7]))
+check("Auctionator: money reads 58g 30s, 12s 50c, 7c, 2g", r[3] == "58g 30s|12s 50c|7c|2g", r[3])
+check("Auctionator: search waits for the auction house, then sends the names", r[4] is True and r[5] is True and r[6] == 2, str(r[4:7]))
+check("Upgrade chain: shopping lists draw with prices; every buyable material has an item id", r[8] is True and r[10] == 21, str(r[8:]))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

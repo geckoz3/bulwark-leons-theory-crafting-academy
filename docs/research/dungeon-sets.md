@@ -58,4 +58,8 @@ Forever gives the Tier 0.5 pieces new ids (226772 to 227024), sold by Deliana in
 - Each chain step carries its quest ids (`ids`); `C_QuestLog.IsQuestFlaggedCompleted` ticks the step. Quest ids for
   A Portable Power Source (8925), A Shifty Merchant (8928), Anthion's Parting Words (8952) and Bodley's Unfortunate
   Fate (8960) are the original game's; a self-check reports how many steps the game reports done.
-- Each part's shopping list (`shop`) is our own summary of the materials and gold the guide lists for that part.
+- Each part's shopping list (`shop`: name, count, item id, note) and `gold` is our own summary of the materials and gold
+  the guide lists for that part, with the item ids from the guide's item links (checked 2026-12-11). Part 1's samples
+  have no id on the guide.
+- Prices: Auctionator's public API (`Auctionator.API.v1.GetAuctionPriceByItemID`, `GetAuctionAgeByItemID`,
+  `MultiSearchExact`), in `Integrations.lua`. Nothing of Auctionator's is copied or written to.

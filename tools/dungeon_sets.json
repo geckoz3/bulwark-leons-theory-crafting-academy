@@ -94,13 +94,13 @@
     "second": {"WARRIOR": ["relic", "isalien"], "ROGUE": ["relic", "isalien"], "PALADIN": ["remains", "mor"], "DRUID": ["remains", "mor"], "SHAMAN": ["remains", "mor"], "PRIEST": ["sword", "jarien"], "MAGE": ["sword", "jarien"], "HUNTER": ["ashes", "kormok"], "WARLOCK": ["ashes", "kormok"]}
   },
   "parts": [
-    {"n": 1, "shop": [["Winterspring Blood Samples (Alliance) or Silithus Venom Samples (Horde)", 15], ["Gold", 20]], "name": "Wrists", "level": "Level 58", "cost": "20 gold",
+    {"n": 1, "gold": 20, "shop": [{"n": "Winterspring Blood Sample (Alliance) or Silithus Venom Sample (Horde)", "c": 15, "note": "Quest drop"}], "name": "Wrists", "level": "Level 58", "cost": "20 gold",
      "needs": "Your Tier 0 bracers",
      "steps": [
        {"q": "An Earnest Proposition", "ids": [8906, 8914], "where": "Deliana (Ironforge) or Mokvar (Orgrimmar)",
         "do": "Alliance: bring 15 Winterspring Blood Samples, taken from Frostsabers and other beasts in Winterspring. Horde: bring 15 Silithus Venom Samples, taken from Stonelash scorpids, Sand Skitterers and Rock Stalkers in Silithus. Hand in your Tier 0 bracers with them."}
      ]},
-    {"n": 2, "shop": [["Delicate Arcanite Converter", 1], ["Greater Eternal Essence", 4], ["Stonescale Oil", 10], ["Volcanic Ash", 25], ["Fel Elemental Rod (40 gold, Vi'el in Winterspring)", 1], ["Gold for the Distiller", 40]], "name": "Belt and gloves", "cost": "80 gold",
+    {"n": 2, "gold": 80, "shop": [{"n": "Delicate Arcanite Converter", "c": 1, "id": 16006}, {"n": "Greater Eternal Essence", "c": 4, "id": 16203}, {"n": "Stonescale Oil", "c": 10, "id": 13423}, {"n": "Volcanic Ash", "c": 25, "id": 22338, "note": "Quest item, Burning Steppes"}, {"n": "Stable Ectoplasm", "c": 12, "id": 21935, "note": "Distiller, Eastern Plaguelands"}, {"n": "Frozen Ectoplasm", "c": 12, "id": 21936, "note": "Distiller, Winterspring"}, {"n": "Scorched Ectoplasm", "c": 12, "id": 21937, "note": "Distiller, Silithus"}, {"n": "Goblin Rocket Fuel", "c": 8, "id": 9061, "note": "The Distiller uses one per try; you start with 8"}, {"n": "Fel Elemental Rod", "c": 1, "id": 21939, "note": "40 gold, Vi'el in Winterspring"}], "name": "Belt and gloves", "cost": "80 gold",
      "needs": "Your Tier 0 belt and gloves; 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash",
      "unlocks": "3-piece bonus",
      "steps": [
@@ -112,7 +112,7 @@
        {"q": "Return to Deliana or Mokvar", "ids": [8977, 8978], "where": "Ironforge or Orgrimmar", "do": "Report back."},
        {"q": "Just Compensation", "ids": [8931, 8938], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 belt and gloves for the Tier 0.5 ones."}
      ]},
-    {"n": 3, "shop": [["Enchanted Leather", 20], ["Mooncloth", 3], ["Dark Iron Bar", 3], ["Cured Rugged Hide", 4], ["Dark Rune", 8], ["Large Brilliant Shard", 16], ["Ogre Warbeads", 25], ["Crescent Key (Pusillin, Dire Maul East)", 1]], "name": "Boots, legs and shoulders", "cost": "About 300 gold, mostly materials",
+    {"n": 3, "gold": 0, "shop": [{"n": "Enchanted Leather", "c": 20, "id": 12810}, {"n": "Mooncloth", "c": 3, "id": 14342}, {"n": "Dark Iron Bar", "c": 3, "id": 11371}, {"n": "Cured Rugged Hide", "c": 4, "id": 15407}, {"n": "Dark Rune", "c": 4, "id": 20520}, {"n": "Large Brilliant Shard", "c": 8, "id": 14344}, {"n": "Ogre Warbeads", "c": 25, "id": 21982, "note": "Quest item, Dire Maul"}, {"n": "Crescent Key", "c": 1, "id": 18249, "note": "Pusillin, Dire Maul East"}], "name": "Boots, legs and shoulders", "cost": "About 300 gold, mostly materials",
      "needs": "Honored with the Argent Dawn; your Tier 0 boots, legs and shoulders; 20 Enchanted Leather, 3 Mooncloth, 3 Dark Iron Bars, 4 Cured Rugged Hides, 4 Dark Runes, 8 Large Brilliant Shards",
      "unlocks": "6-piece bonus",
      "steps": [
@@ -125,7 +125,7 @@
        {"q": "The Challenge", "ids": [9015], "where": "Ring of Law, Blackrock Depths", "do": "Plant the Banner of Provocation before High Justice Grimstone appears (otherwise the normal arena starts and you have to reset the dungeon). Kill Theldren for the Top Piece of Lord Valthalak's Amulet and bring it to Anthion."},
        {"q": "Anthion's Parting Words", "ids": [8952], "where": "Deliana or Mokvar", "do": "Hand in your Tier 0 boots, legs and shoulders for the Tier 0.5 ones."}
      ]},
-    {"n": 4, "shop": [["Hallowed Brazier (120 gold, an Argent Quartermaster)", 1], ["Flask of Supreme Power", 1], ["Blackrock Bracers", 40], ["Bloodkelp", 20]], "name": "Helm and chest", "cost": "About 140 gold: the Hallowed Brazier (120) and a Flask of Supreme Power",
+    {"n": 4, "gold": 120, "shop": [{"n": "Hallowed Brazier", "c": 1, "id": 22014, "note": "120 gold, an Argent Dawn quartermaster"}, {"n": "Flask of Supreme Power", "c": 1, "id": 13512}, {"n": "Bloodkelp", "c": 20, "id": 22094, "note": "Quest item, Alcaz Island"}, {"n": "Blackrock Bracers", "c": 40, "id": 22138, "note": "Quest item, Blackrock Spire orcs"}], "name": "Helm and chest", "cost": "About 140 gold: the Hallowed Brazier (120) and a Flask of Supreme Power",
      "needs": "Honored with the Argent Dawn; your Tier 0 helm and chest; 1 Flask of Supreme Power; 40 Blackrock Bracers; 20 Bloodkelp",
      "steps": [
        {"q": "Bodley's Unfortunate Fate", "ids": [8960], "where": "Outside Blackrock Spire (32.2, 25.6)", "do": "Find Bodley's ghost. You need the Extra-Dimensional Ghost Revealer."},

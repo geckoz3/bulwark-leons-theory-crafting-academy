@@ -156,7 +156,7 @@ for p in F["parts"]:
             st["ids"] = s["ids"]  # the quest ids (Alliance, Horde, or each class's): the checklist ticks itself from them
         steps.append(st)
     parts.append({"n": p["n"], "name": p["name"], "cost": p.get("cost"), "needs": p.get("needs"), "level": p.get("level"),
-                  "shop": [{"n": n, "c": c} for n, c in p.get("shop", [])],
+                  "gold": p.get("gold") or None, "shop": p.get("shop", []),
                   "unlocks": p.get("unlocks"), "slots": [s for s in ORDER if F["slotPart"][s] == p["n"]], "steps": steps})
 
 KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil", "not",
