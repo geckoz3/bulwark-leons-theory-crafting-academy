@@ -16,7 +16,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "ItemDB.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "ItemDB.lua", "Enchanting.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -1270,7 +1270,7 @@ return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
 check("sidebar: the dungeon pages sit together after Farm", _sb[_sb.index("Farm"):_sb.index("Farm") + 6] == ["Farm", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Talents, Gear sets, Stat weights, Farm (2.9.16)", _sb[:5] == ["Character", "Talents", "Gear sets", "Stat weights", "Farm"], r[0])
+check("sidebar: Theory Crafter is Character, Enchanting, Talents, Gear sets, Stat weights, Farm (2.9.23)", _sb[:6] == ["Character", "Enchanting", "Talents", "Gear sets", "Stat weights", "Farm"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2688,6 +2688,89 @@ check("2.9.24 custom row: with no saved specs it says how to make one", r["noneS
 check("2.9.24 custom row: + New makes a saved spec that shows on the row, picked", r["shownN"] >= 1 and r["lastOn"] and r["noneHidden"], str(r["shownN"]))
 check("2.9.24 custom row: clicking the picked saved spec goes back to your active spec", r["backGame"])
 check("2.9.24 custom row: Spec, Custom and Weights rows stack without overlapping", r["stack"])
+
+# 2.9.25: the Enchanting page, under Character: each slot's enchant (live or planned) against the best for the goal;
+# a slot lists every enchant that fits, best first, and a click plans it; Best for every slot; what's still to get
+r = L.execute("""local NS = ...
+local errs = {}
+local rep = NS.report; NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local DB = NS.DB()
+local keepE, keepP = {}, {}
+for k, v in pairs(DB.ench) do keepE[k] = v end
+for k, v in pairs(DB.plan) do keepP[k] = v end
+local out = {}
+NS.W.pick("ehp")
+-- a chest you wear, with the best chest enchant on it; wrists with a worse one; hands with none
+local function pick(slot)
+  for k, v in pairs(Bulwark_Data.items) do
+    if v.s == slot and k:match("^%d+$") and #NS.enchantsFor(slot == "chest" and "chest" or slot, k) > 1 then return k end
+  end
+end
+local chest, wrist, hands = pick("chest"), pick("wrist"), pick("hands")
+local goal = NS.W.current()
+local cb = NS.enchChoices("chest", chest, goal)
+local wb = NS.enchChoices("wrist", wrist, goal)
+__equipped[5] = {chest, tostring(cb[1].id)}
+__equipped[9] = {wrist, tostring(wb[#wb].id)}
+__equipped[10] = {hands}
+NS.ui.open("enchants")
+local o = NS.enchantPage
+out.open = NS.ui.page("enchanting") ~= nil and NS.ui.page("enchanting"):IsShown() == true
+o.mode = "wear"; o.sel = nil; o.draw()
+out.states = o.states.chest.state .. "," .. o.states.wrist.state .. "," .. o.states.hands.state
+out.text = tostring(rawget(o.slots.chest.en, "text")) .. "|" .. tostring(rawget(o.slots.hands.en, "text"))
+-- a slot: every enchant that fits, best first; a click plans it
+o.slots.chest:GetScript("OnClick")(o.slots.chest)
+local sorted, n, first = true, 0, nil
+local prev
+for _, r in ipairs(o.rows) do
+  if r:IsShown() then
+    n = n + 1
+    local v = tonumber(rawget(r.v, "text"))
+    if prev and v and v > prev + 1e-9 then sorted = false end
+    prev = v
+    first = first or r
+  end
+end
+out.list = o.sel == "chest" and n == #NS.enchChoices("chest", DB.plan.chest or chest, goal) and sorted and rawget(first.n, "text"):find("Best") ~= nil
+DB.ench.chest = nil
+first:GetScript("OnClick")(first)
+out.planned = DB.ench.chest == NS.enchChoices("chest", DB.plan.chest or chest, goal)[1].id
+-- Plan what I have on copies the wrists' (worse) enchant; with none picked, it's on the to-get list only if it differs
+for k in pairs(DB.ench) do DB.ench[k] = nil end
+o.bCopy:GetScript("OnClick")(o.bCopy)
+out.copied = DB.ench.chest == cb[1].id and DB.ench.wrist == wb[#wb].id and DB.ench.hands == nil
+o.sel = nil; o.draw()
+out.nothing = o.toGet == 0
+-- Best for every slot: the planned wrist enchant is the best, still to get
+o.bBest:GetScript("OnClick")(o.bBest)
+o.sel = nil; o.draw()
+local g = NS.enchToGet(NS.equippedKeys())
+local found = false
+for _, list in pairs(g) do for _, x in ipairs(list) do if x.k == "wrist" then found = true end end end
+out.best = o.mode == "plan" and DB.ench.wrist == NS.enchChoices("wrist", DB.plan.wrist or wrist, goal)[1].id
+out.toget = found and o.toGet >= 1
+out.counts = o.counts and (o.counts.fits >= 1) or false
+-- leave it as we found it
+__equipped[5], __equipped[9], __equipped[10] = nil, nil, nil
+for k in pairs(DB.ench) do DB.ench[k] = nil end; for k, v in pairs(keepE) do DB.ench[k] = v end
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keepP) do DB.plan[k] = v end
+if NS.sim.on() then NS.sim.stop() end
+DB.sims = {}
+NS.report = rep
+NS.ui.open("char"); NS.ui.refresh()
+out.errs = #errs .. (errs[1] or "")
+return out
+""", ns)
+check("2.9.25 Enchanting: /lab enchants opens the page", r["open"])
+check("2.9.25 Enchanting: each slot is marked best, could be better or none", r["states"] == "best,ok,none", r["states"])
+check("2.9.25 Enchanting: each slot names its enchant, or says it has none", "no enchant" in r["text"] and not r["text"].startswith("|cffff6b7fno"), r["text"])
+check("2.9.25 Enchanting: a slot lists every enchant that fits, best first", r["list"])
+check("2.9.25 Enchanting: clicking an enchant plans it", r["planned"])
+check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear", r["copied"])
+check("2.9.25 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
+check("2.9.25 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
+check("2.9.25 Enchanting: no errors", r["errs"] == "0", r["errs"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

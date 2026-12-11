@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.25 (2026-12-11)
+- **Enchanting** is a new page in the sidebar, right under Character (`/lab enchants`). It's laid out like Character,
+  your model with every slot around it, with **Equipped** and **Theory**, but each slot shows its enchant: the one on
+  it now, read from the game, or the one you planned.
+- Each slot is marked against the best enchant for your goal: green when it has the best, gold when a better one fits,
+  red when it can be enchanted and has none. The weapons' enchants sit under the doll, and the doll counts how many
+  slots are enchanted.
+- **Click a slot** for every enchant that fits it, best for your goal first, with its stats, where it comes from and
+  its score. Click one to plan it, or **No enchant** to clear the slot's plan.
+- **With no slot picked**, the right side lists each slot's enchant now and planned, then **To get**: the planned
+  enchants you don't have on yet, grouped by where they come from.
+- **Best for every slot** plans the best enchant everywhere, and **Plan what I have on** copies the enchants you wear
+  into your plan.
+- The game needs a full restart, not just a reload, to load the new page.
+
 ## 2.9.24 (2026-12-11)
 - **Spec on Character**: Auto is now a checkbox on the Spec line instead of a button, and your class's three trees
   fill the row. Ticked, the tree with the most talent points is your spec (it shows in gold). Clicking a tree picks it
