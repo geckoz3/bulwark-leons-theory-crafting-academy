@@ -1054,7 +1054,7 @@ check("Set view and its button are gone (Theory and Equip theory in their place)
 check("Sim: the toggle turns it on and shows the theory", r["on"])
 check("Sim: Best fills the theory with the goal's BiS", r["bestHead"], str(r["name"]))
 check("2.9.21: while Sim is on, the stat sheet's tiles show the change against what you wear", r["tiles"].count("|c") >= 2 and "|cff4fd16a+" in r["tiles"], r["tiles"])
-check("2.9.21: while Sim is on, the stat sheet's subtitle names the sim", "simming" in r["sub"].lower() and r["name"].lower() in r["sub"].lower(), r["sub"])
+check("2.9.21: while Sim is on, the stat sheet's subtitle names the sim", "sim: " in r["sub"].lower() and r["name"].lower() in r["sub"].lower(), r["sub"])
 check("2.9.21: while Sim is on, the Attributes rows show the sim's change", r["attr"] >= 1, str(r["attr"]))
 check("Sim: the Character strip shows the gain or loss under each number", r["strip"].count("|c") >= 3, r["strip"])
 check("Sim: hovering the strip lists every number the sim changes", r["tip"] >= 3, str(r["tip"]))
@@ -1859,6 +1859,31 @@ return #errs, errs[1] or "", pal, all, mage
 check("Other dungeon sets: every class draws, with and without every set", r[0] == 0, str(r[1]))
 check("Other dungeon sets: a Paladin sees fewer than every set; every set is 11", 0 < r[2] < 11 and r[3] == 11, str(r[2:4]))
 check("Other dungeon sets: a Mage sees the cloth sets", r[4] >= 3, str(r[4]))
+
+# review fixes (2.9.26): enchant states for useless enchants, the legend's squares, the theme name's width
+r = L.execute("""local NS = ...
+local DB = NS.DB()
+-- a slot whose every enchant scores 0 for the goal: not "none" (red)
+local oldScore = NS.W.score
+NS.W.score = function() return 0 end
+local st = NS.enchSlotState("neck", "plan", NS.W.current(), {}, {})
+NS.W.score = oldScore
+local hadPlan = DB.plan.neck
+DB.plan.neck = DB.plan.neck or "18723"
+NS.W.score = function() return 0 end
+local st2 = NS.enchSlotState("neck", "plan", NS.W.current(), {}, {})
+NS.W.score = oldScore
+DB.plan.neck = hadPlan
+local HB = NS.__headBar
+DB.cfg.theme = "scourge"; HB.show()
+local w = HB.name:GetWidth()
+DB.cfg.theme = nil; HB.show()
+return st.state, st2.state, w
+""", ns)
+check("Enchanting: a slot whose enchants add nothing for the goal isn't marked as missing one", r[1] != "none" and r[0] != "none", str(r[0:2]))
+check("Header: the theme name's button grows to fit Forsaken (Undead paladin)", r[2] > 100, str(r[2]))
+legend_src = open(os.path.join(ADDON, "Enchanting.lua"), encoding="utf-8").read()
+check("Enchanting: the legend's squares are textures, not a glyph the game font lacks", "WHITE8X8" in legend_src and 'GREEN .. "\u25a0' not in legend_src)
 
 # 4n. Auctionator: prices through its public API, an auction house search, nothing when it isn't loaded
 r = L.execute("""local NS = ...

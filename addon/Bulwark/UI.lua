@@ -469,6 +469,9 @@ do
     local t = NS.THEMES[idx()]
     HB.name:SetLabel(t[2])
     HB.name.t:SetTextColor(t[3][1], t[3][2], t[3][3])
+    -- the button fits the theme's name ("Forsaken (Undead paladin)" ran over the arrows at a fixed 100)
+    local tw = HB.name.t.GetStringWidth and HB.name.t:GetStringWidth()
+    HB.name:SetWidth(math.max(100, math.min(200, (type(tw) == "number" and tw or #t[2] * 6) + 16)))
     HB.changed = t[1] ~= TH[1]
     HB.reload:SetOn(HB.changed)
     HB.reload:SetLabel(HB.changed and "Reload to apply" or "Reload UI")

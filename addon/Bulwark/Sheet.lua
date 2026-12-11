@@ -482,6 +482,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(58)
   local tt = K.text(f, 22, C.text, "", K.TITLEFONT); tt:SetPoint("TOPLEFT", 16, -10); tt:SetText(opts.title or "Stat sheet")
   local st = K.text(f, 10, C.mute); st:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 1, -2)
+  st:SetPoint("RIGHT", f, "RIGHT", -16, 0); st:SetJustifyH("LEFT"); st:SetWordWrap(false)
   if opts.onClose then
     local xb = CreateFrame("Button", nil, f)
     xb:SetSize(24, 24); xb:SetPoint("TOPRIGHT", -10, -10)
@@ -1584,7 +1585,13 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local cname = (#mineRows > 0 and "Other " or "") .. ((o.rawClass and NS.CLASSLABEL and NS.CLASSLABEL[o.rawClass]) or o.rawClass or "")
     for _, sr in ipairs(classRows) do
       if sr[1] == "run" then addRun(sr[2], cname .. " raw run: " .. runName(sr[2]))
-      else addPresets(sr[2], cname .. " shipped weights: " .. sr[2].spec) end
+      else
+        -- a set from another class's sim that this class's goals borrow (Druid healing uses priest/healer)
+        local owner = tostring(sr[2].spec or ""):match("^(%a+)/")
+        local mine = owner and o.rawClass and owner:upper() == o.rawClass
+        addPresets(sr[2], cname .. " shipped weights: " .. sr[2].spec .. ((owner and not mine) and
+          (" (borrowed from " .. owner:sub(1, 1):upper() .. owner:sub(2) .. ")") or ""))
+      end
     end
     local loose = {}
     for _, sr in ipairs(srcs) do if not shown[sr] and #(sr[2].goals or {}) == 0 then table.insert(loose, sr) end end
@@ -1593,7 +1600,10 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       else addPresets(sr[2], "Shipped weights no goal uses: " .. sr[2].spec) end
     end
     table.insert(spec, {"sec", "Ratings, source and licence"})
-    for _, r in ipairs(SM.ratings or {}) do table.insert(spec, {"row", (r[1]:gsub("RatingPer.*", "")), "rating per 1% (Defense: per point)", g2(r[2])}) end
+    for _, r in ipairs(SM.ratings or {}) do
+      local nm = (r[1]:gsub("RatingPer.*", ""))
+      table.insert(spec, {"row", nm, nm == "Defense" and "rating per Defense point" or "rating per 1%", g2(r[2])})
+    end
     if SM.noWeights and #SM.noWeights > 0 then table.insert(spec, {"note", "Specs WoWSims sims but ships no weights for (you run Stat Weights yourself): " .. table.concat(SM.noWeights, ", ") .. "."}) end
     if SM.unread and #SM.unread > 0 then table.insert(spec, {"note", "Shipped but not read into our snapshot yet: " .. table.concat(SM.unread, ", ") .. "."}) end
     table.insert(spec, {"note", "Data: " .. (SM.licence or "WoWSims Forever, MIT License") .. ". Snapshot checked " .. (SM.checked or "?") .. " at commit " .. (SM.commit or "?") .. "."})
@@ -1639,7 +1649,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       -- (2.9.21) while Sim is on: each tile shows the sim'd number, and its change against what you wear beside it
       SIM.w, SIM.s = simPair()
       local simName = SIM.w and NS.sim.name and NS.sim.name() or nil
-      st:SetText(string.upper((simName and ("simming " .. simName .. " · change against what you wear")
+      st:SetText(string.upper((simName and ("sim: " .. simName)
         or (t.stale and "some numbers hidden in combat: last reading" or "live from the game")) .. " · vs level " .. x.boss .. " boss"))
       local fP2 = function(v) return f1(v) .. "%" end
       local fN = function(v) return n0(v) or tostring(math.floor(v + 0.5)) end

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.26 (2026-12-11)
+- **Fixed:** the header's theme name ran over its < and > buttons for long names like Forsaken (Undead paladin). The
+  name's button now grows to fit (`HB.show` in `UI.lua` kept it at 100 wide).
+- **Fixed:** the stat sheet's subtitle ran off the panel while simming. It now reads "Sim: Best for 440 Def · vs level
+  63 boss" and is cut short inside the panel if it's still too long.
+- **Fixed:** Enchanting marked a slot red (no enchant) and named a "best" enchant even when nothing that fits adds
+  anything for your goal, such as a spell power necklace for a tank. Those slots are no longer red and show no "best".
+- **Fixed:** the squares in Enchanting's legend (best, a better one fits, none) showed as empty boxes; they're coloured
+  squares now (the game font has no "■").
+- **WoWSims data:** each row under Ratings says what it counts ("rating per 1%", or "per Defense point" for Defense),
+  and a weight set borrowed from another class says so, such as Druid's "priest/healer (borrowed from Priest)".
 ## 2.9.25 (2026-12-11)
 - **Enchanting** is a new page in the sidebar, right under Character (`/lab enchants`). It's laid out like Character,
   your model with every slot around it, with **Equipped** and **Theory**, but each slot shows its enchant: the one on
