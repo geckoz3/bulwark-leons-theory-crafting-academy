@@ -7,6 +7,8 @@ Every change to Leon's Academy goes through a pull request with a detailed descr
         runs both test suites (stops on a failure), commits everything on a new branch, pushes it, opens the pull
         request (your body + an automatic section: tests, files, whether the game needs a restart), squash-merges it,
         deletes the branch, puts you back on an up-to-date main, and prints the addon files the merge changed.
+        --open-only stops after opening the pull request (for when the player merges it themselves), and
+        --message takes the commit message from a file (default: the title).
 
     python tools/ship.py install --listing listing.json [--files a.lua b.lua | --all]
         copies addon files to /mnt/user-data/outputs/ship/ and prints the device_commit_files payload: each file's
@@ -70,7 +72,8 @@ def cmd_pr(a):
     run("git", "add", "-A")
     if not run("git", "status", "--porcelain"):
         sys.exit("nothing to commit")
-    run("git", "commit", "-q", "-m", a.title)
+    msg = open(a.message, encoding="utf-8").read() if a.message else a.title
+    run("git", "commit", "-q", "-m", msg)
     files = run("git", "diff", "--name-only", base, "HEAD").splitlines()
     addon = [f[len("addon/Bulwark/"):] for f in files if f.startswith("addon/Bulwark/")]
     # A restart is only for what the game reads at startup: files added, removed or renamed, or a TOC change other than
@@ -84,10 +87,17 @@ def cmd_pr(a):
     auto = ["", "## Checks", *t, "", "## Files", *[f"- `{f}`" for f in files], "",
             "## In game", ("No addon files changed: nothing to do in game." if not addon else
                            "Full game restart needed (a file was added, removed or renamed, or the TOC's file list or settings changed)." if restart else "`/reload` is enough."),
-            "", "_Opened and merged by Claude through tools/ship.py._"]
+            "", "_Opened by Claude through tools/ship.py; the player merges it._" if a.open_only else
+            "_Opened and merged by Claude through tools/ship.py._"]
     run("git", "push", "-q", "-f", "-u", "origin", a.branch)
     pr = gh("POST", "pulls", title=a.title, head=a.branch, base="main", body=body + "\n" + "\n".join(auto))
     num = pr["number"]
+    if a.open_only:
+        run("git", "checkout", "-q", "main")
+        json.dump({"files": addon, "restart": restart, "pr": num, "sha": None}, open(LAST, "w"))
+        print(json.dumps({"pr": num, "url": pr.get("html_url"), "merged": False, "branch": a.branch,
+                          "addonFiles": addon, "restart": restart}, indent=1))
+        return
     m = gh("PUT", f"pulls/{num}/merge", merge_method="squash", commit_title=f"{a.title} (#{num})")
     run("git", "push", "-q", "origin", "--delete", a.branch, check=False)
     run("git", "checkout", "-q", "main")
@@ -136,6 +146,8 @@ s = sub.add_parser("pr")
 s.add_argument("--branch", required=True)
 s.add_argument("--title", required=True)
 s.add_argument("--body", help="markdown file with the description")
+s.add_argument("--message", help="file with the commit message (default: the title)")
+s.add_argument("--open-only", action="store_true", help="open the pull request but don't merge it")
 s.set_defaults(fn=cmd_pr)
 s = sub.add_parser("install")
 s.add_argument("--listing", help="device_list_dir JSON of the AddOns/Bulwark folder (recursive)")
