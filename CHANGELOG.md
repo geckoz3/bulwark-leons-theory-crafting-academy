@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.13 (2026-12-11)
+- **The title's subtitle** now names the sidebar's headers in their order: Theory Crafter · Bulwark · Tools, in place
+  of "Bulwark - Theory Crafting". It reads them from the sidebar, so if a header is renamed or added, the subtitle
+  follows.
+
 ## 2.9.12 (2026-12-11)
 - **Raids** is a new page at the end of the Bulwark section of the sidebar, for the three raids that opened December 9:
   Hyjal Summit, The Barrow Deeps and Onyxia's Lair. `/lab raids` opens it too.

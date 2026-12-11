@@ -242,6 +242,7 @@ title:SetText(NS.BRAND.name)
 local sub = text(head, 12, C.mute)
 sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 4, -1)
 sub:SetText(NS.BRAND.sub)
+NS.__titleSub = sub
 local close = CreateFrame("Button", nil, head)
 close:SetSize(28, 28)
 close:SetPoint("TOPRIGHT", -10, -10)
@@ -1610,6 +1611,8 @@ end
 local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
 navLayout()
+-- the subtitle names the sidebar's headers, in their order
+sub:SetText(NS.brandSub())
 local CW = (MW - 28) / 3
 local function section(x, ttl, note, page)
   local c = card(page or P4, CW, MH)
