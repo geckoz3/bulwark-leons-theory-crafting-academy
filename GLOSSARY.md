@@ -11,6 +11,7 @@
 | **Goal** | What the optimiser gears for, per spec: Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Set view** | Character's third view: an item set's pieces in their slots over what you wear, owned or not. |
 | **BiS list** | Your goal's best item per slot (Character, Top picks / BiS list): the selected slot, or every slot when none is selected. OneForAll's pick shows in blue only for a goal with a matching OneForAll list (`oneForAll` in `goals.json`). |
+| **WoWSims data** | The Tools page with every raw WoWSims number and the math from it to each goal's weights (`tools/sims_math.py`, `docs/research/wowsims-math.md`). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
 | **Game spec** | Primary or Secondary: your two talent specs in the game, read from their configs (`NS.specList`, ids `g1`, `g2`). Read-only in Leon's Academy. |
 | **Saved spec** | A spec planned on paper (`DB.specs`, ids `s1`...): its own talent ranks and its own gear. Replaces the old talent plan (`DB.talentPlan`, turned into a saved spec called My plan). |

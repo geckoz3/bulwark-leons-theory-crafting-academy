@@ -301,11 +301,12 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if c.s.SetMaxLines then c.s:SetMaxLines(2) end
     tiles[i] = c
   end
-  local list = K.scroller(f, W0 - 16, opts.sims and (H0 - 70) or (H0 - 196))
-  list:SetPoint("TOPLEFT", 10, opts.sims and -66 or -192)
+  local bare = opts.sims or opts.raw
+  local list = K.scroller(f, W0 - 16, bare and (H0 - 70) or (H0 - 196))
+  list:SetPoint("TOPLEFT", 10, bare and -66 or -192)
   -- a sheet whose height changes (the character screen's) lets its list follow the bottom edge
   if opts.fill then list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -6, 8) end
-  if opts.sims then
+  if bare then
     for _, b in pairs(tabBtns) do b:Hide() end
     for _, b in pairs(roleBtns) do b:Hide() end
     sa:Hide()
@@ -397,6 +398,15 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return n
   end
   function MAKE.btn() return K.button(body, "", 110, 22) end
+  -- a table row: a label, then columns left to right (widths, right-aligned unless the width is negative)
+  function MAKE.cols()
+    local r = CreateFrame("Frame", nil, body); r:SetSize(SR, 20)
+    r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+    r.l = K.text(r, 12, C.text); r.l:SetPoint("LEFT", 4, 0)
+    r.c = {}
+    for i = 1, 7 do r.c[i] = K.text(r, 11, C.text); r.c[i]:SetWordWrap(false) end
+    return r
+  end
 
   -- one layout pass: a list of entries, stacked top to bottom
   local function layout(spec)
@@ -491,6 +501,29 @@ function NS.makeSheet(K, parent, W0, H0, opts)
           x = x + 114
         end
         y = y + 28
+      elseif k == "cols" then
+        local r = get("cols", MAKE.cols)
+        local LW, ws, cs = e[5] or 150, e[4] or {}, e[6] or {}
+        r.l:SetWidth(LW - 6); r.l:SetJustifyH("LEFT"); r.l:SetText(e[2] or "")
+        local hc = e[7] and C.mute or C.text
+        r.l:SetTextColor(hc[1], hc[2], hc[3])
+        r.bg:SetShown(not e[7])
+        local x = LW
+        for i = 1, 7 do
+          local fs, v = r.c[i], e[3][i]
+          if v ~= nil and v ~= false then
+            local w = ws[i] or 64
+            fs:ClearAllPoints(); fs:Show()
+            fs:SetWidth(math.abs(w) - 6); fs:SetJustifyH(w < 0 and "LEFT" or "RIGHT")
+            fs:SetPoint("LEFT", r, "LEFT", x, 0)
+            fs:SetText(tostring(v))
+            local c = cs[i] or hc; fs:SetTextColor(c[1], c[2], c[3])
+            x = x + math.abs(w)
+          else
+            fs:Hide()
+          end
+        end
+        r:SetPoint("TOPLEFT", 0, -y); y = y + 21
       elseif k == "gap" then
         y = y + (e[2] or 8)
       end
@@ -890,10 +923,92 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return spec
   end
 
+  -- the WoWSims data page (Tools): every raw number and the math from it to each goal's weights (tools/sims_math.py)
+  local VERDICT = {same = {"same", C.gold}, differs = {"differs", {1, 0.42, 0.5}}, own = {"own", C.mute}, unused = {"not used", C.mute}}
+  function TAB.raw()
+    local SM = NS.D.sims or {}
+    local DB = NS.DB()
+    local maths, byGoal = SM.math or {}, {}
+    for _, m in ipairs(maths) do byGoal[m.goal] = m end
+    local cur = NS.W.current()
+    if o.rawFor ~= cur then o.rawGoal, o.rawFor = nil, cur end  -- follow the goal you pick elsewhere
+    local pick = o.rawGoal or cur
+    if not byGoal[pick] then pick = maths[1] and maths[1].goal end
+    o.rawGoal = pick
+    local shorts = {}
+    for _, m in ipairs(maths) do local G = NS.D.goals[m.goal]; local sh = G and G.short or m.goal; shorts[sh] = (shorts[sh] or 0) + 1 end
+    local spec = {{"note", "Every number WoWSims Forever gave us, and the math from it to each goal's default weights. Pick a goal to see its math. Units: hit, crit, expertise, dodge, parry and block per 1%; the rest per point."}}
+    local row = {}
+    for _, m in ipairs(maths) do
+      local G = NS.D.goals[m.goal]
+      local label = G and G.short or m.goal
+      if shorts[label] > 1 and G then label = G.name:match("%((.-)%)") or G.name end
+      table.insert(row, {label, function() o.rawGoal = m.goal; o.draw() end, m.goal == pick})
+      if #row == 6 then table.insert(spec, {"btns", row}); row = {} end
+    end
+    if #row > 0 then table.insert(spec, {"btns", row}) end
+    local m = byGoal[pick]
+    if m then
+      local G = NS.D.goals[m.goal] or {}
+      table.insert(spec, {"sec", "How " .. (G.name or m.goal) .. " is worked out"})
+      table.insert(spec, {"note", "|cff8cc8ffSource|r  " .. m.source .. "."})
+      if m.recipe ~= "" then table.insert(spec, {"note", "|cff8cc8ffMath|r  " .. m.recipe .. "."}) end
+      local WS = {-300, 78, 78, -96}
+      table.insert(spec, {"cols", "STAT", {"RAW", "WORKED OUT", "GOAL SHIPS", ""}, WS, 150, nil, true})
+      local why, seen = {}, {}
+      for _, r in ipairs(m.rows) do
+        local vd = VERDICT[r[5]] or VERDICT.own
+        table.insert(spec, {"cols", r[1], {r[2] ~= "" and r[2] or "-", r[3], r[4], vd[1]}, WS, 150, {C.mute, C.text, vd[2], vd[2]}})
+        if r[6] ~= "" and not seen[r[6]] then seen[r[6]] = true; table.insert(why, r[1] .. ": " .. r[6]) end
+      end
+      if #why > 0 then table.insert(spec, {"note", "|cffffd35aWhy some differ|r  " .. table.concat(why, ". ") .. "."}) end
+      table.insert(spec, {"note", NS.W.edited(m.goal) and "|cffffd35aYou've edited this goal's weights|r: the ones you use are on the Stat weights page; these are the defaults." or "These are the weights the goal ships; edit yours on the Stat weights page."})
+    end
+    for _, run in ipairs(SM.runs or {}) do
+      table.insert(spec, {"sec", "Raw run: " .. run.file:gsub("%.json$", "") .. " (" .. run.date .. ")"})
+      local refs = {}
+      for _, rf in ipairs(run.references or {}) do table.insert(refs, rf[1] .. " per " .. rf[2]) end
+      table.insert(spec, {"note", run.run .. ", WoWSims " .. run.wowsims .. ". " .. table.concat(refs, "; ") .. ". " .. run.units})
+      local ws = {}
+      for i = 1, #run.columns do ws[i] = 84 end
+      table.insert(spec, {"cols", "STAT", run.columns, ws, 190, nil, true})
+      for _, r in ipairs(run.stats) do
+        local v, cs = {}, {}
+        for i = 2, #r do v[i - 1] = g2(r[i]); cs[i - 1] = r[i] < 0 and VERDICT.differs[2] or C.text end
+        table.insert(spec, {"cols", r[1], v, ws, 190, cs})
+      end
+      table.insert(spec, {"note", "Not measured: " .. table.concat(run.notMeasured or {}, ", ") .. ". " .. (run.stdev or "")})
+    end
+    for _, ps in ipairs(SM.allPresets or {}) do
+      table.insert(spec, {"sec", "Shipped weights: " .. ps.spec})
+      local ws = {}
+      for i = 1, #ps.names do ws[i] = 110 end
+      table.insert(spec, {"cols", "PER RATING POINT", ps.names, ws, 190, nil, true})
+      for _, r in ipairs(ps.stats) do
+        local v = {}
+        for i = 2, #r do v[i - 1] = r[i] and g2(r[i]) or "-" end
+        table.insert(spec, {"cols", r[1], v, ws, 190})
+      end
+    end
+    table.insert(spec, {"sec", "Ratings, source and licence"})
+    for _, r in ipairs(SM.ratings or {}) do table.insert(spec, {"row", (r[1]:gsub("RatingPer.*", "")), "rating per 1% (Defense: per point)", g2(r[2])}) end
+    if SM.noWeights and #SM.noWeights > 0 then table.insert(spec, {"note", "Specs WoWSims sims but ships no weights for (you run Stat Weights yourself): " .. table.concat(SM.noWeights, ", ") .. "."}) end
+    if SM.unread and #SM.unread > 0 then table.insert(spec, {"note", "Shipped but not read into our snapshot yet: " .. table.concat(SM.unread, ", ") .. "."}) end
+    table.insert(spec, {"note", "Data: " .. (SM.licence or "WoWSims Forever, MIT License") .. ". Snapshot checked " .. (SM.checked or "?") .. " at commit " .. (SM.commit or "?") .. "."})
+    table.insert(spec, {"note", "Think a number is wrong? Sim it yourself at wowsims.com/forever (Stat Weights) with the settings above and compare. The same tables are in the project's docs/research/wowsims-math.md; open an issue on GitHub with your settings."})
+    return spec
+  end
+
   -- ---------------------------------------------------------------- draw
   function o.draw()
     if not f:IsShown() then return end
     local DB = NS.DB()
+    if opts.raw then
+      st:SetText(string.upper("Raw numbers and the math behind each goal"))
+      local ok, err = pcall(function() layout(TAB.raw()) end)
+      if not ok and NS.report then NS.report("the WoWSims data page", err) end
+      return
+    end
     if opts.sims then
       st:SetText(string.upper("WoWSims Forever data behind your goals"))
       local ok, err = pcall(function() layout(TAB.sims()) end)

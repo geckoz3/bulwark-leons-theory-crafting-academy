@@ -255,6 +255,16 @@ Equip your plan from your bags, or make what you wear your new plan. `/lab gear`
 Boss level, Precision, tooltips, the small Defense panel, the minimap button, item comparison, the stat sheet beside the
 character screen, and the theme. See [Settings](#settings).
 
+### WoWSims data
+
+**WoWSims data** under Tools shows every raw number behind the weights, so you can check the math or challenge it: pick
+a goal to see each stat's raw sim value, how it's worked out (for EHP, the TMI column divided by Stamina's TMI; for
+Threat, TPS divided by spell damage's TPS plus that; for Retribution, the shipped weight per rating point times the
+rating per 1%), what the goal ships, and whether they match. Below that: the whole Protection run (DPS, TPS, DTPS, TMI,
+Death), every spec's shipped WoWSims weights, the rating table, and the source and licence. The same tables are in
+[`docs/research/wowsims-math.md`](docs/research/wowsims-math.md). To challenge a number, sim it at wowsims.com/forever
+(Stat Weights) with the settings shown and open an issue. `/lab sims` opens it.
+
 ### The SIMS tab
 
 The **SIMS** tab under STATS on the window's edge: where your goal's weights come from (and each weight per 1% and per
@@ -414,6 +424,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab farm` | Open Farm |
 | `/lab dungeons` (or `loot`) | Open Dungeons |
 | `/lab weights` | Open Stat weights |
+| `/lab sims` | Open WoWSims data (the raw sim numbers and the math) |
 | `/lab gear` (or `sync`), `/lab settings` | Open Gear, or Settings |
 | `/lab spec auto` or `1`-`3` | Your spec: from your talent points, or one of your class's trees (left to right) |
 | `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |

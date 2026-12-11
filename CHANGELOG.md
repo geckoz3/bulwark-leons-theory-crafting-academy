@@ -4,6 +4,12 @@
 - **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,
   ranked for your goal, Plan and Have. Filters: Usable by me, Goal picks; Farm adds an item to your farm list.
   New file `Dungeons.lua`: restart the game (not just /reload) after updating.
+- **WoWSims data** page under Tools (`/lab sims`): every raw number WoWSims Forever gave us and the math from it
+  to each goal's default weights, stat by stat (raw, worked out, what the goal ships, same / differs / own and why),
+  the full Protection run (DPS, TPS, DTPS, TMI, Death), every spec's shipped weights, the rating table and the licence.
+- The same tables are in `docs/research/wowsims-math.md`, written by `tools/build_addon_data.py` from the same code
+  (`tools/sims_math.py`), so the page and the file always match. Goals built from a run say how in `goals.json` (`"sim"`).
+- WoWSims Forever's MIT notice ships with its data (`docs/research/snapshots/WOWSIMS-LICENSE.txt`).
 - Character screen (WoW: Forever): the stat sheet now finds Forever's stats list (it looked for a retail pane that
   Forever doesn't have). It covers the list on the Character tab and sits beside the window on Equipment and Titles,
   or when the right pane is folded. If it can't dock, the chat says why instead of failing silently.

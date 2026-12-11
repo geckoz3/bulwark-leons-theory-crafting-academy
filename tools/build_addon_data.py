@@ -291,6 +291,34 @@ if os.path.exists(snap_p):
             presets.append({"spec": spec, "name": name, "stats": [[k.replace("PseudoStat", "").replace("Stat", ""), round(v, 2)] for k, v in w.items()]})
     sims["presets"] = presets
     sims["noWeights"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("page") and not e.get("presets")]
+    # the WoWSims data page (Tools): every number, and the math from it to each goal (tools/sims_math.py)
+    import sims_math
+    maths = sims_math.all_math(GJ["goals"], GJ["order"], snap)
+    sims["math"] = [{"goal": m["goal"], "kind": m["kind"], "recipe": m["recipe"], "source": m["source"],
+                     "rows": [[r["stat"], r["raw"], sims_math.num(r["derived"]), sims_math.num(r["ships"]), r["verdict"], r["why"]] for r in m["rows"]]}
+                    for m in maths]
+    runs = []
+    for name in sorted({G["sim"]["run"] for G in GJ["goals"].values() if G.get("sim")}):
+        runs.append((name, sims_math.load_run(name)))
+    sims["runs"] = [{"file": n, "date": r["date"], "run": r["run"], "wowsims": r["wowsims"], "columns": r["columns"],
+                     "references": [[k, v] for k, v in r["references"].items()], "units": r["units"],
+                     "notMeasured": r.get("notMeasured", []), "stdev": r.get("stdev_note", ""),
+                     "stats": [[k] + [round(x, 2) for x in v] for k, v in r["ep"].items()]} for n, r in runs]
+    allp = []
+    for spec, e in sorted(snap.get("specs", {}).items()):
+        ps = {n: w for n, w in e.get("presets", {}).items() if w}
+        if not ps:
+            continue
+        stats = []
+        for w in ps.values():
+            stats += [k for k in w if k not in stats]
+        allp.append({"spec": spec, "names": list(ps),
+                     "stats": [[k.replace("PseudoStat", "").replace("Stat", "")] + [round(ps[n][k], 2) if k in ps[n] else False for n in ps] for k in stats]})
+    sims["allPresets"] = allp
+    sims["unread"] = [k for k, e in sorted(snap.get("specs", {}).items()) if e.get("presets") and not any(e["presets"].values())]
+    sims["licence"] = "WoWSims Forever (github.com/wowsims/forever), MIT License, Copyright (c) 2022 wowsims team"
+    md = sims_math.markdown(maths, runs, snap)
+    open(os.path.join(HERE, "..", "docs", "research", "wowsims-math.md"), "w").write(md)
 lines.append("Bulwark_Data.sims = " + lua_val(sims))
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

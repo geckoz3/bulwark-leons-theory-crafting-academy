@@ -9,6 +9,8 @@ recheck it. Start with [`stat-weights.md`](stat-weights.md) (verdicts, sources, 
 | `stat-weights.md` | The summary: verdicts, sources and licences, why weights differ, expertise units, **corrections log** |
 | `references.md` | Every source, what we take from it, and whether it's default, cross-check, live or reference only |
 | `sources.json` | The same sources with URL, licence and date last checked (the recheck script reads it) |
+| `wowsims-math.md` | Generated: every raw WoWSims number and the math to each goal's weights (the addon's WoWSims data page) |
+| `snapshots/WOWSIMS-LICENSE.txt` | WoWSims Forever's MIT notice, kept with its data |
 | `snapshots/wowsims.json` | What WoWSims Forever said at the last check: commit, rating constants, every spec's shipped weights (MIT) |
 | `local/` (git-ignored) | Other tools' values you copy in for `--compare`; never committed |
 

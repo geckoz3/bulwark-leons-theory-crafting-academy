@@ -6,6 +6,13 @@
   "DPS/TPS": "Strength = 1",
   "DTPS/TMI/Death": "Armor = 1"
  },
+ "columns": [
+  "DPS",
+  "TPS",
+  "DTPS",
+  "TMI",
+  "Death"
+ ],
  "units": "hit, crit, haste, expertise, dodge, parry, block per 1%; the rest per point. Hit and expertise measured +1% above the set's value only; others +/-.",
  "notMeasured": [
   "Intellect",
