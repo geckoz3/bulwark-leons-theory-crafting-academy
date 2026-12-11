@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.9.5 (2026-12-11)
+- **Sim** on Character: a toggle at the start of the sets line. On, your theory (the plan) is the best gear for your
+  goal by your weights, every slot, and it fills again when you pick another goal. The Farm page follows whatever sim
+  is on, and its heading names it.
+- **Custom sims**: picking an item in Top picks or the BiS list turns Sim on and keeps your picks in a custom sim
+  (Custom 1, Custom 2...) on the sets line. Further picks and enchants go into the same sim. Click one to sim it again;
+  right-click to rename it; Shift-right-click to delete it.
+- **Gains and losses on the stat sheet**: while simming, each headline tile shows what the sim's gear gains (green)
+  or loses (red) against what you wear, beside the number (avoidance, effective health and Defense for a tank; the
+  matching numbers for melee, casters and healers). The sheet's status line names the sim.
+- **Theory**: Character's Plan view is now Theory, and Equip plan is Equip theory.
+- The **Set** view is gone (its button, the set picker and Plan this set).
+- **Sim** replaces each top-picks and BiS row's **Farm** button: it puts that item in your sim (a custom sim when you
+  pick), so the Farm page farms it too. The row reads **In sim** once your sim has it. (Stars from the Dungeons page
+  still count for Farm.)
+- **Headers and dividers** on Character's right side: Class and spec, Goal, then the slot, each set off by a line.
+- **Sidebar headers**: Planner (Character, Talents, Farm), Dungeons and sets (Dungeons, Dungeon sets, Pre-Raid .5,
+  Other dungeon sets), Tools.
+- **Pre-Raid .5** is the new name of the Tier 0.5 quests page. `/lab quests` still opens it.
 ## 2.9.4 (2026-12-11)
 - **Tier 0.5 quests** is the new name of the Upgrade chain page (/lab quests opens it). A part whose last quest the game
   says is done ticks everything in it: its steps, its gold and its whole shopping list (shown as handed in). A step whose

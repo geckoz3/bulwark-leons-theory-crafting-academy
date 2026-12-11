@@ -111,7 +111,7 @@ check("run records addon, client, character, class, spec", r.addon == "9.9.9" an
       and r["class"] == "PALADIN" and r.spec == "Protection" and r.counts is not None, "%s %s %s %s" % (r.addon, r.client, r.char, r.spec))
 check("every check gives pass, warn, fail or skip", all(s in ("pass", "warn", "fail", "skip") for s, _ in st.values()) and len(st) >= 20, str(st))
 check("no check fails in the mock", not [k for k, (s, _) in st.items() if s == "fail"], str({k: v for k, v in st.items() if v[0] == "fail"}))
-for k in ("load", "data", "window", "pages", "sheet", "live", "talents", "spec", "goals", "errors", "polish"):
+for k in ("load", "data", "window", "pages", "sheet", "live", "talents", "spec", "goals", "errors", "polish", "sim"):
     check("check %s passes" % k, st.get(k, ("missing",))[0] == "pass", str(st.get(k)))
 check("features this build lacks are skipped", st["brand"][0] == "skip" or st["brand"][0] == "pass", str(st["brand"]))
 check("your settings come back unchanged (goal, sheet tab, spec)", cfg_before == cfg_after, cfg_after[:300])

@@ -22,8 +22,9 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Every other class and spec has goals too, from WoWSims Forever's weights, and rankings show only what your class can wear and wield.
 - Click any slot for its top 15 picks, with where each one drops and how it compares with your plan.
 - BiS list: your goal's best item for every slot at once.
-- Set view: try on any item set (Lightforge, Soulforge, Deathbone and more), owned or not, and see your numbers change.
-- Plan your set, then equip it from your bags in one click.
+- Sim: one click fills your theory with the best gear for your goal; pick items and it keeps them as a custom sim
+  you can rename. The stat sheet shows what the sim gains or loses against what you wear, and Farm follows it.
+- Equip your theory from your bags in one click.
 
 **Know where to farm**
 - Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
@@ -31,7 +32,7 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
 - The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
   tick themselves. Other dungeon sets lists every other level 50-60 dungeon set the same way.
-- The Tier 0.5 quests page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
+- The Pre-Raid .5 page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
   finish their quests, and a finished part ticks its whole shopping list. With Auctionator, its shopping lists show auction prices and can search the auction house.
 
 **Try it before you equip it**
@@ -167,8 +168,8 @@ character.
    a **goal** for it. Protection: DPS, EHP, Threat, Avoid, 440 Defense. Retribution: DPS, Holy Shock, 440 Defense.
    Holy: Healing, Shockadin, 440 Defense.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
-   drops and how it compares with what you have planned. Click a pick to plan it; click **Farm** to add it to your
-   farm list.
+   drops and how it compares with what you have planned. Click a pick, or its **Sim** button, to put it in
+   your sim; the Farm page follows the sim, so it's farmed too.
 4. Open **Farm** to see which dungeon gives you the most of what you still need per clear.
 5. Open **Talents** to see your specs: Primary and Secondary from the game, and saved specs you plan on paper, each
    with its own gear. The sidebar lists them under Talents; the one you pick drives your goals and your plan.
@@ -189,12 +190,15 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Sets line** (top right): your Equipment Manager sets. Each goes with a spec (by its name, Prot / Holy / Ret, or
   the spec and goal you right-click it to). Click wears it and shows that spec and goal; Shift-click plans its items;
   when the game puts a set on, the page follows.
-- **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Plan** shows
-  the set you're working towards, each planned item green when you have it and gold while you still need it. **Set**
-  puts any item set on you (Lightforge, Soulforge, Deathbone, Justice...), owned or not: `<` `>` pick the set, its
-  pieces replace what you wear in their slots, the numbers update, and **Plan this set** puts its pieces in your plan.
-- **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now, with your
-  plan or with the set; green or red where they differ from what you wear.
+- **Sim** (start of the sets line): on, your theory follows a sim. **Best** fills every slot with your goal's BiS by
+  your weights and fills again when you change goal. Picking an item in Top picks or the BiS list turns Sim on and
+  keeps your picks in a **custom sim** on the sets line: click it to sim it again, right-click to rename it,
+  Shift-right-click to delete it. The Farm page follows the sim, and the stat sheet's headline tiles show the sim's
+  gain (green) or loss (red) against what you wear.
+- **Paper doll** with your 3D model (drag to turn) and every slot. **Wearing** shows what you have on; **Theory** shows
+  your plan, the gear you're working towards, each item green when you have it and gold while you still need it.
+- **The strip under the doll**: your goal's five most valuable stats (weight per point of item budget), now or with
+  your theory; green or red where they differ from what you wear.
 - **Spec**: Auto (the tree with the most points in the spec you picked under Talents) or a tree you pick. Each spec
   remembers its own goal.
 - **Goal buttons**: your spec's goals; the one you pick ranks the top picks. Hover one for what it values. See
@@ -204,9 +208,11 @@ spell hit for Shockadin, healing and mana for Healing.
   Click the selected slot again to deselect it and see every slot's best item at once. Click a row to plan it.
 - **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
-  your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Farm** stars an
-  item for the farm list.
-- **Equip plan** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
+  your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Sim** puts an
+  item in your sim (a custom sim when you pick), which adds it to Farm too, and reads **In sim** once it's there.
+- **Row headers**: under the sets line, **Class and spec** and **Goal** each have a small header with a divider over
+  it, and a divider sets off the slot below them.
+- **Equip theory** puts on your plan's items from your bags (out of combat). `/lab equip` does the same.
 
 ### Talents
 
@@ -270,7 +276,7 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
   only gives an addon your own class's tree).
 - **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
   shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**
-  plans them all. Planned enchants count in your plan's numbers, the strip under the doll and the Set view.
+  plans them all. Planned enchants count in your plan's numbers and the strip under the doll.
 - **Every item**: all items in WoWSims Forever's database, every level and quality, and every enchant. Rankings leave
   out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
 - **Upgrade marks**: a gold star on items in your plan, a green arrow on upgrades for your goal, in your bags (the game's

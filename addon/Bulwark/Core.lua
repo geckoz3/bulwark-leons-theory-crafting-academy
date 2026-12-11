@@ -473,7 +473,8 @@ local function farmGroups()
 end
 
 local function refreshFarm() if NS.ui then NS.ui.refresh() end end
-local function refreshAll() refreshPanel(); if NS.ui then NS.ui.refresh() end; if NS.integrationsRefresh then NS.integrationsRefresh() end end
+-- sim mode's Best follows your goal: it fills your theory again first, so every page draws the new gear
+local function refreshAll() if NS.sim and NS.sim.tick then NS.sim.tick() end; refreshPanel(); if NS.ui then NS.ui.refresh() end; if NS.integrationsRefresh then NS.integrationsRefresh() end end
 
 -- ---------------------------------------------------------------- copy and paste box
 local box = CreateFrame("Frame", "BulwarkSync", UIParent, "BasicFrameTemplateWithInset")
@@ -1001,6 +1002,126 @@ function NS.enchantsFor(k, ik)
 end
 NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
 NS.findInBags = findInBags
+
+-- ---------------------------------------------------------------- sim mode (Character's Sim toggle)
+-- Sim on: your theory (DB.plan, so the Farm page too) follows a sim. The Best sim fills every slot with your goal's
+-- BiS (NS.W.bis) and follows the goal when it changes. Picking an item yourself makes a custom sim (DB.sims, one list
+-- for every class: {id, name, cls, gear, ench, spec, goal}), which keeps your picks and can be renamed.
+-- cfg.simOn: on or off. cfg.simSet: the custom sim's id, nil for Best. cfg.simBestOf: the class and goal Best last filled.
+NS.sim = {}
+do
+  local S = NS.sim
+  local function copyInto(dst, src) for k in pairs(dst) do dst[k] = nil end; for k, v in pairs(src or {}) do dst[k] = v end end
+  local function cp(t) local o = {}; for k, v in pairs(t or {}) do o[k] = v end; return o end
+  function S.on() return DB and DB.cfg.simOn == true end
+  function S.list()
+    DB.sims = DB.sims or {}
+    local out, cls = {}, NS.playerClass()
+    for _, r in ipairs(DB.sims) do if (r.cls or cls) == cls then table.insert(out, r) end end
+    return out
+  end
+  function S.byId(id) for _, r in ipairs(DB.sims or {}) do if r.id == id then return r end end end
+  -- the custom sim in use (nil: Best, or sim off)
+  function S.active()
+    if not S.on() or not DB.cfg.simSet then return nil end
+    local r = S.byId(DB.cfg.simSet)
+    if r and (r.cls or NS.playerClass()) == NS.playerClass() then return r end
+  end
+  function S.goalName(g) local G = D.goals and D.goals[g]; return (G and (G.short or G.name)) or (g == "avoid" and "Avoid") or tostring(g) end
+  function S.name()
+    local r = S.active()
+    if r then return r.name end
+    return "Best for " .. S.goalName(W.current())
+  end
+  -- Best: each slot's BiS for the goal (the off hand empties for a two-hander); returns how many slots it filled
+  function S.fillBest()
+    local g = W.current()
+    local bis = W.bis(g)
+    local n = 0
+    for _, sl in ipairs(SLOTS) do
+      local e = bis[sl.k]
+      if e then DB.plan[sl.k] = e.key; n = n + 1 elseif sl.k == "oh" and bis.twoHand then DB.plan.oh = nil end
+    end
+    DB.cfg.simBestOf = NS.playerClass() .. "/" .. tostring(g)
+    return n
+  end
+  function S.start(quiet)
+    DB.cfg.simOn, DB.cfg.simSet = true, nil
+    local n = S.fillBest()
+    if not quiet then say(string.format("Sim on: your theory is the best gear for %s (%d slots). Farm follows it.", S.goalName(W.current()), n)) end
+    refreshAll()
+  end
+  function S.stop()
+    DB.cfg.simOn = false
+    say("Sim off: your theory keeps the last sim's gear.")
+    refreshAll()
+  end
+  function S.toggle() if S.on() then S.stop() else S.start() end end
+  -- Best follows your goal and class: fill again when either changed (called as the Character page draws)
+  function S.tick()
+    if S.on() and not S.active() then
+      DB.cfg.simSet = nil
+      local sig = NS.playerClass() .. "/" .. tostring(W.current())
+      if DB.cfg.simBestOf ~= sig then S.fillBest(); return true end
+    end
+  end
+  -- a custom sim keeps what's in your theory now (items and enchants)
+  function S.touch()
+    local r = S.active()
+    if r then r.gear, r.ench = cp(DB.plan), cp(DB.ench) end
+  end
+  function S.new(name)
+    DB.sims = DB.sims or {}
+    DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
+    local spec = DB.cfg.spec and DB.cfg.spec[NS.playerClass()]
+    local r = {id = "sim" .. DB.cfg.simSeq, name = name or ("Custom " .. DB.cfg.simSeq), cls = NS.playerClass(),
+      gear = cp(DB.plan), ench = cp(DB.ench), spec = spec, goal = W.current()}
+    table.insert(DB.sims, r)
+    DB.cfg.simOn, DB.cfg.simSet = true, r.id
+    return r
+  end
+  -- you picked an item for a slot: into the custom sim in use, or a new one (sim turns on)
+  function S.pick(slot, key)
+    local r = S.active()
+    local made = false
+    DB.plan[slot] = key
+    if r then S.touch() else r = S.new(); made = true end
+    return r, made
+  end
+  -- use a custom sim: its items and enchants become your theory, and its goal (and spec, if you picked one) show
+  function S.use(id)
+    local r = S.byId(id)
+    if not r then return end
+    DB.cfg.simOn, DB.cfg.simSet = true, r.id
+    copyInto(DB.plan, r.gear); copyInto(DB.ench, r.ench)
+    if r.spec then DB.cfg.spec = DB.cfg.spec or {}; DB.cfg.spec[NS.playerClass()] = r.spec end
+    if r.goal then W.pick(r.goal) end
+    say("simming " .. r.name .. ".")
+    refreshAll()
+  end
+  function S.rename(id, name)
+    local r = S.byId(id)
+    name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n]", "")
+    if not r or name == "" then return false, "a sim needs a name." end
+    r.name = name:sub(1, 24)
+    refreshAll()
+    return true, "renamed to " .. r.name .. "."
+  end
+  function S.askRename(id)
+    local r = S.byId(id)
+    if not r then return end
+    openBox("paste", "Leon's Academy: rename " .. r.name, "Type the sim's new name.", r.name, function(t) return S.rename(id, t) end, "Save")
+  end
+  function S.delete(id)
+    DB.sims = DB.sims or {}
+    for i = #DB.sims, 1, -1 do
+      if DB.sims[i].id == id then say(DB.sims[i].name .. " deleted."); table.remove(DB.sims, i) end
+    end
+    -- the sim in use is gone: back to Best (fills again on the next draw)
+    if DB.cfg.simSet == id then DB.cfg.simSet, DB.cfg.simBestOf = nil, nil end
+    refreshAll()
+  end
+end
 NS.refreshPanel, NS.refreshAll, NS.issecret = refreshPanel, refreshAll, issecret
 
 -- ---------------------------------------------------------------- events
