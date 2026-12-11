@@ -11,7 +11,7 @@
 | **Goal** | What the optimiser gears for, per class and spec (`W.specKey()`, the spec's `id`: `paladin_protection`): Paladin Protection EHP, Threat, Dungeon, Avoid; Retribution DPS, Holy Shock; Holy Healing, Shockadin; one or more for every other spec (WoWSims Forever's shipped weights, or Mage and Warlock weights we simmed with it); Custom (440 Defense) for every spec (`tools/goals.json`). |
 | **Theory** | Character's view of your plan (once called Plan): the gear in `DB.plan` on the doll. **Equip theory** puts it on from your bags. |
 | **Sim** | Character's toggle (`NS.sim`, `cfg.simOn`): your theory follows a sim and the stat sheet's tiles show its gain or loss against what you wear. **Best** fills every slot with the goal's BiS and follows the goal; a **custom sim** (`DB.sims`) keeps the items you picked and can be renamed. Farm follows the sim. |
-| **BiS list** | Your goal's best item per slot (Character, Top picks / BiS list): the selected slot, or every slot when none is selected. |
+| **BiS list** | Your goal's best item per slot (Character, Top 10 / BiS list): the selected slot, or every slot when none is selected. **Top 10** is the ten best per slot, in sections by slot when none is selected. |
 | **WoWSims data** | The Tools page with every raw WoWSims number and the math from it to each goal's weights (`tools/sims_math.py`, `docs/research/wowsims-math.md`). |
 | **SIMS tab** | The window-edge tab with the WoWSims Forever data behind the goals. |
 | **Game spec** | Primary or Secondary: your two talent specs in the game, read from their configs (`NS.specList`, ids `g1`, `g2`). Read-only in Leon's Academy. |

@@ -7,6 +7,10 @@
 - **Weights** is the new name of the Goal row: the buttons pick which stat weights rank your gear.
 - **Sidebar headers** are bigger, in the title font and gold, each with a gold line: **Theory Crafter** (was Planner),
   **Bulwark** (was Dungeons and sets) and **Tools**.
+- **Top 10** is the new name of Top picks, and it lists ten. With no slot selected it lists every slot's ten best, each
+  slot under its own header (rings and trinkets once); a selected slot shows only its ten.
+- **BiS list** stays one best item per slot, the whole set at a glance, so it no longer matches Top 10 with no slot
+  selected.
 
 ## 2.9.5 (2026-12-11)
 - **Sim** on Character: a toggle at the start of the sets line. On, your theory (the plan) is the best gear for your

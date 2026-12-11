@@ -51,7 +51,7 @@ Built around the Protection Paladin, and now every class and spec has its own go
 1. Install it, then type **/reload** (or restart the game if it doesn't show up).
 2. Type **/lab** or click the minimap button.
 3. Check your spec at the top right and pick a goal.
-4. Click a slot on the paper doll to see your top picks.
+4. Click a slot on the paper doll to see its Top 10.
 
 `/lab help` lists every command.
 
@@ -192,7 +192,7 @@ spell hit for Shockadin, healing and mana for Healing.
   the spec and goal you right-click it to). Click wears it and shows that spec and goal; Shift-click plans its items;
   when the game puts a set on, the page follows.
 - **Sim** (start of the sets line): on, your theory follows a sim. **Best** fills every slot with your goal's BiS by
-  your weights and fills again when you change goal. Picking an item in Top picks or the BiS list turns Sim on and
+  your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
   keeps your picks in a **custom sim** on the sets line: click it to sim it again, right-click to rename it,
   Shift-right-click to delete it. The Farm page follows the sim, and the stat sheet's headline tiles show the sim's
   gain (green) or loss (red) against what you wear.
@@ -203,12 +203,13 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Class**: its own row at the top; the class you plan for (yours, or any other).
 - **Spec**: the row under the class. Auto (the tree with the most points in the spec you picked under Talents) or a
   tree you pick. Each spec remembers its own goal.
-- **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks the top picks. Hover one for what it values. See
+- **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 10 and the BiS list. Hover one for what it values. See
   [Goals](#goals).
-- **Top picks / BiS list**: both follow the slot you select. **Top picks** lists the best items for that slot; **BiS
-  list** shows your goal's best item for it (both rings or both trinkets for a ring or trinket).
-  Click the selected slot again to deselect it and see every slot's best item at once. Click a row to plan it.
-- **Slot detail**: what you wear and what you've planned for the selected slot, then the **top picks** (up to 15):
+- **Top 10 / BiS list**: both follow the slot you select. **Top 10** lists the ten best items for that slot; with no
+  slot selected it lists every slot's ten best, each slot under its own header (rings and trinkets once). **BiS list**
+  is your goal's one best item per slot, the whole set (both rings or both trinkets for a ring or trinket), or just the
+  selected slot's. Click the selected slot again to deselect it. Click a row to plan it.
+- **Slot detail**: what you wear and what you've planned for the selected slot, then its **Top 10**:
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Sim** puts an
   item in your sim (a custom sim when you pick), which adds it to Farm too, and reads **In sim** once it's there.
