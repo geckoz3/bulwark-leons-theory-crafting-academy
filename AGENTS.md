@@ -42,6 +42,9 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 Every change is a pull request with a detailed description, merged at once, then installed in the player's AddOns
 folder: the `ship-addon` skill (`tools/ship.py pr` and `tools/ship.py install`). Never push to main directly.
 The player's `D:\git\bulwark` follows main through a scheduled task (`tools/windows/`), not through you.
+Pull request descriptions and changelog entries are written for the player: what changed in game, why, how to see it,
+tests and open questions, in plain words. File and function names only in a bug fix's details. The skill has the
+headings and the changelog rules; each separate request gets its own branch, version and pull request.
 
 ## Feedback loop
 

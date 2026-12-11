@@ -10,28 +10,65 @@ Never push to main directly. `tools/ship.py` does the mechanics; you write the d
 
 ## 1. Before shipping
 - Addon change: both suites must pass (`python tests/test_addon.py`, `python tests/test_selfcheck.py`); ship.py runs
-  them again and stops on a failure. A new feature gets a `SelfCheck.lua` check guarded with `need()`.
+  them again and stops on a failure. A new feature gets a `SelfCheck.lua` check guarded with `need()`, and a test in
+  `tests/test_addon.py` for what it does (labels, layout that must not overlap, the numbers it shows).
 - Player-facing change: add it to `CHANGELOG.md` under the top section (it's also the in-game What's new box, built
   into Data.lua by `tools/build_addon_data.py`: rebuild after editing the changelog). A release bumps
   `## Version` in `addon/Bulwark/Bulwark.toc` and renames the section `## X.Y.Z (date)`.
+- One request, one pull request. When the player sends several notes (several screenshots, say), each gets its own
+  branch, version and pull request, in the order they asked.
+
+### Writing the changelog
+The changelog is read in game by the player, so it describes what they see, not the code.
+- One bullet per visible change. Open with the feature's name in bold as the game shows it (**Clear and sync**,
+  **Top 10**), then say where it is and what it does now, in plain words.
+- Say what it was before when a name or place changed ("**Weights** is the new name of the Goal row").
+- No file names, functions, variables or test names. The one exception is a bug fix: a bullet that starts
+  **Fixed:** may name the file and function that was wrong, after saying what the player saw go wrong.
+- Keep each bullet to one or two sentences. Wrap lines at about 120 characters.
 
 ## 2. The pull request
-Write the description to `/tmp/pr.md` (player's words first, then the technical part):
+Write the description to `/tmp/pr.md`. It is read by the player first, so it leads with what they'll see, in their
+words, and keeps code out unless the change fixes a bug. Use every heading below, in this order; write "None" under
+one that has nothing, rather than dropping it.
 
 ```
-## What changed for the player
-- one bullet per visible change, in plain words
+## Summary
+One or two sentences: what the player gets, and which request it answers.
+
+## What changed in game
+- **Feature or page name:** what it looks like or does now. One bullet per visible change, grouped by page.
+- Say what it replaced when a name, place or behaviour changed.
 
 ## Why
-- the report, screenshot or request it answers
+- The request it answers: quote the player's note or describe the screenshot ("Sets line: move Sim to its own row").
+- How you read the note, when it could be read more than one way, and anything you decided for them.
 
-## How it works
-- files and functions touched, data rebuilt, anything a reviewer should know (limits, guesses, what's unverified)
+## How to see it in game
+1. What to do after `/reload` (or a full restart): which page to open, what to click.
+2. What they should see, and what would mean it's wrong.
+
+## Bug fix details
+Only for a bug fix (otherwise "None"): what went wrong, the cause with file and function names, and the fix.
+
+## Tests
+- Each new or changed check in plain words: what it proves ("the Sets row and the Custom row don't overlap").
+- Anything only the game can show (layout, fonts, live numbers): say it needs a look in game.
+
+## Open questions and limits
+- Guesses, numbers you couldn't check, things left for later, data the addon doesn't have. "None" if none.
 ```
+
+Leave file lists and test counts out: ship.py appends **Checks** (test counts), **Files** and **In game** (`/reload`
+or full restart) by itself. The title says what changed for the player, with the version first ("2.9.8: Sim gets its
+own row on Character's Sets line"). `.github/pull_request_template.md` holds the same headings for pull requests
+opened on GitHub.
 
 Then: `python tools/ship.py pr --branch <short-kebab-name> --title "<what changed, for the player>" --body /tmp/pr.md`.
 It appends Checks (test counts), Files, and "In game" (`/reload` or full restart), opens the PR, squash-merges it,
 deletes the branch, and leaves you on an up-to-date main. Its JSON output has the PR number, URL and addon files.
+Add `--open-only` when the player merges it themselves (they asked to review first, or this session may not merge
+without their word): it stops after opening the pull request. `--message <file>` sets the commit message.
 
 ## 3. Install in the player's AddOns folder
 1. `mcp__remote-devices__device_list_dir` on `F:\World of Warcraft\_forever_\Interface\AddOns\Bulwark` with
