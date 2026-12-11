@@ -266,7 +266,8 @@ lines.append("Bulwark_Data.final = " + lua_val(FINAL))
 # Dungeons page: every dungeon and raid with the loot its bosses drop, from each item's drop sources (all of them,
 # not only the first). {n = name, raid = 1, b = {{n = boss, k = kills in the loot data, i = {{id, drop %}, ...}}}};
 # drop % is -1 when the loot data has none; a random-suffix item is listed once, by id, with its base name third.
-RAID_ZONES = {"Molten Core", "Blackwing Lair", "Naxxramas", "Zul'Gurub", "Onyxia's Lair", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj"}
+RAID_ZONES = {"Molten Core", "Blackwing Lair", "Naxxramas", "Zul'Gurub", "Onyxia's Lair", "Ruins of Ahn'Qiraj", "Temple of Ahn'Qiraj",
+              "Hyjal Summit", "The Barrow Deeps"}
 zones = {}
 for r in R:
     for s in r.get("src") or []:
@@ -315,6 +316,49 @@ lines.append("local DG = {}")
 lines.append("Bulwark_Data.dungeons = DG")
 for n, d in enumerate(dungeons, 1):
     lines.append(f"DG[{n}]={lua_val(d)}")
+# Raids page: the new WoW: Forever raids from tools/raids.json, each boss's loot as item ids from the drop sources
+# above ({id, drop %}), the loot names with no item record kept as names (class tokens), the Watchers' reputation rings
+# for The Barrow Deeps, and every unlock step, note, open question and source.
+RJ = json.load(open(os.path.join(HERE, "raids.json")))["raids"]
+BYNAME = {}
+for r in R:
+    BYNAME.setdefault(r["n"], r["i"])
+raids = []
+for rd in RJ:
+    z = zones.get(rd["n"], {})
+    ro = {k: rd[k] for k in ("n", "size", "level", "lockout", "opened", "where", "notes", "unconfirmed") if k in rd}
+    ro["sources"] = [{"n": n, "u": u} for n, u in rd.get("sources", [])]
+    un = dict(rd["unlock"])
+    for k in ("steps", "Alliance", "Horde"):
+        if k in un:
+            un[k] = [[st["n"], st.get("who", ""), st.get("where", "")] for st in un[k]]
+    ro["unlock"] = un
+    wings = []
+    for wg in rd["wings"]:
+        bs = []
+        for b in wg["b"]:
+            got = z.get(b["n"], {"i": {}, "k": 0})
+            ids = sorted(got["i"].items(), key=lambda kv: (kv[1]["p"] < 0, -kv[1]["p"], -kv[1]["r"]["q"], -kv[1]["r"].get("l", 0), kv[1]["r"]["n"]))
+            rec = {"n": b["n"], "i": [[iid, round(e["p"], 1) if e["p"] >= 0 else -1] for iid, e in ids]}
+            other = [nm for nm in b.get("loot") or [] if nm not in BYNAME]
+            if other:
+                rec["o"] = other
+            bs.append(rec)
+        w = {"n": wg["n"], "b": bs}
+        if wg.get("note"):
+            w["note"] = wg["note"]
+        wings.append(w)
+    ro["wings"] = wings
+    loose = z.get("Boss not confirmed", {"i": {}})["i"]
+    if loose:
+        ro["loose"] = sorted(loose)
+    if rd.get("rep"):
+        fac = rd["rep"]["faction"]
+        LV = {"Friendly": 1, "Honored": 2, "Revered": 3, "Exalted": 4}
+        ring = sorted(((LV.get(s[2], 9), r["i"], s[2]) for r in R for s in (r.get("src") or []) if s[0] == "rep" and s[1] == fac))
+        ro["rep"] = {"faction": fac, "notes": rd["rep"]["notes"], "i": [[i, lv] for _, i, lv in ring]}
+    raids.append(ro)
+lines.append("Bulwark_Data.raids = " + lua_val(raids))
 lines.append(f'Bulwark_Data.version = "{__import__("datetime").date.today().isoformat()}"')
 GJ = json.load(open(os.path.join(HERE, "goals.json")))
 lines.append("Bulwark_Data.goals = " + lua_val({k: {kk: vv for kk, vv in v.items() if kk != "desc"} | {"desc": v["desc"]} for k, v in GJ["goals"].items()}))

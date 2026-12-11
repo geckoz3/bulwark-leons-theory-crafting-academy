@@ -8,7 +8,7 @@ NS = NS or {}
 -- {area, note, {{name, what it does}, ...}}
 NS.GUIDE = {
   {"The window", "Open and close it with /lab or the minimap button.", {
-    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon pages) and Tools. It scrolls with the mouse wheel when it runs past the window."},
+    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon and raid pages) and Tools. It scrolls with the mouse wheel when it runs past the window."},
     {"Search", "The box in the header finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
     {"Move it", "Drag the header. /lab reset puts the window back in the middle."},
     {"What's new", "After each update a box shows the newest changes, once. /lab news shows it again."},
@@ -53,6 +53,12 @@ NS.GUIDE = {
   }},
   {"Other dungeon sets", "Every other level 50 to 60 dungeon set.", {
     {"Checklist", "The same checklist as Dungeon sets, for the rest."},
+  }},
+  {"Raids", "Hyjal Summit, The Barrow Deeps and Onyxia's Lair, the three raids that opened December 9.", {
+    {"How to get in", "Where each raid is and what unlocks it: open at 60, the Brooch of the Wardens door, or Onyxia's attunement chain for your faction."},
+    {"Bosses and loot", "Every boss by wing with the loot seen in raid logs, marked Have and Plan. Farm adds an item to your farm list."},
+    {"The Watchers", "For The Barrow Deeps: how the reputation is earned and the sixteen rings it sells."},
+    {"Not confirmed yet", "What no source has settled, kept apart from the rest. Sources lists where it came from; click one to copy its address."},
   }},
   {"Stat weights", "The weights behind every goal.", {
     {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
