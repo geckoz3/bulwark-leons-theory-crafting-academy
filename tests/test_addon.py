@@ -2625,6 +2625,70 @@ check("2.9.22 characters: what you change while one is on is kept in it", r[4] =
 check("2.9.22 characters: your character and a saved one switch class and theory", r[5] == "PALADIN/nil" and r[6] == "MAGE/true/16727", str(r))
 check("2.9.22 characters: your own class can be saved too, and Sim off brings you back", r[7] == "PALADIN/2" and r[8] == "PALADIN", str(r))
 
+# 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
+#        lists your saved specs from Talents with + New
+r = L.execute("""local NS = ...
+local out = {}
+local cfg0 = NS.DB().cfg
+cfg0.spec = cfg0.spec or {}
+local was = cfg0.spec[NS.playerClass()]
+cfg0.spec[NS.playerClass()] = nil
+NS.ui.open("char"); NS.ui.refresh()
+local trees, auto, cs, none, new, csy = NS.ui.specRow()
+local function click(b) b:GetScript("OnClick")(b) end
+local function y(f) local p = f.points and f.points[1]; return p and p[#p] end
+out.n = #trees
+out.labels = {}
+for i = 1, 3 do out.labels[i] = rawget(trees[i].t, "text") or "?" end
+out.noAutoBtn = trees[0] == nil
+out.ticked0 = auto.on and auto.check:IsShown()
+out.dbg = tostring(auto.on) .. "|" .. tostring(auto.check:IsShown()) .. "|" .. tostring(NS.DB().cfg.spec and NS.DB().cfg.spec[NS.playerClass()])
+local cls = NS.playerClass()
+click(trees[2])
+out.pick2 = NS.DB().cfg.spec[cls] == 2 and NS.spec().index == 2
+out.unticked = not auto.on and not auto.check:IsShown()
+click(auto)
+out.back = NS.DB().cfg.spec[cls] == nil and auto.on
+local idx = NS.spec().index
+click(auto)
+out.keeps = NS.DB().cfg.spec[cls] == idx and not auto.on
+click(auto)
+-- the Custom row
+local saved = 0
+for _, e in ipairs((NS.specList())) do if e.kind == "saved" then saved = saved + 1 end end
+out.saved0 = saved
+out.noneShown = saved > 0 or (none:IsShown() and (rawget(none, "text") or ""):find("None yet") ~= nil)
+click(new)
+NS.ui.refresh()
+local sel = NS.selectedSpecId()
+local shown = {}
+for _, b in ipairs(cs) do if b:IsShown() then table.insert(shown, b) end end
+out.shownN = #shown
+local last = shown[#shown]
+out.lastOn = last and last.spec and last.spec.id == sel and rawget(last, "on") ~= false
+out.noneHidden = not none:IsShown()
+click(last)
+NS.ui.refresh()
+local g = NS.selectedSpec()
+out.backGame = g and g.kind == "game" or false
+-- the rows stack: spec trees, Custom under them, then Weights
+local t1, ts, t2, ty = NS.ui.ty()
+out.stack = y(trees[1]) == -12 - ts and csy <= -12 - ts - 22 and csy - 18 >= -12 - t2 + 18 + 2 and y(new) == csy
+if NS.deleteSpec and sel then NS.deleteSpec(sel) end
+NS.DB().cfg.spec[NS.playerClass()] = was
+NS.ui.refresh()
+return out
+""", ns)
+check("2.9.24 spec row: three tree buttons and no Auto button", r["n"] == 3 and r["noAutoBtn"], str(list(r["labels"].values())))
+check("2.9.24 spec row: Auto is a ticked checkbox by default", r["ticked0"], r["dbg"])
+check("2.9.24 spec row: clicking a tree picks it and unticks Auto", r["pick2"] and r["unticked"])
+check("2.9.24 spec row: ticking Auto goes back to your points", r["back"])
+check("2.9.24 spec row: unticking Auto keeps the tree it found", r["keeps"])
+check("2.9.24 custom row: with no saved specs it says how to make one", r["noneShown"], str(r["saved0"]))
+check("2.9.24 custom row: + New makes a saved spec that shows on the row, picked", r["shownN"] >= 1 and r["lastOn"] and r["noneHidden"], str(r["shownN"]))
+check("2.9.24 custom row: clicking the picked saved spec goes back to your active spec", r["backGame"])
+check("2.9.24 custom row: Spec, Custom and Weights rows stack without overlapping", r["stack"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
