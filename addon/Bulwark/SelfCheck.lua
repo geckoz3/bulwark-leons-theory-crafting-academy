@@ -357,7 +357,10 @@ add("gearsets", "Gear sets from the Equipment Manager", function()
   if type(ids) == "table" and #ids ~= #sets then return "fail", string.format("%d sets read of %d", #sets, #ids) end
   if #sets == 0 then return "pass", "none saved" end
   local names = {}
-  for _, s in ipairs(sets) do table.insert(names, s.name .. (s.on and " (worn)" or "") .. ((s.lost or 0) > 0 and (" " .. s.lost .. " missing") or "")) end
+  for _, s in ipairs(sets) do
+    table.insert(names, s.name .. (s.on and " (worn)" or "") .. ((s.bank or 0) > 0 and (" " .. s.bank .. " in bank") or "")
+      .. ((s.missing or s.lost or 0) > 0 and (" " .. (s.missing or s.lost) .. " missing") or "") .. ((s.kept or 0) > 0 and (" (" .. s.kept .. " kept by Leon's Academy)") or ""))
+  end
   return "pass", table.concat(names, ", ")
 end)
 

@@ -78,4 +78,12 @@ C_Container = {
   GetContainerItemLink = function(bag, slot) local k = __bags[bag] and __bags[bag][slot]; return k and link(k) end,
   PickupContainerItem = function(bag, slot) _G.__cursor = __bags[bag][slot]; __bags[bag][slot] = nil end,
 }
+-- how many of an item you have: bags, and with includeBank the bank too (__bank: {id = count})
+_G.__bank = {}
+function GetItemCount(id, bank)
+  id = tonumber(id); local n = 0
+  for _, bag in pairs(__bags) do for _, k in pairs(bag) do if tonumber(tostring(k):match("^(%d+)")) == id then n = n + 1 end end end
+  if bank then n = n + (__bank[id] or 0) end
+  return n
+end
 function EquipCursorItem(inv) __equipped[inv] = {__cursor}; _G.__cursor = nil end

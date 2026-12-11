@@ -615,15 +615,15 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     return out
   end
   local function fillFromSet(set)
-    local E = C_EquipmentSet
-    local items = E and E.GetItemIDs and V(E.GetItemIDs, set.id)
+    -- the set's pieces as Leon's Academy saved them (a piece in your bank stays in the set)
+    local items = NS.Live.setItems(set)
     local e = NS.selectedSpec()
     if type(items) ~= "table" or not e then return end
     local g, n, unknown = {}, 0, 0
     for k, v in pairs(NS.specGear(e.id)) do g[k] = v end
     for _, s in ipairs(NS.SLOTS) do
       local id = items[s.inv]
-      if type(id) == "number" and id > 0 then
+      if type(id) == "number" and id > 1 then
         if NS.I[tostring(id)] then g[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
       end
     end

@@ -200,7 +200,9 @@ spell hit for Shockadin, healing and mana for Healing.
 
 - **Sets line** (top right): your Equipment Manager sets. Each goes with a spec (by its name, Prot / Holy / Ret, or
   the spec and goal you right-click it to). Click wears it and shows that spec and goal; Shift-click plans its items;
-  when the game puts a set on, the page follows.
+  when the game puts a set on, the page follows. Leon's Academy keeps its own copy of each set, so a piece in your
+  bank stays in its set even when the Equipment Manager drops it: clicking puts on what you carry and says what's in
+  the bank, and the set's tooltip lists where each piece is.
 - **Sim** (its own row, under the sets line): on, your theory follows a sim, and the row names the sim. **Best** fills every slot with your goal's BiS by
   your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
   keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,

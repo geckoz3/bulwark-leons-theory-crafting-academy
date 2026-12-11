@@ -518,11 +518,10 @@ CH.gsHit:SetScript("OnEnter", function(self)
   GameTooltip:SetText("Gear sets")
   if #sets == 0 then GameTooltip:AddLine("No sets saved. Make one on the character screen's Equipment tab.", 1, 1, 1, true) end
   for _, g in ipairs(sets) do
-    local st = g.on and (GREEN .. "wearing it|r")
-      or string.format("%d of %d worn, %d in bags%s", g.worn, g.n, g.bags, g.lost > 0 and (RED .. ", " .. g.lost .. " missing|r") or "")
+    local st = g.on and (GREEN .. "wearing it|r") or NS.Live.setState(g, RED)
     GameTooltip:AddDoubleLine((g.icon and ("|T" .. g.icon .. ":14|t ") or "") .. g.name, st, 1, 1, 1, 0.8, 0.8, 0.8)
   end
-  GameTooltip:AddLine("Read from the game's Equipment Manager.", 0.6, 0.6, 0.6, true)
+  GameTooltip:AddLine("Read from the game's Equipment Manager. Leon's Academy remembers each set's pieces, so a piece in your bank stays in its set.", 0.6, 0.6, 0.6, true)
   GameTooltip:Show()
 end)
 CH.gsHit:SetScript("OnLeave", hideTip)
@@ -785,14 +784,23 @@ do
     NS.refreshAll()
   end
   -- put a set's items on one by one (when the game's own swap didn't): each slot whose item isn't worn, from the bags
+  -- (2.9.19) the set's pieces come from Leon's Academy's saved copy, so a piece the game dropped while it sat in your
+  -- bank is still the set's; only pieces on you go on. Also returns the names of the pieces in your bank and missing.
+  function R.itemName(id)
+    local it = I[tostring(id)]
+    return (it and it.n) or (GetItemInfo and NS.Live.V(GetItemInfo, id)) or ("item " .. id)
+  end
   function R.equipItems(set)
-    local E = C_EquipmentSet
-    local items = E and E.GetItemIDs and NS.Live.V(E.GetItemIDs, set.id)
-    if type(items) ~= "table" then NS.say("couldn't read " .. set.name .. "'s items."); return 0 end
-    local todo = {}
+    local items = NS.Live.setItems(set)
+    local todo, bank, gone = {}, {}, {}
     for _, s in ipairs(NS.SLOTS) do
       local id = items[s.inv]
-      if type(id) == "number" and id > 0 and GetInventoryItemID("player", s.inv) ~= id then table.insert(todo, {inv = s.inv, id = id}) end
+      if type(id) == "number" and id > 1 then
+        local w = NS.Live.where(id, s.inv)
+        if w == "bags" then table.insert(todo, {inv = s.inv, id = id})
+        elseif w == "bank" then table.insert(bank, R.itemName(id))
+        elseif w == "missing" then table.insert(gone, R.itemName(id)) end
+      end
     end
     local i = 0
     local function step()
@@ -803,7 +811,15 @@ do
       C_Timer.After(0.25, step)
     end
     if #todo > 0 then step() end
-    return #todo
+    return #todo, bank, gone
+  end
+  -- "Holy Shock Wand and Lightforge Helm are in your bank."
+  function R.whereNote(bank, gone)
+    local function list(t) return #t == 1 and t[1] or (table.concat(t, ", ", 1, #t - 1) .. " and " .. t[#t]) end
+    local s = ""
+    if #bank > 0 then s = s .. " " .. list(bank) .. (#bank == 1 and " is" or " are") .. " in your bank." end
+    if #gone > 0 then s = s .. " " .. list(gone) .. (#gone == 1 and " isn't" or " aren't") .. " on you or in your bank." end
+    return s
   end
   -- is the set on now (every slot it has), read fresh from the game
   function R.isOn(set)
@@ -827,25 +843,24 @@ do
       if R.pending ~= set.id then return end
       R.pending = nil
       if R.isOn(set) then NS.refreshAll(); return end
-      local n = R.equipItems(set)
-      local _, g = R.isOn(set)
-      local lost = g and g.lost or 0
+      local n, bank, gone = R.equipItems(set)
+      local away = #bank + #gone
+      local more = away > 0 and (R.whereNote(bank, gone) .. " Shift-click " .. set.name .. " to see the whole set in Theory.") or ""
       if n > 0 then
-        NS.say(string.format("the game didn't put on %s, so Leon's Academy is putting on its %d item%s.%s", set.name, n,
-          n == 1 and "" or "s", lost > 0 and string.format(" %d %s missing from your bags.", lost, lost == 1 and "is" or "are") or ""))
-      elseif lost > 0 then
-        NS.say(string.format("couldn't put on all of %s: %d item%s missing from your bags.", set.name, lost, lost == 1 and " is" or "s are"))
+        NS.say(string.format("the game didn't put on all of %s, so Leon's Academy is putting on its %d item%s from your bags.%s",
+          set.name, n, n == 1 and "" or "s", more))
+      elseif away > 0 then
+        NS.say(set.name .. " isn't all on." .. more)
       end
     end)
   end
   function R.plan(set)
-    local E = C_EquipmentSet
-    local items = E and E.GetItemIDs and NS.Live.V(E.GetItemIDs, set.id)
-    if type(items) ~= "table" then NS.say("couldn't read " .. set.name .. "'s items."); return end
+    -- the whole set, as saved: pieces in your bank count too (2.9.19)
+    local items = NS.Live.setItems(set)
     local DB, n, unknown = NS.DB(), 0, 0
     for _, s in ipairs(NS.SLOTS) do
       local id = items[s.inv]
-      if type(id) == "number" and id > 0 then
+      if type(id) == "number" and id > 1 then
         if I[tostring(id)] then DB.plan[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
       end
     end
@@ -914,8 +929,17 @@ do
       local S = NS.spec()
       GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
       GameTooltip:SetText((g.icon and ("|T" .. g.icon .. ":16|t ") or "") .. g.name)
-      GameTooltip:AddLine(g.on and (GREEN .. "Wearing it|r")
-        or string.format("%d of %d worn, %d in your bags%s", g.worn, g.n, g.bags, g.lost > 0 and (RED .. ", " .. g.lost .. " missing|r") or ""), 1, 1, 1)
+      GameTooltip:AddLine(g.on and (GREEN .. "Wearing it|r") or NS.Live.setState(g, RED), 1, 1, 1)
+      -- the pieces not on you, and where they are (Leon's Academy keeps them in the set even when the game drops them)
+      for _, s in ipairs(NS.SLOTS) do
+        local id = g.items and g.items[s.inv]
+        if id then
+          local w = NS.Live.where(id, s.inv)
+          if w == "bank" or w == "missing" then
+            GameTooltip:AddDoubleLine("  " .. R.itemName(id), w == "bank" and "in your bank" or "missing", 0.85, 0.85, 0.85, 1, 0.45, 0.45)
+          end
+        end
+      end
       local sp = spec and ((S.trees[spec] or {})[1]) or nil
       GameTooltip:AddLine(" ")
       if sp then
@@ -989,7 +1013,11 @@ do
   R.ev = CreateFrame("Frame")
   R.ev:RegisterEvent("EQUIPMENT_SWAP_FINISHED")
   R.ev:RegisterEvent("EQUIPMENT_SETS_CHANGED")
+  R.ev:RegisterEvent("PLAYER_ENTERING_WORLD")
   R.ev:SetScript("OnEvent", function(_, ev, ok, setID)
+    -- read the sets now, so Leon's Academy's saved copy of each set is up to date (2.9.19)
+    if ev ~= "EQUIPMENT_SWAP_FINISHED" then pcall(NS.Live.gearSets) end
+    if ev == "PLAYER_ENTERING_WORLD" then return end
     if ev == "EQUIPMENT_SWAP_FINISHED" and ok and R.pending == setID then R.pending = nil end
     if ev == "EQUIPMENT_SWAP_FINISHED" and ok and NS.DB().cfg.setFollow ~= false then
       for _, g in ipairs(NS.Live.gearSets() or {}) do

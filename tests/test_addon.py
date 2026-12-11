@@ -2326,6 +2326,7 @@ C_EquipmentSet = {
   UseEquipmentSet = function(id) __usedSet = id; return false end,
 }
 local equipped, said = {}, {}
+__bags[0][15] = "12602"  -- the off hand is in your bags (2.9.19: only pieces on you go on)
 local eib = EquipItemByName
 EquipItemByName = function(id, inv) table.insert(equipped, inv .. "=" .. id) end
 local say = NS.say; NS.say = function(m) table.insert(said, m) end
@@ -2345,6 +2346,7 @@ C_Timer.After = after
 if later then later() end
 local n1 = #equipped
 EquipItemByName, NS.say, C_EquipmentSet = eib, say, mockSets
+__bags[0][15] = nil
 NS.refreshAll()
 return tried, table.concat(equipped, ","), said[#said] or "", n0, n1
 """, ns)
@@ -2449,6 +2451,63 @@ check("item database: Source keeps one source; click and right-click step throug
 check("item database: sorts by name and item level", r[11] == "true" and r[12] == "true", str(r))
 check("item database: Sim puts the item in your theory and reads In sim", r[13] == "true" and r[14] == "In sim", str(r))
 check("item database: Clear filters and /lab items", r[15] == "true" and r[16] == "true" and r[17] == "true", str(r))
+
+# 2.9.19 fix: the Equipment Manager drops a piece from a set while it's in the bank; Leon's Academy keeps it in the set,
+# says it's in the bank, puts on only what's on you, and Shift-click plans the whole set
+r = L.execute("""local NS = ...
+local mockSets = C_EquipmentSet
+local DB = NS.DB()
+DB.setItems = nil
+local game = {[1] = 16727, [17] = 12602}
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {5} end,
+  GetEquipmentSetInfo = function(id) return "Tankset", 135874, 5, false, 2, 1, 1, 0 end,
+  GetItemIDs = function(id) local t = {}; for k, v in pairs(game) do t[k] = v end; return t end,
+  UseEquipmentSet = function(id) return true end,
+}
+__bags[0][15] = "12602"
+local s1 = NS.Live.gearSets()[1]
+local first = s1.bags .. "/" .. s1.bank .. "/" .. s1.kept
+-- the shield goes to the bank, and the game drops it from the set
+__bags[0][15] = nil; __bank[12602] = 1; game[17] = nil
+local s2 = NS.Live.gearSets()[1]
+local second = tostring(s2.items[17]) .. "/" .. s2.bank .. "/" .. s2.kept .. "/" .. tostring(s2.on) .. "/" .. NS.Live.setState(s2)
+local equipped, said = {}, {}
+local eib = EquipItemByName
+EquipItemByName = function(id, inv) table.insert(equipped, inv .. "=" .. id) end
+local say = NS.say; NS.say = function(m) table.insert(said, m) end
+NS.ui.open("char"); NS.ui.refresh()
+local R = NS.__setRow
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+local msg = said[#said] or ""
+-- Shift-click: the whole set in Theory, the banked shield too
+NS.DB().plan.oh = nil
+IsShiftKeyDown = function() return true end
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+IsShiftKeyDown = function() return false end
+local planned = tostring(NS.DB().plan.oh)
+-- the shield back in your bags and still not in the game's set: you took it out, so it leaves the saved copy too
+__bank[12602] = nil; __bags[0][15] = "12602"
+local s3 = NS.Live.gearSets()[1]
+local third = tostring(s3.items[17]) .. "/" .. s3.kept
+-- a re-saved set with another shield: the game's piece wins
+game[17] = 12602
+NS.Live.gearSets()
+game[17] = 7888
+local s4 = NS.Live.gearSets()[1]
+local fourth = tostring(s4.items[17])
+__bags[0][15] = nil
+EquipItemByName, NS.say, C_EquipmentSet = eib, say, mockSets
+DB.setItems = nil
+NS.refreshAll()
+return first, second, table.concat(equipped, ","), msg, planned, third, fourth
+""", ns)
+check("saved sets: a set seen whole is saved", r[0] == "1/0/0", str(r))
+check("saved sets: a piece the game drops while it's in the bank stays in the set", r[1].startswith("12602/1/1/false/") and "1 in your bank" in r[1], str(r))
+check("saved sets: clicking it puts on nothing from the bank and says where the piece is", r[2] == "" and "Draconian Deflector is in your bank" in r[3] and "Shift-click Tankset" in r[3], str(r))
+check("saved sets: Shift-click plans the banked piece too", r[4] == "12602", str(r))
+check("saved sets: a piece you took out of the set (on you) leaves the saved copy", r[5] == "nil/0", str(r))
+check("saved sets: a re-saved set's new piece wins", r[6] == "7888", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

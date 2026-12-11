@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.19 (2026-12-11)
+- **Fixed:** a gear set on Character's Sets row lost its pieces when they weren't on you. When a piece of a set is in
+  your bank, the game's Equipment Manager can drop it from the set, so the set no longer held what you saved. Leon's
+  Academy now keeps its own copy of each set's pieces, taken whenever it reads the sets. A piece the game drops while
+  it's in your bank (or anywhere off you) stays in the set; a piece the game drops while it's on you leaves the set, since
+  that's you taking it out; a re-saved set's new pieces replace the old. `Live.gearSets` in `Live.lua` counted a set
+  from the game's own item list, which loses banked pieces; it now counts from `Live.setItems`, the saved copy
+  (`DB.setItems`, by set name).
+- Clicking a set puts on only the pieces you carry and says which are in your bank or missing. Shift-click still plans
+  the whole set in Theory, banked pieces included, and so does filling a spec's gear from a set on Talents. A set's
+  tooltip lists each piece that isn't on you and where it is, and its counts say how many are in your bank.
+- A set the game already emptied before this version has nothing for Leon's Academy to keep: wear it once (from the
+  bank) and save it again on the Equipment tab, and from then on it stays whole.
 ## 2.9.18 (2026-12-11)
 - **Item database** is a new page at the top of Bulwark in the sidebar: every item Leon's Academy knows, in one list.
   Search by name or where it comes from, filter by slot, source and **Usable by me**, and sort by your goal's score,
