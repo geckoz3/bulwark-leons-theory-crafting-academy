@@ -178,7 +178,14 @@ add("charscreen", "Stat sheet in the character screen", function()
       local fits = beside or ((f:GetRight() or 0) * f:GetEffectiveScale() <= (CharacterFrame:GetRight() or 0) * CharacterFrame:GetEffectiveScale() + 1)
       if not fits then return "warn", "shown " .. where .. " but it runs past the window's right edge (scale " .. string.format("%.2f", sc) .. "); " .. btn end
       local wid = NS.__widen and NS.__widen() or 0
-      return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", inside the window (widened by %d, scale %.2f)", wid, sc)) .. "; " .. btn
+      local cw, hw = CharacterFrame:GetWidth() or 0, (CharacterFrame.RightPaneHost and CharacterFrame.RightPaneHost:GetWidth()) or 0
+      local sizes = string.format(" window %d wide, pane %d (game's own %s/%s)", cw, hw, tostring(CHARACTER_FRAME_WIDTH), tostring(CHARACTER_FRAME_COLLAPSED_WIDTH))
+      -- shrunk to fit: the widening didn't take, so the sheet's text is small
+      if not beside and sc < 0.95 then
+        return "warn", "shown " .. where .. string.format(" but shrunk to %.2f (widened by %d, drifted: %s);", sc, wid,
+          tostring(NS.__dockDrifted and NS.__dockDrifted())) .. sizes .. "; " .. btn
+      end
+      return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", inside the window (widened by %d, scale %.2f);", wid, sc) .. sizes) .. "; " .. btn
     end)
     if not was and CharacterFrame:IsShown() then pcall(close) end
     if not ok then error(st, 0) end
