@@ -3,7 +3,7 @@ local log = {}
 _G.__log = log
 local function noop() end
 local Obj = {}
-local DATA = {scripts=1, hooks=1, events=1, lines=1, text=1, shown=1, onClick=1, kind=1, name=1, GetItem=1}
+local DATA = {scripts=1, hooks=1, events=1, lines=1, text=1, shown=1, onClick=1, kind=1, name=1, GetItem=1, points=1}
 Obj.__index = function(t, k)
   local v = rawget(Obj, k); if v then return v end
   if DATA[k] then return nil end
@@ -19,7 +19,17 @@ function Obj:Hide() self.shown = false end
 function Obj:IsShown() return self.shown end
 function Obj:RegisterEvent(e) self.events = self.events or {}; self.events[e] = true end
 function Obj:CreateFontString() return setmetatable({}, Obj) end
-function Obj:GetPoint() return "CENTER", nil, "CENTER", 0, 0 end
+function Obj:SetPoint(p, rel, rp, x, y)
+  self.points = self.points or {}
+  if type(rel) ~= "table" then rel, rp, x, y = nil, p, rel, rp end
+  table.insert(self.points, {p, rel, rp or p, x or 0, y or 0})
+end
+function Obj:ClearAllPoints() self.points = nil end
+function Obj:GetPoint(i)
+  local pt = self.points and self.points[i or 1]
+  if not pt then return "CENTER", nil, "CENTER", 0, 0 end
+  return pt[1], pt[2], pt[3], pt[4], pt[5]
+end
 function Obj:AddLine(t) self.lines = self.lines or {}; table.insert(self.lines, t) end
 function Obj:AddDoubleLine(a, b) self.lines = self.lines or {}; table.insert(self.lines, a .. " || " .. b) end
 local frames = {}

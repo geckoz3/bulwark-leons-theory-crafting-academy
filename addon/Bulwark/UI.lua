@@ -1412,17 +1412,26 @@ win:HookScript("OnShow", function() if NS.DB().cfg.sheet then sheet:Show() end e
 -- The sheet stays parented to UIParent so nothing of ours is ever a child of the game's frame.
 local dock, tryDock
 do -- a block of its own: build() is close to Lua's 200-local limit
-local DK = {hooked = {}}
+local DK = {hooked = {}, alphaHooked = {}}
 local function frameNamed(n) local f = _G[n]; return type(f) == "table" and f or nil end
+-- Forever's stats list (CharacterStatsPaneScrollBox in CharacterFrame.RightPaneHost) first, the pet one when that's
+-- the one showing, and a retail-style CharacterStatsPane last: a hidden pane of that name must not hide the list.
 local function statsPane()
-  local p = frameNamed("CharacterStatsPane")
-  if p then return p end
-  local box, pet = frameNamed("CharacterStatsPaneScrollBox"), frameNamed("CharacterStatsPanePetScrollBox")
-  if pet and pet:IsVisible() and not (box and box:IsVisible()) then return pet end
-  return box or pet
+  local box, pet, old = frameNamed("CharacterStatsPaneScrollBox"), frameNamed("CharacterStatsPanePetScrollBox"), frameNamed("CharacterStatsPane")
+  for _, p in ipairs({box, pet, old}) do if p and p:IsVisible() then return p end end
+  return box or pet or old
 end
+NS.statsPane = statsPane
 local function unhide()
-  if DK.hidden then DK.hidden:SetAlpha(1); DK.hidden = nil end
+  if DK.hidden then DK.setting = true; DK.hidden:SetAlpha(1); DK.setting = false; DK.hidden = nil end
+end
+-- the game sets the list's alpha back on some refreshes: while ours covers it, put it back to 0
+local function keepHidden(pane)
+  if DK.alphaHooked[pane] or not hooksecurefunc then return end
+  DK.alphaHooked[pane] = true
+  hooksecurefunc(pane, "SetAlpha", function(self, a)
+    if DK.hidden == self and a ~= 0 and not DK.setting then DK.setting = true; self:SetAlpha(0); DK.setting = false end
+  end)
 end
 local function placeDock()
   local cfg = NS.DB().cfg
@@ -1452,7 +1461,8 @@ local function placeDock()
       h = (top * (pane:GetEffectiveScale() or fs) - bottom * (CharacterFrame:GetEffectiveScale() or fs)) / fs - 6
     end
     f:SetHeight(math.max(300, h))
-    pane:SetAlpha(0); DK.hidden = pane
+    keepHidden(pane)
+    DK.hidden = pane; DK.setting = true; pane:SetAlpha(0); DK.setting = false
   else
     unhide()
     f:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
@@ -1478,7 +1488,7 @@ local function charButton()
   NS.charButton = b
   -- next to it, the switch for the stat sheet in this screen (the same setting as /lab settings)
   local s = button(CharacterFrame, "Hide stats", 96, 26)
-  s:SetPoint("TOPRIGHT", b, "TOPLEFT", -4, 0)
+  s:SetPoint("TOPLEFT", b, "TOPRIGHT", 4, 0)
   s:SetScript("OnClick", function()
     local cfg = NS.DB().cfg
     cfg.charSheet = not cfg.charSheet; DK.closed = nil
@@ -1504,6 +1514,18 @@ local function dockSheet()
       if type(_G.PaperDollFrame_UpdateSidebarTabs) == "function" then hooksecurefunc("PaperDollFrame_UpdateSidebarTabs", placeDock) end
       if type(CharacterFrame.UpdateRightPaneToggleButton) == "function" then pcall(hooksecurefunc, CharacterFrame, "UpdateRightPaneToggleButton", placeDock) end
     end
+  end
+  if not DK.watch then
+    DK.watch = CreateFrame("Frame", nil, UIParent)
+    DK.watch:SetScript("OnUpdate", function(self, el)
+      if not (CharacterFrame and CharacterFrame:IsShown()) then DK.sig = nil return end
+      self.t = (self.t or 0) + (el or 0)
+      if self.t < 0.25 then return end
+      self.t = 0
+      local cfg, p = NS.DB().cfg, statsPane()
+      local sig = tostring(p) .. tostring(p and p:IsVisible()) .. tostring(cfg.charSheet) .. tostring(cfg.charReplace) .. tostring(DK.closed)
+      if sig ~= DK.sig then DK.sig = sig; placeDock() end
+    end)
   end
   -- the stats lists can be made after login; hook any that exist now
   hookShowHide(frameNamed("CharacterStatsPane"))

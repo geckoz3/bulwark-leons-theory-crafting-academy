@@ -557,6 +557,37 @@ check("Forever: stat sheet covers the stats list on the Character tab", r[0], st
 check("Forever: beside the window on Equipment and Titles, game's list back", r[1], str(r))
 check("Leon's Academy button on the character screen opens the window", r[2] and r[3], str(r))
 check("stat sheet hides with the character screen", not r[4], str(r))
+# Forever: a hidden pane named CharacterStatsPane must not stop the sheet covering the visible list, and when the
+# game sets the list's alpha back (it does on refreshes) it goes back to 0 while ours covers it
+r = L.execute("""local NS = ...
+local hooks = {}
+local oldHook = hooksecurefunc
+hooksecurefunc = function(a, b, c)
+  if type(a) == "table" then local orig = a[b]; a[b] = function(...) local r = orig(...); c(...); return r end
+  else local orig = _G[a]; _G[a] = function(...) local r = orig and orig(...); b(...); return r end end
+end
+local old = CreateFrame("Frame", "CharacterStatsPane", CharacterFrame)
+old.IsVisible = function() return false end; old.GetWidth = function() return 0 end
+local box = _G.CharacterStatsPaneScrollBox
+box.IsVisible = function() return true end; box.GetWidth = function() return 233 end
+box.SetAlpha = function(self, a) self.alpha = a end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+local s = _G.BulwarkCharacterSheet
+local _, rel = s:GetPoint(1)
+local over = rel == box and box.alpha == 0 and s:IsShown()
+box:SetAlpha(1) -- the game redraws the list
+local kept = box.alpha == 0
+NS.DB().cfg.charReplace = false; NS.ui.dock()
+local back = box.alpha == 1
+NS.DB().cfg.charReplace = true
+CharacterFrame:Hide(); NS.ui.dock()
+_G.CharacterStatsPane = nil
+hooksecurefunc = oldHook
+return over and true or false, kept, back
+""", ns)
+check("Forever: sheet covers the visible stats list even with a hidden CharacterStatsPane", r[0], str(r))
+check("Forever: the list stays hidden when the game resets it, comes back when ours moves", r[1] and r[2], str(r))
 # the sheet's x hides it only until the character screen opens again; "Hide stats" is the lasting switch
 r = L.execute("""local NS = ...
 local s, box = _G.BulwarkCharacterSheet, _G.CharacterStatsPaneScrollBox

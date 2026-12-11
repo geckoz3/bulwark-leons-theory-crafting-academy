@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Character screen: the stat sheet docks over Forever's stats column (`CharacterStatsPaneScrollBox`) even when a hidden
+  pane named `CharacterStatsPane` exists, re-docks when the column shows or hides (tabs, folding the pane), and keeps the
+  game's list hidden when the game redraws it. The Hide stats button sits right of the Leon's Academy button, clear of the tabs.
 - **Stat weights**: the goal is a dropdown (your spec's goals first, then every class and spec under its own heading)
   instead of a column of 40 buttons running off the page.
 - No other addon is named in Leon's Academy's own screens: the BiS list's OneForAll picks and the tooltip's OneForAll
