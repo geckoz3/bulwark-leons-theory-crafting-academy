@@ -353,7 +353,7 @@ function Live.accuracy()
         local diffs = {}
         for _, k in ipairs(CHECK) do
           local a, b = game[k] or 0, it.st[k] or 0
-          if k == "bv" then b = b + (it.st.ba or 0) end
+          if k == "ar" then b = b + (it.st.ba or 0) end -- bonus armor (ba) is armor in the game's numbers, not block value
           local tol = (k == "hi" or k == "ex" or k == "dg" or k == "pa" or k == "bl") and 0.06 or 0.5
           if math.abs(a - b) > tol then table.insert(diffs, string.format("%s game %s / Bulwark %s", NAME[k], NS.f1(a), NS.f1(b))) end
         end

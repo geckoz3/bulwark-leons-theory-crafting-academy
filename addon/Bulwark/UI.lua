@@ -1433,40 +1433,20 @@ local function keepHidden(pane)
     if DK.hidden == self and a ~= 0 and not DK.setting then DK.setting = true; self:SetAlpha(0); DK.setting = false end
   end)
 end
--- Forever's stats column is narrower than our sheet. While ours covers it, the window's right pane grows by the
--- difference, the way Forever sizes it (CharacterFrame:UpdateSize sets the window and RightPaneHost widths; we add our
--- extra after each of its resizes) with the pane's stone art widened to match; otherwise it goes back to Forever's size.
--- Never in combat if the window is protected. cfg.charWiden = false turns it off.
+-- Forever's stats column is narrower than our sheet: ours is scaled to span from the column's left edge to the window's
+-- right edge, so it sits inside the window (its text comes out about the size of the game's list). Nothing of the game's
+-- or another addon's is resized: the window keeps its own width.
 local SHEETW = 360
-local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
-local function widen(covering)
+local function fitScale(pane)
   local cf = CharacterFrame
-  local host = cf and cf.RightPaneHost
-  if not (host and host.SetWidth and cf.UpdateSize) then return end
-  local box = frameNamed("CharacterStatsPaneScrollBox")
-  local have = DK.extra or 0
-  -- the game sized the window again since we did (a resize we didn't see): it's back at its own size
-  if have ~= 0 and (math.abs((cf:GetWidth() or 0) - (DK.cfSet or 0)) > 0.5 or math.abs((host:GetWidth() or 0) - (DK.hostSet or 0)) > 0.5) then have = 0; DK.extra = 0 end
-  if have == 0 and box then DK.boxBase = box:GetWidth() end
-  local want = 0
-  local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
-  if covering and box and DK.boxBase and not collapsed and NS.DB().cfg.charWiden ~= false then
-    local fs, bs = (dock and dock.frame:GetEffectiveScale()) or 1, box:GetEffectiveScale() or 1
-    want = math.max(0, math.floor(SHEETW * fs / bs - DK.boxBase + 0.5))
-  end
-  if want == have then return end
-  if InCombatLockdown and InCombatLockdown() and cf.IsProtected and cf:IsProtected() then return end
-  local d = want - have
-  cf:SetWidth((cf:GetWidth() or 0) + d)
-  host:SetWidth((host:GetWidth() or 0) + d)
-  for _, r in ipairs({host:GetRegions()}) do
-    local atlas = r.GetAtlas and r:GetAtlas()
-    if atlas and PANE_ART[atlas] then r:SetWidth((r:GetWidth() or 0) + d) end
-  end
-  DK.extra = want
-  DK.cfSet, DK.hostSet = cf:GetWidth(), host:GetWidth()
+  local l, r = pane:GetLeft(), cf:GetRight()
+  local ps, cs, us = pane:GetEffectiveScale() or 1, cf:GetEffectiveScale() or 1, UIParent:GetEffectiveScale() or 1
+  if not (l and r) then return 1 end
+  local w = r * cs - l * ps - 4 * cs -- screen pixels from the list's left edge to just inside the window's border
+  if w <= 0 then return 1 end
+  return math.max(0.5, math.min(1, w / (SHEETW * us)))
 end
-NS.__widen = function() return DK.extra or 0 end
+NS.__dockScale = function() return dock and dock.frame:GetScale() or 1 end
 local function placeDock()
   local cfg = NS.DB().cfg
   if NS.statsButton then
@@ -1476,7 +1456,6 @@ local function placeDock()
   if not (dock and CharacterFrame and CharacterFrame:IsShown() and cfg.charSheet and not DK.closed) then
     if dock then dock.frame:Hide() end
     unhide()
-    pcall(widen, false)
     return
   end
   local pane = statsPane()
@@ -1485,7 +1464,8 @@ local function placeDock()
   f:SetFrameStrata("HIGH")
   f:SetFrameLevel((CharacterFrame:GetFrameLevel() or 1) + 40)
   local covering = cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50
-  pcall(widen, covering and pane == frameNamed("CharacterStatsPaneScrollBox"))
+  local okS, sc = pcall(fitScale, pane or CharacterFrame)
+  f:SetScale(covering and okS and sc or 1)
   if covering then
     if DK.hidden ~= pane then unhide() end
     f:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
@@ -1550,7 +1530,7 @@ local function dockSheet()
       -- Forever's right pane: switching its tabs and folding it away
       if type(_G.PaperDollFrame_UpdateSidebarTabs) == "function" then hooksecurefunc("PaperDollFrame_UpdateSidebarTabs", placeDock) end
       if type(CharacterFrame.UpdateRightPaneToggleButton) == "function" then pcall(hooksecurefunc, CharacterFrame, "UpdateRightPaneToggleButton", placeDock) end
-      if type(CharacterFrame.UpdateSize) == "function" then pcall(hooksecurefunc, CharacterFrame, "UpdateSize", function() DK.extra = 0; placeDock() end) end
+      if type(CharacterFrame.UpdateSize) == "function" then pcall(hooksecurefunc, CharacterFrame, "UpdateSize", placeDock) end
     end
   end
   if not DK.watch then

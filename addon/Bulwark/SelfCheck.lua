@@ -174,8 +174,10 @@ add("charscreen", "Stat sheet in the character screen", function()
       local beside = rel == nil or rel == CharacterFrame
       local where = beside and "beside the character screen" or ("over " .. tostring(rel.GetName and rel:GetName() or "the stats list"))
       if beside and cfg().charReplace ~= false then return "warn", "no stats list found, so it sits " .. where .. "; " .. btn end
-      local wid = NS.__widen and NS.__widen() or 0
-      return NS.charButton and "pass" or "fail", "shown " .. where .. (wid > 0 and ("; the window's stats pane widened by " .. wid) or "") .. "; " .. btn
+      local sc = NS.__dockScale and NS.__dockScale() or 1
+      local fits = beside or ((f:GetRight() or 0) * f:GetEffectiveScale() <= (CharacterFrame:GetRight() or 0) * CharacterFrame:GetEffectiveScale() + 1)
+      if not fits then return "warn", "shown " .. where .. " but it runs past the window's right edge (scale " .. string.format("%.2f", sc) .. "); " .. btn end
+      return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", fitted inside the window (scale %.2f)", sc)) .. "; " .. btn
     end)
     if not was and CharacterFrame:IsShown() then pcall(close) end
     if not ok then error(st, 0) end

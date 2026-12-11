@@ -3,7 +3,7 @@ local log = {}
 _G.__log = log
 local function noop() end
 local Obj = {}
-local DATA = {scripts=1, hooks=1, events=1, lines=1, text=1, shown=1, onClick=1, kind=1, name=1, GetItem=1, points=1}
+local DATA = {scripts=1, hooks=1, events=1, lines=1, text=1, shown=1, onClick=1, kind=1, name=1, GetItem=1, points=1, scale=1}
 Obj.__index = function(t, k)
   local v = rawget(Obj, k); if v then return v end
   if DATA[k] then return nil end
@@ -25,6 +25,8 @@ function Obj:SetPoint(p, rel, rp, x, y)
   table.insert(self.points, {p, rel, rp or p, x or 0, y or 0})
 end
 function Obj:ClearAllPoints() self.points = nil end
+function Obj:SetScale(v) self.scale = v end
+function Obj:GetScale() return self.scale or 1 end
 function Obj:GetPoint(i)
   local pt = self.points and self.points[i or 1]
   if not pt then return "CENTER", nil, "CENTER", 0, 0 end

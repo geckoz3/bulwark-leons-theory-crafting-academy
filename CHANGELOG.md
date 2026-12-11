@@ -1,9 +1,10 @@
 # Changelog
 
 ## Unreleased
-- Character screen: the stat sheet fits inside the window. While it covers the stats column, the window's right pane
-  grows to the sheet's width (after each of Forever's own resizes, stone art included) and goes back to Forever's size
-  when it doesn't; never in combat if the window is protected.
+- Character screen: the stat sheet fits inside the window: scaled to span from Forever's stats column to the window's
+  right edge (about the size of the game's own list). The window is never resized: widening it fought EllesmereUI's frame.
+- Accuracy check (`/lab check`, self-check): an item's bonus armor counts as armor, not block value (Stalwart Cloak showed
+  "Block value game 0 / Bulwark 80; Armor game 126 / Bulwark 46"). The item data was right; only the check was wrong.
 - Character screen: the stat sheet docks over Forever's stats column (`CharacterStatsPaneScrollBox`) even when a hidden
   pane named `CharacterStatsPane` exists, re-docks when the column shows or hides (tabs, folding the pane), and keeps the
   game's list hidden when the game redraws it. The Hide stats button sits right of the Leon's Academy button, clear of the tabs.
