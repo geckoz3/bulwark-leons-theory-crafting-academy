@@ -15,7 +15,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "UI.lua", "Extras.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -362,6 +362,63 @@ win:Hide()
 return first, tostring(title), again, forced, opened, #Bulwark_Data.news.items""", ns)
 check("What's new: shown once after an update, again with /lab news", r[0] and "What's new in Leon's Academy" in r[1] and not r[2] and r[3] and r[5] > 0, str(r))
 check("the game's addon menu entry opens the window", r[4], str(r))
+
+# 2.9.11 feature guide: every sidebar page has its area, entries stay short; after an update it follows What's new,
+# once; "Don't show this after updates" (account-wide) stops it; /lab guide, What's new's button and Settings open it
+r = L.execute("""local NS = ...
+local X, G = NS.extras, NS.guide
+local out = {}
+local areas, long = {}, {}
+for _, a in ipairs(NS.GUIDE) do
+  areas[a[1]] = true
+  for _, e in ipairs(a[3]) do if #e[2] > 170 or #e[1] > 24 then table.insert(long, e[1]) end end
+end
+local missing = {}
+for _, p in ipairs(NS.pageList or {}) do if not areas[p[2]] then table.insert(missing, p[2]) end end
+out.missing, out.long, out.pages = table.concat(missing, ","), table.concat(long, ","), #(NS.pageList or {})
+BulwarkCheckDB = BulwarkCheckDB or {}
+BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever = nil, nil, nil
+out.first = G.afterUpdate()
+local n = X.newsFrame
+n:Hide(); n.scripts.OnHide(n)
+local f = G.frame
+out.followed = f ~= nil and f:IsShown()
+out.title = f and rawget(f.title, "text")
+out.blocks = f and #f.blocks or 0
+f:Hide(); f.scripts.OnHide(f)
+out.seen = BulwarkCheckDB.guideSeen == Bulwark_Data.news.version
+out.again = G.afterUpdate()
+-- a new version: shows again, unless Don't show this after updates is ticked
+BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen = Bulwark_Data.news.version, "0.0.1"
+f.never.scripts.OnClick(f.never)
+out.never = BulwarkCheckDB.guideNever == true and f.never.fill:IsShown()
+out.blocked = G.afterUpdate()
+-- /lab guide still opens it; Settings' toggle follows the checkbox and turns it back on
+SlashCmdList.BULWARK("guide")
+out.slash = f:IsShown()
+SlashCmdList.BULWARK("guide")
+out.slashOff = not f:IsShown()
+NS.ui.open("settings")
+local b = NS.ui.guideButton()
+b.scripts.OnClick(b)
+out.button = f:IsShown(); f:Hide()
+G.setNever(false)
+out.back = not BulwarkCheckDB.guideNever and G.show(false)
+f:Hide()
+-- What's new's own button opens it
+X.showNews(true)
+X.newsFrame.guideBtn.scripts.OnClick(X.newsFrame.guideBtn)
+out.newsBtn = f:IsShown(); f:Hide()
+BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever = nil, nil
+return out""", ns)
+check("feature guide: every sidebar page has its own area", r["missing"] == "" and r["pages"] >= 10, r["missing"])
+check("feature guide: each entry is short (a name and a line or two)", r["long"] == "", r["long"])
+check("feature guide: after an update it follows What's new", r["first"] == "after news" and r["followed"] and r["title"] == "Leon's Academy feature guide" and r["blocks"] >= 12, str(r))
+check("feature guide: shown once per update", r["seen"] and r["again"] == "skipped", str(r["again"]))
+check("feature guide: Don't show this after updates stops it", r["never"] and r["blocked"] == "skipped", str(r["blocked"]))
+check("feature guide: /lab guide opens and closes it any time", r["slash"] and r["slashOff"])
+check("feature guide: Settings opens it and turns it back on", r["button"] and r["back"])
+check("feature guide: What's new has a button for it", r["newsBtn"])
 
 # search: items by name, pages, goals, dungeons and bosses; picking one goes there
 r = L.execute("""local NS = ...

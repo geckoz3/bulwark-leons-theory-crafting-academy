@@ -1626,6 +1626,15 @@ rn:SetText("Every item is in Leon's Academy's data, all levels and qualities. Ra
 table.insert(tg, toggle(c4, -206, "Upgrade marks on items", function() return cfg().marks ~= false end, function(v) cfg().marks = v; if NS.extras then NS.extras.clearMarks() end end))
 local mn = text(c4, 10, C.mute); mn:SetPoint("TOPLEFT", 16, -232); mn:SetWidth(CW - 32); mn:SetWordWrap(true)
 mn:SetText("A gold star on items in your plan and a green arrow on items that beat what you wear for your goal: in your bags (the game's and bag addons built on its item buttons), the loot roll window and quest rewards.")
+-- the feature guide (Guide.lua): open it, and whether it shows after updates (account-wide, like its own checkbox)
+local gdL = text(c4, 12, C.text); gdL:SetPoint("TOPLEFT", 16, -300); gdL:SetText("Feature guide")
+local gdN = text(c4, 10, C.mute); gdN:SetPoint("TOPLEFT", 16, -318); gdN:SetWidth(CW - 32); gdN:SetWordWrap(true)
+gdN:SetText("Every feature, page by page. It shows after an update, after What's new. /lab guide opens it too.")
+local bGuide = button(c4, "Open the feature guide", CW - 32, 26, true); bGuide:SetPoint("TOPLEFT", 16, -352)
+bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end end)
+local tGuide = toggle(c4, -388, "Show the feature guide after updates",
+  function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
+table.insert(tg, tGuide)
 local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -354); thL:SetText("Theme")
 local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -372)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
@@ -2040,6 +2049,8 @@ NS.ui = {
   secHeads = function() local o = {} for _, h in ipairs(CH.secHeads) do if h:IsShown() then table.insert(o, rawget(h, "text") or "?") end end return o end,
   ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
+  guideSetting = function() tGuide.Update() end,
+  guideButton = function() return bGuide end,
   sheetDeltas = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = c.d:GetText() or "" end return o end,
 }
 end -- build

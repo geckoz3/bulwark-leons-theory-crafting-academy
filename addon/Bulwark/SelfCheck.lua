@@ -484,6 +484,18 @@ add("extras", "Measured swings, session log, marks, search, What's new", functio
   return "pass", table.concat(bits, ", ") .. ", search and What's new ready"
 end)
 
+add("guide", "Feature guide", function()
+  need(NS.guide and NS.GUIDE, "Guide.lua isn't loaded (restart the game once after updating)")
+  local areas, n = {}, 0
+  for _, a in ipairs(NS.GUIDE) do areas[a[1]] = true; n = n + #a[3] end
+  local missing = {}
+  for _, p in ipairs(NS.pageList or {}) do if not areas[p[2]] then table.insert(missing, p[2]) end end
+  if #missing > 0 then return "fail", "no guide entries for " .. table.concat(missing, ", ") end
+  local ok, err = pcall(NS.guide.build)
+  if not ok then return "fail", "the guide window: " .. tostring(err) end
+  return "pass", string.format("%d areas, %d entries; %s after updates", #NS.GUIDE, n, NS.guide.never() and "hidden" or "shown")
+end)
+
 add("planclass", "Plan for another class", function()
   need(NS.setPlanClass and NS.realClass, "not in this build")
   local real = NS.realClass()

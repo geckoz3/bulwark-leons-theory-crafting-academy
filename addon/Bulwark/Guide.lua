@@ -1,0 +1,202 @@
+-- Leon's Academy: the feature guide. Every feature, grouped by page in the sidebar's order, a line or two each.
+-- It shows after an update (after What's new), unless you tick "Don't show this after updates" (saved account-wide in
+-- BulwarkCheckDB.guideNever). /lab guide, the Feature guide button on What's new and the one in Settings open it any time.
+-- The text lives here, in NS.GUIDE: a pull request that adds or changes a feature updates its entry.
+local _, NS = ...
+NS = NS or {}
+
+-- {area, note, {{name, what it does}, ...}}
+NS.GUIDE = {
+  {"The window", "Open and close it with /lab or the minimap button.", {
+    {"Sidebar", "Three groups: Theory Crafter (Character, Talents, Farm), Bulwark (the dungeon pages) and Tools."},
+    {"Search", "The box in the header finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
+    {"Move it", "Drag the header. /lab reset puts the window back in the middle."},
+    {"What's new", "After each update a box shows the newest changes, once. /lab news shows it again."},
+  }},
+  {"Character", "Your gear, your theory and the best items for your goal.", {
+    {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
+    {"Sets", "The top row holds your Equipment Manager sets. Click wears one, Shift-click plans its items."},
+    {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item and follows the goal."},
+    {"Custom sims", "Picking an item makes a custom sim on the Custom row under Sim. Click to use it, right-click to rename, Shift-right-click to delete."},
+    {"Class, Spec, Weights", "Plan for any class and spec. Weights picks the goal (a set of stat weights) that ranks your gear."},
+    {"Top 10 and BiS list", "Top 10 lists the ten best items for the selected slot, or every slot's ten. BiS list is your goal's one best item per slot."},
+    {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},
+    {"Stat strip", "Under your model: your goal's five most valuable stats, green or red where your theory differs from what you wear."},
+    {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
+    {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
+  }},
+  {"Talents", "Your specs, listed under Talents in the sidebar.", {
+    {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one. Save a copy makes a spec you can edit."},
+    {"Saved specs", "Theory specs: click a talent for a rank, right-click to take one off. The game's point and row rules hold."},
+    {"New spec", "Starts a spec with no talents and the gear you wear. Rename, Copy, Clear and Delete sit above the trees."},
+    {"Gear for this spec", "Each spec keeps its own gear: fill it from what you wear, an Equipment Manager set, or slot by slot on Character."},
+    {"Ready to swap", "Says when you own every piece, the talents fit and you're crit immune (tank) or hit capped (melee), or lists what's missing."},
+    {"Export", "The spec's talents and gear as text."},
+  }},
+  {"Farm", "Where to go next.", {
+    {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, farm stars and Wowhead drop chances."},
+    {"Mark cleared", "Hides a dungeon until the daily reset. /lab cleared inside the dungeon does the same."},
+  }},
+  {"Dungeons", "Every dungeon and raid with each boss's loot.", {
+    {"Loot", "Each item shows its drop chance and marks: BiS for your goal, its rank (#3 DPS), Plan and Have."},
+    {"Filters", "Usable by me hides what your class can't use. Goal picks keeps only BiS, ranked and planned items."},
+    {"Farm", "Adds an item to your farm list."},
+  }},
+  {"Dungeon sets", "Your class's Tier 0 and Tier 0.5 sets as a checklist.", {
+    {"Checklist", "Every piece with where it drops. Pieces you own tick themselves."},
+  }},
+  {"Pre-Raid .5", "Tier 0 to Tier 0.5 in four parts.", {
+    {"Steps", "Each part's quests in order. Steps tick themselves as you finish their quests."},
+    {"Shopping lists", "What each part needs from the auction house. A finished part ticks its whole list. With Auctionator, prices show and a click searches."},
+    {"Clear and sync", "Clears what you ticked by hand and reads your quests, bags, bank, gear and gold again from the game."},
+  }},
+  {"Other dungeon sets", "Every other level 50 to 60 dungeon set.", {
+    {"Checklist", "The same checklist as Dungeon sets, for the rest."},
+  }},
+  {"Stat weights", "The weights behind every goal.", {
+    {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
+    {"Share", "Export and import weight strings."},
+  }},
+  {"WoWSims data", "The raw sim numbers and the math behind each goal.", {
+    {"Per goal", "Each stat's raw sim value, how the weight is worked out, what the goal ships and whether they match."},
+    {"Raw runs", "Each WoWSims run the weights came from, with its settings, so you can sim it yourself and compare."},
+  }},
+  {"Gear", "Your gear and your own sets.", {
+    {"Plan", "Equip your plan from your bags, or make what you wear your plan."},
+    {"My sets", "Build up to 8 sets from items you own. Equip one here or with /lab set name."},
+  }},
+  {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
+    {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
+    {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
+    {"Items", "Rank green and low-level items, off by default."},
+    {"Theme", "The accent colour. Reload to apply."},
+    {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
+  }},
+  {"Stat sheet", "Every number live from the game. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
+    {"Show as", "Tank, Melee, Caster or Healer picks the three headline tiles; Auto uses your spec's role."},
+    {"Overview", "Your attributes and what each gives, what +10 of each gets you, and your numbers now and with your plan."},
+    {"Defense", "Armor, the Defense and crit-immune bars, avoidance, resistances, where a boss's swings land and how far from uncrushable."},
+    {"Offense", "Attack power, caps (hit, expertise, crit), where your swings go and ranged hit."},
+    {"Healing", "Mana and regen, and each heal you know: cast time, mana, heal per second and per mana."},
+    {"Gear", "Item level, durability, what your items add up to, your weakest pieces and an accuracy check."},
+    {"Talents", "Procs and what they add, and every talent you have at your rank."},
+  }},
+  {"Everywhere else", "Outside the window.", {
+    {"Item tooltips", "Hover any item for its ranks for your goals, where it drops and what changes if you wear it."},
+    {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
+    {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},
+    {"Self-check", "/lab selftest checks the addon in game and saves the results."},
+    {"Commands", "/lab help lists every command."},
+  }},
+}
+
+local G = {}
+NS.guide = G
+local W, H = 620, 540
+
+-- the newest version (What's new's), so the guide shows once after each update
+local function version() return Bulwark_Data and Bulwark_Data.news and Bulwark_Data.news.version end
+local function store()
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  return BulwarkCheckDB
+end
+
+function G.build()
+  if G.frame then return G.frame end
+  local K = NS.kit
+  local C = K and K.C or {bg = {0.07, 0.04, 0.07}, text = {1, 1, 1}, mute = {0.7, 0.7, 0.7}, line = {0.96, 0.55, 0.73}, card2 = {0.12, 0.08, 0.11}, gold = {1, 0.82, 0}}
+  local FONT, TITLE = (K and K.FONT) or STANDARD_TEXT_FONT, (K and K.TITLEFONT) or STANDARD_TEXT_FONT
+  local f = CreateFrame("Frame", "LeonsAcademyGuide", UIParent)
+  f:SetSize(W, H); f:SetPoint("CENTER", 0, 30); f:SetFrameStrata("DIALOG"); f:EnableMouse(true); f:SetMovable(true)
+  f:RegisterForDrag("LeftButton"); f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  if UISpecialFrames then table.insert(UISpecialFrames, "LeonsAcademyGuide") end
+  local bg = f:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], 0.97)
+  if K then K.border(f, C.line, 0.7) end
+  local function fs(parent, size, col, font)
+    local t = parent:CreateFontString(nil, "OVERLAY"); t:SetFont(font or FONT, size, "")
+    t:SetTextColor(col[1], col[2], col[3]); t:SetJustifyH("LEFT")
+    return t
+  end
+  f.title = fs(f, 22, C.text, TITLE); f.title:SetPoint("TOPLEFT", 18, -14); f.title:SetText("Leon's Academy feature guide")
+  f.sub = fs(f, 11, C.mute); f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 1, -4)
+  f.sub:SetText("Every feature, page by page. /lab guide opens it any time.")
+  local sc, body
+  if K then sc, body = K.scroller(f, W - 36, H - 126)
+  else sc = CreateFrame("ScrollFrame", nil, f); sc:SetSize(W - 36, H - 126); body = CreateFrame("Frame", nil, sc); body:SetSize(W - 46, 1); sc:SetScrollChild(body) end
+  sc:SetPoint("TOPLEFT", 18, -66)
+  f.sc, f.body = sc, body
+  -- one header and one block of entries per area
+  local gold = C.gold or {1, 0.82, 0}
+  local hex = string.format("|cff%02x%02x%02x", math.floor(C.line[1] * 255), math.floor(C.line[2] * 255), math.floor(C.line[3] * 255))
+  local y = 0
+  f.heads, f.blocks = {}, {}
+  for _, area in ipairs(NS.GUIDE) do
+    local h = fs(body, 15, gold, TITLE); h:SetPoint("TOPLEFT", 0, -y); h:SetText(area[1])
+    local ln = body:CreateTexture(nil, "ARTWORK"); ln:SetColorTexture(gold[1], gold[2], gold[3], 0.35); ln:SetHeight(1)
+    ln:SetPoint("TOPLEFT", 0, -y - 20); ln:SetWidth(W - 56)
+    local n = fs(body, 10, C.mute); n:SetPoint("TOPLEFT", 0, -y - 25); n:SetWidth(W - 60); n:SetWordWrap(true); n:SetText(area[2] or "")
+    local nh = (n.GetStringHeight and n:GetStringHeight()) or 12
+    y = y + 25 + math.max(12, nh) + 6
+    local lines = {}
+    for _, e in ipairs(area[3]) do table.insert(lines, hex .. e[1] .. "|r  " .. e[2]) end
+    local t = fs(body, 12, C.text); t:SetPoint("TOPLEFT", 6, -y); t:SetWidth(W - 66); t:SetWordWrap(true); t:SetSpacing(3)
+    t:SetText(table.concat(lines, "\n"))
+    local th = (t.GetStringHeight and t:GetStringHeight()) or (#lines * 34)
+    y = y + math.max(#lines * 16, th) + 16
+    table.insert(f.heads, h); table.insert(f.blocks, t)
+  end
+  body:SetHeight(math.max(1, y))
+  if sc.SetContentHeight then sc:SetContentHeight(y) end
+  -- Don't show this after updates: saved account-wide
+  local cb = CreateFrame("Button", nil, f)
+  cb:SetSize(260, 22); cb:SetPoint("BOTTOMLEFT", 18, 16)
+  cb.box = CreateFrame("Frame", nil, cb); cb.box:SetSize(16, 16); cb.box:SetPoint("LEFT")
+  local cbg = cb.box:CreateTexture(nil, "BACKGROUND"); cbg:SetAllPoints(); cbg:SetColorTexture((C.card2 or C.bg)[1], (C.card2 or C.bg)[2], (C.card2 or C.bg)[3], 1)
+  if K then K.border(cb.box, C.line, 0.6) end
+  cb.fill = cb.box:CreateTexture(nil, "ARTWORK"); cb.fill:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
+  cb.fill:SetPoint("TOPLEFT", 3, -3); cb.fill:SetPoint("BOTTOMRIGHT", -3, 3)
+  cb.t = fs(cb, 12, C.text); cb.t:SetPoint("LEFT", 24, 0); cb.t:SetText("Don't show this after updates")
+  cb.Update = function() cb.fill:SetShown(store().guideNever and true or false) end
+  cb:SetScript("OnClick", function() G.setNever(not store().guideNever) end)
+  f.never = cb
+  local ok = K and K.button(f, "Close", 110, 26, true) or CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  if not K then ok:SetSize(110, 26); ok:SetText("Close") end
+  ok:SetPoint("BOTTOMRIGHT", -16, 14)
+  ok:SetScript("OnClick", function() f:Hide() end)
+  f.ok = ok
+  f:SetScript("OnHide", function() local v = version(); if v then store().guideSeen = v end end)
+  f:Hide()
+  G.frame = f
+  return f
+end
+
+-- show it; without force, only once per update and never after "Don't show this after updates"
+function G.show(force)
+  if not force then
+    local d = store()
+    if d.guideNever or (version() and d.guideSeen == version()) then return false end
+  end
+  local f = G.build()
+  f.never.Update()
+  if f.sc.Top then f.sc:Top() end
+  f:Show()
+  return true
+end
+function G.toggle() local f = G.build(); if f:IsShown() then f:Hide() else G.show(true) end end
+function G.setNever(v)
+  store().guideNever = v and true or nil
+  if G.frame then G.frame.never.Update() end
+  if NS.ui and NS.ui.guideSetting then NS.ui.guideSetting() end
+end
+function G.never() return store().guideNever and true or false end
+
+-- after an update: What's new first, then the guide when it closes
+function G.afterUpdate()
+  local X = NS.extras
+  local shown = X and X.showNews and X.showNews(false)
+  if shown and X.newsFrame then
+    X.newsFrame.thenGuide = true
+    return "after news"
+  end
+  return G.show(false) and "shown" or "skipped"
+end
