@@ -16,7 +16,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -2045,6 +2045,94 @@ SlashCmdList.BULWARK("dungeons")
 return n .. "|" .. table.concat(out, "; ")""", ns)
 n, errs = res.split("|", 1)
 check("Dungeons page: every dungeon with every filter draws (%s)" % n, errs == "" and int(n) >= 4 * 17, errs)
+# 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
+L, ns = boot()
+r = L.execute("""local NS = ...
+local R, out = Bulwark_Data.raids, {}
+local function find(n) for _, rd in ipairs(R) do if rd.n == n then return rd end end end
+local function bosses(rd) local n, items = 0, 0; for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do n = n + 1; items = items + #b.i end end return n, items end
+local missing = 0
+for _, rd in ipairs(R) do
+  for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do for _, e in ipairs(b.i) do if #NS.dungeonKeys(e[1]) == 0 then missing = missing + 1 end end end end
+  for _, id in ipairs(rd.loose or {}) do if #NS.dungeonKeys(id) == 0 then missing = missing + 1 end end
+end
+local hy, bd, ony = find("Hyjal Summit"), find("The Barrow Deeps"), find("Onyxia's Lair")
+local hb, hi = bosses(hy); local bb, bi = bosses(bd); local ob, oi = bosses(ony)
+local kathris, empty3 = "", 0
+for _, w in ipairs(hy.wings) do for _, b in ipairs(w.b) do if b.n == "Kathris the Haunted" then kathris = table.concat(b.o or {}, ",") end end end
+for _, w in ipairs(bd.wings) do if w.n:find("Vord'anaar") then for _, b in ipairs(w.b) do if #b.i == 0 then empty3 = empty3 + 1 end end end end
+local lv, order = {}, true
+local RANK = {Friendly = 1, Honored = 2, Revered = 3, Exalted = 4}
+for i, e in ipairs(bd.rep.i) do lv[i] = RANK[e[2]]; if i > 1 and lv[i] < lv[i - 1] then order = false end end
+local each = true
+for _, rd in ipairs(R) do if #(rd.sources or {}) == 0 or #(rd.unconfirmed or {}) == 0 or not rd.unlock.text then each = false end end
+-- raid loot is raid gear: none of it ranks in a goal
+local ranked = 0
+for _, rd in ipairs({hy, bd}) do for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do for _, e in ipairs(b.i) do
+  for _, key in ipairs(NS.dungeonKeys(e[1])) do for _, g in ipairs({"ehp", "threat"}) do if NS.W.rank(key, g) then ranked = ranked + 1 end end end
+end end end end
+return #R, R[1].n .. "|" .. R[2].n .. "|" .. R[3].n, hb, hi, bb, bi, ob, oi, missing, kathris, empty3, #bd.rep.i, order and 1 or 0,
+  #NS.raidSteps(ony, "Alliance"), #NS.raidSteps(ony, "Horde"), #NS.raidSteps(bd), hy.unlock.kind, each and 1 or 0, ranked, #(hy.loose or {})
+""", ns)
+check("raid data: Hyjal Summit, The Barrow Deeps and Onyxia's Lair, in that order", r[0] == 3 and r[1] == "Hyjal Summit|The Barrow Deeps|Onyxia's Lair", str(r[:2]))
+check("raid data: Hyjal has 13 bosses and 100+ items, Barrow Deeps 8 bosses, Onyxia 1 with her loot", r[2] == 13 and r[3] >= 100 and r[4] == 8 and r[5] >= 30 and r[6] == 1 and r[7] >= 5, str(r[2:8]))
+check("raid data: every loot item is in Data.lua", r[8] == 0, str(r[8]))
+check("raid data: tier tokens stay as names (Kathris)", "Corrupted Pauldrons of the Warden" in r[9], r[9])
+check("raid data: the three bosses behind the Vord'anaar door have no loot seen yet", r[10] == 3, str(r[10]))
+check("raid data: sixteen Watchers rings, Friendly to Exalted", r[11] == 16 and r[12] == 1, str(r[11:13]))
+check("raid data: Onyxia's chain for each faction, the Barrow Deeps brooch steps, Hyjal open", r[13] >= 5 and r[14] >= 8 and r[15] == 4 and r[16] == "open", str(r[13:17]))
+check("raid data: each raid has its sources and what isn't confirmed", r[17] == 1)
+check("raid loot is raid gear: none of it ranks in a goal", r[18] == 0, str(r[18]))
+check("raid data: Bulwark of Lost Seasons waits for a confirmed boss", r[19] >= 1, str(r[19]))
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local names = {}
+for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end
+NS.ui.open("raids")
+local P = NS.ui.page("raids")
+local out = {}
+for _, b in ipairs(P.navs) do
+  for _, all in ipairs({false, true}) do
+    NS.DB().cfg.rdAll = all or nil
+    local ok, e = pcall(b.scripts.OnClick, b)
+    if not ok then table.insert(errs, b.rd.n .. ": " .. tostring(e)) end
+    local st = P.state()
+    out[b.rd.n .. (all and "+all" or "")] = st.items .. "/" .. st.heads .. "/" .. tostring(st.sideShown)
+  end
+end
+NS.DB().cfg.rdAll = nil
+P.select("Onyxia's Lair")
+local side1 = P.state().side
+P.sideButton.scripts.OnClick(P.sideButton)
+local side2 = P.state().side
+P.sideButton.scripts.OnClick(P.sideButton)
+local side3 = P.state().side
+local src = P.sourceButtons[1]
+src.scripts.OnClick(src)
+local copied = P.state().copied or ""
+UnitFactionGroup = function() return "Horde", "Horde" end
+local P2 = P
+P.select("Onyxia's Lair")
+local hordeFirst = P.state().side
+UnitFactionGroup = nil
+-- the Dungeons page lists the new raids too
+local dg = {}
+for _, d in ipairs(Bulwark_Data.dungeons) do if d.raid then dg[d.n] = true end end
+SlashCmdList.BULWARK("raids")
+return table.concat(names, ","), table.concat(errs, "; "), out["Hyjal Summit"], out["Hyjal Summit+all"], out["The Barrow Deeps"], out["Onyxia's Lair"],
+  side1 .. ">" .. side2 .. ">" .. side3, copied, NS.DB().cfg.tab, (dg["Hyjal Summit"] and dg["The Barrow Deeps"]) and 1 or 0, hordeFirst
+""", ns)
+names = r[0].split(",")
+check("sidebar: Raids closes the Bulwark group, after Other dungeon sets", names.index("Raids") == names.index("Other dungeon sets") + 1 and names.index("Raids") < names.index("Stat weights"), r[0])
+check("Raids page: every raid draws with both filters, no errors", r[1] == "", r[1])
+hy, hya = [int(x) for x in r[2].split("/")[:2]], [int(x) for x in r[3].split("/")[:2]]
+check("Raids page: Hyjal lists a paladin's loot, more with every class's", hy[0] > 20 and hya[0] > hy[0] and hy[1] >= 13, r[2] + " " + r[3])
+check("Raids page: the Horde/Alliance button shows only for Onyxia's two chains", r[2].endswith("false") and r[4].endswith("false") and r[5].endswith("true"), str(r[2:6]))
+check("Raids page: Onyxia shows your faction's chain first and the button swaps it", r[6] == "Alliance>Horde>Alliance" and r[10] == "Horde", str((r[6], r[10])))
+check("Raids page: a source copies its address", r[7].startswith("https://"), r[7])
+check("Raids page: /lab raids opens it; the Dungeons page lists the new raids too", r[8] == "raids" and r[9] == 1, str(r[8:10]))
+
 # title and its bundled script font
 L, ns = boot()
 brand = L.execute("""local ns = ...; local B = ns.BRAND

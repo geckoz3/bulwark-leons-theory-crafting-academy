@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.12 (2026-12-11)
+- **Raids** is a new page at the end of the Bulwark section of the sidebar, for the three raids that opened December 9:
+  Hyjal Summit, The Barrow Deeps and Onyxia's Lair. `/lab raids` opens it too.
+- **How to get in:** where each raid is and what unlocks it. Hyjal Summit is open at 60. The Barrow Deeps' last three
+  bosses need the Brooch of the Wardens. Onyxia's Lair shows the Drakefire Amulet quest chain for your faction, with a
+  button for the other one.
+- **Bosses and loot:** every boss by wing with the loot seen in raid logs, marked Plan and Have, with Usable by me and
+  Farm like the Dungeons page. Tier tokens are listed by name.
+- **The Watchers:** for The Barrow Deeps, how the reputation is earned and the sixteen rings it sells.
+- **Not confirmed yet** keeps apart what no source has settled, such as the reputation the brooch needs. **Sources**
+  lists where it all came from; click one to copy its address.
+- The item data is updated to the newest WoWSims Forever database. The new raid gear stays out of your goal's
+  rankings, like other raid gear, and Hyjal Summit and The Barrow Deeps join the Dungeons page's raids.
+- The game needs a full restart, not just a reload, to load the new page.
+
 ## 2.9.11 (2026-12-11)
 - **Feature guide** is a new window with every feature, page by page in the sidebar's order, a name and a line or two
   each. It shows once after an update, when you close What's new.
