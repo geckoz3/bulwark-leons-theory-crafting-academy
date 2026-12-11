@@ -1283,6 +1283,8 @@ bUse:SetScript("OnClick", function()
   NS.say(string.format("your plan is now what you're wearing (%d slots).", n))
   NS.refreshAll()
 end)
+-- My sets (Extras.lua): sets you build from items you own, beside the Gear card
+if NS.buildMySets then pcall(NS.buildMySets, P4, kit, CW, MH) end
 local gearNote = text(c2, 11, C.mute)
 gearNote:SetPoint("TOPLEFT", 16, -200); gearNote:SetWidth(CW - 32); gearNote:SetWordWrap(true)
 
@@ -1370,6 +1372,7 @@ function P4:Refresh()
     local k = DB.plan[s.k]
     if k and eq[s.k] ~= k then diff = diff + 1; if not DB.owned[k] then miss = miss + 1 end end
   end
+  if NS.mySetsRefresh then pcall(NS.mySetsRefresh) end
   gearNote:SetText(diff == 0 and (GREEN .. "You're wearing your whole plan.|r") or string.format("%d slot%s differ from your plan; %d of those items you haven't collected yet.", diff, diff == 1 and "" or "s", miss))
 end
 P5.Refresh = P4.Refresh

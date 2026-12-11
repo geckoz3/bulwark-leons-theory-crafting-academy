@@ -541,12 +541,14 @@ local function findInBags(key)
   end
 end
 
-local function equipPlan()
+-- equip a map of slot -> item key from your bags (the plan, or one of My sets); what = how the message names it
+local function equipMap(map, what)
+  what = what or "your plan"
   if InCombatLockdown and InCombatLockdown() then say(RED .. "can't change gear in combat.|r") return end
   local eq = equippedKeys()
   local todo, missing = {}, {}
   for _, s in ipairs(SLOTS) do
-    local key = DB.plan[s.k]
+    local key = map[s.k]
     if key and I[key] and eq[s.k] ~= key then
       local bag, slot = findInBags(key)
       if bag then table.insert(todo, {s = s, bag = bag, slot = slot}) else table.insert(missing, I[key].n) end
@@ -557,20 +559,38 @@ local function equipPlan()
     i = i + 1
     local t = todo[i]
     if not t then
-      say(string.format("equipped %d item%s from your plan.%s", #todo, #todo == 1 and "" or "s", #missing > 0 and (" Not in your bags: " .. table.concat(missing, ", ")) or ""))
+      say(string.format("equipped %d item%s from %s.%s", #todo, #todo == 1 and "" or "s", what, #missing > 0 and (" Not in your bags: " .. table.concat(missing, ", ")) or ""))
       return
     end
     ClearCursor()
-    local bag, slot = findInBags(DB.plan[t.s.k])
+    local bag, slot = findInBags(map[t.s.k])
     if bag then PickupSlot(bag, slot); EquipCursorItem(t.s.inv) end
     C_Timer.After(0.25, step)
   end
   if #todo == 0 then
-    say(#missing > 0 and ("nothing to swap. Not in your bags: " .. table.concat(missing, ", ")) or "you're already wearing your plan.")
+    say(#missing > 0 and ("nothing to swap. Not in your bags: " .. table.concat(missing, ", ")) or ("you're already wearing " .. what .. "."))
     return
   end
   step()
 end
+local function equipPlan() return equipMap(DB.plan, "your plan") end
+-- the items you own for a slot key (bags and what you wear), as item keys, best for your goal first
+function NS.ownedForSlot(k)
+  local st = slotType(k)
+  local seen, out = {}, {}
+  local function add(key) local it = key and I[key]; if it and slotType(it.s) == st and not seen[key] then seen[key] = true; table.insert(out, key) end end
+  local eq = equippedKeys()
+  for _, s in ipairs(SLOTS) do add(eq[s.k]) end
+  for _, bag in ipairs(bagList()) do
+    local n = GetNumSlots and GetNumSlots(bag) or 0
+    for slot = 1, n do add(keyFromLink(GetSlotLink(bag, slot))) end
+  end
+  local W = NS.W
+  local goal = W.current()
+  table.sort(out, function(a, b) return W.score(I[a], goal) > W.score(I[b], goal) end)
+  return out
+end
+NS.equipMap = equipMap
 
 -- ---------------------------------------------------------------- stat weights
 -- A goal's weights are one flat table: points per stat as items carry it (hit, crit, expertise, dodge, parry and block
@@ -1094,6 +1114,13 @@ slash = function(msg)
   elseif cmd == "measured" then
     if arg == "reset" and NS.extras then NS.extras.resetMeasured(); say("measured swings cleared.") ; refreshAll()
     else local m = NS.extras and NS.extras.measuredShares and NS.extras.measuredShares(); say(m and string.format("%d swings at you: miss %.1f%%, dodge %.1f%%, parry %.1f%%, block %.1f%%, crit %.1f%%, crush %.1f%%.", m.n, m.miss, m.dodge, m.parry, m.block, m.crit, m.crush) or "no swings counted yet.") end
+  elseif cmd == "set" then
+    -- /lab set <name>: equip one of My sets (Gear page)
+    local want = arg:lower()
+    for _, st in ipairs(DB.mysets or {}) do
+      if st.name:lower() == want or (want ~= "" and st.name:lower():find(want, 1, true)) then NS.equipMap(st.items, st.name); return end
+    end
+    say("no set of yours called \"" .. arg .. "\". Make one on the Gear page (/lab gear).")
   elseif cmd == "equip" then
     equipPlan()
   elseif cmd == "cleared" then

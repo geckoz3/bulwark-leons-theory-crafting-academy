@@ -314,6 +314,29 @@ local mageKept = DB.planBy and DB.planBy.MAGE and DB.planBy.MAGE.head
 return S.class, S.id, goal, tostring(cloth), mine == back, mageKept and true or false, NS.playerClass()""", ns)
 check("plan for another class: its spec, goals and cloth gear; each class keeps its own plan", r[0] == "MAGE" and r[1].startswith("mage_") and r[3] == "1" and r[4] and r[5] and r[6] == "PALADIN", str(r))
 
+# My sets: built on the Gear page from what you wear, a slot filled from what you own, equipped by /lab set
+r = L.execute("""local NS = ...
+local DB = NS.DB()
+DB.mysets = {}
+NS.ui.open("gear")
+local o = NS.extras.sets
+if not o then return "no card" end
+local bNew
+for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and rawget(t, "text") == "New from what I wear" then bNew = f end end
+bNew.scripts.OnClick(bNew)
+local st = DB.mysets[1]
+local n = 0; for _ in pairs(st.items) do n = n + 1 end
+local eqN = 0; for _ in pairs(NS.equippedKeys()) do eqN = eqN + 1 end
+local called
+local em = NS.equipMap; NS.equipMap = function(map, what) called = what end
+SlashCmdList.BULWARK("set " .. st.name)
+NS.equipMap = em
+local owned = #NS.ownedForSlot("head")
+DB.mysets = {}
+return st.name, n == eqN, tostring(called), owned""", ns)
+check("My sets: a set from what you wear, equipped by /lab set", r[0] == "Set 1" and r[1] and r[2] == "Set 1", str(r))
+check("My sets: the items you own for a slot", r[3] >= 1, str(r))
+
 # 4d. stat weights: defaults match the build's ranks, edits re-rank, strings round-trip
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I

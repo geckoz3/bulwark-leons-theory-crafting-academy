@@ -351,6 +351,8 @@ end
 function NS.syncPlan()
   local DB = NS.DB and NS.DB()
   if not DB or not DB.cfg then return end
+  -- specs are your class's: while planning another class (Character's "Plan for") DB.plan is that class's, so leave it
+  if DB.cfg.planClass and NS.playerClass and NS.playerClass() ~= className() then return end
   local sel = NS.selectedSpecId()
   local owner = DB.cfg.planOf
   if owner == nil then DB.cfg.planOf = sel; return end
@@ -376,6 +378,8 @@ end
 local function changed() NS.specStamp = (NS.specStamp or 0) + 1 end
 NS.specsChanged = changed
 function NS.selectSpec(id)
+  -- picking one of your specs plans for your own class again
+  if NS.setPlanClass and NS.realClass then NS.setPlanClass(NS.realClass()) end
   changed()
   local DB = NS.DB()
   DB.cfg.specSel = id

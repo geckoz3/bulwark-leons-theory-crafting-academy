@@ -265,3 +265,172 @@ marks:SetScript("OnEvent", function(_, event)
     if C_Timer and C_Timer.After then C_Timer.After(0.1, function() pcall(X.markQuestRewards) end) end
   end
 end)
+
+-- ---------------------------------------------------------------- My sets
+-- Gear sets you build yourself from items you own (Gear page): start from what you wear or from nothing, click a slot
+-- for the items you own for it (best for your goal first; right-click empties it), pick an icon, then Equip (or
+-- /lab set <name>), or Plan this set. DB.mysets = {{name, icon, items = {slot = item key}}}.
+function NS.buildMySets(P, K, CW, MH)
+  local C = K.C
+  local W2 = 2 * CW + 14
+  local card = K.card(P, W2, MH)
+  card:SetPoint("TOPLEFT", CW + 14, 0)
+  local t = K.text(card, 18, C.text, "", K.TITLEFONT); t:SetPoint("TOPLEFT", 16, -14); t:SetText("My sets")
+  local n = K.text(card, 11, C.mute); n:SetPoint("TOPLEFT", 16, -42); n:SetWidth(W2 - 32); n:SetWordWrap(true)
+  n:SetText("Build a set from items you own: click a slot for what you have for it, right-click to empty it, then Equip (or /lab set name).")
+  local o = {sel = 1, rows = {}, slots = {}}
+  X.sets = o
+  local function DB() return NS.DB() end
+  local function sets() local d = DB(); d.mysets = d.mysets or {}; return d.mysets end
+  local function cur() return sets()[o.sel] end
+  local LW = 170
+  -- the list of sets
+  local bNew = K.button(card, "New from what I wear", LW, 24, true); bNew:SetPoint("TOPLEFT", 16, -82)
+  local bEmpty = K.button(card, "New empty set", LW, 24); bEmpty:SetPoint("TOPLEFT", 16, -110)
+  for i = 1, 8 do
+    local r = K.button(card, "", LW, 26)
+    r:SetPoint("TOPLEFT", 16, -146 - (i - 1) * 29)
+    r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(20, 20); r.ic:SetPoint("LEFT", 4, 0); r.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    r.t:ClearAllPoints(); r.t:SetPoint("LEFT", 30, 0); r.t:SetPoint("RIGHT", -4, 0); r.t:SetJustifyH("LEFT"); r.t:SetWordWrap(false)
+    r:SetScript("OnClick", function() o.sel = i; o.draw() end)
+    o.rows[i] = r
+  end
+  local function newSet(items)
+    local list = sets()
+    if #list >= 8 then NS.say("you have 8 sets; delete one first.") return end
+    local m = {}
+    for k, v in pairs(items or {}) do m[k] = v end
+    local first
+    for _, s in ipairs(NS.SLOTS) do if m[s.k] then first = m[s.k] break end end
+    table.insert(list, {name = "Set " .. (#list + 1), icon = first and NS.I[first] and NS.I[first].id, items = m})
+    o.sel = #list
+    o.draw()
+  end
+  bNew:SetScript("OnClick", function() newSet((NS.equippedKeys())) end)
+  bEmpty:SetScript("OnClick", function() newSet({}) end)
+  -- the selected set: name, icon, slots, actions
+  local RX = 16 + LW + 16
+  local RWd = W2 - RX - 16
+  local name = CreateFrame("EditBox", nil, card)
+  name:SetSize(RWd - 44, 24); name:SetPoint("TOPLEFT", RX + 44, -82)
+  name:SetFont(K.FONT, 14, ""); name:SetAutoFocus(false); name:SetTextInsets(6, 6, 0, 0)
+  name:SetTextColor(C.text[1], C.text[2], C.text[3])
+  do local bg = K.tex(name, "BACKGROUND", C.card2); bg:SetAllPoints(); K.border(name, C.line, 0.35) end
+  name:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  name:SetScript("OnEditFocusLost", function(self) local st = cur(); if st and self:GetText() ~= "" then st.name = self:GetText(); o.draw() end end)
+  local icon = CreateFrame("Button", nil, card)
+  icon:SetSize(36, 36); icon:SetPoint("TOPLEFT", RX, -76)
+  icon.t = icon:CreateTexture(nil, "ARTWORK"); icon.t:SetAllPoints(); icon.t:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+  K.border(icon, C.line, 0.6)
+  -- the icon: click for the next of the set's items' icons
+  icon:SetScript("OnClick", function()
+    local st = cur(); if not st then return end
+    local ids = {}
+    for _, s in ipairs(NS.SLOTS) do local it = st.items[s.k] and NS.I[st.items[s.k]]; if it then table.insert(ids, it.id) end end
+    if #ids == 0 then return end
+    local at = 0
+    for i, id in ipairs(ids) do if id == st.icon then at = i end end
+    st.icon = ids[at % #ids + 1]
+    o.draw()
+  end)
+  icon:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Set icon"); GameTooltip:AddLine("Click for the next of this set's items.", 1, 1, 1, true); GameTooltip:Show() end)
+  icon:SetScript("OnLeave", K.hideTip)
+  local cols, size = 9, math.min(40, math.floor((RWd - 8 * 4) / 9))
+  for i, s in ipairs(NS.SLOTS) do
+    local b = CreateFrame("Button", nil, card)
+    b:SetSize(size, size)
+    b:SetPoint("TOPLEFT", RX + ((i - 1) % cols) * (size + 4), -126 - math.floor((i - 1) / cols) * (size + 18))
+    b.t = b:CreateTexture(nil, "ARTWORK"); b.t:SetAllPoints(); b.t:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    K.border(b, C.line, 0.45)
+    b.l = K.text(b, 9, C.mute); b.l:SetPoint("TOP", b, "BOTTOM", 0, -2); b.l:SetWidth(size + 4)
+    b.k = s.k
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:SetScript("OnClick", function(self, btn)
+      local st = cur(); if not st then return end
+      if btn == "RightButton" then st.items[self.k] = nil; o.menu:Hide(); o.draw() return end
+      o.pickFor = self.k
+      o.drawMenu(self)
+    end)
+    b:SetScript("OnEnter", function(self)
+      local st = cur(); local key = st and st.items[self.k]
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      if key and NS.I[key] then GameTooltip:SetHyperlink("item:" .. NS.I[key].id) else GameTooltip:SetText(s.n); GameTooltip:AddLine("Click for the items you own for it.", 1, 1, 1, true) end
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", K.hideTip)
+    o.slots[i] = b
+  end
+  local by = -126 - 2 * (size + 18) - 8
+  local bEquip = K.button(card, "Equip", 90, 26, true); bEquip:SetPoint("TOPLEFT", RX, by)
+  local bPlan = K.button(card, "Plan this set", 110, 26); bPlan:SetPoint("LEFT", bEquip, "RIGHT", 6, 0)
+  local bDel = K.button(card, "Delete", 80, 26); bDel:SetPoint("LEFT", bPlan, "RIGHT", 6, 0)
+  local sum = K.text(card, 10, C.mute); sum:SetPoint("TOPLEFT", RX, by - 36); sum:SetWidth(RWd); sum:SetWordWrap(true)
+  bEquip:SetScript("OnClick", function() local st = cur(); if st then NS.equipMap(st.items, st.name) end end)
+  bPlan:SetScript("OnClick", function()
+    local st = cur(); if not st then return end
+    local d = DB(); for k, v in pairs(st.items) do d.plan[k] = v end
+    NS.say("your plan now has " .. st.name .. "'s items."); if NS.refreshAll then NS.refreshAll() end
+  end)
+  bDel:SetScript("OnClick", function() local list = sets(); if list[o.sel] then table.remove(list, o.sel); o.sel = math.max(1, o.sel - 1); o.draw() end end)
+  -- the fold-out: items you own for the slot
+  local menu = CreateFrame("Frame", nil, card)
+  menu:SetFrameStrata("DIALOG"); menu:SetSize(280, 260); menu:EnableMouse(true); menu:Hide()
+  do local bg = K.tex(menu, "BACKGROUND", C.card2); bg:SetAllPoints(); K.border(menu, C.line, 0.8) end
+  local mlist, mbody = K.scroller(menu, 268, 248)
+  mlist:SetPoint("TOPLEFT", 6, -6)
+  o.menu, o.mrows = menu, {}
+  function o.drawMenu(anchor)
+    local keys = NS.ownedForSlot(o.pickFor)
+    menu:ClearAllPoints(); menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    local y = 0
+    for i, key in ipairs(keys) do
+      local it = NS.I[key]
+      local r = o.mrows[i]
+      if not r then
+        r = CreateFrame("Button", nil, mbody); r:SetSize(258, 24)
+        r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.08); r.hl:SetAllPoints()
+        r.ic = r:CreateTexture(nil, "ARTWORK"); r.ic:SetSize(20, 20); r.ic:SetPoint("LEFT", 2, 0)
+        r.n = K.text(r, 11, C.text); r.n:SetPoint("LEFT", 26, 0); r.n:SetWidth(228); r.n:SetWordWrap(false)
+        o.mrows[i] = r
+      end
+      r:SetPoint("TOPLEFT", 0, -y); y = y + 26
+      r.ic:SetTexture(K.iconOf(it.id))
+      r.n:SetText(K.qhex(it.q) .. it.n .. "|r")
+      r:SetScript("OnClick", function() local st = cur(); if st then st.items[o.pickFor] = key; if not st.icon then st.icon = it.id end end; menu:Hide(); o.draw() end)
+      r:Show()
+    end
+    for i = #keys + 1, #o.mrows do o.mrows[i]:Hide() end
+    mlist:SetContentHeight(math.max(y, 1))
+    mlist:Top()
+    if #keys == 0 then NS.say("you don't own anything for that slot in your bags or on you.") return end
+    menu:Show()
+  end
+  card:HookScript("OnHide", function() menu:Hide() end)
+  function o.draw()
+    local list = sets()
+    if o.sel > #list then o.sel = #list end
+    for i, r in ipairs(o.rows) do
+      local st = list[i]
+      if st then r:SetLabel(st.name); r.ic:SetTexture(st.icon and K.iconOf(st.icon) or "Interface\\Icons\\INV_Misc_QuestionMark"); r:SetOn(i == o.sel); r:Show() else r:Hide() end
+    end
+    local st = cur()
+    for _, w in ipairs({name, icon, bEquip, bPlan, bDel, sum}) do w:SetShown(st and true or false) end
+    for _, b in ipairs(o.slots) do b:SetShown(st and true or false) end
+    if not st then return end
+    if not name:HasFocus() then name:SetText(st.name) end
+    icon.t:SetTexture(st.icon and K.iconOf(st.icon) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    local have, total = 0, 0
+    for _, b in ipairs(o.slots) do
+      local key = st.items[b.k]
+      local it = key and NS.I[key]
+      b.t:SetTexture(it and K.iconOf(it.id) or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
+      b.l:SetText(NS.SLOTBYKEY[b.k].n)
+      if it then total = total + 1 end
+    end
+    local eq = NS.equippedKeys()
+    for k, v in pairs(st.items) do if eq[k] == v then have = have + 1 end end
+    sum:SetText(string.format("%d of %d slots filled; you're wearing %d of them. Equip swaps the rest in from your bags.", total, #NS.SLOTS, have))
+  end
+  X.mySetsDraw = o.draw
+end
+function NS.mySetsRefresh() if X.mySetsDraw then X.mySetsDraw() end end
