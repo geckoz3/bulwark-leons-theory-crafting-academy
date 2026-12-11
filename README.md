@@ -33,7 +33,9 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - The Dungeon sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
   tick themselves. Other dungeon sets lists every other level 50-60 dungeon set the same way.
 - The Pre-Raid .5 page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
-  finish their quests, and a finished part ticks its whole shopping list. With Auctionator, its shopping lists show auction prices and can search the auction house.
+  finish their quests, and a finished part (its last quest done, or its Tier 0.5 pieces in your bags, bank or on you)
+  ticks its whole shopping list. The page follows the game while it's open, and Clear and sync clears your own ticks
+  and reads it all again. With Auctionator, its shopping lists show auction prices and can search the auction house.
 
 **Try it before you equip it**
 - Hover any item anywhere to see its ranks for your goals, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.
