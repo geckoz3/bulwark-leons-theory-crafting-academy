@@ -412,13 +412,41 @@ function NS.makeChainPage(K, P, W0, H0)
   left:SetPoint("TOPLEFT")
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Pre-Raid .5")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps and finished parts tick themselves from your quests; tick the rest.")
+  ln:SetText("Tier 0 to Tier 0.5 in four parts. Steps, parts and the shopping list follow your quests, bags, bank and gear.")
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
   local cb = classPicker(K, left, LW, S, -120, function(cls) o.cls = cls; st.cls = cls; st.ver = nil; o.draw() end)
   local l2 = K.label(left, "Progress"); l2:SetPoint("TOPLEFT", 16, -208)
   local prog = K.text(left, 12, C.text); prog:SetPoint("TOPLEFT", 16, -226); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
-  local bReset = K.button(left, "Clear my ticks", LW - 32, 22); bReset:SetPoint("BOTTOMLEFT", 16, 72)
-  bReset:SetScript("OnClick", function() for k in pairs(st.ticks) do if k:find("^chain:") or k:find("^shop:") then st.ticks[k] = nil end end; o.draw() end)
+  -- Clear and sync: drop your own ticks and read it all again from the game (quests, bags and bank, what you wear,
+  -- your gold), asking the game to load any item it hasn't yet
+  function o.sync()
+    if C_Item and C_Item.RequestLoadItemDataByID then
+      local ids = {}
+      for _, p in ipairs(S.parts) do for _, it in ipairs(p.shop or {}) do if it.id then ids[it.id] = true end end end
+      local c = S.classes[o.cls]
+      for _, v in ipairs(c and c.versions or {}) do for _, it in ipairs(v.pieces or {}) do if it.id then ids[it.id] = true end end end
+      for id in pairs(ids) do pcall(C_Item.RequestLoadItemDataByID, id) end
+    end
+    o.draw()
+  end
+  local bReset = K.button(left, "Clear and sync", LW - 32, 22); bReset:SetPoint("BOTTOMLEFT", 16, 72)
+  bReset:SetScript("OnClick", function()
+    st = store()
+    for k in pairs(st.ticks) do if k:find("^chain:") or k:find("^shop:") then st.ticks[k] = nil end end
+    o.sync()
+  end)
+  o.bSync = bReset
+  -- the page follows the game while it's open: a quest handed in, an item looted or banked, gear or gold changing
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({"QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED",
+    "BANKFRAME_OPENED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_MONEY"}) do pcall(ev.RegisterEvent, ev, e) end
+  ev:SetScript("OnEvent", function()
+    if o.waiting or not (P.IsShown and P:IsShown()) then return end
+    o.waiting = true
+    local function go() o.waiting = nil; if P:IsShown() then o.draw() end end
+    if C_Timer and C_Timer.After then C_Timer.After(0.5, go) else go() end
+  end)
+  o.ev, o.page = ev, P
   local bSets = K.button(left, "Dungeon sets", LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
   bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("dsets") end end)
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
@@ -453,6 +481,19 @@ function NS.makeChainPage(K, P, W0, H0)
       -- the part's last quest done means the whole part is, so its gold and shopping list tick themselves (handed in)
       local qDone, later = {}, false
       for i = total, 1, -1 do later = later or questDone(p.steps[i].ids); qDone[i] = later end
+      -- the part is also done when you have its Tier 0.5 pieces (any version of your class's set), in your bags,
+      -- the bank or on you: then every step and the shopping list behind it is too
+      local pieces = false
+      for _, vv in ipairs(c.versions) do
+        local all = p.slots and #p.slots > 0
+        for _, s in ipairs(p.slots or {}) do
+          local it
+          for _, x in ipairs(vv.pieces) do if x.s == s then it = x end end
+          if not (it and it.id and have(it.id)) then all = false end
+        end
+        if all then pieces = true end
+      end
+      if pieces then for i = 1, total do qDone[i] = true end end
       local partDone = qDone[total] or false
       for i, s in ipairs(p.steps) do
         local auto = qDone[i]

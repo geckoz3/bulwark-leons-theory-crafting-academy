@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.7 (2026-12-11)
+- **Clear and sync** replaces Clear my ticks on the Pre-Raid .5 page. It clears the steps and shopping items you ticked
+  by hand, asks the game to load the Tier 0.5 items, and reads everything again from the game: your quests, bags, bank,
+  what you wear and your gold.
+- The Pre-Raid .5 page now follows the game while it's open. Handing in a quest, looting or banking an item, changing
+  gear or gaining gold updates it without a click.
+- A part counts as done when you have its Tier 0.5 pieces in your bags, your bank or on you, so its steps and shopping
+  list tick too.
+
 ## 2.9.6 (2026-12-11)
 - **Equipped** is the new name of Character's Wearing view (and the Wearing line in the slot panel).
 - **Class** has its own row at the top of Character's right side, with the **Spec** row under it, each with its own

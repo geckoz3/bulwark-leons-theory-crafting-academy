@@ -1473,6 +1473,60 @@ check("Tier 0.5 quests: the part's last quest done ticks every step, the gold an
 check("Tier 0.5 quests: a done quest ticks the steps before it, not the part", r[7] is False and r[8] == 3, str(r[7:9]))
 check("Tier 0.5 quests: without the quest, only what you carry or tick", r[10] is False and r[11] < r[6], str(r[10:]))
 
+# 4m2. Pre-Raid .5 Clear and sync: the button reads "Clear and sync", clears your own ticks, asks the game to load the
+#      items and redraws from live data; a part whose Tier 0.5 pieces you have is done; game events redraw the open page
+r = L.execute("""local NS = ...
+local S = Bulwark_DungeonSets
+local cfg = NS.DB().cfg
+cfg.dsets = nil
+NS.ui.open("chain")
+local c = NS.__dchain
+c.cls = "PALADIN"
+c.draw()
+local label = c.bSync.t:GetText()
+local st = NS.DB().cfg.dsets
+st.ticks["chain:1:1:"] = true; st.ticks["shop:2:1"] = true; st.ticks["keep"] = true
+local asked, owned = {}, {}
+local oldCount, oldLoad, oldEq = C_Item.GetItemCount, C_Item.RequestLoadItemDataByID, IsEquippedItem
+C_Item.RequestLoadItemDataByID = function(id) asked[id] = true end
+C_Item.GetItemCount = function(id) return owned[id] or 0 end
+IsEquippedItem = function(id) return false end
+c.draw()
+local ticked = c.parts[1].steps
+c.bSync:GetScript("OnClick")(c.bSync)
+local cleared = st.ticks["chain:1:1:"] == nil and st.ticks["shop:2:1"] == nil and st.ticks["keep"] == true
+local p2 = S.parts[2]
+local loaded = asked[p2.shop[1].id] == true
+local v = S.classes.PALADIN.versions[1]
+for _, s in ipairs(p2.slots) do for _, it in ipairs(v.pieces) do if it.s == s then
+  loaded = loaded and asked[it.id] == true; owned[it.id] = 1 end end end
+local before = c.parts[2].done
+-- an event while the page is open redraws it
+c.page:Show()
+c.ev:GetScript("OnEvent")(c.ev, "BAG_UPDATE_DELAYED")
+local a = c.parts[2]
+-- one piece worn, the other in the bank, still done; one missing, not done
+local one = nil
+for _, s in ipairs(p2.slots) do for _, it in ipairs(v.pieces) do if it.s == s then one = one or it.id end end end
+IsEquippedItem = function(id) return id == one end
+owned[one] = nil
+c.ev:GetScript("OnEvent")(c.ev, "PLAYER_EQUIPMENT_CHANGED")
+local worn = c.parts[2].done
+IsEquippedItem = function(id) return false end
+c.ev:GetScript("OnEvent")(c.ev, "PLAYER_EQUIPMENT_CHANGED")
+local missing = c.parts[2].done
+C_Item.GetItemCount, C_Item.RequestLoadItemDataByID, IsEquippedItem = oldCount, oldLoad, oldEq
+cfg.dsets = nil
+return label, ticked, cleared, loaded, before, a.done, a.steps, a.total, a.shop, a.shopN, worn, missing, c.parts[1].done
+""", ns)
+check("Pre-Raid .5: the button reads Clear and sync", r[0] == "Clear and sync", str(r[0]))
+check("Pre-Raid .5: Clear and sync clears your chain and shop ticks only, and asks the game for the items",
+      r[1] == 1 and r[2] is True and r[3] is True, str(r[1:4]))
+check("Pre-Raid .5: having a part's Tier 0.5 pieces ticks the part, its steps and its shopping list",
+      r[4] is False and r[5] is True and r[6] == r[7] and r[8] == r[9], str(r[4:10]))
+check("Pre-Raid .5: a worn piece counts, a missing one doesn't, and other parts stay as they were",
+      r[10] is True and r[11] is False and r[12] is False, str(r[10:]))
+
 # 4m3. set bonuses from the game's tooltips: every line has its text, one line per piece count; a bonus the game
 #      hasn't filled in yet is left out and read again, not kept blank
 r = L.execute("""local NS = ...
