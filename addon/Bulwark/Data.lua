@@ -1358,6 +1358,7 @@ I["17690"]={id=17690,n="Frostwolf Insignia Rank 1",q=2,s="trinket",l=60,st={rR=5
 I["17691"]={id=17691,n="Stormpike Insignia Rank 1",q=2,s="trinket",l=60,st={rR=5},src="Quest: Proving Grounds (Alterac Valley)",g="Quests"}
 I["17711"]={id=17711,n="Elemental Rockridge Leggings",q=3,s="legs",l=54,st={sr=20,st=16,ar=496,rN=10},src="Maraudon · Princess Theradras",g="Maraudon",a=4}
 I["17759"]={id=17759,n="Mark of Resolution",q=2,s="trinket",l=60,st={},src="Quest: Alas, Andorhal (Western Plaguelands)",g="Quests"}
+I["17774"]={id=17774,n="Mark of the Chosen",q=2,s="trinket",l=48,st={},src="Quest: The Pariah's Instructions (Maraudon)",g="Quests"}
 I["17900"]={id=17900,n="Stormpike Insignia Rank 2",q=2,s="trinket",l=60,st={rR=5,h5=9},src="Quest: Rise and Be Recognized (Alterac Valley)",g="Quests"}
 I["17901"]={id=17901,n="Stormpike Insignia Rank 3",q=2,s="trinket",l=60,st={dg=1.0,rR=5,h5=9},src="Quest: Honored Amongst the Guard (Alterac Valley)",g="Quests",r={avoid=7}}
 I["17902"]={id=17902,n="Stormpike Insignia Rank 4",q=3,s="trinket",l=60,st={dg=1.0,rR=8,h5=18},src="Quest: Earned Reverence (Alterac Valley)",g="Quests",r={ehp=15,custom=15,avoid=8}}

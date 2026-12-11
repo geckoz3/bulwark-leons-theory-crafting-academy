@@ -1,8 +1,11 @@
 # Changelog
 
 ## Unreleased
-- Character screen: the stat sheet fits inside the window: scaled to span from Forever's stats column to the window's
-  right edge (about the size of the game's own list). The window is never resized: widening it fought EllesmereUI's frame.
+- Character screen: the stat sheet fits inside the window. While it covers the stats column, the window's right pane
+  widens to the sheet's width the way StatSheet does it: our extra goes on after each of Forever's own resizes
+  (`CharacterFrame:UpdateSize`), and turning it on or off asks Forever to resize, so the width always starts from
+  Forever's own. As a safety net the sheet is also scaled to fit inside the window whatever its width.
+- Mark of the Chosen is in the item list (a green quest trinket the quality filter left out).
 - Accuracy check (`/lab check`, self-check): an item's bonus armor counts as armor, not block value (Stalwart Cloak showed
   "Block value game 0 / Bulwark 80; Armor game 126 / Bulwark 46"). The item data was right; only the check was wrong.
 - Character screen: the stat sheet docks over Forever's stats column (`CharacterStatsPaneScrollBox`) even when a hidden
