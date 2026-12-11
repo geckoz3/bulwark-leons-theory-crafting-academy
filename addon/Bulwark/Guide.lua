@@ -18,6 +18,7 @@ NS.GUIDE = {
   {"Character", "Your gear, your theory and the best items for your goal.", {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
     {"Sets", "The top row holds your Equipment Manager sets. Click wears one, Shift-click plans its items."},
+    {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
     {"Sim", "Its own row. On, your theory follows a sim: Best fills every slot with your goal's best item. It counts the talents of the spec picked on Talents."},
     {"Custom sims", "Picking an item, or changing Best, makes a custom sim on the Custom row under Sim, for your spec. Right-click renames; all of them are on Gear sets."},
     {"Class, Spec, Weights", "Plan for any class and spec. Weights picks the goal (a set of stat weights) that ranks your gear."},

@@ -36,8 +36,52 @@ local function crBonus(name)
   return V(GetCombatRatingBonus, cr)
 end
 
+-- how many of an item you have: in your bags (and worn), or with the bank counted too
+local function itemCount(id, bank)
+  local f = (C_Item and C_Item.GetItemCount) or GetItemCount
+  return V(f, id, bank) or 0
+end
+-- where one of a set's pieces is now: "worn" (in that slot), "bags" (on you, so it can go on), "bank" or "missing"
+function Live.where(id, inv)
+  if inv and V(GetInventoryItemID, "player", inv) == id then return "worn" end
+  local onYou = itemCount(id)
+  if onYou > 0 then return "bags" end
+  -- worn in another slot (a ring on the other finger) still counts as on you
+  for s = 1, 19 do if V(GetInventoryItemID, "player", s) == id then return "bags" end end
+  if itemCount(id, true) > onYou then return "bank" end
+  return "missing"
+end
+-- A set's items by inventory slot, as Leon's Academy last saw them whole (2.9.19). The Equipment Manager can drop a
+-- piece from a set when the piece isn't on you (in the bank, say), so the set no longer holds what you saved. Leon's
+-- Academy keeps its own copy of each set (DB.setItems, by set name): a slot the game still lists is taken from the
+-- game (a re-saved set changes here), and a slot the game left empty keeps the saved piece unless that piece is on you
+-- (then you took it out of the set yourself). Returns the items and how many came from the saved copy.
+function Live.setItems(set)
+  local ES = C_EquipmentSet
+  local game = ES and ES.GetItemIDs and V(ES.GetItemIDs, set.id)
+  if type(game) ~= "table" then game = nil end
+  local DB = NS.DB and NS.DB()
+  local keep = DB and DB.setItems
+  if DB and not keep then DB.setItems = {}; keep = DB.setItems end
+  local saved = keep and keep[set.name]
+  local out, kept = {}, 0
+  for inv = 1, 19 do
+    local g = game and game[inv]
+    g = type(g) == "number" and g > 1 and g or nil
+    local s = saved and saved[inv]
+    if g then out[inv] = g
+    elseif s then
+      local w = Live.where(s, inv)
+      if w ~= "worn" and w ~= "bags" then out[inv] = s; kept = kept + 1 end
+    end
+  end
+  if keep and (game or saved) then keep[set.name] = out end
+  return out, kept
+end
+
 -- The Equipment Manager's sets (the character screen's Equipment tab), in the game's order.
--- Each: name, icon, id, on (every slot of it is worn), n (items in it), worn, bags, lost (can't be reached now).
+-- Each: name, icon, id, items (by slot, see Live.setItems), n (items in it), worn, bags, bank, missing,
+-- lost (bank + missing: can't go on now) and on (every piece is worn).
 -- nil when the client has no Equipment Manager; an empty table when you've saved no sets.
 function Live.gearSets()
   local ES = C_EquipmentSet
@@ -48,11 +92,34 @@ function Live.gearSets()
   for _, id in ipairs(ids) do
     local name, icon, setID, on, n, worn, bags, lost = V(ES.GetEquipmentSetInfo, id)
     if name then
-      table.insert(out, {name = name, icon = icon, id = setID or id, on = on and true or false,
-        n = n or 0, worn = worn or 0, bags = bags or 0, lost = lost or 0})
+      local g = {name = name, icon = icon, id = setID or id, on = on and true or false,
+        n = n or 0, worn = worn or 0, bags = bags or 0, bank = 0, missing = lost or 0, lost = lost or 0}
+      local items, kept = Live.setItems(g)
+      if ES.GetItemIDs then
+        -- count from the set's own pieces (the game's counts skip what it dropped)
+        local c = {worn = 0, bags = 0, bank = 0, missing = 0}
+        local total = 0
+        for inv, iid in pairs(items) do total = total + 1; local w = Live.where(iid, inv); c[w] = c[w] + 1 end
+        if total > 0 or kept > 0 then
+          g.n, g.worn, g.bags, g.bank, g.missing = total, c.worn, c.bags, c.bank, c.missing
+          g.lost = c.bank + c.missing
+          g.on = total > 0 and c.worn == total
+        end
+      end
+      g.items, g.kept = items, kept
+      table.insert(out, g)
     end
   end
   return out
+end
+-- a set's state in a few words: "wearing it", or "3 of 17 worn, 12 in your bags, 2 in your bank, 1 missing"
+function Live.setState(g, RED)
+  if g.on then return nil end
+  local s = string.format("%d of %d worn, %d in your bags", g.worn, g.n, g.bags)
+  if (g.bank or 0) > 0 then s = s .. ", " .. (RED or "") .. g.bank .. " in your bank" .. (RED and "|r" or "") end
+  local miss = g.missing or (g.lost or 0) - (g.bank or 0)
+  if miss > 0 then s = s .. ", " .. (RED or "") .. miss .. " missing" .. (RED and "|r" or "") end
+  return s
 end
 
 -- The share of a physical hit armor takes off against an enemy of `level`, in percent: Forever works it out itself
