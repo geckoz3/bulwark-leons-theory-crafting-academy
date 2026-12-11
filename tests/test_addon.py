@@ -996,6 +996,69 @@ check("gear set line names the worn set and the others", r[0] == 0 and r[6] == 3
       and "|cff4fe0a0Prot" in r[3] and "|cffff6b7fHoly" in r[3] and "|cffaaaaaaRet" in r[3], str(r))
 check("gear set tooltip lists every set", "Prot=" in r[4] and "Holy=" in r[4] and "2 missing" in r[4] and "Ret=" in r[4], str(r[4])[:300])
 check("gear set line with no sets saved", "none saved" in r[5], str(r))
+
+# 4b2. The sets line on Character: your Equipment Manager sets, each linked to a spec (by name or by you)
+r = L.execute("""local NS = ...
+local mockSets = C_EquipmentSet
+local cfg = NS.DB().cfg
+cfg.setLinks, cfg.spec = nil, nil
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {0, 1, 2} end,
+  GetEquipmentSetInfo = function(id)
+    local t = ({[0] = {"Prot", 135874, 0, true, 17, 17, 0, 0}, [1] = {"Holy", 135920, 1, false, 17, 6, 9, 2},
+      [2] = {"Ret", 135891, 2, false, 17, 8, 9, 0}})[id]
+    return unpack(t)
+  end,
+  GetItemIDs = function(id) return {[1] = 16727, [17] = 12602} end,
+  UseEquipmentSet = function(id) __usedSet = id; return true end,
+}
+NS.ui.open("char"); NS.ui.refresh()
+local R = CH_SETROW or NS.__setRow
+R = R or (NS.ui.setRow and NS.ui.setRow())
+local shown = 0
+for _, b in ipairs(R.btns) do if b:IsShown() then shown = shown + 1 end end
+-- names point to specs: Prot > Protection, Holy > Holy, Ret > Retribution
+local S = NS.spec()
+local names = {}
+for i = 1, 3 do local g = NS.Live.gearSets()[i]; local sp = R.link(g); names[i] = sp and S.trees[sp][1] or "none" end
+-- click Ret: wears it (Equipment Manager) and shows Retribution
+__usedSet = nil
+R.btns[3]:GetScript("OnClick")(R.btns[3], "LeftButton")
+local wore, specAfter = __usedSet, NS.spec().trees[NS.spec().index][1]
+-- right-click Holy while Retribution shows: Holy is linked to Retribution and its goal
+local goal = NS.W.current()
+R.btns[2]:GetScript("OnClick")(R.btns[2], "RightButton")
+local link = cfg.setLinks and cfg.setLinks.Holy
+local linked = link and link.goal == goal and S.trees[link.spec][1] or "none"
+R.btns[2]:GetScript("OnClick")(R.btns[2], "RightButton")  -- again: back to its name
+local cleared = cfg.setLinks.Holy == nil
+-- the game swaps to Prot (a macro, the Equipment tab): the page follows to Protection
+R.ev:GetScript("OnEvent")(R.ev, "EQUIPMENT_SWAP_FINISHED", true, 0)
+local followed = NS.spec().trees[NS.spec().index][1]
+-- Shift-click plans the set's items
+local DB = NS.DB()
+local before = DB.plan.head
+IsShiftKeyDown = function() return true end
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+IsShiftKeyDown = function() return false end
+local planned = DB.plan.head
+-- planning another class: clicking a set comes back to yours
+NS.setPlanClass("MAGE")
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+local back = NS.playerClass() == NS.realClass()
+C_EquipmentSet = mockSets
+cfg.setLinks, cfg.spec = nil, nil
+NS.ui.refresh()
+return shown, table.concat(names, ","), wore, specAfter, linked, cleared, followed, planned, back
+""", ns)
+check("sets line: one button per Equipment Manager set", r[0] == 3, str(r[0]))
+check("sets line: Prot, Holy, Ret go with Protection, Holy, Retribution", r[1] == "Protection,Holy,Retribution", r[1])
+check("sets line: click wears the set and shows its spec", r[2] == 2 and r[3] == "Retribution", str(r[2:4]))
+check("sets line: right-click links it to the spec and goal shown; again clears", r[4] == "Retribution" and r[5] is True, str(r[4:6]))
+check("sets line: the page follows a set the game puts on", r[6] == "Protection", r[6])
+check("sets line: Shift-click plans its items", r[7] == "16727", str(r[7]))
+check("sets line: a click while planning another class comes back to yours", r[8] is True, str(r[8]))
+
 # 4j. dual-wield and ranged hit: white hits cap 19% higher with a weapon in each hand; ranged hit has its own reading
 r = L.execute("""local NS = ...
 local errs = {}
