@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.21 (2026-12-11)
+- **Fixed:** the stat sheet lost the sim's green and red changes. While Sim is on, the three headline tiles (Avoidance,
+  Effective HP and Defense for a tank, and the tiles for the other roles) and the Overview's Attributes rows now show the
+  sim'd character, each with its gain (green), loss (red) or no change (grey =) against what you wear beside the number,
+  and the subtitle says which sim (for example "Simming Best for EHP"). Turn Sim off and the sheet shows only live
+  numbers again. 2.9.10 took the changes off the sheet (it dropped `simPair` and each tile's `c.d` text in
+  `Sheet.lua`); they're back, now with the sim'd number on the tile, from `NS.planStats` against `NS.wearStats`.
+- Paper DPS on the Melee tiles comes from the game's weapon swing, so it stays live and shows the sim's attack power
+  change beside it. The Defense, Offense, Healing, Gear and Talents tabs stay live.
+
 ## 2.9.20 (2026-12-11)
 - **Stat weights is tidier.** The Goal list now starts with your spec's goals, with the one you picked marked, then
   your class's other specs, then every other class. Each class is a heading in its class color that you click to open
