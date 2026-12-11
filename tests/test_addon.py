@@ -807,6 +807,18 @@ L.execute("local ns = ...; ns.refreshAll()", ns)
 t = ns.liveStats()
 check("secret values: last reading kept", t["block"] is not None and t["stale"], str(t["stale"]))
 check("no errors in chat", not errors_in_chat(L), str(errors_in_chat(L)))
+# chat text the game hides in combat: the self-check's chat hook must not read it (in game, reading one is an error)
+hid = L.execute("""local NS = ...; local SC = NS.selfCheck; if not SC or not SC.onChat then return "no hook" end
+local msg = "Leon's Academy error in combat"
+local before = SC.issecret
+issecretvalue = function(v) return v == msg or v == 'SECRET' end
+local n0 = 0; for _ in pairs((BulwarkCheckDB or {}).errors or SC.buf) do n0 = n0 + 1 end
+local ok, err = pcall(SC.onChat, nil, msg)
+local n1 = 0; for _ in pairs((BulwarkCheckDB or {}).errors or SC.buf) do n1 = n1 + 1 end
+local shown = pcall(SC.onChat, nil, "Leon's Academy error in something")
+issecretvalue = function(v) return v == 'SECRET' end
+return tostring(ok) .. ":" .. tostring(n1 - n0) .. ":" .. tostring(shown)""", ns)
+check("self-check: hidden combat chat text is skipped, not read", hid == "true:0:true", str(hid))
 
 # 6. themes and goals
 for theme in ("paladin", "naxxramas", "scourge", "undermine"):

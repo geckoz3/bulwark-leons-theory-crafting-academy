@@ -15,7 +15,13 @@ local function now() return (GetServerTime and GetServerTime()) or (time and tim
 local dateFn = date or (os and os.date)
 local function stamp() return dateFn and dateFn("%Y-%m-%d %H:%M:%S") or "" end
 SC.session = now() -- errors raised since this load are "this session"
-local function plain(s) return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- In combat the game can hand us chat text as a secret value: reading it is itself an error, so never touch one.
+local function issecret(v) return issecretvalue ~= nil and issecretvalue(v) and true or false end
+SC.issecret = issecret
+local function plain(s)
+  if s ~= nil and issecret(s) then return "(hidden by the game)" end
+  return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
 local function say(msg) -- our own lines aren't errors, whatever words they hold
   if not DEFAULT_CHAT_FRAME then return end
   SC.inChat = true
@@ -54,7 +60,7 @@ SC.record = record
 
 -- errors the addon catches itself and reports in chat ("Leon's Academy error in ...", "couldn't ...")
 local function onChat(_, msg)
-  if SC.inChat or type(msg) ~= "string" then return end
+  if SC.inChat or msg == nil or issecret(msg) or type(msg) ~= "string" then return end
   local p = plain(msg)
   local ours = p:find("^Leon's Academy") or p:find("^Bulwark")
   if ours and (p:find(" error in ", 1, true) or p:find("couldn't", 1, true) or p:find("failed to load", 1, true)
@@ -64,6 +70,7 @@ local function onChat(_, msg)
     SC.inChat = false
   end
 end
+SC.onChat = onChat
 if hooksecurefunc and type(DEFAULT_CHAT_FRAME) == "table" then pcall(hooksecurefunc, DEFAULT_CHAT_FRAME, "AddMessage", onChat) end
 
 -- Lua errors from the addon's own files that nothing caught. The game's handler (or BugSack's) still runs after ours.

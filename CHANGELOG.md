@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Self-check: chat text the game hides in combat no longer raises an error in the self-check's chat watcher (it
+  fired once per chat line in combat: 113 times in one session).
 - **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,
   ranked for your goal, Plan and Have. Filters: Usable by me, Goal picks; Farm adds an item to your farm list.
   New file `Dungeons.lua`: restart the game (not just /reload) after updating.
