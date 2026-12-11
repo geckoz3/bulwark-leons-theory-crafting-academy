@@ -288,9 +288,19 @@ end
 -- the sidebar stacks its headers, pages and sub-entries (Talents' specs) in order; navLayout places them again
 -- when a sub-list grows or shrinks
 local navOrder = {}
+-- a sidebar header: the title font in gold, with a thin gold line running to the sidebar's edge
 local function navHeader(s)
-  local l = label(side, s)
+  local l = text(side, 15, C.gold, "", TITLEFONT)
+  l:SetText(s)
+  local ln = tex(side, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
+  ln:SetPoint("LEFT", l, "RIGHT", 8, -1); ln:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+  l.line = ln
   table.insert(navOrder, {"header", l})
+end
+NS.__navHeaders = function()
+  local out = {}
+  for _, e in ipairs(navOrder) do if e[1] == "header" then table.insert(out, e[2]) end end
+  return out
 end
 NS.pageList = {}
 local function addPage(key, name, icon)
@@ -333,15 +343,16 @@ local function navLayout()
   for _, e in ipairs(navOrder) do
     local f = e[2]
     f:ClearAllPoints()
-    if e[1] == "header" then f:SetPoint("TOPLEFT", 18, y - 4); y = y - 24
+    if e[1] == "header" then f:SetPoint("TOPLEFT", 16, y - 6); y = y - 28
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
+  NS.__navBottom, NS.__navRoom = -y, H - HEAD
   -- the summary steps aside when a long list of specs needs its room
   sum:SetShown(-y + 176 + 22 <= H - HEAD)
 end
 local sumRows = {}
-for i, s in ipairs({"Wearing", "Your plan"}) do
+for i, s in ipairs({"Equipped", "Your plan"}) do
   local y = -12 - (i - 1) * 76
   local l = label(sum, s); l:SetPoint("TOPLEFT", 12, y)
   local v = text(sum, 24, C.text, "OUTLINE"); v:SetPoint("TOPLEFT", 10, y - 14)
@@ -415,7 +426,7 @@ NS.kit = kit
 if NS.buildSearch then pcall(NS.buildSearch, head, close, kit) end
 
 -- ---------------------------------------------------------------- Character
-navHeader("Planner")
+navHeader("Theory Crafter")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
 local mode = "wear"
 local sel = "head"
@@ -460,10 +471,10 @@ function CH.gearSetLine()
   CH.gs:SetText("Gear set: " .. (#on > 0 and table.concat(on, " / ") or (GREY .. "none fully on|r"))
     .. (#other > 0 and (GREY .. "  ·  also |r" .. table.concat(other, GREY .. ", |r")) or ""))
 end
--- Wearing or Theory (the plan, the gear your sim picks): the old Set view is gone
+-- Equipped or Theory (the plan, the gear your sim picks): the old Set view is gone
 local bPlan = button(doll, "Theory", 64, 22)
 bPlan:SetPoint("TOPRIGHT", -14, -14)
-local bWear = button(doll, "Wearing", 70, 22)
+local bWear = button(doll, "Equipped", 70, 22)
 bWear:SetPoint("RIGHT", bPlan, "LEFT", -1, 0)
 
 -- model stage
@@ -640,9 +651,10 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
 -- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
--- the right panel's rows, top down: Sets (with Sim), Class and spec, Goal, then the slot. Each row below Sets has a
--- small header and a divider over it; TY1/TY2 push the class and goal rows down, TY everything from the slot on
-CH.TY1, CH.TY2, CH.TY = 44, 86, 64
+-- the right panel's rows, top down: Sets (with Sim), Class, Spec (under the class), Weights (the goal), then the slot.
+-- Each row below Sets has a small header and a divider over it; TY1/TYS/TY2 push the class, spec and weights rows
+-- down, TY everything from the slot on
+CH.TY1, CH.TYS, CH.TY2, CH.TY = 44, 86, 128, 106
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
@@ -864,7 +876,7 @@ end
 -- your spec (auto from talent points, or picked), then that spec's goals
 local specBtns = {}
 -- the class you plan for: yours, or any other (its goals, gear and BiS; each class keeps its own plan)
-CH.classBtn = button(right, "", 78, 20, true)
+CH.classBtn = button(right, "", 120, 20, true)
 CH.classBtn.t:SetFont(FONT, 10, "")
 CH.classBtn:SetPoint("TOPLEFT", 14, -12 - CH.TY1)
 CH.classMenu = CreateFrame("Frame", nil, right)
@@ -893,11 +905,11 @@ end)
 CH.classBtn:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Plan for"); GameTooltip:AddLine("Plan and build for any class: its specs, goals, gear it can wear, BiS list and enchants. Each class keeps its own plan. The stat sheet and talent trees stay your character's.", 1, 1, 1, true); GameTooltip:Show() end)
 CH.classBtn:SetScript("OnLeave", hideTip)
 right:HookScript("OnHide", function() CH.classMenu:Hide() end)
-local sw = (RW - 28 - 80 - 6) / 4
+local sw = (RW - 28 - 6) / 4
 for i = 0, 3 do
   local b = button(right, "", sw, 20)
   b.t:SetFont(FONT, 10, "")
-  b:SetPoint("TOPLEFT", 96 + i * (sw + 2), -12 - CH.TY1)
+  b:SetPoint("TOPLEFT", 14 + i * (sw + 2), -12 - CH.TYS)
   b:SetScript("OnClick", function() local cfg = NS.DB().cfg; cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = (i > 0) and i or nil; NS.refreshAll() end)
   b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(i == 0 and "Spec from your talents" or "Use this spec"); GameTooltip:AddLine(i == 0 and "The tree with the most points. Pick one to plan for another spec." or "Shows this spec's goals and stats, whatever your points say.", 1, 1, 1, true); GameTooltip:Show() end)
   b:SetScript("OnLeave", hideTip)
@@ -920,7 +932,7 @@ for i = 1, 5 do
   goalBtns[i] = b
 end
 CH.heads = {}
-for i, h in ipairs({{"Class and spec", -12 - CH.TY1}, {"Goal", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
+for i, h in ipairs({{"Class", -12 - CH.TY1}, {"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
   local top = h[2]
   local ln = tex(right, "ARTWORK", C.line, 0.9); ln:SetHeight(1)
   ln:SetPoint("TOPLEFT", 14, top + (h[1] and 18 or 6)); ln:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, top + (h[1] and 18 or 6))
@@ -931,7 +943,7 @@ end
 local rSlot = text(right, 20, C.text, "", TITLEFONT)
 rSlot:SetPoint("TOPLEFT", 14, -70 - CH.TY)
 local rLines = {lab = {}}
-for i, l in ipairs({"Wearing", "Theory"}) do
+for i, l in ipairs({"Equipped", "Theory"}) do
   local y = -98 - (i - 1) * 22 - CH.TY
   local lab = text(right, 10, C.mute); lab:SetPoint("TOPLEFT", 14, y - 3); lab:SetText(string.upper(l)); lab:SetWidth(60)
   rLines.lab[i] = lab
@@ -1019,11 +1031,12 @@ right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
 CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101 - CH.TY); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
 CH.hint:SetText("Every slot's best item. Click a slot to see only its gear.")
-local rTopL = label(right, "Top picks")
+local rTopL = label(right, "Top 10")
 rTopL:SetPoint("TOPLEFT", 14, -152 - CH.TY)
 rTopL:Hide()
--- Top picks for the selected slot, or the BiS list: your goal's best item for every slot
-CH.vTop = button(right, "Top picks", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146 - CH.TY)
+-- Top 10: the ten best items for the selected slot, or for every slot in sections by slot when none is selected.
+-- BiS list: your goal's one best item per slot, the whole set (both rings and trinkets), or just the selected slot's
+CH.vTop = button(right, "Top 10", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146 - CH.TY)
 CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH.vBis:SetPoint("LEFT", CH.vTop, "RIGHT", 2, 0)
 CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
 CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
@@ -1144,6 +1157,73 @@ function CH.drawBis(DB, goal, eq, only)
   rList:SetContentHeight(y)
 end
 
+-- Top 10 for a list of slot keys. More than one: each slot type (rings and trinkets once) gets a header over its ten.
+-- The difference is against your theory's item in that slot (the first ring or trinket for a pair).
+CH.secHeads = {}
+local TOPN = 10
+local SECNAME = {finger = "Rings", trinket = "Trinkets"}
+function CH.secHead(i)
+  local h = CH.secHeads[i]
+  if not h then
+    h = text(rList.child, 13, C.gold, "", TITLEFONT)
+    h.line = tex(rList.child, "ARTWORK", C.gold, 0.3); h.line:SetHeight(1)
+    h.line:SetPoint("LEFT", h, "RIGHT", 8, -1); h.line:SetPoint("RIGHT", rList.child, "LEFT", RW - 30, 0)
+    CH.secHeads[i] = h
+  end
+  h:Show(); h.line:Show()
+  return h
+end
+function CH.drawTop(DB, goal, eq, keys)
+  CH.vNote:SetText("top " .. TOPN .. " for " .. ((GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"))
+  local y, i, nh, seen = 0, 0, 0, {}
+  for _, k in ipairs(keys) do
+    local st = NS.slotType(k)
+    local list = not seen[st] and NS.W.top(goal, st) or {}
+    seen[st] = true
+    if #list > 0 then
+      if #keys > 1 then
+        nh = nh + 1
+        local h = CH.secHead(nh)
+        h:ClearAllPoints(); h:SetPoint("TOPLEFT", 6, -y - 4)
+        h:SetText(SECNAME[st] or NS.SLOTBYKEY[k].n)
+        y = y + 26
+      end
+      local pk = DB.plan[k]
+      local pit = pk and I[pk]
+      local base = gscore(pit, goal)
+      for n = 1, math.min(TOPN, #list) do
+        local e = list[n]
+        i = i + 1
+        table.insert(CH.listed, k)
+        local it = I[e.key]
+        local r = row(i)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+        r.id = it.id
+        r.icon:SetItem(iconOf(it.id), it.q)
+        r.name:SetText(GREY .. "#" .. e.n .. "|r  " .. qhex(it.q) .. it.n .. "|r")
+        local state = eq[k] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
+        r.src:SetText(state .. it.src)
+        local v, unit = gscore(it, goal)
+        local d = v - base
+        if pk == e.key then r.delta:SetText(PINK .. "planned|r")
+        elseif not pit then r.delta:SetText(goal == "avoid" and string.format("%s%.2f%%|r", GOLD, v) or string.format("%s%d %s|r", GOLD, v, unit))
+        else
+          local fmt = goal == "avoid" and "%s%s%.2f%s|r" or "%s%s%d %s|r"
+          r.delta:SetText(string.format(fmt, d > 0 and GREEN or d < 0 and RED or GREY, d > 0 and "+" or "", d, goal == "avoid" and "%" or unit))
+        end
+        r.mark:SetShown(pk == e.key)
+        CH.simBtn(r, DB, k, e.key)
+        r:SetScript("OnClick", function() CH.pickItem(k, e.key) end)
+        y = y + 50
+      end
+    end
+  end
+  for j = i + 1, #rows do rows[j]:Hide() end
+  for j = nh + 1, #CH.secHeads do CH.secHeads[j]:Hide(); CH.secHeads[j].line:Hide() end
+  rList:SetContentHeight(y)
+  return i, nh
+end
+
 local function drawRight()
   CH.setRow.draw()
   local DB = NS.DB()
@@ -1173,12 +1253,20 @@ local function drawRight()
   for _, l in ipairs(rLines) do l.ic:SetShown(s and true or false); l.t:SetShown(s and true or false) end
   for _, l in ipairs(rLines.lab) do l:SetShown(s and true or false) end
   CH.hint:SetShown(not s)
+  CH.hint:SetText(view == "bis" and "Your goal's best item for every slot. Click a slot to see only its gear."
+    or "Every slot's top 10. Click a slot to see only its gear.")
   CH.listed = {}
+  for _, h in ipairs(CH.secHeads) do h:Hide(); h.line:Hide() end
   if not s then
     CH.enchBtn:Hide(); CH.enchMenu:Hide()
-    -- no slot selected: the BiS list for every slot, in either view
+    -- no slot selected: every slot, the top 10 of each in sections, or the BiS list
     rSlot:SetText("All slots")
-    CH.drawBis(DB, goal, eq, nil)
+    if view == "bis" then CH.drawBis(DB, goal, eq, nil)
+    else
+      local keys = {}
+      for _, sl in ipairs(NS.SLOTS) do table.insert(keys, sl.k) end
+      CH.drawTop(DB, goal, eq, keys)
+    end
     return
   end
   rSlot:SetText(s.n)
@@ -1198,35 +1286,7 @@ local function drawRight()
     CH.drawBis(DB, goal, eq, NS.slotType(sel))
     return
   end
-  CH.vNote:SetText("")
-  local list = NS.W.top(goal, NS.slotType(sel))
-  local base = gscore(pit, goal)
-  local y = 0
-  for i, e in ipairs(list) do
-    table.insert(CH.listed, sel)
-    local it = I[e.key]
-    local r = row(i)
-    r:SetPoint("TOPLEFT", 0, -y)
-    r.id = it.id
-    r.icon:SetItem(iconOf(it.id), it.q)
-    r.name:SetText(GREY .. "#" .. e.n .. "|r  " .. qhex(it.q) .. it.n .. "|r")
-    local state = eq[sel] == e.key and (GREEN .. "Wearing  ·  |r") or DB.owned[e.key] and (GREEN .. "Collected  ·  |r") or ""
-    r.src:SetText(state .. it.src)
-    local v, unit = gscore(it, goal)
-    local d = v - base
-    if pk == e.key then r.delta:SetText(PINK .. "planned|r")
-    elseif not pit then r.delta:SetText(goal == "avoid" and string.format("%s%.2f%%|r", GOLD, v) or string.format("%s%d %s|r", GOLD, v, unit))
-    else
-      local fmt = goal == "avoid" and "%s%s%.2f%s|r" or "%s%s%d %s|r"
-      r.delta:SetText(string.format(fmt, d > 0 and GREEN or d < 0 and RED or GREY, d > 0 and "+" or "", d, goal == "avoid" and "%" or unit))
-    end
-    r.mark:SetShown(pk == e.key)
-    CH.simBtn(r, DB, sel, e.key)
-    r:SetScript("OnClick", function() CH.pickItem(sel, e.key) end)
-    y = y + 50
-  end
-  for i = #list + 1, #rows do rows[i]:Hide() end
-  rList:SetContentHeight(y)
+  CH.drawTop(DB, goal, eq, {sel})
 end
 
 function P1:Refresh()
@@ -1432,7 +1492,7 @@ function P3:Refresh()
 end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
-navHeader("Dungeons and sets")
+navHeader("Bulwark")
 do
   local pd = addPage("dungeons", "Dungeons", "Interface\\Icons\\INV_Misc_Key_10")
   NS.makeDungeonsPage(kit, pd, MW, MH)
@@ -1961,6 +2021,10 @@ NS.ui = {
   simToggle = function() CH.simToggle() end,
   charRows = function() return rows end,
   heads = function() return CH.heads end,
+  topLabel = function() return rawget(CH.vTop.t, "text") end,
+  secHeads = function() local o = {} for _, h in ipairs(CH.secHeads) do if h:IsShown() then table.insert(o, rawget(h, "text") or "?") end end return o end,
+  ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
+  wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   sheetDeltas = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do o[i] = c.d:GetText() or "" end return o end,
 }
 end -- build

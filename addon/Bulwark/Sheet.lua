@@ -955,7 +955,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       line("Expertise", t.ex, pt.ex, function(v) return v >= 6.5 end, P2, true)
       line("Health", t.hp, pt.hp, nil, n0, true)
       line("Effective health", t.ehp, pt.ehp, nil, n0, true)
-      table.insert(spec, {"note", "Your plan: your character sheet with the plan's items swapped in (Wearing / Plan on the Character page)."})
+      table.insert(spec, {"note", "Your plan: your character sheet with the plan's items swapped in (Equipped / Theory on the Character page)."})
     end
     return spec
   end
@@ -1655,7 +1655,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   left:SetPoint("TOPLEFT", 0, 0)
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Stat weights")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: the planner's top picks and the ranks in item tooltips.")
+  ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: Character's Top 10 and BiS list and the ranks in item tooltips.")
   -- the goal: a dropdown (every class and spec has goals, too many for a column of buttons).
   -- Your spec's goals come first, then every class and spec under its own heading.
   local CLASSNAME = {paladin = "Paladin", warrior = "Warrior", rogue = "Rogue", hunter = "Hunter", priest = "Priest",

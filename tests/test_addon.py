@@ -969,7 +969,7 @@ for _, rw in ipairs(rws) do if rawget(rw, "farm") then farmBtn = true end end
 out.noFarmBtn = not farmBtn
 -- the right panel's rows have headers and dividers
 local hs = NS.ui.heads()
-out.heads = (hs[1].t and rawget(hs[1].t, "text") or "?") .. "," .. (hs[2].t and rawget(hs[2].t, "text") or "?") .. "," .. #hs
+out.heads = (hs[1].t and rawget(hs[1].t, "text") or "?") .. "," .. (hs[2].t and rawget(hs[2].t, "text") or "?") .. "," .. (hs[3].t and rawget(hs[3].t, "text") or "?") .. "," .. #hs
 -- leave it as we found it
 DB.cfg.simOn, DB.cfg.simSet, DB.cfg.simBestOf, DB.sims = false, nil, nil, nil
 for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keep) do DB.plan[k] = v end
@@ -988,11 +988,65 @@ check("Sim: renamed sims show on the sets line", r["line"] == "My tank sim", r["
 check("Sim: a top-picks row's Sim button puts the item in a custom sim (Farm follows)", r["rowSim"], str(r["dbg"]))
 check("Sim: the row of the item in your sim reads In sim", (r["rowLit"] or 0) >= 1, str(r["rowLit"]))
 check("Character: the rows' Farm buttons are gone (Sim in their place)", r["noFarmBtn"])
-check("Character: Class and spec and Goal rows have headers and dividers", r["heads"] == "CLASS AND SPEC,GOAL,3", r["heads"])
+check("Character: Class, Spec and Weights rows have headers and dividers", r["heads"] == "CLASS,SPEC,WEIGHTS,4", r["heads"])
 check("Sim: off keeps the theory, shows what you wear, no tile changes", r["off"])
 check("Sim: clicking a custom sim on the sets line uses its gear", r["used"])
 check("Sim: shift-right-click deletes a custom sim, back to Best", r["deleted"])
 check("Sim: no errors", r["errs"] == "0", r["errs"])
+# 4s2. 2.9.6 names and layout: Equipped (was Wearing), sidebar headers Theory Crafter, Bulwark, Tools (title font, gold
+#      line), class on its own row with the spec row under it, then Weights; the sidebar still fits with Talents open
+r = L.execute("""local NS = ...
+local out = {}
+NS.DB().cfg.talentsFold = nil
+NS.ui.open("talents"); NS.ui.open("char")
+local hs = {}
+for _, h in ipairs(NS.__navHeaders()) do table.insert(hs, (rawget(h, "text") or "?") .. (h.line and "+line" or "")) end
+out.heads = table.concat(hs, ",")
+out.wear = NS.ui.wearLabel()
+local t1, ts, t2, ty = NS.ui.ty()
+out.rows = t1 + 40 <= ts and ts + 40 <= t2 and 12 + t2 + 22 <= 70 + ty - 6
+out.fits = NS.__navBottom <= NS.__navRoom
+out.nav = NS.__navBottom .. "/" .. NS.__navRoom
+return out
+""", ns)
+check("2.9.6: sidebar headers are Theory Crafter, Bulwark and Tools, each with its line", r["heads"] == "Theory Crafter+line,Bulwark+line,Tools+line", r["heads"])
+check("2.9.6: Character's Wearing button reads Equipped", r["wear"] == "Equipped", str(r["wear"]))
+check("2.9.6: Class, Spec and Weights rows stack without overlapping the slot", r["rows"])
+check("2.9.6: the sidebar's pages fit with Talents open", r["fits"], r["nav"])
+# 4s3. Top 10 and BiS list differ: with no slot, Top 10 lists each slot's ten best under a header per slot (rings and
+#      trinkets once); a selected slot shows only its ten and no headers; BiS list is one best item per slot
+r = L.execute("""local NS = ...
+local out = {}
+local function click(k)
+  for _, f in ipairs(__frames) do if rawget(f, "k") == k and rawget(f, "glow") and f.scripts and f.scripts.OnClick then f.scripts.OnClick(f) return end end
+end
+local function none() local _, s = NS.ui.listed(); if s then click(s) end end
+NS.ui.open("char")
+NS.DB().cfg.charView = "top"; NS.ui.suggest("head"); NS.ui.refresh(); none(); NS.ui.refresh()
+local l, s = NS.ui.listed()
+local per, maxPer = {}, 0
+for _, k in ipairs(l) do per[k] = (per[k] or 0) + 1; if per[k] > maxPer then maxPer = per[k] end end
+local hs = NS.ui.secHeads()
+out.label = NS.ui.topLabel()
+out.all = s == nil and #hs >= 10 and maxPer <= 10 and per.head == 10 and per.finger2 == nil and per.trinket2 == nil
+out.heads = table.concat(hs, ",")
+NS.ui.suggest("head"); NS.ui.refresh()
+local l2 = NS.ui.listed()
+local onlyHead = #l2 > 0 and #l2 <= 10
+for _, k in ipairs(l2) do if k ~= "head" then onlyHead = false end end
+out.one = onlyHead and #NS.ui.secHeads() == 0
+NS.DB().cfg.charView = "bis"; NS.ui.refresh(); none(); NS.ui.refresh()
+local l3 = NS.ui.listed()
+local seen, dup = {}, false
+for _, k in ipairs(l3) do if seen[k] then dup = true end; seen[k] = true end
+out.bis = #l3 >= 14 and not dup and #NS.ui.secHeads() == 0 and #l3 < #l
+NS.DB().cfg.charView = "top"; NS.ui.suggest("head"); NS.ui.refresh()
+return out
+""", ns)
+check("Top 10: the button reads Top 10", r["label"] == "Top 10", str(r["label"]))
+check("Top 10: no slot selected lists each slot's ten best under its own header", r["all"], r["heads"])
+check("Top 10: a selected slot shows only its ten, no headers", r["one"])
+check("BiS list: one best item per slot, no headers, shorter than Top 10", r["bis"])
 r = L.execute("""local NS = ...
 local names = {}
 for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end
