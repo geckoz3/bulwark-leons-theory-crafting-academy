@@ -4,14 +4,26 @@ local ADDON, NS = ...
 NS = NS or {}
 local PINKC = "|cfff48cba"
 
--- The window title: "Leon's Academy" in a script font over "Bulwark - Theory Crafting".
+-- The window title: "Leon's Academy" in a script font over the sidebar's headers in order
+-- ("Theory Crafter · Bulwark · Tools"), read from the sidebar itself once the window is built.
 -- The font ships in the addon (Fonts\GreatVibes-Regular.ttf, SIL Open Font License, Fonts\GreatVibes-OFL.txt).
 NS.BRAND = {
   name = "Leon's Academy",
-  sub = "Bulwark - Theory Crafting",
+  sub = "Theory Crafter · Bulwark · Tools",
   font = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Fonts\\GreatVibes-Regular.ttf",
   fallback = "Fonts\\MORPHEUS.TTF",
 }
+-- The subtitle: the sidebar's headers, in order, so the two always match; the default until the window is built
+function NS.brandSub()
+  local heads = NS.__navHeaders and NS.__navHeaders() or {}
+  local out = {}
+  for _, h in ipairs(heads) do
+    local t = h.GetText and h:GetText()
+    if type(t) == "string" and t ~= "" then table.insert(out, t) end
+  end
+  if #out == 0 then return NS.BRAND.sub end
+  return table.concat(out, " · ")
+end
 -- Puts the title font on a font string. SetFont returns false when the file isn't there yet (a new file in the
 -- addon folder needs a full game restart, not /reload); then the title uses the game's Morpheus instead.
 function NS.brandFont(s, size)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.13 (2026-12-11)
+- **The title's subtitle** now names the sidebar's headers in their order: Theory Crafter · Bulwark · Tools, in place
+  of "Bulwark - Theory Crafting". It reads them from the sidebar, so if a header is renamed or added, the subtitle
+  follows.
+
 ## 2.9.11 (2026-12-11)
 - **Feature guide** is a new window with every feature, page by page in the sidebar's order, a name and a line or two
   each. It shows once after an update, when you close What's new.

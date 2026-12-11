@@ -155,7 +155,7 @@ local function oneForAll()
         return s
       end
       local title = fs(34, 0.95, 0.92, 0.94, "Fonts\\MORPHEUS.TTF"); NS.brandFont(title, 34); title:SetPoint("TOPLEFT", 20, -14); title:SetText(NS.BRAND.name)
-      local sub = fs(11, 0.7, 0.62, 0.68); sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 4, -1); sub:SetText(NS.BRAND.sub)
+      local sub = fs(11, 0.7, 0.62, 0.68); sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 4, -1); sub:SetText(NS.brandSub and NS.brandSub() or NS.BRAND.sub)
       local big = fs(40, 1, 1, 1); big:SetPoint("TOPLEFT", 20, -84)
       local cap = fs(15, 0.7, 0.62, 0.68); cap:SetPoint("BOTTOMLEFT", big, "BOTTOMRIGHT", 6, 6)
       local vd = fs(13); vd:SetPoint("TOPLEFT", big, "BOTTOMLEFT", 2, -6)

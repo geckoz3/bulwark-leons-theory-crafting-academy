@@ -2055,7 +2055,22 @@ local missing = {SetFont = function(_, f, size) table.insert(got, f .. "@" .. si
 ns.brandFont(missing, 36)
 return B.name .. "|" .. B.sub .. "|" .. table.concat(got, ",")""", ns)
 fontfile = brand.split("|")[2].split("@")[0].split("\\")[-1]
-check("title: Leon's Academy over Bulwark - Theory Crafting", brand.startswith("Leon's Academy|Bulwark - Theory Crafting|"), brand)
+check("title: Leon's Academy over the sidebar's headers", brand.startswith("Leon's Academy|Theory Crafter · Bulwark · Tools|"), brand)
+# 2.9.13: the subtitle is the sidebar's headers, in order, read from the sidebar
+r = L.execute("""local NS = ...
+NS.ui.open("char")
+local heads = {}
+for _, h in ipairs(NS.__navHeaders()) do table.insert(heads, h:GetText()) end
+return NS.__titleSub:GetText(), table.concat(heads, " · "), NS.brandSub()""", ns)
+check("title: the subtitle names the sidebar's headers in their order", r[0] == r[1] == r[2] and r[0] == "Theory Crafter · Bulwark · Tools", str(r))
+r = L.execute("""local NS = ...
+local h = NS.__navHeaders()
+local keep = h[2]:GetText()
+h[2]:SetText("Raids")
+local s = NS.brandSub()
+h[2]:SetText(keep)
+return s""", ns)
+check("title: a renamed or added header shows in the subtitle too", r == "Theory Crafter · Raids · Tools", str(r))
 check("title: script font, Morpheus when the file is missing",
       brand.endswith("GreatVibes-Regular.ttf@36,Interface\\AddOns\\Bulwark\\Fonts\\GreatVibes-Regular.ttf@36,Fonts\\MORPHEUS.TTF@29"), brand)
 check("title: the font and its license ship in the addon folder",

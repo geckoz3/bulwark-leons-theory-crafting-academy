@@ -182,7 +182,8 @@ character.
 
 ## The window
 
-The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over **Bulwark - Theory Crafting**.
+The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over the sidebar's headers in their order,
+**Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Theory Crafter** (Character, Talents, Farm), **Bulwark** (Dungeons, Dungeon sets, Pre-Raid .5, Other dungeon sets) and
 **Tools** (Stat weights, WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
