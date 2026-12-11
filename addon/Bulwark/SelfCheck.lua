@@ -371,6 +371,17 @@ add("gearsets", "Gear sets from the Equipment Manager", function()
   return "pass", table.concat(names, ", ")
 end)
 
+add("simrows", "Sim, custom sims and + New on Character", function()
+  need(NS.__simDrop and NS.__newSet and NS.__menu and NS.sim and NS.sim.clear, "not in this build")
+  local S = NS.sim
+  local list, unnamed = S.list(S.specNow()), 0
+  for _, r in ipairs(list) do if S.unnamed(r) then unnamed = unnamed + 1 end end
+  local chars = #S.chars()
+  local api = C_EquipmentSet and C_EquipmentSet.CreateEquipmentSet
+  return api and "pass" or "warn", string.format("%d custom sims for this spec (%d unnamed), %d profiles%s", #list, unnamed, chars,
+    api and "" or "; no CreateEquipmentSet: + New can't save sets")
+end)
+
 add("setrow", "Sets line on Character (Equipment Manager sets and their specs)", function()
   local R = need(NS.__setRow, "not in this build")
   local sets = need(NS.Live.gearSets(), "no Equipment Manager in this client")

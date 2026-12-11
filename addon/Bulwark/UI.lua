@@ -731,6 +731,71 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
 -- rows, TY everything from the slot on. (2.9.24) The Spec row has a Custom row under it, so Weights moved down 24.
 CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 156, 222, 200
+-- (2.9.29) a dropdown: a button showing what's picked, and a menu of rows under it. rows: {label, on, fn, rfn
+-- (right-click), sfn (Shift-right-click), tip, head (a grey label row), sep (a gap)}. One menu, shared.
+CH.menu = card(P1, 220, 30, C.card2)
+CH.menu:SetFrameStrata("DIALOG"); CH.menu:Hide(); CH.menu.rows = {}
+NS.__menu = CH.menu
+right:HookScript("OnHide", function() CH.menu:Hide() end)
+function CH.openMenu(anchor, rows, w)
+  local M = CH.menu
+  if M:IsShown() and M.anchor == anchor then M:Hide(); return end
+  M.anchor = anchor
+  w = w or 220
+  M:SetWidth(w)
+  for _, b in ipairs(M.rows) do b:Hide() end
+  local y = -6
+  for i, r in ipairs(rows) do
+    if r.sep then y = y - 6 else
+      local b = M.rows[i]
+      if not b then
+        b = button(M, "", w - 12, 20)
+        b.t:SetFont(FONT, 11, ""); b.t:ClearAllPoints(); b.t:SetPoint("LEFT", 8, 0); b.t:SetPoint("RIGHT", -6, 0)
+        b.t:SetJustifyH("LEFT"); b.t:SetWordWrap(false)
+        b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        M.rows[i] = b
+      end
+      b:SetWidth(w - 12)
+      b.row = r
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 6, y)
+      b:SetLabel(r.head and (GREY .. r.label .. "|r") or r.label)
+      b:SetOn(r.on and true or false)
+      b:SetEnabled(not r.head)
+      b:SetScript("OnClick", function(self, mb)
+        local row = self.row
+        if row.head then return end
+        local shift = IsShiftKeyDown and IsShiftKeyDown()
+        if mb == "RightButton" and shift and row.sfn then M:Hide(); row.sfn()
+        elseif mb == "RightButton" and row.rfn then M:Hide(); row.rfn()
+        elseif mb ~= "RightButton" and row.fn then
+          if not row.keep then M:Hide() end
+          row.fn()
+        end
+      end)
+      b:SetScript("OnEnter", function(self)
+        if not self.row.tip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(self.row.label)
+        GameTooltip:AddLine(self.row.tip, 1, 1, 1, true); GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", hideTip)
+      b:Show()
+      y = y - 22
+    end
+  end
+  M:SetHeight(-y + 6)
+  M:ClearAllPoints(); M:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+  M:SetFrameLevel((anchor:GetFrameLevel() or 1) + 20)
+  M:Show()
+end
+-- the dropdown button: its label and a small arrow at its right
+function CH.dropButton(w)
+  local b = button(right, "", w, 20)
+  b.t:SetFont(FONT, 10, ""); b.t:ClearAllPoints(); b.t:SetPoint("LEFT", 8, 0); b.t:SetPoint("RIGHT", -20, 0)
+  b.t:SetJustifyH("LEFT"); b.t:SetWordWrap(false)
+  b.arrow = b:CreateTexture(nil, "OVERLAY"); b.arrow:SetSize(14, 14); b.arrow:SetPoint("RIGHT", -4, 0)
+  b.arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"); b.arrow:SetTexCoord(0.2, 0.8, 0.25, 0.75)
+  return b
+end
 CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
@@ -749,6 +814,66 @@ do
   R.clab = text(right, 10, C.mute); R.clab:SetPoint("TOPLEFT", 28, R.CY - 5); R.clab:SetText("CUSTOM")
   R.noSims = text(right, 11, C.mute); R.noSims:SetPoint("TOPLEFT", R.CX, R.CY - 4); R.noSims:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   R.noSims:SetJustifyH("LEFT"); R.noSims:SetWordWrap(false); R.noSims:SetText("None yet: pick an item for a slot to make one.")
+  R.cdrop = CH.dropButton(220); R.cdrop:SetPoint("TOPLEFT", R.CX, R.CY)
+  NS.__simDrop = R.cdrop
+  -- the custom sims of the spec on screen: use one, rename (right-click), delete (Shift-right-click); clear the unnamed
+  function R.simRows()
+    local S = NS.sim
+    local list, act, rows, unnamed = S.list(S.specNow()), S.active(), {}, 0
+    for _, r in ipairs(list) do
+      local un = S.unnamed(r)
+      if un then unnamed = unnamed + 1 end
+      table.insert(rows, {label = r.name .. (un and (GREY .. "  unnamed|r") or ""), on = act == r, fn = function() CH.mode("plan"); S.use(r.id) end,
+        rfn = function() S.askRename(r.id) end, sfn = function() S.delete(r.id) end,
+        tip = "Click to sim it. Right-click to rename it (a named sim is kept), Shift-right-click to delete it." ..
+          (un and " Unnamed: your next change to Best replaces it." or "")})
+    end
+    table.insert(rows, {sep = true})
+    table.insert(rows, {label = string.format("Clear unnamed (%d)", unnamed), fn = function() S.clear(false) end,
+      tip = "Deletes this spec's custom sims you haven't named. Named ones and your saved characters stay."})
+    R.armed = R.armed and (GetTime and GetTime() or 0) - R.armed < 5 and R.armed or nil
+    table.insert(rows, {label = R.armed and (RED .. "Sure? Click again to delete all " .. #list .. "|r") or ("Delete all custom sims (" .. #list .. ")"), keep = not R.armed,
+      fn = function()
+        if R.armed then R.armed = nil; S.clear(true)
+        else R.armed = GetTime and GetTime() or 0; CH.menu:Hide(); CH.openMenu(R.cdrop, R.simRows(), 240) end
+      end, tip = "Deletes every custom sim of this spec, named or not. Your saved characters stay."})
+    return rows
+  end
+  R.cdrop:SetScript("OnClick", function(self) R.armed = nil; CH.openMenu(self, R.simRows(), 240) end)
+  R.cdrop:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText("Custom sims")
+    GameTooltip:AddLine("Your own versions of Best for this spec. Changing Best keeps your change in one unnamed sim; rename it to keep it.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  R.cdrop:SetScript("OnLeave", hideTip)
+  R.newSet = button(right, "+ New", 44, 20)
+  R.newSet.t:SetFont(FONT, 10, "")
+  R.newSet:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -12)
+  NS.__newSet = R.newSet
+  function R.createSet(name)
+    name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n]", "")
+    if name == "" then return false, "a set needs a name." end
+    if InCombatLockdown and InCombatLockdown() then return false, "not in combat: save the set after the fight." end
+    local E = C_EquipmentSet
+    if not (E and E.CreateEquipmentSet) then return false, "this client has no Equipment Manager." end
+    for _, g in ipairs(NS.Live.gearSets() or {}) do
+      if g.name == name then return false, "you already have a set named " .. name .. ": pick another name, or save over it on the Equipment tab." end
+    end
+    local ok = pcall(E.CreateEquipmentSet, name:sub(1, 16))
+    if not ok then return false, "the game didn't save the set." end
+    if NS.refreshAll then NS.refreshAll() end
+    return true, "saved what you wear as a new Equipment Manager set: " .. name:sub(1, 16) .. "."
+  end
+  R.newSet:SetScript("OnClick", function()
+    NS.openBox("paste", "Leon's Academy: new gear set", "A name for the new set. It saves what you wear now, in the game's Equipment Manager (the Equipment tab).",
+      "", function(t) return R.createSet(t) end, "Save set")
+  end)
+  R.newSet:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText("New gear set")
+    GameTooltip:AddLine("Saves what you wear now as a new set in the game's Equipment Manager. Name it Prot, Holy or Ret and it goes with that spec.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  R.newSet:SetScript("OnLeave", hideTip)
   R.sim:SetScript("OnClick", function() CH.simToggle() end)
   R.sim:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
@@ -1006,6 +1131,9 @@ do
   -- your Equipment Manager sets on the Sets row; your custom sims (this class's) on the Custom row under Sim
   function R.draw()
     local simOn = NS.sim.on()
+    -- (2.9.29) Sim turned on, from anywhere (the toggle, a custom sim, a class, a saved character): show Theory
+    if simOn and R.wasOn == false then CH.mode("plan") end
+    R.wasOn = simOn
     R.sim:SetOn(simOn)
     R.sim:SetLabel(simOn and "Sim on" or "Sim")
     R.simName:SetText(simOn and ("Simming " .. GOLD .. NS.sim.name() .. "|r") or "Off: your theory is your own picks.")
@@ -1019,7 +1147,12 @@ do
     else
       R.none:Hide()
     end
-    if #sims == 0 then R.noSims:Show() else R.noSims:Hide() end
+    if #sims == 0 then R.noSims:Show(); R.cdrop:Hide() else
+      R.noSims:Hide(); R.cdrop:Show()
+      local a0 = NS.sim.active()
+      R.cdrop:SetLabel(a0 and (GOLD .. a0.name .. "|r") or string.format("Pick a custom sim (%d)", #sims))
+      R.cdrop:SetOn(a0 ~= nil)
+    end
     local mine = NS.playerClass() == (NS.realClass and NS.realClass())
     local S = NS.spec()
     local act = NS.sim.active()
@@ -1027,7 +1160,7 @@ do
     local function place(items, x, y, max, isSim)
       local n = math.min(#items, max)
       if n == 0 then return end
-      local w = math.min(130, math.floor((RW - x - 14 - (n - 1) * 3) / n))
+      local w = math.min(130, math.floor((RW - x - 14 - 50 - (n - 1) * 3) / n))
       for i = 1, n do
         k = k + 1
         local b = R.button(k)
@@ -1052,8 +1185,7 @@ do
         b:Show()
       end
     end
-    place(sets or {}, R.X, -12, 7, false)
-    place(sims, R.CX, R.CY, 6, true)
+    place(sets or {}, R.X, -12, 6, false)
   end
   -- follow the sets you put on (the Equipment tab, a macro, another addon)
   R.ev = CreateFrame("Frame")
@@ -1264,7 +1396,6 @@ CH.CSY = -12 - CH.TYS - 26
 CH.csLab = text(right, 10, C.mute); CH.csLab:SetPoint("TOPLEFT", 28, CH.CSY - 4); CH.csLab:SetText("CUSTOM")
 CH.csNone = text(right, 11, C.mute); CH.csNone:SetPoint("TOPLEFT", 104, CH.CSY - 3); CH.csNone:SetPoint("RIGHT", right, "RIGHT", -64, 0)
 CH.csNone:SetJustifyH("LEFT"); CH.csNone:SetWordWrap(false)
-CH.csBtns = {}
 CH.csNew = button(right, "+ New", 44, 18)
 CH.csNew.t:SetFont(FONT, 10, "")
 CH.csNew:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, CH.CSY)
@@ -1278,54 +1409,50 @@ CH.csNew:SetScript("OnEnter", function(self)
   GameTooltip:Show()
 end)
 CH.csNew:SetScript("OnLeave", hideTip)
-function CH.csBtn(i)
-  local b = CH.csBtns[i]
-  if b then return b end
-  b = button(right, "", 80, 18)
-  b.t:SetFont(FONT, 10, "")
-  b:SetScript("OnClick", function(self)
-    local e = self.spec
-    if not e then return end
-    if NS.selectedSpecId() == e.id then
-      -- clicking the spec you're on goes back to the spec the game has active
-      for _, g in ipairs((NS.specList())) do if g.kind == "game" and g.active then NS.selectSpec(g.id); return end end
-    else NS.selectSpec(e.id) end
-  end)
-  b:SetScript("OnEnter", function(self)
-    local e = self.spec
-    if not e then return end
-    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(e.name)
-    GameTooltip:AddLine(NS.specLine(e), 1, 0.82, 0)
-    GameTooltip:AddLine("Your saved spec from Talents: its talents, goals and gear plan. Click again to go back to your active spec.", 1, 1, 1, true)
-    GameTooltip:Show()
-  end)
-  b:SetScript("OnLeave", hideTip)
-  CH.csBtns[i] = b
-  return b
+-- (2.9.29) your saved specs from Talents, in a dropdown: pick one (its talents, goals and gear), or go back to the
+-- spec the game has active. The same specs as Talents' sub-menu.
+CH.csDrop = CH.dropButton(200)
+CH.csDrop:SetPoint("TOPLEFT", 104, CH.CSY + 1)
+CH.csDrop:SetHeight(18)
+function CH.csRows()
+  local rows, cur, active = {}, NS.selectedSpecId(), nil
+  for _, g in ipairs((NS.specList())) do if g.kind == "game" and g.active then active = g end end
+  for _, e in ipairs((NS.specList())) do
+    if e.kind == "saved" then
+      table.insert(rows, {label = e.name .. GREY .. "  " .. (NS.specLine and NS.specLine(e) or "") .. "|r", on = cur == e.id,
+        fn = function() if cur == e.id and active then NS.selectSpec(active.id) else NS.selectSpec(e.id) end end,
+        tip = "Your saved spec from Talents: its talents, goals and gear. Click the picked one to go back to your active spec."})
+    end
+  end
+  if active and cur ~= active.id then
+    table.insert(rows, {sep = true})
+    table.insert(rows, {label = "Back to " .. active.name .. " (active in the game)", fn = function() NS.selectSpec(active.id) end})
+  end
+  return rows
 end
+CH.csDrop:SetScript("OnClick", function(self) CH.openMenu(self, CH.csRows(), 260) end)
+CH.csDrop:SetScript("OnEnter", function(self)
+  GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Saved specs")
+  GameTooltip:AddLine("The specs you saved on Talents. Pick one to plan for it; + New starts another.", 1, 1, 1, true)
+  GameTooltip:Show()
+end)
+CH.csDrop:SetScript("OnLeave", hideTip)
 function CH.drawCustomSpecs()
-  for _, b in ipairs(CH.csBtns) do b:Hide() end
   local mine = NS.playerClass() == NS.realClass()
   local list = {}
   if mine then for _, e in ipairs((NS.specList())) do if e.kind == "saved" then table.insert(list, e) end end end
   CH.csNew:SetAlpha(mine and 1 or 0.45)
   if #list == 0 then
     CH.csNone:SetText(mine and "None yet: + New starts one, or make one on Talents." or "Saved specs are your own class's.")
-    CH.csNone:Show()
+    CH.csNone:Show(); CH.csDrop:Hide()
     return list
   end
-  CH.csNone:Hide()
-  local n = math.min(#list, 4)
-  local x0, xr = 104, RW - 14 - 44 - 6
-  local w = math.min(90, math.floor((xr - x0 - (n - 1) * 3) / n))
-  local cur = NS.selectedSpecId()
-  for i = 1, n do
-    local b, e = CH.csBtn(i), list[i]
-    b.spec = e
-    b:SetSize(w, 18); b:ClearAllPoints(); b:SetPoint("TOPLEFT", x0 + (i - 1) * (w + 3), CH.CSY)
-    b:SetLabel(e.name); b:SetOn(cur == e.id)
-    b:Show()
-  end
+  CH.csNone:Hide(); CH.csDrop:Show()
+  local cur, picked = NS.selectedSpecId(), nil
+  for _, e in ipairs(list) do if e.id == cur then picked = e end end
+  CH.csDrop:SetWidth(RW - 104 - 14 - 44 - 8)
+  CH.csDrop:SetLabel(picked and (GOLD .. picked.name .. "|r") or string.format("Pick a saved spec (%d)", #list))
+  CH.csDrop:SetOn(picked ~= nil)
   return list
 end
 local goalBtns = {}
@@ -2509,6 +2636,8 @@ NS.ui = {
   sheet = function() win:Show(); setSheet(true) end,
   dock = function() tryDock() end,
   planBestEnchants = function() return CH.planBestEnchants() end,
+  setMode = function(m) CH.mode(m) end,
+  getMode = function() return mode end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
   stripLines = function() return CH.stripLines() end,
   bisNote = function() return CH.vNote:GetText() end,
@@ -2522,7 +2651,7 @@ NS.ui = {
   topLabel = function() return rawget(CH.vTop.t, "text") end,
   secHeads = function() local o = {} for _, h in ipairs(CH.secHeads) do if h:IsShown() then table.insert(o, rawget(h, "text") or "?") end end return o end,
   ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
-  specRow = function() return specBtns, CH.auto, CH.csBtns, CH.csNone, CH.csNew, CH.CSY end,
+  specRow = function() return specBtns, CH.auto, CH.csDrop, CH.csNone, CH.csNew, CH.CSY end,
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   guideSetting = function() tGuide.Update() end,
   guideButton = function() return bGuide end,

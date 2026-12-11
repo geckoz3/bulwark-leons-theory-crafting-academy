@@ -999,7 +999,12 @@ NS.sim.rename(list[1].id, "  My tank sim  ")
 NS.ui.refresh()
 local R = NS.ui.setRow()
 local shown = {}
-for _, b in ipairs(R.btns) do if b:IsShown() and b.simRec then table.insert(shown, rawget(b.t, "text")) end end
+-- (2.9.29) the custom sims are a dropdown: open it and read its rows
+NS.__menu:Hide(); R.cdrop:GetScript("OnClick")(R.cdrop)
+for _, b in ipairs(NS.__menu.rows) do
+  if b:IsShown() and b.row and b.row.rfn then table.insert(shown, (b.row.label:gsub("|c%x%x%x%x%x%x%x%x  unnamed|r", ""))) end
+end
+NS.__menu:Hide()
 out.line = table.concat(shown, ",")
 -- Sim off: the theory keeps the sim's gear, the view goes back to what you wear, no deltas
 local neck = DB.plan.neck
@@ -1009,13 +1014,17 @@ out.off = not NS.sim.on() and DB.plan.neck == neck and NS.ui.mode() == "wear" an
   and table.concat(NS.ui.sheetTiles(), ""):find("|c") == nil
 -- Best again, then click the custom sim on the sets line: its gear comes back
 NS.ui.simToggle()
-local simBtn
-for _, b in ipairs(R.btns) do if b:IsShown() and b.simRec then simBtn = b end end
-simBtn:GetScript("OnClick")(simBtn, "LeftButton")
+local function simBtn()
+  NS.__menu:Hide(); R.cdrop:GetScript("OnClick")(R.cdrop)
+  for _, b in ipairs(NS.__menu.rows) do if b:IsShown() and b.row and b.row.rfn then return b end end
+end
+local sb = simBtn()
+sb:GetScript("OnClick")(sb, "LeftButton")
 out.used = NS.sim.active() == list[1] and DB.plan.neck == pickKey
 -- shift-right-click deletes it: back to Best
 IsShiftKeyDown = function() return true end
-simBtn:GetScript("OnClick")(simBtn, "RightButton")
+sb = simBtn()
+sb:GetScript("OnClick")(sb, "RightButton")
 IsShiftKeyDown = function() return false end
 NS.refreshAll()
 out.deleted = #NS.sim.list() == 0 and NS.sim.active() == nil and DB.plan.head == NS.W.bis("threat").head.key
@@ -1161,8 +1170,9 @@ NS.ui.refresh()
 local sets, sims = {}, {}
 for _, b in ipairs(R.btns) do
   if b:IsShown() and b.set then table.insert(sets, rawget(b.t, "text") .. "@" .. y(b)) end
-  if b:IsShown() and b.simRec then table.insert(sims, rawget(b.t, "text") .. "@" .. y(b) .. ":" .. x(b)) end
 end
+-- (2.9.29) the Custom row is one dropdown
+if R.cdrop:IsShown() then table.insert(sims, "drop@" .. y(R.cdrop) .. ":" .. x(R.cdrop)) end
 out.sets = table.concat(sets, ",")
 out.sims = table.concat(sims, ",")
 out.simY, out.simX = y(R.sim), x(R.sim)
@@ -1178,7 +1188,7 @@ return out
 """, ns)
 check("2.9.8: Sets line holds only your Equipment Manager sets", r["sets"] == "Prot@-12,Holy@-12", r["sets"])
 check("2.9.8: Sim has its own row under the Sets line, lined up with the sets", r["simX"] == 52 and r["simY"] <= -36, str((r["simX"], r["simY"])))
-check("2.9.8: custom sims sit on the Custom row under Sim", r["sims"] == "Custom 1@%d:%d" % (r["cy"], 84), r["sims"])
+check("2.9.8: custom sims sit on the Custom row under Sim (a dropdown since 2.9.29)", r["sims"] == "drop@%d:%d" % (r["cy"], 84), r["sims"])
 check("2.9.8: with no custom sims the Custom row says how to make one", bool(r["noneShown"]) and r["noSimsHidden"], str(r["noneShown"]))
 check("2.9.8: the Sim row says what it sims", "Simming" in r["simName"], r["simName"])
 check("2.9.8: Sets, Sim and Custom rows stack above the Class row without overlapping", r["clear"], str((r["cy"], r["t1"])))
@@ -2634,6 +2644,74 @@ check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == 
 check("weights: Restore all puts every goal and both toggles back", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had your own" in r[5] and r[7] == "Restore all to defaults", str(r))
 check("weights: the picked goal is marked in the goal list", r[6] == "picked", str(r))
 
+# 2.9.29: Sim keeps your own theory as a profile under your character; changes to Best reuse one unnamed custom sim;
+# Clear deletes unnamed ones; turning Sim on from anywhere shows Theory
+r = L.execute("""local NS = ...
+local S, DB = NS.sim, NS.DB()
+local say = NS.say; NS.say = function() end
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.ui.open("char"); NS.ui.refresh()
+NS.ui.setMode("wear")
+local mine = DB.plan.head == "16727" and "12640" or "16727"
+DB.plan.head = mine
+S.start(true)
+local kept = S.chars()[1]
+local keptOk = kept and kept.gear.head == mine and kept.name:find("theory") ~= nil
+-- starting again with the same theory doesn't keep a second copy
+S.stop(); S.start(true)
+local once = #S.chars()
+-- two changes to Best: one unnamed custom sim, reused
+S.use(nil)
+DB.cfg.simSet = nil
+DB.plan.head = "12640"; local a = S.touch()
+DB.cfg.simSet = nil
+DB.plan.head = "16727"; local b = S.touch()
+local reused = (a == b) and #S.list(S.specNow()) == 1
+-- a renamed one is kept: the next change makes a new one
+S.rename(a.id, "My tank set")
+DB.cfg.simSet = nil
+DB.plan.head = "12640"; local c = S.touch()
+local two = #S.list(S.specNow())
+-- Clear deletes the unnamed one only
+S.clear()
+local left = #S.list(S.specNow())
+local leftName = (S.list(S.specNow())[1] or {}).name
+-- Sim on from anywhere shows Theory: turn it off, pick Equipped, then use a custom sim
+S.stop(); NS.ui.setMode("wear"); NS.ui.refresh()
+S.use(a.id); NS.ui.refresh()
+local mode = NS.ui.getMode()
+NS.say = say
+DB.sims = {}
+S.stop(); NS.ui.refresh()
+return tostring(keptOk), once, tostring(reused), two, left, tostring(leftName), tostring(mode)
+""", ns)
+check("2.9.29 sim: your own theory is kept as a profile under your character when Sim turns on", r[0] == "true" and r[1] == 1, str(r))
+check("2.9.29 sim: changes to Best reuse one unnamed custom sim; a renamed one is kept", r[2] == "true" and r[3] == 2, str(r))
+check("2.9.29 sim: Clear deletes the unnamed custom sims only", r[4] == 1 and r[5] == "My tank set", str(r))
+check("2.9.29 sim: turning Sim on from anywhere shows Theory", r[6] == "plan", str(r))
+r = L.execute("""local NS = ...
+local mock = C_EquipmentSet
+local made
+C_EquipmentSet = {GetEquipmentSetIDs = function() return {0} end,
+  GetEquipmentSetInfo = function(id) return "Prot", 1, 0, true, 1, 1, 0, 0 end,
+  GetItemIDs = function() return {} end,
+  CreateEquipmentSet = function(name) made = name end}
+local cb
+local ob = NS.openBox; NS.openBox = function(_, _, _, _, fn) cb = fn end
+NS.__newSet:GetScript("OnClick")(NS.__newSet)
+local ok1, m1 = cb("Holy")
+local ok2, m2 = cb("Prot")
+local ok3 = cb("   ")
+local oc = InCombatLockdown; InCombatLockdown = function() return true end
+made = nil
+local ok4 = cb("Ret")
+InCombatLockdown = oc
+NS.openBox, C_EquipmentSet = ob, mock
+return tostring(ok1) .. "/" .. tostring(ok2) .. "/" .. tostring(ok3) .. "/" .. tostring(ok4) .. "/" .. tostring(made), tostring(m2)
+""", ns)
+check("2.9.29 sets: + New saves what you wear as a new Equipment Manager set; same name, blank or in combat say no", r[0] == "true/false/false/false/nil" and "already have" in r[1], str(r))
+
 # 2.9.22: the class row: your class is its own button; the other classes are locked until Sim is on. Save keeps a sim
 # (any class, yours too) as a character on the Characters row, and Sim off brings you back to your own class
 r = L.execute("""local NS = ...
@@ -2653,7 +2731,8 @@ out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() < 1) .. "/" 
 local shownPal = false
 for _, b in ipairs(NS.__classIcons) do if b.cls == "PALADIN" and b:IsShown() then shownPal = true end end
 out[#out + 1] = tostring(shownPal)
--- Sim on: Mage is yours to pick
+-- Sim on: Mage is yours to pick (an empty theory, so no profile is kept for it here: tested in 2.9.29)
+for k in pairs(DB.plan) do DB.plan[k] = nil end
 S.start(true); NS.ui.refresh()
 mage:GetScript("OnClick")(mage)
 NS.ui.refresh()
@@ -2731,13 +2810,14 @@ out.noneShown = saved > 0 or (none:IsShown() and (rawget(none, "text") or ""):fi
 click(new)
 NS.ui.refresh()
 local sel = NS.selectedSpecId()
-local shown = {}
-for _, b in ipairs(cs) do if b:IsShown() then table.insert(shown, b) end end
+-- (2.9.29) a dropdown: it shows the picked saved spec; its menu lists them, the picked one lit
+NS.__menu:Hide(); cs:GetScript("OnClick")(cs)
+local shown, last = {}, nil
+for _, b in ipairs(NS.__menu.rows) do if b:IsShown() and b.row and b.row.tip then table.insert(shown, b); last = b end end
 out.shownN = #shown
-local last = shown[#shown]
-out.lastOn = last and last.spec and last.spec.id == sel and rawget(last, "on") ~= false
+out.lastOn = cs:IsShown() and last ~= nil and last.row.on == true and (rawget(cs.t, "text") or ""):find(NS.selectedSpec().name, 1, true) ~= nil
 out.noneHidden = not none:IsShown()
-click(last)
+last:GetScript("OnClick")(last, "LeftButton")
 NS.ui.refresh()
 local g = NS.selectedSpec()
 out.backGame = g and g.kind == "game" or false

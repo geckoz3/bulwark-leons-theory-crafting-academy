@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.29 (2026-12-11)
+- **Sim keeps your own theory:** turning Sim on no longer loses gear you picked by hand. Your theory is kept first as a
+  profile under your character, "Armageddon theory", on Character's Characters row. Click it to get it back.
+- **Sim shows Theory:** turning Sim on from anywhere (the toggle, a custom sim, a class, a saved character) switches
+  Character to Theory.
+- **Custom sims stop piling up:** changing Best keeps your change in one unnamed custom sim for the spec, and the next
+  change replaces it. Rename a sim to keep it; the next change then starts a new one.
+- **Custom (sims) is a dropdown** under Sim: pick a sim, right-click to rename it, Shift-right-click to delete it.
+  **Clear unnamed** and **Delete all custom sims** (it asks twice) are at the bottom of the list.
+- **Custom (saved specs) is a dropdown** under Spec, with the same specs as Talents' sub-menu, and a way back to the spec
+  the game has active.
+- **+ New** at the end of the Sets row saves what you wear as a new set in the game's Equipment Manager. Name it Prot,
+  Holy or Ret and it goes with that spec.
 ## 2.9.28 (2026-12-11)
 - **Talents, Gear for this spec:** a spec now follows the Equipment Manager set that goes with its tree: Prot with
   Protection, Holy with Holy, Ret with Retribution (by the set's name), or the set you pick. It shows what's saved in
