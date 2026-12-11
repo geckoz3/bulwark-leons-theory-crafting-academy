@@ -1305,13 +1305,31 @@ check("Stat weights: Avoid is fixed, picking a goal there picks it on Character"
 # the goal is a dropdown: your spec's goals first under one heading, then every class and spec under its own
 h = L.execute("""local NS = ...; local wp = NS.weightsPage
 wp.pick.scripts.OnClick(wp.pick)
-local heads, goals = {}, 0
-for _, r in ipairs(wp.menuRows) do if r:IsShown() then if rawget(r, "g") then goals = goals + 1 else heads[#heads + 1] = (r.t:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end end end
+-- (2.9.20) classes are headings you open: yours starts open, the others closed
+local function rowsNow()
+  local heads, goals, classes, closed = {}, 0, {}, 0
+  for _, r in ipairs(wp.menuRows) do if r:IsShown() then
+    if rawget(r, "g") then goals = goals + 1
+    elseif rawget(r, "cls") then classes[#classes + 1] = r.cls; if r.m:GetText() ~= "-" then closed = closed + 1 end
+    else heads[#heads + 1] = (r.t:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  end end
+  return heads, goals, classes, closed
+end
+local heads, goals0, classes, closed0 = rowsNow()
+-- open every class: then every goal is listed
+for _ = 1, 20 do
+  local hit
+  for _, r in ipairs(wp.menuRows) do if r:IsShown() and rawget(r, "cls") and r.m:GetText() ~= "-" then r.scripts.OnClick(r); hit = true; break end end
+  if not hit then break end
+end
+local _, goals, _, closed1 = rowsNow()
 local open = wp.menu:IsShown()
 wp.pick.scripts.OnClick(wp.pick)
-return heads[1], #heads, goals, #NS.W.EDITABLE, open, wp.menu:IsShown()""", ns)
-check("Stat weights: goal dropdown lists your spec first, then every class and spec",
-      str(h[0]).startswith("YOUR SPEC") and h[1] >= 10 and h[2] == h[3] + 1 and h[4] and not h[5], str(h))
+return heads[1], classes[1], #classes, goals, #NS.W.EDITABLE, open, wp.menu:IsShown(), closed0, closed1, goals0""", ns)
+check("Stat weights: goal dropdown lists your spec first, then your class, then every other class",
+      str(h[0]).startswith("YOUR SPEC") and h[1] == "paladin" and h[2] >= 9 and h[5] and not h[6], str(h))
+check("Stat weights: other classes start closed and open to list every goal",
+      h[7] >= 8 and h[8] == 0 and h[3] == h[4] + 1 and h[9] < h[3], str(h))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2508,6 +2526,36 @@ check("saved sets: clicking it puts on nothing from the bank and says where the 
 check("saved sets: Shift-click plans the banked piece too", r[4] == "12602", str(r))
 check("saved sets: a piece you took out of the set (on you) leaves the saved copy", r[5] == "nil/0", str(r))
 check("saved sets: a re-saved set's new piece wins", r[6] == "7888", str(r))
+
+# 2.9.20: Stat weights' Restore all to defaults asks twice, then puts every goal back (copies stay), toggles back on
+r = L.execute("""local NS = ...
+local W, DB = NS.W, NS.DB()
+NS.ui.open("weights")
+local wp = NS.weightsPage
+W.set("ehp", "st", 9); W.set("holy", "in", 3)
+local id = W.copyGoal("ehp"); W.set(id, "ag", 4)
+W.setCaps(false); W.setPlate(false)
+wp.draw()
+local en = W.anyChanged()
+wp.bAll.scripts.OnClick(wp.bAll)
+local armed = wp.bAll.t:GetText() .. "/" .. tostring(W.edited("ehp"))
+wp.bAll.scripts.OnClick(wp.bAll)
+local after = tostring(W.edited("ehp")) .. "/" .. tostring(W.edited("holy")) .. "/" .. tostring(W.edited(id)) .. "/" .. tostring(W.caps()) .. "/" .. tostring(DB.cfg.customPlate ~= false)
+local still = tostring(W.isCopy(id)) .. "/" .. tostring(W.get(id).st == W.get("ehp").st)
+wp.draw()
+local en2 = W.anyChanged()
+local msg = wp.status:GetText()
+W.deleteGoal(id)
+-- the picked goal is marked in the list
+wp.pick.scripts.OnClick(wp.pick)
+local mark
+for _, r in ipairs(wp.menuRows) do if r:IsShown() and rawget(r, "g") == W.current() then mark = r.m:GetText() end end
+wp.menu:Hide()
+return tostring(en), armed, after, still, tostring(en2), msg, tostring(mark), wp.bAll.t:GetText()
+""", ns)
+check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == "Sure? Every goal/true", str(r))
+check("weights: Restore all puts every goal and both toggles back", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had your own" in r[5] and r[7] == "Restore all to defaults", str(r))
+check("weights: the picked goal is marked in the goal list", r[6] == "picked", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

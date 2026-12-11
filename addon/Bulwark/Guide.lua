@@ -48,6 +48,8 @@ NS.GUIDE = {
     {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
     {"Share", "Export and import weight strings."},
     {"Your copies", "Copy makes your own goal from any goal, listed right after it for the same spec. Your copies can be renamed and deleted."},
+    {"Goal list", "Your spec's goals first, then each class under a heading you click to open. The goal you picked is marked."},
+    {"Restore all to defaults", "Puts every goal's weights back and turns both switches on again. It asks twice; your copies stay."},
   }},
   {"Farm", "Where to go next.", {
     {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, farm stars and Wowhead drop chances."},

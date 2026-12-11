@@ -751,6 +751,20 @@ function W.set(g, k, v)
 end
 function W.setAll(g, w) DB.weights[g] = w; changed(g) end
 function W.reset(g) DB.weights[g] = nil; changed(g) end
+-- Restore all to defaults (Stat weights): every goal's weights back to default, your copies included (they take the
+-- defaults of the goal they came from), and Drop weights at caps and Custom's best armor only back on. Your copies
+-- stay. Returns how many goals had weights of their own.
+function W.resetAll()
+  local n = 0
+  for g in pairs(DB.weights) do n = n + 1; DB.weights[g] = nil end
+  DB.cfg.caps, DB.cfg.customPlate = nil, nil
+  changed()
+  return n
+end
+-- is anything Restore all would change: a goal with weights of its own, or a toggle off
+function W.anyChanged()
+  return next(DB.weights) ~= nil or DB.cfg.caps == false or DB.cfg.customPlate == false
+end
 function W.setPlate(on) DB.cfg.customPlate = on; changed("custom") end
 function W.setCaps(on) DB.cfg.caps = on; changed() end
 -- which hit a goal counts (goals.json hitKind): "spell" (16% cap, Shockadin), "ranged" (ranged hit, 8%), melee otherwise

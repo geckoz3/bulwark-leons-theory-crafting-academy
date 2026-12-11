@@ -1673,7 +1673,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   left:SetPoint("TOPLEFT", 0, 0)
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Stat weights")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("How much each goal values a point of each stat. Change one and every ranking follows: Character's Top 10 and BiS list and the ranks in item tooltips.")
+  ln:SetText("How much each goal values a point of each stat. Every ranking follows: Top 10, the BiS list and item tooltips.")
   -- the goal: a dropdown (every class and spec has goals, too many for a column of buttons).
   -- Your spec's goals come first, then every class and spec under its own heading.
   local CLASSNAME = {paladin = "Paladin", warrior = "Warrior", rogue = "Rogue", hunter = "Hunter", priest = "Priest",
@@ -1695,9 +1695,10 @@ function NS.makeWeightsPage(K, P, W0, H0)
     o.draw()
   end
   o.select = selectGoal
-  local lg = K.text(left, 10, C.mute); lg:SetPoint("TOPLEFT", 16, -96); lg:SetText("GOAL")
+  -- (2.9.20) each part of the card under its own label, placed under the one before, so the text never runs into it
+  local lg = K.text(left, 10, C.mute); lg:SetPoint("TOPLEFT", ln, "BOTTOMLEFT", 0, -14); lg:SetText("GOAL")
   local pick = K.button(left, "", LW - 32, 28, true)
-  pick:SetPoint("TOPLEFT", 16, -110)
+  pick:SetPoint("TOPLEFT", lg, "BOTTOMLEFT", 0, -4)
   pick.t:ClearAllPoints(); pick.t:SetPoint("LEFT", 10, 0); pick.t:SetPoint("RIGHT", -24, 0); pick.t:SetJustifyH("LEFT"); pick.t:SetWordWrap(false)
   local arrow = pick:CreateTexture(nil, "OVERLAY")
   arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow"); arrow:SetSize(14, 14); arrow:SetPoint("RIGHT", -8, 0)
@@ -1718,21 +1719,62 @@ function NS.makeWeightsPage(K, P, W0, H0)
   mlist:SetPoint("TOPLEFT", 4, -4)
   local mrows = {}
   o.menu, o.menuRows = menu, mrows
+  -- (2.9.20) grouped by class: your spec's goals first, then your class's other specs, then every other class. A class
+  -- is a heading you click to open or close (yours starts open, and so does the class of the goal on screen); its specs
+  -- are subheadings under it, and goals for any spec come last
+  local CLASSHEX = {paladin = "f58cba", warrior = "c79c6e", rogue = "fff569", hunter = "abd473", priest = "ffffff",
+    shaman = "0070de", druid = "ff7d0a", mage = "69ccf0", warlock = "9482c9"}
+  o.open = {}
+  local function classOf(G)
+    local sp = G and G.spec
+    if not sp or sp == "any" then return "any" end
+    if sp == "protection" then return "paladin" end
+    return sp:match("^(%a+)_") or sp
+  end
+  local function treeOf(G)
+    local lab = specLabel(G)
+    return lab:match(" · (.+)$") or "All specs"
+  end
+  o.classOf = classOf
   local function buildMenu()
     for _, r in ipairs(mrows) do r:Hide() end
     local entries, seen = {}, {}
-    local mine = {}
+    local mine, picked = {}, W.current()
     for _, g in ipairs(LIST) do if inSpec(g) then table.insert(mine, g) end end
     if #mine > 0 then
-      table.insert(entries, {head = "Your spec · " .. ((NS.spec and NS.spec().name) or "")})
-      for _, g in ipairs(mine) do table.insert(entries, {g = g}); seen[g] = true end
+      table.insert(entries, {head = "Your spec · " .. ((NS.spec and NS.spec().name) or ""), gold = true})
+      for _, g in ipairs(mine) do table.insert(entries, {g = g, x = 8}); seen[g] = true end
     end
-    local last
+    -- the rest by class, in the list's order, with your class first and goals for any spec last
+    local myCls = (NS.realClass and NS.realClass() or NS.playerClass and NS.playerClass() or "PALADIN"):lower()
+    local order, groups = {}, {}
     for _, g in ipairs(LIST) do
       if not seen[g] then
-        local lab = specLabel(goalOf(g))
-        if lab ~= last then table.insert(entries, {head = lab}); last = lab end
-        table.insert(entries, {g = g})
+        local c = classOf(goalOf(g))
+        if not groups[c] then groups[c] = {}; table.insert(order, c) end
+        table.insert(groups[c], g)
+      end
+    end
+    table.sort(order, function(a, b)
+      local ra = a == myCls and 0 or a == "any" and 2 or 1
+      local rb = b == myCls and 0 or b == "any" and 2 or 1
+      if ra ~= rb then return ra < rb end
+      return false
+    end)
+    if o.open[myCls] == nil then o.open[myCls] = true end
+    local selCls = goalOf(o.sel) and not seen[o.sel] and classOf(goalOf(o.sel))
+    if selCls then o.open[selCls] = true end
+    for _, c in ipairs(order) do
+      local list = groups[c]
+      local name = c == "any" and "Any spec" or (CLASSNAME[c] or (c:sub(1, 1):upper() .. c:sub(2)))
+      table.insert(entries, {cls = c, name = name, n = #list})
+      if o.open[c] then
+        local last
+        for _, g in ipairs(list) do
+          local tr = c ~= "any" and treeOf(goalOf(g)) or nil
+          if tr and tr ~= last then table.insert(entries, {head = tr, x = 14}); last = tr end
+          table.insert(entries, {g = g, x = c ~= "any" and 22 or 14})
+        end
       end
     end
     local y = 0
@@ -1742,36 +1784,55 @@ function NS.makeWeightsPage(K, P, W0, H0)
         r = CreateFrame("Button", nil, mbody)
         r.bg = K.tex(r, "BACKGROUND", C.line, 0); r.bg:SetAllPoints()
         r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.08); r.hl:SetAllPoints()
-        r.t = K.text(r, 12, C.text); r.t:SetPoint("LEFT", 8, 0); r.t:SetPoint("RIGHT", -6, 0); r.t:SetJustifyH("LEFT"); r.t:SetWordWrap(false)
+        r.t = K.text(r, 12, C.text); r.t:SetPoint("RIGHT", -40, 0); r.t:SetJustifyH("LEFT"); r.t:SetWordWrap(false)
+        r.m = K.text(r, 9, C.mute); r.m:SetPoint("RIGHT", -6, 0); r.m:SetJustifyH("RIGHT")
         mrows[i] = r
       end
       r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetWidth(LW - 50)
-      r.g = e.g
-      if e.head then
-        r:SetHeight(22); r:EnableMouse(false)
-        r.t:SetText("|cff8a8a8a" .. string.upper(e.head) .. "|r"); r.bg:SetAlpha(0)
-        r:SetScript("OnClick", nil); r:SetScript("OnEnter", nil); r:SetScript("OnLeave", nil)
-        y = y + 22
+      r.t:SetPoint("LEFT", 8 + (e.x or 0), 0)
+      r.g, r.cls = e.g, e.cls
+      r.m:SetText("")
+      r:SetScript("OnEnter", nil); r:SetScript("OnLeave", nil)
+      if e.cls then
+        -- a class: click to open or close it
+        r:SetHeight(24); r:EnableMouse(true)
+        r.t:SetFont(K.FONT, 12, "")
+        r.t:SetText("|cff" .. (CLASSHEX[e.cls] or "c8c8c8") .. e.name .. "|r")
+        r.m:SetText(o.open[e.cls] and "-" or ("+ " .. e.n))
+        r.bg:SetColorTexture(1, 1, 1, 1); r.bg:SetAlpha(0.05)
+        r:SetScript("OnClick", function() o.open[e.cls] = not o.open[e.cls]; buildMenu() end)
+        y = y + 25
+      elseif e.head then
+        r:SetHeight(e.gold and 22 or 18); r:EnableMouse(false)
+        r.t:SetFont(K.FONT, e.gold and 11 or 10, "")
+        r.t:SetText((e.gold and "|cffffd35a" or "|cff8a8a8a") .. string.upper(e.head) .. "|r"); r.bg:SetAlpha(0)
+        r:SetScript("OnClick", nil)
+        y = y + (e.gold and 22 or 18)
       else
         local G = goalOf(e.g)
-        r:SetHeight(24); r:EnableMouse(true)
+        r:SetHeight(22); r:EnableMouse(true)
+        r.t:SetFont(K.FONT, 12, "")
         r.t:SetText((G.name or e.g) .. (W.edited(e.g) and "  |cffffd35a(edited)|r" or ""))
+        r.m:SetText(e.g == picked and "picked" or "")
+        r.bg:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
         r.bg:SetAlpha(e.g == o.sel and 0.55 or 0)
         r:SetScript("OnClick", function() menu:Hide(); selectGoal(e.g) end)
         r:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(G.name); GameTooltip:AddLine(specLabel(G), 0.6, 0.6, 0.6); GameTooltip:AddLine(G.desc or "", 1, 1, 1, true); GameTooltip:Show() end)
         r:SetScript("OnLeave", K.hideTip)
-        y = y + 24
+        y = y + 22
       end
       r:Show()
     end
     mlist:SetContentHeight(y)
+    -- keep the goal on screen in view when the list opens
     mlist:Top()
   end
   o.buildMenu = buildMenu
   pick:SetScript("OnClick", function() if menu:IsShown() then menu:Hide() else buildMenu(); menu:Show() end end)
   P:HookScript("OnHide", function() menu:Hide() end)
+  local lr = K.text(left, 10, C.mute); lr:SetPoint("TOPLEFT", pickSub, "BOTTOMLEFT", -2, -18); lr:SetText("RANKING, EVERY GOAL")
   local plate = K.button(left, "", LW - 32, 24)
-  plate:SetPoint("TOPLEFT", 16, -168)
+  plate:SetPoint("TOPLEFT", lr, "BOTTOMLEFT", 0, -4)
   plate:SetScript("OnClick", function() W.setPlate(NS.DB().cfg.customPlate == false); o.draw() end)
   local pn = K.text(left, 10, C.mute); pn:SetPoint("TOPLEFT", plate, "BOTTOMLEFT", 0, -6); pn:SetWidth(LW - 32); pn:SetWordWrap(true)
   pn:SetText("Custom ranks only the best armor your class wears (plate for paladins and warriors), as tank goals do; turn it off to rank any armor you can wear.")
@@ -1797,7 +1858,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   end
   local rows = {}
   local perCol = math.ceil(#W.STATS / 2)
-  local shown = math.min(perCol, 12)
+  local shown = math.min(perCol, 11)
   local list, body = K.scroller(right, RW - 32, shown * 23)
   list:SetPoint("TOPLEFT", 16, -114)
   list:SetContentHeight(perCol * 23)
@@ -1839,18 +1900,24 @@ function NS.makeWeightsPage(K, P, W0, H0)
   end
   local by = -114 - shown * 23 - 10
   local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
-  note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%, as items show them in Forever; weapon DPS is per 1 damage per second. Each goal's scale is its own: only the ratios inside a goal matter. A Pawn string's ratings are turned into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block rating per 1%).")
-  local btnY = by - 52
-  local bExp = K.button(right, "Export", 110, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY)
-  local bImp = K.button(right, "Import", 110, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 8, 0)
-  local bRes = K.button(right, "Reset to default", 140, 26); bRes:SetPoint("LEFT", bImp, "RIGHT", 8, 0)
-  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 8, 0)
+  note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%; weapon DPS per 1 damage per second. Only the ratios inside a goal matter. Pawn ratings turn into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block per 1%).")
+  -- (2.9.20) the buttons in two labelled rows: sharing and your copies of this goal, then starting over
+  local btnY = by - 46
+  local l1 = K.text(right, 10, C.mute); l1:SetPoint("TOPLEFT", 16, btnY); l1:SetText("SHARE AND COPY THIS GOAL")
+  local bExp = K.button(right, "Export", 96, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY - 14)
+  local bImp = K.button(right, "Import", 96, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 6, 0)
   -- your own copies of a goal: Copy makes one (listed with the goal's spec, right after it), Rename and Delete for copies
-  local bDup = K.button(right, "Copy", 90, 26); bDup:SetPoint("TOPLEFT", 16, btnY - 34)
-  local bRen = K.button(right, "Rename", 90, 26); bRen:SetPoint("LEFT", bDup, "RIGHT", 8, 0)
-  local bDel = K.button(right, "Delete", 90, 26); bDel:SetPoint("LEFT", bRen, "RIGHT", 8, 0); bDel.armed = false
-  o.bDup, o.bRen, o.bDel = bDup, bRen, bDel
-  local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 70); status:SetWidth(RW - 32); status:SetWordWrap(true)
+  local bDup = K.button(right, "Copy", 96, 26); bDup:SetPoint("LEFT", bImp, "RIGHT", 22, 0)
+  local bRen = K.button(right, "Rename", 96, 26); bRen:SetPoint("LEFT", bDup, "RIGHT", 6, 0)
+  local bDel = K.button(right, "Delete", 96, 26); bDel:SetPoint("LEFT", bRen, "RIGHT", 6, 0); bDel.armed = false
+  local l2 = K.text(right, 10, C.mute); l2:SetPoint("TOPLEFT", 16, btnY - 50); l2:SetText("START OVER")
+  local bRes = K.button(right, "Reset this goal", 130, 26); bRes:SetPoint("TOPLEFT", 16, btnY - 64)
+  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 6, 0)
+  -- Restore all to defaults: every goal at once, so it asks twice, like Delete
+  local bAll = K.button(right, "Restore all to defaults", 180, 26); bAll:SetPoint("LEFT", bCopy, "RIGHT", 22, 0); bAll.armed = false
+  o.bDup, o.bRen, o.bDel, o.bAll, o.bRes = bDup, bRen, bDel, bAll, bRes
+  local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 98); status:SetWidth(RW - 32); status:SetWordWrap(true)
+  o.status = status
   local function nameOf(g) return goalOf(g) and goalOf(g).name or g end
   bExp:SetScript("OnClick", function()
     NS.openBox("text", "Leon's Academy: " .. nameOf(o.sel) .. " weights", "Ctrl+C to copy. Anyone with Leon's Academy can paste it into Stat weights, Import.", W.export(o.sel))
@@ -1862,6 +1929,19 @@ function NS.makeWeightsPage(K, P, W0, H0)
       function(str) local ok, msg = W.import(g, str); o.draw(); return ok, msg end)
   end)
   bRes:SetScript("OnClick", function() if o.sel == "avoid" then return end; W.reset(o.sel); status:SetText(nameOf(o.sel) .. " is back to its default weights."); o.draw() end)
+  bAll:SetScript("OnClick", function(self)
+    local now = GetTime and GetTime() or 0
+    if self.armed and now - self.armed < 4 then
+      self.armed = false; self:SetLabel("Restore all to defaults")
+      local n = W.resetAll()
+      status:SetText(string.format("Every goal is back to its default weights (%d had your own), and Drop weights at caps and best armor only are on again. Your copies stay.", n))
+      o.draw()
+    else
+      self.armed = now; self:SetLabel("Sure? Every goal")
+      status:SetText("Click again to put every goal's weights back to default. Your copies stay, with the weights of the goal they came from.")
+      if C_Timer then C_Timer.After(4, function() if self.armed and (GetTime and GetTime() or 0) - self.armed >= 4 then self.armed = false; self:SetLabel("Restore all to defaults") end end) end
+    end
+  end)
   bCopy:SetScript("OnClick", function()
     if o.sel == "avoid" then return end
     local src = o.sel == "ehp" and "threat" or "ehp"
@@ -1934,6 +2014,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     bImp:SetEnabled(not fixed); bCopy:SetEnabled(not fixed)
     bDup:SetEnabled(not fixed)
     bRen:SetEnabled(W.isCopy(o.sel)); bDel:SetEnabled(W.isCopy(o.sel))
+    bAll:SetEnabled(W.anyChanged() or bAll.armed and true or false)
   end
   P.Refresh = function() o.draw() end
   -- opening the page shows the goal you picked, even after browsing another
