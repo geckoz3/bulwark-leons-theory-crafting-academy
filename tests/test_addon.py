@@ -516,6 +516,21 @@ SlashCmdList.BULWARK("dungeons")
 return n .. "|" .. table.concat(out, "; ")""", ns)
 n, errs = res.split("|", 1)
 check("Dungeons page: every dungeon with every filter draws (%s)" % n, errs == "" and int(n) >= 4 * 17, errs)
+# title and its bundled script font
+L, ns = boot()
+brand = L.execute("""local ns = ...; local B = ns.BRAND
+local got = {}
+local s = {SetFont = function(_, f, size) table.insert(got, f .. "@" .. size) end}
+ns.brandFont(s, 36)
+local missing = {SetFont = function(_, f, size) table.insert(got, f .. "@" .. size); return not f:find("GreatVibes") and true or false end}
+ns.brandFont(missing, 36)
+return B.name .. "|" .. B.sub .. "|" .. table.concat(got, ",")""", ns)
+fontfile = brand.split("|")[2].split("@")[0].split("\\")[-1]
+check("title: Leon's Academy over Bulwark - Theory Crafting", brand.startswith("Leon's Academy|Bulwark - Theory Crafting|"), brand)
+check("title: script font, Morpheus when the file is missing",
+      brand.endswith("GreatVibes-Regular.ttf@36,Interface\\AddOns\\Bulwark\\Fonts\\GreatVibes-Regular.ttf@36,Fonts\\MORPHEUS.TTF@29"), brand)
+check("title: the font and its license ship in the addon folder",
+      os.path.isfile(os.path.join(ADDON, "Fonts", fontfile)) and os.path.isfile(os.path.join(ADDON, "Fonts", "GreatVibes-OFL.txt")), fontfile)
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

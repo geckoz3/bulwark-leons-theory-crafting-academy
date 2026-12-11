@@ -25,6 +25,8 @@
 - BiS list: the hands show the better of a two-hander alone or a one-hander with an off hand (the off hand stays empty
   under a two-hander); a class that dual wields can get a weapon in the off hand; ring 2 and trinket 2 are never the
   same item as ring 1 and trinket 1.
+- New title: **Leon's Academy** in a script font (Great Vibes, bundled with its open license) over **Bulwark - Theory Crafting**,
+  in the window and on OneForAll's page. The font is a new file: restart the game once after updating.
 
 ## 2.7.1 (2026-12-10)
 - The web planner is gone: the addon is the whole tool. Removed the planner page, its sims, the local server and

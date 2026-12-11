@@ -2,7 +2,7 @@
 
 | Term | Meaning |
 |---|---|
-| **Leon's Academy** | The public name of the project and the addon's window title. |
+| **Leon's Academy** | The public name of the project and the addon's window title, in a script font (Great Vibes) over "Bulwark - Theory Crafting" (`NS.BRAND`). |
 | **Bulwark** | The code name: addon folder, `BulwarkDB`. The command is `/lab` (`/blw` still works). |
 | **Plan** | The gear set the player is working towards, one item per slot (`DB.plan`). |
 | **Wearing** | What's equipped right now, read live from the game. |
