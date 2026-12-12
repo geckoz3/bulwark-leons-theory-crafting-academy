@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.54 (2026-12-12)
+- **Item tooltips, laid out like your sketch.**
+  - **BiS** comes first: every class's specs the item is in the top 10 for, in class colours, best first
+    ("Retribution Paladin · Holy Shock  BiS", "Balance Druid  3rd BiS"). Your own class follows your weights; the
+    others come from the item list's ranks.
+  - Then the big **UPGRADE / DOWNGRADE** with the percent, and your other specs right under it, each in its role's
+    colour (healer green, tank blue, damage orange) with its own percent.
+  - Then **If you wear it**: each change once.
+  - Gone: the sentence under the verdict, the "instead of ..." after If you wear it, and the leftover "Your tank
+    numbers" block at the bottom.
 ## 2.9.53 (2026-12-12)
 - **Fixed: your Holy set's bank pieces didn't show.** Four Holy pieces are random-suffix greens (Emerald Helm, Legplates
   and Sabatons, Lofty Breastplate of Holy Wrath). The game's set list gives only their base item, so Leon's Academy needs

@@ -101,7 +101,7 @@ L.execute('__tiplink = "|cff0070dd|Hitem:12602::::::::60:::::|h[Draconian Deflec
 fn(L.eval("TT"))
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 check("tooltip divider", L.eval("TT.bulwarkDivider ~= false"))
-check("tooltip compares with the worn shield", any("instead of" in l for l in lines) and any("+10" in l for l in lines), str(lines))
+check("tooltip: the worn shield (in your Prot set) says so", any("In your Prot set" in l or "wearing it" in l for l in lines), str(lines))
 # 2.9.31: the verdict: the percent for your goal and the word, against the worn shield, every stat that changes,
 # then your other specs (Holy, Retribution for a Protection paladin), each with its own percent
 # (with no Equipment Manager sets, so it's judged against the worn shield: the mock's Prot set holds this shield)
@@ -112,18 +112,21 @@ L.execute("C_EquipmentSet = __sets_keep")
 _tip = " ".join(lines)
 check("2.9.31 tooltip: a big verdict, the percent for your goal and UPGRADE, DOWNGRADE or SIDEGRADE",
       any("%" in l and ("UPGRADE" in l or "DOWNGRADE" in l or "SIDEGRADE" in l) for l in lines), _tip[:400])
-check("2.9.46 tooltip: names the goal and, in plain words, what it's against", "for " in _tip and "score overall" in _tip and ("than " in _tip or "empty slot" in _tip or "about the same" in _tip), _tip[:400])
-check("2.9.47 tooltip: one If you wear it list (tank numbers and stats, each once) and a Best in slot section", "If you wear it" in _tip and "Best in slot" in _tip and _tip.count("Defense  ||") <= 1, _tip[:800])
+check("2.9.54 tooltip: names the goal, and no sentences under the verdict", "for " in _tip and "score overall" not in _tip and "instead of" not in _tip, _tip[:400])
+check("2.9.54 tooltip: BiS lines first, every class in its colour (Protection Warrior too), before the verdict", "BiS|r" in _tip and "Warrior" in _tip and _tip.find("BiS|r") < _tip.find("GRADE"), _tip[:600])
+check("2.9.47 tooltip: one If you wear it list (tank numbers and stats, each once)", "If you wear it" in _tip and _tip.count("Defense  ||") <= 1, _tip[:800])
 check("2.9.47 tooltip: no second tank-numbers block and no theory line", "Your tank numbers with it" not in _tip and "Against your theory" not in _tip and "Against your plan" not in _tip, _tip[-600:])
 check("2.9.31 tooltip: every stat gained or lost, by its full name", ("Stamina" in _tip or "Health" in _tip) and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])
-check("2.9.31 tooltip: your other specs, each with a percent", "Your other specs" in _tip and "Holy" in _tip and "Retribution" in _tip, _tip[-400:])
+check("2.9.54 tooltip: your other specs right under the verdict, coloured, each with a percent", "Holy" in _tip and "Retribution" in _tip and _tip.find("GRADE") < _tip.find("Holy|r") < _tip.find("If you wear it"), _tip[-600:])
 
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
+L.execute("__sets_keep = C_EquipmentSet; C_EquipmentSet = nil")  # against what you wear, with the tank numbers
 fn(L.eval("TT"))
+L.execute("C_EquipmentSet = __sets_keep")
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
-check("two-hander compared with both hands", "Arbiter" in txt and "Intricately Runed Shield" in txt, txt[:300])
+check("two-hander compared with both hands: the shield's numbers go too", "If you wear it" in txt and "Block value" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
 check("tooltip: no other addon named in Leon's Academy's lines", "OneForAll" not in txt and "Leon's Academy" in txt, txt[:300])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])

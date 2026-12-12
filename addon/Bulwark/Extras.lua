@@ -350,14 +350,65 @@ function X.wearList(tt, it, olds, cmp, head)
     if not covered[c[1]] then row(c[2], sgn(c[3], X.PCTSTAT[c[1]], X.PCTSTAT[c[1]] and true or false)) end
   end
   tt:AddLine(" ")
-  tt:AddLine(V_GOLD .. "If you wear it|r" .. V_GREY .. "  " .. head .. "|r", 1, 1, 1, true)
+  tt:AddLine(V_GOLD .. "If you wear it|r" .. (head ~= "" and (V_GREY .. "  " .. head .. "|r") or ""), 1, 1, 1, true)
   if #rows == 0 then tt:AddLine(V_GREY .. "  nothing changes|r") end
   for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end
   return used
 end
+-- (2.9.54) class colours for the Best in slot lines, and a colour per spec role for your specs
+X.CLASSHEX = {WARRIOR = "c79c6e", PALADIN = "f58cba", HUNTER = "abd473", ROGUE = "fff569", PRIEST = "ffffff",
+  SHAMAN = "0070de", MAGE = "69ccf0", WARLOCK = "9482c9", DRUID = "ff7d0a"}
+X.ROLEHEX = {tank = "5aa8ff", healer = "5ae07a", melee = "ff8a5a", caster = "c08aff", dps = "ff8a5a"}
+local function ordBiS(n)
+  local suf = (n % 100 >= 11 and n % 100 <= 13) and "th" or ({"st", "nd", "rd"})[n % 10] or "th"
+  return n == 1 and "BiS" or (n .. suf .. " BiS")
+end
+-- every class's specs the item is in the top 10 for, best first: "Retribution Paladin  BiS", "Balance Druid  3rd BiS".
+-- Your class's from your live weights (W.rank); the others' from the item list's own ranks (Data.lua).
+function X.bisLines(key, it)
+  local W, G, out = NS.W, NS.D.goals or {}, {}
+  local mineCls = NS.playerClass()
+  local per = {}
+  for _, g in pairs(G) do if g.spec then per[g.spec] = (per[g.spec] or 0) + 1 end end
+  local function label(gid)
+    local g = G[gid]
+    if not (g and g.spec and g.spec ~= "any") then return nil end
+    local c, t = g.spec:match("^(%a+)_(%a+)$")
+    local cls = c and c:upper()
+    if not cls then return nil end
+    local tree = t
+    for _, tr in ipairs(NS.CLASS_TREES[cls] or {}) do
+      if tr[1]:lower():gsub("[^%a]", "") == t then tree = tr[1] end
+    end
+    local txt = tree .. " " .. (NS.CLASSLABEL[cls] or cls)
+    if (per[g.spec] or 0) > 1 then txt = txt .. " · " .. (g.short or g.name or gid) end
+    return "|cff" .. (X.CLASSHEX[cls] or "ffffff") .. txt .. "|r", cls
+  end
+  for gid, n in pairs(it.r or {}) do
+    local lab, cls = label(gid)
+    if lab and cls ~= mineCls and n <= 10 then table.insert(out, {n = n, label = lab}) end
+  end
+  for gid, g in pairs(G) do
+    local lab, cls = label(gid)
+    if lab and cls == mineCls then
+      local n = W.rank(key, gid)
+      if n and n <= 10 then table.insert(out, {n = n, label = lab, mine = true}) end
+    end
+  end
+  table.sort(out, function(a, b) if a.n ~= b.n then return a.n < b.n end if a.mine ~= b.mine then return a.mine and true or false end return a.label < b.label end)
+  return out
+end
 function NS.tipVerdict(tt, key, it, cmp)
   local DB, W, I = NS.DB(), NS.W, NS.I
   if DB.cfg.tipVerdict == false then return end
+  -- best in slot first, for every class (like OneForAll's BiS lines)
+  local bis = X.bisLines(key, it)
+  if #bis > 0 then
+    tt:AddLine(V_GOLD .. "BiS|r" .. V_GREY .. "  ·  pre-raid, its place for the slot|r")
+    for i = 1, math.min(8, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
+  elseif it.raid and not DB.cfg.rankRaid then
+    tt:AddLine(V_GREY .. "Raid loot isn't ranked: Settings, Rank raid loot.|r", 1, 1, 1, true)
+  end
   if not (NS.canUse and NS.canUse(it)) then
     tt:AddLine(V_GREY .. "Your class can't use it.|r")
     return
@@ -365,61 +416,26 @@ function NS.tipVerdict(tt, key, it, cmp)
   local okS, sp = pcall(NS.spec)
   if not okS or not sp then return end
   local goal = W.current()
-  local function gn(g) local G = NS.D.goals[g] or {}; return G.short or G.name or tostring(g) end
-  local gname = gn(goal)
   local gear, setName = X.gearFor(sp.index)
   local olds, theirs = X.replaced(it, gear, goal)
   local mine = W.score(it, goal, W.base(it.s == "oh" and "oh" or it.s), it.s == "oh")
   local same = false
   for _, k in ipairs(olds) do if k == key then same = true end end
-  local oldName = {}
-  for _, k in ipairs(olds) do if k and I[k] then table.insert(oldName, I[k].n) end end
-  local against = #oldName > 0 and table.concat(oldName, " + ") or nil
-  local where = setName and (" in your " .. setName .. " set") or (against and " (worn)" or "")
   -- the verdict, in big letters: what it adds to your whole gear for your goal
+  if #bis > 0 then tt:AddLine(" ") end
   if same then
     tt:AddLine(V_GOLD .. (setName and ("In your " .. setName .. " set") or "You're wearing it") .. "|r")
     X.bigLine(tt)
   else
-    local total = X.totalScore(gear, goal)
-    local pt, p = X.overall(mine, theirs, total)
+    local pt, p = X.overall(mine, theirs, X.totalScore(gear, goal))
     local up, down = p >= 0.05, p <= -0.05
     local word = up and (V_GREEN .. "UPGRADE|r") or (down and (V_RED .. "DOWNGRADE|r") or (V_GREY .. "SIDEGRADE|r"))
     local icon = up and "|TInterface\\Buttons\\Arrow-Up-Up:16:16|t " or (down and "|TInterface\\Buttons\\Arrow-Down-Up:16:16|t " or "")
     tt:AddLine(icon .. word .. "  " .. pt)
     X.bigLine(tt)
-    -- the same, in a sentence: overall, then against the item it replaces
-    local ip = select(2, pctText(mine, theirs))
-    local vs
-    if not against then vs = "fills an empty slot"
-    elseif mine <= 0.001 then vs = "no use for " .. gname
-    elseif math.abs(ip) < 0.5 then vs = "about the same as " .. against .. where
-    else vs = string.format("%d%% %s than %s%s", math.floor(math.abs(ip) + 0.5), ip > 0 and "better" or "worse", against, where) end
-    tt:AddLine(V_GREY .. "to your " .. V_WHITE .. gname .. "|r score overall  ·  " .. vs .. "|r", 1, 1, 1, true)
-    -- every change, once: against what you wear with your tank numbers, or against the set it's judged by
-    local head = "instead of " .. (against or "an empty slot") .. where
-    X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, head)
   end
-  -- best in slot: where it ranks for each spec and goal of your class (top 10 only)
-  local ranks = {}
-  for i, tr in ipairs(sp.trees or {}) do
-    local id = (sp.class or NS.playerClass()):lower() .. "_" .. tr[1]:lower():gsub("[^%a]", "")
-    local list = W.forSpec and W.forSpec(id) or {}
-    for _, e in ipairs(list) do
-      local n = W.rank(key, e[1])
-      if n and n <= 10 then table.insert(ranks, {n = n, label = tr[1] .. V_GREY .. " · " .. (e[2] or gn(e[1])) .. "|r", mine = i == sp.index}) end
-    end
-  end
-  table.sort(ranks, function(a, b) if a.n ~= b.n then return a.n < b.n end return a.mine and not b.mine end)
-  tt:AddLine(" ")
-  tt:AddLine(V_GOLD .. "Best in slot|r" .. V_GREY .. "  (its place among the items for this slot)|r")
-  for i = 1, math.min(6, #ranks) do tt:AddDoubleLine("  " .. ranks[i].label, X.rankWord(ranks[i].n), 1, 1, 1) end
-  if #ranks == 0 then
-    tt:AddLine(V_GREY .. "  " .. ((it.raid and not DB.cfg.rankRaid) and "Raid loot: turn on Rank raid loot in Settings to rank it."
-      or "Not in the top 10 for any of your specs.") .. "|r", 1, 1, 1, true)
-  end
-  -- your class's other specs, each against its own gear, as a change to all of it
-  local rows = {}
+  -- your other specs right under it, each in its role's colour, against its own gear
+  local trees = NS.CLASS_TREES[sp.class or NS.playerClass()] or {}
   for i, tr in ipairs(sp.trees or {}) do
     if i ~= sp.index then
       local id = (sp.class or NS.playerClass()):lower() .. "_" .. tr[1]:lower():gsub("[^%a]", "")
@@ -431,16 +447,14 @@ function NS.tipVerdict(tt, key, it, cmp)
         local inIt = false
         for _, k in ipairs(o2) do if k == key then inIt = true end end
         local right = inIt and (V_GOLD .. (gset and ("in your " .. gset .. " set") or "worn") .. "|r")
-          or (select(1, X.overall(m2, t2, X.totalScore(gg, g))) .. V_GREY .. (gset and ("  vs your " .. gset .. " set") or "") .. "|r")
-        table.insert(rows, {tr[1] .. V_GREY .. " · " .. tostring(gshort or g) .. "|r", right})
+          or (select(1, X.overall(m2, t2, X.totalScore(gg, g))) .. V_GREY .. (gset and ("  vs " .. gset .. " set") or "") .. "|r")
+        local role = trees[i] and trees[i][2] or "dps"
+        tt:AddDoubleLine("  |cff" .. (X.ROLEHEX[role] or "ffffff") .. tr[1] .. "|r" .. V_GREY .. " · " .. tostring(gshort or g) .. "|r", right)
       end
     end
   end
-  if #rows > 0 then
-    tt:AddLine(" ")
-    tt:AddLine(V_GOLD .. "Your other specs|r")
-    for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 1, 1, 1) end
-  end
+  -- every change, once: against what you wear with your tank numbers, or against the set it's judged by
+  if not same then X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, "") end
 end
 
 function X.clearMarks() markCache, markSig, X.baseAt = {}, nil, nil end
