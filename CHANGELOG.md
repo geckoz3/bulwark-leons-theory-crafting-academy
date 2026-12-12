@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.44 (2026-12-11)
+- **Clicking a set shows it, anywhere.** On Character's Sets row, a click now shows that set in Theory from Leon's
+  Academy's own saved copy: every piece as you saved it, the ones in your bank too, with its spec and weights. Nothing
+  is equipped and the bank doesn't need to be open, so you can look at your Holy gear and compare items in a dungeon.
+  **Shift-click wears the set** through the Equipment Manager. (It was the other way round, and a click tried to wear
+  a set whose pieces sat in the bank.)
+- A set you keep off Talents ("No set: my own picks") still shows the spec its name points to when you click it.
 ## 2.9.43 (2026-12-11)
 - **Fixed: a tooltip's "Your other specs" could read below -100%** (Holy -141.0% on Soulforge Greathelm). An item worth
   nothing, or less, to a spec's weights now reads **no value** in red.

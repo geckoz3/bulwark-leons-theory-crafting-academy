@@ -735,7 +735,7 @@ local right = card(P1, RW, MH, C.card)
 right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
--- shows its spec and goal; Shift-click plans its items. When a set goes on, the page follows it (cfg.setFollow).
+-- shows its spec and goal; (2.9.44) a click shows it in Theory from the saved copy, Shift-click wears it. When a set goes on, the page follows it (cfg.setFollow).
 -- the right panel's rows, top down: Sets, Sim (your custom sims on a Custom row under it), Class, Spec (under the
 -- class), Weights (the goal), then the slot. Sets, Sim and Custom carry their name at the left; each row from Class on
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
@@ -969,6 +969,8 @@ do
     local real = NS.realClass and NS.realClass()
     if real and NS.playerClass() ~= real then NS.setPlanClass(real) end
     local spec, goal = R.link(set)
+    -- (2.9.44) a set kept off Talents ("No set: my own picks") still shows the spec its name points to
+    spec = spec or R.guess(set.name)
     local cfg = NS.DB().cfg
     if spec then cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = spec end
     if goal then NS.W.pick(goal) end
@@ -1036,7 +1038,7 @@ do
       if R.isOn(set) then NS.refreshAll(); return end
       local n, bank, gone = R.equipItems(set)
       local away = #bank + #gone
-      local more = away > 0 and (R.whereNote(bank, gone) .. " Shift-click " .. set.name .. " to see the whole set in Theory.") or ""
+      local more = away > 0 and (R.whereNote(bank, gone) .. " Click " .. set.name .. " to see the whole set in Theory.") or ""
       if n > 0 then
         NS.say(string.format("the game didn't put on all of %s, so Leon's Academy is putting on its %d item%s from your bags.%s",
           set.name, n, n == 1 and "" or "s", more))
@@ -1044,6 +1046,23 @@ do
         NS.say(set.name .. " isn't all on." .. more)
       end
     end)
+  end
+  -- (2.9.44) click a set: see it, from Leon's Academy's own saved copy, in Theory with its spec and goal: nothing is
+  -- equipped and the bank doesn't need to be open (Shift-click wears it through the Equipment Manager)
+  function R.view(set)
+    if NS.sim.on() then NS.sim.stop() end
+    R.show(set)
+    local keys, unknown = NS.setKeys(set)
+    local DB, n = NS.DB(), 0
+    for k, key in pairs(keys) do DB.plan[k] = key; n = n + 1 end
+    -- a two-handed set leaves no off hand, as on you
+    local mh = DB.plan.mh and I[DB.plan.mh]
+    if keys.mh and mh and mh.h == 4 and not keys.oh then DB.plan.oh = nil end
+    CH.mode("plan")
+    NS.say(string.format("showing your %s set in Theory: %d slot%s as you saved it, pieces in your bank too. Shift-click %s to wear it.%s",
+      set.name, n, n == 1 and "" or "s", set.name,
+      unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
+    NS.refreshAll()
   end
   function R.plan(set)
     -- the whole set, as saved: pieces in your bank count too (2.9.19)
@@ -1090,8 +1109,8 @@ do
       end
       if not self.set then return end
       if mb == "RightButton" then R.setLink(self.set)
-      elseif IsShiftKeyDown and IsShiftKeyDown() then R.plan(self.set)
-      else R.wear(self.set) end
+      elseif IsShiftKeyDown and IsShiftKeyDown() then R.wear(self.set)
+      else R.view(self.set) end
     end)
     b:SetScript("OnEnter", function(self)
       local sim = self.simRec
@@ -1134,8 +1153,8 @@ do
       else
         GameTooltip:AddLine("Not linked to a spec yet.", 0.8, 0.8, 0.8, true)
       end
-      GameTooltip:AddLine("Click: wear it and show its spec and goal", 0.6, 0.85, 1)
-      GameTooltip:AddLine("Shift-click: plan its items", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Click: see it in Theory with its spec and goal (bank pieces too)", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Shift-click: wear it", 0.6, 0.85, 1)
       GameTooltip:AddLine("Right-click: link it to the spec and goal shown now", 0.6, 0.85, 1)
       GameTooltip:Show()
     end)
