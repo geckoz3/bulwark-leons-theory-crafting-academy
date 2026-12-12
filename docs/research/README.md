@@ -12,6 +12,7 @@ recheck it. Start with [`stat-weights.md`](stat-weights.md) (verdicts, sources, 
 | `wowsims-math.md` | Generated: every raw WoWSims number and the math to each goal's weights (the addon's WoWSims data page) |
 | `snapshots/WOWSIMS-LICENSE.txt` | WoWSims Forever's MIT notice, kept with its data |
 | `snapshots/wowsims.json` | What WoWSims Forever said at the last check: commit, rating constants, every spec's shipped weights (MIT) |
+| `../../tools/labsw/` | The Go command (and Mage setup script) the Protection, Mage and Warlock runs come from; how to build and run it |
 | `local/` (git-ignored) | Other tools' values you copy in for `--compare`; never committed |
 
 Only our own text and WoWSims Forever's MIT data live here. Other tools' numbers stay with them: the recheck script

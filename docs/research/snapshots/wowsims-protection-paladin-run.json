@@ -1,7 +1,9 @@
 {
- "run": "wowsims.com/forever/paladin/protection, Stat Weights, default settings (pre-raid gear, default talents, APL, raid buffs, single level 63 target)",
- "date": "2026-12-10",
- "wowsims": "fec824a (site build of that day)",
+ "run": "WoWSims Forever Protection Paladin, Stat Weights on the site's own setup (ui/specs/paladin/protection/defaults.siml: balanced_bis gear, its talents, APL, consumables, buffs and debuffs; Human; 180 s +/-5 against one level 63 Raid Target), run locally with core.StatWeights, the code the site runs",
+ "date": "2026-12-12",
+ "wowsims": "775eed4 (master that day)",
+ "iterations": "25,000 (seed 1); Agility, Stamina, Defense, Block, Dodge, Parry and Armor from a 100,000-iteration run (seed 7)",
+ "seed": 1,
  "references": {
   "DPS/TPS": "Strength = 1",
   "DTPS/TMI/Death": "Armor = 1"
@@ -13,7 +15,7 @@
   "TMI",
   "Death"
  ],
- "units": "hit, crit, haste, expertise, dodge, parry, block per 1%; the rest per point. Hit and expertise measured +1% above the set's value only; others +/-.",
+ "units": "hit, crit, haste, expertise, dodge, parry, block per 1%; the rest per point. The set sits at 8% melee hit (5% from rating, 3% Precision): 'Hit (past the cap)' is measured there, so it is spell hit only (spells cap at 16%); 'Hit (below the cap)' is a second run with the hit rating lowered to 6% melee hit, which counts melee and spells. Hit and expertise are measured upward only; the rest up and down.",
  "notMeasured": [
   "Intellect",
   "Spirit",
@@ -21,39 +23,39 @@
  ],
  "ep": {
   "Strength": [
-   1,
-   1,
+   1.0,
+   1.0,
    0.2,
-   0.08,
-   0.29
+   0.07,
+   0.13
   ],
   "Agility": [
-   0.53,
-   0.62,
-   12.71,
-   3.33,
-   6.18
+   0.54,
+   0.63,
+   13.01,
+   3.23,
+   6.83
   ],
   "Stamina": [
-   0,
-   0,
+   0.0,
+   0.01,
    0.62,
-   17.0,
-   10.0
+   16.74,
+   9.83
   ],
   "Spell Damage": [
    1.21,
    1.96,
-   0.53,
-   0.38,
-   0.59
+   0.54,
+   0.39,
+   0.51
   ],
   "Holy Spell Damage": [
    1.21,
    1.96,
-   0.53,
-   0.38,
-   0.59
+   0.54,
+   0.39,
+   0.51
   ],
   "Attack Power": [
    0.45,
@@ -62,26 +64,33 @@
    0,
    0
   ],
-  "Hit": [
-   9.95,
-   15.84,
-   0.55,
-   -2.87,
-   0
+  "Hit (below the cap)": [
+   29.84,
+   43.83,
+   5.19,
+   22.61,
+   23.61
+  ],
+  "Hit (past the cap)": [
+   9.48,
+   15.25,
+   0.01,
+   0.89,
+   0.87
   ],
   "Crit": [
-   15.71,
-   21.19,
-   3.62,
-   0.82,
-   -2.94
+   16.23,
+   22.03,
+   5.28,
+   3.32,
+   2.62
   ],
   "Haste": [
-   12.73,
-   19.07,
-   -3.22,
-   -15.22,
-   5.88
+   12.33,
+   18.42,
+   -2.15,
+   -13.44,
+   -11.48
   ],
   "Armor Penetration": [
    0.08,
@@ -91,74 +100,74 @@
    0
   ],
   "Expertise": [
-   31.52,
-   44.05,
-   63.33,
-   75.72,
-   29.41
+   31.94,
+   45.22,
+   67.71,
+   80.74,
+   73.84
   ],
   "Defense": [
-   -0.43,
-   -0.71,
-   28.52,
-   16.37,
-   11.47
+   -0.45,
+   -0.73,
+   28.35,
+   14.75,
+   18.7
   ],
   "Block": [
-   4.45,
-   6.97,
-   2.95,
-   4.32,
-   -52.94
+   4.36,
+   6.84,
+   6.05,
+   1.25,
+   7.37
   ],
   "Block Value": [
-   0,
+   0.0,
    -0.02,
-   5.12,
-   2.23,
-   5.0
+   5.14,
+   2.13,
+   3.94
   ],
   "Dodge": [
-   -4.21,
-   -6.8,
-   192.53,
-   42.45,
-   -20.59
+   -4.24,
+   -7.08,
+   191.31,
+   15.59,
+   85.16
   ],
   "Parry": [
-   -2.72,
-   -4.88,
-   195.63,
-   39.46,
-   29.41
+   -2.61,
+   -5.16,
+   189.84,
+   21.19,
+   83.69
   ],
   "Armor": [
-   0,
-   0,
-   1,
-   1,
-   1
+   -0.0,
+   -0.0,
+   1.0,
+   1.0,
+   1.0
   ],
   "Bonus Armor": [
-   0,
-   0,
-   1,
-   1,
-   1
+   0.0,
+   -0.0,
+   1.0,
+   1.0,
+   1.0
   ],
   "Armor (No Mods)": [
-   0,
-   0,
+   -0.0,
+   -0.0,
    0.9,
    0.92,
-   1
+   0.91
   ],
   "HP5": [
    0,
    -0.01,
    0,
-   0.8,
-   1.76
+   0.84,
+   2.09
   ],
   "Main Hand DPS": [
    6.09,
@@ -166,14 +175,7 @@
    0,
    0,
    0
-  ],
-  "Main Hand Weapon Skill": [
-   8.91,
-   8.14,
-   -0.03,
-   -0.97,
-   -11.76
   ]
  },
- "stdev_note": "TMI standard deviations are large for dodge (20.4), parry (25.8), haste (13.4) and expertise (13.5); TPS ones are small."
+ "stdev_note": "TPS weights are tight. Survival (TMI, DTPS) spreads wide: at 25,000 iterations dodge read 22.9 and parry 24.4 on TMI, at 100,000 15.6 and 21.2, so those rows come from the 100,000 run. The 2026-12-10 site run (dodge 42.5, parry 39.5) was high from the same noise."
 }

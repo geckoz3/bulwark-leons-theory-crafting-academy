@@ -1,7 +1,7 @@
 {
  "run": "WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target)",
- "date": "2026-12-10",
- "wowsims": "694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs",
+ "date": "2026-12-12",
+ "wowsims": "775eed4 (master that day), run locally with core.StatWeights, the code the site runs",
  "builds": [
   "Arcane",
   "Fire",
@@ -20,9 +20,9 @@
    0.569
   ],
   "Spell Damage": [
-   1,
-   1,
-   1
+   1.0,
+   1.0,
+   1.0
   ],
   "Arcane Damage": [
    0.89,
@@ -37,27 +37,27 @@
   "Spell Penetration": [
    2.569,
    2.25,
-   2.169
+   2.168
   ],
   "Spirit": [
    0.247,
    0.121,
-   0.367
+   0.37
   ],
   "Hit Rating": [
    1.476,
    1.519,
-   1.532
+   1.553
   ],
   "Crit Rating": [
    0.647,
    0.877,
-   0.682
+   0.683
   ],
   "Haste Rating": [
    0.789,
    0.702,
-   0.714
+   0.735
   ],
   "Mana": [
    0.023,
@@ -67,19 +67,19 @@
   "MP5": [
    0.278,
    0.217,
-   0.819
+   0.826
   ],
   "Frost Damage": [
    0,
    0,
-   1
+   1.0
   ]
  },
  "epStdev": {
   "Intellect": [
    1.839,
    1.704,
-   1.619
+   1.618
   ],
   "Spell Damage": [
    0.051,
@@ -99,37 +99,37 @@
   "Spell Penetration": [
    0.602,
    0.525,
-   0.612
+   0.611
   ],
   "Spirit": [
    1.811,
    0.829,
-   1.563
+   1.553
   ],
   "Hit Rating": [
    3.236,
    4.944,
-   2.916
+   2.924
   ],
   "Crit Rating": [
    1.17,
    2.398,
-   0.826
+   0.827
   ],
   "Haste Rating": [
    3.55,
    7.201,
-   2.34
+   2.321
   ],
   "Mana": [
    0.429,
    0.194,
-   0.452
+   0.445
   ],
   "MP5": [
    1.934,
    1.054,
-   2.124
+   2.132
   ],
   "Frost Damage": [
    0,
@@ -137,6 +137,6 @@
    0.064
   ]
  },
- "stdev_note": "epStdev is WoWSims' spread, the same figure the site shows after the +/-. Rerunning Arcane at 100000 iterations with another seed moved no weight by more than 0.03 (hit 1.474 vs 1.476 per rating), so the means are steady.",
+ "stdev_note": "epStdev is WoWSims' spread, the same figure the site shows after the +/-.",
  "differences": "The site also adds the potions and conjured items it lists for the spec when it sims; this run didn't (one Major Mana Potion for the Mage is in its consumables)."
 }

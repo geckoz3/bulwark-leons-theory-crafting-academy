@@ -533,8 +533,9 @@ local low = {hit = 2, shit = 2, ex = 2, def = 400, hitCap = 8, target = 440}
 local high = {hit = 8, shit = 8, ex = 7, def = 445, hitCap = 8, target = 440}
 local half = {hit = 7.5, shit = 7.5, ex = 2, def = 400, hitCap = 8, target = 440}
 local w = W.get("threat")
-local capsOk = math.abs(W.score(it, "threat", low) - W.score(it, "threat", high) - (w.hi + (w.ex - w.ex2) + 10 * (w.df - (w.dfx or 0)))) < 1e-6
-  and math.abs(W.score(it, "threat", low) - W.score(it, "threat", half) - w.hi / 2) < 1e-6
+-- (2.9.65) at the melee cap Threat's hit still counts at hi2 (spells, to 16%)
+local capsOk = math.abs(W.score(it, "threat", low) - W.score(it, "threat", high) - ((w.hi - (w.hi2 or 0)) + (w.ex - w.ex2) + 10 * (w.df - (w.dfx or 0)))) < 1e-6
+  and math.abs(W.score(it, "threat", low) - W.score(it, "threat", half) - (w.hi - (w.hi2 or 0)) / 2) < 1e-6
   and W.score({st = {hi = 1}}, "shock", {hit = 8, shit = 3, ex = 0, def = 300, hitCap = 8, target = 440}) > 0
 NS.__capsOk = capsOk
 return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad, W.edited("custom")
@@ -1689,7 +1690,12 @@ local function b(h, r2) return {hit = h, shit = h, rhit = r2, ex = 0, def = 300,
 local wd = W.get("__dw")
 local okDW = wd.hi2 == 5 and math.abs(W.score(it, "__dw", b(3, 3)) - 20) < 1e-6 and math.abs(W.score(it, "__dw", b(10, 10)) - 5) < 1e-6
   and math.abs(W.score(it, "__dw", b(7.5, 7.5)) - (10 + 2.5)) < 1e-6 and W.score(it, "__dw", b(27, 27)) == 0
-  and W.score(it, "threat", b(10, 10)) == 0
+  and W.score(it, "threat", b(16, 16)) == 0
+-- (2.9.65) Threat: spells keep landing more often to 16%, so hit past the melee cap counts at hitPast up to 16%
+local Gt = D.goals.threat
+local okPast = (Gt.hitPast or 0) > 0 and Gt.hitPastTo == 16 and math.abs(W.score(it, "threat", b(10, 10)) - Gt.hitPast) < 1e-6
+  and math.abs(W.score(it, "threat", b(7.5, 7.5)) - (Gt.hit / 2 + Gt.hitPast / 2)) < 1e-6 and W.score(it, "ehp", b(10, 10)) == 0
+okDW = okDW and okPast
 local okRng = math.abs(W.score(it, "__rng", b(8, 3)) - 20) < 1e-6 and W.score(it, "__rng", b(3, 8)) == 0
 D.goals.__dw, D.goals.__rng = nil, nil
 UnitClass, UnitAttackSpeed, GetCombatRatingBonus, CR_HIT_RANGED = uc, uas, gcrb, nil
@@ -1701,7 +1707,7 @@ nerr, first, dw, dwCap, rh, hit, sawDW, sawRanged, okDW, okRng, dwAfter = r
 check("dual wield: read from the off hand's swing speed, white cap 19% higher", dw is True and dwCap == 19 and dwAfter is False, str(r))
 check("ranged hit: CR_HIT_RANGED plus the hit modifier", rh == 6 and hit == 5, str(r))
 check("stat sheet: dual-wield and ranged hit draw", nerr == 0 and sawDW and sawRanged, str(r))
-check("weights: dual-wield hit counts to 27%, ranged goals read ranged hit", okDW and okRng, str(r))
+check("weights: dual-wield hit counts to 27%, Threat's hit past the cap to 16% (2.9.65), ranged goals read ranged hit", okDW and okRng, str(r))
 # 4k. the WoWSims data page (Tools): every goal's math draws; the math reproduces the goals' simmed weights;
 #     docs/research/wowsims-math.md matches what the page shows
 r = L.execute("""local NS = ...

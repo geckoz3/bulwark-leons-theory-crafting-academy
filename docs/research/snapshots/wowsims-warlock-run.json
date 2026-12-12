@@ -1,7 +1,7 @@
 {
  "run": "WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target)",
- "date": "2026-12-10",
- "wowsims": "694f13b (master that day; nothing under sim/mage or sim/warlock changed since fec824a), built locally: its wowsimcli plus a statweights command that calls the same core.StatWeights the site runs",
+ "date": "2026-12-12",
+ "wowsims": "775eed4 (master that day), run locally with core.StatWeights, the code the site runs",
  "builds": [
   "Affliction (Wrack)",
   "Demonology (Fire Brand)",
@@ -20,12 +20,12 @@
    0.344
   ],
   "Spell Damage": [
-   1,
-   1,
-   1
+   1.0,
+   1.0,
+   1.0
   ],
   "Shadow Damage": [
-   1,
+   1.0,
    0.258,
    0.348
   ],
@@ -117,6 +117,6 @@
    0.035
   ]
  },
- "stdev_note": "epStdev is WoWSims' spread, the same figure the site shows after the +/-. Rerunning Arcane at 100000 iterations with another seed moved no weight by more than 0.03 (hit 1.474 vs 1.476 per rating), so the means are steady.",
+ "stdev_note": "epStdev is WoWSims' spread, the same figure the site shows after the +/-.",
  "differences": "The site also adds the potions and conjured items it lists for the spec when it sims; this run didn't (one Major Mana Potion for the Mage is in its consumables)."
 }
