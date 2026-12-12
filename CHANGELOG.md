@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.38 (2026-12-11)
+- **Fixed: the stats on the character screen shrinking again.** Each time Leon's Academy placed its sheet, it sized the
+  window from the sheet's current size, which already held the last shrink, so the sheet got a little smaller every
+  time (0.94 in your self-check). It now sizes the window from the sheet's full size, plus the border and the list's
+  inset that it was missing, so the stats stay full size. (`widen` in `UI.lua` read `GetEffectiveScale` from the
+  sheet itself; it now uses UIParent's and the measured gap.)
+- **Fixed: the stat sheet's Auto showed the wrong role after you changed spec in game.** A saved spec picked in the
+  Talents sub-menu ("New spec 7" here) kept driving Auto, the goals and the plan after you switched to Protection in
+  game. When the game's spec changes (a respec, a loadout or the other spec group), Leon's Academy now picks your game
+  spec again; a pick made after that holds until the next change. This also clears the stuck pick once after
+  `/reload`. (`NS.talentTree` in `Talents.lua` now notices the active spec's tree changing.)
+- The self-check's spec line names the spec in use and says when it's a saved one.
 ## 2.9.37 (2026-12-11)
 - **440 Def shows only on tank specs:** Protection Paladin, Protection Warrior and Feral Druid (Bear). It was on every
   spec's Weights row, Holy and Retribution included. Every other goal already sits under the spec WoWSims Forever sims

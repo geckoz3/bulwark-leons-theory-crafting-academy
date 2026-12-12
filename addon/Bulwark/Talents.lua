@@ -268,6 +268,27 @@ function NS.talentTree(force)
   for _, n in ipairs(T.list) do T.spent = T.spent + n.rank end
   T.game = readGameSpecs(T)
   cache, cacheAt, NS.talentsDirty = T, now, nil
+  -- (2.9.38) the game's own spec changed (a respec, a loadout, the other spec group): pick your game spec again, so the
+  -- goals, the stat sheet's Auto and the plan follow what you now play, not a saved spec or a tree picked before
+  local DB = NS.DB and NS.DB()
+  local act
+  for _, e in ipairs(T.game) do if e.active then act = e end end
+  local best, bp = nil, 0
+  for i, g in ipairs(T.groups) do if (g.points or 0) > bp then best, bp = i, g.points end end
+  if DB and act and best and #T.list > 0 then
+    local sig = act.id .. ":" .. best
+    if DB.cfg.liveSpec ~= sig then
+      DB.cfg.liveSpec = sig
+      local cls = className()
+      local own = not (NS.playerClass and NS.playerClass() ~= cls)
+      local off = (DB.cfg.specSel ~= nil and DB.cfg.specSel ~= act.id) or (DB.cfg.spec and DB.cfg.spec[cls] ~= nil)
+      if own and off and NS.selectSpec then
+        local id = act.id
+        local function go() pcall(NS.selectSpec, id) end
+        if C_Timer and C_Timer.After then C_Timer.After(0, go) else go() end
+      end
+    end
+  end
   if NS.syncPlan then pcall(NS.syncPlan) end
   return T
 end

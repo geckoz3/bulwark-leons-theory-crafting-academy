@@ -961,15 +961,30 @@ cf.w, host.w = 631, 233
 local wt = NS.__dockWatch
 wt.scripts.OnUpdate(wt, 0.3)
 local healed = cf.w .. "/" .. host.w
+-- 2.9.38: a sheet already shrunk to fit still widens the window fully (sized from its natural scale, not its fit)
+local s = _G.BulwarkCharacterSheet
+s:SetScale(0.9); local oldES = s.GetEffectiveScale; s.GetEffectiveScale = function() return 0.9 end
+cf.w, host.w = 631, 233; wt.scripts.OnUpdate(wt, 0.3)
+local shrunk = cf.w
+s.GetEffectiveScale = oldES
+-- the list sits 6 in from the pane's left edge: the window widens by that too, so the sheet fits at full size
+cf.GetLeft = function() return 100 end; cf.GetRight = function() return 100 + cf.w end
+host.GetLeft = function() return 100 + 631 - 233 end; host.GetRight = function() return 100 + cf.w end
+box.GetLeft = function() return 100 + 631 - 233 + 6 end
+cf.w, host.w = 631, 233; wt.scripts.OnUpdate(wt, 0.3)
+local inset, fit = cf.w, NS.__dockScale()
+cf.GetLeft, cf.GetRight, host.GetLeft, host.GetRight, box.GetLeft = nil, nil, nil, nil, nil
 CharacterFrame:Hide(); NS.ui.dock()
 local closed = cf.w
 cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
 hooksecurefunc = oldHook
-return wide, again, back, wide2, closed, healed
+return wide, again, back, wide2, closed, healed, shrunk, inset, fit
 """, ns)
-check("Forever: the window widens to fit the sheet (631/233 -> 758/360), and again after Forever resizes it", r[0] == "758/360/360" and r[1] == "758/360" and r[3] == 758, str(r))
+check("Forever: the window widens to fit the sheet and its border (631/233 -> 762/364), and again after Forever resizes it", r[0] == "762/364/364" and r[1] == "762/364" and r[3] == 762, str(r))
 check("Forever: back to exactly Forever's widths when ours stops covering the list or the screen closes", r[2] == "631/233/233" and r[4] == 631, str(r))
-check("Forever: when something else sets the window back to its own width, ours goes back on", r[5] == "758/360", str(r[5]))
+check("Forever: when something else sets the window back to its own width, ours goes back on", r[5] == "762/364", str(r[5]))
+check("Forever: a sheet already shrunk to fit still widens the window fully (no shrinking a bit more each time)", r[6] == 762, str(r))
+check("Forever: the list's inset is measured and added, so the sheet fits at full size", r[7] == 768 and abs(r[8] - 1) < 0.001, str(r))
 # our stats always replace the game's there: no x on the docked sheet, no Show/Hide button under the screen
 r = L.execute("""local NS = ...
 local s = _G.BulwarkCharacterSheet
@@ -3010,6 +3025,33 @@ check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear", r["
 check("2.9.25 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
 check("2.9.25 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
 check("2.9.25 Enchanting: no errors", r["errs"] == "0", r["errs"])
+
+# 2.9.38: a saved spec picked in the sidebar doesn't hold on after the game's own spec changes: Leon's Academy picks
+# your game spec again, so the goals and the stat sheet's Auto follow what you now play
+r = L.execute("""local NS = ...
+local DB = NS.DB()
+NS.setPlanClass(NS.realClass())
+NS.talentsDirty = true; NS.talentTree(true)
+local rec = NS.newSpec()
+local held = NS.selectedSpecId() == rec.id
+local GA, GG = C_ClassTalents.GetActiveConfigID, C_SpecializationInfo.GetActiveSpecGroup
+C_ClassTalents.GetActiveConfigID = function() return 8 end
+C_SpecializationInfo.GetActiveSpecGroup = function() return 2 end
+NS.talentsDirty = true; NS.talentTree(true)
+local sel, tree, role = NS.selectedSpecId(), NS.spec().name, NS.spec().role
+-- the same spec read again: a sidebar pick made now holds
+NS.selectSpec(rec.id)
+NS.talentsDirty = true; NS.talentTree(true)
+local keeps = NS.selectedSpecId() == rec.id
+C_ClassTalents.GetActiveConfigID, C_SpecializationInfo.GetActiveSpecGroup = GA, GG
+NS.talentsDirty = true; NS.talentTree(true)
+local back = NS.selectedSpecId()
+NS.deleteSpec(rec.id)
+return held, sel, tree, role, keeps, back
+""", ns)
+check("2.9.38 specs: a saved spec picked in the sidebar is the one used", r[0], str(r))
+check("2.9.38 specs: when the game's spec changes, your game spec is picked again (Secondary, Holy, healer)", r[1] == "g2" and r[2] == "Holy" and r[3] == "healer", str(r))
+check("2.9.38 specs: a pick made after that holds until the game's spec changes again", r[4] and r[5] == "g1", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

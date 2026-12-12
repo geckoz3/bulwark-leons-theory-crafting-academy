@@ -42,7 +42,7 @@ NS.GUIDE = {
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
     {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},
-    {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one. Save a copy makes a spec you can edit."},
+    {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one; changing spec in game picks it again. Save a copy makes a spec you can edit."},
     {"Saved specs", "Theory specs: click a talent for a rank, right-click to take one off. The game's point and row rules hold."},
     {"New spec", "Starts a spec with no talents and the gear you wear. Rename, Copy, Clear and Delete sit above the trees."},
     {"Gear for this spec", "Follows the Equipment Manager set that goes with the spec (Prot, Holy, Ret, or the one you pick with Set), bank pieces included. Loot is judged against it."},
