@@ -59,6 +59,52 @@ end
 -- (2.9.36) the full item link of a set's piece (id) in slot inv: worn there, else in your bags or bank (the bank only
 -- while it's open), else the last link seen for it. The Equipment Manager gives bare item ids, and a random-suffix item
 -- ("Emerald Helm of Holy Wrath") is only known by its full link, so each link found is kept (DB.setLinks, by set name).
+-- (2.9.53) keep every set piece's link while it's within reach: one look at your gear, bags and (when it's open) bank,
+-- then each Equipment Manager set's pieces found there are kept, so a random-suffix piece in the bank (Emerald Helm of
+-- Holy Wrath) shows anywhere after one bank visit. Core calls it at login, on opening the bank and when gear, bags or
+-- sets change. Returns how many pieces it found.
+function Live.cacheSets(bankOpen)
+  local DB, E = NS.DB and NS.DB(), C_EquipmentSet
+  if not (DB and E and E.GetEquipmentSetIDs and E.GetItemIDs) then return 0 end
+  local function idOf(l) return l and tonumber(l:match("item:(%d+)")) end
+  local seen = {}
+  for inv = 1, 19 do
+    local l = V(GetInventoryItemLink, "player", inv)
+    local id = idOf(l)
+    if id then seen[id] = seen[id] or l end
+  end
+  local CC = C_Container
+  local nSlots = (CC and CC.GetContainerNumSlots) or GetContainerNumSlots
+  local getLink = (CC and CC.GetContainerItemLink) or GetContainerItemLink
+  local bags = {0, 1, 2, 3, 4}
+  if bankOpen or (BankFrame and BankFrame.IsShown and BankFrame:IsShown()) then
+    table.insert(bags, -1)
+    for b = 5, 5 + (NUM_BANKBAGSLOTS or 7) do table.insert(bags, b) end
+  end
+  if nSlots and getLink then
+    for _, bag in ipairs(bags) do
+      for slot = 1, (nSlots(bag) or 0) do
+        local l = getLink(bag, slot)
+        local id = idOf(l)
+        if id then seen[id] = seen[id] or l end
+      end
+    end
+  end
+  DB.setLinks = DB.setLinks or {}
+  local n = 0
+  for _, sid in ipairs(E.GetEquipmentSetIDs() or {}) do
+    local name = E.GetEquipmentSetInfo and E.GetEquipmentSetInfo(sid)
+    local ids = name and E.GetItemIDs(sid)
+    if type(ids) == "table" then
+      local keep = DB.setLinks[name] or {}
+      DB.setLinks[name] = keep
+      for inv, id in pairs(ids) do
+        if type(id) == "number" and id > 0 and seen[id] then keep[inv] = seen[id]; n = n + 1 end
+      end
+    end
+  end
+  return n
+end
 function Live.setLink(setName, id, inv)
   local DB = NS.DB and NS.DB()
   if not (DB and id) then return nil end

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.53 (2026-12-12)
+- **Fixed: your Holy set's bank pieces didn't show.** Four Holy pieces are random-suffix greens (Emerald Helm, Legplates
+  and Sabatons, Lofty Breastplate of Holy Wrath). The game's set list gives only their base item, so Leon's Academy needs
+  each one's full link, and it only kept a link when it happened to look at the set while the piece was within reach.
+  It never had for yours. Now it keeps the link of every set piece it can see at login, whenever your gear, bags or sets
+  change, and the moment you open your bank. **Open your bank once** and the Holy set shows in full anywhere.
+- **Holy and Prot follow their specs again.** Both sets were saved as "No set: my own picks" on Talents, so Talents'
+  Holy and the tooltips didn't use the Holy set. Once, a set named after a spec that was kept off it goes back to its
+  spec; chat says so, and Talents' Gear set menu changes it again if you want.
 ## 2.9.52 (2026-12-11)
 - **"Usable by me" means what your class wears.** Raids' and Dungeons' Usable by me, the "Only sets a Paladin wears"
   switch on Raid, Dungeon, PvP, Crafted and World sets, and the Item database's usable filter showed cloth, leather and
