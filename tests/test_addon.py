@@ -2378,7 +2378,7 @@ return table.concat(names, ","), table.concat(errs, "; "), out["Hyjal Summit"], 
   side1 .. ">" .. side2 .. ">" .. side3, copied, NS.DB().cfg.tab, (dg["Hyjal Summit"] and dg["The Barrow Deeps"]) and 1 or 0, hordeFirst
 """, ns)
 names = r[0].split(",")
-check("sidebar: Raids closes the Bulwark group, after Dungeon, PvP, Crafted and World sets (2.9.49)", names.index("Raids") == names.index("Dungeon sets") + 4 and names[names.index("Dungeon sets") + 1:names.index("Raids")] == ["PvP sets", "Crafted sets", "World sets"] and names.index("Raids") < names.index("WoWSims data"), r[0])
+check("sidebar: Raids closes the Bulwark group, after Dungeon, Raid, PvP, Crafted and World sets (2.9.51)", names[names.index("Dungeon sets") + 1:names.index("Raids")] == ["Raid sets", "PvP sets", "Crafted sets", "World sets"] and names.index("Raids") < names.index("WoWSims data"), r[0])
 check("Raids page: every raid draws with both filters, no errors", r[1] == "", r[1])
 hy, hya = [int(x) for x in r[2].split("/")[:2]], [int(x) for x in r[3].split("/")[:2]]
 check("Raids page: Hyjal lists a paladin's loot, more with every class's", hy[0] > 20 and hya[0] > hy[0] and hy[1] >= 13, r[2] + " " + r[3])
@@ -3258,6 +3258,21 @@ return NS.pvpFaction("Champion's Aegis"), NS.pvpFaction("Lieutenant Commander's 
 """, ns)
 check("2.9.50 PvP sets: a set's faction comes from its name", r[0] == "Horde" and r[1] == "Alliance" and r[2] == "Alliance", str(r))
 check("2.9.50 PvP sets: your faction's only by default; the button shows the other's too", r[3] > 0 and r[4] > r[3] and "Alliance" in str(r[5]), str(r))
+
+# 2.9.51: Raid sets: a set's raid pieces are their own set (the Justice sets: crafted at 60 on Crafted sets, raid at 65 here)
+r = L.execute("""local NS = ...
+NS.__setsByKind = nil
+local K = NS.setsByKind()
+local function find(l, name) for _, e in ipairs(l) do if e.name == name then return e end end end
+local cr, rd = find(K.craft, "Justice Battleplate"), find(K.raid, "Justice Battleplate")
+local inPvp = find(K.pvp, "Justice Battleplate") ~= nil
+local function lv(e) local mx = 0; for _, id in ipairs(e.ids) do mx = math.max(mx, Bulwark_Data.items[tostring(id)].l) end return mx end
+NS.ui.open("raidsets"); local o = NS.__kindSets.raid; o.draw(); local shown = o.shown
+NS.ui.open("char")
+return cr and #cr.ids or 0, rd and #rd.ids or 0, cr and lv(cr) or 0, rd and lv(rd) or 0, rd and rd.group or "nil", inPvp, #K.raid, shown
+""", ns)
+check("2.9.51 Raid sets: Justice's crafted pieces (4, item level 60) stay on Crafted sets; its raid pieces (6, item level 65) go to Raid sets", r[0] == 4 and r[1] == 6 and r[2] == 60 and r[3] == 65, str(r))
+check("2.9.51 Raid sets: grouped by class, never on PvP sets, and the page draws your class's", r[4] == "Paladin" and not r[5] and r[6] > 30 and r[7] > 0, str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

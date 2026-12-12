@@ -747,12 +747,20 @@ function NS.pvpFaction(name)
 end
 function NS.setsByKind()
   if NS.__setsByKind then return NS.__setsByKind end
-  local by = {}
+  -- (2.9.51) a set's raid pieces (raid loot, not PvP) are a set of their own: the Justice sets come crafted at item
+  -- level 60 and from raids at 65 under one name, and the raid ones belong on Raid sets
+  local by, raidOf = {}, {}
   for key, it in pairs(Bulwark_Data and Bulwark_Data.items or {}) do
-    if it.set and key:match("^%d+$") then by[it.set] = by[it.set] or {}; table.insert(by[it.set], it) end
+    if it.set and key:match("^%d+$") then
+      local raid = it.raid and not (it.pvp or it.g == "PvP")
+      local k = raid and (it.set .. " |raid") or it.set
+      by[k] = by[k] or {}; table.insert(by[k], it)
+      if raid then raidOf[k] = it.set end
+    end
   end
-  local out = {pvp = {}, craft = {}, world = {}}
-  for name, items in pairs(by) do
+  local out = {pvp = {}, craft = {}, world = {}, raid = {}}
+  for k, items in pairs(by) do
+    local name = raidOf[k] or k
     local pvp, craft, world, inst, lvl, q, prof = false, false, true, false, 0, 0, nil
     for _, it in ipairs(items) do
       if it.pvp or it.g == "PvP" then pvp = true end
@@ -764,7 +772,14 @@ function NS.setsByKind()
     local ids = {}
     for _, it in ipairs(items) do table.insert(ids, it.id) end
     local e = {name = name, ids = ids, lvl = lvl, note = "Item level " .. lvl .. "  ·  " .. #items .. " pieces"}
-    if pvp then
+    if raidOf[k] then
+      local cls = items[1].c and items[1].c[1]
+      e.group = (cls and NS.CLASSLABEL and NS.CLASSLABEL[cls]) or "Any class"
+      local where = items[1].src
+      if type(where) ~= "string" or where:find("unconfirmed") then where = "where it drops isn't confirmed yet" end
+      e.note = e.note .. "  ·  raid loot: " .. where
+      table.insert(out.raid, e)
+    elseif pvp then
       e.group = QNAME[q] and (QNAME[q] .. " PvP sets") or "PvP sets"
       e.faction = NS.pvpFaction(name)
       if e.faction then e.note = e.note .. "  ·  " .. e.faction end
@@ -783,6 +798,7 @@ function NS.makeKindSetsPage(K, P, W0, H0, kind)
     pvp = {title = "PvP sets", word = "PvP set", sub = "honor, ranks and battlegrounds", faction = true, note = "PvP sets for your faction: honor ranks and battleground reputations. Pieces you own tick themselves."},
     craft = {title = "Crafted sets", word = "crafted set", sub = "by profession", note = "Every crafted set, by profession. Pieces you own tick themselves; tick the rest."},
     world = {title = "World sets", word = "world set", sub = "world drops, quests, vendors", note = "Sets from the world: drops outside dungeons, quests, vendors and reputation."},
+    raid = {title = "Raid sets", word = "raid set", sub = "raid loot, by class", note = "Raid sets: the tier sets and the rest from raids. A set also crafted (Justice) shows its crafted pieces on Crafted sets."},
   }
   local t = T[kind]
   if not t then return end
