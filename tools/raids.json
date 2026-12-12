@@ -39,6 +39,10 @@
         "Vest of the Lightless Sky",
         "Belt of Fallen Kingdoms",
         "Votive Ring"
+       ],
+       "wh": [
+        "Dreampiercer",
+        "Seed of Eternity"
        ]
       }
      ]
@@ -67,6 +71,10 @@
         "Last Seer's Handwraps",
         "Thunderwake Handguards",
         "Shroud of Bygone Thrones"
+       ],
+       "wh": [
+        "Dreadmire Hatchet",
+        "Old Gloomlurker Eye"
        ]
       },
       {
@@ -86,6 +94,10 @@
         "Stagspeaker Sash",
         "Boots of Gentle Rain",
         "Abysswalker Greathammer"
+       ],
+       "wh": [
+        "Abysswalker Greathammer",
+        "Halberd of Regret"
        ]
       },
       {
@@ -99,6 +111,10 @@
         "Corrupted Pauldrons of the Warden",
         "Corrupted Pauldrons of the Sentinel",
         "Corrupted Pauldrons of the Harbinger"
+       ],
+       "wh": [
+        "Soulrip Staff",
+        "Phantomspeaker Mask"
        ]
       }
      ]
@@ -127,6 +143,10 @@
         "Shawl of the Seventh Vision",
         "Gloves of Unbound Thought",
         "Dynastic Breastplate"
+       ],
+       "wh": [
+        "Seed of Unreason",
+        "Dynastic Breastplate"
        ]
       },
       {
@@ -145,6 +165,10 @@
         "Moonscribe Trousers",
         "Pauldrons of Zin-Azshari",
         "Starcaller Cord"
+       ],
+       "wh": [
+        "Rumination",
+        "Basaltus' Seal"
        ]
       },
       {
@@ -160,6 +184,10 @@
         "Tempestwing Circlet",
         "Dusksong Dungarees",
         "Shockseed Amulet"
+       ],
+       "wh": [
+        "Stormwraith's Talon",
+        "Featherstorm Longbow"
        ]
       }
      ]
@@ -184,6 +212,10 @@
         "Gauntlets of Lunar Resolve",
         "Ring of Last Light",
         "Moon Guard Warhelm"
+       ],
+       "wh": [
+        "Eventide Blade",
+        "Prism of Duality"
        ]
       },
       {
@@ -198,6 +230,10 @@
         "Foreststalker Treads",
         "Vest of Unshackled Beasts",
         "Dreamsap Wristguards"
+       ],
+       "wh": [
+        "Shroud of Vitality",
+        "Cowl of Winter's Grace"
        ]
       },
       {
@@ -210,6 +246,10 @@
         "Corrupted Boots of the Warden",
         "Corrupted Boots of the Sentinel",
         "Corrupted Boots of the Harbinger"
+       ],
+       "wh": [
+        "Cloak of the Unerring",
+        "Godhunter Grips"
        ]
       }
      ]
@@ -223,6 +263,10 @@
        "loot": [
         "Leggings of Ancient Council",
         "Rootbinder's Boots"
+       ],
+       "wh": [
+        "Leggings of Ancient Council",
+        "Rootbinder's Boots"
        ]
       },
       {
@@ -234,6 +278,10 @@
         "Gloves of Bitter Service",
         "Sky-Shorn Bracers",
         "Gorget of Remorse"
+       ],
+       "wh": [
+        "Despair's End",
+        "Gorget of Remorse"
        ]
       },
       {
@@ -243,6 +291,10 @@
         "Corrupted Chestguard of the Warden",
         "Corrupted Chestguard of the Sentinel",
         "Corrupted Chestguard of the Harbinger",
+        "Darkened Apotheosis Signet"
+       ],
+       "wh": [
+        "Sorlandris, Branch of a Thousand Shapes",
         "Darkened Apotheosis Signet"
        ]
       }
@@ -263,6 +315,10 @@
    ],
    "sources": [
     [
+     "Wowhead Hyjal Summit guide (loot by boss)",
+     "https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview"
+    ],
+    [
      "Wowhead raids overview",
      "https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations"
     ],
@@ -278,7 +334,8 @@
      "timesaver.gg Hyjal Summit loot",
      "https://timesaver.gg/tools/wow-forever/bis/raids/hyjal-summit"
     ]
-   ]
+   ],
+   "credit": "Loot: Wowhead first (the drops its Hyjal Summit guide names for each boss), then timesaver.gg (every drop seen in raid logs). They agree on every item Wowhead names."
   },
   {
    "n": "The Barrow Deeps",
@@ -431,6 +488,10 @@
    ],
    "sources": [
     [
+     "Wowhead Barrow Deeps guide (bosses and shards)",
+     "https://www.wowhead.com/forever/guide/raids/barrow-deeps-overview"
+    ],
+    [
      "Wowhead raids overview",
      "https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations"
     ],
@@ -450,7 +511,8 @@
      "Method Watchers reputation guide",
      "https://www.method.gg/wow-forever/the-watchers-reputation-guide-and-all-reputation-rewards-in-wow-forever"
     ]
-   ]
+   ],
+   "credit": "Bosses and Brooch shards: Wowhead first. Loot: timesaver.gg (every drop seen in raid logs); Wowhead hasn't listed Barrow Deeps loot yet."
   },
   {
    "n": "Onyxia's Lair",
@@ -568,7 +630,8 @@
      "Wowhead raid and attunement news",
      "https://www.wowhead.com/forever/news/learn-more-about-the-wow-forever-raids-and-attunements-383508"
     ]
-   ]
+   ],
+   "credit": "Loot: Wowhead first, then the WoWSims Forever item data."
   }
  ]
 }

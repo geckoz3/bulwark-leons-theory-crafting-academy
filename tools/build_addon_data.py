@@ -326,7 +326,7 @@ for r in R:
 raids = []
 for rd in RJ:
     z = zones.get(rd["n"], {})
-    ro = {k: rd[k] for k in ("n", "size", "level", "lockout", "opened", "where", "notes", "unconfirmed") if k in rd}
+    ro = {k: rd[k] for k in ("n", "size", "level", "lockout", "opened", "where", "notes", "unconfirmed", "credit") if k in rd}
     ro["sources"] = [{"n": n, "u": u} for n, u in rd.get("sources", [])]
     un = dict(rd["unlock"])
     for k in ("steps", "Alliance", "Horde"):
@@ -340,6 +340,8 @@ for rd in RJ:
             got = z.get(b["n"], {"i": {}, "k": 0})
             ids = sorted(got["i"].items(), key=lambda kv: (kv[1]["p"] < 0, -kv[1]["p"], -kv[1]["r"]["q"], -kv[1]["r"].get("l", 0), kv[1]["r"]["n"]))
             rec = {"n": b["n"], "i": [[iid, round(e["p"], 1) if e["p"] >= 0 else -1] for iid, e in ids]}
+            if b.get("wh"):
+                rec["wh"] = b["wh"]  # the drops Wowhead names for this boss (credited first on the page)
             other = [nm for nm in b.get("loot") or [] if nm not in BYNAME]
             if other:
                 rec["o"] = other
