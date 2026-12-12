@@ -119,6 +119,16 @@ check("2.9.47 tooltip: no second tank-numbers block and no theory line", "Your t
 check("2.9.31 tooltip: every stat gained or lost, by its full name", ("Stamina" in _tip or "Health" in _tip) and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])
 check("2.9.54 tooltip: your other specs right under the verdict, coloured, each with a percent", "Holy" in _tip and "Retribution" in _tip and _tip.find("GRADE") < _tip.find("Holy|r") < _tip.find("If you wear it"), _tip[-600:])
 
+# 2.9.66 a ring: the verdict in place of each of your two rings, and the list says which one it's against
+L.execute('__ring_keep = {__equipped[11], __equipped[12]}; __equipped[11] = {"12545"}; __equipped[12] = {"275043"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:18315::::::::60:::::|h[Ring of Demonic Potency]|h|r"')
+L.execute("__sets_keep = C_EquipmentSet; C_EquipmentSet = nil")
+fn(L.eval("TT"))
+L.execute("C_EquipmentSet = __sets_keep; __equipped[11], __equipped[12] = __ring_keep[1], __ring_keep[2]")
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+txt = " ".join(lines)
+check("2.9.66 ring tooltip: a percent in place of each ring you wear", "in place of|r" in txt and "Eye of Orgrimmar" in txt and "Bloodmaster's Ring" in txt and txt.count("in place of|r") == 2, txt[:900])
+check("2.9.66 ring tooltip: If you wear it names the ring it's against", "If you wear it|r|cffaaaaaa  in place of" in txt, txt[-700:])
+
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
 L.execute("__sets_keep = C_EquipmentSet; C_EquipmentSet = nil")  # against what you wear, with the tank numbers

@@ -139,6 +139,7 @@ NS.GUIDE = {
   }},
   {"Everywhere else", "Outside the window.", {
     {"Item tooltips", "Its BiS place for every class's specs, then upgrade or downgrade overall, your other specs, and what changes if you wear it."},
+    {"Rings and trinkets", "The percent in place of each of your two, under the verdict. The list is against the weaker one."},
     {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
     {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},
     {"Self-check", "/lab selftest checks the addon in game and saves the results."},
