@@ -271,62 +271,115 @@ local function profileRows(K, o)
   return row, describe
 end
 
--- (2.9.33, 2.9.40) Profiles: your character and its profiles only; every class to sim is on the Sim page
+-- (2.9.33, 2.9.40, 2.9.61) Profiles: the place to manage them. Your profiles, then other classes' saved characters,
+-- each with Sim, Copy, Rename, Export and Delete (two clicks); + New keeps your theory, Import takes a pasted one.
+-- (Picking one to sim is on Character's Profile row.)
 function NS.makeProfilesPage(K, P, W0, H0)
   local C, S = K.C, NS.sim
-  local o = {rows = {}}
-  local row, describe = profileRows(K, o)
+  local o = {rows = {}, line = {}}
   local LW = W0
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
   local me = (UnitName and UnitName("player")) or "You"
-  local lt = K.text(left, 22, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14)
+  local lt = K.text(left, 22, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Profiles")
   local ls = K.text(left, 10, C.mute); ls:SetPoint("TOPLEFT", lt, "BOTTOMLEFT", 1, -2)
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -62); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Your character's profiles: theories you kept, named after you. Click one to sim it; right-click renames, Shift-right-click deletes. Other classes are on the Sim page.")
-  -- (2.9.60) only while you sim another class or a profile: it stops the sim and puts you back on your character
-  local bMe = K.button(left, "Stop simming, back to " .. me, 280, 26, true)
+  ln:SetText("Copy, rename, export, import or delete your profiles and saved characters. Pick one to sim on Character's Profile row, or with Sim here.")
+  local bNew = K.button(left, "+ New profile from my theory", 220, 26, true); bNew:SetPoint("TOPLEFT", 16, -100)
+  bNew:SetScript("OnClick", function()
+    if NS.playerClass() ~= NS.realClass() then NS.say("pick yourself first: profiles here are " .. me .. "'s."); return end
+    local r = S.saveProfile()
+    NS.say("kept your theory as " .. r.name .. ". Rename it here.")
+  end)
+  local bImp = K.button(left, "Import", 90, 26); bImp:SetPoint("LEFT", bNew, "RIGHT", 8, 0)
+  bImp:SetScript("OnClick", function()
+    NS.openBox("paste", "Leon's Academy: import a profile", "Paste a profile's text (it starts with LA1;), then Import.", "",
+      function(t) local ok, msg = S.importText(t); NS.say(msg); return ok, msg end, "Import")
+  end)
+  -- (2.9.60) only while you sim another class or a profile
+  local bMe = K.button(left, "Stop simming, back to " .. me, 280, 26)
+  bMe:SetPoint("LEFT", bImp, "RIGHT", 8, 0)
   bMe:SetScript("OnClick", function()
     if NS.setPlanClass then NS.setPlanClass(NS.realClass()) end
     S.stop()
   end)
-  local bNew = K.button(left, "+ New profile from my theory", 220, 26); bNew:SetPoint("TOPLEFT", 16, -100)
-  bMe:SetPoint("LEFT", bNew, "RIGHT", 8, 0)
-  bNew:SetScript("OnClick", function()
-    if NS.playerClass() ~= NS.realClass() then NS.say("pick your own character first: profiles here are " .. me .. "'s."); return end
-    local r = S.saveProfile()
-    NS.say("kept your theory as " .. r.name .. ". Right-click it to rename it.")
-  end)
-  o.bMe, o.bNew = bMe, bNew
+  o.bMe, o.bNew, o.bImp = bMe, bNew, bImp
   local list, body = K.scroller(left, LW - 24, H0 - 152)
   list:SetPoint("TOPLEFT", 12, -140)
-  local RWW = math.min(560, LW - 40)
+  local RWW = LW - 48
+  local ACTS = {{"Sim", 50}, {"Copy", 54}, {"Rename", 66}, {"Export", 62}, {"Delete", 62}}
+  local function row(i)
+    local f = o.rows[i]
+    if f then return f end
+    f = CreateFrame("Frame", nil, body)
+    f:SetSize(RWW, 38)
+    f.bg = K.tex(f, "BACKGROUND", C.line, 0.06); f.bg:SetAllPoints()
+    f.n = K.text(f, 12, C.text); f.n:SetPoint("TOPLEFT", 10, -5); f.n:SetWidth(RWW - 340); f.n:SetJustifyH("LEFT"); f.n:SetWordWrap(false)
+    f.sub = K.text(f, 10, C.mute); f.sub:SetPoint("TOPLEFT", 10, -21); f.sub:SetWidth(RWW - 340); f.sub:SetJustifyH("LEFT"); f.sub:SetWordWrap(false)
+    f.b = {}
+    local x = -6
+    for k = #ACTS, 1, -1 do
+      local a = ACTS[k]
+      local b = K.button(f, a[1], a[2], 22); b:SetPoint("RIGHT", x, 0); x = x - a[2] - 4
+      b.t:SetFont(K.FONT, 10, "")
+      f.b[a[1]] = b
+    end
+    f.b.Sim:SetScript("OnClick", function()
+      local r = f.rec; if not r then return end
+      if not S.on() then S.start(true) end
+      S.useChar(r.id)
+      if NS.ui and NS.ui.setMode then NS.ui.setMode("plan") end
+    end)
+    f.b.Copy:SetScript("OnClick", function() if f.rec then S.copy(f.rec.id) end end)
+    f.b.Rename:SetScript("OnClick", function() if f.rec then S.askRename(f.rec.id) end end)
+    f.b.Export:SetScript("OnClick", function()
+      local r = f.rec; if not r then return end
+      NS.openBox("text", "Leon's Academy: " .. r.name, "Ctrl+C to copy. Import pastes it back, here or on another character.", S.exportText(r.id))
+    end)
+    f.b.Delete:SetScript("OnClick", function()
+      local r = f.rec; if not r then return end
+      if o.armed ~= r.id then o.armed = r.id; o.draw(); return end
+      o.armed = nil
+      S.delete(r.id)
+    end)
+    o.rows[i] = f
+    return f
+  end
+  local function describe(r)
+    local n = 0
+    for _ in pairs(r.gear or {}) do n = n + 1 end
+    local trees = NS.CLASS_TREES[r.cls] or {}
+    local tree = r.spec and trees[r.spec] and trees[r.spec][1] or "Auto spec"
+    return string.format("%s  ·  %s  ·  %s  ·  %d items", NS.CLASSLABEL[r.cls] or r.cls or "?", tree, r.goal and S.goalName(r.goal) or "-", n)
+  end
 
   function o.draw()
     local real, pc, act = NS.realClass(), NS.playerClass(), S.active()
-    lt:SetText(me)
-    local sp = NS.spec and NS.spec()
-    ls:SetText(string.upper("level " .. ((UnitLevel and UnitLevel("player")) or 60) .. " " .. (NS.CLASSLABEL[real] or real) ..
-      (sp and pc == real and ("  ·  " .. sp.name) or "")))
+    ls:SetText(string.upper(me .. "  ·  level " .. ((UnitLevel and UnitLevel("player")) or 60) .. " " .. (NS.CLASSLABEL[real] or real)))
     bMe:SetShown(pc ~= real or (act and act.char) and true or false)
     bNew:SetAlpha(pc == real and 1 or 0.45)
-    local mine = {}
-    for _, r in ipairs(S.chars()) do if r.cls == real then table.insert(mine, r) end end
-    for _, b in ipairs(o.rows[body] or {}) do b:Hide() end
+    local all = {}
+    for _, r in ipairs(S.chars()) do if r.cls == real then table.insert(all, r) end end
+    for _, r in ipairs(S.chars()) do if r.cls ~= real then table.insert(all, r) end end
+    for _, f in ipairs(o.rows) do f:Hide() end
+    o.line = {}
     local y = 0
-    for i, r in ipairs(mine) do
-      local b = row(body, i, RWW)
-      b.rec = r
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 4, -y)
-      b:SetLabel(r.name); b:SetOn(act == r)
-      b.sub:SetText(describe(r))
-      b:Show()
-      y = y + 38
+    for i, r in ipairs(all) do
+      local f = row(i)
+      f.rec = r
+      f:ClearAllPoints(); f:SetPoint("TOPLEFT", 4, -y)
+      f.n:SetText((act == r and "|cffffd35a" or "") .. r.name .. (act == r and "  ·  simming|r" or ""))
+      f.sub:SetText(describe(r))
+      f.b.Delete:SetLabel(o.armed == r.id and "|cffff6b7fSure?|r" or "Delete")
+      f.b.Sim:SetOn(act == r)
+      f:Show()
+      o.line[i] = r
+      y = y + 42
     end
     o.none = o.none or K.text(body, 11, C.mute)
     o.none:ClearAllPoints(); o.none:SetPoint("TOPLEFT", 6, -4); o.none:SetWidth(RWW); o.none:SetWordWrap(true)
-    o.none:SetText("No profiles yet. + New profile keeps your theory as one, and turning Sim on keeps a theory you changed by hand.")
-    o.none:SetShown(#mine == 0)
+    o.none:SetText("No profiles yet. + New profile keeps your theory as one; Import takes one someone shared.")
+    o.none:SetShown(#all == 0)
     body:SetHeight(math.max(10, y))
   end
   P.Refresh = o.draw

@@ -996,6 +996,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   -- A sub-menu you open and close with the arrow on Talents (saved; open by default). Open: every spec and New spec,
   -- on every page. Closed: just the spec you picked, so the sidebar still says whose gear you're planning.
   local rowsSide = {}
+  o.sideRows = rowsSide
   local SF = side and side.frame
   local SW = (side and side.w) or 195
   local function sideRow(i)

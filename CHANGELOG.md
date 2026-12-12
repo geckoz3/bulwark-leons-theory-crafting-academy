@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.61 (2026-12-12)
+- **Profile row on Character, above your sets.** A new top row picks who you're planning for: **you** (your own theory,
+  Sim off) or one of your profiles (it sims it). The list also has **+ New profile from my theory** and **Manage
+  profiles...**. The sets row under it is now labelled **GS** (gear sets).
+- **Profiles is now a management page.** Every profile and saved character in one list, yours first, then other
+  classes'. Each row has **Sim**, **Copy**, **Rename**, **Export** and **Delete** (click Delete twice: it asks "Sure?"
+  first). At the top: **+ New profile from my theory** and **Import**, which takes the text another profile's Export
+  gave (the same text Gear sets uses). Copies and imports are profiles too.
 ## 2.9.60 (2026-12-12)
 - **Profiles: "Back to my character" only when it does something.** It's now **Stop simming, back to Armageddon** and
   shows only while you're simming another class or one of your profiles. On your own character it's hidden, so it

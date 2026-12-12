@@ -741,7 +741,9 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
 -- rows, TY everything from the slot on. (2.9.24) The Spec row has a Custom row under it, so Weights moved down 24.
 -- (2.9.33) the Class and Characters rows moved to the Profiles page: Spec sits where Class was
-CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 88, 154, 132
+-- (2.9.61) every row 24 lower: the Profile row comes first, above the gear sets (GS)
+CH.TP = 24
+CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24 + CH.TP, 88 + CH.TP, 88 + CH.TP, 154 + CH.TP, 132 + CH.TP
 -- (2.9.29) a dropdown: a button showing what's picked, and a menu of rows under it. rows: {label, on, fn, rfn
 -- (right-click), sfn (Shift-right-click), tip, head (a grey label row), sep (a gap)}. One menu, shared.
 CH.menu = card(P1, 220, 30, C.card2)
@@ -811,7 +813,38 @@ CH.setRow = {btns = {}}
 NS.__setRow = CH.setRow
 do
   local R = CH.setRow
-  R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17); R.lab:SetText("SETS")
+  R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17 - CH.TP); R.lab:SetText("GS")
+  -- (2.9.61) the Profile row: you, or one of your profiles to sim; New and Manage in its list
+  R.plab = text(right, 10, C.mute); R.plab:SetPoint("TOPLEFT", 14, -17); R.plab:SetText("PROFILE")
+  R.pdrop = CH.dropButton(260); R.pdrop:SetPoint("TOPLEFT", 72, -12)
+  NS.__profDrop = R.pdrop
+  function R.profRows()
+    local S = NS.sim
+    local me = (UnitName and UnitName("player")) or "You"
+    local real, act = NS.realClass(), S.active()
+    local mine = act and act.char and act.cls == real and act or nil
+    local onMe = NS.playerClass() == real and not (act and act.char)
+    local rows = {{label = me .. "  |cff999999you, your own theory|r", on = onMe, fn = function()
+      if NS.setPlanClass then NS.setPlanClass(real) end
+      if S.on() then S.stop() end
+    end}}
+    for _, r in ipairs(S.chars()) do
+      if r.cls == real then
+        table.insert(rows, {label = r.name, on = (act == r), fn = function()
+          if not S.on() then S.start(true) end
+          S.useChar(r.id); CH.mode("plan")
+        end, tip = "Sim this profile. Profiles (Manage) copies, exports or deletes it."})
+      end
+    end
+    table.insert(rows, {sep = true})
+    table.insert(rows, {label = "+ New profile from my theory", fn = function()
+      if NS.playerClass() ~= real then NS.say("pick yourself first: profiles here are " .. me .. "'s."); return end
+      local r = S.saveProfile(); NS.say("kept your theory as " .. r.name .. ".")
+    end})
+    table.insert(rows, {label = "Manage profiles...", fn = function() NS.ui.open("profiles") end})
+    return rows, (mine and mine.name) or ((NS.playerClass() ~= real) and ((NS.CLASSLABEL[NS.playerClass()] or "") .. " (sim)") or me)
+  end
+  R.pdrop:SetScript("OnClick", function(self) CH.openMenu(self, (R.profRows()), 260) end)
   -- the Sim row: the toggle (your theory and Farm follow a sim, Best by your weights or a custom one you made by
   -- picking items), what it sims, and under it the custom sims' row
   R.X = 52
@@ -859,7 +892,7 @@ do
   R.cdrop:SetScript("OnLeave", hideTip)
   R.newSet = button(right, "+ New", 44, 20)
   R.newSet.t:SetFont(FONT, 10, "")
-  R.newSet:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -12)
+  R.newSet:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -12 - CH.TP)
   NS.__newSet = R.newSet
   function R.createSet(name)
     name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n]", "")
@@ -897,7 +930,7 @@ do
     GameTooltip:Show()
   end)
   R.sim:SetScript("OnLeave", hideTip)
-  R.none = text(right, 11, C.mute); R.none:SetPoint("TOPLEFT", R.X, -16); R.none:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+  R.none = text(right, 11, C.mute); R.none:SetPoint("TOPLEFT", R.X, -16 - CH.TP); R.none:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   R.none:SetJustifyH("LEFT"); R.none:SetWordWrap(false)
   -- the spec index (1-3) a set's name points to: "Prot" > Protection, "holy" > Holy; nil when none fits
   function R.guess(name)
@@ -1302,7 +1335,8 @@ do
         b:Show()
       end
     end
-    place(sets or {}, R.X, -12, 6, false)
+    place(sets or {}, R.X, -12 - CH.TP, 6, false)
+    R.pdrop:SetLabel(select(2, R.profRows()))
   end
   -- follow the sets you put on (the Equipment tab, a macro, another addon)
   R.ev = CreateFrame("Frame")
