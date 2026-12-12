@@ -575,7 +575,7 @@ groups, spec, prot, ret, s3, cur3, nnodes = r
 check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=17,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
 check("goals per spec: Protection has DPS, EHP, Threat, Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
-check("goals per spec: Retribution has its DPS goals and Custom", ret == "ret,retshock,custom", ret)
+check("goals per spec: Retribution has its DPS goals, and no 440 Defense (a tank goal, 2.9.37)", ret == "ret,retshock", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
 r = L.execute("""local NS = ...
 local function keys(sk) local t = {} for _, e in ipairs(NS.W.forSpec(sk)) do table.insert(t, e[1]) end return table.concat(t, ",") end
@@ -586,8 +586,9 @@ UnitClass = uc
 return keys("warrior_protection"), keys("priest_holy"), keys("hunter_marksmanship"), keys("druid_feralcombat"), wsk
 """, ns)
 check("goals by class and spec: Protection Warrior gets its own, not the Paladin's", r[0] == "warprot,avoid,warprotoff,custom", r[0])
-check("goals by class and spec: Holy Priest isn't given the Holy Paladin's", r[1] == "holyraid,holyst,smite,custom", r[1])
-check("goals by class and spec: a goal for a whole class shows in every tree", r[2] == "huntweave,huntturret,huntmelee,custom", r[2])
+check("goals by class and spec: Holy Priest isn't given the Holy Paladin's, nor 440 Defense", r[1] == "holyraid,holyst,smite", r[1])
+check("goals by class and spec: a goal for a whole class shows in every tree", r[2] == "huntweave,huntturret,huntmelee", r[2])
+check("2.9.37 goals: a Feral druid (Bear tanks) keeps 440 Defense; Holy Paladin doesn't get it", "custom" in r[3], r[3])
 check("goals by class and spec: the spec key is class_tree, like the spec id", r[4].startswith("warrior_"), r[4])
 
 # 4e2. specs: Primary and Secondary from the game, saved specs with their own talents and gear, ready to swap
