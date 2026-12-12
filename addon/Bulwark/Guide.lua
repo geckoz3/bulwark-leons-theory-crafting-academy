@@ -92,6 +92,15 @@ NS.GUIDE = {
   {"Dungeon sets", "Every other level 50 to 60 dungeon set.", {
     {"Checklist", "The same checklist as Tiered sets, for the rest."},
   }},
+  {"PvP sets", "Every PvP set, by quality. /lab pvp", {
+    {"Checklist", "Pieces, where they come from, prices and the game's set bonuses; owned pieces tick themselves."},
+  }},
+  {"Crafted sets", "Every crafted set, by profession. /lab crafted", {
+    {"Checklist", "The same checklist: pieces, who makes them, prices and set bonuses."},
+  }},
+  {"World sets", "Sets from world drops, quests, vendors and reputation. /lab world", {
+    {"Checklist", "The same checklist, for sets outside dungeons and raids."},
+  }},
   {"Raids", "Hyjal Summit, The Barrow Deeps and Onyxia's Lair, the three raids that opened December 9.", {
     {"How to get in", "Where each raid is and what unlocks it: open at 60, the Brooch of the Wardens door, or Onyxia's attunement chain for your faction."},
     {"Bosses and loot", "Every boss by wing with the loot seen in raid logs, marked Have and Plan. Hunt adds an item to Gear Hunter."},

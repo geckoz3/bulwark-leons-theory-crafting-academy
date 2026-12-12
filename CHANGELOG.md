@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.49 (2026-12-11)
+- **PvP sets, Crafted sets and World sets**: three new pages after Dungeon sets, like OneForAll's.
+  - **PvP sets**: every set with a PvP piece, by quality (Epic, Rare, Uncommon).
+  - **Crafted sets**: every crafted set, by profession (Blacksmithing, Tailoring, Leatherworking...).
+  - **World sets**: sets from world drops, quests, vendors and reputation, outside dungeons and raids.
+  - Each works like Dungeon sets: pick a class (yours to start), only the sets it wears or all of them, every piece
+    with where it comes from and its auction price, the game's own set bonus text, and a checklist that ticks pieces
+    you own. `/lab pvp`, `/lab crafted` and `/lab world` open them.
 ## 2.9.48 (2026-12-11)
 - **Fixed: What I wear on Talents didn't stay saved.** The active spec's gear was your theory, so Sim filling Best (or
   any change on Character) overwrote it. Now What I wear saves the spec's own gear apart from your theory, and Sim and
