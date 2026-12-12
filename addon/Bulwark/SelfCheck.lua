@@ -130,7 +130,7 @@ end)
 add("pages", "Every page opens", function()
   need(NS.ui, "no window")
   local n = 0
-  for _, t in ipairs({"char", "talents", "weights", "runs", "gear", "settings"}) do
+  for _, t in ipairs({"char", "talents", "weights", "runs", "settings"}) do
     local ok, err = pcall(NS.ui.open, t)
     if not ok then return "fail", t .. ": " .. tostring(err) end
     n = n + 1

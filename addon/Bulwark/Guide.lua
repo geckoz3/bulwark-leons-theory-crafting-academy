@@ -117,10 +117,6 @@ NS.GUIDE = {
     {"Per goal", "Each stat's raw sim value, how the weight is worked out, what the goal ships and whether they match."},
     {"Raw runs", "Under the class and spec they feed, closed until you click them: the goal's own first. Each with its settings, to sim yourself."},
   }},
-  {"Gear", "Your gear and your own sets.", {
-    {"Plan", "Equip your plan from your bags, or make what you wear your plan."},
-    {"My sets", "Build up to 8 sets from items you own. Equip one here or with /lab set name."},
-  }},
   {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
