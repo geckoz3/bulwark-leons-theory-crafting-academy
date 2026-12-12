@@ -3383,6 +3383,31 @@ check("2.9.57 preferred weights: right-click sets them for the spec, with a star
 check("2.9.57 preferred weights: pick others, leave and come back: the spec starts on its preferred weights", r[1] and r[2], str(r))
 check("2.9.57 preferred weights: right-click again clears them", r[4], str(r))
 
+# 2.9.58: Enchanting shows your planned enchants: each slot's icon is the planned enchant, marked on you or to get;
+# no Equipped / Theory and no Plan what I have on
+r = L.execute("""local NS = ...
+local DB = NS.DB()
+local keepE = {}
+for k, v in pairs(DB.ench) do keepE[k] = v end
+NS.ui.open("enchants")
+local o = NS.enchantPage
+o.mode = "plan"; o.sel = nil
+local head = NS.equippedKeys().head or DB.plan.head
+local list = NS.enchChoices("head", DB.plan.head or head, NS.W.current())
+DB.ench.head = list[1] and list[1].id
+o.draw()
+local b = o.slots.head
+local label = tostring(rawget(b.en, "text"))
+local total = tostring(rawget(o.total, "text"))
+local hidden = not o.bWear:IsShown() and not o.bTheory:IsShown() and not o.bCopy:IsShown()
+for k in pairs(DB.ench) do DB.ench[k] = nil end; for k, v in pairs(keepE) do DB.ench[k] = v end
+NS.ui.open("char")
+return list[1] ~= nil, label, total, hidden, type(NS.enchIcon(list[1] and list[1].e))
+""", ns)
+check("2.9.58 Enchanting: a planned enchant not on you reads gold (to get), by its name", r[0] and "ffd35a" in str(r[1]), str(r))
+check("2.9.58 Enchanting: totals count planned, on you and to get; no Equipped/Theory or Plan what I have on", "planned" in str(r[2]) and "to get" in str(r[2]) and r[3], str(r))
+check("2.9.58 Enchanting: each slot's icon is its enchant's", r[4] in ("number", "string"), str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
