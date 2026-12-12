@@ -594,7 +594,7 @@ return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(r
 groups, spec, prot, ret, s3, cur3, nnodes = r
 check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=17,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
-check("goals per spec: Protection has DPS, EHP, Threat, Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
+check("goals per spec: Protection has DPS, EHP, Prot (was Threat), Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
 check("goals per spec: Retribution has its DPS goals, and no 440 Defense (a tank goal, 2.9.37)", ret == "ret,retshock", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
 r = L.execute("""local NS = ...
@@ -1410,7 +1410,7 @@ choose("Healing"); out[#out + 1] = (NS.W.current()) .. "/" .. NS.weightsPage.sel
 return table.concat(out, "|")
 """, ns)
 r = r.split("|")
-check("BiS list: follows the goal, names no other addon", r[:6] == ["best for Threat", "best for DPS", "best for Avoid", "best for 440 Def", "best for DPS", "best for Holy Shock"], str(r[:6]))
+check("BiS list: follows the goal, names no other addon", r[:6] == ["best for Prot", "best for DPS", "best for Avoid", "best for 440 Def", "best for DPS", "best for Holy Shock"], str(r[:6]))
 check("Stat weights opens on your goal and follows it", r[6:10] == ["ehp", "holy", "threat", "avoid"], str(r[6:10]))
 check("Stat weights: Avoid is fixed, picking a goal there picks it on Character", r[10:13] == ["nil", "dungeon", "dungeon/holy"], str(r[10:13]))
 # the goal is a dropdown: your spec's goals first under one heading, then every class and spec under its own
@@ -1787,7 +1787,7 @@ return #errs, errs[1] or "", table.concat(picks, " | "), table.concat(cats, ", "
 """, ns)
 check("WoWSims data: every class's picker lays out with no button cut off or on top of another", r[0] == 0, str(r[1]))
 check("WoWSims data: the picker goes Overall, Class, then each spec with its goals",
-      r[2].startswith("Overall: 440 Def | Class: Warrior, Paladin") and "Protection: DPS (dungeon tanking), EHP, Threat" in r[2]
+      r[2].startswith("Overall: 440 Def | Class: Warrior, Paladin") and "Protection: DPS (dungeon tanking), EHP, Prot" in r[2]
       and "Retribution: DPS (Unsealed Wrath), Holy Shock" in r[2] and "Holy: Healing, Shock" in r[2], r[2])
 check("WoWSims data: stat rows under Attributes, Attack, Spell power... headers",
       r[3].startswith("Attributes, Attack, Spell power, Hit, crit and haste, Defense"), r[3])
