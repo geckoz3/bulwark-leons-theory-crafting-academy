@@ -670,7 +670,8 @@ for _, f in ipairs(__frames) do
   local t, sc = rawget(f, "t"), rawget(f, "scripts")
   if type(t) == "table" and rawget(t, "text") == "Prot" and sc and sc.OnClick then sc.OnClick(f) end
 end
-out.fromSet = DB.plan.oh == "12602" and DB.plan.head == "16727"
+local shown = NS.specShownGear(NS.selectedSpec())  -- 2.9.48: into the spec's own saved gear, not the theory
+out.fromSet = shown.oh == "12602" and shown.head == "16727"
 -- deleting the saved spec hands the plan back to your active spec
 NS.deleteSpec(rec.id)
 out.afterDelete = NS.selectedSpecId()
@@ -3189,6 +3190,34 @@ NS.DB().cfg.rankRaid = true; local on = raidIn(); NS.DB().cfg.rankRaid = nil
 local back = raidIn()
 return off, on, back""", ns)
 check("2.9.46 Rank raid loot: off leaves raid drops out; on ranks them", r[0] == 0 and r[1] > 0 and r[2] == 0, str(r))
+
+# 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
+r = L.execute("""local NS = ...
+local DB, S = NS.DB(), NS.sim
+local say = NS.say; NS.say = function() end
+S.stop(); NS.setPlanClass(NS.realClass())
+DB.cfg.setLinks = {Prot = {spec = false}}  -- no set linked to the spec, as in your saved data
+NS.ui.open("talents")
+local e = NS.selectedSpec()
+local worn = NS.equippedKeys()
+local bWorn
+for _, f in ipairs(__frames) do
+  local t, sc = rawget(f, "t"), rawget(f, "scripts")
+  if type(t) == "table" and rawget(t, "text") == "What I wear" and sc and sc.OnClick then bWorn = f end
+end
+bWorn.scripts.OnClick(bWorn)
+-- Sim on: Best fills your theory
+S.start(true); DB.cfg.simBestOf = nil; NS.refreshAll()
+local gear, set, kept = NS.specShownGear(NS.selectedSpec())
+local same = kept == true
+for k, v in pairs(worn) do if gear[k] ~= v then same = false end end
+local theoryMoved = false
+for k, v in pairs(DB.plan) do if worn[k] ~= v then theoryMoved = true end end
+S.stop(); DB.cfg.setLinks = nil; DB.specKept = nil; NS.say = say
+NS.ui.refresh()
+return same, theoryMoved
+""", ns)
+check("2.9.48 Talents: What I wear is saved for the spec, and Sim filling Best doesn't overwrite it", r[0] and r[1], str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

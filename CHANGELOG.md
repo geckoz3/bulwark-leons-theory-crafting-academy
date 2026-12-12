@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.48 (2026-12-11)
+- **Fixed: What I wear on Talents didn't stay saved.** The active spec's gear was your theory, so Sim filling Best (or
+  any change on Character) overwrote it. Now What I wear saves the spec's own gear apart from your theory, and Sim and
+  theory edits leave it alone. The heading says which you're looking at: your linked set, "saved (What I wear)", or
+  "your theory". The Gear set menu's **My theory** row forgets the saved gear. Filling from a set saves there too.
 ## 2.9.47 (2026-12-11)
 - **One "If you wear it" list in item tooltips.** The stat changes and the tank numbers were two lists saying the same
   thing. Now there's one, with each change once: your real Defense (and how far from crit immune), avoidance, health,
