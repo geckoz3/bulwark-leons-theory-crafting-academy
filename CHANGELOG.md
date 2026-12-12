@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.40 (2026-12-11)
+- **Sim** is a new page under Profiles: every class with its Sim button, yours included, and the characters saved for
+  each. Save the sim as a character from the bottom. Your profiles show under your own class there too. `/lab classes`
+  opens it.
+- **Profiles** is only your character and its profiles now, across the whole page, with Back to my character and
+  + New profile from my theory side by side.
 ## 2.9.39 (2026-12-11)
 - **Fixed: Best for every slot on Enchanting changes only enchants.** It switched the page to Theory, which showed your
   theory gear instead of what you wear, and while simming Best it turned your sim into a new custom one. Now the view

@@ -220,49 +220,10 @@ end
 -- Your character and its profiles (saved theories, named after your character: "Armageddon 1"), then the other classes,
 -- each with the characters you saved for it. Click a profile or a class to sim it (Sim turns on); right-click renames,
 -- Shift-right-click deletes. Character's Sim and Custom rows work on whatever is picked here.
-function NS.makeProfilesPage(K, P, W0, H0)
+-- (2.9.40) a profile row and its line, shared by Profiles and Sim: name, its spec and goal and how many items, lit when
+-- in use. Click sims it, right-click renames, Shift-right-click deletes.
+local function profileRows(K, o)
   local C, S = K.C, NS.sim
-  local o = {rows = {}, cls = {}}
-  local LW = math.floor((W0 - 14) * 0.5)
-  local RW = W0 - LW - 14
-  local left = K.card(P, LW, H0, C.card)
-  left:SetPoint("TOPLEFT")
-  local right = K.card(P, RW, H0, C.card)
-  right:SetPoint("TOPLEFT", LW + 14, 0)
-  local me = (UnitName and UnitName("player")) or "You"
-  local lt = K.text(left, 22, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14)
-  local ls = K.text(left, 10, C.mute); ls:SetPoint("TOPLEFT", lt, "BOTTOMLEFT", 1, -2)
-  local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -62); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Your character, then its profiles: theories you kept, named after you. Click one to sim it; right-click renames, Shift-right-click deletes.")
-  local bMe = K.button(left, "Back to my character", LW - 32, 26, true); bMe:SetPoint("TOPLEFT", 16, -100)
-  bMe:SetScript("OnClick", function()
-    if NS.setPlanClass then NS.setPlanClass(NS.realClass()) end
-    S.stop()
-  end)
-  local bNew = K.button(left, "+ New profile from my theory", LW - 32, 24); bNew:SetPoint("BOTTOMLEFT", 16, 14)
-  bNew:SetScript("OnClick", function()
-    if NS.playerClass() ~= NS.realClass() then NS.say("pick your own character first: profiles here are " .. me .. "'s."); return end
-    local r = S.saveProfile()
-    NS.say("kept your theory as " .. r.name .. ". Right-click it to rename it.")
-  end)
-  o.bMe, o.bNew = bMe, bNew
-  local list, body = K.scroller(left, LW - 24, H0 - 180)
-  list:SetPoint("TOPLEFT", 12, -136)
-
-  local rt = K.text(right, 22, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 16, -14); rt:SetText("Other classes")
-  local rn = K.text(right, 11, C.mute); rn:SetPoint("TOPLEFT", 16, -46); rn:SetWidth(RW - 32); rn:SetWordWrap(true)
-  rn:SetText("Sim any class: its specs, goals, the gear it can wear and its best. Each keeps its own theory. Save one as a character to come back to it.")
-  local rlist, rbody = K.scroller(right, RW - 24, H0 - 136)
-  rlist:SetPoint("TOPLEFT", 12, -88)
-  local bSave = K.button(right, "Save the sim as a character", RW - 32, 24, true); bSave:SetPoint("BOTTOMLEFT", 16, 14)
-  bSave:SetScript("OnClick", function()
-    if not S.on() then NS.say("Sim a class first (its Sim button), then save it."); return end
-    local r = S.saveChar()
-    if r then S.askRename(r.id) end
-  end)
-  o.bSave = bSave
-
-  -- a profile row: name, its spec and goal and how many items, lit when in use
   local function row(parent, i, w)
     local pool = o.rows[parent] or {}
     o.rows[parent] = pool
@@ -307,12 +268,97 @@ function NS.makeProfilesPage(K, P, W0, H0)
     local tree = r.spec and trees[r.spec] and trees[r.spec][1] or "Auto spec"
     return string.format("%s  ·  %s  ·  %d items", tree, r.goal and S.goalName(r.goal) or "-", n)
   end
-  -- a class row on the right: icon, name, Sim, and its saved characters under it
+  return row, describe
+end
+
+-- (2.9.33, 2.9.40) Profiles: your character and its profiles only; every class to sim is on the Sim page
+function NS.makeProfilesPage(K, P, W0, H0)
+  local C, S = K.C, NS.sim
+  local o = {rows = {}}
+  local row, describe = profileRows(K, o)
+  local LW = W0
+  local left = K.card(P, LW, H0, C.card)
+  left:SetPoint("TOPLEFT")
+  local me = (UnitName and UnitName("player")) or "You"
+  local lt = K.text(left, 22, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14)
+  local ls = K.text(left, 10, C.mute); ls:SetPoint("TOPLEFT", lt, "BOTTOMLEFT", 1, -2)
+  local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -62); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
+  ln:SetText("Your character, then its profiles: theories you kept, named after you. Click one to sim it; right-click renames, Shift-right-click deletes. Other classes are on the Sim page.")
+  local bMe = K.button(left, "Back to my character", 220, 26, true); bMe:SetPoint("TOPLEFT", 16, -100)
+  bMe:SetScript("OnClick", function()
+    if NS.setPlanClass then NS.setPlanClass(NS.realClass()) end
+    S.stop()
+  end)
+  local bNew = K.button(left, "+ New profile from my theory", 220, 26); bNew:SetPoint("LEFT", bMe, "RIGHT", 8, 0)
+  bNew:SetScript("OnClick", function()
+    if NS.playerClass() ~= NS.realClass() then NS.say("pick your own character first: profiles here are " .. me .. "'s."); return end
+    local r = S.saveProfile()
+    NS.say("kept your theory as " .. r.name .. ". Right-click it to rename it.")
+  end)
+  o.bMe, o.bNew = bMe, bNew
+  local list, body = K.scroller(left, LW - 24, H0 - 152)
+  list:SetPoint("TOPLEFT", 12, -140)
+  local RWW = math.min(560, LW - 40)
+
+  function o.draw()
+    local real, pc, act = NS.realClass(), NS.playerClass(), S.active()
+    lt:SetText(me)
+    local sp = NS.spec and NS.spec()
+    ls:SetText(string.upper("level " .. ((UnitLevel and UnitLevel("player")) or 60) .. " " .. (NS.CLASSLABEL[real] or real) ..
+      (sp and pc == real and ("  ·  " .. sp.name) or "")))
+    bMe:SetOn(pc == real and not (act and act.char))
+    bNew:SetAlpha(pc == real and 1 or 0.45)
+    local mine = {}
+    for _, r in ipairs(S.chars()) do if r.cls == real then table.insert(mine, r) end end
+    for _, b in ipairs(o.rows[body] or {}) do b:Hide() end
+    local y = 0
+    for i, r in ipairs(mine) do
+      local b = row(body, i, RWW)
+      b.rec = r
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 4, -y)
+      b:SetLabel(r.name); b:SetOn(act == r)
+      b.sub:SetText(describe(r))
+      b:Show()
+      y = y + 38
+    end
+    o.none = o.none or K.text(body, 11, C.mute)
+    o.none:ClearAllPoints(); o.none:SetPoint("TOPLEFT", 6, -4); o.none:SetWidth(RWW); o.none:SetWordWrap(true)
+    o.none:SetText("No profiles yet. + New profile keeps your theory as one, and turning Sim on keeps a theory you changed by hand.")
+    o.none:SetShown(#mine == 0)
+    body:SetHeight(math.max(10, y))
+  end
+  P.Refresh = o.draw
+  o.draw()
+  NS.__profiles = o
+end
+
+-- (2.9.40) Sim: every class, yours included, each with a Sim button and the characters saved for it (your own class's
+-- are your profiles, the same ones Profiles lists)
+function NS.makeSimPage(K, P, W0, H0)
+  local C, S = K.C, NS.sim
+  local o = {rows = {}, cls = {}}
+  local row, describe = profileRows(K, o)
+  local RW = W0
+  local right = K.card(P, RW, H0, C.card)
+  right:SetPoint("TOPLEFT")
+  local rt = K.text(right, 22, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 16, -14); rt:SetText("Sim")
+  local rn = K.text(right, 11, C.mute); rn:SetPoint("TOPLEFT", 16, -46); rn:SetWidth(RW - 32); rn:SetWordWrap(true)
+  rn:SetText("Sim any class, yours too: its specs, goals, the gear it can wear and its best. Each keeps its own theory. Save one as a character to come back to it.")
+  local rlist, rbody = K.scroller(right, RW - 24, H0 - 136)
+  rlist:SetPoint("TOPLEFT", 12, -88)
+  local bSave = K.button(right, "Save the sim as a character", 300, 24, true); bSave:SetPoint("BOTTOMLEFT", 16, 14)
+  bSave:SetScript("OnClick", function()
+    if not S.on() then NS.say("Sim a class first (its Sim button), then save it."); return end
+    local r = S.saveChar()
+    if r then S.askRename(r.id) end
+  end)
+  o.bSave = bSave
+  local CW = math.min(560, RW - 40)
   local function classRow(i)
     local c = o.cls[i]
     if c then return c end
     c = CreateFrame("Frame", nil, rbody)
-    c:SetSize(RW - 40, 30)
+    c:SetSize(CW, 30)
     c.ic = c:CreateTexture(nil, "ARTWORK"); c.ic:SetSize(22, 22); c.ic:SetPoint("TOPLEFT", 4, -4)
     c.t = K.text(c, 13, C.text); c.t:SetPoint("LEFT", c.ic, "RIGHT", 8, 0)
     c.sim = K.button(c, "Sim", 60, 22); c.sim:SetPoint("TOPRIGHT", 0, -4)
@@ -327,58 +373,31 @@ function NS.makeProfilesPage(K, P, W0, H0)
 
   function o.draw()
     local real, pc, act = NS.realClass(), NS.playerClass(), S.active()
-    lt:SetText(me)
-    local sp = NS.spec and NS.spec()
-    ls:SetText(string.upper("level " .. ((UnitLevel and UnitLevel("player")) or 60) .. " " .. (NS.CLASSLABEL[real] or real) ..
-      (sp and pc == real and ("  ·  " .. sp.name) or "")))
-    bMe:SetOn(pc == real and not (act and act.char))
-    bNew:SetAlpha(pc == real and 1 or 0.45)
-    -- your profiles
-    local mine, others = {}, {}
-    for _, r in ipairs(S.chars()) do
-      if r.cls == real then table.insert(mine, r) else others[r.cls] = others[r.cls] or {}; table.insert(others[r.cls], r) end
-    end
-    for _, b in ipairs(o.rows[body] or {}) do b:Hide() end
-    local y = 0
-    for i, r in ipairs(mine) do
-      local b = row(body, i, LW - 40)
-      b.rec = r
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 4, -y)
-      b:SetLabel(r.name); b:SetOn(act == r)
-      b.sub:SetText(describe(r))
-      b:Show()
-      y = y + 38
-    end
-    o.none = o.none or K.text(body, 11, C.mute)
-    o.none:ClearAllPoints(); o.none:SetPoint("TOPLEFT", 6, -4); o.none:SetWidth(LW - 50); o.none:SetWordWrap(true)
-    o.none:SetText("No profiles yet. + New profile keeps your theory as one, and turning Sim on keeps a theory you changed by hand.")
-    o.none:SetShown(#mine == 0)
-    body:SetHeight(math.max(10, y))
-    -- the other classes
+    local by = {}
+    for _, r in ipairs(S.chars()) do by[r.cls] = by[r.cls] or {}; table.insert(by[r.cls], r) end
     for _, c in ipairs(o.cls) do c:Hide() end
     for _, b in ipairs(o.rows[rbody] or {}) do b:Hide() end
     local ry, k, ri = 0, 0, 0
     for _, cls in ipairs(NS.CLASSORDER) do
-      if cls ~= real then
-        k = k + 1
-        local c = classRow(k)
-        c.clsKey = cls
-        local tc = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[cls]
-        if tc then c.ic:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"); c.ic:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) end
-        c.t:SetText((NS.CLASSLABEL[cls] or cls) .. (pc == cls and ("  |cffffd35asimming|r") or ""))
-        c.sim:SetOn(pc == cls)
-        c:ClearAllPoints(); c:SetPoint("TOPLEFT", 4, -ry); c:Show()
-        ry = ry + 32
-        for _, r in ipairs(others[cls] or {}) do
-          ri = ri + 1
-          local b = row(rbody, ri, RW - 70)
-          b.rec = r
-          b:ClearAllPoints(); b:SetPoint("TOPLEFT", 34, -ry)
-          b:SetLabel(r.name); b:SetOn(act == r)
-          b.sub:SetText(describe(r))
-          b:Show()
-          ry = ry + 38
-        end
+      k = k + 1
+      local c = classRow(k)
+      c.clsKey = cls
+      local tc = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[cls]
+      if tc then c.ic:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"); c.ic:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) end
+      local simming = S.on() and pc == cls
+      c.t:SetText((NS.CLASSLABEL[cls] or cls) .. (cls == real and "  |cff999999your class|r" or "") .. (simming and ("  |cffffd35asimming|r") or ""))
+      c.sim:SetOn(simming)
+      c:ClearAllPoints(); c:SetPoint("TOPLEFT", 4, -ry); c:Show()
+      ry = ry + 32
+      for _, r in ipairs(by[cls] or {}) do
+        ri = ri + 1
+        local b = row(rbody, ri, CW - 30)
+        b.rec = r
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 34, -ry)
+        b:SetLabel(r.name); b:SetOn(act == r)
+        b.sub:SetText(describe(r))
+        b:Show()
+        ry = ry + 38
       end
     end
     rbody:SetHeight(math.max(10, ry))
@@ -387,5 +406,5 @@ function NS.makeProfilesPage(K, P, W0, H0)
   end
   P.Refresh = o.draw
   o.draw()
-  NS.__profiles = o
+  NS.__simPage = o
 end

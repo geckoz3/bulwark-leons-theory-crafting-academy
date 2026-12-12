@@ -1349,7 +1349,7 @@ return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
 check("sidebar: the dungeon pages sit together after Gear Hunter", _sb[_sb.index("Gear Hunter"):_sb.index("Gear Hunter") + 6] == ["Gear Hunter", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Profiles, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.33)", _sb[:7] == ["Character", "Profiles", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
+check("sidebar: Theory Crafter is Character, Profiles, Sim, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.40)", _sb[:8] == ["Character", "Profiles", "Sim", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2828,24 +2828,29 @@ local say = NS.say; NS.say = function() end
 local ob = NS.openBox; NS.openBox = function() end
 DB.sims = {}
 S.stop(); NS.setPlanClass(NS.realClass())
-NS.ui.open("profiles")
-local o = NS.__profiles
-o.draw()
+NS.ui.open("simclasses")
+local sp = NS.__simPage
+sp.draw()
 local out = {}
--- the left side is named after your character
-out[#out + 1] = tostring(#o.cls == 8)
+-- 2.9.40: Sim lists every class, yours included
+local mine9 = false
+for _, c in ipairs(sp.cls) do if c.clsKey == NS.realClass() then mine9 = true end end
+out[#out + 1] = tostring(#sp.cls == 9 and mine9)
 -- Sim a Mage from its row: Sim turns on, the Mage's theory shows
 local mageRow
-for _, c in ipairs(o.cls) do if c.clsKey == "MAGE" then mageRow = c end end
+for _, c in ipairs(sp.cls) do if c.clsKey == "MAGE" then mageRow = c end end
 mageRow.sim:GetScript("OnClick")(mageRow.sim)
 out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.on())
 -- save it from the page: a Mage character, listed under Mage
-o.bSave:GetScript("OnClick")(o.bSave)
+sp.bSave:GetScript("OnClick")(sp.bSave)
 local m = S.chars()[#S.chars()]
-o.draw()
+sp.draw()
 local listed = false
-for _, pool in pairs(o.rows) do for _, b in ipairs(pool) do if b:IsShown() and b.rec == m then listed = true end end end
+for _, pool in pairs(sp.rows) do for _, b in ipairs(pool) do if b:IsShown() and b.rec == m then listed = true end end end
 out[#out + 1] = tostring(m.name == "Mage 1") .. "/" .. tostring(listed)
+NS.ui.open("profiles")
+local o = NS.__profiles
+o.draw()
 -- back to my character: your class, Sim off
 o.bMe:GetScript("OnClick")(o.bMe)
 out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.on())
@@ -2859,6 +2864,15 @@ local row
 for _, b in pairs(o.rows) do for _, x in ipairs(b) do if x:IsShown() and x.rec == p then row = x end end end
 row:GetScript("OnClick")(row, "LeftButton")
 out[#out + 1] = tostring(S.active() == p) .. "/" .. tostring(NS.ui.getMode())
+-- 2.9.40: Profiles lists only your profiles; Sim lists them again under your class
+o.draw(); sp.draw()
+local onlyMine, mageHere, dup = true, false, false
+for _, pool in pairs(o.rows) do for _, b in ipairs(pool) do if b:IsShown() then
+  if b.rec.cls ~= NS.realClass() then onlyMine = false end
+  if b.rec == m then mageHere = true end
+end end end
+for _, pool in pairs(sp.rows) do for _, b in ipairs(pool) do if b:IsShown() and b.rec == p then dup = true end end end
+out[#out + 1] = tostring(onlyMine and not mageHere and dup)
 -- the Character page no longer has the Class or Characters rows
 NS.ui.open("char"); NS.ui.refresh()
 local gone = not NS.__classMine:IsShown() and not NS.__charSave:IsShown()
@@ -2870,13 +2884,14 @@ NS.ui.refresh()
 return table.concat(out, "|")
 """, ns)
 r = str(r).split("|")
-check("2.9.33 profiles: the other eight classes each have a row", r[0] == "true", str(r))
+check("2.9.40 Sim page: every class has a row, yours included", r[0] == "true", str(r))
 check("2.9.33 profiles: Sim on a class row turns Sim on and sims that class", r[1] == "MAGE/true", str(r))
 check("2.9.33 profiles: a saved Mage is named Mage 1 and listed under Mage", r[2] == "true/true", str(r))
 check("2.9.33 profiles: Back to my character returns to your class with Sim off", r[3] == "PALADIN/false", str(r))
 check("2.9.33 profiles: + New profile keeps your theory, named after your character", r[4] == "true/false", str(r))
 check("2.9.33 profiles: clicking a profile sims it and shows Theory", r[5] == "true/plan", str(r))
-check("2.9.33 profiles: Character no longer has the Class and Characters rows", r[6] == "true", str(r))
+check("2.9.40 profiles: Profiles lists only your profiles; the Sim page lists them under your class too", r[6] == "true", str(r))
+check("2.9.33 profiles: Character no longer has the Class and Characters rows", r[7] == "true", str(r))
 
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New
