@@ -3399,14 +3399,23 @@ o.draw()
 local b = o.slots.head
 local label = tostring(rawget(b.en, "text"))
 local total = tostring(rawget(o.total, "text"))
-local hidden = not o.bWear:IsShown() and not o.bTheory:IsShown() and not o.bCopy:IsShown()
+local hidden = not o.bCopy:IsShown()
 for k in pairs(DB.ench) do DB.ench[k] = nil end; for k, v in pairs(keepE) do DB.ench[k] = v end
 NS.ui.open("char")
 return list[1] ~= nil, label, total, hidden, type(NS.enchIcon(list[1] and list[1].e))
 """, ns)
 check("2.9.58 Enchanting: a planned enchant not on you reads gold (to get), by its name", r[0] and "ffd35a" in str(r[1]), str(r))
-check("2.9.58 Enchanting: totals count planned, on you and to get; no Equipped/Theory or Plan what I have on", "planned" in str(r[2]) and "to get" in str(r[2]) and r[3], str(r))
+check("2.9.58 Enchanting: Planned's totals count planned, on you and to get; no Plan what I have on", "planned" in str(r[2]) and "to get" in str(r[2]) and r[3], str(r))
 check("2.9.58 Enchanting: each slot's icon is its enchant's", r[4] in ("number", "string"), str(r))
+
+# 2.9.59: Enchanting opens on what you have on (On you), with enchant icons; Planned is the other view
+r = L.execute("""local NS = ...
+local fresh = {}
+local opened = NS.enchantPage.mode
+local wl, tl = tostring(rawget(NS.enchantPage.bWear.t, "text")), tostring(rawget(NS.enchantPage.bTheory.t, "text"))
+return opened, wl, tl
+""", ns)
+check("2.9.59 Enchanting: buttons read On you and Planned", r[1] == "On you" and r[2] == "Planned", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

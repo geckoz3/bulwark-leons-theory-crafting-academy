@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.59 (2026-12-12)
+- **Enchanting opens on what you have on.** **On you** shows each slot's current enchant by its icon (an empty slot
+  where there's none), marked green for the best, gold where a better one fits, red for none. **Planned** shows your
+  plan, marked green when it's on you, gold while it's still to get. Enchant icons in both; no gear icons.
 ## 2.9.58 (2026-12-12)
 - **Enchanting is about enchants.** Each slot around the model now shows its planned enchant's icon, not the gear. Its
   mark and name say where it stands: **green** when it's on you, **gold** while it's still to get, **red** where
