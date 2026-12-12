@@ -655,12 +655,27 @@ function W.defaults(g)
 end
 -- the goals your spec shows, in order: {key, label}. A goal's spec is a class and tree ("warrior_protection"), a class
 -- alone ("hunter": all three trees) or "any"; Avoid follows a goal marked avoidAfter, Custom (any) comes last
+-- (2.9.37) a spec's role from its tree ("paladin_protection": tank); a Feral druid tanks as a Bear too
+function W.specRoles(specKey)
+  local cls, key = (specKey or ""):match("^(%a+)_(%a+)$")
+  local roles = {}
+  for _, tr in ipairs((cls and NS.CLASS_TREES and NS.CLASS_TREES[cls:upper()]) or {}) do
+    if tr[1]:lower():gsub("[^%a]", "") == key then roles[tr[2]] = true end
+  end
+  if cls == "druid" and key == "feralcombat" then roles.tank = true end
+  return roles, cls ~= nil
+end
 function W.forSpec(specKey)
   local out, last = {}, {}
   local cls = specKey and specKey:match("^(%a+)_") or specKey
+  local roles, known = W.specRoles(specKey)
   for _, k in ipairs(W.ORDER) do
     local G = D.goals[k]
-    if G and (G.spec == specKey or G.spec == cls or G.spec == "any" or not G.spec) then
+    -- a goal for every spec ("any") that's a tank goal (440 Defense) shows only on a spec that tanks, as WoWSims
+    -- files tank weights only under tank specs
+    local fits = G and (G.spec == specKey or G.spec == cls or G.spec == "any" or not G.spec)
+    if fits and G.spec == "any" and G.role == "tank" and known and not roles.tank then fits = false end
+    if fits then
       table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
       if G.avoidAfter then table.insert(out, {"avoid", "Avoid"}) end
     end

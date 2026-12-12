@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.37 (2026-12-11)
+- **440 Def shows only on tank specs:** Protection Paladin, Protection Warrior and Feral Druid (Bear). It was on every
+  spec's Weights row, Holy and Retribution included. Every other goal already sits under the spec WoWSims Forever sims
+  or ships weights for, so each spec's Weights now lists only its own goals.
 ## 2.9.36 (2026-12-11)
 - **Fixed:** a gear set's random-suffix pieces (Emerald Helm of Holy Wrath and the like) were missing from Talents'
   Gear for this spec, Shift-click planning and loot comparisons, so your Holy set showed empty slots. The game's
