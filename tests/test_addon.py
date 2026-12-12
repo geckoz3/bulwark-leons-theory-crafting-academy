@@ -2987,6 +2987,20 @@ r = str(r).split("|")
 check("2.9.61 Character: the Profile drop-down lists you, your profiles, New and Manage; picking one sims it", r[0] == "true", str(r))
 check("2.9.61 Character: the sets row is labelled GS", r[1] == "true", str(r))
 
+# 2.9.62 a spec made away from Talents (Character's Custom + New) shows in the sidebar at once
+r = L.execute("""local NS = ...
+local out = {}
+-- New spec (Character's Custom + New does this): the sidebar lists it without opening Talents
+NS.ui.open("char")
+local rec = NS.newSpec()
+local listed = false
+for _, b in ipairs(NS.talentsPage.sideRows or {}) do if b:IsShown() and b.e and b.e.id == rec.id then listed = true end end
+out[#out + 1] = tostring(listed)
+NS.deleteSpec(rec.id)
+return table.concat(out, "|")
+""", ns)
+check("2.9.62 sidebar: a new spec made on Character shows under Talents at once", str(r) == "true", str(r))
+
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New
 r = L.execute("""local NS = ...

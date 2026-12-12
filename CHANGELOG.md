@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.62 (2026-12-12)
+- **Fix: a new spec shows under Talents in the sidebar straight away.** A spec made from Character's Custom list
+  (+ New) only appeared in the sidebar's spec list after you clicked Talents. The list now updates the moment the spec
+  is made, picked or deleted, from any page.
 ## 2.9.61 (2026-12-12)
 - **Profile row on Character, above your sets.** A new top row picks who you're planning for: **you** (your own theory,
   Sim off) or one of your profiles (it sims it). The list also has **+ New profile from my theory** and **Manage
