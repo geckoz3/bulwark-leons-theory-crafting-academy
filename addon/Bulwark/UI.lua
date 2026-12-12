@@ -2132,8 +2132,11 @@ do
   function pr:Refresh() rs.draw() end
   NS.simsData = rs
 end
-local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
+-- (2.9.34) Gear sits under Settings, indented, as one of its parts
+local P4 = addPage("gear", "Gear", "Interface\\Icons\\INV_Chest_Plate04")
+navs.gear.icon:ClearAllPoints(); navs.gear.icon:SetPoint("LEFT", 34, 0); navs.gear.icon:SetSize(20, 20)
+navs.gear.t:SetFont(FONT, 12, "")
 navLayout()
 -- the subtitle names the sidebar's headers, in their order
 sub:SetText(NS.brandSub())
@@ -2145,7 +2148,7 @@ local function section(x, ttl, note, page)
   local n = text(c, 11, C.mute); n:SetPoint("TOPLEFT", 16, -42); n:SetWidth(CW - 32); n:SetWordWrap(true); n:SetText(note)
   return c
 end
-local c2 = section(0, "Gear", "Put your plan on, or make what you're wearing the new plan.")
+local c2 = section(0, "Gear", "Put on your plan, or make what you wear your plan.")
 local bEq = button(c2, "Equip my plan from my bags", CW - 32, 28, true)
 bEq:SetPoint("TOPLEFT", 16, -110)
 bEq:SetScript("OnClick", function() NS.equipPlan() end)
@@ -2166,7 +2169,7 @@ if NS.buildMySets then pcall(NS.buildMySets, P4, kit, CW, MH) end
 local gearNote = text(c2, 11, C.mute)
 gearNote:SetPoint("TOPLEFT", 16, -200); gearNote:SetWidth(CW - 32); gearNote:SetWordWrap(true)
 
-local c3 = section(0, "Settings", "How Leon's Academy works out your numbers, and what it shows.", P5)
+local c3 = section(0, "General", "What shows, and the boss your numbers are measured against.", P5)
 local function toggle(parent, y, txt, get, set)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(CW - 32, 22)
@@ -2199,42 +2202,41 @@ end
 local cfg = function() return NS.DB().cfg end
 local upd = {
   seg(c3, -96, "Boss level", {{62, "62"}, {63, "63"}}, function() return cfg().boss end, function(v) cfg().boss = v end),
-  seg(c3, -128, "Precision", {{0, "0"}, {1, "1"}, {2, "2"}, {3, "3"}}, function() return cfg().prec end, function(v) cfg().prec = v end),
 }
 local tg = {
-  toggle(c3, -172, "Leon's Academy lines in item tooltips", function() return cfg().tips end, function(v) cfg().tips = v end),
-  toggle(c3, -200, "Small Defense panel on screen", function() return cfg().panel end, function(v) cfg().panel = v; NS.refreshPanel() end),
-  toggle(c3, -228, "Minimap button", function() return cfg().minimap ~= false end, function(v) cfg().minimap = v; NS.ui.minimap() end),
-  toggle(c3, -256, "Compare items with what you wear", function() return cfg().cmp end, function(v) cfg().cmp = v end),
-  toggle(c3, -284, "Stat sheet in the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
-  toggle(c3, -312, "...in place of the game's stats (off: beside it)", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
+  toggle(c3, -140, "Item tooltips", function() return cfg().tips end, function(v) cfg().tips = v end),
+  toggle(c3, -168, "Defense panel on screen", function() return cfg().panel end, function(v) cfg().panel = v; NS.refreshPanel() end),
+  toggle(c3, -196, "Minimap button", function() return cfg().minimap ~= false end, function(v) cfg().minimap = v; NS.ui.minimap() end),
+  toggle(c3, -224, "Tank numbers in tooltips", function() return cfg().cmp end, function(v) cfg().cmp = v end),
+  toggle(c3, -252, "Stats on the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
+  toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
 }
 -- a second Settings card: what the rankings and marks consider
-local c4 = section(CW + 14, "Items", "Which items Leon's Academy ranks and marks.", P5)
+local c4 = section(CW + 14, "Items", "What gets ranked and marked.", P5)
 NS.settingsCard2 = c4
-table.insert(tg, toggle(c4, -110, "Rank green and low-level items", function() return cfg().rankAll end, function(v) cfg().rankAll = v end))
+table.insert(tg, toggle(c4, -110, "Rank greens and low-level gear", function() return cfg().rankAll end, function(v) cfg().rankAll = v end))
 local rn = text(c4, 10, C.mute); rn:SetPoint("TOPLEFT", 16, -136); rn:SetWidth(CW - 32); rn:SetWordWrap(true)
-rn:SetText("Every item is in Leon's Academy's data, all levels and qualities. Rankings, top picks and the BiS list leave out green and below-50 gear unless this is on: random world-drop greens would crowd out what you can farm.")
-table.insert(tg, toggle(c4, -206, "Upgrade marks on items", function() return cfg().marks ~= false end, function(v) cfg().marks = v; if NS.extras then NS.extras.clearMarks() end end))
+rn:SetText("Off: rankings skip greens and gear below level 50, so random drops don't crowd out what you can farm.")
+table.insert(tg, toggle(c4, -206, "Upgrade arrows on items", function() return cfg().marks ~= false end, function(v) cfg().marks = v; if NS.extras then NS.extras.clearMarks() end end))
 local mn = text(c4, 10, C.mute); mn:SetPoint("TOPLEFT", 16, -232); mn:SetWidth(CW - 32); mn:SetWordWrap(true)
-mn:SetText("A gold star on items in your plan and a green arrow on items that beat what you wear for your goal: in your bags (the game's and bag addons built on its item buttons), the loot roll window and quest rewards.")
+mn:SetText("A star on items in your plan, an arrow on upgrades: in bags, loot rolls and quest rewards.")
 -- (2.9.31) the tooltip's verdict: better or worse for your goal, every stat, your other specs
-table.insert(tg, toggle(c4, -290, "Upgrade verdict in item tooltips", function() return cfg().tipVerdict ~= false end, function(v) cfg().tipVerdict = v end))
+table.insert(tg, toggle(c4, -290, "Upgrade % in tooltips", function() return cfg().tipVerdict ~= false end, function(v) cfg().tipVerdict = v end))
 -- the feature guide (Guide.lua): open it, and whether it shows after updates (account-wide, like its own checkbox)
 local gdL = text(c4, 12, C.text); gdL:SetPoint("TOPLEFT", 16, -336); gdL:SetText("Feature guide")
 local gdN = text(c4, 10, C.mute); gdN:SetPoint("TOPLEFT", 16, -354); gdN:SetWidth(CW - 32); gdN:SetWordWrap(true)
 gdN:SetText("Every feature, page by page. It shows after an update, after What's new. /lab guide opens it too.")
 local bGuide = button(c4, "Open the feature guide", CW - 32, 26, true); bGuide:SetPoint("TOPLEFT", 16, -388)
 bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end end)
-local tGuide = toggle(c4, -424, "Show the feature guide after updates",
+local tGuide = toggle(c4, -424, "Show the guide after updates",
   function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
 table.insert(tg, tGuide)
-local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -354); thL:SetText("Theme")
-local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -372)
+local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -322); thL:SetText("Theme")
+local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -340)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
-local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -372)
-local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -400); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
-local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -422); thReload:Hide()
+local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -340)
+local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -368); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
+local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -390); thReload:Hide()
 thReload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
 local function themeIndex() local k = cfg().theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
 local function showTheme()

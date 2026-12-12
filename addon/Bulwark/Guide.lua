@@ -107,7 +107,7 @@ NS.GUIDE = {
   {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
-    {"Items", "Rank green and low-level items, off by default."},
+    {"Items", "Rank greens and low-level gear (off by default), upgrade arrows and upgrade % in tooltips."},
     {"Theme", "The accent colour, the same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
