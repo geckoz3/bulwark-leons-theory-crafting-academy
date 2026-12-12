@@ -17,7 +17,7 @@ NS.GUIDE = {
   }},
   {"Character", "Your gear, your theory and the best items for your goal.", {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
-    {"Sets", "Your Equipment Manager sets. Click wears one if it can, else shows it in Theory; Shift-click only shows it. + New saves a set."},
+    {"Sets", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
     {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
     {"Sim", "On, your theory follows a sim (Best: your goal's best item in every slot) and Character shows Theory. Your own theory is kept first, as a profile on Characters."},
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},

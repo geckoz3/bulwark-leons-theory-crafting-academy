@@ -1597,29 +1597,48 @@ for _, b in ipairs(R.btns) do if b:IsShown() then shown = shown + 1 end end
 local S = NS.spec()
 local names = {}
 for i = 1, 3 do local g = NS.Live.gearSets()[i]; local sp = R.link(g); names[i] = sp and S.trees[sp][1] or "none" end
--- click Ret: wears it (Equipment Manager) and shows Retribution (2.9.45: when nothing is in the bank)
+-- Shift-click Ret: puts it on (Equipment Manager) and shows Retribution (2.9.55)
 __usedSet = nil
+IsShiftKeyDown = function() return true end
 R.btns[3]:GetScript("OnClick")(R.btns[3], "LeftButton")
+IsShiftKeyDown = function() return false end
 local wore, specAfter = __usedSet, NS.spec().trees[NS.spec().index][1]
--- right-click Holy while Retribution shows: Holy is linked to Retribution and its goal
+-- right-click Holy while Retribution shows: its menu's Link row links Holy to Retribution and its goal (2.9.55)
 local goal = NS.W.current()
-R.btns[2]:GetScript("OnClick")(R.btns[2], "RightButton")
+local function menuRow(btn, word)
+  NS.__menu:Hide(); btn:GetScript("OnClick")(btn, "RightButton")
+  for _, b in ipairs(NS.__menu.rows) do if b:IsShown() and b.row and b.row.label and b.row.label:find(word, 1, true) then return b end end
+end
+local lb = menuRow(R.btns[2], "Link it to")
+lb:GetScript("OnClick")(lb, "LeftButton")
 local link = cfg.setLinks and cfg.setLinks.Holy
 local linked = link and link.goal == goal and S.trees[link.spec][1] or "none"
-R.btns[2]:GetScript("OnClick")(R.btns[2], "RightButton")  -- again: back to its name
+lb = menuRow(R.btns[2], "Clear its link")  -- again: back to its name
+lb:GetScript("OnClick")(lb, "LeftButton")
 local cleared = cfg.setLinks.Holy == nil
+-- Delete asks for a second click, then the game deletes the set
+local deleted
+C_EquipmentSet.DeleteEquipmentSet = function(id) deleted = id end
+local db = menuRow(R.btns[2], "Delete Holy")
+db:GetScript("OnClick")(db, "LeftButton")
+local firstClick = deleted
+db = menuRow(R.btns[2], "Click again to delete Holy")
+db:GetScript("OnClick")(db, "LeftButton")
+NS.__menu:Hide()
+local delOK = firstClick == nil and deleted == 1
 -- the game swaps to Prot (a macro, the Equipment tab): the page follows to Protection
 R.ev:GetScript("OnEvent")(R.ev, "EQUIPMENT_SWAP_FINISHED", true, 0)
 local followed = NS.spec().trees[NS.spec().index][1]
--- Shift-click only shows the set's items in Theory, nothing worn (2.9.45)
+-- a click shows the set's cached version, nothing worn, and Character says so (2.9.55)
 local DB = NS.DB()
 local before = DB.plan.head
 __usedSet = nil
-IsShiftKeyDown = function() return true end
 R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
-IsShiftKeyDown = function() return false end
 local planned = DB.plan.head
 if __usedSet ~= nil then planned = "wore it" end
+NS.ui.refresh()
+local cachedLine = false
+cachedLine = tostring(NS.__who2 and NS.__who2:GetText()):find("showing Prot, cached", 1, true) ~= nil
 -- planning another class: clicking a set comes back to yours
 NS.setPlanClass("MAGE")
 R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
@@ -1627,14 +1646,15 @@ local back = NS.playerClass() == NS.realClass()
 C_EquipmentSet = mockSets
 cfg.setLinks, cfg.spec = nil, nil
 NS.ui.refresh()
-return shown, table.concat(names, ","), wore, specAfter, linked, cleared, followed, planned, back
+return shown, table.concat(names, ","), wore, specAfter, linked, cleared, followed, planned, back, delOK, cachedLine
 """, ns)
 check("sets line: one button per Equipment Manager set", r[0] == 3, str(r[0]))
 check("sets line: Prot, Holy, Ret go with Protection, Holy, Retribution", r[1] == "Protection,Holy,Retribution", r[1])
-check("sets line: click wears the set and shows its spec; Shift-click only shows it", r[2] == 2 and r[3] == "Retribution", str(r[2:4]))
-check("sets line: right-click links it to the spec and goal shown; again clears", r[4] == "Retribution" and r[5] is True, str(r[4:6]))
+check("sets line: Shift-click puts the set on and shows its spec (2.9.55)", r[2] == 2 and r[3] == "Retribution", str(r[2:4]))
+check("sets line: right-click menu links it to the spec and goal shown; again clears", r[4] == "Retribution" and r[5] is True, str(r[4:6]))
+check("sets line: right-click menu deletes a set after a second click (2.9.55)", r[9] is True, str(r[9]))
 check("sets line: the page follows a set the game puts on", r[6] == "Protection", r[6])
-check("sets line: Shift-click plans its items", r[7] == "16727", str(r[7]))
+check("sets line: a click shows its cached version, and Character says so (2.9.55)", r[7] == "16727" and r[10] is True, str(r[7:11]))
 check("sets line: a click while planning another class comes back to yours", r[8] is True, str(r[8]))
 
 # 4j. dual-wield and ranged hit: white hits cap 19% higher with a weapon in each hand; ranged hit has its own reading
@@ -2555,14 +2575,18 @@ local say = NS.say; NS.say = function(m) table.insert(said, m) end
 NS.ui.open("char"); NS.ui.refresh()
 local R = NS.__setRow
 __usedSet = nil
-R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")  -- 2.9.45: a click wears a set the game can put on
+IsShiftKeyDown = function() return true end
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")  -- 2.9.55: Shift-click puts a set on
+IsShiftKeyDown = function() return false end
 local tried = __usedSet
 -- a set the game does swap: nothing more happens once the swap finishes
 C_EquipmentSet.UseEquipmentSet = function(id) return true end
 local n0 = #equipped
 local after = C_Timer.After; local later
 C_Timer.After = function(_, fn) later = later or fn end
+IsShiftKeyDown = function() return true end
 R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")
+IsShiftKeyDown = function() return false end
 R.ev:GetScript("OnEvent")(R.ev, "EQUIPMENT_SWAP_FINISHED", true, 0)
 C_Timer.After = after
 if later then later() end
@@ -2701,7 +2725,7 @@ local say = NS.say; NS.say = function(m) table.insert(said, m) end
 NS.ui.open("char"); NS.ui.refresh()
 local R = NS.__setRow
 NS.DB().plan.oh = nil
-R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")  -- 2.9.45: a piece in the bank: shown in Theory instead
+R.btns[1]:GetScript("OnClick")(R.btns[1], "LeftButton")  -- 2.9.55: a click shows its cached version
 local msg = said[#said] or ""
 -- again: the whole set in Theory, the banked shield too, nothing put on
 NS.DB().plan.oh = nil
@@ -2726,7 +2750,7 @@ return first, second, table.concat(equipped, ","), msg, planned, third, fourth
 """, ns)
 check("saved sets: a set seen whole is saved", r[0] == "1/0/0", str(r))
 check("saved sets: a piece the game drops while it's in the bank stays in the set", r[1].startswith("12602/1/1/false/") and "1 in your bank" in r[1], str(r))
-check("saved sets: clicking a set with a piece in the bank puts nothing on and shows it in Theory, saying why", r[2] == "" and "can't go on (1 piece is in your bank)" in r[3], str(r))
+check("saved sets: clicking a set with a piece in the bank puts nothing on and shows its cached version (2.9.55)", r[2] == "" and "cached version" in r[3], str(r))
 check("saved sets: a click shows the whole set in Theory, the banked piece too, and puts nothing on (2.9.44)", r[4] == "12602", str(r))
 check("saved sets: a piece you took out of the set (on you) leaves the saved copy", r[5] == "nil/0", str(r))
 check("saved sets: a re-saved set's new piece wins", r[6] == "7888", str(r))
