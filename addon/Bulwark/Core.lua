@@ -1245,6 +1245,16 @@ do
       a.spec, a.goal = DB.cfg.spec and DB.cfg.spec[NS.playerClass()] or nil, W.current()
       if a.cls == NS.realClass() then a.talents = DB.cfg.specSel end
     end
+    -- (2.9.41) a custom sim belongs to the spec and weights it was made for: change either while it's on (Ret after
+    -- a Prot sim) and Best fills for the new ones; the custom sim waits in that spec's Custom list. Any class, spec
+    -- and goal; saved characters follow your picks instead (above).
+    if a and not a.char then
+      local sp, g = specNow(), W.current()
+      if (a.spec and sp and a.spec ~= sp) or (a.goal and g and a.goal ~= g) then
+        DB.cfg.simSet, DB.cfg.simBestOf = nil, nil
+        say("simming Best for " .. S.goalName(g) .. ": " .. a.name .. " was made for other weights, and waits in its spec's Custom list.")
+      end
+    end
     if S.on() and not S.active() then
       DB.cfg.simSet = nil
       local sig = NS.playerClass() .. "/" .. tostring(W.current())
