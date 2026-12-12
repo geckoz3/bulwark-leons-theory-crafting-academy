@@ -3085,6 +3085,39 @@ check("2.9.38 specs: a saved spec picked in the sidebar is the one used", r[0], 
 check("2.9.38 specs: when the game's spec changes, your game spec is picked again (Secondary, Holy, healer)", r[1] == "g2" and r[2] == "Holy" and r[3] == "healer", str(r))
 check("2.9.38 specs: a pick made after that holds until the game's spec changes again", r[4] and r[5] == "g1", str(r))
 
+# 2.9.41: a custom sim belongs to the spec and weights it was made for: switching spec while it's on fills Best for the
+# new spec (a Ret sim doesn't keep a Prot sim's gear); the custom sim waits in its spec's Custom list
+r = L.execute("""local NS = ...
+local S, DB, W = NS.sim, NS.DB(), NS.W
+local say = NS.say; NS.say = function() end
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.setSpec(2)
+S.start(true)
+local bisMH = (W.bis(W.current()).mh or {}).key
+-- pick a main hand that isn't Best's: a custom sim under Protection
+local other
+for k, v in pairs(Bulwark_Data.items) do if v.s == "mh" and k ~= bisMH and k:match("^%d+$") and NS.canUse(v) then other = k; break end end
+S.pick("mh", other)
+local made = S.active()
+local onCustom = made ~= nil and made.spec == 2
+NS.setSpec(3)
+local g3 = W.current()
+local left = S.active() == nil and DB.plan.mh == ((W.bis(g3).mh or {}).key) and DB.plan.mh ~= other
+-- it waits in Protection's list, and using it brings Protection back
+NS.setSpec(2)
+local waits = false
+for _, x in ipairs(S.list(2)) do if x == made then waits = true end end
+S.use(made.id)
+local back = S.active() == made and DB.plan.mh == other and S.specNow() == 2
+S.stop(); DB.sims = {}; NS.DB().cfg.spec = nil; NS.say = say
+NS.ui.refresh()
+return onCustom, left, waits, back
+""", ns)
+check("2.9.41 sim: an item picked while simming makes a custom sim under the spec", r[0], str(r))
+check("2.9.41 sim: switching spec leaves it for the new spec's Best (no old gear kept)", r[1], str(r))
+check("2.9.41 sim: the custom sim waits in its spec's list and brings its spec back when used", r[2] and r[3], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.41 (2026-12-11)
+- **Fixed: simming another spec kept the last sim's gear.** A custom sim (Custom 18, made while you were Protection)
+  stayed in use when you picked Retribution, so Ret's theory and preview showed Prot's gear. A custom sim belongs to
+  the spec and weights it was made for: change either while Sim is on and it fills Best for the new ones, for every
+  class, spec and goal. The custom sim waits in its own spec's Custom list, and picking it brings that spec back.
+  Saved characters still follow what you pick while they're on. This was Sim, not the Equipment Manager: your sets
+  aren't read into the theory.
 ## 2.9.40 (2026-12-11)
 - **Sim** is a new page under Profiles: every class with its Sim button, yours included, and the characters saved for
   each. Save the sim as a character from the bottom. Your profiles show under your own class there too. `/lab classes`
