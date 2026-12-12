@@ -211,6 +211,19 @@ X.STATORDER = {"st", "sr", "ag", "in", "sv", "ar", "ba", "df", "dg", "pa", "bl",
   "fap", "dps", "rdps", "sp", "hl", "hd", "ad", "fd", "frd", "nd", "shd", "spn", "mp", "h5", "rhi", "scr", "fsk",
   "rF", "rN", "rR", "rS", "rA"}
 X.PCTSTAT = {hi = true, cr = true, ex = true, dg = true, pa = true, bl = true, hs = true, rhi = true, scr = true}
+-- (2.9.56) each stat's name in the colour of what it's for: survival blue, physical damage orange, spells purple,
+-- healing and mana green, each resistance (and school damage) in its school's colour; the number stays green or red
+local C_TANK, C_PHYS, C_SPELL, C_HEAL = "|cff6fb7ff", "|cffffa25a", "|cffc79bff", "|cff7ee08a"
+X.STATHEX = {st = C_TANK, ar = C_TANK, ba = C_TANK, df = C_TANK, dg = C_TANK, pa = C_TANK, bl = C_TANK, bv = C_TANK, h5 = C_TANK,
+  sr = C_PHYS, ag = C_PHYS, hi = C_PHYS, cr = C_PHYS, ex = C_PHYS, hs = C_PHYS, ap = C_PHYS, rap = C_PHYS, fap = C_PHYS,
+  dps = C_PHYS, rdps = C_PHYS, rhi = C_PHYS, fsk = C_PHYS,
+  ["in"] = C_SPELL, sp = C_SPELL, spn = C_SPELL, scr = C_SPELL, ad = "|cffd7b5ff",
+  sv = C_HEAL, hl = C_HEAL, mp = C_HEAL, hd = "|cfffff0a0",
+  rF = "|cffff7a3d", fd = "|cffff7a3d", rN = "|cff6ee36e", nd = "|cff6ee36e", rR = "|cff7fd4ff", frd = "|cff7fd4ff",
+  rS = "|cffb07dff", shd = "|cffb07dff", rA = "|cffe6c8ff"}
+-- the tank numbers' rows, by the stat they stand for
+X.ROWHEX = {Defense = C_TANK, ["Avoidance vs a boss"] = C_TANK, Health = C_TANK, ["Effective health"] = C_TANK, Armor = C_TANK,
+  ["Block value"] = C_TANK, ["Spell power"] = C_SPELL, Hit = C_PHYS, Expertise = C_PHYS}
 local V_GREEN, V_RED, V_GREY, V_GOLD, V_WHITE = "|cff4fe0a0", "|cffff6b7f", "|cffaaaaaa", "|cffffd35a", "|cffffffff"
 -- the goal a spec (its id: "paladin_holy") is set to, as W.current does for the spec on screen
 function X.goalFor(id)
@@ -322,9 +335,10 @@ local function sgn(v, pct, dec)
 end
 function X.wearList(tt, it, olds, cmp, head)
   local rows, covered = {}, {}
-  local function row(label, v, note, keys)
+  local function row(label, v, note, keys, key)
     if not v then return end
-    table.insert(rows, {label, v .. (note and (V_GREY .. "  " .. note .. "|r") or "")})
+    local hex = (key and X.STATHEX[key]) or X.ROWHEX[label] or "|cffd9d9d9"
+    table.insert(rows, {hex .. label .. "|r", v .. (note and (V_GREY .. "  " .. note .. "|r") or "")})
     for _, k in ipairs(keys or {}) do covered[k] = true end
   end
   local used = false
@@ -347,7 +361,7 @@ function X.wearList(tt, it, olds, cmp, head)
   local ch = X.statChanges(it, olds)
   table.sort(ch, function(a, b) if (a[3] > 0) ~= (b[3] > 0) then return a[3] > 0 end return math.abs(a[3]) > math.abs(b[3]) end)
   for _, c in ipairs(ch) do
-    if not covered[c[1]] then row(c[2], sgn(c[3], X.PCTSTAT[c[1]], X.PCTSTAT[c[1]] and true or false)) end
+    if not covered[c[1]] then row(c[2], sgn(c[3], X.PCTSTAT[c[1]], X.PCTSTAT[c[1]] and true or false), nil, nil, c[1]) end
   end
   tt:AddLine(" ")
   tt:AddLine(V_GOLD .. "If you wear it|r" .. (head ~= "" and (V_GREY .. "  " .. head .. "|r") or ""), 1, 1, 1, true)
