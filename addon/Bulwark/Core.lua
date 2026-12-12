@@ -382,7 +382,13 @@ local function onTooltip(tt)
       local n = ranked[i][1]
       table.insert(rk, (n <= 3 and GOLD or "|cffffffff") .. "#" .. n .. "|r " .. (GOALNAME[ranked[i][2]] or ranked[i][2]))
     end
-    tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
+    -- (2.9.46) with the verdict on, its Best in slot section names the ranks in words: the header names the goal
+    if DB.cfg.tipVerdict ~= false and NS.tipVerdict then
+      local gk = NS.W.current()
+      tt:AddDoubleLine(PINK .. "Leon's Academy|r", GREY .. "for " .. (GOALNAME[gk] or gk) .. "|r")
+    else
+      tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
+    end
     -- (2.9.31) the verdict: better or worse for your goal, every stat gained or lost, and your other specs
     if NS.tipVerdict then local okV, eV = pcall(NS.tipVerdict, tt, key, it); if not okV and NS.report then NS.report("tooltip", eV) end end
     local src = it.src
@@ -408,7 +414,7 @@ local function onTooltip(tt)
   if cmp and cmp.d then
     local d = cmp.d
     tt:AddLine(" ")
-    tt:AddLine("|cffffd35aIf you wear it|r" .. GREY .. "  instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. "|r", 1, 1, 1, true)
+    tt:AddLine("|cffffd35aYour tank numbers with it|r" .. GREY .. "  instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. "|r", 1, 1, 1, true)
     local rows = {}
     local function row(label, v, note) if v then table.insert(rows, {label, v .. (note and (GREY .. "  " .. note .. "|r") or "")}) end end
     local short = cmp.after.target - cmp.after.def
@@ -426,7 +432,7 @@ local function onTooltip(tt)
     for _, s in ipairs(SLOTS) do
       if slotType(s.k) == it.s and DB.plan[s.k] and DB.plan[s.k] ~= key and I[DB.plan[s.k]] then
         local dd = statDiff(it, I[DB.plan[s.k]])
-        if dd ~= "" then tt:AddLine(" "); tt:AddLine("|cffffd35aAgainst your plan's|r " .. I[DB.plan[s.k]].n .. GREY .. ":|r " .. dd, 1, 1, 1, true) end
+        if dd ~= "" then tt:AddLine(" "); tt:AddLine("|cffffd35aAgainst your theory's|r " .. I[DB.plan[s.k]].n .. GREY .. ":|r " .. dd, 1, 1, 1, true) end
         break
       end
     end
@@ -916,7 +922,8 @@ end
 -- take only the best armor your class wears; a class that carries a shield keeps its off hand for it when tanking or
 -- healing, so its tank and healing goals skip two-handers, and its tank goals rank only shields in the off hand
 local function eligible(it, g)
-  if it.raid or it.g == "PvP" then return false end
+  -- (2.9.46) raid loot ranks only when Settings says so (Rank raid loot); PvP gear never
+  if (it.raid and not DB.cfg.rankRaid) or it.g == "PvP" then return false end
   -- green and low-level gear is in the data but ranks only when Settings says so (random world-drop greens would crowd
   -- out everything you can farm)
   if it.nr and not DB.cfg.rankAll then return false end
@@ -942,7 +949,7 @@ function W.top(g, slot)
   local M = NS.statMult and NS.statMult() or nil
   W.mult = M
   local msig = M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or ""
-  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
+  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end
@@ -1014,7 +1021,7 @@ function W.twoHand(g)
   local b = W.caps() and W.base("mh") or nil
   local M = NS.statMult and NS.statMult() or nil
   local sig = NS.playerClass() .. (M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or "")
-    .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d", b.hit, b.shit, b.ex, b.def) or "off")
+    .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d", b.hit, b.shit, b.ex, b.def) or "off")
     .. "/" .. tostring(DB.cfg.customPlate)
   if c and c.sig == sig then c.at = now; return c.v end
   W.inTwo = true

@@ -2283,6 +2283,8 @@ NS.settingsCard2 = c4
 table.insert(tg, toggle(c4, -110, "Rank greens and low-level gear", function() return cfg().rankAll end, function(v) cfg().rankAll = v end))
 local rn = text(c4, 10, C.mute); rn:SetPoint("TOPLEFT", 16, -136); rn:SetWidth(CW - 32); rn:SetWordWrap(true)
 rn:SetText("Off: rankings skip greens and gear below level 50, so random drops don't crowd out what you can farm.")
+-- (2.9.46) raid loot (Hyjal Summit, the Barrow Deeps) in every ranking, list, mark and Best, as OneForAll's Suggested has it
+table.insert(tg, toggle(c4, -170, "Rank raid loot", function() return cfg().rankRaid end, function(v) cfg().rankRaid = v; if NS.extras then NS.extras.clearMarks() end end))
 table.insert(tg, toggle(c4, -206, "Upgrade arrows on items", function() return cfg().marks ~= false end, function(v) cfg().marks = v; if NS.extras then NS.extras.clearMarks() end end))
 local mn = text(c4, 10, C.mute); mn:SetPoint("TOPLEFT", 16, -232); mn:SetWidth(CW - 32); mn:SetWordWrap(true)
 mn:SetText("A star on items in your plan, an arrow on upgrades: in bags, loot rolls and quest rewards.")
