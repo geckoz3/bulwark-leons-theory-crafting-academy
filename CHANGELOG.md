@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.43 (2026-12-11)
+- **Fixed: a tooltip's "Your other specs" could read below -100%** (Holy -141.0% on Soulforge Greathelm). An item worth
+  nothing, or less, to a spec's weights now reads **no value** in red.
+- Off hand's note on Character is short enough to fit: "no off hand: DPS takes a two-hander".
 ## 2.9.42 (2026-12-11)
 - **Two-handed weights rank two-handers only.** When a goal's best hands are a two-hander (Retribution's DPS and Holy
   Shock; a caster whose staff beats a one-hander and off hand), Main hand's Top 10 lists only two-handers and the off
