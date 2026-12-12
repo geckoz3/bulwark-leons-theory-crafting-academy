@@ -504,6 +504,11 @@ if NS.makeProfilesPage then
   local pp = addPage("profiles", "Profiles", "Interface\\Icons\\INV_Misc_GroupNeedMore")
   NS.makeProfilesPage(kit, pp, MW, MH)
 end
+-- (2.9.40) Sim, under Profiles: every class to sim, yours included
+if NS.makeSimPage then
+  local psim = addPage("simclasses", "Sim", "Interface\\Icons\\Spell_Holy_MindVision")
+  NS.makeSimPage(kit, psim, MW, MH)
+end
 -- (2.9.25) Enchanting, right under Character (Enchanting.lua builds it; a new file needs a full restart)
 if NS.makeEnchantPage then
   local pen = addPage("enchanting", "Enchanting", "Interface\\Icons\\Trade_Engraving")
@@ -2654,7 +2659,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

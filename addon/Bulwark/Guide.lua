@@ -29,9 +29,11 @@ NS.GUIDE = {
     {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
     {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
   }},
-  {"Profiles", "Your character and its profiles, and every other class.", {
+  {"Profiles", "Your character and its profiles.", {
     {"Your profiles", "Theories you kept, named after your character. Click one to sim it; + New profile keeps your theory."},
-    {"Other classes", "Sim any class from its row; Save keeps it as a character, listed under its class."},
+  }},
+  {"Sim", "Every class to sim, yours included. /lab classes", {
+    {"Class rows", "Sim any class from its row; Save keeps it as a character, listed under its class. Your profiles show under your class."},
   }},
   {"Enchanting", "Like Character, for enchants: every slot with its enchant, against the best for your goal. /lab enchants", {
     {"Equipped and Theory", "Equipped reads the enchants on you now; Theory shows the ones you planned."},

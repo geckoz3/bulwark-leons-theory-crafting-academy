@@ -379,7 +379,9 @@ add("profiles", "Profiles page", function()
   if not ok then return "fail", tostring(e) end
   local mine, others = 0, 0
   for _, r in ipairs(NS.sim.chars()) do if r.cls == NS.realClass() then mine = mine + 1 else others = others + 1 end end
-  return "pass", string.format("%d class rows; %d profiles of yours, %d characters of other classes", #o.cls, mine, others)
+  local sp = NS.__simPage
+  if sp then pcall(sp.draw) end
+  return "pass", string.format("%d profiles of yours; Sim page: %s class rows, %d characters of other classes", mine, sp and #sp.cls or "no", others)
 end)
 
 add("simrows", "Sim, custom sims and + New on Character", function()
