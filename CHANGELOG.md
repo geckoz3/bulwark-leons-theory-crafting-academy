@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.52 (2026-12-11)
+- **"Usable by me" means what your class wears.** Raids' and Dungeons' Usable by me, the "Only sets a Paladin wears"
+  switch on Raid, Dungeon, PvP, Crafted and World sets, and the Item database's usable filter showed cloth, leather and
+  mail to a Paladin, because a Paladin *can* put them on. They now show only your class's best armor type (plate for a
+  Paladin, leather for a Rogue or Druid), plus cloaks, shields and the weapons you can wield. Rankings are unchanged.
 ## 2.9.51 (2026-12-11)
 - **Raid sets**: a new page before PvP sets, like OneForAll's: every class's tier sets and the other raid sets, by class.
 - **Fixed: raid pieces mixed into other set pages.** A set's raid pieces are now a set of their own. The Justice sets

@@ -902,6 +902,16 @@ function NS.canUse(it, cls)
   if it.rt and not c.ranged[it.rt] then return false end
   return true
 end
+-- (2.9.52) what your class wears, for "usable by me" lists: what it can use (NS.canUse), but body armor only of its best
+-- type (plate for a Paladin, not the cloth, leather and mail it could put on); cloaks, shields and weapons as canUse
+local BODY = {cloth = 1, leather = 2, mail = 3, plate = 4}
+function NS.wears(it, cls)
+  if not NS.canUse(it, cls) then return false end
+  local c = NS.classInfo(cls or NS.playerClass())
+  if c and it and it.a and it.a >= BODY.cloth and it.a <= BODY.plate and it.s ~= "back" and c.best and c.best >= BODY.cloth
+    and c.best <= BODY.plate and it.a ~= c.best then return false end
+  return true
+end
 -- the off hand and ranged slots are named for what your class puts there
 do
   local c = NS.classInfo()

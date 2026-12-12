@@ -3274,6 +3274,20 @@ return cr and #cr.ids or 0, rd and #rd.ids or 0, cr and lv(cr) or 0, rd and lv(r
 check("2.9.51 Raid sets: Justice's crafted pieces (4, item level 60) stay on Crafted sets; its raid pieces (6, item level 65) go to Raid sets", r[0] == 4 and r[1] == 6 and r[2] == 60 and r[3] == 65, str(r))
 check("2.9.51 Raid sets: grouped by class, never on PvP sets, and the page draws your class's", r[4] == "Paladin" and not r[5] and r[6] > 30 and r[7] > 0, str(r))
 
+# 2.9.52: "usable by me" lists show what your class wears: its best armor only (plate for a Paladin), not cloth or leather
+r = L.execute("""local NS = ...
+local I = NS.I
+local function byName(n) for k, it in pairs(I) do if it.n == n and k:match("^%d+$") then return it end end end
+local leather, plate, cloak, shield = byName("Armor of Thero-shan"), byName("Justice Gloves"), nil, byName("Observer's Shield")
+for k, it in pairs(I) do if it.s == "back" and not it.c and k:match("^%d+$") then cloak = it; break end end
+local craft = NS.setsByKind().craft
+local function setFits(name) for _, e in ipairs(craft) do if e.name == name then for _, id in ipairs(e.ids) do if NS.wears(I[tostring(id)], "PALADIN") then return true end end return false end end end
+return NS.canUse(byName("Stormcloth Pants"), "PALADIN"), NS.wears(byName("Stormcloth Pants"), "PALADIN"), NS.wears(plate, "PALADIN"),
+  cloak and NS.wears(cloak, "PALADIN"), NS.wears(shield, "PALADIN"), setFits("Stormcloth Regalia"), setFits("Imperial Plate"), NS.wears(leather, "ROGUE")
+""", ns)
+check("2.9.52 usable by me: a Paladin can put on cloth but doesn't wear it; plate, cloaks and shields are fine", r[0] and not r[1] and r[2] and r[3] and r[4], str(r))
+check("2.9.52 usable by me: set pages count a cloth set as not a Paladin's, a plate set as one; a Rogue wears leather", not r[5] and r[6] and r[7], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
