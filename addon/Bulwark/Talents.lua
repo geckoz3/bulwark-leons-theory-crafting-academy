@@ -30,6 +30,7 @@ for cls, trees in pairs(NS.CLASS_TREES) do
   local have = {}
   for _, tr in ipairs(trees) do have[tr[2]] = true end
   if cls == "DRUID" then have.tank = true end
+  have.dps = true -- (2.9.32) every class can show its damage: melee, ranged or caster, picked for it
   NS.CLASS_ROLES[cls] = have
 end
 function NS.canPlay(role, cls)

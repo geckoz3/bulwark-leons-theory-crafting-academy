@@ -15,7 +15,7 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Where a boss's swings land on you: miss, dodge, parry, block, crit, crush and hit.
 - Procs and what they add, like your avoidance with Holy Shield up or after a Redoubt proc.
 - Your heals: cast time, mana, average heal, heal per second, heal per mana and casts from full.
-- Show it as Tank, Melee, Caster or Healer. Open it with the STATS tab, `/lab stats`, or right in your character screen.
+- Show it as Tank, DPS (melee, ranged or caster, picked for you) or Healer. Open it with the STATS tab, `/lab stats`, or right in your character screen.
 
 **Gear for the goal you pick**
 - Protection: DPS, EHP, Threat, Avoid and 440 Defense. Retribution: DPS, Holy Shock and 440 Defense. Holy: Healing, Shockadin and 440 Defense.
@@ -426,7 +426,7 @@ instead: each number with the sim's gain (green), loss (red) or no change (grey 
 and the subtitle names the sim. Paper DPS comes from the game's own weapon swing, so its tile stays live and shows the
 sim's attack power change. The other tabs stay live. Turn Sim off and the sheet is all live again.
 
-**Show as** (Auto, Tank, Melee, Caster, Healer) picks the three headline tiles on every tab: Tank shows avoidance (and
+**Show as** (Auto, Tank, DPS, Healer; DPS shows melee, ranged or caster) picks the three headline tiles on every tab: Tank shows avoidance (and
 with block, and with Holy Shield up), effective health and Defense; Melee paper DPS, hit and expertise; Caster spell
 power, spell hit and spell crit; Healer healing, heal crit and regen while casting. Auto uses your spec's role (a Feral
 druid in Bear Form counts as a tank); with no talents yet it falls back to Righteous Fury, your shield and your gear.
