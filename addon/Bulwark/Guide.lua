@@ -24,7 +24,7 @@ NS.GUIDE = {
     {"Sim", "The Sim button is in the header, under Reload UI. On, your theory follows a sim (Best: your goal's best item in every slot); the SIM row says which."},
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},
     {"Class, Spec, Weights", "Weights picks the goal that ranks your gear. Right-click one to make it the spec's preferred weights (a star)."},
-    {"Spec and Custom", "Tick Auto for the tree with the most points, or click a tree. The Custom dropdown lists your saved specs from Talents; + New starts one."},
+    {"Role(Spec)", "Tick Auto for the tree with the most points, or click a tree. Custom Spec: your saved specs; + New starts one."},
     {"Top 10 and BiS list", "Top 10: the ten best for a slot, or every slot's. BiS list: your goal's best per slot. Two-handed weights (Ret) skip off hands."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},
     {"Stat strip", "Under your model: your goal's five most valuable stats. While Sim is on, each shows the sim's gain or loss under it; hover for every number the sim changes."},

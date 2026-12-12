@@ -1603,7 +1603,8 @@ CH.auto:SetScript("OnEnter", function(self)
 end)
 CH.auto:SetScript("OnLeave", hideTip)
 CH.CSY = -12 - CH.TYS - 26
-CH.csLab = text(right, 10, C.mute); CH.csLab:SetPoint("TOPLEFT", 28, CH.CSY - 4); CH.csLab:SetText("CUSTOM")
+CH.csLab = text(right, 10, C.mute); CH.csLab:SetPoint("TOPLEFT", 14, CH.CSY - 4); CH.csLab:SetText("CUSTOM SPEC")
+NS.__csLab = CH.csLab
 CH.csNone = text(right, 11, C.mute); CH.csNone:SetPoint("TOPLEFT", 104, CH.CSY - 3); CH.csNone:SetPoint("RIGHT", right, "RIGHT", -64, 0)
 CH.csNone:SetJustifyH("LEFT"); CH.csNone:SetWordWrap(false)
 CH.csNew = button(right, "+ New", 44, 18)
@@ -1701,7 +1702,8 @@ for i = 1, 5 do
 end
 NS.__goalBtns = goalBtns
 CH.heads = {}
-for i, h in ipairs({{"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
+-- (2.9.71) the Spec header says where its weights come from
+for i, h in ipairs({{"Role(Spec) - Based on WoW Forever Sim", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
   local top = h[2]
   local ln = tex(right, "ARTWORK", C.line, 0.9); ln:SetHeight(1)
   ln:SetPoint("TOPLEFT", 14, top + (h[1] and 18 or 6)); ln:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, top + (h[1] and 18 or 6))
