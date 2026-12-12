@@ -729,7 +729,7 @@ builds the zip (just the `Bulwark` folder; `docs`, `tools`, `tests` and `data` s
 Releases and, once set up, CurseForge:
 
 1. The CurseForge project exists: "Leon's Academy", ID 1866211.
-2. Add its ID to `addon/Bulwark/Bulwark.toc`: `## X-Curse-Project-ID: 1866211` (not there yet).
+2. Its ID is in `addon/Bulwark/Bulwark.toc`: `## X-Curse-Project-ID: 1866211` (since 2.9.72).
 3. Create an API token (CurseForge > My API Tokens) and add it to this repo as the secret `CF_API_KEY`.
 
 The packager uploads files only: the CurseForge project description is edited on CurseForge's site.

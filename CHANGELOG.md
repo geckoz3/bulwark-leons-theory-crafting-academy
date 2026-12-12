@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.9.72 (2026-12-12)
+- **Ready for CurseForge.** The addon now carries its CurseForge project number (Leon's Academy, 1866211), so a tagged
+  release uploads there as well as to GitHub Releases. Nothing changes in game.
 ## 2.9.71 (2026-12-12)
 - **Clearer spec labels on Character.** The Spec header now reads **Role(Spec) - Based on WoW Forever Sim**, since
   each tree's weights come from WoWSims Forever. The saved-spec row under it is labelled **Custom Spec** (it was
