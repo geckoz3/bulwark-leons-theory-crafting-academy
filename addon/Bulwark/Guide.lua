@@ -18,6 +18,7 @@ NS.GUIDE = {
   {"Character", "Your gear, your theory and the best items for your goal.", {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
     {"Profile", "Top row: you, or one of your profiles to sim. New keeps your theory; Manage opens Profiles."},
+    {"Auto gear set", "Top right. Ticked: the gear set you have on picks the spec and weights, at login and on a swap."},
     {"GS (gear sets)", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
     {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
     {"Sim", "The Sim button is in the header, under Reload UI. On, your theory follows a sim (Best: your goal's best item in every slot); the SIM row says which."},

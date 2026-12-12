@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.67 (2026-12-12)
+- **Auto gear set.** A new **Auto** box at the top right of Character's Profile row, ticked by default. While it's
+  ticked, the Equipment Manager set you have on picks your spec and weights (from the set's link, or what its name
+  says), at login and whenever you put on another set. Untick it to keep your own picks.
 ## 2.9.66 (2026-12-12)
 - **Ring and trinket tooltips show both.** Under the big UPGRADE / DOWNGRADE line, a ring now shows its percent
   "in place of" each of the two rings you wear (trinkets the same). Before, it only showed the change against the

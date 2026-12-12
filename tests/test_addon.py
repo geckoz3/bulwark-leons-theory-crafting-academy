@@ -3083,6 +3083,40 @@ check("2.9.63 sheet: with Sim on, the Defense tab shows the sim's Defense", r[2]
 check("2.9.63 sheet: the Defense tab's fields show their change against what you wear", r[3] == "true", str(r))
 check("2.9.63 sheet: a planned enchant counts on the sheet while simming", r[4] == "true", str(r))
 
+# 2.9.67 Auto on the Profile row: the gear set you have on picks the spec (its link or name), at login and on a swap
+r = L.execute("""local NS = ...
+local DB, cls = NS.DB(), NS.realClass()
+local R = NS.__setRow
+NS.setPlanClass(cls)
+local out = {}
+-- the mock's Prot set, as only the shield you have on, so it reads as worn
+local gid = C_EquipmentSet.GetItemIDs
+local worn = {}
+for inv = 1, 18 do local id = GetInventoryItemID("player", inv); if id then worn[inv] = tonumber(id) end end
+C_EquipmentSet.GetItemIDs = function() return worn end
+local on
+for _, g in ipairs(NS.Live.gearSets() or {}) do if g.on then on = g end end
+out[#out + 1] = tostring(on and on.name)
+local keepSpec, keepAuto = DB.cfg.spec and DB.cfg.spec[cls], DB.cfg.gsAuto
+DB.cfg.spec = DB.cfg.spec or {}
+-- ticked: picking Holy by hand, then a swap to the Prot set brings Protection back
+DB.cfg.gsAuto = nil; DB.cfg.spec[cls] = 1; R.autoLast = "something else"
+NS.ui.open("char"); NS.ui.refresh()
+out[#out + 1] = tostring(DB.cfg.spec[cls]) .. "/" .. tostring(NS.__gsAuto.check:IsShown() ~= false)
+-- unticked: no follow
+NS.__gsAuto:GetScript("OnClick")(NS.__gsAuto)
+DB.cfg.spec[cls] = 1; R.autoLast = "something else"
+NS.ui.refresh()
+out[#out + 1] = tostring(DB.cfg.spec[cls]) .. "/" .. tostring(DB.cfg.gsAuto)
+DB.cfg.spec[cls], DB.cfg.gsAuto = keepSpec, keepAuto
+C_EquipmentSet.GetItemIDs = gid
+NS.ui.refresh()
+return table.concat(out, "|")
+""", ns)
+r = str(r).split("|")
+check("2.9.67 Auto gear set: ticked, the set you have on (Prot) picks Protection after a swap", r[0] == "Prot" and r[1] == "2/true", str(r))
+check("2.9.67 Auto gear set: unticked, your own spec pick stays", r[2] == "1/false", str(r))
+
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New
 r = L.execute("""local NS = ...
