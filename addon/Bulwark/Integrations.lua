@@ -177,7 +177,7 @@ local function oneForAll()
         big:SetText(tostring(t.def)); cap:SetText("/ " .. t.target .. " Defense")
         vd:SetText(verdict(t, short))
         un:SetText(string.format("Uncrushable %s / 102.4%%  ·  Health %d  ·  Armor %d", NS.f1(t.avoid), t.hp or 0, t.armor or 0))
-        br:SetText(best and ("Best run: " .. best.n) or "Nothing left to farm")
+        br:SetText(best and ("Best run: " .. best.n) or "Nothing left to hunt")
         brI:SetText(best and string.format("%d high priority  ·  about %s wanted drops per clear", best.high, NS.f1(best.exp)) or "")
       end
       panel:HookScript("OnShow", refresh)

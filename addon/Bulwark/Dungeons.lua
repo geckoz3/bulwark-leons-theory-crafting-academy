@@ -211,7 +211,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
     r.k = text(r, 11, C.mute); r.k:SetPoint("LEFT", 262, 0); r.k:SetWidth(118)
     r.m = text(r, 11, C.text); r.m:SetPoint("LEFT", 384, 0); r.m:SetWidth(RW - 10 - 384 - 100)
     r.p = text(r, 11, C.mute); r.p:SetPoint("RIGHT", -54, 0); r.p:SetJustifyH("RIGHT")
-    r.farm = button(r, "Farm", 38, 18)
+    r.farm = button(r, "Hunt", 38, 18)
     r.farm.t:SetFont(K.FONT, 10, "")
     r.farm:SetPoint("RIGHT", -8, 0)
     iPool[i] = r

@@ -880,7 +880,7 @@ do
     local on = NS.sim.on()
     GameTooltip:SetText(on and ("Sim: " .. NS.sim.name()) or "Sim: off")
     GameTooltip:AddLine(on and "Click to stop simming. Your theory keeps this sim's gear."
-      or "Click to sim the best gear for your goal by your weights. Your theory and the Farm page follow the sim.", 1, 1, 1, true)
+      or "Click to sim the best gear for your goal by your weights. Your theory and Gear Hunter follow the sim.", 1, 1, 1, true)
     GameTooltip:AddLine("Picking an item makes a custom sim on the Custom row under it: right-click one to rename it.", 0.6, 0.85, 1, true)
     GameTooltip:AddLine("The stat sheet shows what the sim gains (green) or loses (red) against what you wear.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
@@ -1088,7 +1088,7 @@ do
         GameTooltip:AddLine(string.format("A custom sim: %d slots%s.", n, sim.goal and (" · " .. R.goalName(sim.goal)) or ""), 1, 1, 1, true)
         GameTooltip:AddLine((NS.sim.active() == sim) and (GREEN .. "Simming it now|r") or "Not in use", 1, 1, 1)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Click: sim it (your theory and Farm follow it)", 0.6, 0.85, 1)
+        GameTooltip:AddLine("Click: sim it (your theory and Gear Hunter follow it)", 0.6, 0.85, 1)
         GameTooltip:AddLine("Right-click: rename it", 0.6, 0.85, 1)
         GameTooltip:AddLine("Shift-right-click: delete it", 0.6, 0.85, 1)
         GameTooltip:Show()
@@ -1611,8 +1611,8 @@ local function row(i)
   r.simB:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText(self.inSim and "In your sim" or "Sim this item")
-    GameTooltip:AddLine(self.inSim and "Your sim wears it, so the Farm page farms it."
-      or "Puts it in your sim (a custom sim, made now if you were on Best or off). The Farm page follows the sim, so it's farmed too.", 1, 1, 1, true)
+    GameTooltip:AddLine(self.inSim and "Your sim wears it, so Gear Hunter hunts it."
+      or "Puts it in your sim (a custom sim, made now if you were on Best or off). Gear Hunter follows the sim, so it's hunted too.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   r.simB:SetScript("OnLeave", hideTip)
@@ -1964,7 +1964,7 @@ do
   local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
   NS.makeWeightsPage(kit, pw, MW, MH)
 end
-local P3 = addPage("runs", "Farm", "Interface\\Icons\\INV_Misc_Map_01")
+local P3 = addPage("runs", "Gear Hunter", "Interface\\Icons\\INV_Misc_Map_01")
 local hero = card(P3, MW, 96, C.card2)
 hero:SetPoint("TOPLEFT")
 local heroGlow = tex(hero, "ARTWORK", C.gold, 0.9)
@@ -2037,7 +2037,7 @@ function P3:Refresh()
     end
     for i = n + 1, 6 do heroIcons[i]:Hide() end
   else
-    heroN:SetText("Nothing left to farm")
+    heroN:SetText("Nothing left to hunt")
     heroI:SetText("Every dungeon item in your plan is collected, or every dungeon is cleared for today.")
     heroB:Hide()
     for i = 1, 6 do heroIcons[i]:Hide() end
@@ -2238,7 +2238,7 @@ thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then
 thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
-help:SetText("/lab opens this window.  /lab mini shows the small panel.  /lab talents, /lab farm, /lab weights, /lab equip also work. /lab help lists them all.")
+help:SetText("/lab opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
   showTheme()
   for _, f in ipairs(upd) do f() end
@@ -2623,7 +2623,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

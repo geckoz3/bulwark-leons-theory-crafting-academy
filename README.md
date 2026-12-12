@@ -177,8 +177,8 @@ character.
    Holy: Healing, Shockadin, 440 Defense.
 3. Click a slot on the paper doll. The right side lists the **top picks** for that slot and goal, with where each
    drops and how it compares with what you have planned. Click a pick, or its **Sim** button, to put it in
-   your sim; the Farm page follows the sim, so it's farmed too.
-4. Open **Farm** to see which dungeon gives you the most of what you still need per clear.
+   your sim; Gear Hunter follows the sim, so it's farmed too.
+4. Open **Gear Hunter** (was Farm) to see which dungeon gives you the most of what you still need per clear.
 5. Open **Talents** to see your specs: Primary and Secondary from the game, and saved specs you plan on paper, each
    with its own gear. The sidebar lists them under Talents; the one you pick drives your goals and your plan.
 6. Open the **stat sheet** (the STATS tab on the window's right edge, or in your character screen) for every number
@@ -209,7 +209,7 @@ spell hit for Shockadin, healing and mana for Healing.
   keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,
   Shift-right-click to delete it. Change one slot while Best is on and your theory becomes a new custom sim (Custom 1,
   Custom 2 and so on) with your change in it, and Best stays as it was. Each custom sim belongs to the spec you picked,
-  so the row shows only that spec's sims (sims saved before 2.9.16 show for every spec). The Farm page follows the sim. The stat strip under your character shows the sim's
+  so the row shows only that spec's sims (sims saved before 2.9.16 show for every spec). Gear Hunter follows the sim. The stat strip under your character shows the sim's
   gain (green) or loss (red) under each number, counting the talents of the spec you picked on Talents (a saved spec
   or your other game spec); hover the strip for every number it changes. While Sim is on, the stat sheet's headline
   tiles and Attributes show the sim'd numbers too, each with its green or red change against what you wear.
@@ -336,7 +336,7 @@ drop chances: blue and better gear for level 50 and up, plus green trinkets and 
 (it opens on the one you're in); the gold number beside it counts the items for your goal you don't have yet. Each item shows what
 it is, its drop chance, and its marks: **BiS** for your goal, its rank in your goal's top 15 (**#3 DPS**), **Plan**,
 and **Have** if you own or wear it. **Usable by me** hides what your class can't wear or wield (off: shown in grey);
-**Goal picks** keeps only BiS, ranked and planned items. **Farm** adds an item to your farm list. Random-suffix items
+**Goal picks** keeps only BiS, ranked and planned items. **Gear Hunter** (was Farm) adds an item to your farm list. Random-suffix items
 are one row; the rank is for the suffix that suits your goal best. Raid items aren't ranked for goals, so they carry
 only Plan and Have. Some loot has no boss in the data and sits under Trash, or under the dungeon without a wing.
 
@@ -351,7 +351,7 @@ Deeps** (10 players, 8 bosses) and **Onyxia's Lair** (40 players). Each has a we
   shows your faction's quest chain, and **Horde chain** or **Alliance chain** shows the other.
 - **Bosses and loot:** every boss by wing, with the loot seen in raid logs, marked **Plan** and **Have** like the
   Dungeons page (raid items aren't ranked for goals). Tier tokens are listed by name. **Usable by me** hides what your
-  class can't use; **Farm** adds an item to your farm list.
+  class can't use; **Gear Hunter** (was Farm) adds an item to your farm list.
 - **The Watchers reputation** (The Barrow Deeps): how it's earned and the sixteen rings its quartermaster sells.
 - **Notes**, **Not confirmed yet** and **Sources**: what no source has settled is kept apart, and a click on a source
   puts its address in a box to copy.

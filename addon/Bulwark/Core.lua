@@ -183,7 +183,7 @@ local function scanOwned(announce)
     for _, key in ipairs(newly) do
       local it = I[key]
       local p = PRI[w[key]]
-      say(string.format("collected %s|cffffffff%s|r (%s%s|r). Farm list updated.", "", it.n, p[3], p[1]))
+      say(string.format("collected %s|cffffffff%s|r (%s%s|r). Gear Hunter updated.", "", it.n, p[3], p[1]))
     end
   end
   return #newly
@@ -1188,7 +1188,7 @@ do
     if kept and not quiet then say("kept your own theory as " .. kept.name .. " on Character's Characters row, before Sim fills Best.") end
     DB.cfg.simOn, DB.cfg.simSet = true, nil
     local n = S.fillBest()
-    if not quiet then say(string.format("Sim on: your theory is the best gear for %s (%d slots). Farm follows it.", S.goalName(W.current()), n)) end
+    if not quiet then say(string.format("Sim on: your theory is the best gear for %s (%d slots). Gear Hunter follows it.", S.goalName(W.current()), n)) end
     refreshAll()
   end
   function S.stop()
@@ -1493,7 +1493,7 @@ slash = function(msg)
     if NS.ui then NS.ui.open("weights") end
   elseif cmd == "sims" or cmd == "wowsims" then
     if NS.ui then NS.ui.open("sims") end
-  elseif cmd == "farm" or cmd == "runs" then
+  elseif cmd == "hunt" or cmd == "hunter" or cmd == "farm" or cmd == "runs" then
     if NS.ui then NS.ui.open("runs") end
   elseif cmd == "dungeons" or cmd == "dungeon" or cmd == "loot" then
     if NS.ui then NS.ui.open("dungeons") end
@@ -1522,7 +1522,7 @@ slash = function(msg)
         return
       end
     end
-    say("no dungeon in your farm list matches \"" .. zone .. "\".")
+    say("no dungeon in Gear Hunter matches \"" .. zone .. "\".")
   elseif cmd == "boss" and (arg == "62" or arg == "63") then
     DB.cfg.boss = tonumber(arg)
     say("Defense target set for level " .. arg .. " bosses (" .. (arg == "63" and "440" or "435") .. ").")
@@ -1539,7 +1539,7 @@ slash = function(msg)
   else
     say("commands:")
     say("/lab  open or close the window")
-    say("/lab talents, gearsets, weights, farm, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab talents, gearsets, weights, hunt, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")

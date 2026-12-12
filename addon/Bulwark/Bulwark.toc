@@ -2,7 +2,7 @@
 ## Title: |cfff48cbaLeon's Academy|r
 ## Notes: Theorycrafting in game (/lab): live stat sheet, talents now and planned, gear goals by spec, stat weights, item comparisons, farm list, dungeon loot.
 ## Author: geckoz3
-## Version: 2.9.29
+## Version: 2.9.30
 ## SavedVariablesPerCharacter: BulwarkDB
 ## SavedVariables: BulwarkCheckDB
 ## IconTexture: Interface\Icons\INV_Shield_06
