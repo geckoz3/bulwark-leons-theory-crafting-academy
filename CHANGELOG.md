@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.34 (2026-12-11)
+- **Gear** sits under **Settings** in the sidebar, indented as one of its parts.
+- **Settings has plain names:** the first card is **General**, and its switches read Item tooltips, Defense panel on
+  screen, Minimap button, Tank numbers in tooltips, Stats on the character screen and Replace the game's stats.
+  **Items** reads Rank greens and low-level gear, Upgrade arrows on items, Upgrade % in tooltips and Show the guide after
+  updates, each with a one-line note.
+- **Precision** is gone from Settings: it was the Precision talent, used only when the game didn't report your hit, and
+  Forever always does. (`/lab precision` still sets it.)
 ## 2.9.33 (2026-12-11)
 - **Profiles** is a new page right under Character.
   - The left side is your character, by name, with its profiles: theories you kept, named after you
