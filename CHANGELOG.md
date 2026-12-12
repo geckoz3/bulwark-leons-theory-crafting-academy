@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.39 (2026-12-11)
+- **Fixed: Best for every slot on Enchanting changes only enchants.** It switched the page to Theory, which showed your
+  theory gear instead of what you wear, and while simming Best it turned your sim into a new custom one. Now the view
+  stays where it is: on Equipped it plans the best enchant for each item you wear, on Theory for your theory's items.
+  No gear changes and no sim is made; a custom sim you're on keeps the enchants. Picking one enchant, No enchant and
+  Plan what I have on work the same way.
 ## 2.9.38 (2026-12-11)
 - **Fixed: the stats on the character screen shrinking again.** Each time Leon's Academy placed its sheet, it sized the
   window from the sheet's current size, which already held the last shrink, so the sheet got a little smaller every

@@ -1566,13 +1566,16 @@ end
 CH.enchBtn:SetScript("OnClick", function() if CH.enchMenu:IsShown() then CH.enchMenu:Hide() else CH.drawEnch(); CH.enchMenu:Show() end end)
 CH.enchNone:SetScript("OnClick", function() NS.DB().ench[sel] = nil; NS.sim.touch(); CH.enchMenu:Hide(); NS.refreshAll() end)
 -- the best enchant for your goal on every planned item
-function CH.planBestEnchants()
+-- (2.9.39) items: the gear to fit the enchants to, by slot (what you wear, on Enchanting's Equipped view); your theory
+-- when left out. Only enchants change: never the gear.
+function CH.planBestEnchants(items)
   local DB, goal, n = NS.DB(), NS.W.current(), 0
+  items = items or DB.plan
   for _, s in ipairs(NS.SLOTS) do
-    if DB.plan[s.k] then
+    if items[s.k] then
       local E = Bulwark_Data.enchants or {}
       local best, bv = nil, 0
-      for _, id in ipairs(NS.enchantsFor(s.k, DB.plan[s.k])) do
+      for _, id in ipairs(NS.enchantsFor(s.k, items[s.k])) do
         local v = NS.W.score({st = E[id].st, s = s.k}, goal)
         if v > bv then best, bv = id, v end
       end
@@ -2663,7 +2666,7 @@ NS.ui = {
   shown = function() return win:IsShown() end,
   sheet = function() win:Show(); setSheet(true) end,
   dock = function() tryDock() end,
-  planBestEnchants = function() return CH.planBestEnchants() end,
+  planBestEnchants = function(items) return CH.planBestEnchants(items) end,
   setMode = function(m) CH.mode(m) end,
   getMode = function() return mode end,
   strip = function() local o = {} for i = 1, 5 do o[i] = cells[i].l:GetText() end return o end,
