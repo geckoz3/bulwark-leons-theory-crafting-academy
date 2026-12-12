@@ -283,13 +283,15 @@ function NS.makeProfilesPage(K, P, W0, H0)
   local lt = K.text(left, 22, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14)
   local ls = K.text(left, 10, C.mute); ls:SetPoint("TOPLEFT", lt, "BOTTOMLEFT", 1, -2)
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -62); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Your character, then its profiles: theories you kept, named after you. Click one to sim it; right-click renames, Shift-right-click deletes. Other classes are on the Sim page.")
-  local bMe = K.button(left, "Back to my character", 220, 26, true); bMe:SetPoint("TOPLEFT", 16, -100)
+  ln:SetText("Your character's profiles: theories you kept, named after you. Click one to sim it; right-click renames, Shift-right-click deletes. Other classes are on the Sim page.")
+  -- (2.9.60) only while you sim another class or a profile: it stops the sim and puts you back on your character
+  local bMe = K.button(left, "Stop simming, back to " .. me, 280, 26, true)
   bMe:SetScript("OnClick", function()
     if NS.setPlanClass then NS.setPlanClass(NS.realClass()) end
     S.stop()
   end)
-  local bNew = K.button(left, "+ New profile from my theory", 220, 26); bNew:SetPoint("LEFT", bMe, "RIGHT", 8, 0)
+  local bNew = K.button(left, "+ New profile from my theory", 220, 26); bNew:SetPoint("TOPLEFT", 16, -100)
+  bMe:SetPoint("LEFT", bNew, "RIGHT", 8, 0)
   bNew:SetScript("OnClick", function()
     if NS.playerClass() ~= NS.realClass() then NS.say("pick your own character first: profiles here are " .. me .. "'s."); return end
     local r = S.saveProfile()
@@ -306,7 +308,7 @@ function NS.makeProfilesPage(K, P, W0, H0)
     local sp = NS.spec and NS.spec()
     ls:SetText(string.upper("level " .. ((UnitLevel and UnitLevel("player")) or 60) .. " " .. (NS.CLASSLABEL[real] or real) ..
       (sp and pc == real and ("  ·  " .. sp.name) or "")))
-    bMe:SetOn(pc == real and not (act and act.char))
+    bMe:SetShown(pc ~= real or (act and act.char) and true or false)
     bNew:SetAlpha(pc == real and 1 or 0.45)
     local mine = {}
     for _, r in ipairs(S.chars()) do if r.cls == real then table.insert(mine, r) end end
