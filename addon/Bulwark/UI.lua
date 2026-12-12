@@ -499,6 +499,11 @@ end
 -- ---------------------------------------------------------------- Character
 navHeader("Theory Crafter")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
+-- (2.9.33) Profiles, right under Character (GearSets.lua builds it): your character's profiles and the other classes
+if NS.makeProfilesPage then
+  local pp = addPage("profiles", "Profiles", "Interface\\Icons\\INV_Misc_GroupNeedMore")
+  NS.makeProfilesPage(kit, pp, MW, MH)
+end
 -- (2.9.25) Enchanting, right under Character (Enchanting.lua builds it; a new file needs a full restart)
 if NS.makeEnchantPage then
   local pen = addPage("enchanting", "Enchanting", "Interface\\Icons\\Trade_Engraving")
@@ -730,7 +735,8 @@ right:SetPoint("TOPLEFT", RX, 0)
 -- class), Weights (the goal), then the slot. Sets, Sim and Custom carry their name at the left; each row from Class on
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
 -- rows, TY everything from the slot on. (2.9.24) The Spec row has a Custom row under it, so Weights moved down 24.
-CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 156, 222, 200
+-- (2.9.33) the Class and Characters rows moved to the Profiles page: Spec sits where Class was
+CH.TSIM, CH.TY1, CH.TYS, CH.TY2, CH.TY = 24, 88, 88, 154, 132
 -- (2.9.29) a dropdown: a button showing what's picked, and a menu of rows under it. rows: {label, on, fn, rfn
 -- (right-click), sfn (Shift-right-click), tip, head (a grey label row), sep (a gap)}. One menu, shared.
 CH.menu = card(P1, 220, 30, C.card2)
@@ -1313,6 +1319,11 @@ end
 NS.__classIcons, NS.__charBtns, NS.__charSave, NS.__classMine = CH.classIcons, CH.charBtns, CH.charSave, CH.myClass
 -- the class row and Characters row, drawn with the rest of the right panel
 function CH.drawClassRow()
+  -- (2.9.33) on the Profiles page now: keep these hidden on Character
+  CH.myClass:Hide(); CH.chLab:Hide(); CH.charSave:Hide()
+  for _, b in ipairs(CH.classIcons) do b:Hide() end
+  for _, b in ipairs(CH.charBtns) do b:Hide() end
+  if true then return end
   local real, pc, on = NS.realClass(), NS.playerClass(), NS.sim.on()
   local act = NS.sim.active()
   CH.myClass:SetLabel((NS.CLASSLABEL[real] or real) .. "  |cff8a8a8a(you)|r")
@@ -1472,7 +1483,7 @@ for i = 1, 5 do
   goalBtns[i] = b
 end
 CH.heads = {}
-for i, h in ipairs({{"Class", -12 - CH.TY1}, {"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
+for i, h in ipairs({{"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
   local top = h[2]
   local ln = tex(right, "ARTWORK", C.line, 0.9); ln:SetHeight(1)
   ln:SetPoint("TOPLEFT", 14, top + (h[1] and 18 or 6)); ln:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, top + (h[1] and 18 or 6))

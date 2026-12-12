@@ -1166,17 +1166,36 @@ do
     for k, v in pairs(b or {}) do if (a or {})[k] ~= v then return false end end
     return true
   end
+  -- (2.9.33) a profile's name: your own class's profiles are named after your character ("Armageddon 2"), another
+  -- class's after the class ("Mage 1"); the first free number
+  function S.profileName(cls)
+    cls = cls or NS.playerClass()
+    local base = (cls == NS.realClass()) and ((UnitName and UnitName("player")) or "Me") or (NS.CLASSLABEL[cls] or cls)
+    local taken = {}
+    for _, r in ipairs(DB.sims or {}) do taken[r.name] = true end
+    local n = 1
+    while taken[base .. " " .. n] do n = n + 1 end
+    return (base .. " " .. n):sub(1, 24)
+  end
+  -- your theory on screen kept as a profile (a saved character), Sim on or off; not put in use
+  function S.saveProfile(name)
+    local cls = NS.playerClass()
+    DB.sims = DB.sims or {}
+    DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
+    local r = {id = "sim" .. DB.cfg.simSeq, name = name or S.profileName(cls), cls = cls, gear = cp(DB.plan), ench = cp(DB.ench),
+      spec = DB.cfg.spec and DB.cfg.spec[cls] or nil, goal = W.current(), char = true, auto = false}
+    if cls == NS.realClass() then r.talents = DB.cfg.specSel end
+    table.insert(DB.sims, r)
+    refreshAll()
+    return r
+  end
   function S.keepTheory()
     if S.on() or not next(DB.plan or {}) then return nil end
     -- what Sim left in your theory when it stopped isn't your own: keep only a theory you changed since
     if DB.cfg.simLeft and same(DB.cfg.simLeft.gear, DB.plan) and same(DB.cfg.simLeft.ench, DB.ench) then return nil end
     for _, r in ipairs(DB.sims or {}) do if same(r.gear, DB.plan) and same(r.ench, DB.ench) then return nil end end
     local cls = NS.playerClass()
-    local base = ((UnitName and UnitName("player")) or "My") .. " theory"
-    local name, n = base, 1
-    local taken = {}
-    for _, r in ipairs(DB.sims or {}) do taken[r.name] = true end
-    while taken[name] do n = n + 1; name = base .. " " .. n end
+    local name = S.profileName(cls)
     DB.sims = DB.sims or {}
     DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
     local r = {id = "sim" .. DB.cfg.simSeq, name = name:sub(1, 24), cls = cls, gear = cp(DB.plan), ench = cp(DB.ench),
@@ -1273,7 +1292,7 @@ do
     if not S.on() then return nil end
     DB.cfg.charSeq = (DB.cfg.charSeq or 0) + 1
     local cls = NS.playerClass()
-    local r = S.new(name or ((NS.CLASSLABEL[cls] or cls) .. " " .. DB.cfg.charSeq))
+    local r = S.new(name or S.profileName(cls))
     r.char = true
     r.spec = DB.cfg.spec and DB.cfg.spec[cls] or nil
     if cls == NS.realClass() then r.talents = DB.cfg.specSel end

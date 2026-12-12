@@ -371,6 +371,15 @@ add("gearsets", "Gear sets from the Equipment Manager", function()
   return "pass", table.concat(names, ", ")
 end)
 
+add("profiles", "Profiles page", function()
+  local o = need(NS.__profiles, "not in this build")
+  local ok, e = pcall(o.draw)
+  if not ok then return "fail", tostring(e) end
+  local mine, others = 0, 0
+  for _, r in ipairs(NS.sim.chars()) do if r.cls == NS.realClass() then mine = mine + 1 else others = others + 1 end end
+  return "pass", string.format("%d class rows; %d profiles of yours, %d characters of other classes", #o.cls, mine, others)
+end)
+
 add("simrows", "Sim, custom sims and + New on Character", function()
   need(NS.__simDrop and NS.__newSet and NS.__menu and NS.sim and NS.sim.clear, "not in this build")
   local S = NS.sim

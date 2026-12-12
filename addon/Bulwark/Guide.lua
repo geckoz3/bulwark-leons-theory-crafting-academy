@@ -23,12 +23,15 @@ NS.GUIDE = {
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},
     {"Class, Spec, Weights", "Your own class is the button at the left. With Sim on, the class icons beside it sim another class. Weights picks the goal (a set of stat weights) that ranks your gear."},
     {"Spec and Custom", "Tick Auto for the tree with the most points, or click a tree. The Custom dropdown lists your saved specs from Talents; + New starts one."},
-    {"Characters", "With Sim on, Save keeps the sim as a character, any class (yours too). Click to sim it, right-click renames, shift-right-click deletes. Sim off returns you to your class."},
     {"Top 10 and BiS list", "Top 10 lists the ten best items for the selected slot, or every slot's ten. BiS list is your goal's one best item per slot."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},
     {"Stat strip", "Under your model: your goal's five most valuable stats. While Sim is on, each shows the sim's gain or loss under it; hover for every number the sim changes."},
     {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
     {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
+  }},
+  {"Profiles", "Your character and its profiles, and every other class.", {
+    {"Your profiles", "Theories you kept, named after your character. Click one to sim it; + New profile keeps your theory."},
+    {"Other classes", "Sim any class from its row; Save keeps it as a character, listed under its class."},
   }},
   {"Enchanting", "Like Character, for enchants: every slot with its enchant, against the best for your goal. /lab enchants", {
     {"Equipped and Theory", "Equipped reads the enchants on you now; Theory shows the ones you planned."},
