@@ -910,6 +910,22 @@ do
       if t and t ~= "" and #n >= 3 and (t:sub(1, #n) == n or n:sub(1, #t) == t or n:find(t, 1, true)) then return i end
     end
   end
+  -- (2.9.53) once: a set named after a spec (Prot, Holy) that was kept off it with "No set: my own picks" goes back
+  -- to its spec, so Talents and tooltips use the set again (it was clicked while sets didn't show right, 2.9.28-2.9.36)
+  function R.unlinkFix()
+    local cfg = NS.DB().cfg
+    if cfg.linkFix253 or not cfg.setLinks then return end
+    cfg.linkFix253 = true
+    local n = {}
+    for name, l in pairs(cfg.setLinks) do
+      if type(l) == "table" and l.spec == false and R.guess(name) then
+        if l.goal then l.spec = nil else cfg.setLinks[name] = nil end
+        table.insert(n, name)
+      end
+    end
+    table.sort(n)
+    if #n > 0 then NS.say(table.concat(n, " and ") .. " follow their specs again (Talents and tooltips use them). Talents' Gear set menu changes it.") end
+  end
   function R.link(set)
     local L = NS.DB().cfg.setLinks
     local l = L and L[set.name]
@@ -1183,6 +1199,7 @@ do
   end
   -- your Equipment Manager sets on the Sets row; your custom sims (this class's) on the Custom row under Sim
   function R.draw()
+    pcall(R.unlinkFix)
     local simOn = NS.sim.on()
     -- (2.9.29) Sim turned on, from anywhere (the toggle, a custom sim, a class, a saved character): show Theory
     if simOn and R.wasOn == false then CH.mode("plan") end

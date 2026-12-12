@@ -1509,13 +1509,22 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
       pcall(NS.ui.minimap)
       if DB.cfg.firstOpen then DB.cfg.firstOpen = nil; NS.ui.open("loadout") end
     end
+    if NS.Live and NS.Live.cacheSets then pcall(NS.Live.cacheSets, false) end
     say("loaded. /lab opens Leon's Academy (or click the shield on your minimap).")
     refreshPanel()
   elseif event == "BAG_UPDATE_DELAYED" then
     if scanOwned(true) > 0 then refreshFarm() end
+    if NS.Live and NS.Live.cacheSets then pcall(NS.Live.cacheSets, bankOpen) end
   elseif event == "BANKFRAME_OPENED" then
     bankOpen = true
     scanOwned(true)
+    -- (2.9.53) keep every set piece's link that's in the bank, a moment after it opens
+    if NS.Live and NS.Live.cacheSets then
+      C_Timer.After(0.3, function()
+        local ok, n = pcall(NS.Live.cacheSets, true)
+        if ok and n and n > 0 then soon() end
+      end)
+    end
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = false
   elseif event == "ENCOUNTER_END" then
@@ -1527,6 +1536,10 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "CHARACTER_POINTS_CHANGED"
       or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_SPECIALIZATION_CHANGED" then
     NS.talentsDirty = true
+    soon()
+  elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "EQUIPMENT_SETS_CHANGED" or event == "EQUIPMENT_SWAP_FINISHED" then
+    -- (2.9.53) a piece just put on or saved in a set: keep its link
+    if NS.Live and NS.Live.cacheSets then pcall(NS.Live.cacheSets, bankOpen) end
     soon()
   else
     soon()

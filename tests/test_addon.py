@@ -3197,6 +3197,7 @@ local DB, S = NS.DB(), NS.sim
 local say = NS.say; NS.say = function() end
 S.stop(); NS.setPlanClass(NS.realClass())
 DB.cfg.setLinks = {Prot = {spec = false}}  -- no set linked to the spec, as in your saved data
+DB.cfg.linkFix253 = true  -- (kept that way: 2.9.53's one-time fix has run)
 NS.ui.open("talents")
 local e = NS.selectedSpec()
 local worn = NS.equippedKeys()
@@ -3287,6 +3288,45 @@ return NS.canUse(byName("Stormcloth Pants"), "PALADIN"), NS.wears(byName("Stormc
 """, ns)
 check("2.9.52 usable by me: a Paladin can put on cloth but doesn't wear it; plate, cloaks and shields are fine", r[0] and not r[1] and r[2] and r[3] and r[4], str(r))
 check("2.9.52 usable by me: set pages count a cloth set as not a Paladin's, a plate set as one; a Rogue wears leather", not r[5] and r[6] and r[7], str(r))
+
+# 2.9.53: a set piece in the bank is kept the moment the bank opens (never seen worn), so Holy's random-suffix pieces show
+# anywhere after one bank visit; and a set named after a spec, kept off it with "No set", follows its spec again once
+r = L.execute("""local NS = ...
+local mock = C_EquipmentSet
+NS.DB().setLinks, NS.DB().setItems = nil, nil
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {1} end,
+  GetEquipmentSetInfo = function(id) return "Holy", 1, 1, false, 1, 1, 0, 0 end,
+  GetItemIDs = function(id) return {[1] = 10279} end,
+}
+local link = "|cff1eff00|Hitem:10279::::::12759:::::|h[Emerald Helm of Holy Wrath]|h|r"
+local oC = C_Container
+C_Container = {GetContainerNumSlots = function(bag) return bag == -1 and 2 or 0 end,
+  GetContainerItemLink = function(bag, slot) if bag == -1 and slot == 2 then return link end end}
+local n = NS.Live.cacheSets(true)
+C_Container = oC
+-- the bank shut: the set still shows the piece
+local set = NS.Live.gearSets()[1]
+local shown = NS.setKeys(set).head
+C_EquipmentSet = mock
+NS.DB().setLinks, NS.DB().setItems = nil, nil
+-- once: Holy (a spec's name) kept off its spec goes back to it; a set named after nothing keeps its choice
+local cfg = NS.DB().cfg
+local keepL, keepF = cfg.setLinks, cfg.linkFix253
+cfg.setLinks, cfg.linkFix253 = {Holy = {spec = false}, Bank = {spec = false}}, nil
+local said = {}
+local say = NS.say; NS.say = function(m) table.insert(said, m) end
+NS.__setRow.unlinkFix()
+local after = tostring(cfg.setLinks.Holy) .. "/" .. tostring(cfg.setLinks.Bank and cfg.setLinks.Bank.spec)
+-- and only once: picking "No set" again holds
+cfg.setLinks.Holy = {spec = false}
+NS.__setRow.unlinkFix()
+local holds = cfg.setLinks.Holy and cfg.setLinks.Holy.spec == false
+NS.say = say; cfg.setLinks, cfg.linkFix253 = keepL, keepF
+return n, tostring(shown), after, holds, said[1] or ""
+""", ns)
+check("2.9.53 bank: a set piece in the bank is kept when the bank opens, and shows after it closes", r[0] == 1 and r[1] == "10279~12759", str(r))
+check("2.9.53 links: once, a spec-named set kept off with No set follows its spec again; others keep their choice", r[2] == "nil/false" and r[3] and "Holy" in str(r[4]), str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
