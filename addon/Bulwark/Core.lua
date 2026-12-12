@@ -611,7 +611,7 @@ NS.equipMap = equipMap
 -- A goal's weights are one flat table: points per stat as items carry it (hit, crit, expertise, dodge, parry and block
 -- per 1%, the rest per point). Defaults come from tools/goals.json; your edits (DB.weights) replace a goal's table.
 -- Item rankings are worked out here from whichever weights are in force, so an edit re-ranks everything.
-local W = {}
+local W = {twoCache = {}}
 -- Weapon DPS is per 1 damage per second of the weapon: "dps" in the main hand (or a two-hander), "odps" for a weapon
 -- in the off hand, "rdps" for a ranged weapon (bows, guns, crossbows, thrown, wands).
 W.STATS = {
@@ -759,7 +759,7 @@ end
 function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
 function W.caps() return DB.cfg.caps ~= false end
 local wcache = {}
-local function changed(g) if g then wcache[g] = nil else wcache = {} end; if NS.refreshAll then NS.refreshAll() end end
+local function changed(g) if g then wcache[g] = nil; W.twoCache[g] = nil else wcache = {}; W.twoCache = {} end; if NS.refreshAll then NS.refreshAll() end end
 function W.set(g, k, v)
   local c = DB.weights[g] or W.defaults(g)
   c[k] = (v and v ~= 0) and v or nil
@@ -931,6 +931,9 @@ local function eligible(it, g)
   if armor and bestOnly and ARMORSLOT[it.s] and it.a and it.a ~= armor then return false end
   if c and c.shield and it.h == 4 and (role == "tank" or role == "heal") then return false end
   if c and c.shield and role == "tank" and it.s == "oh" and it.wt ~= 7 then return false end
+  -- (2.9.42) a goal whose best hands are a two-hander (Retribution, a caster's staff) ranks only two-handers for the
+  -- main hand and nothing for the off hand: every list, mark and Best follow
+  if (it.s == "oh" or (it.s == "mh" and it.h ~= 4)) and not W.inTwo and W.twoHand(g) then return false end
   return true
 end
 -- the best 15 items for a slot type under a goal: {key, v, n}. Rebuilt when your hit, expertise or Defense change.
@@ -1000,6 +1003,26 @@ function W.bis(g)
     out.mh, out.oh = one, oh
   end
   return out
+end
+-- (2.9.42) whether a goal's best hands are a two-hander alone (W.bis decides, with one-handers and off hands allowed);
+-- kept until your class, stats, settings or the goal's weights change, and only worked out once a frame
+function W.twoHand(g)
+  if not g then return false end
+  local c = W.twoCache[g]
+  local now = GetTime and GetTime() or 0
+  if c and c.at == now then return c.v end
+  local b = W.caps() and W.base("mh") or nil
+  local M = NS.statMult and NS.statMult() or nil
+  local sig = NS.playerClass() .. (M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or "")
+    .. (DB.cfg.rankAll and "/all" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d", b.hit, b.shit, b.ex, b.def) or "off")
+    .. "/" .. tostring(DB.cfg.customPlate)
+  if c and c.sig == sig then c.at = now; return c.v end
+  W.inTwo = true
+  local ok, bis = pcall(W.bis, g)
+  W.inTwo = false
+  local v = ok and bis and bis.twoHand and true or false
+  W.twoCache[g] = {sig = sig, v = v, at = now}
+  return v
 end
 function W.rank(key, g)
   local it = I[key]
@@ -1340,6 +1363,11 @@ do
     local r = S.active()
     local made = false
     DB.plan[slot] = key
+    -- (2.9.42) both hands, as the game does it: a two-hander empties the off hand, an off hand a two-hander
+    local it = I[key]
+    if slot == "mh" and it and it.h == 4 then DB.plan.oh, DB.ench.oh = nil, nil end
+    local mh = DB.plan.mh and I[DB.plan.mh]
+    if slot == "oh" and mh and mh.h == 4 then DB.plan.mh, DB.ench.mh = nil, nil end
     if r then S.touch() else r = S.new(); made = true end
     return r, made
   end

@@ -3118,6 +3118,54 @@ check("2.9.41 sim: an item picked while simming makes a custom sim under the spe
 check("2.9.41 sim: switching spec leaves it for the new spec's Best (no old gear kept)", r[1], str(r))
 check("2.9.41 sim: the custom sim waits in its spec's list and brings its spec back when used", r[2] and r[3], str(r))
 
+# 2.9.42: a goal whose best hands are a two-hander ranks only two-handers for the main hand and no off hands; picking
+# a two-hander empties the off hand (and an off hand a two-hander); Character's Off hand says why it's off
+r = L.execute("""local NS = ...
+local W, DB, I, S = NS.W, NS.DB(), NS.I, NS.sim
+local say = NS.say; NS.say = function() end
+S.stop(); NS.setPlanClass(NS.realClass())
+local keepG = W.current()
+local keepP = {}
+for k, v in pairs(DB.plan) do keepP[k] = v end
+local two
+for g in pairs(Bulwark_Data.goals) do if not two and W.twoHand(g) then two = g end end
+local onlyTwo, noOH = false, false
+if two then
+  onlyTwo = #W.top(two, "mh") > 0
+  for _, e in ipairs(W.top(two, "mh")) do if I[e.key].h ~= 4 then onlyTwo = false end end
+  noOH = #W.top(two, "oh") == 0
+end
+-- a tank goal keeps its shields, one-handers and no two-handers
+local tankOK = not W.twoHand("ehp") and #W.top("ehp", "oh") > 0
+-- picking: a two-hander empties the off hand; an off hand empties a two-hander
+local a2, a1, sh
+for k, it in pairs(I) do
+  if NS.canUse(it) and k:match("^%d+$") then
+    if it.s == "mh" and it.h == 4 and not a2 then a2 = k end
+    if it.s == "oh" and it.wt == 7 and not sh then sh = k end
+  end
+end
+DB.plan.oh = sh
+S.pick("mh", a2)
+local emptied = DB.plan.oh == nil and DB.plan.mh == a2
+-- Character: Off hand says why it's off and lists nothing
+NS.ui.open("char"); NS.ui.setMode("plan"); NS.ui.suggest("oh"); NS.ui.refresh()
+local note = tostring(NS.ui.bisNote())
+local l = NS.ui.listed()
+local offNote = note:find("no off hand", 1, true) ~= nil and #l == 0
+S.pick("oh", sh)
+local back = DB.plan.mh == nil and DB.plan.oh == sh
+S.stop(); DB.sims = {}
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keepP) do DB.plan[k] = v end
+W.pick(keepG); NS.ui.suggest("head"); NS.say = say
+NS.ui.refresh()
+return tostring(two), onlyTwo, noOH, tankOK, emptied, offNote, back, note
+""", ns)
+check("2.9.42 two-handers: a two-handed goal ranks only two-handers for the main hand and no off hands", r[0] != "nil" and r[1] and r[2], str(r))
+check("2.9.42 two-handers: a tank goal keeps shields and isn't two-handed", r[3], str(r))
+check("2.9.42 two-handers: picking a two-hander empties the off hand, an off hand empties a two-hander", r[4] and r[6], str(r))
+check("2.9.42 two-handers: Character's Off hand says why it's off and lists nothing", r[5], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

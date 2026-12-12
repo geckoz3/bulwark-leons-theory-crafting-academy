@@ -1672,10 +1672,21 @@ local function drawSlots()
         local c = (eq[k] == key or DB.owned[key]) and C.green or C.gold
         b.dot:SetColorTexture(c[1], c[2], c[3], 1)
       else
-        b.icon:SetItem(emptyTex(k)); b.icon.icon:SetAlpha(0.5)
+        b.icon:SetItem(emptyTex(k)); b.icon.icon:SetAlpha((k == "oh" and CH.ohOff()) and 0.2 or 0.5)
         b.dot:Hide()
       end
     end
+  end
+end
+-- (2.9.42) the off hand is off when your goal's best hands are a two-hander, or your theory's main hand is one:
+-- returns why, or nil
+function CH.ohOff(goal)
+  local DB = NS.DB()
+  local mh = DB.plan.mh and I[DB.plan.mh]
+  if mh and mh.h == 4 then return "your theory's main hand, " .. mh.n .. ", is two-handed" end
+  goal = goal or NS.W.current()
+  if NS.W.twoHand and NS.W.twoHand(goal) then
+    return "your " .. ((GD[goal] and (GD[goal].short or GD[goal].name)) or "goal") .. " weights want a two-hander"
   end
 end
 
@@ -1739,9 +1750,13 @@ end
 function CH.drawTop(DB, goal, eq, keys)
   CH.vNote:SetText("top " .. TOPN .. " for " .. ((GD[goal] and (GD[goal].short or GD[goal].name)) or "Avoid"))
   local y, i, nh, seen = 0, 0, 0, {}
+  local off = CH.ohOff(goal)
+  if off and #keys == 1 and keys[1] == "oh" then
+    CH.vNote:SetText("no off hand: " .. off)
+  end
   for _, k in ipairs(keys) do
     local st = NS.slotType(k)
-    local list = not seen[st] and NS.W.top(goal, st) or {}
+    local list = not seen[st] and not (k == "oh" and off) and NS.W.top(goal, st) or {}
     seen[st] = true
     if #list > 0 then
       if #keys > 1 then
