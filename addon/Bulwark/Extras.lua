@@ -284,6 +284,34 @@ function X.statChanges(it, olds)
   end
   return out
 end
+-- (2.9.46) your whole gear's score for a goal: the sum of each slot's item, so an upgrade reads as what it adds to all
+-- of it ("+2.9% to your Threat"), the way OneForAll counts it, not only against the one item it replaces
+function X.totalScore(gear, g)
+  local W, I, t = NS.W, NS.I, 0
+  for _, s in ipairs(NS.SLOTS) do
+    local k = gear and gear[s.k]
+    local x = k and I[k]
+    if x then t = t + math.max(0, W.score(x, g, W.base(s.k), s.k == "oh")) end
+  end
+  return t
+end
+-- a place in a goal's list for the slot, in words
+function X.rankWord(n)
+  if n == 1 then return V_GOLD .. "BiS|r" end
+  if n == 2 then return V_GOLD .. "2nd best|r" end
+  if n == 3 then return V_GOLD .. "3rd best|r" end
+  return V_WHITE .. "#" .. n .. "|r"
+end
+-- the change to your whole gear's score, in words: "+2.9%" (or the item's own change when there's nothing to add to)
+function X.overall(mine, theirs, total)
+  if mine <= 0.001 then return V_RED .. "no value|r", -100 end
+  if total and total > 0.001 then
+    local p = (mine - theirs) / total * 100
+    local c = p >= 0.05 and V_GREEN or (p <= -0.05 and V_RED or V_GREY)
+    return string.format("%s%s%.1f%%|r", c, p >= 0 and "+" or "", p), p
+  end
+  return pctText(mine, theirs)
+end
 function NS.tipVerdict(tt, key, it)
   local DB, W, I = NS.DB(), NS.W, NS.I
   if DB.cfg.tipVerdict == false then return end
@@ -294,7 +322,8 @@ function NS.tipVerdict(tt, key, it)
   local okS, sp = pcall(NS.spec)
   if not okS or not sp then return end
   local goal = W.current()
-  local gname = (NS.D.goals[goal] or {}).short or (NS.D.goals[goal] or {}).name or goal
+  local function gn(g) local G = NS.D.goals[g] or {}; return G.short or G.name or tostring(g) end
+  local gname = gn(goal)
   local gear, setName = X.gearFor(sp.index)
   local olds, theirs = X.replaced(it, gear, goal)
   local mine = W.score(it, goal, W.base(it.s == "oh" and "oh" or it.s), it.s == "oh")
@@ -302,32 +331,59 @@ function NS.tipVerdict(tt, key, it)
   for _, k in ipairs(olds) do if k == key then same = true end end
   local oldName = {}
   for _, k in ipairs(olds) do if k and I[k] then table.insert(oldName, I[k].n) end end
-  local against = #oldName > 0 and table.concat(oldName, " + ") or "an empty slot"
-  -- the verdict, in big letters
+  local against = #oldName > 0 and table.concat(oldName, " + ") or nil
+  local where = setName and (" in your " .. setName .. " set") or (against and " (worn)" or "")
+  -- the verdict, in big letters: what it adds to your whole gear for your goal
   if same then
     tt:AddLine(V_GOLD .. (setName and ("In your " .. setName .. " set") or "You're wearing it") .. "|r")
     X.bigLine(tt)
   else
-    local pt, p = pctText(mine, theirs)
-    local word = p >= 0.5 and (V_GREEN .. "UPGRADE|r") or (p <= -0.5 and (V_RED .. "DOWNGRADE|r") or (V_GREY .. "SIDEGRADE|r"))
-    local icon = p >= 0.5 and "|TInterface\\Buttons\\UI-MicroStream-Green:16:16|t " or (p <= -0.5 and "|TInterface\\Buttons\\UI-MicroStream-Red:16:16|t " or "")
-    tt:AddLine(icon .. pt .. "  " .. word)
+    local total = X.totalScore(gear, goal)
+    local pt, p = X.overall(mine, theirs, total)
+    local up, down = p >= 0.05, p <= -0.05
+    local word = up and (V_GREEN .. "UPGRADE|r") or (down and (V_RED .. "DOWNGRADE|r") or (V_GREY .. "SIDEGRADE|r"))
+    local icon = up and "|TInterface\\Buttons\\Arrow-Up-Up:16:16|t " or (down and "|TInterface\\Buttons\\Arrow-Down-Up:16:16|t " or "")
+    tt:AddLine(icon .. word .. "  " .. pt)
     X.bigLine(tt)
-    tt:AddLine(V_GREY .. "for " .. V_WHITE .. gname .. "|r, against " .. V_WHITE .. against .. "|r" ..
-      (setName and (" in your " .. setName .. " set") or (#oldName > 0 and " (worn)" or "")) .. "|r", 1, 1, 1, true)
-    -- every stat you gain or lose, two to a line: gains first
+    -- the same, in a sentence: overall, then against the item it replaces
+    local ip = select(2, pctText(mine, theirs))
+    local vs
+    if not against then vs = "fills an empty slot"
+    elseif mine <= 0.001 then vs = "no use for " .. gname
+    elseif math.abs(ip) < 0.5 then vs = "about the same as " .. against .. where
+    else vs = string.format("%d%% %s than %s%s", math.floor(math.abs(ip) + 0.5), ip > 0 and "better" or "worse", against, where) end
+    tt:AddLine(V_GREY .. "to your " .. V_WHITE .. gname .. "|r score overall  ·  " .. vs .. "|r", 1, 1, 1, true)
+    -- every stat you gain or lose, in two plain lines
     local ch = X.statChanges(it, olds)
-    table.sort(ch, function(a, b) if (a[3] > 0) ~= (b[3] > 0) then return a[3] > 0 end return math.abs(a[3]) > math.abs(b[3]) end)
-    local function cell(c)
+    table.sort(ch, function(a, b) return math.abs(a[3]) > math.abs(b[3]) end)
+    local gain, lose = {}, {}
+    for _, c in ipairs(ch) do
       local v = X.PCTSTAT[c[1]] and string.format("%.1f%%", math.abs(c[3])) or tostring(math.floor(math.abs(c[3]) + 0.5))
-      return (c[3] > 0 and (V_GREEN .. "+") or (V_RED .. "-")) .. v .. " " .. c[2] .. "|r"
+      if c[3] > 0 then table.insert(gain, V_GREEN .. "+" .. v .. " " .. c[2] .. "|r") else table.insert(lose, V_RED .. "-" .. v .. " " .. c[2] .. "|r") end
     end
-    if #ch == 0 then tt:AddLine(V_GREY .. "  the same stats|r") end
-    for i = 1, #ch, 2 do
-      tt:AddDoubleLine("  " .. cell(ch[i]), ch[i + 1] and cell(ch[i + 1]) or "")
+    if #gain == 0 and #lose == 0 then tt:AddLine(V_GREY .. "Same stats.|r") end
+    if #gain > 0 then tt:AddLine(V_WHITE .. "You gain  |r" .. table.concat(gain, V_GREY .. ", |r"), 1, 1, 1, true) end
+    if #lose > 0 then tt:AddLine(V_WHITE .. "You lose  |r" .. table.concat(lose, V_GREY .. ", |r"), 1, 1, 1, true) end
+  end
+  -- best in slot: where it ranks for each spec and goal of your class (top 10 only)
+  local ranks = {}
+  for i, tr in ipairs(sp.trees or {}) do
+    local id = (sp.class or NS.playerClass()):lower() .. "_" .. tr[1]:lower():gsub("[^%a]", "")
+    local list = W.forSpec and W.forSpec(id) or {}
+    for _, e in ipairs(list) do
+      local n = W.rank(key, e[1])
+      if n and n <= 10 then table.insert(ranks, {n = n, label = tr[1] .. V_GREY .. " · " .. (e[2] or gn(e[1])) .. "|r", mine = i == sp.index}) end
     end
   end
-  -- your class's other specs, each against its own gear
+  table.sort(ranks, function(a, b) if a.n ~= b.n then return a.n < b.n end return a.mine and not b.mine end)
+  tt:AddLine(" ")
+  tt:AddLine(V_GOLD .. "Best in slot|r" .. V_GREY .. "  (its place among the items for this slot)|r")
+  for i = 1, math.min(6, #ranks) do tt:AddDoubleLine("  " .. ranks[i].label, X.rankWord(ranks[i].n), 1, 1, 1) end
+  if #ranks == 0 then
+    tt:AddLine(V_GREY .. "  " .. ((it.raid and not DB.cfg.rankRaid) and "Raid loot: turn on Rank raid loot in Settings to rank it."
+      or "Not in the top 10 for any of your specs.") .. "|r", 1, 1, 1, true)
+  end
+  -- your class's other specs, each against its own gear, as a change to all of it
   local rows = {}
   for i, tr in ipairs(sp.trees or {}) do
     if i ~= sp.index then
@@ -339,8 +395,8 @@ function NS.tipVerdict(tt, key, it)
         local m2 = W.score(it, g, W.base(it.s), it.s == "oh")
         local inIt = false
         for _, k in ipairs(o2) do if k == key then inIt = true end end
-        local right = inIt and (V_GOLD .. (gset and ("in your " .. gset .. " set") or "worn") .. "|r") or (select(1, pctText(m2, t2)) ..
-          V_GREY .. (gset and ("  vs " .. gset .. " set") or "") .. "|r")
+        local right = inIt and (V_GOLD .. (gset and ("in your " .. gset .. " set") or "worn") .. "|r")
+          or (select(1, X.overall(m2, t2, X.totalScore(gg, g))) .. V_GREY .. (gset and ("  vs your " .. gset .. " set") or "") .. "|r")
         table.insert(rows, {tr[1] .. V_GREY .. " · " .. tostring(gshort or g) .. "|r", right})
       end
     end

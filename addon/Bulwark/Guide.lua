@@ -109,7 +109,7 @@ NS.GUIDE = {
   {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
-    {"Items", "Rank greens and low-level gear (off by default), upgrade arrows and upgrade % in tooltips."},
+    {"Items", "Rank greens and low-level gear, Rank raid loot (both off by default), upgrade arrows and upgrade % in tooltips."},
     {"Theme", "The accent colour, the same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
@@ -123,7 +123,7 @@ NS.GUIDE = {
     {"Talents", "Procs and what they add, and every talent you have at your rank."},
   }},
   {"Everywhere else", "Outside the window.", {
-    {"Item tooltips", "Upgrade or downgrade in big letters with the percent for your goal, every stat you gain or lose, and the percent for your other specs."},
+    {"Item tooltips", "Upgrade or downgrade with what it adds to your whole gear, what you gain and lose, its Best in slot place per spec, and your other specs."},
     {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
     {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},
     {"Self-check", "/lab selftest checks the addon in game and saves the results."},

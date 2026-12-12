@@ -112,7 +112,8 @@ L.execute("C_EquipmentSet = __sets_keep")
 _tip = " ".join(lines)
 check("2.9.31 tooltip: a big verdict, the percent for your goal and UPGRADE, DOWNGRADE or SIDEGRADE",
       any("%" in l and ("UPGRADE" in l or "DOWNGRADE" in l or "SIDEGRADE" in l) for l in lines), _tip[:400])
-check("2.9.31 tooltip: names the goal and what it's against", any(l.find("for ") >= 0 and "against" in l for l in lines), _tip[:400])
+check("2.9.46 tooltip: names the goal and, in plain words, what it's against", "for " in _tip and "score overall" in _tip and ("than " in _tip or "empty slot" in _tip or "about the same" in _tip), _tip[:400])
+check("2.9.46 tooltip: plain gain and lose lines, and a Best in slot section", ("You gain" in _tip or "You lose" in _tip) and "Best in slot" in _tip, _tip[:800])
 check("2.9.31 tooltip: every stat gained or lost, by its full name", "Stamina" in _tip and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])
 check("2.9.31 tooltip: your other specs, each with a percent", "Your other specs" in _tip and "Holy" in _tip and "Retribution" in _tip, _tip[-400:])
 
@@ -494,6 +495,7 @@ r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
 W.setCaps(false)
 NS.DB().cfg.rankAll = nil -- clicking every button above turned "Rank green and low-level items" on
+NS.DB().cfg.rankRaid = nil -- and "Rank raid loot" (2.9.46)
 local same, total = 0, 0
 for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
   for _, slot in ipairs({"head", "chest", "finger", "trinket", "shield"}) do
@@ -3176,6 +3178,16 @@ local b, pb = X.pctText(5, 10)
 return a, pa, b, pb
 """, ns)
 check("2.9.43 tooltip: an item worth less than nothing reads no value at -100%, not -141%", "no value" in str(r[0]) and r[1] == -100 and abs(r[3] + 50) < 0.01, str(r))
+
+# 2.9.46: Rank raid loot puts raid drops (Hyjal Summit, the Barrow Deeps) in the rankings, as OneForAll's Suggested has them
+r = L.execute("""local NS = ...
+local W, I = NS.W, NS.I
+local function raidIn() local n = 0; for _, sl in ipairs({"head", "chest", "legs"}) do for _, e in ipairs(W.top("ehp", sl)) do if I[e.key].raid then n = n + 1 end end end; return n end
+local off = raidIn()
+NS.DB().cfg.rankRaid = true; local on = raidIn(); NS.DB().cfg.rankRaid = nil
+local back = raidIn()
+return off, on, back""", ns)
+check("2.9.46 Rank raid loot: off leaves raid drops out; on ranks them", r[0] == 0 and r[1] > 0 and r[2] == 0, str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

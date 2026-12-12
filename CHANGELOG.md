@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.9.46 (2026-12-11)
+- **Item tooltips read in plain words.**
+  - The big line says what the item adds to your whole gear for your goal: "UPGRADE +2.9%", with an up arrow (it showed
+    a down arrow). That's how OneForAll counts it, so the numbers line up; before, it compared only against the one
+    item it replaces, which made upgrades look huge (+32.9%).
+  - Under it, a sentence: "to your Threat score overall · 33% better than Lightforge Helm (worn)".
+  - **You gain** and **You lose** list the stat changes in two plain lines.
+  - **Best in slot** shows the item's place for every spec and goal of your class: "Protection · EHP  BiS",
+    "Retribution · DPS  2nd best", down to #10.
+  - Your other specs show the same overall percent. "If you wear it" is now "Your tank numbers with it", and "Against
+    your plan's" is "Against your theory's".
+- **Rank raid loot** (Settings, Items): puts Hyjal Summit and Barrow Deeps drops in every ranking, list, mark and Best,
+  like OneForAll's Suggested. Off by default, so pre-raid lists stay pre-raid. A raid item's tooltip says where to turn
+  it on.
 ## 2.9.45 (2026-12-11)
 - **Clicking a set switches to it.** On Character's Sets row, a click puts the set on when the game can: nothing in
   your bank (or your bank open) and not in combat. When it can't, Leon's Academy shows its saved copy in Theory instead,
