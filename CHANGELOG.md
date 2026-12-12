@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.42 (2026-12-11)
+- **Two-handed weights rank two-handers only.** When a goal's best hands are a two-hander (Retribution's DPS and Holy
+  Shock; a caster whose staff beats a one-hander and off hand), Main hand's Top 10 lists only two-handers and the off
+  hand is off: no off hands in its lists, Gear Hunter, Dungeons, upgrade marks or Best. Your tank and healing goals keep
+  one-handers and shields. This works for every class from its own weights.
+- **Both hands work as in the game:** picking a two-hander empties the off hand in your theory, and picking an off hand
+  empties a two-handed main hand. With a two-hander in your theory, Off hand on Character is dimmed and says why.
 ## 2.9.41 (2026-12-11)
 - **Fixed: simming another spec kept the last sim's gear.** A custom sim (Custom 18, made while you were Protection)
   stayed in use when you picked Retribution, so Ret's theory and preview showed Prot's gear. A custom sim belongs to
