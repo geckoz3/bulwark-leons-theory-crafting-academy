@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.69 (2026-12-12)
+- **Threat is now called Prot.** The Protection weights that blend threat and staying alive are named **Prot** on
+  Character's Weights row, the Stat weights page, BiS lists and tooltips. The numbers are the same, and your saved
+  pick, preferred star and any edits carry over.
 ## 2.9.68 (2026-12-12)
 - **Equipped and Theory switch Sim.** On Character, **Equipped** now turns Sim off and shows what you have on.
   **Theory** turns Sim on. Before, they only changed the view, so Sim could be on while you looked at Equipped. The

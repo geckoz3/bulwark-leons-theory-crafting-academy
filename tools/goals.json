@@ -94,11 +94,11 @@
       "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]}
     },
     "threat": {
-      "name": "Threat",
+      "name": "Prot",
       "role": "tank",
       "keepDef": true,
-      "short": "Threat",
-      "desc": "Threat while staying alive: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Hit counts in full to 8% (melee and spells), then about a third as much to 16% (spells only). Defense held at the cap. Intellect isn't simmed: a little weight for mana.",
+      "short": "Prot",
+      "desc": "Protection: threat while staying alive: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Hit counts in full to 8% (melee and spells), then about a third as much to 16% (spells only). Defense held at the cap. Intellect isn't simmed: a little weight for mana.",
       "w": {
         "hd": 1.023,
         "bl": 3.564,

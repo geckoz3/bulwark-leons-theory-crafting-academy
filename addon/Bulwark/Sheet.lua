@@ -1484,7 +1484,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
           table.insert(spec, {"row", r[1], string.format("%s  ·  %s", g2(r[3]), g2(r[5])), g2(r[4])})
         end
       end
-      table.insert(spec, {"note", "Threat is per Strength = 1, survival per Armor = 1. EHP = survival scaled to Stamina = 1; Threat = threat (spell power = 1) plus survival, one to one. Not measured: " .. table.concat(P.notMeasured or {}, ", ") .. "."})
+      table.insert(spec, {"note", "Threat is per Strength = 1, survival per Armor = 1. EHP = survival scaled to Stamina = 1; Prot = threat (spell power = 1) plus survival, one to one. Not measured: " .. table.concat(P.notMeasured or {}, ", ") .. "."})
     end
     -- the shipped WoWSims weights your goal copies, as WoWSims has them
     local src = G and G.wowsims
@@ -1812,7 +1812,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local AVOID = {name = "Avoidance", short = "Avoid", role = "tank", spec = "protection",
     desc = "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility. Built in: these weights are fixed."}
   local function goalOf(g) return g == "avoid" and AVOID or D.goals[g] end
-  -- the goals listed: every editable goal, with Avoid after Threat
+  -- the goals listed: every editable goal, with Avoid after Prot
   local LIST = {}
   for _, g in ipairs(W.EDITABLE) do
     table.insert(LIST, g)
@@ -2161,7 +2161,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
       r.d:SetText(diff and (d and tostring(d) or "0") or "")
       r.bg:SetColorTexture(1, 1, 1, diff and 0.08 or 0.03)
     end
-    bCopy:SetLabel(o.sel == "ehp" and "Start from Threat" or "Start from EHP")
+    bCopy:SetLabel(o.sel == "ehp" and "Start from Prot" or "Start from EHP")
     bRes:SetEnabled(W.edited(o.sel))
     bImp:SetEnabled(not fixed); bCopy:SetEnabled(not fixed)
     bDup:SetEnabled(not fixed)

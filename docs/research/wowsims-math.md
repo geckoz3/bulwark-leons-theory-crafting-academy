@@ -61,7 +61,7 @@ Math: TMI / Stamina's TMI (16.7), negatives as 0.
 | Health |  | - | 0.067 | own: Health from items: Stamina's weight / 15 (15 health per Stamina) |
 | Intellect |  | - | 0.10 | own: Intellect isn't in the sim: a small weight for mana |
 
-## Goal: Threat (`threat`)
+## Goal: Prot (`threat`)
 
 Source: WoWSims Forever Stat Weights run, 2026-12-12 (775eed4 (master that day)): WoWSims Forever Protection Paladin, Stat Weights on the site's own setup (ui/specs/paladin/protection/defaults.siml: balanced_bis gear, its talents, APL, consumables, buffs and debuffs; Human; 180 s +/-5 against one level 63 Raid Target), run locally with core.StatWeights, the code the site runs.
 
