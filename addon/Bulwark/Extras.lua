@@ -448,6 +448,20 @@ function NS.tipVerdict(tt, key, it, cmp)
     local icon = up and "|TInterface\\Buttons\\Arrow-Up-Up:16:16|t " or (down and "|TInterface\\Buttons\\Arrow-Down-Up:16:16|t " or "")
     tt:AddLine(icon .. word .. "  " .. pt)
     X.bigLine(tt)
+    -- (2.9.66) a ring or trinket: what it does in place of each of the two you have, not only the weaker one
+    local pair = PAIRS[NS.slotType and NS.slotType(it.s) or it.s]
+    if pair then
+      local total = X.totalScore(gear, goal)
+      for _, slot in ipairs(pair) do
+        local k = gear[slot]
+        local o = k and I[k]
+        if o then
+          local t = W.score(o, goal, W.base(slot), false)
+          local q = NS.kit and NS.kit.qhex and NS.kit.qhex(o.q) or V_WHITE
+          tt:AddDoubleLine("  " .. V_GREY .. "in place of|r " .. q .. (o.n or k) .. "|r", (X.overall(mine, t, total)))
+        end
+      end
+    end
   end
   -- your other specs right under it, each in its role's colour, against its own gear
   local trees = NS.CLASS_TREES[sp.class or NS.playerClass()] or {}
@@ -469,7 +483,10 @@ function NS.tipVerdict(tt, key, it, cmp)
     end
   end
   -- every change, once: against what you wear with your tank numbers, or against the set it's judged by
-  if not same then X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, "") end
+  -- (2.9.66) a ring or trinket's list is against the weaker of your two: say which
+  local head = ""
+  if PAIRS[NS.slotType and NS.slotType(it.s) or it.s] and olds[1] and I[olds[1]] then head = "in place of " .. (I[olds[1]].n or olds[1]) end
+  if not same then X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, head) end
 end
 
 function X.clearMarks() markCache, markSig, X.baseAt = {}, nil, nil end

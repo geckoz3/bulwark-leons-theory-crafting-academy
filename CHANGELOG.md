@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.66 (2026-12-12)
+- **Ring and trinket tooltips show both.** Under the big UPGRADE / DOWNGRADE line, a ring now shows its percent
+  "in place of" each of the two rings you wear (trinkets the same). Before, it only showed the change against the
+  weaker one. The "If you wear it" list says which one it's measured against.
 ## 2.9.65 (2026-12-12)
 - **Stat weights rechecked for every class and spec.** WoWSims Forever's own weights haven't changed since our last
   check, and our sim runs were rerun on today's WoWSims. Two problems turned up and are fixed:
