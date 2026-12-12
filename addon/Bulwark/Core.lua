@@ -413,7 +413,8 @@ local function onTooltip(tt)
     tt:AddLine(PINK .. "Leon's Academy|r")
   end
   -- (2.9.47) the verdict's "If you wear it" list already holds these
-  if cmp and cmp.d and not (NS.extras and NS.extras.cmpUsed) then
+  -- (2.9.54) with the verdict on, its "If you wear it" list is the only one
+  if cmp and cmp.d and not (NS.extras and NS.extras.cmpUsed) and not (DB.cfg.tipVerdict ~= false and NS.tipVerdict) then
     local d = cmp.d
     tt:AddLine(" ")
     tt:AddLine("|cffffd35aYour tank numbers with it|r" .. GREY .. "  instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. "|r", 1, 1, 1, true)
