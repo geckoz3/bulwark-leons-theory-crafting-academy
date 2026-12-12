@@ -312,7 +312,50 @@ function X.overall(mine, theirs, total)
   end
   return pctText(mine, theirs)
 end
-function NS.tipVerdict(tt, key, it)
+-- (2.9.47) one "If you wear it" list: each change once. With the tank numbers (cmp, against what you wear) first:
+-- Defense, avoidance, health, armor and the like as you'd really have them; then the item's stats those don't cover.
+-- Returns whether it used cmp, so Core doesn't show it again.
+local function sgn(v, pct, dec)
+  if math.abs(v) < (dec and 0.005 or 0.5) then return nil end
+  local s = dec and string.format("%.2f", math.abs(v)) or tostring(math.floor(math.abs(v) + 0.5))
+  return (v > 0 and (V_GREEN .. "+") or (V_RED .. "-")) .. s .. (pct and "%" or "") .. "|r"
+end
+function X.wearList(tt, it, olds, cmp, head)
+  local rows, covered = {}, {}
+  local function row(label, v, note, keys)
+    if not v then return end
+    table.insert(rows, {label, v .. (note and (V_GREY .. "  " .. note .. "|r") or "")})
+    for _, k in ipairs(keys or {}) do covered[k] = true end
+  end
+  local used = false
+  if cmp and cmp.d then
+    used = true
+    local d = cmp.d
+    local short = cmp.after.target - cmp.after.def
+    row("Defense", sgn(d.def), d.def ~= 0 and (short > 0 and (short .. " short of crit immune") or "crit immune") or nil, {"df"})
+    row("Avoidance vs a boss", sgn(d.avoid, true, true), nil, {"dg", "pa", "bl"})
+    row("Health", sgn(d.hp), nil, {"st"})
+    row("Effective health", sgn(d.ehp), d.ehpPct and string.format("(%+.0f%%)", d.ehpPct) or nil)
+    row("Armor", sgn(d.armor), nil, {"ar", "ba"})
+    row("Block value", sgn(d.bv), d.noShield and "no shield" or nil, {"bv"})
+    row("Spell power", sgn(d.sp), nil, {"sp"})
+    row("Hit", sgn(d.hit, true, true), nil, {"hi"})
+    row("Expertise", sgn(d.ex, true, true), nil, {"ex"})
+    -- a stat the tank numbers read but that didn't move them (a capped hit) is still covered
+    for _, k in ipairs({"df", "st", "ar", "bv", "sp", "hi", "ex"}) do if d[({df = "def", st = "hp", ar = "armor", bv = "bv", sp = "sp", hi = "hit", ex = "ex"})[k]] ~= nil then covered[k] = true end end
+  end
+  local ch = X.statChanges(it, olds)
+  table.sort(ch, function(a, b) if (a[3] > 0) ~= (b[3] > 0) then return a[3] > 0 end return math.abs(a[3]) > math.abs(b[3]) end)
+  for _, c in ipairs(ch) do
+    if not covered[c[1]] then row(c[2], sgn(c[3], X.PCTSTAT[c[1]], X.PCTSTAT[c[1]] and true or false)) end
+  end
+  tt:AddLine(" ")
+  tt:AddLine(V_GOLD .. "If you wear it|r" .. V_GREY .. "  " .. head .. "|r", 1, 1, 1, true)
+  if #rows == 0 then tt:AddLine(V_GREY .. "  nothing changes|r") end
+  for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end
+  return used
+end
+function NS.tipVerdict(tt, key, it, cmp)
   local DB, W, I = NS.DB(), NS.W, NS.I
   if DB.cfg.tipVerdict == false then return end
   if not (NS.canUse and NS.canUse(it)) then
@@ -353,17 +396,9 @@ function NS.tipVerdict(tt, key, it)
     elseif math.abs(ip) < 0.5 then vs = "about the same as " .. against .. where
     else vs = string.format("%d%% %s than %s%s", math.floor(math.abs(ip) + 0.5), ip > 0 and "better" or "worse", against, where) end
     tt:AddLine(V_GREY .. "to your " .. V_WHITE .. gname .. "|r score overall  ·  " .. vs .. "|r", 1, 1, 1, true)
-    -- every stat you gain or lose, in two plain lines
-    local ch = X.statChanges(it, olds)
-    table.sort(ch, function(a, b) return math.abs(a[3]) > math.abs(b[3]) end)
-    local gain, lose = {}, {}
-    for _, c in ipairs(ch) do
-      local v = X.PCTSTAT[c[1]] and string.format("%.1f%%", math.abs(c[3])) or tostring(math.floor(math.abs(c[3]) + 0.5))
-      if c[3] > 0 then table.insert(gain, V_GREEN .. "+" .. v .. " " .. c[2] .. "|r") else table.insert(lose, V_RED .. "-" .. v .. " " .. c[2] .. "|r") end
-    end
-    if #gain == 0 and #lose == 0 then tt:AddLine(V_GREY .. "Same stats.|r") end
-    if #gain > 0 then tt:AddLine(V_WHITE .. "You gain  |r" .. table.concat(gain, V_GREY .. ", |r"), 1, 1, 1, true) end
-    if #lose > 0 then tt:AddLine(V_WHITE .. "You lose  |r" .. table.concat(lose, V_GREY .. ", |r"), 1, 1, 1, true) end
+    -- every change, once: against what you wear with your tank numbers, or against the set it's judged by
+    local head = "instead of " .. (against or "an empty slot") .. where
+    X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, head)
   end
   -- best in slot: where it ranks for each spec and goal of your class (top 10 only)
   local ranks = {}

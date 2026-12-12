@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.47 (2026-12-11)
+- **One "If you wear it" list in item tooltips.** The stat changes and the tank numbers were two lists saying the same
+  thing. Now there's one, with each change once: your real Defense (and how far from crit immune), avoidance, health,
+  effective health, armor, block value, spell power, hit and expertise first, then the item's other stats (Strength,
+  Intellect, Healing and so on). Against a set you aren't wearing, it lists the stat changes against that set.
+- The "Against your theory's ..." line is gone.
 ## 2.9.46 (2026-12-11)
 - **Item tooltips read in plain words.**
   - The big line says what the item adds to your whole gear for your goal: "UPGRADE +2.9%", with an up arrow (it showed
