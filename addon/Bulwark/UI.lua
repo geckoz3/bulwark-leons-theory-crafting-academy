@@ -2156,7 +2156,11 @@ strip:SetScript("OnEnter", function(self)
   GameTooltip:Show()
 end)
 strip:SetScript("OnLeave", hideTip)
-bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end end)
+-- (2.9.68) Equipped turns Sim off, Theory turns it on: the header's Sim button and these two always agree
+bWear:SetScript("OnClick", function()
+  if NS.sim.on() then CH.simToggle() else mode = "wear" end
+  P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end
+end)
 -- the view follows the Sim: on shows your theory (what the sim picked), off what you wear
 function CH.mode(m) mode = m end
 function CH.simTick() NS.sim.tick() end
@@ -2173,7 +2177,10 @@ function CH.pickItem(slot, key)
     made and " Sim on: a custom sim keeps your picks (right-click it on the sets line to rename it)." or ""))
   NS.refreshAll()
 end
-bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end end)
+bPlan:SetScript("OnClick", function()
+  if not NS.sim.on() then CH.simToggle() else mode = "plan" end
+  P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end
+end)
 
 -- ---------------------------------------------------------------- Defense: what you wear vs your plan
 -- the plan's numbers for the stat sheet (what you'd have with the plan's items swapped in)
@@ -2929,6 +2936,7 @@ NS.ui = {
   ty = function() return CH.TY1, CH.TYS, CH.TY2, CH.TY end,
   specRow = function() return specBtns, CH.auto, CH.csDrop, CH.csNone, CH.csNew, CH.CSY end,
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
+  modeButtons = function() return bWear, bPlan end,
   guideSetting = function() tGuide.Update() end,
   guideButton = function() return bGuide end,
   -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only

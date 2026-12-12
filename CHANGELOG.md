@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.68 (2026-12-12)
+- **Equipped and Theory switch Sim.** On Character, **Equipped** now turns Sim off and shows what you have on.
+  **Theory** turns Sim on. Before, they only changed the view, so Sim could be on while you looked at Equipped. The
+  header's Sim button and these two now always agree.
 ## 2.9.67 (2026-12-12)
 - **Auto gear set.** A new **Auto** box at the top right of Character's Profile row, ticked by default. While it's
   ticked, the Equipment Manager set you have on picks your spec and weights (from the set's link, or what its name
