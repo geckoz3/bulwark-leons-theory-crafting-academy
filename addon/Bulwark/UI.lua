@@ -927,14 +927,23 @@ do
     return guessed
   end
   -- a set's pieces as item keys by slot (head, finger1...), as Leon's Academy keeps them: pieces in your bank included
+  -- (2.9.36) a random-suffix piece ("Emerald Helm of Holy Wrath") is found by its full link (worn, bags, bank, or the
+  -- last one seen); returns the keys and how many pieces Leon's Academy doesn't know (not in its item list)
   function NS.setKeys(set)
     local items = NS.Live.setItems(set)
-    local out = {}
+    local out, unknown = {}, 0
     for _, s in ipairs(NS.SLOTS) do
       local id = items[s.inv]
-      if type(id) == "number" and id > 1 and I[tostring(id)] then out[s.k] = tostring(id) end
+      if type(id) == "number" and id > 1 then
+        local key = I[tostring(id)] and tostring(id)
+        if not key then
+          local link = NS.Live.setLink and NS.Live.setLink(set.name, id, s.inv)
+          key = link and NS.keyFromLink(link)
+        end
+        if key and I[key] then out[s.k] = key else unknown = unknown + 1 end
+      end
     end
-    return out
+    return out, unknown
   end
   -- link a set to a talent tree (1-3), or to none (false); one set per tree
   function NS.linkSet(setName, tree)
@@ -1033,14 +1042,9 @@ do
   end
   function R.plan(set)
     -- the whole set, as saved: pieces in your bank count too (2.9.19)
-    local items = NS.Live.setItems(set)
-    local DB, n, unknown = NS.DB(), 0, 0
-    for _, s in ipairs(NS.SLOTS) do
-      local id = items[s.inv]
-      if type(id) == "number" and id > 1 then
-        if I[tostring(id)] then DB.plan[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
-      end
-    end
+    local keys, unknown = NS.setKeys(set)
+    local DB, n = NS.DB(), 0
+    for k, key in pairs(keys) do DB.plan[k] = key; n = n + 1 end
     NS.sim.touch()
     NS.say(string.format("planned %d slot%s from your %s set.%s", n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))

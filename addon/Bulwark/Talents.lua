@@ -627,17 +627,12 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   end
   local function fillFromSet(set)
     -- the set's pieces as Leon's Academy saved them (a piece in your bank stays in the set)
-    local items = NS.Live.setItems(set)
     local e = NS.selectedSpec()
-    if type(items) ~= "table" or not e then return end
-    local g, n, unknown = {}, 0, 0
+    if not e or not NS.setKeys then return end
+    local keys, unknown = NS.setKeys(set)
+    local g, n = {}, 0
     for k, v in pairs(NS.specGear(e.id)) do g[k] = v end
-    for _, s in ipairs(NS.SLOTS) do
-      local id = items[s.inv]
-      if type(id) == "number" and id > 1 then
-        if NS.I[tostring(id)] then g[s.k] = tostring(id); n = n + 1 else unknown = unknown + 1 end
-      end
-    end
+    for k, key in pairs(keys) do g[k] = key; n = n + 1 end
     NS.setSpecGear(e.id, g)
     NS.say(string.format("%s's gear: %d slot%s from your %s set.%s", e.name, n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))

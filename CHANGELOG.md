@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.36 (2026-12-11)
+- **Fixed:** a gear set's random-suffix pieces (Emerald Helm of Holy Wrath and the like) were missing from Talents'
+  Gear for this spec, Shift-click planning and loot comparisons, so your Holy set showed empty slots. The game's
+  Equipment Manager gives only an item's base number, not its suffix. Leon's Academy now reads each piece's full link
+  where it is (worn, in your bags, or in your bank while it's open) and remembers it, so a banked suffix piece still
+  shows. (`NS.setKeys` in `UI.lua` looked items up by number alone; `Live.setLink` in `Live.lua` is new.)
 ## 2.9.35 (2026-12-11)
 - **Raids credits Wowhead first:** each raid's sources start with Wowhead, and the loot section says where it comes
   from. On Hyjal Summit each boss shows **Wowhead:** with the drops Wowhead's guide names, then "timesaver.gg: the rest,

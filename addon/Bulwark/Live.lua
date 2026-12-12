@@ -56,6 +56,42 @@ end
 -- Academy keeps its own copy of each set (DB.setItems, by set name): a slot the game still lists is taken from the
 -- game (a re-saved set changes here), and a slot the game left empty keeps the saved piece unless that piece is on you
 -- (then you took it out of the set yourself). Returns the items and how many came from the saved copy.
+-- (2.9.36) the full item link of a set's piece (id) in slot inv: worn there, else in your bags or bank (the bank only
+-- while it's open), else the last link seen for it. The Equipment Manager gives bare item ids, and a random-suffix item
+-- ("Emerald Helm of Holy Wrath") is only known by its full link, so each link found is kept (DB.setLinks, by set name).
+function Live.setLink(setName, id, inv)
+  local DB = NS.DB and NS.DB()
+  if not (DB and id) then return nil end
+  DB.setLinks = DB.setLinks or {}
+  local keep = DB.setLinks[setName] or {}
+  DB.setLinks[setName] = keep
+  local function idOf(l) return l and tonumber(l:match("item:(%d+)")) end
+  local link
+  if inv and V(GetInventoryItemID, "player", inv) == id then link = V(GetInventoryItemLink, "player", inv) end
+  if not link then
+    local CC = C_Container
+    local nSlots = (CC and CC.GetContainerNumSlots) or GetContainerNumSlots
+    local getLink = (CC and CC.GetContainerItemLink) or GetContainerItemLink
+    local bags = {0, 1, 2, 3, 4}
+    if BankFrame and BankFrame.IsShown and BankFrame:IsShown() then
+      table.insert(bags, -1)
+      for b = 5, 5 + (NUM_BANKBAGSLOTS or 7) do table.insert(bags, b) end
+    end
+    if nSlots and getLink then
+      for _, bag in ipairs(bags) do
+        for slot = 1, (nSlots(bag) or 0) do
+          local l = getLink(bag, slot)
+          if idOf(l) == id then link = l; break end
+        end
+        if link then break end
+      end
+    end
+  end
+  if link then keep[inv or 0] = link; return link end
+  local old = keep[inv or 0]
+  if idOf(old) == id then return old end
+  return nil
+end
 function Live.setItems(set)
   local ES = C_EquipmentSet
   local game = ES and ES.GetItemIDs and V(ES.GetItemIDs, set.id)
