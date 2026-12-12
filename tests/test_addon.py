@@ -1285,8 +1285,8 @@ NS.ui.open("quests")
 return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
-check("sidebar: the dungeon pages sit together after Farm", _sb[_sb.index("Farm"):_sb.index("Farm") + 6] == ["Farm", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Enchanting, Talents, Gear sets, Stat weights, Farm (2.9.23)", _sb[:6] == ["Character", "Enchanting", "Talents", "Gear sets", "Stat weights", "Farm"], r[0])
+check("sidebar: the dungeon pages sit together after Gear Hunter", _sb[_sb.index("Gear Hunter"):_sb.index("Gear Hunter") + 6] == ["Gear Hunter", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
+check("sidebar: Theory Crafter is Character, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.23, renamed 2.9.30)", _sb[:6] == ["Character", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end

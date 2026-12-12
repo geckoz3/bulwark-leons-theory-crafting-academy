@@ -158,7 +158,7 @@ function NS.makeRaidsPage(K, P, W0, H0)
       r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0); r.n:SetWidth(216)
       r.k = text(r, 11, C.mute); r.k:SetPoint("LEFT", 262, 0); r.k:SetWidth(118)
       r.m = text(r, 11, C.text); r.m:SetPoint("LEFT", 384, 0); r.m:SetWidth(IW - 384 - 54)
-      r.farm = button(r, "Farm", 38, 18)
+      r.farm = button(r, "Hunt", 38, 18)
       r.farm.t:SetFont(K.FONT, 10, "")
       r.farm:SetPoint("RIGHT", -8, 0)
       iPool[ni] = r

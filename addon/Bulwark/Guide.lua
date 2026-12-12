@@ -60,8 +60,8 @@ NS.GUIDE = {
     {"Goal list", "Your spec's goals first, then each class under a heading you click to open. The goal you picked is marked."},
     {"Restore all to defaults", "Puts every goal's weights back and turns both switches on again. It asks twice; your copies stay."},
   }},
-  {"Farm", "Where to go next.", {
-    {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, farm stars and Wowhead drop chances."},
+  {"Gear Hunter", "Where to go next (it was Farm).", {
+    {"Best dungeon", "The dungeon or wing with the most wanted drops per clear, from your plan, hunt stars and Wowhead drop chances."},
     {"Mark cleared", "Hides a dungeon until the daily reset. /lab cleared inside the dungeon does the same."},
   }},
   {"Item database", "Every item Leon's Academy knows, in one list you can search.", {
@@ -73,7 +73,7 @@ NS.GUIDE = {
   {"Dungeons", "Every dungeon and raid with each boss's loot.", {
     {"Loot", "Each item shows its drop chance and marks: BiS for your goal, its rank (#3 DPS), Plan and Have."},
     {"Filters", "Usable by me hides what your class can't use. Goal picks keeps only BiS, ranked and planned items."},
-    {"Farm", "Adds an item to your farm list."},
+    {"Hunt", "Adds an item to Gear Hunter."},
   }},
   {"Tiered sets", "Your class's Tier 0 and Tier 0.5 sets as a checklist.", {
     {"Checklist", "Every piece with where it drops. Pieces you own tick themselves."},
@@ -89,7 +89,7 @@ NS.GUIDE = {
   }},
   {"Raids", "Hyjal Summit, The Barrow Deeps and Onyxia's Lair, the three raids that opened December 9.", {
     {"How to get in", "Where each raid is and what unlocks it: open at 60, the Brooch of the Wardens door, or Onyxia's attunement chain for your faction."},
-    {"Bosses and loot", "Every boss by wing with the loot seen in raid logs, marked Have and Plan. Farm adds an item to your farm list."},
+    {"Bosses and loot", "Every boss by wing with the loot seen in raid logs, marked Have and Plan. Hunt adds an item to Gear Hunter."},
     {"The Watchers", "For The Barrow Deeps: how the reputation is earned and the sixteen rings it sells."},
     {"Not confirmed yet", "What no source has settled, kept apart from the rest. Sources lists where it came from; click one to copy its address."},
   }},

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.30 (2026-12-11)
+- **Gear Hunter** is the new name of the Farm page: the gear in your theory you don't own yet, by where it drops.
+  `/lab hunt` opens it (`/lab farm` still works).
+- **Hunt** is the new name of the Farm button on Dungeons and Raids rows: it adds the item to Gear Hunter.
 ## 2.9.29 (2026-12-11)
 - **Sim keeps your own theory:** turning Sim on no longer loses gear you picked by hand. Your theory is kept first as a
   profile under your character, "Armageddon theory", on Character's Characters row. Click it to get it back.
