@@ -735,7 +735,7 @@ local right = card(P1, RW, MH, C.card)
 right:SetPoint("TOPLEFT", RX, 0)
 -- the top line: your Equipment Manager sets (the character screen's Equipment tab). Each set is linked to a spec and
 -- goal: the one you linked (right-click), or the spec its name starts like (Prot, Holy, Ret). Click wears the set and
--- shows its spec and goal; (2.9.44) a click shows it in Theory from the saved copy, Shift-click wears it. When a set goes on, the page follows it (cfg.setFollow).
+-- shows its spec and goal; (2.9.45) a click wears it when it can, else shows the saved copy in Theory; Shift-click only shows it. When a set goes on, the page follows it (cfg.setFollow).
 -- the right panel's rows, top down: Sets, Sim (your custom sims on a Custom row under it), Class, Spec (under the
 -- class), Weights (the goal), then the slot. Sets, Sim and Custom carry their name at the left; each row from Class on
 -- has a small header and a divider over it. TSIM pushes the Sim row down, TY1/TYS/TY2 the class, spec and weights
@@ -1038,7 +1038,7 @@ do
       if R.isOn(set) then NS.refreshAll(); return end
       local n, bank, gone = R.equipItems(set)
       local away = #bank + #gone
-      local more = away > 0 and (R.whereNote(bank, gone) .. " Click " .. set.name .. " to see the whole set in Theory.") or ""
+      local more = away > 0 and (R.whereNote(bank, gone) .. " Shift-click " .. set.name .. " to see the whole set in Theory.") or ""
       if n > 0 then
         NS.say(string.format("the game didn't put on all of %s, so Leon's Academy is putting on its %d item%s from your bags.%s",
           set.name, n, n == 1 and "" or "s", more))
@@ -1049,7 +1049,7 @@ do
   end
   -- (2.9.44) click a set: see it, from Leon's Academy's own saved copy, in Theory with its spec and goal: nothing is
   -- equipped and the bank doesn't need to be open (Shift-click wears it through the Equipment Manager)
-  function R.view(set)
+  function R.view(set, why)
     if NS.sim.on() then NS.sim.stop() end
     R.show(set)
     local keys, unknown = NS.setKeys(set)
@@ -1059,10 +1059,29 @@ do
     local mh = DB.plan.mh and I[DB.plan.mh]
     if keys.mh and mh and mh.h == 4 and not keys.oh then DB.plan.oh = nil end
     CH.mode("plan")
-    NS.say(string.format("showing your %s set in Theory: %d slot%s as you saved it, pieces in your bank too. Shift-click %s to wear it.%s",
-      set.name, n, n == 1 and "" or "s", set.name,
+    NS.say(string.format("%s in Theory: %d slot%s as you saved it, pieces in your bank too.%s",
+      why and (set.name .. " can't go on (" .. why .. "), so here it is") or ("showing your " .. set.name .. " set"),
+      n, n == 1 and "" or "s",
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
     NS.refreshAll()
+  end
+  -- (2.9.45) click a set: switch to it. The game puts it on when it can (nothing in your bank, or your bank open, and
+  -- not in combat); when it can't, Leon's Academy shows its saved copy in Theory and says why
+  function R.switch(set)
+    local on, g = R.isOn(set)
+    g = g or set
+    if on then R.show(set); CH.mode("wear"); NS.say("you're wearing " .. set.name .. "."); NS.refreshAll(); return end
+    local bankOpen = BankFrame and BankFrame.IsShown and BankFrame:IsShown()
+    -- pieces missing everywhere (sold, deleted) don't stop it: the game puts on the rest
+    local bank = g.bank or 0
+    local combat = InCombatLockdown and InCombatLockdown()
+    if not combat and (bank == 0 or bankOpen) then
+      CH.mode("wear")
+      R.wear(set)
+      return
+    end
+    local why = combat and "you're in combat" or string.format("%d piece%s in your bank", bank, bank == 1 and " is" or "s are")
+    R.view(set, why)
   end
   function R.plan(set)
     -- the whole set, as saved: pieces in your bank count too (2.9.19)
@@ -1109,8 +1128,8 @@ do
       end
       if not self.set then return end
       if mb == "RightButton" then R.setLink(self.set)
-      elseif IsShiftKeyDown and IsShiftKeyDown() then R.wear(self.set)
-      else R.view(self.set) end
+      elseif IsShiftKeyDown and IsShiftKeyDown() then R.view(self.set)
+      else R.switch(self.set) end
     end)
     b:SetScript("OnEnter", function(self)
       local sim = self.simRec
@@ -1153,8 +1172,8 @@ do
       else
         GameTooltip:AddLine("Not linked to a spec yet.", 0.8, 0.8, 0.8, true)
       end
-      GameTooltip:AddLine("Click: see it in Theory with its spec and goal (bank pieces too)", 0.6, 0.85, 1)
-      GameTooltip:AddLine("Shift-click: wear it", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Click: switch to it (wears it if it can, else shows it in Theory)", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Shift-click: only show it in Theory (bank pieces too)", 0.6, 0.85, 1)
       GameTooltip:AddLine("Right-click: link it to the spec and goal shown now", 0.6, 0.85, 1)
       GameTooltip:Show()
     end)
