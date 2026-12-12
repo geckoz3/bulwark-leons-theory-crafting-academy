@@ -3166,6 +3166,15 @@ check("2.9.42 two-handers: a tank goal keeps shields and isn't two-handed", r[3]
 check("2.9.42 two-handers: picking a two-hander empties the off hand, an off hand empties a two-hander", r[4] and r[6], str(r))
 check("2.9.42 two-handers: Character's Off hand says why it's off and lists nothing", r[5], str(r))
 
+# 2.9.43: a tooltip percent never goes past -100%: an item worth nothing (or less) to a spec's weights says "no value"
+r = L.execute("""local NS = ...
+local X = NS.extras
+local a, pa = X.pctText(-4.1, 10)
+local b, pb = X.pctText(5, 10)
+return a, pa, b, pb
+""", ns)
+check("2.9.43 tooltip: an item worth less than nothing reads no value at -100%, not -141%", "no value" in str(r[0]) and r[1] == -100 and abs(r[3] + 50) < 0.01, str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

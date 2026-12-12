@@ -266,6 +266,8 @@ local function pctText(mine, theirs)
     if mine > 0.001 then return V_GREEN .. "new|r", 100 end
     return V_GREY .. "no value|r", 0
   end
+  -- (2.9.43) an item worth nothing (or less) to these weights is a full loss, never past -100% (-141% seen in game)
+  if mine <= 0.001 then return V_RED .. "no value|r", -100 end
   local p = (mine - theirs) / theirs * 100
   local c = p >= 0.5 and V_GREEN or (p <= -0.5 and V_RED or V_GREY)
   return string.format("%s%s%.1f%%|r", c, p >= 0 and "+" or "", p), p

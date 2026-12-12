@@ -1683,10 +1683,11 @@ end
 function CH.ohOff(goal)
   local DB = NS.DB()
   local mh = DB.plan.mh and I[DB.plan.mh]
-  if mh and mh.h == 4 then return "your theory's main hand, " .. mh.n .. ", is two-handed" end
+  -- short: it shares the line with Top 10 and BiS list
+  if mh and mh.h == 4 then return "two-hander in theory" end
   goal = goal or NS.W.current()
   if NS.W.twoHand and NS.W.twoHand(goal) then
-    return "your " .. ((GD[goal] and (GD[goal].short or GD[goal].name)) or "goal") .. " weights want a two-hander"
+    return ((GD[goal] and (GD[goal].short or GD[goal].name)) or "goal") .. " takes a two-hander"
   end
 end
 
