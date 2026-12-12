@@ -630,7 +630,14 @@ local function setListPage(K, P, W0, H0, opt)
   local bShut = K.button(left, "Close all", math.floor((LW - 36) / 2), 22); bShut:SetPoint("LEFT", bOpen, "RIGHT", 4, 0)
   bOpen:SetScript("OnClick", function() for _, e in ipairs(opt.sets()) do st.open[id .. ":" .. e.name] = true end; o.draw() end)
   bShut:SetScript("OnClick", function() for _, e in ipairs(opt.sets()) do st.open[id .. ":" .. e.name] = false end; o.draw() end)
-  local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -290); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
+  -- (2.9.50) PvP sets: your faction's only, unless you ask for the other's too
+  local myFac, otherFac
+  local facKey = "fac_" .. id
+  if opt.faction then
+    o.bFac = K.button(left, "", LW - 32, 22); o.bFac:SetPoint("TOPLEFT", 16, -276)
+    o.bFac:SetScript("OnClick", function() st[facKey] = not st[facKey]; o.draw() end)
+  end
+  local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, o.bFac and -306 or -290); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
   if opt.back then
     local bSets = K.button(left, opt.back[2], LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
     bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open(opt.back[1]) end end)
@@ -660,7 +667,14 @@ local function setListPage(K, P, W0, H0, opt)
     fit:SetLabel(all and ("Showing every " .. opt.word) or "Only sets a " .. c.name .. " wears")
     fit:SetOn(not all)
     rt:SetText(opt.title)
-    rs:SetText(string.upper((all and "every set" or ("for a " .. c.name)) .. "  ·  " .. opt.sub))
+    -- your faction, read as the page draws (nil before the game says: then every set shows)
+    myFac = UnitFactionGroup and UnitFactionGroup("player") or nil
+    otherFac = myFac == "Horde" and "Alliance" or (myFac == "Alliance" and "Horde" or nil)
+    local filt = o.bFac and otherFac
+    if o.bFac then o.bFac:SetShown(otherFac ~= nil) end
+    local both = filt and st[facKey]
+    if filt then o.bFac:SetLabel(both and ("Showing " .. otherFac .. " sets too") or ("Show " .. otherFac .. " sets too")); o.bFac:SetOn(both and true or false) end
+    rs:SetText(string.upper((all and "every set" or ("for a " .. c.name)) .. "  ·  " .. opt.sub .. (filt and not both and ("  ·  " .. myFac) or "")))
     L.begin()
     local group
     local shown, full, lines = 0, 0, {}
@@ -669,7 +683,8 @@ local function setListPage(K, P, W0, H0, opt)
       for _, iid in ipairs(e.ids) do local it = Bulwark_Data and Bulwark_Data.items and Bulwark_Data.items[tostring(iid)]; if it then table.insert(items, it) end end
       local fits = false
       for _, it in ipairs(items) do if not NS.canUse or NS.canUse(it, o.cls) then fits = true end end
-      if #items > 0 and (fits or all) then
+      local facOK = not (filt and not st[facKey] and e.faction and e.faction ~= myFac)
+      if #items > 0 and (fits or all) and facOK then
         if e.group ~= group then L.gap(group and 8 or 0); L.label(e.group); group = e.group end
         local n = 0
         for _, it in ipairs(items) do if have(it.id) or st.ticks[itemKey(it.id)] then n = n + 1 end end
@@ -723,6 +738,13 @@ end
 -- piece; and the rest that come from the world (drops outside dungeons and raids, quests, vendors, reputation)
 local WORLDG = {["World drops"] = true, Quests = true, Vendors = true, Reputation = true}
 local QNAME = {[2] = "Uncommon", [3] = "Rare", [4] = "Epic", [5] = "Legendary"}
+-- (2.9.50) a PvP set's faction, by the rank or battleground in its name (the item data doesn't say)
+local FACTION = {{"^Champion's ", "Horde"}, {"^Warlord's ", "Horde"}, {"^The Defiler's ", "Horde"}, {"^Legionnaire's ", "Horde"},
+  {"^Blood Guard's ", "Horde"}, {"^General's ", "Horde"}, {"^Lieutenant Commander's ", "Alliance"}, {"^Field Marshal's ", "Alliance"},
+  {"^The Highlander's ", "Alliance"}, {"^Knight%-Lieutenant's ", "Alliance"}, {"^Marshal's ", "Alliance"}, {"^Commander's ", "Alliance"}}
+function NS.pvpFaction(name)
+  for _, f in ipairs(FACTION) do if tostring(name):match(f[1]) then return f[2] end end
+end
 function NS.setsByKind()
   if NS.__setsByKind then return NS.__setsByKind end
   local by = {}
@@ -742,7 +764,11 @@ function NS.setsByKind()
     local ids = {}
     for _, it in ipairs(items) do table.insert(ids, it.id) end
     local e = {name = name, ids = ids, lvl = lvl, note = "Item level " .. lvl .. "  ·  " .. #items .. " pieces"}
-    if pvp then e.group = QNAME[q] and (QNAME[q] .. " PvP sets") or "PvP sets"; table.insert(out.pvp, e)
+    if pvp then
+      e.group = QNAME[q] and (QNAME[q] .. " PvP sets") or "PvP sets"
+      e.faction = NS.pvpFaction(name)
+      if e.faction then e.note = e.note .. "  ·  " .. e.faction end
+      table.insert(out.pvp, e)
     elseif craft then e.group = prof or "Crafted"; table.insert(out.craft, e)
     elseif world then e.group = items[1].g; table.insert(out.world, e) end
   end
@@ -754,7 +780,7 @@ function NS.setsByKind()
 end
 function NS.makeKindSetsPage(K, P, W0, H0, kind)
   local T = {
-    pvp = {title = "PvP sets", word = "PvP set", sub = "honor, ranks and battlegrounds", note = "Every PvP set: honor ranks and battleground reputations. Pieces you own tick themselves; tick the rest."},
+    pvp = {title = "PvP sets", word = "PvP set", sub = "honor, ranks and battlegrounds", faction = true, note = "PvP sets for your faction: honor ranks and battleground reputations. Pieces you own tick themselves."},
     craft = {title = "Crafted sets", word = "crafted set", sub = "by profession", note = "Every crafted set, by profession. Pieces you own tick themselves; tick the rest."},
     world = {title = "World sets", word = "world set", sub = "world drops, quests, vendors", note = "Sets from the world: drops outside dungeons, quests, vendors and reputation."},
   }

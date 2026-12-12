@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.50 (2026-12-11)
+- **PvP sets shows your faction's sets.** A Horde character sees Champion's, Warlord's and The Defiler's sets; the
+  **Show Alliance sets too** button adds the other faction's (and Alliance characters get the same the other way round).
+  The faction comes from the set's name, since the item data doesn't say. Each set's note names its faction.
 ## 2.9.49 (2026-12-11)
 - **PvP sets, Crafted sets and World sets**: three new pages after Dungeon sets, like OneForAll's.
   - **PvP sets**: every set with a PvP piece, by quality (Epic, Rare, Uncommon).
