@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.64 (2026-12-12)
+- **The Sim button is in the header now, under Reload UI.** It works the same (click to sim, click again to stop) and
+  can be reached from every page, not just Character. Character's SIM row still says what you're simming ("Simming
+  Best for Threat").
 ## 2.9.63 (2026-12-12)
 - **The stat sheet shows your theory, with every change marked.** With Sim on, or with **Theory** picked on
   Character, every tab shows your theory: its gear, its planned enchants, and the talents of the spec you picked.

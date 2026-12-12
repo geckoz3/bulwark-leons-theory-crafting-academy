@@ -624,7 +624,7 @@ end)
 add("sim", "Sim mode, custom sims and the sidebar's headers", function()
   need(NS.sim and NS.ui and NS.ui.setRow and NS.ui.sheetTiles, "not in this build")
   local R = NS.ui.setRow()
-  if not (R and R.sim) then return "fail", "no Sim toggle on the sets line" end
+  if not (R and R.sim) then return "fail", "no Sim toggle (header, under Reload UI)" end
   if R.CY and R.draw then
     local ok0, e0 = pcall(R.draw)
     if not ok0 then return "fail", "Sim row: " .. tostring(e0) end

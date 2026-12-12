@@ -857,6 +857,13 @@ do
   R.sim:SetPoint("TOPLEFT", R.X, -12 - CH.TSIM)
   R.simName = text(right, 11, C.mute); R.simName:SetPoint("TOPLEFT", R.X + 68, -16 - CH.TSIM)
   R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0); R.simName:SetJustifyH("LEFT"); R.simName:SetWordWrap(false)
+  -- (2.9.64) the Sim toggle lives in the header, under Reload UI; the SIM row says what's simming
+  local HBr = NS.__headBar and NS.__headBar.reload
+  if HBr then
+    R.sim:SetParent(head); R.sim:ClearAllPoints(); R.sim:SetPoint("TOPLEFT", HBr, "BOTTOMLEFT", 0, -4)
+    R.sim:SetSize(80, 20); R.sim:SetFrameLevel((head:GetFrameLevel() or 1) + 5)
+    R.simName:ClearAllPoints(); R.simName:SetPoint("TOPLEFT", R.X, -16 - CH.TSIM); R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0)
+  end
   R.clab = text(right, 10, C.mute); R.clab:SetPoint("TOPLEFT", 28, R.CY - 5); R.clab:SetText("CUSTOM")
   R.noSims = text(right, 11, C.mute); R.noSims:SetPoint("TOPLEFT", R.CX, R.CY - 4); R.noSims:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   R.noSims:SetJustifyH("LEFT"); R.noSims:SetWordWrap(false); R.noSims:SetText("None yet: pick an item for a slot to make one.")
