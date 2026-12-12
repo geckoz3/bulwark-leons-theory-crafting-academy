@@ -35,8 +35,9 @@ NS.GUIDE = {
   {"Sim", "Every class to sim, yours included. /lab classes", {
     {"Class rows", "Sim any class from its row; Save keeps it as a character, listed under its class. Your profiles show under your class."},
   }},
-  {"Enchanting", "Your planned enchants, slot by slot, with their icons, against the best for your goal. /lab enchants", {
-    {"Marks", "Green: the planned enchant is on you. Gold: still to get. Red: nothing planned where one would help."},
+  {"Enchanting", "Your enchants, slot by slot, by their icons, against the best for your goal. /lab enchants", {
+    {"On you and Planned", "On you (first) shows the enchants you have; Planned shows your plan, marked on you or still to get."},
+    {"Marks", "On you: green best, gold a better one fits, red none. Planned: green on you, gold to get, red nothing planned."},
     {"A slot", "Click one for every enchant that fits it, best first, with its stats and where it comes from. Click one to plan it."},
     {"Every slot", "With no slot picked: each slot's enchant now and planned, and the planned ones still to get, by source."},
     {"Best for every slot", "Plans the best enchant for your goal on every slot; your gear stays as it is."},

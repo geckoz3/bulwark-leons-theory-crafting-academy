@@ -89,7 +89,8 @@ function NS.makeEnchantPage(K, P, W0, H0)
   local C = K.C
   -- (2.9.58) the page shows your planned enchants (no Equipped / Theory): each slot's icon is its planned enchant,
   -- its mark says whether it's on you now
-  local o = {mode = "plan", sel = nil, slots = {}}
+  -- (2.9.59) it opens on what you have on; Planned shows your plan. Enchant icons in both
+  local o = {mode = "wear", sel = nil, slots = {}}
   -- (2.9.39) a planned enchant goes into the custom sim you're on; it never makes a new sim or changes the gear
   function o.keepSim()
     local S = NS.sim
@@ -103,11 +104,10 @@ function NS.makeEnchantPage(K, P, W0, H0)
   doll:SetPoint("TOPLEFT")
   local tt = K.text(doll, 16, C.line, "", K.TITLEFONT); tt:SetPoint("TOPLEFT", 16, -12); tt:SetText("Enchanting")
   o.sub = K.text(doll, 11, C.mute); o.sub:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 0, -3); o.sub:SetWidth(250); o.sub:SetJustifyH("LEFT")
-  o.bTheory = K.button(doll, "Theory", 64, 22); o.bTheory:SetPoint("TOPRIGHT", -14, -14)
-  o.bWear = K.button(doll, "Equipped", 70, 22); o.bWear:SetPoint("RIGHT", o.bTheory, "LEFT", -1, 0)
+  o.bTheory = K.button(doll, "Planned", 64, 22); o.bTheory:SetPoint("TOPRIGHT", -14, -14)
+  o.bWear = K.button(doll, "On you", 64, 22); o.bWear:SetPoint("RIGHT", o.bTheory, "LEFT", -1, 0)
   o.bWear:SetScript("OnClick", function() o.mode = "wear"; o.draw() end)
   o.bTheory:SetScript("OnClick", function() o.mode = "plan"; o.draw() end)
-  o.bWear:Hide(); o.bTheory:Hide()
   local stage = CreateFrame("Frame", nil, doll)
   stage:SetPoint("TOPLEFT", 66, -60); stage:SetSize(320, 382)
   local sbg = K.tex(stage, "BACKGROUND", {0.03, 0.015, 0.03}, 0.9); sbg:SetAllPoints()
@@ -164,7 +164,8 @@ function NS.makeEnchantPage(K, P, W0, H0)
     local r, g, b = tonumber(hex:sub(5, 6), 16), tonumber(hex:sub(7, 8), 16), tonumber(hex:sub(9, 10), 16)
     return string.format("|TInterface\\Buttons\\WHITE8X8:9:9:0:0:8:8:0:8:0:8:%d:%d:%d|t", r, g, b)
   end
-  o.legend:SetText(sq(GREEN) .. " on you   " .. sq(GOLD) .. " to get   " .. sq(RED) .. " nothing planned")
+  o.legend:SetText(sq(GREEN) .. " best   " .. sq(GOLD) .. " a better one fits   " .. sq(RED) .. " none")
+  o.legendSq = sq
   o.total = K.text(stage, 10, C.text); o.total:SetPoint("BOTTOMLEFT", o.legend, "TOPLEFT", 0, 3); o.total:SetWidth(200); o.total:SetJustifyH("LEFT"); o.total:SetWordWrap(true)
   o.bBest = K.button(doll, "Best for every slot", 140, 22, true); o.bBest:SetPoint("BOTTOMLEFT", 14, 12)
   o.bBest:SetScript("OnClick", function()
@@ -256,9 +257,10 @@ function NS.makeEnchantPage(K, P, W0, H0)
         if pe then b.icon:SetItem(enchIcon(pe), pe.q or 1); b.icon.icon:SetAlpha(st.on == st.have and 1 or 0.8)
         else b.icon:SetItem(emptyTex(s.k)); b.icon.icon:SetAlpha(0.35) end
       elseif o.mode == "wear" then
-        local tex = GetInventoryItemTexture and GetInventoryItemTexture("player", NS.SLOTBYKEY[s.k].inv)
-        if GetInventoryItemLink("player", NS.SLOTBYKEY[s.k].inv) and tex then b.icon:SetItem(tex, GetInventoryItemQuality and GetInventoryItemQuality("player", NS.SLOTBYKEY[s.k].inv) or 1)
-        else b.icon:SetItem(emptyTex(s.k)); b.icon.icon:SetAlpha(0.5) end
+        -- (2.9.59) the enchant on you now, by its icon (an empty slot when there's none)
+        local we = st.have and E()[st.have]
+        if we then b.icon:SetItem(enchIcon(we), we.q or 1)
+        else b.icon:SetItem(emptyTex(s.k)); b.icon.icon:SetAlpha(0.35) end
       elseif it then b.icon:SetItem(K.iconOf(it.id), it.q)
       else b.icon:SetItem(emptyTex(s.k)); b.icon.icon:SetAlpha(0.5) end
       local c = STATECOL[st.state]
@@ -287,6 +289,8 @@ function NS.makeEnchantPage(K, P, W0, H0)
     end
     o.states = states
     o.wline:SetText(#wparts > 0 and table.concat(wparts, "   ") or "")
+    o.legend:SetText(o.mode == "wear" and (o.legendSq(GREEN) .. " best   " .. o.legendSq(GOLD) .. " a better one fits   " .. o.legendSq(RED) .. " none")
+      or (o.legendSq(GREEN) .. " on you   " .. o.legendSq(GOLD) .. " to get   " .. o.legendSq(RED) .. " nothing planned"))
     if o.mode ~= "wear" then
       local onYou = 0
       for _, st in pairs(states) do if st.state ~= "na" and st.have and st.on == st.have then onYou = onYou + 1 end end
