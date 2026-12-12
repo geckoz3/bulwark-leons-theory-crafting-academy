@@ -818,7 +818,7 @@ do
   R.lab = text(right, 10, C.mute); R.lab:SetPoint("TOPLEFT", 14, -17 - CH.TP); R.lab:SetText("GS")
   -- (2.9.61) the Profile row: you, or one of your profiles to sim; New and Manage in its list
   R.plab = text(right, 10, C.mute); R.plab:SetPoint("TOPLEFT", 14, -17); R.plab:SetText("PROFILE")
-  R.pdrop = CH.dropButton(260); R.pdrop:SetPoint("TOPLEFT", 72, -12)
+  R.pdrop = CH.dropButton(196); R.pdrop:SetPoint("TOPLEFT", 72, -12)
   NS.__profDrop = R.pdrop
   function R.profRows()
     local S = NS.sim
@@ -847,6 +847,49 @@ do
     return rows, (mine and mine.name) or ((NS.playerClass() ~= real) and ((NS.CLASSLABEL[NS.playerClass()] or "") .. " (sim)") or me)
   end
   R.pdrop:SetScript("OnClick", function(self) CH.openMenu(self, (R.profRows()), 260) end)
+  -- (2.9.67) Auto, top right of the Profile row: follow the gear set you have on (its spec and goal), at login and
+  -- whenever you change sets
+  R.gsAuto = CreateFrame("Button", nil, right)
+  R.gsAuto:SetSize(64, 16)
+  R.gsAuto:SetPoint("TOPRIGHT", right, "TOPRIGHT", -14, -14)
+  R.gsAuto.box = CreateFrame("Frame", nil, R.gsAuto); R.gsAuto.box:SetSize(14, 14); R.gsAuto.box:SetPoint("LEFT", 0, 0)
+  R.gsAuto.box.bg = tex(R.gsAuto.box, "BACKGROUND", C.card2); R.gsAuto.box.bg:SetAllPoints()
+  border(R.gsAuto.box, C.line, 0.6)
+  R.gsAuto.check = R.gsAuto.box:CreateTexture(nil, "OVERLAY"); R.gsAuto.check:SetAllPoints()
+  R.gsAuto.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  R.gsAuto.t = text(R.gsAuto, 10, C.text); R.gsAuto.t:SetPoint("LEFT", R.gsAuto.box, "RIGHT", 4, 0); R.gsAuto.t:SetText("Auto")
+  NS.__gsAuto = R.gsAuto
+  R.gsAuto:SetScript("OnClick", function()
+    local cfg = NS.DB().cfg
+    cfg.gsAuto = cfg.gsAuto == false
+    R.autoLast = nil -- ticked again: take the set you have on now
+    NS.refreshAll()
+  end)
+  R.gsAuto:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Auto gear set")
+    GameTooltip:AddLine("Ticked: the gear set you have on picks the spec and weights (its link, or what its name says), at login and whenever you put on another set.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  R.gsAuto:SetScript("OnLeave", hideTip)
+  -- the set you have on, when Auto is ticked and it changed since the last look (nil otherwise)
+  function R.autoSet()
+    local cfg = NS.DB().cfg
+    R.gsAuto.check:SetShown(cfg.gsAuto ~= false)
+    if cfg.gsAuto == false or NS.playerClass() ~= NS.realClass() then return nil end
+    local on
+    for _, g in ipairs(NS.Live.gearSets() or {}) do if g.on then on = g; break end end
+    local nm = on and on.name or nil
+    if nm == R.autoLast then return nil end
+    R.autoLast = nm
+    return on
+  end
+  function R.follow(set)
+    local spec, goal = R.link(set)
+    spec = spec or R.guess(set.name)
+    local cfg = NS.DB().cfg
+    if spec then cfg.spec = cfg.spec or {}; cfg.spec[NS.playerClass()] = spec end
+    if goal then NS.W.pick(goal) end
+  end
   -- the Sim row: the toggle (your theory and Farm follow a sim, Best by your weights or a custom one you made by
   -- picking items), what it sims, and under it the custom sims' row
   R.X = 52
@@ -1289,6 +1332,8 @@ do
   -- your Equipment Manager sets on the Sets row; your custom sims (this class's) on the Custom row under Sim
   function R.draw()
     pcall(R.unlinkFix)
+    local follow = R.autoSet()
+    if follow then R.follow(follow); C_Timer.After(0, function() NS.refreshAll() end) end
     local simOn = NS.sim.on()
     -- (2.9.29) Sim turned on, from anywhere (the toggle, a custom sim, a class, a saved character): show Theory
     if simOn and R.wasOn == false then CH.mode("plan") end
