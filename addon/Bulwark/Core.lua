@@ -491,6 +491,8 @@ local function refreshAll()
   if NS.sim and NS.sim.tick then NS.sim.tick() end
   refreshPanel()
   if NS.ui then NS.ui.refresh() end
+  -- (2.9.62) the sidebar's spec list too, so a spec made on Character shows there at once
+  if NS.talentsPage and NS.talentsPage.drawSide then pcall(NS.talentsPage.drawSide) end
   if NS.integrationsRefresh then NS.integrationsRefresh() end
 end
 
