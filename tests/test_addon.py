@@ -1249,18 +1249,22 @@ if R.cdrop:IsShown() then table.insert(sims, "drop@" .. y(R.cdrop) .. ":" .. x(R
 out.sets = table.concat(sets, ",")
 out.sims = table.concat(sims, ",")
 out.simY, out.simX = y(R.sim), x(R.sim)
+-- (2.9.64) the Sim toggle is in the header, under Reload UI; the SIM row's text starts where it was
+local HB = NS.__headBar
+out.simHead = R.sim:GetParent() == HB.reload:GetParent() and select(2, R.sim:GetPoint()) == HB.reload
+out.nameX = select(4, R.simName:GetPoint())
 out.noSimsHidden = not R.noSims:IsShown()
 out.simName = rawget(R.simName, "text") or ""
 local t1 = NS.ui.ty()
 out.cy, out.t1 = R.CY, t1
-out.clear = R.CY - 20 >= -12 - t1 + 18 + 2 and R.CY < y(R.sim) - 20 and y(R.sim) < -12 - 20
+out.clear = R.CY - 20 >= -12 - t1 + 18 + 2 and R.CY < y(R.simName) + 4 - 20 and y(R.simName) + 4 < -12 - 20
 for _, s in ipairs(NS.sim.list()) do NS.sim.delete(s.id) end
 C_EquipmentSet = mockSets
 NS.ui.refresh()
 return out
 """, ns)
 check("2.9.8: Sets line (GS, under Profile since 2.9.61) holds only your Equipment Manager sets", r["sets"] == "Prot@-36,Holy@-36", r["sets"])
-check("2.9.8: Sim has its own row under the Sets line, lined up with the sets", r["simX"] == 52 and r["simY"] <= -36, str((r["simX"], r["simY"])))
+check("2.9.64: the Sim toggle sits in the header under Reload UI; the SIM row's text lines up with the sets", r["simHead"] and r["nameX"] == 52, str((r["simHead"], r["nameX"])))
 check("2.9.8: custom sims sit on the Custom row under Sim (a dropdown since 2.9.29)", r["sims"] == "drop@%d:%d" % (r["cy"], 84), r["sims"])
 check("2.9.8: with no custom sims the Custom row says how to make one", bool(r["noneShown"]) and r["noSimsHidden"], str(r["noneShown"]))
 check("2.9.8: the Sim row says what it sims", "Simming" in r["simName"], r["simName"])

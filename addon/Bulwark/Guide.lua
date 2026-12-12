@@ -20,7 +20,7 @@ NS.GUIDE = {
     {"Profile", "Top row: you, or one of your profiles to sim. New keeps your theory; Manage opens Profiles."},
     {"GS (gear sets)", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
     {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
-    {"Sim", "On, your theory follows a sim (Best: your goal's best item in every slot) and Character shows Theory. Your own theory is kept first, as a profile on Characters."},
+    {"Sim", "The Sim button is in the header, under Reload UI. On, your theory follows a sim (Best: your goal's best item in every slot); the SIM row says which."},
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},
     {"Class, Spec, Weights", "Weights picks the goal that ranks your gear. Right-click one to make it the spec's preferred weights (a star)."},
     {"Spec and Custom", "Tick Auto for the tree with the most points, or click a tree. The Custom dropdown lists your saved specs from Talents; + New starts one."},
