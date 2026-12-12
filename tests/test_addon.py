@@ -1521,6 +1521,34 @@ check("2.9.28: sets go with the trees their names fit (Holy, Prot, Ret)", r[0] =
 check("2.9.28: a spec shows its set's saved pieces", r[1] == "12640", str(r[1]))
 check("2.9.28: linking a set to a tree moves the link; No set clears it", r[2] == "Ret,none" and r[3] == "none,none", str(r[2:4]))
 check("2.9.28: loot is judged against the set of the spec shown (Holy), not the gear worn", r[4] == "Holy", str(r[4]))
+# 2.9.36: a random-suffix piece (Emerald Helm of Holy Wrath: the game gives only its base id) is found by its link,
+# worn or remembered, so the spec's set shows it
+r = L.execute("""local NS = ...
+local mock = C_EquipmentSet
+NS.DB().setLinks, NS.DB().setItems = nil, nil
+C_EquipmentSet = {
+  GetEquipmentSetIDs = function() return {1} end,
+  GetEquipmentSetInfo = function(id) return "Holy", 1, 1, true, 1, 1, 0, 0 end,
+  GetItemIDs = function(id) return {[1] = 10279} end,
+}
+local link = "|cff1eff00|Hitem:10279::::::12759:::::|h[Emerald Helm of Holy Wrath]|h|r"
+local keepE = __equipped[1]
+__equipped[1] = {"10279", nil, link}
+local oldL, oldI = GetInventoryItemLink, GetInventoryItemID
+GetInventoryItemLink = function(u, inv) if inv == 1 then return link end return oldL(u, inv) end
+GetInventoryItemID = function(u, inv) if inv == 1 then return 10279 end return oldI(u, inv) end
+local set = NS.Live.gearSets()[1]
+local worn = NS.setKeys(set).head
+-- taken off and banked: the remembered link still finds it
+GetInventoryItemLink, GetInventoryItemID = oldL, oldI
+__equipped[1] = keepE
+local banked = NS.setKeys(set).head
+C_EquipmentSet = mock
+NS.DB().setLinks, NS.DB().setItems = nil, nil
+return tostring(NS.I["10279"] ~= nil), tostring(worn), tostring(banked)
+""", ns)
+check("2.9.36: a random-suffix set piece is found by its link while worn", r[0] == "false" and r[1] == "10279~12759", str(r))
+check("2.9.36: and still found from the remembered link once it's in the bank", r[2] == "10279~12759", str(r))
 
 # 4b2. The sets line on Character: your Equipment Manager sets, each linked to a spec (by name or by you)
 r = L.execute("""local NS = ...
