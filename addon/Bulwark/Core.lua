@@ -390,7 +390,8 @@ local function onTooltip(tt)
       tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
     end
     -- (2.9.31) the verdict: better or worse for your goal, every stat gained or lost, and your other specs
-    if NS.tipVerdict then local okV, eV = pcall(NS.tipVerdict, tt, key, it); if not okV and NS.report then NS.report("tooltip", eV) end end
+    if NS.extras then NS.extras.cmpUsed = false end
+    if NS.tipVerdict then local okV, eV = pcall(NS.tipVerdict, tt, key, it, cmp); if not okV and NS.report then NS.report("tooltip", eV) end end
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
@@ -411,7 +412,8 @@ local function onTooltip(tt)
   else
     tt:AddLine(PINK .. "Leon's Academy|r")
   end
-  if cmp and cmp.d then
+  -- (2.9.47) the verdict's "If you wear it" list already holds these
+  if cmp and cmp.d and not (NS.extras and NS.extras.cmpUsed) then
     local d = cmp.d
     tt:AddLine(" ")
     tt:AddLine("|cffffd35aYour tank numbers with it|r" .. GREY .. "  instead of " .. (cmp.against and ("|cffffffff" .. cmp.against .. "|r") or "an empty slot") .. "|r", 1, 1, 1, true)
@@ -426,16 +428,6 @@ local function onTooltip(tt)
     row("Hit", signed(d.hit, true, true)); row("Expertise", signed(d.ex, true, true))
     if #rows == 0 then tt:AddLine(GREY .. "  no change to your tank numbers|r") end
     for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.72, 0.68, 0.70) end
-  end
-  -- compare with the plan's item for this slot
-  if DB.cfg.tips and it then
-    for _, s in ipairs(SLOTS) do
-      if slotType(s.k) == it.s and DB.plan[s.k] and DB.plan[s.k] ~= key and I[DB.plan[s.k]] then
-        local dd = statDiff(it, I[DB.plan[s.k]])
-        if dd ~= "" then tt:AddLine(" "); tt:AddLine("|cffffd35aAgainst your theory's|r " .. I[DB.plan[s.k]].n .. GREY .. ":|r " .. dd, 1, 1, 1, true) end
-        break
-      end
-    end
   end
   tt:Show()
 end
