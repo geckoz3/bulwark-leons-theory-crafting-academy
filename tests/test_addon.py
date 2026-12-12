@@ -3236,6 +3236,29 @@ check("2.9.49 set pages: PvP, crafted and world sets are sorted out of the item 
 check("2.9.49 set pages: crafted sets by profession, world sets by where they come from, PvP by quality", _k[3] == "Tailoring" and _k[4] == "Blacksmithing" and _k[5] == "World drops" and "PvP" in _k[6], str(r))
 check("2.9.49 set pages: each page draws sets for your class", all(int(x) > 0 for x in str(r[1]).split(",")), str(r))
 
+# 2.9.50: PvP sets show your faction's only (Horde here); a button shows the other faction's too
+r = L.execute("""local NS = ...
+local ufg = UnitFactionGroup
+UnitFactionGroup = function() return "Horde", "Horde" end
+NS.ui.open("pvpsets")
+local o = NS.__kindSets.pvp
+local st = NS.DB().cfg.dsets
+st.fac_pvp = nil; st.all_pvp = true
+o.draw()
+local mineOnly = o.shown
+local rows = {}
+o.bFac:GetScript("OnClick")(o.bFac)
+local both = o.shown
+local label = tostring(rawget(o.bFac.t, "text"))
+o.bFac:GetScript("OnClick")(o.bFac)
+st.all_pvp = nil
+UnitFactionGroup = ufg
+NS.ui.open("char")
+return NS.pvpFaction("Champion's Aegis"), NS.pvpFaction("Lieutenant Commander's Redoubt"), NS.pvpFaction("The Highlander's Will"), mineOnly, both, label
+""", ns)
+check("2.9.50 PvP sets: a set's faction comes from its name", r[0] == "Horde" and r[1] == "Alliance" and r[2] == "Alliance", str(r))
+check("2.9.50 PvP sets: your faction's only by default; the button shows the other's too", r[3] > 0 and r[4] > r[3] and "Alliance" in str(r[5]), str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

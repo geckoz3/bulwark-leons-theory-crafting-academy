@@ -92,7 +92,7 @@ NS.GUIDE = {
   {"Dungeon sets", "Every other level 50 to 60 dungeon set.", {
     {"Checklist", "The same checklist as Tiered sets, for the rest."},
   }},
-  {"PvP sets", "Every PvP set, by quality. /lab pvp", {
+  {"PvP sets", "Your faction's PvP sets, by quality; a button shows the other's. /lab pvp", {
     {"Checklist", "Pieces, where they come from, prices and the game's set bonuses; owned pieces tick themselves."},
   }},
   {"Crafted sets", "Every crafted set, by profession. /lab crafted", {
