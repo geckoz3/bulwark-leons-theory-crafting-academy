@@ -1164,7 +1164,7 @@ check("Sim: renamed sims show on the sets line", r["line"] == "My tank sim", r["
 check("Sim: a top-picks row's Sim button puts the item in a custom sim (Farm follows)", r["rowSim"], str(r["dbg"]))
 check("Sim: the row of the item in your sim reads In sim", (r["rowLit"] or 0) >= 1, str(r["rowLit"]))
 check("Character: the rows' Farm buttons are gone (Sim in their place)", r["noFarmBtn"])
-check("Character: Spec and Weights rows have headers and dividers (Class moved to Profiles in 2.9.33)", r["heads"] == "SPEC,WEIGHTS,3", r["heads"])
+check("Character: Role(Spec) (2.9.71) and Weights rows have headers and dividers", r["heads"] == "ROLE(SPEC) - BASED ON WOW FOREVER SIM,WEIGHTS,3", r["heads"])
 check("Sim: off keeps the theory, shows what you wear, no tile changes", r["off"])
 check("Sim: clicking a custom sim on the sets line uses its gear", r["used"])
 check("Sim: shift-right-click deletes a custom sim, back to Best", r["deleted"])
@@ -3132,6 +3132,12 @@ NS.say = say
 return a .. "|" .. b
 """, ns)
 check("2.9.68 Theory turns Sim on, Equipped turns it off", str(r) == "true/plan|false/wear", str(r))
+
+# 2.9.71 the spec row's custom label reads Custom Spec
+r = L.execute("""local NS = ...
+return tostring(rawget(NS.__csLab or {}, "text"))
+""", ns)
+check("2.9.71 Character: the saved-spec row is labelled Custom Spec", str(r) == "CUSTOM SPEC", str(r))
 
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New

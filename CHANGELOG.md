@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.71 (2026-12-12)
+- **Clearer spec labels on Character.** The Spec header now reads **Role(Spec) - Based on WoW Forever Sim**, since
+  each tree's weights come from WoWSims Forever. The saved-spec row under it is labelled **Custom Spec** (it was
+  "Custom", the same word the Sim row uses for custom sims).
 ## 2.9.70 (2026-12-12)
 - **The Gear page under Tools is gone.** Its jobs already live on Character: **Equip theory** puts your plan on, and
   Talents' **What I wear** keeps what you have on. `/lab gear` now opens Character. Sets you built under My sets still
