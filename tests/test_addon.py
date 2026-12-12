@@ -214,10 +214,12 @@ local function rows(tab)
   return out
 end
 NS.DB().cfg.sheetRole = "auto"
+-- (2.9.63) Equipped: the sheet shows what you wear (Theory would show your plan's numbers)
+local mode0 = NS.ui.getMode(); NS.ui.setMode("wear")
 local h, o, t = rows("heal"), rows("off"), rows("tal")
 NS.DB().cfg.fightLen = 60
 local h1 = rows("heal")
-NS.DB().cfg.fightLen = nil; NS.DB().cfg.sheetTab = "over"; NS.ui.refresh()
+NS.DB().cfg.fightLen = nil; NS.DB().cfg.sheetTab = "over"; NS.ui.setMode(mode0); NS.ui.refresh()
 local both, neither = t["Both up"], t["Neither up"]
 local function num(s) return tonumber((tostring(s or ""):gsub("[^%d.]", ""))) end
 return h["Without a crit"] and h["Without a crit"][4], h["With a crit"] and h["With a crit"][4], h["Burst HPS"] ~= nil, h["Sustained HPS"] and h["Sustained HPS"][3] or "",
@@ -3000,6 +3002,66 @@ NS.deleteSpec(rec.id)
 return table.concat(out, "|")
 """, ns)
 check("2.9.62 sidebar: a new spec made on Character shows under Talents at once", str(r) == "true", str(r))
+
+# 2.9.63 the stat sheet follows the spec and enchants you sim: flat talents (Anticipation's Defense...) and planned
+#        enchants count on every tab while Sim is on
+r = L.execute("""local NS = ...
+local S, DB = NS.sim, NS.DB()
+local say = NS.say; NS.say = function() end
+local out = {}
+-- reading flat talents from descriptions; procs and buffs left out
+local function adds(d) local a = {}; NS.parseAdds(d, a); local k = {}; for n, v in pairs(a) do table.insert(k, n .. v) end; table.sort(k); return table.concat(k, ",") end
+out[#out + 1] = table.concat({adds("Increases your Defense Skill by 4."), adds("Increases your chance to parry by 5%."),
+  adds("Increases your chance to hit with melee weapons and spells by 3%."), adds("Increases chance to block by 30% for 10 sec."),
+  adds("Damaging melee attacks against you have a 10% chance to increase your chance to block by 30%. Lasts 10 sec or 5 blocks.")}, ";")
+-- a spec without Anticipation (the mock's live spec has it: +20 Defense): the plan loses those 20
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+local rec = NS.newSpec()
+local after = NS.planStats().def
+rec.ranks[5] = 3  -- the same gear, now with Anticipation
+local before = NS.planStats().def
+rec.ranks[5] = nil
+out[#out + 1] = tostring(before - after)
+-- Sim on, Defense tab: the sheet shows the sim's Defense, not the live one
+S.start(true)
+DB.cfg.sheetTab, DB.cfg.sheetRole = "def", "tank"
+NS.__sheetX = nil
+NS.ui.sheet(); NS.ui.refresh()
+local x = NS.__sheetX
+local live = NS.liveStats()
+out[#out + 1] = tostring(x and x.t.def == NS.planStats().def and x.r.def == x.t.def and x.t.def ~= live.def)
+-- each changed field says by how much: the Defense skill bar carries the change against what you wear
+local defLbl = ""
+for _, sh in ipairs(NS.__sheets or {}) do for _, e in ipairs(type(rawget(sh.f, "spec")) == "table" and sh.f.spec or {}) do if e[1] == "bar" and e[2] == "Defense skill" and sh.f:IsShown() then defLbl = e[3] end end end
+local dd = x.t.def - live.def
+out[#out + 1] = tostring(defLbl:find((dd > 0 and "+" or "-") .. math.floor(math.abs(dd) + 0.5), 1, true) ~= nil)
+-- a planned enchant with Stamina counts too
+local E = NS.D.enchants or {}
+local eid
+for id, e in pairs(E) do if e.st and (e.st.st or 0) > 0 and not eid then eid = id end end
+local slot
+for k, v in pairs(DB.plan or {}) do if v and not slot then slot = k end end
+local s0 = x.r.sta
+DB.ench = DB.ench or {}
+local old = DB.ench[slot]
+DB.ench[slot] = eid
+NS.ui.refresh()
+local s1 = NS.__sheetX.r.sta
+out[#out + 1] = tostring(eid ~= nil and slot ~= nil and s1 > s0)
+DB.ench[slot] = old
+S.stop(); NS.deleteSpec(rec.id)
+DB.cfg.sheetTab, DB.cfg.sheetRole = "over", "auto"
+NS.ui.refresh()
+NS.say = say
+return table.concat(out, "|")
+""", ns)
+r = str(r).split("|")
+check("2.9.63 talents: flat adds read from descriptions, procs and buffs left out", r[0] == "df4;pa5;hi3;;", str(r))
+check("2.9.63 a spec without Anticipation takes its Defense off the plan", r[1] == "20", str(r))
+check("2.9.63 sheet: with Sim on, the Defense tab shows the sim's Defense", r[2] == "true", str(r))
+check("2.9.63 sheet: the Defense tab's fields show their change against what you wear", r[3] == "true", str(r))
+check("2.9.63 sheet: a planned enchant counts on the sheet while simming", r[4] == "true", str(r))
 
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New

@@ -127,7 +127,8 @@ NS.GUIDE = {
     {"Theme", "The accent colour, the same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns its showing after updates back on."},
   }},
-  {"Stat sheet", "Every number live from the game. While Sim is on, the headline tiles and Attributes show the sim'd character, with its gain (green) or loss (red) against what you wear beside each number. The STATS tab on the window's edge, /lab stats, or in your character screen.", {
+  {"Stat sheet", "Live from the game. With Sim on, or Theory on Character, it shows your theory instead. The STATS tab on the window's edge, /lab stats, or your character screen.", {
+    {"Your theory", "Gear, planned enchants and the picked spec's talents count. Each changed number shows its gain (green) or loss (red) against what you wear."},
     {"Show as", "Tank, DPS or Healer picks the three headline tiles. DPS shows melee, ranged or caster for your class, spec and gear; Auto uses your spec."},
     {"Overview", "Your attributes and what each gives, what +10 of each gets you, and your numbers now and with your plan (hidden while Sim is on)."},
     {"Defense", "Armor, the Defense and crit-immune bars, avoidance, resistances, where a boss's swings land and how far from uncrushable."},

@@ -1139,6 +1139,29 @@ local function parseShares(desc, mult)
   local mana = d:match("increases[^%.]-maximum mana by (%d+)%%")
   if mana then mult.mana = mult.mana + tonumber(mana) / 100 end
 end
+-- (2.9.63) talents that add a flat amount (Anticipation's Defense, Deflection's parry, Precision's hit, Conviction's
+-- crit, Shield Specialization's block), so a sim of another spec counts them. Procs and buffs (a chance to, for 10
+-- sec, after, while, when) are left out: the sheet shows what's always on.
+local ADDS = {
+  {"defense skill by (%d+)", "df"},
+  {"chance to dodge[^%d]-by ([%d%.]+)%%", "dg"},
+  {"chance to parry[^%d]-by ([%d%.]+)%%", "pa"},
+  {"chance to block[^%d]-by ([%d%.]+)%%", "bl"},
+  {"chance to hit[^%d]-by ([%d%.]+)%%", "hi"},
+  {"chance to get a critical strike[^%d]-by ([%d%.]+)%%", "cr"},
+}
+local function parseAdds(desc, add)
+  local d = tostring(desc or ""):lower()
+  local first = d:match("^(.-)%.%s") or d:match("^(.-)%.$") or d
+  for _, w in ipairs({"chance to increase", "for %d+ sec", "after ", "while ", "when ", "chance on hit", "%d+%% chance"}) do
+    if first:find(w) then return end
+  end
+  for _, a in ipairs(ADDS) do
+    local v = tonumber(first:match(a[1]) or "")
+    if v then add[a[2]] = (add[a[2]] or 0) + v end
+  end
+end
+NS.parseAdds = parseAdds
 -- ranks (optional): a spec's own ranks by node id (a saved spec, or your other game spec) in place of the talents
 -- you have now, so a sim of that spec counts its talents; Kings counts either way (it's a buff on you)
 local specMults = {}
@@ -1160,7 +1183,7 @@ function NS.statMult(ranks)
     if specMults[sig] then return specMults[sig] end
   elseif multCache and sig == multSig then return multCache end
   local mult = {sr = 1, ag = 1, st = 1, ["in"] = 1, sv = 1, ar = 1, hp = 1, mana = 1}
-  mult.from = {}
+  mult.from, mult.add = {}, {}
   for _, n in pairs((T and T.nodes) or {}) do
     local rank = ranks and (ranks[n.id] or 0) or (n.rank or 0)
     if rank > 0 and n.entryID and C_Traits and C_Traits.GetTraitDescription then
@@ -1169,6 +1192,7 @@ function NS.statMult(ranks)
         local before = {}
         for k, v in pairs(mult) do if type(v) == "number" then before[k] = v end end
         parseShares(desc, mult)
+        parseAdds(desc, mult.add)
         for k, v in pairs(before) do if mult[k] ~= v then table.insert(mult.from, (n.name or "?") .. " " .. string.format("%+d%%", math.floor((mult[k] - v) * 100 + 0.5))) break end end
       end
     end
