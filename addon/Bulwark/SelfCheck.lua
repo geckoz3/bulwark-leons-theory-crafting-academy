@@ -384,6 +384,16 @@ add("profiles", "Profiles page", function()
   return "pass", string.format("%d profiles of yours; Sim page: %s class rows, %d characters of other classes", mine, sp and #sp.cls or "no", others)
 end)
 
+add("kindsets", "PvP, crafted and world set pages", function()
+  local K = need(NS.setsByKind and NS.__kindSets and NS.setsByKind(), "not in this build")
+  local shown = {}
+  for _, k in ipairs({"pvp", "craft", "world"}) do
+    local o = NS.__kindSets[k]
+    if o then local ok, e = pcall(o.draw); if not ok then return "fail", k .. ": " .. tostring(e) end; table.insert(shown, (o.shown or 0)) end
+  end
+  return "pass", string.format("%d PvP, %d crafted, %d world sets; for your class: %s", #K.pvp, #K.craft, #K.world, table.concat(shown, "/"))
+end)
+
 add("simrows", "Sim, custom sims and + New on Character", function()
   need(NS.__simDrop and NS.__newSet and NS.__menu and NS.sim and NS.sim.clear, "not in this build")
   local S = NS.sim

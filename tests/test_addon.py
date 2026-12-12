@@ -2378,7 +2378,7 @@ return table.concat(names, ","), table.concat(errs, "; "), out["Hyjal Summit"], 
   side1 .. ">" .. side2 .. ">" .. side3, copied, NS.DB().cfg.tab, (dg["Hyjal Summit"] and dg["The Barrow Deeps"]) and 1 or 0, hordeFirst
 """, ns)
 names = r[0].split(",")
-check("sidebar: Raids closes the Bulwark group, after Dungeon sets", names.index("Raids") == names.index("Dungeon sets") + 1 and names.index("Raids") < names.index("WoWSims data"), r[0])
+check("sidebar: Raids closes the Bulwark group, after Dungeon, PvP, Crafted and World sets (2.9.49)", names.index("Raids") == names.index("Dungeon sets") + 4 and names[names.index("Dungeon sets") + 1:names.index("Raids")] == ["PvP sets", "Crafted sets", "World sets"] and names.index("Raids") < names.index("WoWSims data"), r[0])
 check("Raids page: every raid draws with both filters, no errors", r[1] == "", r[1])
 hy, hya = [int(x) for x in r[2].split("/")[:2]], [int(x) for x in r[3].split("/")[:2]]
 check("Raids page: Hyjal lists a paladin's loot, more with every class's", hy[0] > 20 and hya[0] > hy[0] and hy[1] >= 13, r[2] + " " + r[3])
@@ -3218,6 +3218,23 @@ NS.ui.refresh()
 return same, theoryMoved
 """, ns)
 check("2.9.48 Talents: What I wear is saved for the spec, and Sim filling Best doesn't overwrite it", r[0] and r[1], str(r))
+
+# 2.9.49: PvP, Crafted and World sets pages, from the item data's sets
+r = L.execute("""local NS = ...
+local K = NS.setsByKind()
+local function has(l, name) for _, e in ipairs(l) do if e.name == name then return e end end end
+local storm, imperial, thero = has(K.craft, "Stormcloth Regalia"), has(K.craft, "Imperial Plate"), has(K.world, "Garb of Thero-shan")
+local champ = has(K.pvp, "Champion's Battlearmor")
+local out = {#K.pvp, #K.craft, #K.world, storm and storm.group or "nil", imperial and imperial.group or "nil", thero and thero.group or "nil", champ and champ.group or "nil"}
+local drew = {}
+for _, k in ipairs({"pvpsets", "craftsets", "worldsets"}) do NS.ui.open(k); local o = NS.__kindSets[k == "pvpsets" and "pvp" or k == "craftsets" and "craft" or "world"]; o.draw(); table.insert(drew, o.shown) end
+NS.ui.open("char")
+return table.concat(out, "|"), table.concat(drew, ",")
+""", ns)
+_k = str(r[0]).split("|")
+check("2.9.49 set pages: PvP, crafted and world sets are sorted out of the item data", int(_k[0]) > 20 and int(_k[1]) > 10 and int(_k[2]) > 5, str(r))
+check("2.9.49 set pages: crafted sets by profession, world sets by where they come from, PvP by quality", _k[3] == "Tailoring" and _k[4] == "Blacksmithing" and _k[5] == "World drops" and "PvP" in _k[6], str(r))
+check("2.9.49 set pages: each page draws sets for your class", all(int(x) > 0 for x in str(r[1]).split(",")), str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

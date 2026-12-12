@@ -601,36 +601,42 @@ end
 -- ---------------------------------------------------------------- page 3: Dungeon sets (once Other dungeon sets)
 -- Every other level 50-60 dungeon set (Scholomance's class sets, Ironweave, the Postmaster and the rest, Forever's own),
 -- by group: pieces, where they drop, auction prices, the game's own set bonus text, and a have-checklist.
-function NS.makeOtherSetsPage(K, P, W0, H0)
+-- (2.9.49) the same page shows PvP, crafted and world sets: opt names the page and gives its sets ({name, ids, group,
+-- note}) as a function, worked out from the item data when the page draws
+local function setListPage(K, P, W0, H0, opt)
   local C = K.C
   local S = Bulwark_DungeonSets
-  if not (S and S.extra) then return end
+  if not (S and S.classes) then return end
   local GOLD, MUTE = "|cffffd35a", "|cffaaaaaa"
   local st = store()
   local o = {}
+  local id = opt.id
+  local function allKey() return id == "x" and "allSets" or ("all_" .. id) end
   local mine = NS.playerClass and NS.playerClass() or (UnitClass and select(2, UnitClass("player")))
   o.cls = (st.cls and S.classes[st.cls] and st.cls) or (mine and S.classes[mine] and mine) or S.order[1]
 
   local LW = 212
   local left = K.card(P, LW, H0, C.card)
   left:SetPoint("TOPLEFT")
-  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Dungeon sets")
+  local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText(opt.title)
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("Every other set from level 50-60 dungeons. Pieces you own tick themselves; tick the rest.")
+  ln:SetText(opt.note)
   local l1 = K.label(left, "Class"); l1:SetPoint("TOPLEFT", 16, -104)
   local cb = classPicker(K, left, LW, S, -120, function(cls) o.cls = cls; st.cls = cls; st.ver = nil; o.draw() end)
   local l2 = K.label(left, "Show"); l2:SetPoint("TOPLEFT", 16, -208)
   local fit = K.button(left, "", LW - 32, 22); fit:SetPoint("TOPLEFT", 16, -224)
-  fit:SetScript("OnClick", function() st.allSets = not st.allSets; o.draw() end)
+  fit:SetScript("OnClick", function() st[allKey()] = not st[allKey()]; o.draw() end)
   local bOpen = K.button(left, "Open all", math.floor((LW - 36) / 2), 22); bOpen:SetPoint("TOPLEFT", 16, -250)
   local bShut = K.button(left, "Close all", math.floor((LW - 36) / 2), 22); bShut:SetPoint("LEFT", bOpen, "RIGHT", 4, 0)
-  bOpen:SetScript("OnClick", function() for _, e in ipairs(S.extra) do st.open["x:" .. e.name] = true end; o.draw() end)
-  bShut:SetScript("OnClick", function() for _, e in ipairs(S.extra) do st.open["x:" .. e.name] = false end; o.draw() end)
+  bOpen:SetScript("OnClick", function() for _, e in ipairs(opt.sets()) do st.open[id .. ":" .. e.name] = true end; o.draw() end)
+  bShut:SetScript("OnClick", function() for _, e in ipairs(opt.sets()) do st.open[id .. ":" .. e.name] = false end; o.draw() end)
   local prog = K.text(left, 11, C.text); prog:SetPoint("TOPLEFT", 16, -290); prog:SetWidth(LW - 32); prog:SetWordWrap(true); prog:SetSpacing(4)
-  local bSets = K.button(left, "Tier 0 and 0.5", LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
-  bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("dsets") end end)
+  if opt.back then
+    local bSets = K.button(left, opt.back[2], LW - 32, 24, true); bSets:SetPoint("BOTTOMLEFT", 16, 44)
+    bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open(opt.back[1]) end end)
+  end
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
-  foot:SetText("Items: WoWSims Forever. Set bonuses: the game's tooltips. Prices: Auctionator.")
+  foot:SetText(opt.foot or "Items: WoWSims Forever. Set bonuses: the game's tooltips. Prices: Auctionator.")
 
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)
@@ -640,37 +646,38 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
   local L = checklist(K, right, RW - 16, H0 - 70, store)
   L.list:SetPoint("TOPLEFT", 8, -62)
 
-  local function itemKey(id) return "item:" .. id end
-  local function priceTag(id)
-    local p = NS.ahPrice and NS.ahPrice(id)
+  local function itemKey(iid) return "item:" .. iid end
+  local function priceTag(iid)
+    local p = NS.ahPrice and NS.ahPrice(iid)
     return p and (GOLD .. NS.money(p) .. "|r") or ""
   end
 
   function o.draw()
     st = store()
     local c = S.classes[o.cls]
+    local all = st[allKey()]
     for cls, b in pairs(cb) do b:SetOn(cls == o.cls) end
-    fit:SetLabel(st.allSets and "Showing every dungeon set" or "Only sets a " .. c.name .. " wears")
-    fit:SetOn(not st.allSets)
-    rt:SetText("Dungeon sets")
-    rs:SetText(string.upper((st.allSets and "every set" or ("for a " .. c.name)) .. "  ·  level 50-60 dungeons"))
+    fit:SetLabel(all and ("Showing every " .. opt.word) or "Only sets a " .. c.name .. " wears")
+    fit:SetOn(not all)
+    rt:SetText(opt.title)
+    rs:SetText(string.upper((all and "every set" or ("for a " .. c.name)) .. "  ·  " .. opt.sub))
     L.begin()
     local group
     local shown, full, lines = 0, 0, {}
-    for _, e in ipairs(S.extra or {}) do
+    for _, e in ipairs(opt.sets()) do
       local items = {}
-      for _, id in ipairs(e.ids) do local it = Bulwark_Data and Bulwark_Data.items and Bulwark_Data.items[tostring(id)]; if it then table.insert(items, it) end end
+      for _, iid in ipairs(e.ids) do local it = Bulwark_Data and Bulwark_Data.items and Bulwark_Data.items[tostring(iid)]; if it then table.insert(items, it) end end
       local fits = false
       for _, it in ipairs(items) do if not NS.canUse or NS.canUse(it, o.cls) then fits = true end end
-      if #items > 0 and (fits or st.allSets) then
+      if #items > 0 and (fits or all) then
         if e.group ~= group then L.gap(group and 8 or 0); L.label(e.group); group = e.group end
         local n = 0
         for _, it in ipairs(items) do if have(it.id) or st.ticks[itemKey(it.id)] then n = n + 1 end end
         if n == #items then full = full + 1 end
         if n > 0 then table.insert(lines, e.name .. ": " .. n .. "/" .. #items) end
-        -- sets your class wears start open; the rest closed
-        if L.head("x:" .. e.name, e.name .. (fits and "" or (MUTE .. "  ·  not for a " .. c.name .. "|r")), n .. "/" .. #items, fits and not st.allSets, 0) then
-          L.text(e.note, nil, 0)
+        -- sets your class wears start open on the Dungeon sets page; the long lists start closed
+        if L.head(id .. ":" .. e.name, e.name .. (fits and "" or (MUTE .. "  ·  not for a " .. c.name .. "|r")), n .. "/" .. #items, opt.openFits and fits and not all, 0) then
+          if e.note then L.text(e.note, nil, 0) end
           for _, it in ipairs(items) do
             L.check(itemKey(it.id), have(it.id), K.qhex(it.q) .. it.n .. "|r",
               (SLOTNAME[it.s] or it.s) .. "  ·  " .. (type(it.src) == "string" and it.src or table.concat(it.src or {}, "; ")), priceTag(it.id), it, 0)
@@ -679,11 +686,10 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
           for _, b in ipairs(bon) do L.text(GOLD .. "(" .. b.n .. ")|r  " .. b.t, C.text, 0) end
           if incomplete then
             L.text(#bon > 0 and "More bonuses: the game is still loading their text." or "Set bonuses: the game is still loading their text.", nil, 0)
-            -- read again in a moment, a few times, once the game has the bonus spells
             o.retry = o.retry or {}
-            local id = e.ids[1]
-            if (o.retry[id] or 0) < 5 and C_Timer and C_Timer.After then
-              o.retry[id] = (o.retry[id] or 0) + 1
+            local first = e.ids[1]
+            if (o.retry[first] or 0) < 5 and C_Timer and C_Timer.After then
+              o.retry[first] = (o.retry[first] or 0) + 1
               C_Timer.After(1, function() if P:IsShown() then o.draw() end end)
             end
           elseif #bon == 0 then
@@ -695,12 +701,68 @@ function NS.makeOtherSetsPage(K, P, W0, H0)
       end
     end
     o.shown = shown
-    if shown == 0 then L.text("No other dungeon set for a " .. c.name .. ". \"Only sets a " .. c.name .. " wears\" shows them all.", nil, 0) end
+    if shown == 0 then L.text("No " .. opt.word .. " for a " .. c.name .. ". \"Only sets a " .. c.name .. " wears\" shows them all.", nil, 0) end
     L.finish()
     prog:SetText(string.format("%d sets listed, %d complete", shown, full) .. (#lines > 0 and ("\n" .. table.concat(lines, "\n")) or ""))
   end
   L.redraw = function() o.draw() end
   P.Refresh = o.draw
   o.draw()
-  NS.__osets = o
+  return o
+end
+
+function NS.makeOtherSetsPage(K, P, W0, H0)
+  local S = Bulwark_DungeonSets
+  if not (S and S.extra) then return end
+  NS.__osets = setListPage(K, P, W0, H0, {id = "x", title = "Dungeon sets", word = "dungeon set", sub = "level 50-60 dungeons",
+    note = "Every other set from level 50-60 dungeons. Pieces you own tick themselves; tick the rest.",
+    sets = function() return S.extra end, openFits = true, back = {"dsets", "Tier 0 and 0.5"}})
+end
+
+-- (2.9.49) PvP, crafted and world sets, from the item data's set names: every set with a piece from PvP; with a crafted
+-- piece; and the rest that come from the world (drops outside dungeons and raids, quests, vendors, reputation)
+local WORLDG = {["World drops"] = true, Quests = true, Vendors = true, Reputation = true}
+local QNAME = {[2] = "Uncommon", [3] = "Rare", [4] = "Epic", [5] = "Legendary"}
+function NS.setsByKind()
+  if NS.__setsByKind then return NS.__setsByKind end
+  local by = {}
+  for key, it in pairs(Bulwark_Data and Bulwark_Data.items or {}) do
+    if it.set and key:match("^%d+$") then by[it.set] = by[it.set] or {}; table.insert(by[it.set], it) end
+  end
+  local out = {pvp = {}, craft = {}, world = {}}
+  for name, items in pairs(by) do
+    local pvp, craft, world, inst, lvl, q, prof = false, false, true, false, 0, 0, nil
+    for _, it in ipairs(items) do
+      if it.pvp or it.g == "PvP" then pvp = true end
+      if it.g == "Crafting" then craft = true; prof = prof or (type(it.src) == "string" and it.src:match("^Crafted: (.+)$")) end
+      if not WORLDG[it.g] then world = false end
+      lvl, q = math.max(lvl, it.l or 0), math.max(q, it.q or 0)
+    end
+    table.sort(items, function(a, b) return (a.id or 0) < (b.id or 0) end)
+    local ids = {}
+    for _, it in ipairs(items) do table.insert(ids, it.id) end
+    local e = {name = name, ids = ids, lvl = lvl, note = "Item level " .. lvl .. "  ·  " .. #items .. " pieces"}
+    if pvp then e.group = QNAME[q] and (QNAME[q] .. " PvP sets") or "PvP sets"; table.insert(out.pvp, e)
+    elseif craft then e.group = prof or "Crafted"; table.insert(out.craft, e)
+    elseif world then e.group = items[1].g; table.insert(out.world, e) end
+  end
+  for _, l in pairs(out) do
+    table.sort(l, function(a, b) if a.group ~= b.group then return a.group < b.group end if a.lvl ~= b.lvl then return a.lvl > b.lvl end return a.name < b.name end)
+  end
+  NS.__setsByKind = out
+  return out
+end
+function NS.makeKindSetsPage(K, P, W0, H0, kind)
+  local T = {
+    pvp = {title = "PvP sets", word = "PvP set", sub = "honor, ranks and battlegrounds", note = "Every PvP set: honor ranks and battleground reputations. Pieces you own tick themselves; tick the rest."},
+    craft = {title = "Crafted sets", word = "crafted set", sub = "by profession", note = "Every crafted set, by profession. Pieces you own tick themselves; tick the rest."},
+    world = {title = "World sets", word = "world set", sub = "world drops, quests, vendors", note = "Sets from the world: drops outside dungeons, quests, vendors and reputation."},
+  }
+  local t = T[kind]
+  if not t then return end
+  t.id, t.sets = kind, function() return NS.setsByKind()[kind] end
+  local o = setListPage(K, P, W0, H0, t)
+  NS.__kindSets = NS.__kindSets or {}
+  NS.__kindSets[kind] = o
+  return o
 end
