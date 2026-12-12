@@ -80,6 +80,11 @@ end
 function NS.makeEnchantPage(K, P, W0, H0)
   local C = K.C
   local o = {mode = "wear", sel = nil, slots = {}}
+  -- (2.9.39) a planned enchant goes into the custom sim you're on; it never makes a new sim or changes the gear
+  function o.keepSim()
+    local S = NS.sim
+    if S and S.active and S.active() and S.touch then S.touch() end
+  end
   NS.enchantPage = o
   local I = Bulwark_Data.items
   -- ---------------------------------------------------------------- the doll: model, slots, each slot's enchant
@@ -152,10 +157,11 @@ function NS.makeEnchantPage(K, P, W0, H0)
   o.total = K.text(stage, 10, C.text); o.total:SetPoint("BOTTOMLEFT", o.legend, "TOPLEFT", 0, 3); o.total:SetWidth(200); o.total:SetJustifyH("LEFT"); o.total:SetWordWrap(true)
   o.bBest = K.button(doll, "Best for every slot", 140, 22, true); o.bBest:SetPoint("BOTTOMLEFT", 14, 12)
   o.bBest:SetScript("OnClick", function()
-    local n = NS.ui and NS.ui.planBestEnchants and NS.ui.planBestEnchants() or 0
-    if NS.sim and NS.sim.touch then NS.sim.touch() end
-    NS.say(string.format("planned the best enchant for your goal on %d slots.", n))
-    o.mode = "plan"
+    -- (2.9.39) only enchants: the view stays where it is, and on Equipped they fit what you wear
+    local items = o.mode == "wear" and (NS.equippedKeys()) or nil
+    local n = NS.ui and NS.ui.planBestEnchants and NS.ui.planBestEnchants(items) or 0
+    o.keepSim()
+    NS.say(string.format("planned the best enchant for your goal on %d slots%s.", n, items and " of what you wear" or ""))
     NS.refreshAll()
   end)
   o.bCopy = K.button(doll, "Plan what I have on", 140, 22); o.bCopy:SetPoint("LEFT", o.bBest, "RIGHT", 6, 0)
@@ -164,7 +170,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
     local _, en = NS.equippedKeys()
     local n = 0
     for _, s in ipairs(NS.SLOTS) do if en[s.k] and E()[en[s.k]] then DB.ench[s.k] = en[s.k]; n = n + 1 end end
-    if NS.sim and NS.sim.touch then NS.sim.touch() end
+    o.keepSim()
     NS.say(string.format("planned the %d enchants you have on now.", n))
     NS.refreshAll()
   end)
@@ -179,7 +185,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
   o.bNone:SetScript("OnClick", function()
     if not o.sel then return end
     NS.DB().ench[o.sel] = nil
-    if NS.sim and NS.sim.touch then NS.sim.touch() end
+    o.keepSim()
     NS.refreshAll()
   end)
   local list = K.scroller(right, RW - 16, H0 - 96)
@@ -299,7 +305,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
           string.format("%.1f", c.v), table.concat(tags, " "), DB.ench[k] == c.id,
           function()
             DB.ench[k] = c.id
-            if NS.sim and NS.sim.touch then NS.sim.touch() end
+            o.keepSim()
             NS.say("planned " .. c.e.n .. " for " .. slotLabel(k) .. ".")
             NS.refreshAll()
           end)

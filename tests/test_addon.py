@@ -2997,12 +2997,27 @@ out.copied = DB.ench.chest == cb[1].id and DB.ench.wrist == wb[#wb].id and DB.en
 o.sel = nil; o.draw()
 out.nothing = o.toGet == 0
 -- Best for every slot: the planned wrist enchant is the best, still to get
+-- (2.9.39) only enchants change: the Equipped view stays, the gear doesn't move, no sim is made or switched
+local planBefore = {}
+for k, v in pairs(DB.plan) do planBefore[k] = v end
+local simsBefore, setBefore = #(DB.sims or {}), DB.cfg.simSet
+o.mode = "wear"
 o.bBest:GetScript("OnClick")(o.bBest)
 o.sel = nil; o.draw()
+local same = true
+for k, v in pairs(planBefore) do if DB.plan[k] ~= v then same = false end end
+for k, v in pairs(DB.plan) do if planBefore[k] ~= v then same = false end end
+out.onlyEnch = o.mode == "wear" and same and #(DB.sims or {}) == simsBefore and DB.cfg.simSet == setBefore
+-- simming Best: planning enchants doesn't turn it into a custom sim
+NS.sim.start()
+local onBest, n0 = NS.sim.on() and not NS.sim.active(), #(DB.sims or {})
+o.mode = "plan"; o.bBest:GetScript("OnClick")(o.bBest)
+out.simKept = onBest and #(DB.sims or {}) == n0 and not NS.sim.active() and o.mode == "plan"
+NS.sim.stop(); o.mode = "wear"
 local g = NS.enchToGet(NS.equippedKeys())
 local found = false
 for _, list in pairs(g) do for _, x in ipairs(list) do if x.k == "wrist" then found = true end end end
-out.best = o.mode == "plan" and DB.ench.wrist == NS.enchChoices("wrist", DB.plan.wrist or wrist, goal)[1].id
+out.best = DB.ench.wrist == NS.enchChoices("wrist", wrist, goal)[1].id
 out.toget = found and o.toGet >= 1
 out.counts = o.counts and (o.counts.fits >= 1) or false
 -- leave it as we found it
@@ -3024,6 +3039,8 @@ check("2.9.25 Enchanting: clicking an enchant plans it", r["planned"])
 check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear", r["copied"])
 check("2.9.25 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
 check("2.9.25 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
+check("2.9.39 Enchanting: Best for every slot changes only enchants: the view stays, the gear and sims don't change", r["onlyEnch"])
+check("2.9.39 Enchanting: while simming Best, planning enchants doesn't make a custom sim", r["simKept"], str(r["simKept"]))
 check("2.9.25 Enchanting: no errors", r["errs"] == "0", r["errs"])
 
 # 2.9.38: a saved spec picked in the sidebar doesn't hold on after the game's own spec changes: Leon's Academy picks
