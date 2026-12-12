@@ -118,7 +118,7 @@ NS.GUIDE = {
     {"Talents", "Procs and what they add, and every talent you have at your rank."},
   }},
   {"Everywhere else", "Outside the window.", {
-    {"Item tooltips", "Hover any item for its ranks for your goals, where it drops and what changes if you wear it."},
+    {"Item tooltips", "Upgrade or downgrade in big letters with the percent for your goal, every stat you gain or lose, and the percent for your other specs."},
     {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
     {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},
     {"Self-check", "/lab selftest checks the addon in game and saves the results."},

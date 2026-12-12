@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.31 (2026-12-11)
+- **Item tooltips say if it's an upgrade**, in big letters: the percent better or worse for your goal, with a green or
+  red arrow and UPGRADE, DOWNGRADE or SIDEGRADE, and what it's compared with (what you wear in that slot, or the spec's
+  set when you aren't wearing it; the weaker ring or trinket; both hands for a two-hander).
+- **Every stat you gain or lose** is listed under it by its full name, two to a line, gains in green first.
+- **Your other specs:** each of your class's other trees gets its own percent for its goal, against its own set (for a
+  Protection paladin: Holy for Healing against your Holy set, Retribution for DPS).
+- Settings, Items: **Upgrade verdict in item tooltips** turns it off.
 ## 2.9.30 (2026-12-11)
 - **Gear Hunter** is the new name of the Farm page: the gear in your theory you don't own yet, by where it drops.
   `/lab hunt` opens it (`/lab farm` still works).

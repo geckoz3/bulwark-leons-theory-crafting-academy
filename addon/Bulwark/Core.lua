@@ -383,6 +383,8 @@ local function onTooltip(tt)
       table.insert(rk, (n <= 3 and GOLD or "|cffffffff") .. "#" .. n .. "|r " .. (GOALNAME[ranked[i][2]] or ranked[i][2]))
     end
     tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
+    -- (2.9.31) the verdict: better or worse for your goal, every stat gained or lost, and your other specs
+    if NS.tipVerdict then local okV, eV = pcall(NS.tipVerdict, tt, key, it); if not okV and NS.report then NS.report("tooltip", eV) end end
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
