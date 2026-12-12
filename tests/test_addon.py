@@ -1257,7 +1257,7 @@ C_EquipmentSet = mockSets
 NS.ui.refresh()
 return out
 """, ns)
-check("2.9.8: Sets line holds only your Equipment Manager sets", r["sets"] == "Prot@-12,Holy@-12", r["sets"])
+check("2.9.8: Sets line (GS, under Profile since 2.9.61) holds only your Equipment Manager sets", r["sets"] == "Prot@-36,Holy@-36", r["sets"])
 check("2.9.8: Sim has its own row under the Sets line, lined up with the sets", r["simX"] == 52 and r["simY"] <= -36, str((r["simX"], r["simY"])))
 check("2.9.8: custom sims sit on the Custom row under Sim (a dropdown since 2.9.29)", r["sims"] == "drop@%d:%d" % (r["cy"], 84), r["sims"])
 check("2.9.8: with no custom sims the Custom row says how to make one", bool(r["noneShown"]) and r["noSimsHidden"], str(r["noneShown"]))
@@ -2895,20 +2895,40 @@ o.bNew:GetScript("OnClick")(o.bNew)
 o.draw()
 local p = S.chars()[#S.chars()]
 out[#out + 1] = tostring(p.cls == NS.realClass() and p.name:find(UnitName("player"), 1, true) == 1) .. "/" .. tostring(o.none:IsShown())
--- click it: Sim on, it's in use, Character shows Theory
+-- click its Sim: Sim on, it's in use, Character shows Theory
 local row
-for _, b in pairs(o.rows) do for _, x in ipairs(b) do if x:IsShown() and x.rec == p then row = x end end end
-row:GetScript("OnClick")(row, "LeftButton")
+for _, x in ipairs(o.rows) do if x:IsShown() and x.rec == p then row = x end end
+row.b.Sim:GetScript("OnClick")(row.b.Sim)
 out[#out + 1] = tostring(S.active() == p) .. "/" .. tostring(NS.ui.getMode())
--- 2.9.40: Profiles lists only your profiles; Sim lists them again under your class
-o.draw(); sp.draw()
-local onlyMine, mageHere, dup = true, false, false
-for _, pool in pairs(o.rows) do for _, b in ipairs(pool) do if b:IsShown() then
-  if b.rec.cls ~= NS.realClass() then onlyMine = false end
-  if b.rec == m then mageHere = true end
-end end end
-for _, pool in pairs(sp.rows) do for _, b in ipairs(pool) do if b:IsShown() and b.rec == p then dup = true end end end
-out[#out + 1] = tostring(onlyMine and not mageHere and dup)
+-- 2.9.61: Profiles lists your profiles first, then other classes' characters
+o.draw()
+local firstMine, mageHere = o.line[1] and o.line[1].cls == NS.realClass(), false
+for _, r in ipairs(o.line) do if r == m then mageHere = true end end
+out[#out + 1] = tostring(firstMine and mageHere)
+-- Copy, Export, Import, Delete (two clicks)
+local n0 = #S.chars()
+row.b.Copy:GetScript("OnClick")(row.b.Copy)
+local cpy = S.chars()[#S.chars()]
+local copied = #S.chars() == n0 + 1 and cpy.cls == p.cls and cpy.name:find("copy", 1, true) ~= nil
+local shown
+NS.openBox = function(mode, title, help, body, fn) shown = {mode = mode, body = body, fn = fn} end
+row.b.Export:GetScript("OnClick")(row.b.Export)
+local text = shown and shown.body
+shown = nil
+o.bImp:GetScript("OnClick")(o.bImp)
+local ok = shown and shown.mode == "paste" and shown.fn(text)
+local imp = S.chars()[#S.chars()]
+local same = ok and imp.char and imp.cls == p.cls
+for k, v in pairs(p.gear or {}) do if imp.gear[k] ~= v then same = false end end
+o.draw()
+local n1 = #S.chars()
+local crow
+for _, x in ipairs(o.rows) do if x:IsShown() and x.rec == cpy then crow = x end end
+crow.b.Delete:GetScript("OnClick")(crow.b.Delete)
+local armed = #S.chars() == n1 and crow.b.Delete.t:GetText():find("Sure") ~= nil
+crow.b.Delete:GetScript("OnClick")(crow.b.Delete)
+out[#out + 1] = tostring(copied) .. "/" .. tostring(same and true or false) .. "/" .. tostring(armed) .. "/" .. tostring(#S.chars() == n1 - 1)
+NS.openBox = function() end
 -- the Character page no longer has the Class or Characters rows
 NS.ui.open("char"); NS.ui.refresh()
 local gone = not NS.__classMine:IsShown() and not NS.__charSave:IsShown()
@@ -2925,9 +2945,47 @@ check("2.9.33 profiles: Sim on a class row turns Sim on and sims that class", r[
 check("2.9.33 profiles: a saved Mage is named Mage 1 and listed under Mage", r[2] == "true/true", str(r))
 check("2.9.60 profiles: Stop simming shows while simming another class, returns to your class with Sim off, then hides", r[3] == "PALADIN/false/true/false", str(r))
 check("2.9.33 profiles: + New profile keeps your theory, named after your character", r[4] == "true/false", str(r))
-check("2.9.33 profiles: clicking a profile sims it and shows Theory", r[5] == "true/plan", str(r))
-check("2.9.40 profiles: Profiles lists only your profiles; the Sim page lists them under your class too", r[6] == "true", str(r))
-check("2.9.33 profiles: Character no longer has the Class and Characters rows", r[7] == "true", str(r))
+check("2.9.33 profiles: Sim on a profile sims it and shows Theory", r[5] == "true/plan", str(r))
+check("2.9.61 profiles: the page lists your profiles first, then other classes' characters", r[6] == "true", str(r))
+check("2.9.61 profiles: Copy, Export then Import (same gear), Delete asks first then deletes", r[7] == "true/true/true/true", str(r))
+check("2.9.33 profiles: Character no longer has the Class and Characters rows", r[8] == "true", str(r))
+
+# 2.9.61 Character: a Profile row above the gear sets (now "GS"), and a spec made away from Talents shows in the
+#        sidebar at once
+r = L.execute("""local NS = ...
+local S, DB = NS.sim, NS.DB()
+local say = NS.say; NS.say = function() end
+DB.sims = {}
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.ui.open("char"); NS.ui.refresh()
+local out = {}
+local d, R = NS.__profDrop, NS.__setRow
+-- its list: you first, then New and Manage; New keeps your theory as a profile, which then shows in the list
+local rows = R.profRows()
+local labels = {}
+for _, x in ipairs(rows) do if x.label then table.insert(labels, x.label) end end
+local hasNew, hasMng = false, false
+for _, x in ipairs(rows) do
+  if x.label == "+ New profile from my theory" then hasNew = x end
+  if x.label == "Manage profiles..." then hasMng = x end
+end
+hasNew.fn()
+local p = S.chars()[#S.chars()]
+local listedP = false
+for _, x in ipairs(R.profRows()) do if x.label == p.name then listedP = x end end
+listedP.fn()
+local simming = S.active() == p
+NS.ui.refresh()
+local lab = rawget(d.t, "text")
+rows[1].fn()
+out[#out + 1] = tostring(d ~= nil and labels[1]:find(UnitName("player"), 1, true) == 1 and hasMng and simming and lab == p.name and not S.on())
+out[#out + 1] = tostring(rawget(R.lab, "text") == "GS")
+NS.say = say
+return table.concat(out, "|")
+""", ns)
+r = str(r).split("|")
+check("2.9.61 Character: the Profile drop-down lists you, your profiles, New and Manage; picking one sims it", r[0] == "true", str(r))
+check("2.9.61 Character: the sets row is labelled GS", r[1] == "true", str(r))
 
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New

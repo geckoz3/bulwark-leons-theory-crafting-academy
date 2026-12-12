@@ -17,7 +17,8 @@ NS.GUIDE = {
   }},
   {"Character", "Your gear, your theory and the best items for your goal.", {
     {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
-    {"Sets", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
+    {"Profile", "Top row: you, or one of your profiles to sim. New keeps your theory; Manage opens Profiles."},
+    {"GS (gear sets)", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
     {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
     {"Sim", "On, your theory follows a sim (Best: your goal's best item in every slot) and Character shows Theory. Your own theory is kept first, as a profile on Characters."},
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},
@@ -29,8 +30,9 @@ NS.GUIDE = {
     {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
     {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
   }},
-  {"Profiles", "Your character and its profiles.", {
-    {"Your profiles", "Theories you kept, named after your character. Click one to sim it; + New profile keeps your theory."},
+  {"Profiles", "Manage your profiles and saved characters.", {
+    {"Each profile", "Sim, Copy, Rename, Export or Delete (click Delete twice). Yours first, then other classes."},
+    {"New and Import", "+ New profile keeps your theory. Import takes a profile's text from Export."},
   }},
   {"Sim", "Every class to sim, yours included. /lab classes", {
     {"Class rows", "Sim any class from its row; Save keeps it as a character, listed under its class. Your profiles show under your class."},

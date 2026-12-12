@@ -487,7 +487,12 @@ end
 
 local function refreshFarm() if NS.ui then NS.ui.refresh() end end
 -- sim mode's Best follows your goal: it fills your theory again first, so every page draws the new gear
-local function refreshAll() if NS.sim and NS.sim.tick then NS.sim.tick() end; refreshPanel(); if NS.ui then NS.ui.refresh() end; if NS.integrationsRefresh then NS.integrationsRefresh() end end
+local function refreshAll()
+  if NS.sim and NS.sim.tick then NS.sim.tick() end
+  refreshPanel()
+  if NS.ui then NS.ui.refresh() end
+  if NS.integrationsRefresh then NS.integrationsRefresh() end
+end
 
 -- ---------------------------------------------------------------- copy and paste box
 local box = CreateFrame("Frame", "BulwarkSync", UIParent, "BasicFrameTemplateWithInset")
@@ -1429,7 +1434,7 @@ do
     DB.sims = DB.sims or {}
     DB.cfg.simSeq = (DB.cfg.simSeq or 0) + 1
     local c = {id = "sim" .. DB.cfg.simSeq, name = (r.name .. " copy"):sub(1, 24), cls = r.cls, gear = cp(r.gear), ench = cp(r.ench),
-      spec = r.spec, goal = r.goal}
+      spec = r.spec, goal = r.goal, char = r.char, talents = r.talents and cp(r.talents)}
     table.insert(DB.sims, c)
     say("copied " .. r.name .. " to " .. c.name .. ".")
     refreshAll()
@@ -1470,6 +1475,15 @@ do
     refreshAll()
     local msg = string.format("imported %s (%d items%s).", r.name, n, skipped > 0 and string.format(", %d skipped: not in the item list", skipped) or "")
     return r, msg
+  end
+  -- (2.9.61) the Profiles page: the same line as a gear set, and an import there is a profile (a character)
+  S.exportText = S.export
+  function S.importText(text)
+    local r, msg = S.import(text)
+    if not r then return false, msg end
+    r.char, r.auto = true, false
+    refreshAll()
+    return true, msg
   end
   function S.delete(id)
     DB.sims = DB.sims or {}
