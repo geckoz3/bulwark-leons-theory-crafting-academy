@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.60 (2026-12-12)
+- **Profiles: "Back to my character" only when it does something.** It's now **Stop simming, back to Armageddon** and
+  shows only while you're simming another class or one of your profiles. On your own character it's hidden, so it
+  can't turn Sim off by accident.
 ## 2.9.59 (2026-12-12)
 - **Enchanting opens on what you have on.** **On you** shows each slot's current enchant by its icon (an empty slot
   where there's none), marked green for the best, gold where a better one fits, red for none. **Planned** shows your
