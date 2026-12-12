@@ -395,9 +395,25 @@ end
 function NS.specSet(e)
   return e and e.tree and NS.linkedSet and NS.linkedSet(e.tree) or nil
 end
+-- (2.9.48) a spec's own saved gear (What I wear, or a set's pieces filled in): kept apart from your theory, so a sim
+-- or an edit on Character doesn't overwrite it
+function NS.specKept(id)
+  local DB = NS.DB()
+  DB.specKept = DB.specKept or {}
+  return id and DB.specKept[id] or nil
+end
+function NS.setSpecKept(id, m)
+  local DB = NS.DB()
+  DB.specKept = DB.specKept or {}
+  DB.specKept[id] = m
+end
+-- the gear a spec shows: its linked set, else its saved gear, else your theory for it; the second value names the set,
+-- the third says it's saved gear
 function NS.specShownGear(e)
   local set = NS.specSet(e)
   if set and NS.setKeys then return NS.setKeys(set), set end
+  local kept = NS.specKept(e.id)
+  if kept and next(kept) then return kept, nil, true end
   return NS.specGear(e.id), nil
 end
 function NS.setSpecGear(id, m)
@@ -441,6 +457,7 @@ function NS.deleteSpec(id)
   local S = saved()
   for i = #S, 1, -1 do if S[i].id == id then table.remove(S, i) end end
   gearStore()[id] = nil
+  if NS.DB().specKept then NS.DB().specKept[id] = nil end
   -- the plan was its gear: the spec you go back to takes the plan
   if DB.cfg.planOf == id then
     DB.cfg.planOf, DB.cfg.specSel = nil, nil
@@ -528,7 +545,7 @@ function NS.specsWithItem(key)
   local owned = DB.owned[key]
   if not owned then for _, v in pairs(eq) do if v == key then owned = true end end end
   for _, e in ipairs((NS.specList())) do
-    for _, v in pairs(NS.specGear(e.id)) do
+    for _, v in pairs((NS.specShownGear(e))) do
       if v == key then table.insert(out, {name = e.name, have = owned and true or false, picked = e.id == DB.cfg.planOf}); break end
     end
   end
@@ -652,9 +669,9 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     if not e or not NS.setKeys then return end
     local keys, unknown = NS.setKeys(set)
     local g, n = {}, 0
-    for k, v in pairs(NS.specGear(e.id)) do g[k] = v end
+    for k, v in pairs((select(1, NS.specShownGear(e)))) do g[k] = v end
     for k, key in pairs(keys) do g[k] = key; n = n + 1 end
-    NS.setSpecGear(e.id, g)
+    NS.setSpecKept(e.id, g)
     NS.say(string.format("%s's gear: %d slot%s from your %s set.%s", e.name, n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
     if NS.refreshAll then NS.refreshAll() end
@@ -674,6 +691,11 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
         NS.say(string.format("%s now follows your %s set: what's saved in it, pieces in your bank too.", e.name, set.name))
         if NS.refreshAll then NS.refreshAll() end
       else fillFromSet(set) end
+    end}) end
+    if not cur and e and NS.specKept(e.id) then table.insert(rows, {label = "My theory (forget saved gear)", fn = function()
+      NS.setSpecKept(e.id, nil)
+      NS.say(e.name .. " shows your theory again.")
+      if NS.refreshAll then NS.refreshAll() end
     end}) end
     if cur then table.insert(rows, {label = "No set: my own picks", fn = function()
       NS.linkSet(cur.name, false)
@@ -696,8 +718,9 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     if not e then return end
     local m = {}
     for k, v in pairs(NS.equippedKeys()) do m[k] = v end
-    NS.setSpecGear(e.id, m)
-    NS.say(e.name .. "'s gear is now what you're wearing.")
+    -- (2.9.48) saved for this spec, apart from your theory: Sim and Character edits leave it alone
+    NS.setSpecKept(e.id, m)
+    NS.say(e.name .. "'s gear is now what you're wearing, saved for this spec (Sim and your theory don't change it).")
     if NS.refreshAll then NS.refreshAll() end
   end)
   bEdit:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("char") end end)
@@ -790,7 +813,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
       end
       table.insert(lines, string.format("%s (%d): %s", g.name, total, #parts > 0 and table.concat(parts, ", ") or "-"))
     end
-    local gear = NS.specGear(e.id)
+    local gear = NS.specShownGear(e)
     local items = {}
     for _, s in ipairs(NS.SLOTS) do local key = gear[s.k]; if key and NS.I[key] then table.insert(items, s.n .. ": " .. NS.I[key].n) end end
     if #items > 0 then table.insert(lines, "Gear: " .. table.concat(items, "; ")) end
@@ -848,8 +871,9 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   end
 
   local function drawGear(e)
-    local gear, set = NS.specShownGear(e)
-    gl:SetText(string.upper(set and ("Gear for this spec  ·  your " .. set.name .. " set, as saved (bank pieces count)") or "Gear for this spec"))
+    local gear, set, kept = NS.specShownGear(e)
+    gl:SetText(string.upper(set and ("Gear for this spec  ·  your " .. set.name .. " set, as saved (bank pieces count)")
+      or (kept and "Gear for this spec  ·  saved (What I wear)" or "Gear for this spec  ·  your theory")))
     bSets:SetLabel(set and ("Set: " .. set.name) or "Gear set")
     bSets:SetWidth(set and math.min(140, 50 + #set.name * 7) or 76)
     bWorn:SetShown(not set)
