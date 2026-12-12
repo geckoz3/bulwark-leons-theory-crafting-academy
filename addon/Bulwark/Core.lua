@@ -690,16 +690,29 @@ function W.specKey()
   return s.id or ((s.class or "PALADIN"):lower() .. "_" .. s.key)
 end
 -- the goal picked for your spec (each spec remembers its own; a pick saved under the tree alone, as before, still counts)
+-- (2.9.57) a spec's preferred weights: what it starts on whenever you come to it (switching spec, logging in); you
+-- can still pick others while on it. Right-click a weights button on Character sets it (W.prefer).
+function W.preferred(sk) local P = DB.cfg.goalPref; return P and P[sk or W.specKey()] end
+function W.prefer(g, sk)
+  sk = sk or W.specKey()
+  DB.cfg.goalPref = DB.cfg.goalPref or {}
+  DB.cfg.goalPref[sk] = g
+end
 function W.current()
   local sk = W.specKey()
   local list = W.forSpec(sk)
   DB.cfg.goals = DB.cfg.goals or {}
+  if DB.cfg.lastSpecKey ~= sk then
+    DB.cfg.lastSpecKey = sk
+    local p = W.preferred(sk)
+    if p then DB.cfg.goals[sk] = p end
+  end
   local g = DB.cfg.goals[sk]
   if g == nil then g = DB.cfg.goals[sk:match("_(%a+)$") or sk] end
   for _, e in ipairs(list) do if e[1] == g then return g, list end end
   return list[1] and list[1][1] or "custom", list
 end
-function W.pick(g) DB.cfg.goals = DB.cfg.goals or {}; DB.cfg.goals[W.specKey()] = g; DB.cfg.goal = g end
+function W.pick(g) DB.cfg.goals = DB.cfg.goals or {}; DB.cfg.goals[W.specKey()] = g; DB.cfg.goal = g; DB.cfg.lastSpecKey = W.specKey() end
 function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
 -- your copies of a goal (Stat weights' Copy): DB.goalCopies {id, base, name}. Each is a goal of its own, listed with the
 -- spec of the goal it came from, right after it; its weights are yours (DB.weights[id]), its defaults the original's
@@ -1504,6 +1517,8 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     end
     -- (2.9.22) other classes are for simming: logging in with Sim off puts you back on your own class
     if not DB.cfg.simOn and DB.cfg.planClass then pcall(NS.setPlanClass, NS.realClass()) end
+    -- (2.9.57) logging in counts as coming to your spec: it starts on its preferred weights
+    DB.cfg.lastSpecKey = nil
     pcall(hookTooltips)
     scanOwned(false)
     if NS.buildUI and NS.buildUI() then

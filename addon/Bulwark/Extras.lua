@@ -229,7 +229,8 @@ local V_GREEN, V_RED, V_GREY, V_GOLD, V_WHITE = "|cff4fe0a0", "|cffff6b7f", "|cf
 function X.goalFor(id)
   local DB, W = NS.DB(), NS.W
   local list = W.forSpec(id)
-  local g = DB.cfg.goals and (DB.cfg.goals[id] or DB.cfg.goals[id:match("_(%a+)$") or id])
+  -- (2.9.57) a spec's preferred weights first
+  local g = (DB.cfg.goalPref and DB.cfg.goalPref[id]) or (DB.cfg.goals and (DB.cfg.goals[id] or DB.cfg.goals[id:match("_(%a+)$") or id]))
   for _, e in ipairs(list) do if e[1] == g then return g, e[2] end end
   return list[1] and list[1][1], list[1] and list[1][2]
 end

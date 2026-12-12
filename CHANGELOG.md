@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.57 (2026-12-12)
+- **Preferred weights for each spec.** On Character, right-click a Weights button (Threat, say) to make it the spec's
+  preferred weights: it gets a star, and the spec starts on those weights whenever you come to it (switching spec or
+  logging in), even after a sim or a set picked others. You can still click other weights while you're on it.
+  Right-click the starred one again to clear it. Your other specs' lines in item tooltips use their preferred weights.
 ## 2.9.56 (2026-12-12)
 - **Colour-coded stats in item tooltips.** In "If you wear it", each stat's name is in the colour of what it's for:
   survival blue (Defense, avoidance, health, armor, block, Stamina), physical damage orange (Strength, Agility, hit,
