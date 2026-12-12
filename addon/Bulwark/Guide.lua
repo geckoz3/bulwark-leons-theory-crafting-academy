@@ -21,7 +21,7 @@ NS.GUIDE = {
     {"Sets keep their pieces", "A piece in your bank stays in its set, even when the game drops it. Click wears what you carry and says what's in the bank; hover a set to see where each piece is."},
     {"Sim", "On, your theory follows a sim (Best: your goal's best item in every slot) and Character shows Theory. Your own theory is kept first, as a profile on Characters."},
     {"Custom sims", "A dropdown under Sim. Changing Best keeps your change in one unnamed sim; rename it to keep it. Clear unnamed and Delete all are in the list."},
-    {"Class, Spec, Weights", "Your own class is the button at the left. With Sim on, the class icons beside it sim another class. Weights picks the goal (a set of stat weights) that ranks your gear."},
+    {"Class, Spec, Weights", "Weights picks the goal that ranks your gear. Right-click one to make it the spec's preferred weights (a star)."},
     {"Spec and Custom", "Tick Auto for the tree with the most points, or click a tree. The Custom dropdown lists your saved specs from Talents; + New starts one."},
     {"Top 10 and BiS list", "Top 10: the ten best for a slot, or every slot's. BiS list: your goal's best per slot. Two-handed weights (Ret) skip off hands."},
     {"Slots", "Click a slot to see what you wear, what you planned and its Top 10, with where each item drops. Click it again for every slot."},

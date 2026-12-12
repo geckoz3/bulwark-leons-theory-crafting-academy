@@ -3356,6 +3356,33 @@ return n, tostring(shown), after, holds, said[1] or ""
 check("2.9.53 bank: a set piece in the bank is kept when the bank opens, and shows after it closes", r[0] == 1 and r[1] == "10279~12759", str(r))
 check("2.9.53 links: once, a spec-named set kept off with No set follows its spec again; others keep their choice", r[2] == "nil/false" and r[3] and "Holy" in str(r[4]), str(r))
 
+# 2.9.57: a spec's preferred weights: right-click a weights button; the spec starts on them whenever you come to it
+r = L.execute("""local NS = ...
+local W, DB = NS.W, NS.DB()
+local say = NS.say; NS.say = function() end
+NS.sim.stop(); NS.setPlanClass(NS.realClass())
+NS.setSpec(2); NS.ui.open("char"); NS.ui.refresh()
+local list = select(2, W.current())
+local pref = list[2] and list[2][1]
+local btn
+for _, f in ipairs(NS.__goalBtns) do if f.g == pref then btn = f end end
+btn:GetScript("OnClick")(btn, "RightButton")
+local set = W.preferred() == pref and W.current() == pref
+-- pick other weights, go to Holy and back: Protection starts on its preferred weights again
+W.pick(list[1][1]); NS.refreshAll()
+local other = W.current() == list[1][1]
+NS.setSpec(1); W.current(); NS.setSpec(2)
+local back = W.current() == pref
+local star = tostring(rawget(btn.t, "text")):find("UI-RaidTargetingIcon_1", 1, true) ~= nil
+btn:GetScript("OnClick")(btn, "RightButton")  -- again: cleared
+local cleared = W.preferred() == nil
+DB.cfg.spec = nil; NS.say = say; NS.refreshAll()
+return set, other, back, star, cleared
+""", ns)
+check("2.9.57 preferred weights: right-click sets them for the spec, with a star", r[0] and r[3], str(r))
+check("2.9.57 preferred weights: pick others, leave and come back: the spec starts on its preferred weights", r[1] and r[2], str(r))
+check("2.9.57 preferred weights: right-click again clears them", r[4], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

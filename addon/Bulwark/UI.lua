@@ -1582,17 +1582,36 @@ local gw = (RW - 28 - 4) / 5
 for i = 1, 5 do
   local b = button(right, "", gw, 22)
   b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -12 - CH.TY2)
-  b:SetScript("OnClick", function(self) NS.W.pick(self.g); NS.refreshAll() end)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  -- (2.9.57) right-click: make these the spec's preferred weights (a star), or clear that
+  b:SetScript("OnClick", function(self, mb)
+    if mb == "RightButton" then
+      local sp = NS.spec and NS.spec()
+      local name = sp and sp.trees and sp.trees[sp.index] and sp.trees[sp.index][1] or "this spec"
+      local short = GD[self.g] and (GD[self.g].short or GD[self.g].name) or self.g
+      if NS.W.preferred() == self.g then
+        NS.W.prefer(nil); NS.say(name .. " has no preferred weights now.")
+      else
+        NS.W.prefer(self.g); NS.W.pick(self.g)
+        NS.say(short .. " is " .. name .. "'s preferred weights: it starts on them whenever you come to it.")
+      end
+    else NS.W.pick(self.g) end
+    NS.refreshAll()
+  end)
   b:SetScript("OnEnter", function(self)
     local G = GD[self.g]
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(G and G.name or "Avoidance")
     GameTooltip:AddLine(G and G.desc or "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility.", 1, 1, 1, true)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(NS.W.preferred() == self.g and "|cffffd35aThis spec's preferred weights.|r Right-click: clear it"
+      or "Right-click: make these this spec's preferred weights", 0.6, 0.85, 1, true)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", hideTip)
   goalBtns[i] = b
 end
+NS.__goalBtns = goalBtns
 CH.heads = {}
 for i, h in ipairs({{"Spec", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
   local top = h[2]
@@ -1927,7 +1946,7 @@ local function drawRight()
   end
   for i, b in ipairs(goalBtns) do
     local e = glist[i]
-    if e then b.g = e[1]; b:SetLabel(e[2]); b:SetOn(e[1] == goal); b:Show() else b.g = nil; b:Hide() end
+    if e then b.g = e[1]; b:SetLabel((NS.W.preferred() == e[1] and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " or "") .. e[2]); b:SetOn(e[1] == goal); b:Show() else b.g = nil; b:Hide() end
   end
   local s = sel and NS.SLOTBYKEY[sel]
   local eq = NS.equippedKeys()
