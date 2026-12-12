@@ -1127,7 +1127,7 @@ check("Sim: renamed sims show on the sets line", r["line"] == "My tank sim", r["
 check("Sim: a top-picks row's Sim button puts the item in a custom sim (Farm follows)", r["rowSim"], str(r["dbg"]))
 check("Sim: the row of the item in your sim reads In sim", (r["rowLit"] or 0) >= 1, str(r["rowLit"]))
 check("Character: the rows' Farm buttons are gone (Sim in their place)", r["noFarmBtn"])
-check("Character: Class, Spec and Weights rows have headers and dividers", r["heads"] == "CLASS,SPEC,WEIGHTS,4", r["heads"])
+check("Character: Spec and Weights rows have headers and dividers (Class moved to Profiles in 2.9.33)", r["heads"] == "SPEC,WEIGHTS,3", r["heads"])
 check("Sim: off keeps the theory, shows what you wear, no tile changes", r["off"])
 check("Sim: clicking a custom sim on the sets line uses its gear", r["used"])
 check("Sim: shift-right-click deletes a custom sim, back to Best", r["deleted"])
@@ -1178,7 +1178,7 @@ for _, h in ipairs(NS.__navHeaders()) do table.insert(hs, (rawget(h, "text") or 
 out.heads = table.concat(hs, ",")
 out.wear = NS.ui.wearLabel()
 local t1, ts, t2, ty = NS.ui.ty()
-out.rows = t1 + 40 <= ts and ts + 40 <= t2 and 12 + t2 + 22 <= 70 + ty - 6
+out.rows = ts + 40 <= t2 and 12 + t2 + 22 <= 70 + ty - 6
 out.fits = NS.__navBottom <= NS.__navRoom
 local sf = NS.__navScroll and NS.__navScroll()
 out.scrolls = sf and sf.over and sf.child:GetHeight() >= NS.__navBottom or false
@@ -1187,7 +1187,7 @@ return out
 """, ns)
 check("2.9.6: sidebar headers are Theory Crafter, Bulwark and Tools, each with its line", r["heads"] == "Theory Crafter+line,Bulwark+line,Tools+line", r["heads"])
 check("2.9.6: Character's Wearing button reads Equipped", r["wear"] == "Equipped", str(r["wear"]))
-check("2.9.6: Class, Spec and Weights rows stack without overlapping the slot", r["rows"])
+check("2.9.6: Spec and Weights rows stack without overlapping the slot", r["rows"])
 check("2.9.6: the sidebar's pages fit with Talents open (or scroll, 2.9.9)", r["fits"] or r["scrolls"], r["nav"])
 # 4s2b. 2.9.8 Sim row: Sim leaves the Sets line for its own row under a Sim header, your custom sims sit on a Custom
 #       row under it (indented), the Sets line keeps only Equipment Manager sets, and nothing overlaps the Class row
@@ -1333,7 +1333,7 @@ return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
 check("sidebar: the dungeon pages sit together after Gear Hunter", _sb[_sb.index("Gear Hunter"):_sb.index("Gear Hunter") + 6] == ["Gear Hunter", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.23, renamed 2.9.30)", _sb[:6] == ["Character", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
+check("sidebar: Theory Crafter is Character, Profiles, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.33)", _sb[:7] == ["Character", "Profiles", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2704,7 +2704,7 @@ local mine = DB.plan.head == "16727" and "12640" or "16727"
 DB.plan.head = mine
 S.start(true)
 local kept = S.chars()[1]
-local keptOk = kept and kept.gear.head == mine and kept.name:find("theory") ~= nil
+local keptOk = kept and kept.gear.head == mine and kept.name:find((UnitName("player"))) == 1
 -- starting again with the same theory doesn't keep a second copy
 S.stop(); S.start(true)
 local once = #S.chars()
@@ -2759,67 +2759,63 @@ return tostring(ok1) .. "/" .. tostring(ok2) .. "/" .. tostring(ok3) .. "/" .. t
 """, ns)
 check("2.9.29 sets: + New saves what you wear as a new Equipment Manager set; same name, blank or in combat say no", r[0] == "true/false/false/false/nil" and "already have" in r[1], str(r))
 
-# 2.9.22: the class row: your class is its own button; the other classes are locked until Sim is on. Save keeps a sim
-# (any class, yours too) as a character on the Characters row, and Sim off brings you back to your own class
+# 2.9.33 (was 2.9.22 on Character): the Profiles page: your character's profiles, named after you, and the other
+# classes, each with a Sim button and the characters saved for it
 r = L.execute("""local NS = ...
 local S, DB = NS.sim, NS.DB()
-local said = {}
-local say = NS.say; NS.say = function(m) table.insert(said, m) end
+local say = NS.say; NS.say = function() end
 local ob = NS.openBox; NS.openBox = function() end
 DB.sims = {}
 S.stop(); NS.setPlanClass(NS.realClass())
-NS.ui.open("char"); NS.ui.refresh()
-local mage
-for _, b in ipairs(NS.__classIcons) do if b.cls == "MAGE" then mage = b end end
+NS.ui.open("profiles")
+local o = NS.__profiles
+o.draw()
 local out = {}
--- Sim off: the Mage icon is locked
-mage:GetScript("OnClick")(mage)
-out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() < 1) .. "/" .. tostring((said[#said] or ""):find("turn Sim on") ~= nil)
-local shownPal = false
-for _, b in ipairs(NS.__classIcons) do if b.cls == "PALADIN" and b:IsShown() then shownPal = true end end
-out[#out + 1] = tostring(shownPal)
--- Sim on: Mage is yours to pick (an empty theory, so no profile is kept for it here: tested in 2.9.29)
-for k in pairs(DB.plan) do DB.plan[k] = nil end
-S.start(true); NS.ui.refresh()
-mage:GetScript("OnClick")(mage)
-NS.ui.refresh()
-out[#out + 1] = NS.playerClass() .. "/" .. tostring(mage:GetAlpha() == 1)
--- Save: a Mage character, in use, on the Characters row, not on the Custom row
-NS.__charSave:GetScript("OnClick")(NS.__charSave)
-local c = S.chars()[1]
-NS.ui.refresh()
-local row = {}
-for _, b in ipairs(NS.__charBtns) do if b:IsShown() then row[#row + 1] = rawget(b.t, "text") end end
-out[#out + 1] = tostring(c and c.cls) .. "/" .. tostring(c and c.char) .. "/" .. tostring(S.active() == c) .. "/" .. #S.list() .. "/" .. table.concat(row, ",")
--- what you change while it's on is kept in it
-local key = next(NS.D.items) and nil
-DB.plan.head = "16727"; S.touch()
-out[#out + 1] = tostring(c.gear.head)
--- your character: back to your class; then the saved Mage again
-NS.__charBtns[1]:GetScript("OnClick")(NS.__charBtns[1], "LeftButton")
-out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active())
-NS.__charBtns[2]:GetScript("OnClick")(NS.__charBtns[2], "LeftButton")
-out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.active() == c) .. "/" .. tostring(DB.plan.head)
--- Save works for your own class too
-NS.__classMine:GetScript("OnClick")(NS.__classMine)
-local p = S.saveChar("Second pally")
-out[#out + 1] = tostring(p and p.cls) .. "/" .. #S.chars()
--- Sim off while simming a Mage: back to your class
-S.useChar(c.id)
-S.stop()
-out[#out + 1] = NS.playerClass()
+-- the left side is named after your character
+out[#out + 1] = tostring(#o.cls == 8)
+-- Sim a Mage from its row: Sim turns on, the Mage's theory shows
+local mageRow
+for _, c in ipairs(o.cls) do if c.clsKey == "MAGE" then mageRow = c end end
+mageRow.sim:GetScript("OnClick")(mageRow.sim)
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.on())
+-- save it from the page: a Mage character, listed under Mage
+o.bSave:GetScript("OnClick")(o.bSave)
+local m = S.chars()[#S.chars()]
+o.draw()
+local listed = false
+for _, pool in pairs(o.rows) do for _, b in ipairs(pool) do if b:IsShown() and b.rec == m then listed = true end end end
+out[#out + 1] = tostring(m.name == "Mage 1") .. "/" .. tostring(listed)
+-- back to my character: your class, Sim off
+o.bMe:GetScript("OnClick")(o.bMe)
+out[#out + 1] = NS.playerClass() .. "/" .. tostring(S.on())
+-- + New profile keeps your theory, named after you, on the left
+o.bNew:GetScript("OnClick")(o.bNew)
+o.draw()
+local p = S.chars()[#S.chars()]
+out[#out + 1] = tostring(p.cls == NS.realClass() and p.name:find(UnitName("player"), 1, true) == 1) .. "/" .. tostring(o.none:IsShown())
+-- click it: Sim on, it's in use, Character shows Theory
+local row
+for _, b in pairs(o.rows) do for _, x in ipairs(b) do if x:IsShown() and x.rec == p then row = x end end end
+row:GetScript("OnClick")(row, "LeftButton")
+out[#out + 1] = tostring(S.active() == p) .. "/" .. tostring(NS.ui.getMode())
+-- the Character page no longer has the Class or Characters rows
+NS.ui.open("char"); NS.ui.refresh()
+local gone = not NS.__classMine:IsShown() and not NS.__charSave:IsShown()
+out[#out + 1] = tostring(gone)
+S.stop(); NS.setPlanClass(NS.realClass())
 NS.say, NS.openBox = say, ob
 DB.sims = {}
 NS.ui.refresh()
 return table.concat(out, "|")
 """, ns)
 r = str(r).split("|")
-check("2.9.22 class row: other classes are locked while Sim is off, your class has its own button", r[0] == "PALADIN/true/true" and r[1] == "false", str(r))
-check("2.9.22 class row: Sim on, another class can be simmed", r[2] == "MAGE/true", str(r))
-check("2.9.22 characters: Save keeps the sim as a character on the Characters row, off the Custom row", r[3].startswith("MAGE/true/true/0/") and "Mage 1" in r[3], str(r))
-check("2.9.22 characters: what you change while one is on is kept in it", r[4] == "16727", str(r))
-check("2.9.22 characters: your character and a saved one switch class and theory", r[5] == "PALADIN/nil" and r[6] == "MAGE/true/16727", str(r))
-check("2.9.22 characters: your own class can be saved too, and Sim off brings you back", r[7] == "PALADIN/2" and r[8] == "PALADIN", str(r))
+check("2.9.33 profiles: the other eight classes each have a row", r[0] == "true", str(r))
+check("2.9.33 profiles: Sim on a class row turns Sim on and sims that class", r[1] == "MAGE/true", str(r))
+check("2.9.33 profiles: a saved Mage is named Mage 1 and listed under Mage", r[2] == "true/true", str(r))
+check("2.9.33 profiles: Back to my character returns to your class with Sim off", r[3] == "PALADIN/false", str(r))
+check("2.9.33 profiles: + New profile keeps your theory, named after your character", r[4] == "true/false", str(r))
+check("2.9.33 profiles: clicking a profile sims it and shows Theory", r[5] == "true/plan", str(r))
+check("2.9.33 profiles: Character no longer has the Class and Characters rows", r[6] == "true", str(r))
 
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.33 (2026-12-11)
+- **Profiles** is a new page right under Character.
+  - The left side is your character, by name, with its profiles: theories you kept, named after you
+    ("Armageddon 1", "Armageddon 2"). Click one to sim it; right-click renames, Shift-right-click deletes.
+    **+ New profile from my theory** keeps the theory on screen as one, and **Back to my character** returns to you.
+  - The right side lists the other eight classes. **Sim** on a class sims it (Sim turns on), and **Save this Mage as a
+    character** keeps it, listed under its class.
+- **Character** no longer has the Class and Characters rows: they're on Profiles. Spec and Weights moved up, so the
+  item list is longer.
+- Profiles Sim keeps for you when you turn it on are named after your character too (they were "Armageddon theory").
 ## 2.9.32 (2026-12-11)
 - **DPS** replaces Melee (and Caster) on the stat sheet's Show as row, so it reads Auto, Tank, DPS, Healer. DPS picks
   what to show for you, and its button says which: **DPS · Melee**, **DPS · Ranged** or **DPS · Caster**.
