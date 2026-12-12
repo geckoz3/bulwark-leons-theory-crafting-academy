@@ -997,7 +997,10 @@ do
   -- bank is still the set's; only pieces on you go on. Also returns the names of the pieces in your bank and missing.
   function R.itemName(id)
     local it = I[tostring(id)]
-    return (it and it.n) or (GetItemInfo and NS.Live.V(GetItemInfo, id)) or ("item " .. id)
+    local nm = (it and it.n) or (GetItemInfo and NS.Live.V(GetItemInfo, id))
+    -- (2.9.55) not loaded yet: ask the game, so the next look names it
+    if not nm and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    return nm or ("item " .. id)
   end
   function R.equipItems(set)
     local items = NS.Live.setItems(set)
@@ -1054,7 +1057,7 @@ do
       if R.isOn(set) then NS.refreshAll(); return end
       local n, bank, gone = R.equipItems(set)
       local away = #bank + #gone
-      local more = away > 0 and (R.whereNote(bank, gone) .. " Shift-click " .. set.name .. " to see the whole set in Theory.") or ""
+      local more = away > 0 and (R.whereNote(bank, gone) .. " Click " .. set.name .. " to see its cached version.") or ""
       if n > 0 then
         NS.say(string.format("the game didn't put on all of %s, so Leon's Academy is putting on its %d item%s from your bags.%s",
           set.name, n, n == 1 and "" or "s", more))
@@ -1075,11 +1078,18 @@ do
     local mh = DB.plan.mh and I[DB.plan.mh]
     if keys.mh and mh and mh.h == 4 and not keys.oh then DB.plan.oh = nil end
     CH.mode("plan")
-    NS.say(string.format("%s in Theory: %d slot%s as you saved it, pieces in your bank too.%s",
-      why and (set.name .. " can't go on (" .. why .. "), so here it is") or ("showing your " .. set.name .. " set"),
-      n, n == 1 and "" or "s",
+    -- (2.9.55) named as the set's cached version (not "theory") while the shown gear is still the set's
+    CH.viewing, CH.viewSig = set.name, CH.planSig()
+    NS.say(string.format("%s: %d slot%s as you saved it, pieces in your bank too. Shift-click %s to put it on.%s",
+      why and (set.name .. " can't go on (" .. why .. "), so here's its cached version") or ("showing " .. set.name .. "'s cached version"),
+      n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
     NS.refreshAll()
+  end
+  function CH.planSig()
+    local t = {}
+    for _, sl in ipairs(NS.SLOTS) do table.insert(t, tostring(NS.DB().plan[sl.k])) end
+    return table.concat(t, ",")
   end
   -- (2.9.45) click a set: switch to it. The game puts it on when it can (nothing in your bank, or your bank open, and
   -- not in combat); when it can't, Leon's Academy shows its saved copy in Theory and says why
@@ -1110,6 +1120,42 @@ do
     NS.refreshAll()
   end
   -- right-click: link the set to the spec and goal on screen; again on the same link: back to the name's guess
+  -- (2.9.55) a set's right-click menu: link it to the spec and goal on screen (or clear the link), and delete it from the
+  -- Equipment Manager, which asks for a second click
+  function R.setMenu(anchor, set)
+    local S = NS.spec()
+    local cfg = NS.DB().cfg
+    local cur = cfg.setLinks and cfg.setLinks[set.name]
+    local spec, goal = S.index, NS.W.current()
+    local here = ((S.trees[spec] or {})[1] or "your spec") .. " · " .. R.goalName(goal)
+    local armed = R.delArmed == set.name
+    local rows = {
+      {label = set.name, head = true},
+      {label = (cur and cur.spec == spec and cur.goal == goal) and ("Clear its link to " .. here) or ("Link it to " .. here), fn = function() R.setLink(set) end,
+        tip = "Talents, tooltips and a click on the set use this spec and goal."},
+      {sep = true},
+      {label = armed and ("|cffff6b7fClick again to delete " .. set.name .. "|r") or ("Delete " .. set.name), keep = not armed, fn = function()
+        if R.delArmed ~= set.name then R.delArmed = set.name; CH.menu:Hide(); R.setMenu(anchor, set); return end
+        R.delArmed = nil
+        R.deleteSet(set)
+      end, tip = "Deletes the set from the game's Equipment Manager. Your items stay where they are."},
+    }
+    CH.openMenu(anchor, rows, 260)
+  end
+  function R.deleteSet(set)
+    local E = C_EquipmentSet
+    if not (E and E.DeleteEquipmentSet and set.id) then NS.say("the game can't delete sets here."); return end
+    if InCombatLockdown and InCombatLockdown() then NS.say("not in combat."); return end
+    local ok = pcall(E.DeleteEquipmentSet, set.id)
+    if not ok then NS.say("the game didn't delete " .. set.name .. "."); return end
+    local DB = NS.DB()
+    if DB.cfg.setLinks then DB.cfg.setLinks[set.name] = nil end
+    if DB.setItems then DB.setItems[set.name] = nil end
+    if DB.setLinks then DB.setLinks[set.name] = nil end
+    NS.say("deleted the " .. set.name .. " set. Your items stay where they are.")
+    pcall(NS.Live.gearSets)
+    NS.refreshAll()
+  end
   function R.setLink(set)
     local cfg = NS.DB().cfg
     cfg.setLinks = cfg.setLinks or {}
@@ -1143,9 +1189,10 @@ do
         return
       end
       if not self.set then return end
-      if mb == "RightButton" then R.setLink(self.set)
-      elseif IsShiftKeyDown and IsShiftKeyDown() then R.view(self.set)
-      else R.switch(self.set) end
+      -- (2.9.55) click shows it, Shift-click puts it on, right-click: link it to the spec on screen, or delete it
+      if mb == "RightButton" then R.setMenu(self, self.set)
+      elseif IsShiftKeyDown and IsShiftKeyDown() then CH.mode("wear"); R.wear(self.set)
+      else R.view(self.set) end
     end)
     b:SetScript("OnEnter", function(self)
       local sim = self.simRec
@@ -1188,9 +1235,9 @@ do
       else
         GameTooltip:AddLine("Not linked to a spec yet.", 0.8, 0.8, 0.8, true)
       end
-      GameTooltip:AddLine("Click: switch to it (wears it if it can, else shows it in Theory)", 0.6, 0.85, 1)
-      GameTooltip:AddLine("Shift-click: only show it in Theory (bank pieces too)", 0.6, 0.85, 1)
-      GameTooltip:AddLine("Right-click: link it to the spec and goal shown now", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Click: show its cached version (bank pieces too)", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Shift-click: put it on", 0.6, 0.85, 1)
+      GameTooltip:AddLine("Right-click: link it to a spec, or delete it", 0.6, 0.85, 1)
       GameTooltip:Show()
     end)
     b:SetScript("OnLeave", hideTip)
@@ -1932,8 +1979,11 @@ function P1:Refresh()
   who:SetText(name)
   local sp = NS.selectedSpec and NS.selectedSpec()
   local simName = NS.sim.on() and NS.sim.name()
-  local showing = mode == "plan" and (simName and ("simming " .. simName) or ("showing the theory for " .. (sp and sp.name or "your spec"))) or "showing what you wear"
+  local cached = mode == "plan" and CH.viewing and CH.viewSig == CH.planSig() and CH.viewing
+  local showing = cached and ("showing " .. cached .. ", cached")
+    or (mode == "plan" and (simName and ("simming " .. simName) or ("showing the theory for " .. (sp and sp.name or "your spec"))) or "showing what you wear")
   local pc = NS.playerClass()
+  NS.__who2 = who2
   who2:SetText(pc ~= NS.realClass() and string.format("Planning a %s  ·  %s", NS.CLASSLABEL[pc] or pc, showing) or string.format("Level %d %s  ·  %s", UnitLevel("player") or 60, UnitClass("player") or "Paladin", showing))
   CH.gearSetLine()
   drawSlots()

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.55 (2026-12-12)
+- **Sets row on Character, simpler.**
+  - **Click** a set: shows its **cached version**, every piece as you saved it, bank pieces too, with its spec. The
+    line under your name says "showing Holy, cached" (not "theory") until you change something.
+  - **Shift-click** puts the set on.
+  - **Right-click** opens a menu: link the set to the spec and goal on screen (or clear it), or **delete** the set from
+    the Equipment Manager, which asks for a second click. Your items stay where they are.
+- A set piece the game hasn't loaded yet ("item 10279") is asked for, so the set's tooltip names it the next time.
 ## 2.9.54 (2026-12-12)
 - **Item tooltips, laid out like your sketch.**
   - **BiS** comes first: every class's specs the item is in the top 10 for, in class colours, best first
