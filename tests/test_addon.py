@@ -131,7 +131,7 @@ L.execute("""local NS = ...
 __sheetErr = {}
 NS.report = function(where, err) table.insert(__sheetErr, tostring(err)) end
 NS.ui.sheet()
-for _, role in ipairs({"auto", "tank", "melee", "caster", "healer"}) do
+for _, role in ipairs({"auto", "tank", "dps", "melee", "caster", "healer"}) do
   for _, tab in ipairs({"over", "def", "off", "heal", "gear", "tal"}) do
     NS.DB().cfg.sheetRole = role; NS.DB().cfg.sheetTab = tab; NS.ui.refresh()
   end
@@ -141,6 +141,40 @@ NS.DB().cfg.sheetTab = "over"; NS.DB().cfg.sheetRole = "auto"
 errs = list(L.eval("__sheetErr").values())
 check("stat sheet: every tab and role draws", not errs, "; ".join(errs)[:600])
 check("stat sheet frame exists", bool(L.eval("_G.BulwarkStatSheet")), "")
+# 2.9.32: Melee is DPS, which shows melee, ranged or caster for your class, spec and gear
+r = L.execute("""local NS = ...
+local uc = UnitClass
+local kinds = {}
+for _, cls in ipairs({"HUNTER", "MAGE", "WARRIOR", "ROGUE", "PRIEST"}) do
+  UnitClass = function() return cls, cls end
+  NS.talentsDirty = true
+  kinds[#kinds + 1] = cls .. "=" .. NS.sheetDpsKind({cls = cls, sp = 0, r = {ap = 1000}})
+end
+UnitClass = uc
+NS.talentsDirty = true
+-- a paladin with spell damage gear on a non-damage tree reads as a caster (Shockadin), else melee
+local cfg = NS.DB().cfg
+cfg.spec = cfg.spec or {}
+local was = cfg.spec.PALADIN
+cfg.spec.PALADIN = 1
+local shock = NS.sheetDpsKind({cls = "PALADIN", sp = 600, r = {ap = 900}})
+local plate = NS.sheetDpsKind({cls = "PALADIN", sp = 50, r = {ap = 1400}})
+cfg.spec.PALADIN = 3
+local ret = NS.sheetDpsKind({cls = "PALADIN", sp = 900, r = {ap = 300}})
+cfg.spec.PALADIN = was
+-- the DPS button names what it shows; an older save's Melee shows as DPS
+cfg.sheetRole = "melee"; NS.ui.sheet(); NS.ui.refresh()
+local labels = {}
+local f = _G.BulwarkStatSheet
+local b = f.roleBtns and f.roleBtns.dps
+local tx = b and rawget(b.t, "text")
+if tx then labels[#labels + 1] = tx end
+cfg.sheetRole = "auto"; NS.ui.refresh()
+return table.concat(kinds, ","), shock, plate, ret, table.concat(labels, ",")
+""", ns)
+check("2.9.32 DPS: a Hunter is ranged, a Mage or Priest a caster, a Warrior or Rogue melee", r[0] == "HUNTER=ranged,MAGE=caster,WARRIOR=melee,ROGUE=melee,PRIEST=caster", r[0])
+check("2.9.32 DPS: a paladin in spell damage gear reads as a caster, in plate as melee; Retribution is melee", (r[1], r[2], r[3]) == ("caster", "melee", "melee"), str(r[1:4]))
+check("2.9.32 DPS: the button says which it shows, and an older Melee pick shows as DPS", r[4].startswith("DPS · "), r[4])
 
 # 4c2. the stat sheet's expanded numbers: heals and spells worked out from Data.lua's spells, fights, both procs
 import json

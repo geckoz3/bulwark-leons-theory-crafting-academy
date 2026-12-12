@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.32 (2026-12-11)
+- **DPS** replaces Melee (and Caster) on the stat sheet's Show as row, so it reads Auto, Tank, DPS, Healer. DPS picks
+  what to show for you, and its button says which: **DPS · Melee**, **DPS · Ranged** or **DPS · Caster**.
+  - Hunters are ranged; Mages, Warlocks and Priests casters; Warriors and Rogues melee.
+  - Paladins, Shamans and Druids go by their tree (Balance and Elemental are casters), and on a tree that isn't a
+    damage one, by gear: more spell damage than half your attack power (a Shockadin) shows as caster.
+- **Ranged tiles** are new: Ranged DPS from your Auto Shot, ranged hit against the boss cap, and ranged crit.
 ## 2.9.31 (2026-12-11)
 - **Item tooltips say if it's an upgrade**, in big letters: the percent better or worse for your goal, with a green or
   red arrow and UPGRADE, DOWNGRADE or SIDEGRADE, and what it's compared with (what you wear in that slot, or the spec's

@@ -452,13 +452,32 @@ local function snapshot()
 end
 
 NS.sheetSnapshot = snapshot -- for tests and /lab check
+-- (2.9.32) DPS shows the damage you do: ranged for a Hunter; caster for a Mage, Warlock or Priest, and for a Balance
+-- druid or Elemental shaman; melee for a Rogue or Warrior and the other hybrid trees, unless your gear carries more spell
+-- damage than half your attack power (a Shockadin): caster then
+local CASTER_CLASS = {MAGE = true, WARLOCK = true, PRIEST = true}
+local function dpsKind(x)
+  if x.cls == "HUNTER" then return "ranged" end
+  if CASTER_CLASS[x.cls] then return "caster" end
+  if x.cls == "ROGUE" or x.cls == "WARRIOR" then return "melee" end
+  local S = NS.spec and NS.spec()
+  if S and S.role == "caster" then return "caster" end
+  if S and S.role == "melee" then return "melee" end
+  local sp, ap = x.sp or 0, (x.r and x.r.ap) or 0
+  return (sp > 0 and sp * 2 >= ap) and "caster" or "melee"
+end
+NS.sheetDpsKind = dpsKind
 local function role(x, pick)
+  -- older saves picked Melee or Caster: both are DPS now
+  if pick == "melee" or pick == "caster" or pick == "ranged" then pick = "dps" end
+  if pick == "dps" then return dpsKind(x) end
   -- a role you picked, if your class can play it (a Mage's sheet never shows as Tank)
   if pick and pick ~= "auto" and (not NS.canPlay or NS.canPlay(pick, x.cls)) then return pick end
   -- your spec's role (from talent points, or the spec you picked); a Feral druid tanks in Bear Form
   local S = NS.spec and NS.spec()
   if S and (S.points > 0 or not S.auto) then
     if x.cls == "DRUID" and S.role == "melee" and NS.inTankStance and NS.inTankStance("DRUID") then return "tank" end
+    if S.role == "melee" or S.role == "caster" then return dpsKind(x) end
     return S.role
   end
   -- no talents yet: your stance and gear, among the roles your class plays
@@ -505,7 +524,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   end
   -- show as
   local sa = K.text(f, 10, C.mute); sa:SetPoint("TOPLEFT", 14, -96); sa:SetText("SHOW AS")
-  local ROLES = {{"auto", "Auto"}, {"tank", "Tank"}, {"melee", "Melee"}, {"caster", "Caster"}, {"healer", "Healer"}}
+  local ROLES = {{"auto", "Auto"}, {"tank", "Tank"}, {"dps", "DPS"}, {"healer", "Healer"}}
+  local DPSKIND = {melee = true, ranged = true, caster = true}
   local roleBtns = {}
   local rw = (IW - 62) / #ROLES
   for i, rl in ipairs(ROLES) do
@@ -515,6 +535,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     b:SetScript("OnClick", function() NS.DB().cfg.sheetRole = rl[1]; o.draw() end)
     roleBtns[rl[1]] = b
   end
+  f.roleBtns = roleBtns -- for tests
   -- only the roles your class can play: a Mage sees Auto and Caster, a Warrior Auto, Tank and Melee
   local function layRoles(cls)
     local shown = {}
@@ -949,7 +970,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local dAgi = 10 * mA * x.dodgeFromAgi / math.max(1, x.agi)
       table.insert(items, {"+10 Agility", "+" .. pct(dAgi, 2) .. " dodge", dAgi * 160, string.format("+%d armor  ·  +%s crit", math.floor(20 * mA + 0.5), pct(10 * mA * x.critFromAgi / math.max(1, x.agi), 2))})
       if BLOCKERS[x.cls] then table.insert(items, {"+10 Strength", "+" .. math.floor(10 * mS * (CLASS_AP_STR[x.cls] or 1) + 0.5) .. " AP", 40, "+" .. f1(0.5 * mS) .. " block value"}) end
-    elseif rl == "melee" then
+    elseif rl == "melee" or rl == "ranged" then
       table.insert(items, {"+10 Strength", "+" .. math.floor(10 * mS * (CLASS_AP_STR[x.cls] or 1) + 0.5) .. " AP", 60, string.format("about +%s DPS", f1(10 * mS * (CLASS_AP_STR[x.cls] or 1) / 14))})
       table.insert(items, {"+10 Agility", "+" .. pct(10 * mA * x.critFromAgi / math.max(1, x.agi), 2) .. " crit", 50, x.apFromAgi > 0 and ("+" .. math.floor(10 * mA + 0.5) .. " AP too") or ("+" .. math.floor(20 * mA + 0.5) .. " armor")})
       table.insert(items, {"+1% hit", "fewer misses", 70, string.format("hit %s of %d%% vs a boss", pct(t.hit), t.hitCap) .. (t.dw and string.format("  ·  white hits to %d%%", t.dwCap) or "")})
@@ -1210,7 +1231,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local hasSpells = NS.D and NS.D.spellList and NS.D.spellList[x.cls] and true or false
     if casterFirst and hasSpells then spells() end
     if x.cls == "HUNTER" or x.ranged then rangedSpec(x, spec) end
-    if MELEE_CLASS[x.cls] or rl == "melee" or rl == "tank" then meleeSpec(x, spec) end
+    if (MELEE_CLASS[x.cls] and rl ~= "ranged") or rl == "melee" or rl == "tank" then meleeSpec(x, spec) end
     if not casterFirst and hasSpells then spells() end
     return spec
   end
@@ -1631,6 +1652,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     if not TAB[tab] then tab = "over" end
     local pick = DB.cfg.sheetRole or "auto"
     local cls = select(2, UnitClass("player")) or "PALADIN"
+    if pick == "melee" or pick == "caster" or pick == "ranged" then pick = "dps" end
     if pick ~= "auto" and NS.canPlay and not NS.canPlay(pick, cls) then pick = "auto" end
     layRoles(cls)
     for k, b in pairs(tabBtns) do
@@ -1642,9 +1664,11 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local x = snapshot()
       local rl = role(x, pick)
       for k, b in pairs(roleBtns) do
-        local c = (pick == "auto" and k == rl) and C.gold or C.text
+        local c = (pick == "auto" and (k == rl or (k == "dps" and DPSKIND[rl]))) and C.gold or C.text
         b.t:SetTextColor(c[1], c[2], c[3])
       end
+      -- DPS says which it shows: melee, ranged or caster
+      if roleBtns.dps then roleBtns.dps:SetLabel(DPSKIND[rl] and ("DPS · " .. (rl == "melee" and "Melee" or rl == "ranged" and "Ranged" or "Caster")) or "DPS") end
       local t, r = x.t, x.r
       -- (2.9.21) while Sim is on: each tile shows the sim'd number, and its change against what you wear beside it
       SIM.w, SIM.s = simPair()
@@ -1672,6 +1696,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local hit, ex = t.hit + hv, (t.ex or 0) + ev
         tile(2, "Hit", pct(hit), t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss"), hit >= t.hitCap and C.gold or nil, dH)
         tile(3, "Expertise", pct(ex), "of 6.5%  ·  crit " .. (pct((r.mcrit or 0) + dOf("mcrit")) or "-"), ex >= 6.5 and C.gold or nil, dE)
+      elseif rl == "ranged" then
+        -- (2.9.32) Auto Shot from the game's ranged swing; hit and crit as the Offense tab counts them
+        local speed, minR, maxR = V(UnitRangedDamage, "player")
+        local paper = (speed and speed > 0 and maxR) and (((minR or 0) + maxR) / 2 / speed) or nil
+        tile(1, "Ranged DPS", paper and f1(paper) or nil, (speed and maxR) and string.format("%d-%d per %.2fs shot", minR or 0, maxR, speed) or "no ranged weapon", C.gold)
+        local dH, hv = D("hit", fP2)
+        local rh = (t.rangedHit or t.hit or 0) + hv
+        tile(2, "Ranged hit", pct(rh), "of " .. (t.hitCap or 8) .. "% vs a boss", rh >= (t.hitCap or 8) and C.gold or nil, dH)
+        local crit = V(GetRangedCritChance) or r.mcrit or 0
+        tile(3, "Ranged crit", pct(crit, 2), "attack power " .. (n0(r.ap or 0) or "-"), {0.55, 0.6, 1})
       elseif rl == "caster" then
         local dS, spv = D("holy", fN, 0.5)
         local dH, hv = D("spellHit", fP2)
