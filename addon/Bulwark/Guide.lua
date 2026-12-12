@@ -92,6 +92,9 @@ NS.GUIDE = {
   {"Dungeon sets", "Every other level 50 to 60 dungeon set.", {
     {"Checklist", "The same checklist as Tiered sets, for the rest."},
   }},
+  {"Raid sets", "Tier sets and other raid sets, by class. /lab raidsets", {
+    {"Checklist", "The same checklist. A set that is also crafted (Justice) keeps its crafted pieces on Crafted sets."},
+  }},
   {"PvP sets", "Your faction's PvP sets, by quality; a button shows the other's. /lab pvp", {
     {"Checklist", "Pieces, where they come from, prices and the game's set bonuses; owned pieces tick themselves."},
   }},

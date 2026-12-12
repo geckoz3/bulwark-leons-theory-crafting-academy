@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.51 (2026-12-11)
+- **Raid sets**: a new page before PvP sets, like OneForAll's: every class's tier sets and the other raid sets, by class.
+- **Fixed: raid pieces mixed into other set pages.** A set's raid pieces are now a set of their own. The Justice sets
+  (Justice Armor, Battleplate and Battlegear, the Paladin Tier 1) come crafted at item level 60 and from raids at 65
+  under the same names: the 4 crafted pieces stay on Crafted sets, the 6 raid pieces (head and chest too) are on Raid
+  sets. Where the raid pieces drop isn't confirmed yet, and the page says so. `/lab raidsets` opens it.
 ## 2.9.50 (2026-12-11)
 - **PvP sets shows your faction's sets.** A Horde character sees Champion's, Warlord's and The Defiler's sets; the
   **Show Alliance sets too** button adds the other faction's (and Alliance characters get the same the other way round).

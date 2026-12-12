@@ -2181,9 +2181,10 @@ if NS.makeOtherSetsPage then
   local po = addPage("osets", "Dungeon sets", "Interface\\Icons\\INV_Chest_Plate03")
   NS.makeOtherSetsPage(kit, po, MW, MH)
 end
--- (2.9.49) PvP, crafted and world sets, after Dungeon sets (DungeonSets.lua builds them)
+-- (2.9.49) raid (2.9.51), PvP, crafted and world sets, after Dungeon sets (DungeonSets.lua builds them)
 if NS.makeKindSetsPage then
-  for _, k in ipairs({{"pvpsets", "pvp", "PvP sets", "Interface\\Icons\\INV_Jewelry_TrinketPVP_02"},
+  for _, k in ipairs({{"raidsets", "raid", "Raid sets", "Interface\\Icons\\INV_Helmet_29"},
+      {"pvpsets", "pvp", "PvP sets", "Interface\\Icons\\INV_Jewelry_TrinketPVP_02"},
       {"craftsets", "craft", "Crafted sets", "Interface\\Icons\\Trade_BlackSmithing"},
       {"worldsets", "world", "World sets", "Interface\\Icons\\INV_Misc_Map_01"}}) do
     local pk = addPage(k[1], k[3], k[4])
@@ -2724,7 +2725,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "gear", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
