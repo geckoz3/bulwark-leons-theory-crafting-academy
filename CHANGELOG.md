@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.58 (2026-12-12)
+- **Enchanting is about enchants.** Each slot around the model now shows its planned enchant's icon, not the gear. Its
+  mark and name say where it stands: **green** when it's on you, **gold** while it's still to get, **red** where
+  nothing is planned but an enchant would help. The totals read "12 of 12 slots planned · 0 on you · 12 to get".
+- **Gone:** the Equipped / Theory switch and **Plan what I have on**. Enchants fit your theory's item for each slot (or
+  what you wear where the theory has none), and Best for every slot plans them all.
 ## 2.9.57 (2026-12-12)
 - **Preferred weights for each spec.** On Character, right-click a Weights button (Threat, say) to make it the spec's
   preferred weights: it gets a star, and the spec starts on those weights whenever you come to it (switching spec or

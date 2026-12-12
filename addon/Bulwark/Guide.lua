@@ -35,12 +35,11 @@ NS.GUIDE = {
   {"Sim", "Every class to sim, yours included. /lab classes", {
     {"Class rows", "Sim any class from its row; Save keeps it as a character, listed under its class. Your profiles show under your class."},
   }},
-  {"Enchanting", "Like Character, for enchants: every slot with its enchant, against the best for your goal. /lab enchants", {
-    {"Equipped and Theory", "Equipped reads the enchants on you now; Theory shows the ones you planned."},
-    {"Marks", "Green: the best enchant for your goal. Gold: a better one fits. Red: it can be enchanted and has none."},
+  {"Enchanting", "Your planned enchants, slot by slot, with their icons, against the best for your goal. /lab enchants", {
+    {"Marks", "Green: the planned enchant is on you. Gold: still to get. Red: nothing planned where one would help."},
     {"A slot", "Click one for every enchant that fits it, best first, with its stats and where it comes from. Click one to plan it."},
     {"Every slot", "With no slot picked: each slot's enchant now and planned, and the planned ones still to get, by source."},
-    {"Best for every slot", "Plans the best enchant for your goal everywhere, on the gear in view; your gear stays. Plan what I have on copies the enchants you wear."},
+    {"Best for every slot", "Plans the best enchant for your goal on every slot; your gear stays as it is."},
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
     {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},
