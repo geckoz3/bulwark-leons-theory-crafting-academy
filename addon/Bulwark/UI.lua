@@ -2497,9 +2497,18 @@ local function widen(covering)
   end
   local want = 0
   if covering and NS.DB().cfg.charWiden ~= false then
-    local fs, hs = (dock and dock.frame:GetEffectiveScale()) or 1, host:GetEffectiveScale() or 1
+    -- the sheet's natural scale (its parent's), never its current one: that already holds the last fit, and sizing
+    -- from it shrank the sheet a little more on every placement (0.94 seen in game, 2026-12-11)
+    local us, hs = (UIParent and UIParent:GetEffectiveScale()) or 1, host:GetEffectiveScale() or 1
     local pane = (CHARACTER_FRAME_WIDTH or 631) - (CHARACTER_FRAME_COLLAPSED_WIDTH or 398)
-    want = math.max(0, math.ceil(SHEETW * fs / hs - pane))
+    -- what fitScale keeps clear, in screen pixels: its 4-pixel border, the list's inset from the pane's left edge and
+    -- the window's right edge past the pane's. Measured from the real frames once they're laid out, then kept.
+    local cs, list = cf:GetEffectiveScale() or 1, statsPane()
+    local hl, hr, l, r = host.GetLeft and host:GetLeft(), host.GetRight and host:GetRight(), list and list:GetLeft(), cf:GetRight()
+    if type(hl) == "number" and type(hr) == "number" and type(l) == "number" and type(r) == "number" then
+      DK.gap = math.max(0, (l * (list:GetEffectiveScale() or 1) - hl * hs) - (r * cs - hr * hs))
+    end
+    want = math.max(0, math.ceil((SHEETW * us + (DK.gap or 0) + 4 * cs) / hs - pane))
   end
   DK.want = want
   setWidths(want)

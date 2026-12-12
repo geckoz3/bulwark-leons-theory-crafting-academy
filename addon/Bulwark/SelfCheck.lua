@@ -265,7 +265,9 @@ add("spec", "Spec picks follow your trees", function()
   local c = cls()
   local trees = S.trees or (NS.CLASS_TREES and NS.CLASS_TREES[c]) or {}
   need(#trees > 0, "no trees for " .. tostring(c))
+  local sel = NS.selectedSpec and NS.selectedSpec()
   local auto = S.name .. (S.auto and " (from your points)" or " (picked)")
+    .. (sel and string.format(", of %s%s", sel.name or "?", sel.kind == "saved" and " (a saved spec)" or "") or "")
   cfg().spec = cfg().spec or {}
   local keep = cfg().spec[c]
   local bad = {}
