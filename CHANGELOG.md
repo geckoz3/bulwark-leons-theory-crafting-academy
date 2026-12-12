@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.70 (2026-12-12)
+- **The Gear page under Tools is gone.** Its jobs already live on Character: **Equip theory** puts your plan on, and
+  Talents' **What I wear** keeps what you have on. `/lab gear` now opens Character. Sets you built under My sets still
+  go on with `/lab set <name>`.
 ## 2.9.69 (2026-12-12)
 - **Threat is now called Prot.** The Protection weights that blend threat and staying alive are named **Prot** on
   Character's Weights row, the Stat weights page, BiS lists and tooltips. The numbers are the same, and your saved
