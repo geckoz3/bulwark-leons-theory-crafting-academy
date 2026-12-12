@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.56 (2026-12-12)
+- **Colour-coded stats in item tooltips.** In "If you wear it", each stat's name is in the colour of what it's for:
+  survival blue (Defense, avoidance, health, armor, block, Stamina), physical damage orange (Strength, Agility, hit,
+  crit, attack power), spells purple (spell power, Intellect, spell crit), healing and mana green (Healing, Mana per 5,
+  Spirit), and each resistance in its school's colour (fire orange, nature green, frost light blue, shadow purple). The
+  number stays green for a gain and red for a loss.
 ## 2.9.55 (2026-12-12)
 - **Sets row on Character, simpler.**
   - **Click** a set: shows its **cached version**, every piece as you saved it, bank pieces too, with its spec. The

@@ -129,6 +129,7 @@ txt = " ".join(lines)
 check("two-hander compared with both hands: the shield's numbers go too", "If you wear it" in txt and "Block value" in txt, txt[:300])
 check("two-hander loses the shield's block value", "no shield" in txt, txt[:400])
 check("tooltip: no other addon named in Leon's Academy's lines", "OneForAll" not in txt and "Leon's Academy" in txt, txt[:300])
+check("2.9.56 tooltip: stat names colour-coded (survival blue, spells purple, resistances by school)", "|cff6fb7ffDefense|r" in txt or "|cff6fb7ffArmor|r" in txt, txt[:900])
 check("two-hander loses avoidance", any("Avoidance" in l and "-" in l.split("||")[-1] for l in lines), txt[:400])
 
 # 4c. the stat sheet: every tab in every role draws without an error
