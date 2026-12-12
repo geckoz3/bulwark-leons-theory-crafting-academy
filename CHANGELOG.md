@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.9.65 (2026-12-12)
+- **Stat weights rechecked for every class and spec.** WoWSims Forever's own weights haven't changed since our last
+  check, and our sim runs were rerun on today's WoWSims. Two problems turned up and are fixed:
+  - **Weapon DPS, haste and school damage now count.** Most classes' weights had left out stats WoWSims gives
+    numbers for. So a Warrior, Rogue, Hunter, Enhancement Shaman or Feral Druid ranked weapons by their stats only,
+    not their damage. Shadow Priests ignored +shadow damage, Elemental and Balance ignored their school's damage,
+    and Mages and Warlocks ignored arcane, fire, frost and shadow damage. Every goal now has WoWSims' full set of
+    weights. Only armor penetration and a few stats Forever items don't carry are left out.
+  - **Protection Threat values hit properly.** The old run's gear sat exactly at the 8% melee cap, so it only
+    measured hit past it. A new run below the cap puts 1% hit at 23.7 Stamina (it was 8.1). Past 8%, hit still
+    counts at 7.8 per 1% up to 16%, because your spells keep landing more often up to the spell cap. EHP now gives
+    hit a little weight too, since landed swings feed Seal of Fury's absorb.
+  - **Dodge and parry in Threat and EHP are lower.** A longer run (100,000 fights) showed the old survival numbers
+    were high from noise: dodge 2.5 to 0.9 and parry 2.3 to 1.3 Stamina per 1%.
+- The Stat weights page calls the second hit row **Hit past the cap**. Item rankings, BiS lists and tooltips
+  change to match. Weights you edited yourself stay as you set them.
 ## 2.9.64 (2026-12-12)
 - **The Sim button is in the header now, under Reload UI.** It works the same (click to sim, click again to stop) and
   can be reached from every page, not just Character. Character's SIM row still says what you're simming ("Simming

@@ -69,27 +69,27 @@
       "short": "EHP",
       "desc": "Survival: WoWSims Forever's TMI weights (how spiky your damage taken is), Stamina = 1. Expertise counts because Seal of Fury turns hits into absorbs. Defense is held at the cap. Intellect isn't simmed: a little weight for mana.",
       "w": {
-        "sr": 0.005,
-        "ag": 0.196,
+        "sr": 0.004,
+        "ag": 0.193,
         "st": 1.0,
-        "sp": 0.022,
-        "hd": 0.022,
-        "cr": 0.048,
-        "ex": 4.454,
-        "bl": 0.254,
-        "bv": 0.131,
-        "dg": 2.497,
-        "pa": 2.321,
-        "ar": 0.059,
-        "ba": 0.059,
-        "h5": 0.047,
+        "sp": 0.023,
+        "hd": 0.023,
+        "cr": 0.198,
+        "ex": 4.823,
+        "bl": 0.075,
+        "bv": 0.127,
+        "dg": 0.931,
+        "pa": 1.266,
+        "ar": 0.06,
+        "ba": 0.06,
+        "h5": 0.05,
         "hp": 0.067,
         "in": 0.1
       },
-      "hit": 0,
+      "hit": 1.351,
       "defAfter": 0.4,
       "spTarget": 188,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10 (docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina",
+      "source": "WoWSims Forever Stat Weights run 2026-12-12 (775eed4; docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina. Hit from a second run at 6% hit. Dodge, parry, block, Agility and Defense from a 100,000-iteration run.",
       "spec": "paladin_protection",
       "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]}
     },
@@ -98,34 +98,36 @@
       "role": "tank",
       "keepDef": true,
       "short": "Threat",
-      "desc": "Threat while staying alive: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Defense held at the cap. Intellect isn't simmed: a little weight for mana.",
+      "desc": "Threat while staying alive: WoWSims Forever's threat (TPS, spell power = 1) plus its survival (TMI, Stamina = 1), one to one. Hit counts in full to 8% (melee and spells), then about a third as much to 16% (spells only). Defense held at the cap. Intellect isn't simmed: a little weight for mana.",
       "w": {
-        "hd": 1.022,
-        "bl": 3.81,
-        "st": 1.0,
-        "pa": 2.321,
-        "ba": 0.059,
-        "ag": 0.512,
-        "cr": 10.859,
-        "ex": 26.929,
+        "hd": 1.023,
+        "bl": 3.564,
+        "st": 1.005,
+        "pa": 1.266,
+        "ba": 0.06,
+        "ag": 0.514,
+        "cr": 11.438,
+        "ex": 27.895,
         "ap": 0.23,
-        "bv": 0.131,
-        "sp": 1.022,
-        "h5": 0.047,
-        "sr": 0.515,
-        "dg": 2.497,
-        "ar": 0.059,
+        "bv": 0.127,
+        "sp": 1.023,
+        "h5": 0.05,
+        "sr": 0.514,
+        "dg": 0.931,
+        "ar": 0.06,
         "hp": 0.067,
         "in": 0.25,
-        "hs": 9.73,
-        "dps": 2.97
+        "hs": 9.398,
+        "dps": 2.969
       },
-      "hit": 8.082,
+      "hit": 23.713,
       "defAfter": 0.1,
-      "source": "WoWSims Forever Stat Weights run 2026-12-10: TPS / Spell Damage + TMI / Stamina, negatives as 0; haste and main hand DPS added 2026-12-10 from the same run",
+      "source": "WoWSims Forever Stat Weights run 2026-12-12 (775eed4; docs/research/snapshots/wowsims-protection-paladin-run.json): TPS / Spell Damage + TMI / Stamina, negatives as 0. Hit to the melee cap from a second run at 6% hit; hit past it (spells, up to 16%) from the set's own 8%. Dodge, parry, block, Agility and Defense from a 100,000-iteration run.",
       "spec": "paladin_protection",
       "avoidAfter": true,
-      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]}
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]},
+      "hitPast": 7.834,
+      "hitPastTo": 16
     },
     "custom": {
       "name": "440 Defense",
@@ -262,12 +264,15 @@
         "ap": 1.0,
         "cr": 31.64,
         "ex": 23.5,
-        "sr": 2.2
+        "sr": 2.2,
+        "dps": 12.59,
+        "odps": 2.66,
+        "hs": 17.6
       },
       "hit": 16.9,
       "defAfter": 0,
       "spec": "warrior_fury",
-      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "warrior/dps",
         "preset": "Pre-BiS - Fury"
@@ -284,12 +289,14 @@
         "ap": 1.0,
         "cr": 35.7,
         "ex": 22.6,
-        "sr": 2.2
+        "sr": 2.2,
+        "dps": 13.89,
+        "hs": 20.6
       },
       "hit": 51.7,
       "defAfter": 0,
       "spec": "warrior_fury",
-      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury 2H' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Fury 2H' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "warrior/dps",
         "preset": "Pre-BiS - Fury 2H"
@@ -306,12 +313,14 @@
         "ap": 1.0,
         "cr": 32.48,
         "ex": 15.7,
-        "sr": 2.2
+        "sr": 2.2,
+        "dps": 16.71,
+        "hs": 12.9
       },
       "hit": 50.3,
       "defAfter": 0,
       "spec": "warrior_arms",
-      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Arms' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS",
+      "source": "WoWSims Forever ui/specs/warrior/dps, 'Pre-BiS - Arms' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "warrior/dps",
         "preset": "Pre-BiS - Arms"
@@ -336,13 +345,15 @@
         "h5": 0.07,
         "pa": 1.95,
         "st": 1.15,
-        "sr": 0.63
+        "sr": 0.63,
+        "dps": 1.38,
+        "hs": 2.6
       },
       "hit": 0.4,
       "defAfter": 0.41,
       "avoidAfter": true,
       "spec": "warrior_protection",
-      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Balanced' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, haste, main-hand DPS",
+      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Balanced' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor before talents, armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "warrior/protection",
         "preset": "Pre-BiS - Balanced"
@@ -367,12 +378,14 @@
         "h5": 0.13,
         "pa": 2.55,
         "st": 1.15,
-        "sr": 0.62
+        "sr": 0.62,
+        "dps": 1.41,
+        "hs": 2.7
       },
       "hit": 0.7,
       "defAfter": 0.54,
       "spec": "warrior_protection",
-      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Offensive' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, haste, main-hand DPS",
+      "source": "WoWSims Forever ui/specs/warrior/protection, 'Pre-BiS - Offensive' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor before talents, armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "warrior/protection",
         "preset": "Pre-BiS - Offensive"
@@ -390,12 +403,16 @@
         "cr": 23.8,
         "ex": 25.5,
         "st": 0.01,
-        "sr": 1.1
+        "sr": 1.1,
+        "dps": 10.57,
+        "odps": 2.93,
+        "hs": 17.2,
+        "spn": 0.19
       },
       "hit": 24.2,
       "defAfter": 0,
       "spec": "rogue_combat",
-      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Sinister' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Sinister' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "rogue/dps",
         "preset": "Combat Sinister"
@@ -413,12 +430,16 @@
         "cr": 23.52,
         "ex": 22.1,
         "st": 0.01,
-        "sr": 1.1
+        "sr": 1.1,
+        "dps": 10.18,
+        "odps": 2.97,
+        "hs": 17.0,
+        "spn": 0.21
       },
       "hit": 23.5,
       "defAfter": 0,
       "spec": "rogue_combat",
-      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Daggers' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Combat Daggers' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "rogue/dps",
         "preset": "Combat Daggers"
@@ -436,12 +457,16 @@
         "cr": 28.28,
         "ex": 27.7,
         "st": 0.01,
-        "sr": 1.1
+        "sr": 1.1,
+        "dps": 8.44,
+        "odps": 4.16,
+        "hs": 19.3,
+        "spn": 0.65
       },
       "hit": 28.0,
       "defAfter": 0,
       "spec": "rogue_assassination",
-      "source": "WoWSims Forever ui/specs/rogue/dps, 'Assassination' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Assassination' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "rogue/dps",
         "preset": "Assassination"
@@ -459,12 +484,16 @@
         "cr": 22.82,
         "ex": 24.2,
         "st": 0.01,
-        "sr": 1.1
+        "sr": 1.1,
+        "dps": 10.47,
+        "odps": 2.27,
+        "hs": 14.3,
+        "spn": 0.16
       },
       "hit": 21.2,
       "defAfter": 0,
       "spec": "rogue_subtlety",
-      "source": "WoWSims Forever ui/specs/rogue/dps, 'Subtlety' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, physical damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/rogue/dps, 'Subtlety' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "rogue/dps",
         "preset": "Subtlety"
@@ -484,12 +513,16 @@
         "in": 0.44,
         "mp": 0.1,
         "sv": 0.03,
-        "sr": 0.22
+        "sr": 0.22,
+        "dps": 2.93,
+        "rdps": 1.63,
+        "hs": 5.2,
+        "rap": 0.19
       },
       "hit": 14.3,
       "defAfter": 0,
       "spec": "hunter",
-      "source": "WoWSims Forever ui/specs/hunter/dps, 'Weave' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, ranged DPS",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Weave' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "hunter/dps",
         "preset": "Weave"
@@ -507,12 +540,15 @@
         "in": 0.81,
         "mp": 0.66,
         "ap": 0.34,
-        "sv": 0.21
+        "sv": 0.21,
+        "rdps": 3.29,
+        "hs": 7.1,
+        "rap": 0.34
       },
       "hit": 13.2,
       "defAfter": 0,
       "spec": "hunter",
-      "source": "WoWSims Forever ui/specs/hunter/dps, 'Turret' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, ranged DPS",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Turret' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "hunter/dps",
         "preset": "Turret"
@@ -531,12 +567,17 @@
         "ex": 18.4,
         "in": 0.69,
         "mp": 0.22,
-        "sr": 0.38
+        "sr": 0.38,
+        "dps": 4.5,
+        "odps": 1.08,
+        "rdps": 0.23,
+        "hs": 8.3,
+        "rap": 0.14
       },
       "hit": 23.2,
       "defAfter": 0,
       "spec": "hunter",
-      "source": "WoWSims Forever ui/specs/hunter/dps, 'Melee' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, haste, main-hand DPS, off-hand DPS, ranged DPS",
+      "source": "WoWSims Forever ui/specs/hunter/dps, 'Melee' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "hunter/dps",
         "preset": "Melee"
@@ -553,12 +594,13 @@
         "hl": 1.0,
         "in": 0.2,
         "mp": 0.19,
-        "sv": 0.1
+        "sv": 0.1,
+        "hs": 1.0
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "priest_discipline",
-      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Disc Raid Healing"
@@ -575,12 +617,13 @@
         "hl": 1.0,
         "in": 0.2,
         "mp": 0.4,
-        "sv": 0.15
+        "sv": 0.15,
+        "hs": 1.5
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "priest_discipline",
-      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Disc Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Disc Single-Target"
@@ -597,12 +640,13 @@
         "hl": 1.0,
         "in": 0.3,
         "mp": 0.6,
-        "sv": 0.25
+        "sv": 0.25,
+        "hs": 4.8
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "priest_holy",
-      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Raid Healing"
@@ -619,12 +663,13 @@
         "hl": 1.0,
         "in": 0.35,
         "mp": 0.6,
-        "sv": 0.3
+        "sv": 0.3,
+        "hs": 5.0
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "priest_holy",
-      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste",
+      "source": "WoWSims Forever ui/specs/priest/healer, 'Holy Single-Target' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Single-Target"
@@ -642,13 +687,15 @@
         "in": 0.58,
         "mp": 1.46,
         "sp": 1.0,
-        "sv": 0.57
+        "sv": 0.57,
+        "hs": 4.3,
+        "shd": 0.19
       },
       "hit": 3.7,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "priest_holy",
-      "source": "WoWSims Forever ui/specs/priest/dps, 'Smite' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste, shadow damage",
+      "source": "WoWSims Forever ui/specs/priest/dps, 'Smite' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/dps",
         "preset": "Smite"
@@ -664,13 +711,16 @@
         "cr": 13.86,
         "in": 0.26,
         "mp": 0.01,
-        "sp": 1.0
+        "sp": 1.0,
+        "hs": -0.9,
+        "shd": 1.0,
+        "spn": 2.49
       },
       "hit": 12.0,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "priest_shadow",
-      "source": "WoWSims Forever ui/specs/priest/dps, 'Shadow' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste, shadow damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/priest/dps, 'Shadow' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/dps",
         "preset": "Shadow"
@@ -687,13 +737,17 @@
         "in": 0.19,
         "mp": 0.04,
         "sp": 1.0,
-        "sv": 0.02
+        "sv": 0.02,
+        "fd": 0.31,
+        "hs": 12.3,
+        "nd": 0.69,
+        "spn": 1.81
       },
       "hit": 11.8,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "shaman_elemental",
-      "source": "WoWSims Forever ui/specs/shaman/elemental, 'Default' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: fire damage, haste, nature damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/shaman/elemental, 'Default' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "shaman/elemental",
         "preset": "Default"
@@ -713,12 +767,17 @@
         "in": 2.21,
         "sp": 1.38,
         "sv": 0.28,
-        "sr": 2.2
+        "sr": 2.2,
+        "dps": 14.44,
+        "fd": 0.69,
+        "hs": 25.2,
+        "nd": 0.69,
+        "spn": 3.09
       },
       "hit": 77.0,
       "defAfter": 0,
       "spec": "shaman_enhancement",
-      "source": "WoWSims Forever ui/specs/shaman/enhancement, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, fire damage, haste, main-hand DPS, nature damage, spell penetration",
+      "source": "WoWSims Forever ui/specs/shaman/enhancement, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "shaman/enhancement",
         "preset": "Pre-BiS"
@@ -735,13 +794,16 @@
         "in": 0.23,
         "mp": 0.08,
         "sp": 1.0,
-        "sv": 0.02
+        "sv": 0.02,
+        "ad": 0.62,
+        "hs": 10.0,
+        "nd": 0.38
       },
       "hit": 11.5,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "druid_balance",
-      "source": "WoWSims Forever ui/specs/druid/balance, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: arcane damage, haste, nature damage",
+      "source": "WoWSims Forever ui/specs/druid/balance, 'Pre-BiS' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "druid/balance",
         "preset": "Pre-BiS"
@@ -761,12 +823,15 @@
         "in": 0.051,
         "mp": 0.072,
         "sv": 0.021,
-        "sr": 0.598
+        "sr": 0.598,
+        "fsk": 4.838,
+        "dps": 2.168,
+        "hs": 2.071
       },
       "hit": 5.751,
       "defAfter": 0,
       "spec": "druid_feralcombat",
-      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Cat' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor penetration, feral combat skill, haste, main-hand DPS, physical damage",
+      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Cat' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor penetration, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "druid/feralcat",
         "preset": "Cat"
@@ -789,13 +854,16 @@
         "h5": 0.052,
         "in": 0.001,
         "st": 1.111,
-        "sr": 0.459
+        "sr": 0.459,
+        "fsk": 6.772,
+        "dps": 2.923,
+        "hs": 1.492
       },
       "hit": 7.335,
       "defAfter": 1.871,
       "armor": 2,
       "spec": "druid_feralcombat",
-      "source": "WoWSims Forever ui/specs/druid/feralbear, 'Bear' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, feral combat skill, haste, health, main-hand DPS, physical damage",
+      "source": "WoWSims Forever ui/specs/druid/feralbear, 'Bear' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor before talents, armor penetration, health, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "druid/feralbear",
         "preset": "Bear"
@@ -820,12 +888,15 @@
         "mp": 0.036,
         "sv": 0.011,
         "st": 0.51,
-        "sr": 0.51
+        "sr": 0.51,
+        "fsk": 3.509,
+        "dps": 2.426,
+        "hs": 2.45
       },
       "hit": 6.705,
       "defAfter": 0.223,
       "spec": "druid_feralcombat",
-      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Hybrid' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: armor before talents, armor penetration, feral combat skill, haste, health, main-hand DPS, physical damage",
+      "source": "WoWSims Forever ui/specs/druid/feralcat, 'Hybrid' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not counted (no Forever item has it, or the addon has no such stat): armor before talents, armor penetration, health, physical damage. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "druid/feralcat",
         "preset": "Hybrid"
@@ -842,12 +913,13 @@
         "hl": 1.0,
         "in": 0.3,
         "mp": 0.6,
-        "sv": 0.25
+        "sv": 0.25,
+        "hs": 4.8
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "druid_restoration",
-      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste. Not simmed for Restoration Druids: WoWSims Forever's druid/restoration page is a gear planner only",
+      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not simmed for Restoration Druids: WoWSims Forever's druid/restoration page is a gear planner only. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Raid Healing"
@@ -864,12 +936,13 @@
         "hl": 1.0,
         "in": 0.3,
         "mp": 0.6,
-        "sv": 0.25
+        "sv": 0.25,
+        "hs": 4.8
       },
       "hit": 0,
       "defAfter": 0,
       "spec": "shaman_restoration",
-      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not on Forever items, so not counted: haste. Not simmed for Restoration Shamans: WoWSims Forever's shaman/restoration page is a gear planner only",
+      "source": "Stand-in: WoWSims Forever ui/specs/priest/healer, 'Holy Raid Healing' weights (commit fec824a; per rating point, hit x10, crit x14, expertise x10, dodge x12, parry x15, block x5 to per 1%). Not simmed for Restoration Shamans: WoWSims Forever's shaman/restoration page is a gear planner only. Weapon DPS, haste and school damage copied 2026-12-12 (WoWSims 775eed4, presets unchanged since fec824a).",
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Raid Healing"
@@ -886,17 +959,18 @@
         "sp": 1,
         "sv": 0.25,
         "cr": 9.06,
-        "mp": 0.28
+        "mp": 0.28,
+        "ad": 0.89,
+        "fd": 0.11,
+        "spn": 2.569,
+        "hs": 7.89
       },
       "hit": 14.8,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "mage_arcane",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Arcane build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: arcane and fire damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-mage-run.json",
-        "build": "Arcane"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10, rerun 2026-12-12 (775eed4) on its Arcane build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-mage-run.json", "build": "Arcane"}
     },
     "fire": {
       "name": "DPS (Fire)",
@@ -909,17 +983,18 @@
         "sp": 1,
         "sv": 0.12,
         "cr": 12.27,
-        "mp": 0.22
+        "mp": 0.22,
+        "ad": 0.124,
+        "fd": 0.876,
+        "spn": 2.25,
+        "hs": 7.02
       },
       "hit": 15.2,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "mage_fire",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Fire build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and arcane damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-mage-run.json",
-        "build": "Fire"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10, rerun 2026-12-12 (775eed4) on its Fire build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-mage-run.json", "build": "Fire"}
     },
     "frost": {
       "name": "DPS (Frost)",
@@ -928,21 +1003,21 @@
       "short": "Frost",
       "desc": "Frost Mage damage, simmed with WoWSims Forever on its Frost Incin build (pre-raid set, spell damage = 1): spell damage, hit to the cap, crit, mana per 5.",
       "w": {
-        "in": 0.57,
+        "in": 0.569,
         "sp": 1,
         "sv": 0.37,
-        "cr": 9.55,
-        "mp": 0.82
+        "cr": 9.562,
+        "mp": 0.826,
+        "spn": 2.168,
+        "hs": 7.35,
+        "frd": 1.0
       },
-      "hit": 15.3,
+      "hit": 15.53,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "mage_frost",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Frost Incin build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: frost damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-mage-run.json",
-        "build": "Frost Incin"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-12 on its Frost Incin build (docs/research/snapshots/wowsims-mage-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-mage-run.json", "build": "Frost Incin"}
     },
     "affli": {
       "name": "DPS (Affliction)",
@@ -955,17 +1030,17 @@
         "sp": 1,
         "sv": 0.05,
         "cr": 10.67,
-        "mp": 0.33
+        "mp": 0.33,
+        "shd": 1.0,
+        "spn": 0.18,
+        "hs": 3.55
       },
       "hit": 7.4,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "warlock_affliction",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Affliction (Wrack) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: shadow damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-warlock-run.json",
-        "build": "Affliction (Wrack)"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10, rerun 2026-12-12 (775eed4) on its Affliction (Wrack) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-warlock-run.json", "build": "Affliction (Wrack)"}
     },
     "demo": {
       "name": "DPS (Demonology)",
@@ -978,17 +1053,18 @@
         "sp": 1,
         "sv": 0.09,
         "cr": 8.49,
-        "mp": 0.29
+        "mp": 0.29,
+        "shd": 0.258,
+        "spn": 1.28,
+        "hs": 6.6,
+        "fd": 0.742
       },
       "hit": 12.8,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "warlock_demonology",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Demonology (Fire Brand) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and shadow damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-warlock-run.json",
-        "build": "Demonology (Fire Brand)"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10, rerun 2026-12-12 (775eed4) on its Demonology (Fire Brand) build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-warlock-run.json", "build": "Demonology (Fire Brand)"}
     },
     "destro": {
       "name": "DPS (Destruction)",
@@ -1001,17 +1077,18 @@
         "sp": 1,
         "sv": 0.14,
         "cr": 9.98,
-        "mp": 0.28
+        "mp": 0.28,
+        "shd": 0.348,
+        "spn": 1.395,
+        "hs": 7.59,
+        "fd": 0.652
       },
       "hit": 10.3,
       "defAfter": 0,
       "hitKind": "spell",
       "spec": "warlock_destruction",
-      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10 on its Destruction build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. Not on Forever items, so not counted: fire and shadow damage, haste, spell penetration",
-      "sim": {
-        "run": "wowsims-warlock-run.json",
-        "build": "Destruction"
-      }
+      "source": "WoWSims Forever Stat Weights, run by us 2026-12-10, rerun 2026-12-12 (775eed4) on its Destruction build (docs/research/snapshots/wowsims-warlock-run.json): DPS, spell damage = 1, per rating x10 hit, x14 crit to per 1%. School damage, haste and spell penetration added 2026-12-12 from the same run.",
+      "sim": {"run": "wowsims-warlock-run.json", "build": "Destruction"}
     }
   }
 }

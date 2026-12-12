@@ -24,7 +24,7 @@ SNAPS = os.path.join(HERE, "..", "docs", "research", "snapshots")
 COLUMNS = ["DPS", "TPS", "DTPS", "TMI", "Death"]  # a run's ep columns, in order, when the run doesn't name them
 # a Stat Weights run's stat names -> our item keys (None: a stat the addon doesn't weigh)
 RUNKEY = {"Strength": "sr", "Agility": "ag", "Stamina": "st", "Intellect": "in", "Spirit": "sv", "Spell Damage": "sp",
-          "Holy Spell Damage": "hd", "Attack Power": "ap", "Hit": "hi", "Crit": "cr", "Expertise": "ex",
+          "Holy Spell Damage": "hd", "Attack Power": "ap", "Hit": "hi", "Hit (below the cap)": "hi", "Hit (past the cap)": "hi2", "Crit": "cr", "Expertise": "ex",
           "Defense": "df", "Block": "bl", "Block Value": "bv", "Dodge": "dg", "Parry": "pa", "Armor": "ar",
           "Bonus Armor": "ba", "HP5": "h5", "MP5": "mp", "Healing Power": "hl", "Arcane Damage": "ad",
           "Fire Damage": "fd", "Frost Damage": "frd", "Nature Damage": "nd", "Shadow Damage": "shd",
@@ -33,7 +33,7 @@ RUNKEY = {"Strength": "sr", "Agility": "ag", "Stamina": "st", "Intellect": "in",
 RATING = {"Hit Rating": ("hi", 10), "Crit Rating": ("cr", 14), "Haste Rating": ("hs", 10)}
 NAMES = {"st": "Stamina", "hp": "Health", "ar": "Armor", "ba": "Bonus armor", "df": "Defense", "dg": "Dodge",
          "pa": "Parry", "bl": "Block", "bv": "Block value", "sr": "Strength", "ag": "Agility", "ap": "Attack power",
-         "hi": "Hit", "cr": "Crit", "ex": "Expertise", "sp": "Spell damage", "hd": "Holy damage", "hl": "Healing",
+         "hi": "Hit", "hi2": "Hit past the cap", "cr": "Crit", "ex": "Expertise", "sp": "Spell damage", "hd": "Holy damage", "hl": "Healing",
          "in": "Intellect", "sv": "Spirit", "mp": "Mana per 5", "h5": "Health per 5", "hs": "Haste",
          "ad": "Arcane damage", "fd": "Fire damage", "frd": "Frost damage", "nd": "Nature damage",
          "shd": "Shadow damage", "spn": "Spell penetration"}
@@ -42,7 +42,7 @@ PCT = {"hi", "cr", "ex", "dg", "pa", "bl"}
 CATEGORIES = ["Attributes", "Attack", "Spell power", "Hit, crit and haste", "Defense", "Health and mana", "Other"]
 CATKEY = {}
 for _cat, _keys in (("Attributes", "sr ag st in sv"), ("Attack", "ap rap dps odps rdps ex fsk"),
-                    ("Spell power", "sp hd hl ad fd frd nd shd spn"), ("Hit, crit and haste", "hi cr hs rhi"),
+                    ("Spell power", "sp hd hl ad fd frd nd shd spn"), ("Hit, crit and haste", "hi hi2 cr hs rhi"),
                     ("Defense", "ar ba df dg pa bl bv"), ("Health and mana", "hp mp h5")):
     for _k in _keys.split():
         CATKEY[_k] = _cat
@@ -85,6 +85,8 @@ def shipped(G):
     w = dict(G.get("w", {}))
     if G.get("hit"):
         w["hi"] = w.get("hi", 0) + G["hit"]
+    if G.get("hitPast") or G.get("hitDW"):
+        w["hi2"] = G.get("hitPast") or G.get("hitDW")
     df = (G.get("defToCap") or 1) if G.get("keepDef") else G.get("defAfter", 0)
     if df:
         w["df"] = df

@@ -4,14 +4,14 @@
     "url": "https://github.com/wowsims/forever",
     "what": "ratings, presets, mechanics evidence; checked by the script",
     "licence": "MIT",
-    "checked": "2026-12-10"
+    "checked": "2026-12-12"
   },
   {
     "name": "WoWSims Forever (site)",
     "url": "https://www.wowsims.com/forever/",
     "what": "sim pages; run Stat Weights for specs with none shipped",
     "licence": "MIT",
-    "checked": "2026-12-10"
+    "checked": "2026-12-12"
   },
   {
     "name": "Geared Forever",

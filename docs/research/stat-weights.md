@@ -1,4 +1,4 @@
-# Stat weights for WoW Forever: what's known (2026-12-10)
+# Stat weights for WoW Forever: what's known (2026-12-12)
 
 What we found about stat weights, in our own words. Every source is listed with its link in
 [`references.md`](references.md); how to recheck it all is in [`README.md`](README.md). Conversions and API calls are in
@@ -17,14 +17,18 @@ them for a local side-by-side (see the README).
   Protection set (`snapshots/wowsims-protection-paladin-run.json`): EHP = TMI (Stamina = 1), Threat = TPS (spell power =
   1) plus TMI, one to one; negative values count as 0, Intellect isn't simmed. (Threat alone, TPS only, was the
   Aggressive Threat goal until 2.6.0.) Healing, Dungeon and Shockadin are still ours; Custom starts as 440 Defense.
-  The addon drops hit, expertise and Defense at their caps (`NS.W` in `Core.lua`).
+  The addon drops hit, expertise and Defense at their caps (`NS.W` in `Core.lua`). Threat's hit is two numbers: in full
+  to the 8% melee cap (melee and spells land more often), then about a third as much to 16% (`hitPast`, `hitPastTo`:
+  spells only, which Forever's shared hit rating keeps raising to the 16% spell cap).
 - **Every other spec** has goals too, keyed by class and tree (`warrior_protection`, the spec's `id`, so a Protection Warrior doesn't get
   the Paladin's): each of WoWSims Forever's shipped presets is a goal, copied as shipped and converted to per 1%
   (`research_check.py` reports any drift). Mage and Warlock ship none, so we simmed their builds with WoWSims' own
   Stat Weights (`snapshots/wowsims-mage-run.json`, `snapshots/wowsims-warlock-run.json`). Restoration Druid and
   Restoration Shaman can't be simmed (see the corrections log): their goal is WoWSims' Holy Priest raid-healing preset,
-  labelled as a stand-in. Stats Forever items don't carry in our item data (haste, school damage, armor and spell
-  penetration, weapon DPS, feral skill) aren't counted; each goal's source lists the ones it drops.
+  labelled as a stand-in. Since 2026-12-12 every preset is copied whole: weapon DPS (main hand, off hand, ranged),
+  haste, school damage, spell penetration, ranged attack power and feral skill count too. Only armor penetration,
+  physical damage, armor before talents and health (not on Forever items, or not a stat the addon reads) are left out;
+  each goal's source lists them.
 
 ## Sources
 
@@ -64,6 +68,21 @@ Geared Forever's, read in the right unit, within about 15%.
 
 ## Corrections log
 
+- 2026-12-12: the goals copied from WoWSims presets had left out weapon DPS, haste, school damage, spell penetration,
+  ranged attack power and feral skill as "not on Forever items". Wrong for most: 1,837 weapons carry DPS, about 200
+  items carry each school's damage, and the addon weighs them all. Melee and hunter goals ranked weapons by their
+  stats alone, and Shadow, Elemental and Balance ignored +shadow, +fire/nature and +arcane damage. All 26 such goals
+  now copy their preset whole (`research_check.py`: every one matches). The presets themselves hadn't changed since
+  fec824a.
+- 2026-12-12: the 2026-12-10 notes said the default Protection set "may be at the hit cap", and Threat's hit weight
+  (8.08 per 1%) was the at-cap value. The set sits at exactly 8% melee hit (5% from rating, 3% Precision), so that
+  number was spell hit only. A second run at 6% hit puts hit below the cap at 23.7 per 1% (melee and spells); the
+  goal now counts that to 8% and 7.8 per 1% from 8% to 16%. EHP gets 1.35 per 1% to 8% (landed swings feed Seal of
+  Fury's absorb).
+- 2026-12-12: the same site run's survival weights for dodge (42.5 TMI) and parry (39.5) were high from noise. Rerun
+  at 100,000 iterations they read 15.6 and 21.2, so Threat's dodge went 2.50 to 0.93 and parry 2.32 to 1.27 per 1%
+  (EHP the same). Treat those two as roughly right still: their spread is wide.
+
 - 2026-12-10: the first report said WoWSims Forever had no Paladin weights and that only Protection had a sim page.
   Wrong: all three Paladin specs have sim pages, and Retribution ships two weight sets (Unsealed Wrath, Holy Shock).
   It also said the presets for Mage, Warlock and the Restoration specs were missing: right for shipped weights, but
@@ -74,19 +93,26 @@ Geared Forever's, read in the right unit, within about 15%.
 - 2026-12-10: `research_check.py` read Feral Cat and Bear as empty presets, because those name their weights in
   `druid/feral_ep.ts` and `feralbear/ep.ts` instead of inline. It now follows the names.
 
-## What the Protection run says (2026-12-10)
+## What the Protection run says (2026-12-12; first run 2026-12-10)
 
 - **Threat**: expertise is worth about twice crit per 1%, and crit a bit more than hit. Spell power 1.96 Strength.
   Dodge, parry and Defense *lower* threat slightly (likely because an avoided swing triggers none of the on-hit
   effects).
 - **Survival (TMI)**: Stamina, expertise (Seal of Fury now absorbs 100% of its damage, so more landed swings means
   more absorb), dodge and parry, Defense, Agility. Block chance barely matters for spikes; hit doesn't.
-- **Caveat**: WoWSims measures hit and expertise only upward from the set's own value. If that set is at the hit cap,
-  the hit weight is the past-cap value and understates hit below the cap (guides put hit above crit). Next run: drop
-  the set 2% under the cap for the hit and expertise rows, as WoWSims does for its Retribution preset.
-- Large spreads on the survival side (dodge ±20, parry ±26, expertise ±13 on TMI): treat those weights as roughly right.
+- **Hit**: the set is at the 8% melee cap. There, hit still raises threat (15.3 Strength per 1%) because spells keep
+  landing more often up to 16%. Below the cap (a run at 6%) it's 43.8 for threat and 22.6 for survival (Armor = 1):
+  the most valuable stat per 1% after expertise.
+- **Survival spreads** stay wide for dodge, parry, block and haste even at 25,000 iterations; those rows come from a
+  100,000-iteration run. Treat them as roughly right.
 
-## What the Mage and Warlock runs say (2026-12-10)
+## What the Mage and Warlock runs say (2026-12-10, rerun 2026-12-12)
+
+Rerun on master 775eed4 with the same builds, seed and iterations: every Warlock weight came back the same, and the
+Mage's too but Frost's (Winter's Chill changed): hit 15.3 to 15.5 per 1%, haste 7.1 to 7.4. Their goals now also count
+school damage (Arcane Damage is worth 0.89 spell damage to an Arcane Mage, Fire 0.88 to Fire, Shadow 1.0 to
+Affliction), haste and spell penetration from the same runs.
+
 
 Run on WoWSims' own builds and settings at 12,500 iterations, spell damage = 1, per 1%: hit 14.8 to 15.3 for all three
 Mage builds, crit 9.1 (Arcane) to 12.3 (Fire); Intellect is worth about a point of spell damage for Arcane, half that
@@ -106,5 +132,6 @@ strings can say `ExpertiseRating` (per rating), `Expertise` (per 1%) or `Experti
 
 See [`README.md`](README.md): `python tools/research_check.py`. The Mage and Warlock runs were made with WoWSims'
 `wowsimcli` built from its repo plus a small `statweights` command calling `core.StatWeights`, the same code the site
-runs (checked against the site's Protection run: hit, crit, haste, expertise and spell power threat weights within 6%). Next step not yet done: put that
+runs (checked against the site's Protection run: hit, crit, haste, expertise and spell power threat weights within 6%). The 2026-12-12 reruns used the
+same: a small local `labsw` command over WoWSims' own `.siml` setups and build files (see the corrections log for what moved). Next step not yet done: put that
 command in `tools/`, and sim Protection (threat and survival separately) and Holy Paladin the same way.

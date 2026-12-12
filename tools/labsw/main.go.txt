@@ -1,0 +1,161 @@
+// labsw: WoWSims Forever Stat Weights for one .siml setup, as the site runs them (core.StatWeights).
+// Local helper for Leon's Academy research; not part of WoWSims.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+
+	googleProto "google.golang.org/protobuf/proto"
+
+	"github.com/wowsims/forever/sim"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/core/stats"
+	"github.com/wowsims/forever/sim/siml"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+// The site's default fight (cmd/wowsimcli's siteDefaultEncounter): 180 s +/-5 against one Raid Target.
+func siteEncounter() *proto.Encounter {
+	t := core.FreshDefaultTargetConfig()
+	t.Id, t.Name = 31146, "Raid Target"
+	t.Stats[stats.Health] = 1428900
+	t.Stats[stats.BlockValue] = 54
+	return &proto.Encounter{Duration: 180, DurationVariation: 5, ExecuteProportion_20: 0.2, ExecuteProportion_35: 0.35,
+		Targets: []*proto.Target{t}}
+}
+
+func raidOf(s *proto.IndividualSimSettings) (*proto.Player, *proto.Raid) {
+	player := googleProto.Clone(s.GetPlayer()).(*proto.Player)
+	raid := core.SinglePlayerRaidProto(player, s.PartyBuffs, s.RaidBuffs, s.Debuffs)
+	for len(raid.Parties) < 5 {
+		raid.Parties = append(raid.Parties, &proto.Party{})
+	}
+	raid.Tanks = s.Tanks
+	raid.TargetDummies = s.TargetDummies
+	return player, raid
+}
+
+func final(raid *proto.Raid, enc *proto.Encounter) *proto.UnitStats {
+	r := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc})
+	if r.ErrorResult != "" {
+		fmt.Fprintln(os.Stderr, "stats:", r.ErrorResult)
+		os.Exit(1)
+	}
+	return r.RaidStats.Parties[0].Players[0].FinalStats
+}
+
+func main() {
+	path := flag.String("siml", "", "setup: a .siml, or IndividualSimSettings protojson (.json)")
+	iters := flag.Int("iters", 5000, "iterations")
+	seed := flag.Int64("seed", 1, "seed")
+	statsArg := flag.String("stats", "", "comma list of Stat names (StatHitRating,...)")
+	pseudoArg := flag.String("pseudo", "", "comma list of PseudoStat names")
+	ref := flag.String("ref", "StatStrength", "EP reference stat")
+	hitTo := flag.Float64("hit-to", -1, "lower melee hit rating so hit is this % (rating plus talents); -1 keeps the gear")
+	show := flag.Bool("show", false, "print the setup's final stats and stop")
+	flag.Parse()
+	sim.RegisterAll()
+
+	var s *proto.IndividualSimSettings
+	if strings.HasSuffix(*path, ".json") {
+		data, err := os.ReadFile(*path)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		s = &proto.IndividualSimSettings{}
+		if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, s); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	} else {
+		f, err := siml.ReadFile(*path)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		s = f.Settings
+	}
+	if s.Encounter == nil || len(s.Encounter.Targets) == 0 {
+		s.Encounter = siteEncounter()
+	}
+	player, raid := raidOf(s)
+	fs := final(raid, s.Encounter)
+	hitRating := fs.Stats[proto.Stat_StatHitRating]
+	hitPct := fs.PseudoStats[proto.PseudoStat_PseudoStatMeleeHitPercent] // the rating is already in it
+	info := map[string]float64{"hitRating": hitRating, "hitPct": hitPct,
+		"expertiseRating": fs.Stats[proto.Stat_StatExpertiseRating], "defense": fs.Stats[proto.Stat_StatDefenseRating],
+		"critRating": fs.Stats[proto.Stat_StatCritRating], "stamina": fs.Stats[proto.Stat_StatStamina]}
+	if *show {
+		out, _ := json.MarshalIndent(info, "", " ")
+		fmt.Println(string(out))
+		return
+	}
+	if *hitTo >= 0 && hitPct > *hitTo {
+		drop := (hitPct - *hitTo) * 10
+		bs := make([]float64, len(proto.Stat_name))
+		if player.BonusStats != nil && len(player.BonusStats.Stats) == len(bs) {
+			copy(bs, player.BonusStats.Stats)
+		}
+		bs[proto.Stat_StatHitRating] -= drop
+		player.BonusStats = &proto.UnitStats{Stats: bs, PseudoStats: player.GetBonusStats().GetPseudoStats()}
+		raid.Parties[0].Players[0] = player
+		fs2 := final(raid, s.Encounter)
+		info["hitPctRun"] = fs2.PseudoStats[proto.PseudoStat_PseudoStatMeleeHitPercent]
+	}
+	var st []proto.Stat
+	for _, n := range strings.Split(*statsArg, ",") {
+		if n = strings.TrimSpace(n); n != "" {
+			st = append(st, proto.Stat(proto.Stat_value[n]))
+		}
+	}
+	var ps []proto.PseudoStat
+	for _, n := range strings.Split(*pseudoArg, ",") {
+		if n = strings.TrimSpace(n); n != "" {
+			ps = append(ps, proto.PseudoStat(proto.PseudoStat_value[n]))
+		}
+	}
+	refStat := proto.Stat(proto.Stat_value[*ref])
+	req := &proto.StatWeightsRequest{
+		Player: player, RaidBuffs: s.RaidBuffs, PartyBuffs: s.PartyBuffs, Debuffs: s.Debuffs, Encounter: s.Encounter,
+		SimOptions: &proto.SimOptions{Iterations: int32(*iters), RandomSeed: *seed}, Tanks: s.Tanks,
+		StatsToWeigh: st, PseudoStatsToWeigh: ps, EpReferenceStat: refStat, HpsReferenceStat: refStat, Raid: raid,
+	}
+	res := core.StatWeights(req)
+	if res.Error != nil {
+		fmt.Fprintln(os.Stderr, "weights:", res.Error.Message)
+		os.Exit(1)
+	}
+	out := map[string]any{"info": info, "iterations": *iters, "seed": *seed}
+	put := func(name string, v *proto.StatWeightValues) {
+		if v == nil || v.Weights == nil {
+			return
+		}
+		m := map[string]any{}
+		sd := v.WeightsStdev
+		for i, w := range v.Weights.GetStats() {
+			if w != 0 {
+				m[proto.Stat(i).String()] = []float64{w, sd.GetStats()[i]}
+			}
+		}
+		for i, w := range v.Weights.GetPseudoStats() {
+			if w != 0 {
+				m[proto.PseudoStat(i).String()] = []float64{w, sd.GetPseudoStats()[i]}
+			}
+		}
+		out[name] = m
+	}
+	put("dps", res.Dps)
+	put("tps", res.Tps)
+	put("dtps", res.Dtps)
+	put("tmi", res.Tmi)
+	put("pDeath", res.PDeath)
+	put("hps", res.Hps)
+	b, _ := json.MarshalIndent(out, "", " ")
+	fmt.Println(string(b))
+}

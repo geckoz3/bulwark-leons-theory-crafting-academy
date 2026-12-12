@@ -625,7 +625,7 @@ W.STATS = {
   {"dg", "Dodge", "per 1%"}, {"pa", "Parry", "per 1%"}, {"bl", "Block", "per 1%"}, {"bv", "Block value"},
   {"dfx", "Defense past the cap", "per point"},
   {"sr", "Strength"}, {"ag", "Agility"}, {"ap", "Attack power"}, {"rap", "Ranged attack power"}, {"fap", "Feral attack power"},
-  {"hi", "Hit to the cap", "per 1%"}, {"hi2", "Hit past it (dual-wield)", "per 1%"}, {"rhi", "Ranged hit", "per 1%"}, {"cr", "Crit", "per 1%"}, {"hs", "Haste", "per 1%"},
+  {"hi", "Hit to the cap", "per 1%"}, {"hi2", "Hit past the cap", "per 1%"}, {"rhi", "Ranged hit", "per 1%"}, {"cr", "Crit", "per 1%"}, {"hs", "Haste", "per 1%"},
   {"ex", "Expertise to 6.5%", "per 1%"}, {"ex2", "Expertise 6.5-14%", "per 1%"},
   {"dps", "Main hand DPS", "per 1 DPS"}, {"odps", "Off hand DPS", "per 1 DPS"}, {"rdps", "Ranged DPS", "per 1 DPS"},
   {"fsk", "Feral combat skill", "per point"},
@@ -642,7 +642,8 @@ W.ORDER = {}
 for _, k in ipairs(D.goalOrder or {}) do table.insert(W.ORDER, k) end
 local ARMORSLOT = {head = true, shoulder = true, chest = true, wrist = true, hands = true, waist = true, legs = true, feet = true}
 -- Caps: hit is worth "hi" up to the hit cap (8% melee and ranged, 16% spell); a dual-wield goal's "hi2" counts from
--- there to the white-hit cap (19% more) and nothing after; expertise is worth "ex" to 6.5% (no more dodges),
+-- there to the white-hit cap (19% more) and nothing after; a goal's hitPastTo moves that end (Protection: spells keep
+-- landing more often up to 16%, so hit past the melee cap is "hi2" to 16%); expertise is worth "ex" to 6.5% (no more dodges),
 -- "ex2" from 6.5% to 14% (fewer parries, which only matter from the front) and nothing after; Defense is worth "df" up
 -- to the crit-immune target and "dfx" after. An item is valued against your stats without what you wear in its slot.
 function W.defaults(g)
@@ -652,6 +653,7 @@ function W.defaults(g)
   local w = copy(G.w or {})
   if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
   if (G.hitDW or 0) ~= 0 then w.hi2 = G.hitDW end
+  if (G.hitPast or 0) ~= 0 then w.hi2 = G.hitPast end
   local after = G.defAfter or 0
   local df = G.keepDef and (G.defToCap or 1) or after
   if df ~= 0 then w.df = df end
@@ -853,7 +855,11 @@ function W.score(it, g, b, off)
   local hcap = kind == "spell" and 16 or b.hitCap
   v = v + (w.hi or 0) * band(hb, hi, -1e9, hcap)
   -- a dual-wielder's white swings keep missing past the cap: "hi2" counts from there to 19% more
-  if kind == "melee" then v = v + (w.hi2 or 0) * band(hb, hi, hcap, hcap + NS.DW_PENALTY) end
+  if kind == "melee" then
+    local G = D.goals and D.goals[g]
+    local to = (G and G.hitPastTo) or (hcap + NS.DW_PENALTY)
+    v = v + (w.hi2 or 0) * band(hb, hi, hcap, math.max(hcap, to))
+  end
   v = v + (w.ex or 0) * band(b.ex, ex, -1e9, 6.5) + (w.ex2 or 0) * band(b.ex, ex, 6.5, 14)
   v = v + (w.df or 0) * band(b.def, df, -1e9, b.target) + (w.dfx or 0) * band(b.def, df, b.target, 1e9)
   return v
