@@ -196,6 +196,160 @@ function X.markFor(link)
   markCache[key] = up and "up" or false
   return up and "up" or nil
 end
+-- ---------------------------------------------------------------- the item tooltip's verdict (2.9.31)
+-- For the goal you're on: how much better or worse the item is than what's in that slot now (your worn gear, or the set
+-- of the spec you're looking at when you aren't wearing it), as a percent of your goal's score, then every stat you'd
+-- gain or lose. Then the same percent for your class's other specs, each against its own set (or what you wear).
+X.STAT = {st = "Stamina", sr = "Strength", ag = "Agility", ["in"] = "Intellect", sv = "Spirit", ar = "Armor", ba = "Bonus armor",
+  df = "Defense", dg = "Dodge", pa = "Parry", bl = "Block", bv = "Block value", hi = "Hit", cr = "Crit", ex = "Expertise",
+  hs = "Haste", ap = "Attack power", rap = "Ranged attack power", fap = "Feral attack power", dps = "Weapon DPS",
+  rdps = "Ranged DPS", sp = "Spell damage", hl = "Healing", hd = "Holy damage", ad = "Arcane damage", fd = "Fire damage",
+  frd = "Frost damage", nd = "Nature damage", shd = "Shadow damage", spn = "Spell penetration", mp = "Mana per 5",
+  h5 = "Health per 5", rhi = "Ranged hit", scr = "Spell crit", fsk = "Feral skill", rF = "Fire resistance",
+  rN = "Nature resistance", rR = "Frost resistance", rS = "Shadow resistance", rA = "Arcane resistance"}
+X.STATORDER = {"st", "sr", "ag", "in", "sv", "ar", "ba", "df", "dg", "pa", "bl", "bv", "hi", "cr", "ex", "hs", "ap", "rap",
+  "fap", "dps", "rdps", "sp", "hl", "hd", "ad", "fd", "frd", "nd", "shd", "spn", "mp", "h5", "rhi", "scr", "fsk",
+  "rF", "rN", "rR", "rS", "rA"}
+X.PCTSTAT = {hi = true, cr = true, ex = true, dg = true, pa = true, bl = true, hs = true, rhi = true, scr = true}
+local V_GREEN, V_RED, V_GREY, V_GOLD, V_WHITE = "|cff4fe0a0", "|cffff6b7f", "|cffaaaaaa", "|cffffd35a", "|cffffffff"
+-- the goal a spec (its id: "paladin_holy") is set to, as W.current does for the spec on screen
+function X.goalFor(id)
+  local DB, W = NS.DB(), NS.W
+  local list = W.forSpec(id)
+  local g = DB.cfg.goals and (DB.cfg.goals[id] or DB.cfg.goals[id:match("_(%a+)$") or id])
+  for _, e in ipairs(list) do if e[1] == g then return g, e[2] end end
+  return list[1] and list[1][1], list[1] and list[1][2]
+end
+-- what the item would replace in gear (keys by slot) for a goal: the weaker ring or trinket, both hands for a two-hander
+function X.replaced(it, gear, g)
+  local W, I = NS.W, NS.I
+  local st = NS.slotType and NS.slotType(it.s) or it.s
+  local function sc(k, slot) local x = k and I[k]; return x and W.score(x, g, W.base(slot), slot == "oh") or 0 end
+  if PAIRS[st] then
+    local a, b = PAIRS[st][1], PAIRS[st][2]
+    local sa, sb = sc(gear[a], a), sc(gear[b], b)
+    local slot = (not gear[a] or (gear[b] and sa <= sb)) and a or b
+    return {gear[slot]}, slot == a and sa or sb, slot
+  elseif it.h == 4 then
+    return {gear.mh, gear.oh}, sc(gear.mh, "mh") + sc(gear.oh, "oh"), "mh"
+  end
+  -- every other item slot is a slot key of its own (head, mh, oh, relic...)
+  local slot = it.s
+  return {gear[slot]}, sc(gear[slot], slot), slot
+end
+-- the gear a spec is judged against: its set when it has one you aren't wearing, else what you wear
+function X.gearFor(tree)
+  local set = NS.linkedSet and NS.linkedSet(tree)
+  if set and not set.on and NS.setKeys then return NS.setKeys(set), set.name end
+  return NS.equippedKeys(), nil
+end
+-- big text on one tooltip line, put back when the tooltip clears
+function X.bigLine(tt)
+  local name = tt.GetName and tt:GetName()
+  local fs = name and _G[name .. "TextLeft" .. tt:NumLines()]
+  if not (fs and fs.GetFont and GameTooltipHeaderText) then return end
+  fs:SetFontObject(GameTooltipHeaderText)
+  tt.bulwarkBig = tt.bulwarkBig or {}
+  table.insert(tt.bulwarkBig, fs)
+  if not rawget(tt, "bulwarkBigHooked") and tt.HookScript then
+    tt.bulwarkBigHooked = true
+    local function reset(self)
+      for _, f in ipairs(self.bulwarkBig or {}) do if GameTooltipText then f:SetFontObject(GameTooltipText) end end
+      self.bulwarkBig = {}
+    end
+    if tt.HasScript and tt:HasScript("OnTooltipCleared") then tt:HookScript("OnTooltipCleared", reset) end
+    tt:HookScript("OnHide", reset)
+  end
+end
+local function pctText(mine, theirs)
+  if theirs <= 0.001 then
+    if mine > 0.001 then return V_GREEN .. "new|r", 100 end
+    return V_GREY .. "no value|r", 0
+  end
+  local p = (mine - theirs) / theirs * 100
+  local c = p >= 0.5 and V_GREEN or (p <= -0.5 and V_RED or V_GREY)
+  return string.format("%s%s%.1f%%|r", c, p >= 0 and "+" or "", p), p
+end
+X.pctText = pctText
+-- every stat that changes, item against what it replaces: {key, label, delta}
+function X.statChanges(it, olds)
+  local I, before = NS.I, {}
+  for _, k in ipairs(olds) do local o = k and I[k]; if o then for sk, v in pairs(o.st or {}) do before[sk] = (before[sk] or 0) + v end end end
+  local out = {}
+  for _, sk in ipairs(X.STATORDER) do
+    local d = ((it.st or {})[sk] or 0) - (before[sk] or 0)
+    if math.abs(d) >= (X.PCTSTAT[sk] and 0.05 or 0.5) then table.insert(out, {sk, X.STAT[sk], d}) end
+  end
+  return out
+end
+function NS.tipVerdict(tt, key, it)
+  local DB, W, I = NS.DB(), NS.W, NS.I
+  if DB.cfg.tipVerdict == false then return end
+  if not (NS.canUse and NS.canUse(it)) then
+    tt:AddLine(V_GREY .. "Your class can't use it.|r")
+    return
+  end
+  local okS, sp = pcall(NS.spec)
+  if not okS or not sp then return end
+  local goal = W.current()
+  local gname = (NS.D.goals[goal] or {}).short or (NS.D.goals[goal] or {}).name or goal
+  local gear, setName = X.gearFor(sp.index)
+  local olds, theirs = X.replaced(it, gear, goal)
+  local mine = W.score(it, goal, W.base(it.s == "oh" and "oh" or it.s), it.s == "oh")
+  local same = false
+  for _, k in ipairs(olds) do if k == key then same = true end end
+  local oldName = {}
+  for _, k in ipairs(olds) do if k and I[k] then table.insert(oldName, I[k].n) end end
+  local against = #oldName > 0 and table.concat(oldName, " + ") or "an empty slot"
+  -- the verdict, in big letters
+  if same then
+    tt:AddLine(V_GOLD .. (setName and ("In your " .. setName .. " set") or "You're wearing it") .. "|r")
+    X.bigLine(tt)
+  else
+    local pt, p = pctText(mine, theirs)
+    local word = p >= 0.5 and (V_GREEN .. "UPGRADE|r") or (p <= -0.5 and (V_RED .. "DOWNGRADE|r") or (V_GREY .. "SIDEGRADE|r"))
+    local icon = p >= 0.5 and "|TInterface\\Buttons\\UI-MicroStream-Green:16:16|t " or (p <= -0.5 and "|TInterface\\Buttons\\UI-MicroStream-Red:16:16|t " or "")
+    tt:AddLine(icon .. pt .. "  " .. word)
+    X.bigLine(tt)
+    tt:AddLine(V_GREY .. "for " .. V_WHITE .. gname .. "|r, against " .. V_WHITE .. against .. "|r" ..
+      (setName and (" in your " .. setName .. " set") or (#oldName > 0 and " (worn)" or "")) .. "|r", 1, 1, 1, true)
+    -- every stat you gain or lose, two to a line: gains first
+    local ch = X.statChanges(it, olds)
+    table.sort(ch, function(a, b) if (a[3] > 0) ~= (b[3] > 0) then return a[3] > 0 end return math.abs(a[3]) > math.abs(b[3]) end)
+    local function cell(c)
+      local v = X.PCTSTAT[c[1]] and string.format("%.1f%%", math.abs(c[3])) or tostring(math.floor(math.abs(c[3]) + 0.5))
+      return (c[3] > 0 and (V_GREEN .. "+") or (V_RED .. "-")) .. v .. " " .. c[2] .. "|r"
+    end
+    if #ch == 0 then tt:AddLine(V_GREY .. "  the same stats|r") end
+    for i = 1, #ch, 2 do
+      tt:AddDoubleLine("  " .. cell(ch[i]), ch[i + 1] and cell(ch[i + 1]) or "")
+    end
+  end
+  -- your class's other specs, each against its own gear
+  local rows = {}
+  for i, tr in ipairs(sp.trees or {}) do
+    if i ~= sp.index then
+      local id = (sp.class or NS.playerClass()):lower() .. "_" .. tr[1]:lower():gsub("[^%a]", "")
+      local g, gshort = X.goalFor(id)
+      if g then
+        local gg, gset = X.gearFor(i)
+        local o2, t2 = X.replaced(it, gg, g)
+        local m2 = W.score(it, g, W.base(it.s), it.s == "oh")
+        local inIt = false
+        for _, k in ipairs(o2) do if k == key then inIt = true end end
+        local right = inIt and (V_GOLD .. (gset and ("in your " .. gset .. " set") or "worn") .. "|r") or (select(1, pctText(m2, t2)) ..
+          V_GREY .. (gset and ("  vs " .. gset .. " set") or "") .. "|r")
+        table.insert(rows, {tr[1] .. V_GREY .. " · " .. tostring(gshort or g) .. "|r", right})
+      end
+    end
+  end
+  if #rows > 0 then
+    tt:AddLine(" ")
+    tt:AddLine(V_GOLD .. "Your other specs|r")
+    for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 1, 1, 1) end
+  end
+end
+
 function X.clearMarks() markCache, markSig, X.baseAt = {}, nil, nil end
 -- put the mark (or none) on a button
 function X.setMark(button, kind)

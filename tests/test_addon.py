@@ -95,13 +95,26 @@ t = ns.liveStats()
 check("defense from UnitDefenseSkill", t["def"] == 318 and t["defMod"] == 18, "got %s" % t["def"])
 
 # 4. tooltip: divider, Bulwark block, comparison with the equipped shield
-L.execute("local ns = ...; ns.DB().cfg.tips = true; ns.DB().cfg.cmp = true", ns)  # step 2 flipped the switches
+L.execute("local ns = ...; ns.DB().cfg.tips = true; ns.DB().cfg.cmp = true; ns.DB().cfg.tipVerdict = true", ns)  # step 2 flipped the switches
 fn = L.eval("GameTooltip.hooks and GameTooltip.hooks.OnTooltipSetItem")
 L.execute('__tiplink = "|cff0070dd|Hitem:12602::::::::60:::::|h[Draconian Deflector]|h|r"')
 fn(L.eval("TT"))
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 check("tooltip divider", L.eval("TT.bulwarkDivider ~= false"))
 check("tooltip compares with the worn shield", any("instead of" in l for l in lines) and any("+10" in l for l in lines), str(lines))
+# 2.9.31: the verdict: the percent for your goal and the word, against the worn shield, every stat that changes,
+# then your other specs (Holy, Retribution for a Protection paladin), each with its own percent
+# (with no Equipment Manager sets, so it's judged against the worn shield: the mock's Prot set holds this shield)
+L.execute("__sets_keep = C_EquipmentSet; C_EquipmentSet = nil; TT.n = 0; TT.lines = {}")
+fn(L.eval("TT"))
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+L.execute("C_EquipmentSet = __sets_keep")
+_tip = " ".join(lines)
+check("2.9.31 tooltip: a big verdict, the percent for your goal and UPGRADE, DOWNGRADE or SIDEGRADE",
+      any("%" in l and ("UPGRADE" in l or "DOWNGRADE" in l or "SIDEGRADE" in l) for l in lines), _tip[:400])
+check("2.9.31 tooltip: names the goal and what it's against", any(l.find("for ") >= 0 and "against" in l for l in lines), _tip[:400])
+check("2.9.31 tooltip: every stat gained or lost, by its full name", "Stamina" in _tip and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])
+check("2.9.31 tooltip: your other specs, each with a percent", "Your other specs" in _tip and "Holy" in _tip and "Retribution" in _tip, _tip[-400:])
 
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
