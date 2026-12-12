@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.35 (2026-12-11)
+- **Raids credits Wowhead first:** each raid's sources start with Wowhead, and the loot section says where it comes
+  from. On Hyjal Summit each boss shows **Wowhead:** with the drops Wowhead's guide names, then "timesaver.gg: the rest,
+  seen in raid logs". The two agree on every item Wowhead names.
+- The Barrow Deeps credits Wowhead for its bosses and Brooch shards; its loot is timesaver.gg's until Wowhead lists it.
 ## 2.9.34 (2026-12-11)
 - **Gear** sits under **Settings** in the sidebar, indented as one of its parts.
 - **Settings has plain names:** the first card is **General**, and its switches read Item tooltips, Defense panel on

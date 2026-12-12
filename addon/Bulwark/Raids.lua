@@ -5,7 +5,7 @@
 local ADDON, NS = ...
 NS = NS or {}
 
-local GOLD, GREY, WHITE = "|cffffd35a", "|cffaaaaaa", "|cffffffff"
+local GOLD, GREY, WHITE, GREEN = "|cffffd35a", "|cffaaaaaa", "|cffffffff", "|cff4fe0a0"
 local KIND = {open = "Open to everyone at 60", partial = "Last three bosses need a key", attune = "Attunement needed"}
 
 -- the player's faction: "Alliance" or "Horde" (Alliance when the game doesn't say)
@@ -268,6 +268,8 @@ function NS.makeRaidsPage(K, P, W0, H0)
       local count, lastWing = 0, nil
       for _, g in ipairs(loot) do count = count + 1 end
       headRow("Bosses and loot", count .. " boss" .. (count == 1 and "" or "es"))
+      -- (2.9.35) who it's from: Wowhead first, then timesaver.gg
+      if cur.credit then textRow(GREY .. cur.credit .. "|r", 0, 10) end
       for _, g in ipairs(loot) do
         if g.wing ~= lastWing then
           lastWing = g.wing
@@ -277,6 +279,9 @@ function NS.makeRaidsPage(K, P, W0, H0)
         end
         local nIt = #(g.boss.i or {})
         headRow(g.boss.n, nIt > 0 and (nIt .. " item" .. (nIt == 1 and "" or "s")) or "no loot seen yet", true)
+        if g.boss.wh and #g.boss.wh > 0 then
+          textRow(GREEN .. "Wowhead:|r " .. table.concat(g.boss.wh, ", ") .. (nIt > #g.boss.wh and (GREY .. "  ·  timesaver.gg: the rest, seen in raid logs|r") or ""), 0, 10)
+        end
         for _, x in ipairs(g.rows) do itemRow(x, cx) end
         if g.other and #g.other > 0 then
           textRow(GREY .. "Also drops: " .. table.concat(g.other, ", ") .. "|r", 0, 10)
@@ -334,6 +339,7 @@ function NS.makeRaidsPage(K, P, W0, H0)
     list:SetContentHeight(y + 8)
   end
   P.sideButton, P.mineButton, P.sourceButtons, P.navs = fSide, fMine, sPool, navs
+  P.textPool = tPool -- for tests
   P.select = function(name) sel, side = name, nil; NS.DB().cfg.raid = name; P:Refresh() end
   P.state = function()
     return {sel = sel, items = ni, heads = nh, texts = nt, sources = ns, side = side or faction(), copied = P.copied,

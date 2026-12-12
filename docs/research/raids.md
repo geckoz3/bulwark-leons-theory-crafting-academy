@@ -54,8 +54,18 @@ Lair** (40 players). A fourth, the Scarlet Enclave, is "in the future" and isn't
 - Hyjal's legendary, Taldramir, the Whispering Wood: named by Wowhead, not in the item data yet.
 - Whether Forever changed any step of Onyxia's attunement.
 
+## Credit order (2.9.35)
+
+Loot is credited Wowhead first, then timesaver.gg. Wowhead's Hyjal Summit guide names two notable drops for each of the
+13 bosses (`wh` in `raids.json`); every one sits under the same boss in timesaver.gg's raid-log lists, checked
+2026-12-11. Wowhead's Barrow Deeps guide lists the bosses and Brooch shards but no loot yet ("Coming Soon"), so Barrow
+Deeps loot is timesaver.gg's. The Raids page shows each raid's credit line and, per boss, "Wowhead:" with its drops
+first.
+
 ## Sources
 
+- Wowhead Hyjal Summit guide (loot by boss): https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview
+- Wowhead Barrow Deeps guide (bosses and shards): https://www.wowhead.com/forever/guide/raids/barrow-deeps-overview
 - Wowhead raids overview: https://www.wowhead.com/forever/guide/raids-overview-hub-dates-locations
 - Wowhead raid and attunement news: https://www.wowhead.com/forever/news/learn-more-about-the-wow-forever-raids-and-attunements-383508
 - Warcraft Tavern Hyjal Summit guide: https://www.warcrafttavern.com/forever/guides/hyjal-summit/

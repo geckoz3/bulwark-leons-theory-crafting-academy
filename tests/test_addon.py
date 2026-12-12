@@ -2271,6 +2271,23 @@ check("raid data: Onyxia's chain for each faction, the Barrow Deeps brooch steps
 check("raid data: each raid has its sources and what isn't confirmed", r[17] == 1)
 check("raid loot is raid gear: none of it ranks in a goal", r[18] == 0, str(r[18]))
 check("raid data: Bulwark of Lost Seasons waits for a confirmed boss", r[19] >= 1, str(r[19]))
+# 2.9.35: loot is credited Wowhead first: every raid's first source is Wowhead; Hyjal's bosses name Wowhead's drops
+r = L.execute("""local NS = ...
+local firstWH, whBosses, credit = 0, 0, 0
+for _, rd in ipairs(Bulwark_Data.raids) do
+  if rd.sources[1] and rd.sources[1].n:find("^Wowhead") then firstWH = firstWH + 1 end
+  if rd.credit and rd.credit:find("Wowhead") then credit = credit + 1 end
+  for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do if b.wh then whBosses = whBosses + 1 end end end
+end
+NS.ui.open("raids")
+local P = NS.ui.page("raids")
+P.select("Hyjal Summit")
+local shown = 0
+for _, t in ipairs(P.textPool) do if t:IsShown() and (rawget(t, "text") or ""):find("Wowhead:") then shown = shown + 1 end end
+return firstWH, #Bulwark_Data.raids, whBosses, credit, shown
+""", ns)
+check("2.9.35 raids: every raid lists Wowhead first in its sources and credits", r[0] == r[1] and r[3] == r[1], str(r))
+check("2.9.35 raids: all 13 Hyjal Summit bosses name Wowhead's drops, shown on the page", r[2] == 13 and r[4] >= 13, str(r))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
