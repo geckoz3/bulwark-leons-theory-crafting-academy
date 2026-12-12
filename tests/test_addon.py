@@ -3117,6 +3117,22 @@ r = str(r).split("|")
 check("2.9.67 Auto gear set: ticked, the set you have on (Prot) picks Protection after a swap", r[0] == "Prot" and r[1] == "2/true", str(r))
 check("2.9.67 Auto gear set: unticked, your own spec pick stays", r[2] == "1/false", str(r))
 
+# 2.9.68 Equipped turns Sim off, Theory turns it on
+r = L.execute("""local NS = ...
+local S = NS.sim
+local say = NS.say; NS.say = function() end
+S.stop(); NS.setPlanClass(NS.realClass())
+NS.ui.open("char"); NS.ui.refresh()
+local bW, bP = NS.ui.modeButtons()
+bP:GetScript("OnClick")(bP)
+local a = tostring(S.on()) .. "/" .. NS.ui.getMode()
+bW:GetScript("OnClick")(bW)
+local b = tostring(S.on()) .. "/" .. NS.ui.getMode()
+NS.say = say
+return a .. "|" .. b
+""", ns)
+check("2.9.68 Theory turns Sim on, Equipped turns it off", str(r) == "true/plan|false/wear", str(r))
+
 # 2.9.24 Spec row: Auto is a checkbox on the Spec header's line, the trees fill the row, and a Custom row under it
 #        lists your saved specs from Talents with + New
 r = L.execute("""local NS = ...

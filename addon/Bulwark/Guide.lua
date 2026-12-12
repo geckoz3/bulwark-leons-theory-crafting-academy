@@ -16,7 +16,7 @@ NS.GUIDE = {
     {"What's new", "After each update a box shows the newest changes, once. /lab news shows it again."},
   }},
   {"Character", "Your gear, your theory and the best items for your goal.", {
-    {"Equipped and Theory", "Equipped shows what you have on. Theory shows your plan: green when you own an item, gold while you still need it."},
+    {"Equipped and Theory", "Equipped shows what you have on and turns Sim off. Theory turns Sim on: green you own it, gold you still need it."},
     {"Profile", "Top row: you, or one of your profiles to sim. New keeps your theory; Manage opens Profiles."},
     {"Auto gear set", "Top right. Ticked: the gear set you have on picks the spec and weights, at login and on a swap."},
     {"GS (gear sets)", "Your Equipment Manager sets. Click shows its cached version (bank pieces too), Shift-click puts it on, right-click deletes."},
