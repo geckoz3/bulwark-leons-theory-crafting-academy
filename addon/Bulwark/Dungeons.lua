@@ -79,7 +79,8 @@ function NS.dungeonItem(id, cx)
   out.key = best or keys[1]
   out.it = NS.I[out.key]
   out.rank = rank
-  out.use = NS.canUse == nil or NS.canUse(out.it)
+  -- (2.9.52) your class's best armor only (no cloth or leather for a Paladin), weapons and the rest as it can use
+  out.use = NS.canUse == nil or (NS.wears or NS.canUse)(out.it)
   out.pick = out.bis or rank ~= nil or out.plan
   return out
 end

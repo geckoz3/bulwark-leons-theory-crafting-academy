@@ -163,7 +163,7 @@ function NS.makeItemDBPage(K, P, W0, H0)
       if ok and q ~= "" then
         ok = it.n:lower():find(q, 1, true) ~= nil or (it.src and it.src:lower():find(q, 1, true) ~= nil) or false
       end
-      if ok and o.usable and NS.canUse and not NS.canUse(it, cls) then ok = false end
+      if ok and o.usable and NS.canUse and not (NS.wears or NS.canUse)(it, cls) then ok = false end
       if ok then table.insert(out, k) end
     end
     -- scores are kept between keystrokes; a refresh (new gear, weights or goal) works them out again

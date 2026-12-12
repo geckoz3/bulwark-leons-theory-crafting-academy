@@ -682,7 +682,8 @@ local function setListPage(K, P, W0, H0, opt)
       local items = {}
       for _, iid in ipairs(e.ids) do local it = Bulwark_Data and Bulwark_Data.items and Bulwark_Data.items[tostring(iid)]; if it then table.insert(items, it) end end
       local fits = false
-      for _, it in ipairs(items) do if not NS.canUse or NS.canUse(it, o.cls) then fits = true end end
+      -- (2.9.52) a set the class wears: its best armor type (a Paladin's plate, not cloth or leather sets)
+      for _, it in ipairs(items) do if not NS.canUse or (NS.wears or NS.canUse)(it, o.cls) then fits = true end end
       local facOK = not (filt and not st[facKey] and e.faction and e.faction ~= myFac)
       if #items > 0 and (fits or all) and facOK then
         if e.group ~= group then L.gap(group and 8 or 0); L.label(e.group); group = e.group end
