@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.9.63 (2026-12-12)
+- **The stat sheet shows your theory, with every change marked.** With Sim on, or with **Theory** picked on
+  Character, every tab shows your theory: its gear, its planned enchants, and the talents of the spec you picked.
+  Each changed number shows its gain in green or its loss in red against what you wear. That covers armor,
+  effective HP, Defense, crit immunity, dodge, parry, block, block value, avoidance, uncrushable, attack power, hit,
+  expertise, crit, spell damage, spell hit, healing, mana and regen. Overview and the headline tiles already did.
+- **Talents that add a flat amount now count when you sim another spec.** That's Anticipation's Defense,
+  Deflection's parry, Precision's hit, Conviction's crit and Shield Specialization's block, read from each
+  talent's text at its rank. Before, only talents that raise a stat by a percent counted, so a spec with less
+  Anticipation still showed your full Defense. Procs and short buffs (Redoubt, Holy Shield) aren't counted.
+- Weapon damage, haste and paper DPS still come from what you wear.
 ## 2.9.62 (2026-12-12)
 - **Fix: a new spec shows under Talents in the sidebar straight away.** A spec made from Character's Custom list
   (+ New) only appeared in the sidebar's spec list after you clicked Talents. The list now updates the moment the spec

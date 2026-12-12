@@ -393,6 +393,8 @@ local function projected(live, m)
   local function d(k)
     local v = ((b[k] or 0) - (a[k] or 0)) * (M[k] or 1)
     if M ~= W and BASE[k] then v = v + BASE[k] * (ratio(k) - 1) end
+    -- (2.9.63) the spec's flat talents (Anticipation's Defense...) in place of the ones you have now
+    if M ~= W then v = v + ((M.add or {})[k] or 0) - ((W.add or {})[k] or 0) end
     return v
   end
   local t = {}
@@ -2102,7 +2104,7 @@ strip:SetScript("OnEnter", function(self)
   GameTooltip:Show()
 end)
 strip:SetScript("OnLeave", hideTip)
-bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh() end)
+bWear:SetScript("OnClick", function() mode = "wear"; P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end end)
 -- the view follows the Sim: on shows your theory (what the sim picked), off what you wear
 function CH.mode(m) mode = m end
 function CH.simTick() NS.sim.tick() end
@@ -2119,7 +2121,7 @@ function CH.pickItem(slot, key)
     made and " Sim on: a custom sim keeps your picks (right-click it on the sets line to rename it)." or ""))
   NS.refreshAll()
 end
-bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh() end)
+bPlan:SetScript("OnClick", function() mode = "plan"; P1:Refresh(); if NS.sheetRefresh then NS.sheetRefresh() end end)
 
 -- ---------------------------------------------------------------- Defense: what you wear vs your plan
 -- the plan's numbers for the stat sheet (what you'd have with the plan's items swapped in)

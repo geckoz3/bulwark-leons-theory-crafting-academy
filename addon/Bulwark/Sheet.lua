@@ -381,9 +381,25 @@ local function meleeTable(x, front)
 end
 NS.meleeTable = meleeTable
 
-local function snapshot()
-  local t = NS.liveStats()
-  local r = t.live or {}
+-- tSim (2.9.63): the sim's numbers (UI's projected plan) in place of the live ones, so every tab shows the gear,
+-- enchants and spec you sim. Weapon damage, haste and the client's conversions stay live.
+local function simLive(t)
+  local L = t.live or {}
+  local r = {}
+  for k, v in pairs(L) do r[k] = v end
+  r.defMod = (t.def or 0) - (r.defBase or 300)
+  r.def = t.def
+  local function shift(sheet, k) if (r[sheet] or 0) > 0 or (t[k] or 0) > (L[k] or 0) then r[sheet] = math.max(0, (r[sheet] or 0) + (t[k] or 0) - (L[k] or 0)) end end
+  shift("dodgeSheet", "dodge"); shift("parrySheet", "parry"); shift("blockSheet", "block")
+  for _, k in ipairs({"str", "agi", "sta", "int", "spi", "ap", "bv", "hp", "armor", "mana", "spellHit", "heal", "mcrit", "scrit", "holy", "hit", "ex"}) do
+    if type(t[k]) == "number" then r[k] = t[k] end
+  end
+  if type(t.mp5) == "number" then r.regenIn = t.mp5 / 5 end
+  return r
+end
+local function snapshot(tSim)
+  local t = tSim or NS.liveStats()
+  local r = tSim and simLive(tSim) or t.live or {}
   local cls = select(2, UnitClass("player")) or "PALADIN"
   local x = {t = t, r = r, cls = cls, boss = NS.DB().cfg.boss}
   x.str, x.agi, x.sta, x.int, x.spi = r.str or 0, r.agi or 0, r.sta or 0, r.int or 0, r.spi or 0
@@ -893,8 +909,11 @@ function NS.makeSheet(K, parent, W0, H0, opts)
 
   -- the sim's numbers and what you wear, filled in the same way (nil when Sim is off)
   local SIM = {}
+  local CUR -- the snapshot the tabs draw (the sim's while it's on)
   local function simPair()
-    if not (NS.sim and NS.sim.on and NS.sim.on() and NS.planStats and NS.wearStats) then return nil end
+    -- (2.9.63) Sim on, or Character showing Theory: your theory (gear, enchants, spec) against what you wear
+    local theory = NS.ui and NS.ui.getMode and NS.ui.getMode() == "plan"
+    if not (NS.sim and NS.sim.on and (NS.sim.on() or theory) and NS.planStats and NS.wearStats) then return nil end
     local ok, a, b = pcall(function() return NS.wearStats(), NS.planStats() end)
     if ok and type(a) == "table" and type(b) == "table" then return a, b end
   end
@@ -913,6 +932,22 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     return "|cff8a8a8a=|r"
   end
   NS.sheetDelta = dTxt -- for tests
+  -- (2.9.63) in the tabs: the change against what you wear, after a value (only when it changed; inv: lower is better)
+  local BX
+  local function DX(get, fmt, min, inv)
+    if not (SIM.w and BX and CUR) then return "" end
+    local okA, a = pcall(get, BX)
+    local okB, b = pcall(get, CUR)
+    if not (okA and okB) or type(a) ~= "number" or type(b) ~= "number" then return "" end
+    local dv = b - a
+    if math.abs(dv) < (min or 0.005) then return "" end
+    local good = (dv > 0) ~= (inv and true or false)
+    return "  " .. (good and "|cff4fd16a" or "|cffff5a5a") .. (dv > 0 and "+" or "-") .. fmt(math.abs(dv)) .. "|r"
+  end
+  local D0 = function(v) return tostring(math.floor(v + 0.5)) end
+  local DN = function(v) return n0(v) or D0(v) end
+  local DP = function(v) return string.format("%.2f%%", v) end
+  NS.__sheetDX = DX
   -- d: {change, format, smallest}, shown beside the number while Sim is on
   local function tile(i, l, v, s, col, d)
     local c = tiles[i]
@@ -1014,18 +1049,19 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local t, r = x.t, x.r
     local spec = {{"sec", "Defense"}}
     local dr = t.dr or 0
-    table.insert(spec, {"row", "Armor", pct(dr) .. " damage reduction vs boss", n0(t.armor)})
-    table.insert(spec, {"pair", "Effective HP", n0(t.ehp), "Vs spells", n0(x.ehpSpell), nil, nil})
+    table.insert(spec, {"row", "Armor", pct(dr) .. " damage reduction vs boss", n0(t.armor) .. DX(function(z) return z.t.armor end, DN, 0.5)})
+    table.insert(spec, {"pair", "Effective HP", n0(t.ehp) .. DX(function(z) return z.t.ehp end, DN, 0.5), "Vs spells", n0(x.ehpSpell) .. DX(function(z) return z.ehpSpell end, DN, 0.5), nil, nil})
     table.insert(spec, {"note", "Effective HP: health ÷ the share of a boss's physical hit that gets through your armor. Vs spells: the same for your best-resisted school."})
     local cap = 5 * (r.level or 60)
     local over = t.def - cap
-    table.insert(spec, {"bar", "Defense skill", string.format("%d/%d", t.def, cap), math.min(1, t.def / math.max(1, cap)), nil,
+    local dDef = DX(function(z) return z.t.def end, D0, 0.5)
+    table.insert(spec, {"bar", "Defense skill", string.format("%d/%d", t.def, cap) .. dDef, math.min(1, t.def / math.max(1, cap)), nil,
       over > 0 and string.format("+%s avoidance (%s each to miss, dodge%s), %s fewer crits taken", pct(over * 0.04 * (2 + ((r.parrySheet or 0) > 0 and 1 or 0) + ((r.blockSheet or 0) > 0 and 1 or 0)), 2), pct(over * 0.04, 2), ((r.parrySheet or 0) > 0 and ", parry" or "") .. ((r.blockSheet or 0) > 0 and ", block" or ""), pct(over * 0.04, 2)) or string.format("%d short of your level's cap", -over)})
     local short = t.target - t.def
-    table.insert(spec, {"bar", "Crit immune vs level " .. x.boss, string.format("%d/%d", t.def, t.target), (t.def - 300) / math.max(1, t.target - 300),
+    table.insert(spec, {"bar", "Crit immune vs level " .. x.boss, string.format("%d/%d", t.def, t.target) .. dDef, (t.def - 300) / math.max(1, t.target - 300),
       short > 0 and C.line or C.gold, short > 0 and string.format("%d short: bosses crit you %s of the time", short, pct(t.crit)) or "Bosses can't crit you"})
-    table.insert(spec, {"pair", "Dodge", pct(r.dodgeSheet, 2), "Parry", pct(r.parrySheet, 2)})
-    table.insert(spec, {"pair", "Block", pct(r.blockSheet, 2), "Block value", n0(r.bv)})
+    table.insert(spec, {"pair", "Dodge", (pct(r.dodgeSheet, 2) or "-") .. DX(function(z) return z.r.dodgeSheet end, DP), "Parry", (pct(r.parrySheet, 2) or "-") .. DX(function(z) return z.r.parrySheet end, DP)})
+    table.insert(spec, {"pair", "Block", (pct(r.blockSheet, 2) or "-") .. DX(function(z) return z.r.blockSheet end, DP), "Block value", (n0(r.bv) or "-") .. DX(function(z) return z.r.bv end, D0, 0.5)})
     local RC = {"|cffff7d3a", "|cff5ee05e", "|cff7ec8ff", "|cffb47cff", "|cfff2a8ff"}
     local FULL = {"Fire", "Nature", "Frost", "Shadow", "Arcane"}
     local chips = {}
@@ -1034,11 +1070,11 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"chips", chips})
     table.insert(spec, {"row", "Health regen", "out of combat", (x.hp5FromSpi and (math.floor(x.hp5FromSpi + 0.5) .. " per 5s")) or nil})
     table.insert(spec, {"sec", "When you're swung at"})
-    local function av(s2) return string.format("avoid %s  |cff8a8a8a%s with block|r", pct(s2.miss + s2.dodge + s2.parry), pct(s2.avoid)) end
-    table.insert(spec, {"stack", "Level " .. (r.level or 60) .. " enemy", av(x.s60), swingSegs(x.s60)})
-    table.insert(spec, {"stack", "Raid boss (level " .. x.boss .. ")", av(x.sBoss), swingSegs(x.sBoss)})
+    local function av(s2, k) return string.format("avoid %s%s  |cff8a8a8a%s with block|r", pct(s2.miss + s2.dodge + s2.parry), DX(function(z) local q = z[k]; return q.miss + q.dodge + q.parry end, DP), pct(s2.avoid)) end
+    table.insert(spec, {"stack", "Level " .. (r.level or 60) .. " enemy", av(x.s60, "s60"), swingSegs(x.s60)})
+    table.insert(spec, {"stack", "Raid boss (level " .. x.boss .. ")", av(x.sBoss, "sBoss"), swingSegs(x.sBoss)})
     table.insert(spec, {"note", "Avoid is miss, dodge and parry: those swings do nothing. A block still lands, less your block value, so it's counted apart. Other stat sheets often show avoid against an enemy your own level; a level " .. x.boss .. " boss takes " .. pct((x.boss - (r.level or 60)) * 0.2, 1) .. " off each of miss, dodge, parry and block."})
-    table.insert(spec, {"bar", "Uncrushable", pct(x.sBoss.avoid) .. " / 102.4%", x.sBoss.avoid / 102.4, x.sBoss.avoid >= 102.4 and C.gold or nil,
+    table.insert(spec, {"bar", "Uncrushable", pct(x.sBoss.avoid) .. " / 102.4%" .. DX(function(z) return z.sBoss.avoid end, DP), x.sBoss.avoid / 102.4, x.sBoss.avoid >= 102.4 and C.gold or nil,
       x.sBoss.avoid >= 102.4 and "No crushing blows" or string.format("%s short: a boss's swing can still crush you (150%% damage)", pct(102.4 - x.sBoss.avoid))})
     -- what enemies' swings have actually done (Extras.lua counts them): a check on the numbers above
     local ms = NS.extras and NS.extras.measuredShares and NS.extras.measuredShares()
@@ -1161,8 +1197,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   local function meleeSpec(x, spec)
     local t, r = x.t, x.r
     table.insert(spec, {"sec", "Melee"})
-    table.insert(spec, {"row", "Attack power", x.paperDPS and string.format("+%s DPS", f1((r.ap or 0) / 14)) or nil, n0(r.ap)})
-    table.insert(spec, {"pair", "Crit", pct(r.mcrit), "Haste", pct(x.haste)})
+    table.insert(spec, {"row", "Attack power", x.paperDPS and string.format("+%s DPS", f1((r.ap or 0) / 14)) or nil, (n0(r.ap) or "-") .. DX(function(z) return z.r.ap end, D0, 0.5)})
+    table.insert(spec, {"pair", "Crit", (pct(r.mcrit) or "-") .. DX(function(z) return z.r.mcrit end, DP), "Haste", pct(x.haste)})
     if x.minD then table.insert(spec, {"row", "Weapon", string.format("%d-%d damage, %.2fs swing", x.minD, x.maxD, x.speed or 0), x.paperDPS and (f1(x.paperDPS) .. " DPS") or nil}) end
     if x.maxD then
       table.insert(spec, {"sec", "Your biggest swing"})
@@ -1174,14 +1210,14 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     table.insert(spec, {"sec", "Caps"})
     local cap = 5 * (r.level or 60)
     if x.wskill then table.insert(spec, {"bar", "Weapon skill", string.format("%d/%d", x.wskill, cap), x.wskill / cap, x.wskill >= cap and C.gold or nil, "Short of the enemy's defense, you miss and glance more"}) end
-    table.insert(spec, {"bar", t.dw and "Hit vs a boss (specials)" or "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
+    table.insert(spec, {"bar", t.dw and "Hit vs a boss (specials)" or "Hit vs a boss", pct(t.hit) .. " of " .. t.hitCap .. "%" .. DX(function(z) return z.t.hit end, DP) .. "  |cff8a8a8a" .. rating("CR_HIT_MELEE", t.hit) .. " rating|r", t.hit / t.hitCap, t.hit >= t.hitCap and C.gold or nil,
       t.hitLive and "Melee hit from the game: gear, talents and buffs" or "From your gear (the game gave no hit number)"})
     if t.dw then
       local need = math.max(0, t.dwCap - t.hit)
       table.insert(spec, {"bar", "Dual-wield white hits", pct(t.hit) .. " of " .. t.dwCap .. "%  |cff8a8a8a" .. math.floor(need * 10 + 0.5) .. " rating to go|r", t.hit / t.dwCap, t.hit >= t.dwCap and C.gold or nil,
         string.format("With a weapon in each hand your auto attacks miss %d%% more, so they cap at %d%%. Specials, Heroic Strike and Cleave don't: hit past %d%% only helps white swings.", NS.DW_PENALTY, t.dwCap, t.hitCap)})
     end
-    table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%  |cff8a8a8a" .. rating("CR_EXPERTISE", t.ex) .. " rating|r", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil,
+    table.insert(spec, {"bar", "Expertise", pct(t.ex) .. " of 6.5%" .. DX(function(z) return z.t.ex end, DP) .. "  |cff8a8a8a" .. rating("CR_EXPERTISE", t.ex) .. " rating|r", t.ex / 6.5, t.ex >= 6.5 and C.gold or nil,
       string.format("10 rating = 1%%: takes the boss's dodge off your swings up to 6.5%% (65 rating); past that, parries from the front, to 14%% (140). Some sheets count expertise in points: 1 point = 0.25%% = 2.5 rating, so you have %s points.", f1(t.ex * 4))})
     local back, front = meleeTable(x, false), meleeTable(x, true)
     table.insert(spec, {"bar", "Crit cap (boss)", pct(r.mcrit) .. " of " .. pct(back.cap), (r.mcrit or 0) / math.max(1, back.cap), nil,
@@ -1224,8 +1260,8 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local casterFirst = rl == "caster" or rl == "healer" or not MELEE_CLASS[x.cls]
     local function spells()
       table.insert(spec, {"sec", "Spells"})
-      table.insert(spec, {"pair", x.spSchool .. " damage", n0(x.sp), "Spell crit", pct(r.scrit)})
-      table.insert(spec, {"pair", "Spell hit", pct(r.spellHit), "Healing", n0(r.heal)})
+      table.insert(spec, {"pair", x.spSchool .. " damage", (n0(x.sp) or "-") .. DX(function(z) return z.r.holy end, D0, 0.5), "Spell crit", (pct(r.scrit) or "-") .. DX(function(z) return z.r.scrit end, DP)})
+      table.insert(spec, {"pair", "Spell hit", (pct(r.spellHit) or "-") .. DX(function(z) return z.r.spellHit end, DP), "Healing", (n0(r.heal) or "-") .. DX(function(z) return z.r.heal end, D0, 0.5)})
       spellSpec(x, "damage", spec)
     end
     local hasSpells = NS.D and NS.D.spellList and NS.D.spellList[x.cls] and true or false
@@ -1239,9 +1275,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   function TAB.heal(x)
     local r = x.r
     local spec = {{"sec", "Healing"}}
-    table.insert(spec, {"pair", "Mana", n0(r.mana), "Healing", n0(r.heal)})
-    table.insert(spec, {"pair", "Heal crit", pct(r.scrit, 2), "Spell damage", n0(r.holy)})
-    table.insert(spec, {"pair", "Regen resting", math.floor((r.regenOut or 0) * 5 + 0.5) .. " mp5", "Casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5"})
+    table.insert(spec, {"pair", "Mana", (n0(r.mana) or "-") .. DX(function(z) return z.r.mana end, DN, 0.5), "Healing", (n0(r.heal) or "-") .. DX(function(z) return z.r.heal end, D0, 0.5)})
+    table.insert(spec, {"pair", "Heal crit", (pct(r.scrit, 2) or "-") .. DX(function(z) return z.r.scrit end, DP), "Spell damage", (n0(r.holy) or "-") .. DX(function(z) return z.r.holy end, D0, 0.5)})
+    table.insert(spec, {"pair", "Regen resting", math.floor((r.regenOut or 0) * 5 + 0.5) .. " mp5", "Casting", math.floor((r.regenIn or 0) * 5 + 0.5) .. " mp5" .. DX(function(z) return (z.r.regenIn or 0) * 5 end, D0, 0.5)})
     table.insert(spec, {"note", string.format("While casting (the five-second rule) you keep %s of your resting regen: Spirit stops, mana per 5 from gear keeps going.", (r.regenOut and r.regenOut > 0) and pct((r.regenIn or 0) / r.regenOut * 100, 0) or "-")})
     if not (NS.D and NS.D.spellList and NS.D.spellList[x.cls] and NS.D.spellList[x.cls].heal) then
       local mana = x.cls ~= "WARRIOR" and x.cls ~= "ROGUE"
@@ -1672,7 +1708,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local t, r = x.t, x.r
       -- (2.9.21) while Sim is on: each tile shows the sim'd number, and its change against what you wear beside it
       SIM.w, SIM.s = simPair()
-      local simName = SIM.w and NS.sim.name and NS.sim.name() or nil
+      local simName = SIM.w and (NS.sim.on() and NS.sim.name and NS.sim.name() or "your theory") or nil
       st:SetText(string.upper((simName and ("sim: " .. simName)
         or (t.stale and "some numbers hidden in combat: last reading" or "live from the game")) .. " · vs level " .. x.boss .. " boss"))
       local fP2 = function(v) return f1(v) .. "%" end
@@ -1738,13 +1774,27 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local short = t.target - def
         tile(3, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", short > 0 and nil or C.gold, dD)
       end
-      local spec = TAB[tab](x, rl)
+      -- (2.9.63) while Sim is on, every tab but Overview (which shows the sim against what you wear) shows the sim
+      local sx = x
+      if SIM.s and tab ~= "over" then
+        local ok2, s2 = pcall(snapshot, SIM.s)
+        if ok2 and s2 then sx = s2 end
+      end
+      NS.__sheetX = sx
+      BX, CUR = (sx ~= x) and x or nil, sx
+      local spec = TAB[tab](sx, rl)
       f.spec = spec -- what's on the sheet, for tests and /lab check
       layout(spec)
     end)
     if not ok and NS.report then NS.report("the stat sheet", err) elseif not ok then DEFAULT_CHAT_FRAME:AddMessage("Leon's Academy stat sheet: " .. tostring(err)) end
   end
   f:HookScript("OnShow", o.draw)
+  -- (2.9.63) Equipped / Theory on Character redraws every open sheet
+  NS.__sheets = NS.__sheets or {}
+  table.insert(NS.__sheets, {f = f, o = o})
+  NS.sheetRefresh = function()
+    for _, e in ipairs(NS.__sheets) do if e.f:IsShown() then pcall(e.o.draw) end end
+  end
   return o
 end
 
