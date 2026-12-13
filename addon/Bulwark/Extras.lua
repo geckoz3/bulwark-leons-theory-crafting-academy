@@ -972,3 +972,299 @@ function NS.buildSearch(head, anchor, K)
   X.searchBox = box
   return box
 end
+
+-- ---------------------------------------------------------------- Gold (2.9.77)
+-- Every character's gold (account-wide, BulwarkCheckDB.gold), this session's earnings and spending with gold per hour,
+-- and a daily log per character split by where the money came from or went: loot, quests, vendors, the auction house,
+-- mail, trainers, flights, trades. The source is the window open when the money moved (or closed less than 2 s ago).
+-- Tools, Gold (/lab gold) shows it; the dungeon tracker (Dungeons.lua) reads X.gold.money for a run's gold.
+local GT = {sess = {i = 0, o = 0}, open = {}, shut = {}}
+X.gold = GT
+GT.SOURCES = {{"loot", "Loot"}, {"quest", "Quests"}, {"vendor", "Vendors and repairs"}, {"ah", "Auction house"},
+  {"mail", "Mail"}, {"trainer", "Trainers"}, {"taxi", "Flights"}, {"trade", "Trades"}, {"other", "Other"}}
+local SRCEV = {LOOT_OPENED = {"loot", true}, LOOT_CLOSED = {"loot"}, QUEST_COMPLETE = {"quest", true}, QUEST_FINISHED = {"quest"},
+  MERCHANT_SHOW = {"vendor", true}, MERCHANT_CLOSED = {"vendor"}, AUCTION_HOUSE_SHOW = {"ah", true}, AUCTION_HOUSE_CLOSED = {"ah"},
+  MAIL_SHOW = {"mail", true}, MAIL_CLOSED = {"mail"}, TRAINER_SHOW = {"trainer", true}, TRAINER_CLOSED = {"trainer"},
+  TAXIMAP_OPENED = {"taxi", true}, TAXIMAP_CLOSED = {"taxi"}, TRADE_SHOW = {"trade", true}, TRADE_CLOSED = {"trade"}}
+local function acct()
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  local g = BulwarkCheckDB.gold
+  if type(g) ~= "table" then g = {chars = {}, days = {}}; BulwarkCheckDB.gold = g end
+  g.chars, g.days = g.chars or {}, g.days or {}
+  return g
+end
+GT.acct = acct
+local function now() return (time and time()) or os.time() end
+local function day(t) return ((date or os.date)("%Y-%m-%d", t or now())) end
+GT.day = day
+function GT.me()
+  local n = UnitName and UnitName("player") or "?"
+  local r = GetRealmName and GetRealmName() or ""
+  return n .. "-" .. r, n, r
+end
+function GT.money() return GetMoney and GetMoney() or 0 end
+-- the source of a change of money: the window open now, or the one closed last (within 2 s)
+function GT.source()
+  for _, s in ipairs(GT.SOURCES) do if GT.open[s[1]] then return s[1] end end
+  local best, at = "other", 0
+  local t = GetTime and GetTime() or 0
+  for k, w in pairs(GT.shut) do if t - w <= 2 and w > at then best, at = k, w end end
+  return best
+end
+-- the character's own row, kept up to date
+function GT.touch()
+  local g = acct()
+  local id, n, r = GT.me()
+  local c = g.chars[id] or {}
+  g.chars[id] = c
+  c.n, c.r, c.money, c.seen = n, r, GT.money(), now()
+  c.class = select(2, UnitClass and UnitClass("player")) or c.class
+  c.level = UnitLevel and UnitLevel("player") or c.level
+  c.faction = UnitFactionGroup and UnitFactionGroup("player") or c.faction
+  return c
+end
+-- a change of money: session totals and today's line for its source; trims days older than 60
+function GT.moved(d, src)
+  if d == 0 then return end
+  src = src or GT.source()
+  local s = GT.sess
+  if d > 0 then s.i = s.i + d else s.o = s.o - d end
+  local g = acct()
+  local id = GT.me()
+  local mine = g.days[id] or {}
+  g.days[id] = mine
+  local k = day()
+  local e = mine[k] or {i = 0, o = 0, s = {}}
+  mine[k] = e
+  local x = e.s[src] or {0, 0}
+  e.s[src] = x
+  if d > 0 then e.i = e.i + d; x[1] = x[1] + d else e.o = e.o - d; x[2] = x[2] - d end
+  local cut = day(now() - 60 * 86400)
+  for dk in pairs(mine) do if dk < cut then mine[dk] = nil end end
+  if GT.onMoved then pcall(GT.onMoved, d, src) end
+end
+-- totals over the last n days (1 = today; "y" = yesterday only) for one character id or all (nil)
+function GT.period(n, id)
+  local g = acct()
+  local out = {i = 0, o = 0, s = {}}
+  local first, last
+  if n == "y" then first = day(now() - 86400); last = first else first = day(now() - (n - 1) * 86400); last = day() end
+  for cid, days in pairs(g.days) do
+    if not id or cid == id then
+      for dk, e in pairs(days) do
+        if dk >= first and dk <= last then
+          out.i, out.o = out.i + (e.i or 0), out.o + (e.o or 0)
+          for src, x in pairs(e.s or {}) do
+            local y = out.s[src] or {0, 0}; out.s[src] = y
+            y[1], y[2] = y[1] + x[1], y[2] + x[2]
+          end
+        end
+      end
+    end
+  end
+  return out
+end
+-- coins as text: 12g 34s 56c, each in its colour; sign for a change
+function GT.coins(c, signed)
+  c = math.floor((c or 0) + 0.5)
+  local neg = c < 0
+  c = math.abs(c)
+  local g, s, k = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+  local parts = {}
+  if g > 0 then table.insert(parts, (BreakUpLargeNumbers and BreakUpLargeNumbers(g) or tostring(g)) .. "|cffffd35ag|r") end
+  if s > 0 or g > 0 then table.insert(parts, s .. "|cffc7c7cfs|r") end
+  table.insert(parts, k .. "|cffeda55fc|r")
+  local txt = table.concat(parts, " ")
+  if signed then txt = (neg and "|cffff6b7f-|r" or (c > 0 and "|cff4fe0a0+|r" or "")) .. txt end
+  return txt
+end
+-- per hour since login
+function GT.perHour()
+  local t = (GetTime and GetTime() or 0) - (GT.t0 or 0)
+  if t < 60 then return nil end
+  return (GT.sess.i - GT.sess.o) / t * 3600, t
+end
+function GT.forget(id)
+  local g = acct()
+  g.chars[id], g.days[id] = nil, nil
+end
+function GT.event(event)
+  local e = SRCEV[event]
+  if e then
+    if e[2] then GT.open[e[1]] = true else GT.open[e[1]] = nil; GT.shut[e[1]] = GetTime and GetTime() or 0 end
+    return
+  end
+  if event == "PLAYER_MONEY" then
+    local m = GT.money()
+    if GT.last then GT.moved(m - GT.last) end
+    GT.last = m
+    GT.touch()
+    if GT.page and GT.page:IsShown() then pcall(GT.page.Refresh, GT.page) end
+  elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+    if not GT.t0 then GT.t0 = GetTime and GetTime() or 0 end
+    GT.last = GT.money()
+    GT.touch()
+  elseif event == "PLAYER_LOGOUT" then
+    GT.touch()
+  end
+end
+do
+  local gev = CreateFrame("Frame")
+  for e in pairs(SRCEV) do pcall(gev.RegisterEvent, gev, e) end
+  for _, e in ipairs({"PLAYER_MONEY", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT"}) do pcall(gev.RegisterEvent, gev, e) end
+  gev:SetScript("OnEvent", function(_, event) local ok, err = pcall(GT.event, event); if not ok and NS.report then NS.report("gold", err) end end)
+  GT.frame = gev
+end
+
+-- the Gold page (Tools): your characters, this session, the last days and where the money went
+function NS.makeGoldPage(K, P, W0, H0)
+  local C, text, card, label, button = K.C, K.text, K.card, K.label, K.button
+  local CW = math.floor((W0 - 12) / 2)
+  local cfg = function() return NS.DB().cfg end
+  -- left top: totals and this session
+  local top = card(P, CW, 148, C.card)
+  top:SetPoint("TOPLEFT")
+  local lt = label(top, "Gold"); lt:SetPoint("TOPLEFT", 14, -10)
+  local big = text(top, 22, C.text, "", K.TITLEFONT); big:SetPoint("TOPLEFT", 14, -28)
+  local sub = text(top, 11, C.mute); sub:SetPoint("TOPLEFT", 14, -58); sub:SetWidth(CW - 28); sub:SetJustifyH("LEFT")
+  local ls = label(top, "This session"); ls:SetPoint("TOPLEFT", 14, -84)
+  local sess = text(top, 12, C.text); sess:SetPoint("TOPLEFT", 14, -100); sess:SetWidth(CW - 28); sess:SetJustifyH("LEFT")
+  local sess2 = text(top, 11, C.mute); sess2:SetPoint("TOPLEFT", 14, -120); sess2:SetWidth(CW - 28); sess2:SetJustifyH("LEFT")
+  -- left bottom: periods, with this character or all of them
+  local per = card(P, CW, H0 - 156, C.card)
+  per:SetPoint("TOPLEFT", 0, -156)
+  local lp = label(per, "Earned and spent"); lp:SetPoint("TOPLEFT", 14, -10)
+  local bAll = button(per, "This character", 110, 20)
+  bAll.t:SetFont(K.FONT, 10, "")
+  bAll:SetPoint("TOPRIGHT", -12, -8)
+  bAll:SetScript("OnClick", function() cfg().goldAll = not cfg().goldAll or nil; P:Refresh() end)
+  local PER = {{1, "Today"}, {"y", "Yesterday"}, {7, "Last 7 days"}, {30, "Last 30 days"}}
+  local pRows = {}
+  for i, p in ipairs(PER) do
+    local b = CreateFrame("Button", nil, per)
+    b:SetSize(CW - 16, 22); b:SetPoint("TOPLEFT", 8, -36 - (i - 1) * 24)
+    b.sel = K.tex(b, "BACKGROUND", C.line, 0.14); b.sel:SetAllPoints(); b.sel:Hide()
+    local hl = K.tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+    b.n = text(b, 12, C.text); b.n:SetPoint("LEFT", 6, 0); b.n:SetText(p[2])
+    b.v = text(b, 11, C.text); b.v:SetPoint("RIGHT", -6, 0); b.v:SetJustifyH("RIGHT")
+    b:SetScript("OnClick", function() cfg().goldPer = i; P:Refresh() end)
+    pRows[i] = b
+  end
+  local ld = label(per, "Where it came from and went"); ld:SetPoint("TOPLEFT", 14, -142)
+  local srcRows = {}
+  for i = 1, #GT.SOURCES do
+    local r = CreateFrame("Frame", nil, per)
+    r:SetSize(CW - 16, 20); r:SetPoint("TOPLEFT", 8, -160 - (i - 1) * 21)
+    r.n = text(r, 11, C.text); r.n:SetPoint("LEFT", 6, 0)
+    r.v = text(r, 11, C.text); r.v:SetPoint("RIGHT", -6, 0); r.v:SetJustifyH("RIGHT")
+    srcRows[i] = r
+  end
+  -- right: every character, richest first, grouped by realm
+  local RX = CW + 12
+  local right = card(P, W0 - RX, H0, C.card)
+  right:SetPoint("TOPLEFT", RX, 0)
+  local lc = label(right, "Your characters"); lc:SetPoint("TOPLEFT", 14, -10)
+  local list = K.scroller(right, W0 - RX - 12, H0 - 36)
+  list:SetPoint("TOPLEFT", 6, -30)
+  local IW = W0 - RX - 22
+  local rows, armed = {}, nil
+  local function row(i)
+    local r = rows[i]
+    if r then return r end
+    r = CreateFrame("Frame", nil, list.child)
+    r:SetSize(IW, 22)
+    r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", 8, 0); r.n:SetWidth(IW * 0.5); r.n:SetJustifyH("LEFT"); r.n:SetWordWrap(false)
+    r.v = text(r, 12, C.text); r.v:SetPoint("RIGHT", -64, 0); r.v:SetJustifyH("RIGHT")
+    r.x = button(r, "Forget", 54, 18)
+    r.x.t:SetFont(K.FONT, 9, "")
+    r.x:SetPoint("RIGHT", -4, 0)
+    r.x:SetScript("OnClick", function(self)
+      if not self.id then return end
+      if armed == self.id then GT.forget(self.id); armed = nil else armed = self.id end
+      P:Refresh()
+    end)
+    r.x:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Forget this character")
+      GameTooltip:AddLine("For a character you deleted or moved. Click twice. It comes back when you log in on it.", 1, 1, 1, true); GameTooltip:Show()
+    end)
+    r.x:SetScript("OnLeave", K.hideTip)
+    r.h = text(r, 11, C.gold); r.h:SetPoint("LEFT", 4, 0)
+    rows[i] = r
+    return r
+  end
+  function P:Refresh()
+    local g = acct()
+    local id, _, realm = GT.me()
+    local c = GT.touch()
+    local realmTotal, all, n = 0, 0, 0
+    for _, x in pairs(g.chars) do
+      all = all + (x.money or 0); n = n + 1
+      if x.r == realm then realmTotal = realmTotal + (x.money or 0) end
+    end
+    big:SetText(GT.coins(c.money))
+    sub:SetText(string.format("%s on %s  ·  %s on all %d characters", GT.coins(realmTotal), realm ~= "" and realm or "this realm", GT.coins(all), n))
+    local ph, secs = GT.perHour()
+    sess:SetText(string.format("Earned %s   Spent %s   Net %s", GT.coins(GT.sess.i), GT.coins(GT.sess.o), GT.coins(GT.sess.i - GT.sess.o, true)))
+    sess2:SetText(ph and string.format("%s an hour over %d min played", GT.coins(ph, true), math.floor(secs / 60)) or "Gold an hour shows after a minute.")
+    local who = (not cfg().goldAll) and id or nil
+    bAll.t:SetText(who and "This character" or "All characters")
+    local pick = cfg().goldPer or 1
+    for i, p in ipairs(PER) do
+      local t = GT.period(p[1], who)
+      pRows[i].v:SetText(GT.coins(t.i) .. "|cffaaaaaa in  ·  |r" .. GT.coins(t.o) .. "|cffaaaaaa out  ·  |r" .. GT.coins(t.i - t.o, true))
+      pRows[i].sel:SetShown(i == pick)
+    end
+    ld:SetText(string.upper("Where it came from and went  ·  " .. PER[pick][2]))
+    local t = GT.period(PER[pick][1], who)
+    for i, s in ipairs(GT.SOURCES) do
+      local x = t.s[s[1]] or {0, 0}
+      srcRows[i].n:SetText(s[2])
+      srcRows[i].v:SetText((x[1] > 0 and GT.coins(x[1], true) or "|cffaaaaaa0|r") .. "|cffaaaaaa  ·  |r" .. (x[2] > 0 and ("|cffff6b7f-|r" .. GT.coins(x[2])) or "|cffaaaaaa0|r"))
+    end
+    -- characters: by realm, richest first
+    local byRealm, realms = {}, {}
+    for cid, x in pairs(g.chars) do
+      local rr = x.r or ""
+      if not byRealm[rr] then byRealm[rr] = {}; table.insert(realms, rr) end
+      table.insert(byRealm[rr], {id = cid, x = x})
+    end
+    table.sort(realms, function(a, b) if (a == realm) ~= (b == realm) then return a == realm end return a < b end)
+    local i, y = 0, 0
+    for _, rr in ipairs(realms) do
+      local l = byRealm[rr]
+      table.sort(l, function(a, b) return (a.x.money or 0) > (b.x.money or 0) end)
+      local sum = 0
+      for _, e in ipairs(l) do sum = sum + (e.x.money or 0) end
+      i = i + 1
+      local h = row(i); h:Show(); h:ClearAllPoints(); h:SetPoint("TOPLEFT", 0, -y)
+      h.n:SetText(""); h.x:Hide(); h.h:SetText((rr ~= "" and rr or "Realm") .. "|cffaaaaaa  ·  " .. #l .. " characters|r"); h.v:SetText(GT.coins(sum))
+      y = y + 24
+      for _, e in ipairs(l) do
+        i = i + 1
+        local r = row(i); r:Show(); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+        local hex = e.x.class and X.CLASSHEX[e.x.class] or "ffffff"
+        local ago = e.id == id and "|cff4fe0a0playing|r" or (e.x.seen and ("|cffaaaaaa" .. X.ago(e.x.seen) .. "|r") or "")
+        r.h:SetText("")
+        r.n:SetText("   |cff" .. hex .. (e.x.n or e.id) .. "|r" .. (e.x.level and ("|cffaaaaaa " .. e.x.level .. "|r") or "") .. "  " .. ago)
+        r.v:SetText(GT.coins(e.x.money))
+        r.x.id = e.id
+        r.x:SetShown(e.id ~= id)
+        r.x.t:SetText(armed == e.id and "Sure?" or "Forget")
+        y = y + 22
+      end
+      y = y + 6
+    end
+    for j = i + 1, #rows do rows[j]:Hide() end
+    list.child:SetHeight(math.max(1, y))
+  end
+  GT.page = P
+  return P
+end
+-- "3 days ago", "5 h ago", "just now"
+function X.ago(t)
+  local d = now() - (t or 0)
+  if d < 120 then return "just now" end
+  if d < 7200 then return math.floor(d / 60) .. " min ago" end
+  if d < 172800 then return math.floor(d / 3600) .. " h ago" end
+  return math.floor(d / 86400) .. " days ago"
+end

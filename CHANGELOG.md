@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.77 (2026-12-12)
+- **Gold tracker.** A new **Gold** page under Tools (`/lab gold`). It shows:
+  - your gold, this realm's and every character's together;
+  - this session's earnings, spending, net and gold an hour;
+  - today, yesterday, the last 7 and 30 days, for this character or all of them;
+  - where the money came from and went: loot, quests, vendors and repairs, the auction house, mail, trainers, flights
+    and trades (the window that was open when the money moved).
+  Your characters are listed by realm, richest first, with when you last played each. **Forget** (two clicks) removes
+  one you deleted. Each character joins the list the first time you log in on it with this version.
 ## 2.9.76 (2026-12-12)
 - **Ring and trinket tooltips compare against both.** The "If you wear it" list now has two columns, one for each
   ring (or trinket) you have, named in its header in the same order as the "in place of" percents above it. Each
