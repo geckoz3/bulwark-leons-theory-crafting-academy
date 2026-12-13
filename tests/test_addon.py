@@ -117,6 +117,8 @@ check("2.9.54 tooltip: BiS lines first, every class in its colour (Protection Wa
 check("2.9.47 tooltip: one If you wear it list (tank numbers and stats, each once)", "If you wear it" in _tip and _tip.count("Defense  ||") <= 1, _tip[:800])
 check("2.9.47 tooltip: no second tank-numbers block and no theory line", "Your tank numbers with it" not in _tip and "Against your theory" not in _tip and "Against your plan" not in _tip, _tip[-600:])
 check("2.9.31 tooltip: every stat gained or lost, by its full name", ("Stamina" in _tip or "Health" in _tip) and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])
+_v = [l for l in lines if "your whole gear" in l]
+check("2.9.80 tooltip: the verdict line says what it is: your spec, goal, whole gear, and against what", len(_v) == 1 and "Protection" in _v[0] and "vs what you wear" in _v[0] and _tip.find("GRADE") < _tip.find("your whole gear") < _tip.find("Holy|r"), str(_v) + _tip[:500])
 check("2.9.54 tooltip: your other specs right under the verdict, coloured, each with a percent", "Holy" in _tip and "Retribution" in _tip and _tip.find("GRADE") < _tip.find("Holy|r") < _tip.find("If you wear it"), _tip[-600:])
 
 # 2.9.66 a ring: the verdict in place of each of your two rings, and the list says which one it's against
