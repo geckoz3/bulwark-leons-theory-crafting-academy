@@ -38,10 +38,10 @@ hotfixes, and it's MIT, so its numbers (and numbers we sim with it) can ship. Ev
 | Source | What it is | Paladin coverage | Licence | Use it for |
 |---|---|---|---|---|
 | WoWSims Forever (wowsims.com/forever, github.com/wowsims/forever) | Simulator; computes weights for any spec on its page | Sims for Holy, Protection, Retribution. Shipped weights: **Retribution** (Unsealed Wrath, Holy Shock). Protection and Holy: we run its Stat Weights ourselves | MIT (keep the notice and a visible link) | **Default**: mechanics, game tables, weights we ship |
-| Geared Forever 1.4 (CurseForge 1741641) | Hand-built weights, checked against guides; OneForAll ships them | Holy, Protection, Retribution | GPL-3.0 | Cross-check only: don't embed |
+| Geared Forever 1.4 (CurseForge 1741641) | Hand-built weights, checked against guides; OneForAll ships them | Holy, Protection, Retribution | GPL-3.0 | Shipped as the **Forever gear** sets (numbers only, credited in `THIRD_PARTY.md`), on the player's ask 2026-12-13; still a cross-check for the other goals |
 | timesaver.gg Upgrade Finder | Rounded weights, dated 2026-12-01 | Holy, Protection, Retribution | Proprietary | Cross-check only |
 | Pawn Companion (CurseForge 1792442) | Pawn scales from GearQuest Forever | Claims a Shockadin scale | MIT wrapper, upstream unknown | Players can paste its strings |
-| OneForAll | Ships Geared Forever's weights; pre-raid BiS lists with a public read API | All | GPL-3.0 | Cross-check; BiS ranks live in game through its API |
+| OneForAll | Ships Geared Forever's weights (`Data/GearWeights.lua`, level 60 and leveling curves); pre-raid BiS lists | All | GPL-3.0 | Where the Forever gear sets were read from (`tools/forever_gear.py`) |
 | Forever Leveling BiS (Timearc) | Leveling BiS by level, from its own leveling model; weights editable in game, not published | All, while leveling | All rights reserved | Reference only |
 | method.gg, ConquestCapped, Icy Veins, Warcraft Tavern | Ordered lists, no numbers | All | Proprietary | Orderings and caps; prefer December-dated pages |
 
@@ -68,6 +68,11 @@ Geared Forever's, read in the right unit, within about 15%.
 
 ## Corrections log
 
+- 2026-12-13: the player asked for a set matching the Forever gear weights. `tools/forever_gear.py` reads Geared
+  Forever 1.4's level 60 weights from OneForAll's `Data/GearWeights.lua` into 28 "Forever gear" goals (one per tree,
+  Feral as Cat and Bear). Expertise x4 (per point to per 1%); "dpsmelee", "dpsoh" and plain "dps" are main hand, off
+  hand and ranged weapon DPS (classes with no ranged weapon have no "dps"); weapon speed and the leveling curves are
+  left out. Relic worth is borrowed from the spec's simmed goal, scaled by one shared stat.
 - 2026-12-12: the goals copied from WoWSims presets had left out weapon DPS, haste, school damage, spell penetration,
   ranged attack power and feral skill as "not on Forever items". Wrong for most: 1,837 weapons carry DPS, about 200
   items carry each school's damage, and the addon weighs them all. Melee and hunter goals ranked weapons by their

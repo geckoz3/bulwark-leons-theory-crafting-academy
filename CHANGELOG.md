@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.92 (2026-12-13)
+- **Forever gear** is a new set on the **Weights** row for every spec of every class: the community's hand-built
+  level 60 weights for Forever gear, the same numbers the other popular Forever gear planners rank with. Pick it to
+  rank your gear, Top 10 and the BiS list by them; it sits after the spec's simmed sets.
+  - Feral druids get two: **Forever gear (Cat)** and **Forever gear (Bear)**.
+  - Hit counts to the cap and expertise to 6.5%, as in every set here. Weapon DPS counts for the main hand, off hand
+    and ranged slot; weapon speed isn't weighed.
+  - Relics have no stats, so a Paladin, Shaman or Druid set borrows the relic worth of the spec's simmed set, scaled
+    to Forever gear's numbers.
+  - Stat weights shows each one with its source, and **Copy** makes your own version to edit.
 ## 2.9.91 (2026-12-13)
 - **Crafting costs** on the Professions page's **Skill-Up Helper**, the third part of the profession window.
   - **Totals** across the top: **Total**, **Auction house** (reagents you'd buy from players), **Vendors** (thread,
