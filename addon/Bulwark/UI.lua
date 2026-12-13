@@ -2479,8 +2479,8 @@ local tg = {
   toggle(c3, -224, "Tank numbers in tooltips", function() return cfg().cmp end, function(v) cfg().cmp = v end),
   toggle(c3, -252, "Stats on the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
-  -- (2.9.85) Shift+C opens Leon's Academy on Character (only when Shift+C isn't bound to anything else)
-  toggle(c3, -308, "Shift+C opens Leon's Academy", function() return cfg().shiftC ~= false end, function(v) cfg().shiftC = v; NS.ui.bindKey(true) end),
+  -- (2.9.85) Ctrl+C opens Leon's Academy on Character (only when Ctrl+C isn't bound to anything else)
+  toggle(c3, -308, "Ctrl+C opens Leon's Academy", function() return cfg().ctrlC ~= false end, function(v) cfg().ctrlC = v; NS.ui.bindKey(true) end),
 }
 -- a second Settings card: what the rankings and marks consider
 local c4 = section(CW + 14, "Items", "What gets ranked and marked.", P5)
@@ -2530,7 +2530,7 @@ thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then
 thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
-help:SetText("/lab or Shift+C opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
+help:SetText("/lab or Ctrl+C opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
   showTheme()
   for _, f in ipairs(upd) do f() end
@@ -2925,28 +2925,50 @@ end
 
 -- ---------------------------------------------------------------- public
 local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns"}
--- (2.9.85) Shift+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
--- It opens Leon's Academy on Character, or closes it when Character is already showing. When Shift+C is bound to
+-- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
+-- It opens Leon's Academy on Character, or closes it when Character is already showing. When Ctrl+C is bound to
 -- something else in your key bindings, it's left alone.
 local keyBtn = CreateFrame("Button", "LeonsAcademyToggleButton", UIParent)
+-- (2.9.86) a key binding clicks on key down or key up (the game's "ActionButtonUseKeyDown"): take both, once a press
+keyBtn:RegisterForClicks("AnyUp", "AnyDown")
+local keyLast
 keyBtn:SetScript("OnClick", function()
+  local t = GetTime and GetTime() or 0
+  if keyLast and t - keyLast < 0.3 and t >= keyLast then return end
+  keyLast = t
   if win:IsShown() and current == "char" then win:Hide() else win:Show(); showPage("char") end
 end)
 local keyOwner = CreateFrame("Frame")
-keyOwner:SetScript("OnEvent", function(self) self:UnregisterEvent("PLAYER_REGEN_ENABLED"); if self.pending then self.pending = nil; NS.ui.bindKey() end end)
+-- bind again when the game loads your key bindings (after login), never in combat; our own binding fires this too
+pcall(keyOwner.RegisterEvent, keyOwner, "UPDATE_BINDINGS")
+keyOwner:SetScript("OnEvent", function(self, e)
+  if e == "PLAYER_REGEN_ENABLED" then
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED"); if self.pending then self.pending = nil; NS.ui.bindKey() end
+  elseif e == "UPDATE_BINDINGS" and not self.busy then
+    self.busy = true; pcall(NS.ui.bindKey); self.busy = nil
+  end
+end)
 NS.ui = {
   bindKey = function(loud)
     if InCombatLockdown and InCombatLockdown() then keyOwner.pending = true; pcall(keyOwner.RegisterEvent, keyOwner, "PLAYER_REGEN_ENABLED"); return end
     if ClearOverrideBindings then pcall(ClearOverrideBindings, keyOwner) end
     NS.ui.keyOn, NS.ui.keyTaken = false, nil
-    if cfg().shiftC == false or not SetOverrideBindingClick then return end
-    local cur = GetBindingAction and GetBindingAction("SHIFT-C") or ""
+    if cfg().ctrlC == false or not SetOverrideBindingClick then return end
+    local cur = GetBindingAction and GetBindingAction("CTRL-C") or ""
     if cur ~= nil and cur ~= "" then
       NS.ui.keyTaken = cur
-      if loud then NS.say("Shift+C is already bound to " .. cur .. " in your key bindings, so Leon's Academy left it alone. /lab still opens it.") end
+      if loud then NS.say("Ctrl+C is already bound to " .. cur .. " in your key bindings, so Leon's Academy left it alone. /lab still opens it.") end
       return
     end
-    NS.ui.keyOn = pcall(SetOverrideBindingClick, keyOwner, false, "SHIFT-C", "LeonsAcademyToggleButton")
+    keyOwner.busy = true
+    NS.ui.keyOn = pcall(SetOverrideBindingClick, keyOwner, true, "CTRL-C", "LeonsAcademyToggleButton")
+    keyOwner.busy = nil
+  end,
+  -- what Ctrl+C does now, with overrides: "CLICK LeonsAcademyToggleButton:LeftButton" when it's ours
+  keyState = function()
+    local now = GetBindingAction and GetBindingAction("CTRL-C", true) or "?"
+    local saved = GetBindingAction and GetBindingAction("CTRL-C") or "?"
+    return now, saved, NS.ui.keyOn, NS.ui.keyTaken
   end,
   keyButton = keyBtn,
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
