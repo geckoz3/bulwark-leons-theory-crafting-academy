@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.78 (2026-12-12)
+- **Dungeon tracker.** In a dungeon or raid, a small window (drag to move) shows:
+  - the run's clock, which starts at your first fight;
+  - each boss as it dies, with its time, then the bosses still up (with Dire Maul and Stratholme, the wing shows at
+    the first kill);
+  - the gold you looted, your loot's vendor value, XP, deaths and how many instances you entered this hour.
+  A run goes on if you die and run back (or come back within the hour). It ends when the game says the instance was
+  reset, when you go into another one, or with **End run**. The x hides the window until you leave; `/lab tracker`
+  shows it again.
+- **Dungeon runs page** under Tools (`/lab history`): this run, each dungeon's number of runs with its best and average
+  time, and every run, newest first. Click a run for its kills with their times and your loot. **Tracker: on/off**
+  turns the window off.
 ## 2.9.77 (2026-12-12)
 - **Gold tracker.** A new **Gold** page under Tools (`/lab gold`). It shows:
   - your gold, this realm's and every character's together;

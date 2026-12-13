@@ -2397,6 +2397,12 @@ if NS.makeGoldPage then
   local okG, eG = pcall(NS.makeGoldPage, kit, pgo, MW, MH)
   if not okG and NS.report then NS.report("gold page", eG) end
 end
+-- (2.9.78) Dungeon runs: the run tracker's history and each dungeon's best and average (Dungeons.lua)
+if NS.makeRunsPage then
+  local pdr = addPage("druns", "Dungeon runs", "Interface\\Icons\\INV_Misc_PocketWatch_01")
+  local okR, eR = pcall(NS.makeRunsPage, kit, pdr, MW, MH)
+  if not okR and NS.report then NS.report("dungeon runs page", eR) end
+end
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
 -- (2.9.70) the Gear page under Settings is gone from the sidebar: Character's Equip theory and What I wear do its
 -- jobs. Its frame stays hidden so /lab set (My sets) keeps working; /lab gear opens Character.
@@ -2916,7 +2922,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "gearsets", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns"}
 NS.ui = {
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,

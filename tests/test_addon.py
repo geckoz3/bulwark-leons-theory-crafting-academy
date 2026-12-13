@@ -3530,6 +3530,57 @@ check("2.9.77 gold: the session counts earned and spent", r[3] == 12650 and r[4]
 check("2.9.77 gold page: your other characters listed; Forget needs two clicks", r[5] >= 1 and r[6] and r[7], str(r))
 check("2.9.77 gold: coins in gold, silver and copper; your own gold kept", "12|cffffd35ag|r 34|cffc7c7cfs|r 56|cffeda55fc|r" == r[8] and r[9] == 1008650, str(r))
 
+# 2.9.78 Dungeon runs: entering starts a run, the first fight its clock; encounter and combat-log deaths count as kills
+# (the first picks the wing); loot, gold, deaths; the window shows it; leaving and coming back goes on; a reset ends it
+r = L.execute("""local NS = ...
+local R = NS.runs
+local keep = {IsInInstance, GetInstanceInfo, time, GetMoney, CombatLogGetCurrentEventInfo, GetItemInfo}
+local T, inside, money = 100000, true, 500000
+time = function() return T end
+IsInInstance = function() return inside, inside and "party" or "none" end
+GetInstanceInfo = function() return "Stratholme", "party", 1, "Normal", 5, 0, false, 329 end
+GetMoney = function() return money end
+local cl
+CombatLogGetCurrentEventInfo = function() return unpack(cl) end
+GetItemInfo = function(l) return "x", l, 3, 60, 60, "Armor", "Plate", 1, "", "", 2500 end
+NS.DB().druns = nil; NS.DB().cfg.runTracker = nil; R.hidden = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+ev("PLAYER_ENTERING_WORLD")
+local run = R.cur()
+T = T + 30; ev("PLAYER_REGEN_DISABLED")
+T = T + 300; ev("ENCOUNTER_END", 1, "Baron Rivendare", 1, 5, 1)
+T = T + 60; cl = {0, "UNIT_DIED", false, "", "", 0, 0, "", "Stonespine"}; ev("COMBAT_LOG_EVENT_UNFILTERED")
+cl = {0, "UNIT_DIED", false, "", "", 0, 0, "", "Skeletal Guardian"}; ev("COMBAT_LOG_EVENT_UNFILTERED")
+ev("ENCOUNTER_END", 1, "Baron Rivendare", 1, 5, 1)  -- twice: once
+ev("CHAT_MSG_LOOT", "You receive loot: |cff0070dd|Hitem:13353::::::::60:::::|h[Book of the Dead]|h|r.")
+ev("CHAT_MSG_LOOT", "Troy Lock receives loot: |cff0070dd|Hitem:13353::::::::60:::::|h[Book of the Dead]|h|r.")
+money = money + 5432; ev("PLAYER_MONEY")
+ev("PLAYER_DEAD")
+local win = R.win
+local shown = win and win:IsShown()
+local sub = win and rawget(win.sub, "text") or ""
+local wing = run.wing
+-- out and back in: the same run
+inside = false; T = T + 20; ev("PLAYER_ENTERING_WORLD")
+local hidden = not win:IsShown()
+inside = true; T = T + 60; ev("PLAYER_ENTERING_WORLD")
+local same = R.cur() == run
+-- out, the reset message: into the history
+inside = false; ev("PLAYER_ENTERING_WORLD"); ev("CHAT_MSG_SYSTEM", "Stratholme has been reset.")
+local h = R.store().hist[1]
+local best, avg, cnt = R.stats("Stratholme")
+NS.ui.open("druns")
+local P = NS.ui.page("druns"); P:Refresh()
+local ih = R.instancesThisHour()
+IsInInstance, GetInstanceInfo, time, GetMoney, CombatLogGetCurrentEventInfo, GetItemInfo = unpack(keep)
+return shown, sub, wing, #run.kills, #run.loot, run.money, run.deaths, R.lootValue(run), hidden, same,
+  R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725)""", ns)
+check("2.9.78 dungeon runs: the tracker shows the wing's bosses after the first kill", r[0] and r[1] == "2 / 8 bosses" and r[2] == "Stratholme Dead", str(r))
+check("2.9.78 dungeon runs: kills once each (encounter and boss deaths), your loot only, gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
+check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
+check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
+
 # 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
 r = L.execute("""local NS = ...
 local DB, S = NS.DB(), NS.sim
