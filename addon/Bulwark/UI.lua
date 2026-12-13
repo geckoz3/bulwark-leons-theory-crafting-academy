@@ -280,12 +280,15 @@ local function showPage(key)
   current = key
   for k, p in pairs(pages) do p:SetShown(k == key) end
   for k, b in pairs(navs) do
-    local on = k == key
+    local on = k == key or (k == "sets" and NS.SETPAGE and NS.SETPAGE[key] ~= nil)
     b.mark:SetShown(on); b.sel:SetShown(on)
     local c = on and C.gold or C.text
     b.t:SetTextColor(c[1], c[2], c[3])
   end
   NS.DB().cfg.tab = key
+  -- (2.9.88) the Sets tabs: over every set page; the last one picked is where Sets opens
+  if NS.setStrip then NS.setStrip(key) end
+  if NS.SETPAGE and NS.SETPAGE[key] then NS.DB().cfg.setsTab = key end
   if pages[key] and pages[key].Refresh then pages[key]:Refresh() end
   if key ~= "talents" and NS.talentsPage and NS.talentsPage.drawSide then NS.talentsPage.drawSide() end
 end
@@ -307,8 +310,20 @@ NS.__navHeaders = function()
   return out
 end
 NS.pageList = {}
-local function addPage(key, name, icon)
-  table.insert(NS.pageList, {key, name, icon})
+-- (2.9.88) the sidebar's entries by key, so its order can be set once everything is built (navOrder at the end)
+local navEntry = {}
+local STRIPH = 36
+local function addPage(key, name, icon, opts)
+  opts = opts or {}
+  table.insert(NS.pageList, {key, name, icon, opts.hidden and true or nil})
+  if opts.hidden then
+    local p = CreateFrame("Frame", nil, win)
+    p:SetPoint("TOPLEFT", MX, MY - (opts.strip and STRIPH or 0))
+    p:SetSize(MW, MH - (opts.strip and STRIPH or 0))
+    p:Hide()
+    pages[key] = p
+    return p, MH - (opts.strip and STRIPH or 0)
+  end
   local b = CreateFrame("Button", nil, navC)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
@@ -324,6 +339,7 @@ local function addPage(key, name, icon)
   b.t:SetText(name)
   b:SetScript("OnClick", function() showPage(key) end)
   navs[key] = b
+  navEntry[key] = navOrder[#navOrder]
   local p = CreateFrame("Frame", nil, win)
   p:SetPoint("TOPLEFT", MX, MY)
   p:SetSize(MW, MH)
@@ -332,11 +348,12 @@ local function addPage(key, name, icon)
   return p
 end
 
-local function addSub()
+local function addSub(key)
   local f = CreateFrame("Frame", nil, navC)
   f:SetSize(SBW - 1, 1)
   f.h = 0
   table.insert(navOrder, {"sub", f})
+  if key then navEntry[key] = navOrder[#navOrder] end
   return f
 end
 -- sidebar summary: now and with your plan, for your goal (Defense, hit or healing)
@@ -491,6 +508,12 @@ do
   HB.name:SetScript("OnClick", function(_, btn) HB.step(btn == "RightButton" and -1 or 1) end)
   HB.name:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   HB.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
+  -- (2.9.88) Settings: a cog right of Reload UI (Settings left the sidebar)
+  HB.cog = button(head, "", 24, 22); HB.cog:SetPoint("LEFT", HB.reload, "RIGHT", 4, 0)
+  HB.cog.ic = HB.cog:CreateTexture(nil, "ARTWORK"); HB.cog.ic:SetSize(16, 16); HB.cog.ic:SetPoint("CENTER")
+  HB.cog.ic:SetTexture("Interface\\Icons\\INV_Misc_Gear_01"); HB.cog.ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  HB.cog:SetScript("OnClick", function() if NS.ui then NS.ui.open("settings") end end)
+  tip(HB.cog, "Settings", function() return "What Leon's Academy shows, ranks and counts. /lab settings opens it too." end)
   tip(HB.prev, "Theme", function() return "The theme before this one. It applies after a reload." end)
   tip(HB.next, "Theme", function() return "The next theme. It applies after a reload." end)
   tip(HB.name, "Theme", function() return "Click for the next theme, right-click for the one before. Class colours, or a theme from Forever's world. It applies after a reload." end)
@@ -499,7 +522,6 @@ do
 end
 
 -- ---------------------------------------------------------------- Character
-navHeader("Theory Crafter")
 local P1 = addPage("char", "Character", "Interface\\Icons\\INV_Helmet_03")
 -- (2.9.33) Profiles, right under Character (GearSets.lua builds it): your character's profiles and the other classes
 if NS.makeProfilesPage then
@@ -2195,7 +2217,7 @@ NS.wearStats = function() return projected(NS.liveStats(), "wear") end
 do
   local pt = addPage("talents", "Talents", "Interface\\Icons\\Ability_Marksmanship")
   -- Talents' sub-entries: your specs (all of them on the Talents page, the picked one elsewhere)
-  local tsub = addSub()
+  local tsub = addSub("talentsSub")
   -- the arrow on Talents opens and closes its sub-menu of specs (open by default; Talents.lua's drawSide)
   local fold = CreateFrame("Button", nil, navs.talents)
   fold:SetSize(30, 34); fold:SetPoint("RIGHT", -4, 0)
@@ -2337,7 +2359,6 @@ function P3:Refresh()
 end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
-navHeader("Bulwark")
 -- Item database (ItemDB.lua builds it; a new file needs a full restart): every item, searchable and filtered
 if NS.makeItemDBPage then
   local pi = addPage("itemdb", "Item database", "Interface\\Icons\\INV_Misc_Book_09")
@@ -2350,26 +2371,35 @@ end
 
 -- ---------------------------------------------------------------- Tiered sets (DungeonSets.lua builds it; a new file needs a full restart)
 -- (2.9.18: Tier 0 and 0.5 are "Tiered sets"; the page once called Other dungeon sets is "Dungeon sets")
+-- (2.9.88) the seven set lists are one sidebar entry, Sets, with a row of tabs over them
+NS.SETPAGE = {}
+NS.SETORDER = {}
+local function setPage(key, name, short)
+  local p, h = addPage(key, name, nil, {hidden = true, strip = true})
+  NS.SETPAGE[key] = short
+  table.insert(NS.SETORDER, key)
+  return p, h
+end
 if NS.makeDungeonSetsPage then
-  local pd = addPage("dsets", "Tiered sets", "Interface\\Icons\\INV_Shoulder_10")
-  NS.makeDungeonSetsPage(kit, pd, MW, MH)
+  local pd, h = setPage("dsets", "Tiered sets", "Tiered")
+  NS.makeDungeonSetsPage(kit, pd, MW, h)
 end
 if NS.makeChainPage then
-  local pc = addPage("chain", "Pre-Raid .5", "Interface\\Icons\\INV_Misc_Note_06")
-  NS.makeChainPage(kit, pc, MW, MH)
+  local pc, h = setPage("chain", "Pre-Raid .5", "Pre-Raid .5")
+  NS.makeChainPage(kit, pc, MW, h)
 end
 if NS.makeOtherSetsPage then
-  local po = addPage("osets", "Dungeon sets", "Interface\\Icons\\INV_Chest_Plate03")
-  NS.makeOtherSetsPage(kit, po, MW, MH)
+  local po, h = setPage("osets", "Dungeon sets", "Dungeon")
+  NS.makeOtherSetsPage(kit, po, MW, h)
 end
 -- (2.9.49) raid (2.9.51), PvP, crafted and world sets, after Dungeon sets (DungeonSets.lua builds them)
 if NS.makeKindSetsPage then
-  for _, k in ipairs({{"raidsets", "raid", "Raid sets", "Interface\\Icons\\INV_Helmet_29"},
-      {"pvpsets", "pvp", "PvP sets", "Interface\\Icons\\INV_Jewelry_TrinketPVP_02"},
-      {"craftsets", "craft", "Crafted sets", "Interface\\Icons\\Trade_BlackSmithing"},
-      {"worldsets", "world", "World sets", "Interface\\Icons\\INV_Misc_Map_01"}}) do
-    local pk = addPage(k[1], k[3], k[4])
-    NS.makeKindSetsPage(kit, pk, MW, MH, k[2])
+  for _, k in ipairs({{"raidsets", "raid", "Raid sets", "Interface\\Icons\\INV_Helmet_29", "Raid"},
+      {"pvpsets", "pvp", "PvP sets", "Interface\\Icons\\INV_Jewelry_TrinketPVP_02", "PvP"},
+      {"craftsets", "craft", "Crafted sets", "Interface\\Icons\\Trade_BlackSmithing", "Crafted"},
+      {"worldsets", "world", "World sets", "Interface\\Icons\\INV_Misc_Map_01", "World"}}) do
+    local pk, h = setPage(k[1], k[3], k[5])
+    NS.makeKindSetsPage(kit, pk, MW, h, k[2])
   end
 end
 -- Raids (Raids.lua builds it; a new file needs a full restart)
@@ -2379,7 +2409,6 @@ if NS.makeRaidsPage then
 end
 
 -- ---------------------------------------------------------------- Gear & settings
-navHeader("Tools")
 -- WoWSims data: the raw sim numbers and the math to each goal's weights (Sheet.lua's TAB.raw)
 do
   local pr = addPage("sims", "WoWSims data", "Interface\\Icons\\INV_Misc_Note_01")
@@ -2401,11 +2430,81 @@ if NS.makeRunsPage then
   local okR, eR = pcall(NS.makeRunsPage, kit, pdr, MW, MH)
   if not okR and NS.report then NS.report("dungeon runs page", eR) end
 end
-local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
+local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01", {hidden = true})
 -- (2.9.70) the Gear page under Settings is gone from the sidebar: Character's Equip theory and Gear set links do its
 -- jobs. Its frame stays hidden so /lab set (My sets) keeps working; /lab gear opens Character.
 local P4 = CreateFrame("Frame", nil, win)
 P4:SetPoint("TOPLEFT", MX, MY); P4:SetSize(MW, MH); P4:Hide()
+-- (2.9.88) Sets: a sidebar entry that opens the set page you used last, and the tabs over every set page
+do
+  local b = CreateFrame("Button", nil, navC)
+  b:SetSize(SBW - 1, 34)
+  b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
+  b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3); b.mark:Hide()
+  local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+  b.icon = itemIcon(b, 24); b.icon:SetPoint("LEFT", 16, 0); b.icon:SetItem("Interface\\Icons\\INV_Shoulder_10", 0); b.icon:EnableMouse(false)
+  b.t = text(b, 13, C.text); b.t:SetPoint("LEFT", b.icon, "RIGHT", 10, 0); b.t:SetText("Sets")
+  b:SetScript("OnClick", function()
+    local k = NS.DB().cfg.setsTab
+    if not (k and pages[k]) then k = NS.SETORDER[1] end
+    if k then showPage(k) end
+  end)
+  navs.sets = b
+  navEntry.sets = {"page", b}
+  local strip = CreateFrame("Frame", nil, win)
+  strip:SetPoint("TOPLEFT", MX, MY); strip:SetSize(MW, STRIPH - 6); strip:Hide()
+  strip.bg = tex(strip, "BACKGROUND", C.card); strip.bg:SetAllPoints()
+  border(strip, C.line, 0.22)
+  strip.tabs = {}
+  local x = 8
+  for _, key in ipairs(NS.SETORDER) do
+    local name = NS.SETPAGE[key]
+    local tb = button(strip, name, math.max(64, #name * 7 + 20), 22)
+    tb.t:SetFont(FONT, 11, "")
+    tb:SetPoint("LEFT", x, 0); x = x + tb:GetWidth() + 4
+    tb:SetScript("OnClick", function() showPage(key) end)
+    tb.key = key
+    table.insert(strip.tabs, tb)
+  end
+  NS.setStrip = function(key)
+    local on = NS.SETPAGE[key] ~= nil
+    strip:SetShown(on)
+    for _, tb in ipairs(strip.tabs) do tb:SetOn(tb.key == key) end
+  end
+  NS.__setStrip = strip
+end
+-- (2.9.88) the sidebar, top down: My Character, Simulate, Bulwark, Tools (Settings is the cog in the header)
+do
+  local order = {
+    {"My Character", {"char", "talents", "talentsSub", "enchanting", "weights"}},
+    {"Simulate", {"simclasses", "profiles"}},
+    {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets"}},
+    {"Tools", {"druns", "gold", "sims"}},
+  }
+  local placed, list = {}, {}
+  for _, grp in ipairs(order) do
+    navHeader(grp[1])
+    table.insert(list, navOrder[#navOrder])
+    for _, k in ipairs(grp[2]) do
+      local e = navEntry[k]
+      if e then table.insert(list, e); placed[e] = true end
+    end
+  end
+  -- anything built but not named above goes at the end of Tools, so nothing is lost
+  for _, e in ipairs(navOrder) do
+    if e[1] ~= "header" and not placed[e] then local seen = false; for _, x in ipairs(list) do if x == e then seen = true end end; if not seen then table.insert(list, e) end end
+  end
+  for i = #navOrder, 1, -1 do navOrder[i] = nil end
+  for i, e in ipairs(list) do navOrder[i] = e end
+end
+NS.navList = function()
+  local out = {}
+  for _, e in ipairs(navOrder) do
+    if e[1] == "header" then table.insert(out, "# " .. (e[2]:GetText() or ""))
+    elseif e[1] == "page" then table.insert(out, e[2].t:GetText() or "") end
+  end
+  return out
+end
 navLayout()
 -- the subtitle names the sidebar's headers, in their order
 sub:SetText(NS.brandSub())

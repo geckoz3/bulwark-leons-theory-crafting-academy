@@ -8,7 +8,8 @@ NS = NS or {}
 -- {area, note, {{name, what it does}, ...}}
 NS.GUIDE = {
   {"The window", "Open and close it with /lab or the minimap button.", {
-    {"Sidebar", "Three groups: Theory Crafter (your character and how you gear it), Bulwark (the dungeon and raid pages) and Tools. It scrolls with the mouse wheel past the window."},
+    {"Sidebar", "My Character, Simulate, Bulwark (loot, dungeons, raids, Sets) and Tools. Settings is the cog by Reload UI."},
+    {"Sets", "One entry for all seven set lists, with tabs: Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted, World."},
     {"Search", "The box beside the title finds items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to link it in chat."},
     {"Theme", "Right of the search: < and > (or click the name) step through the themes. It applies after a reload."},
     {"Reload UI", "Beside the theme. Reloads the interface; it reads Reload to apply once you pick a new theme."},
