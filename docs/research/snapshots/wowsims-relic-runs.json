@@ -4,7 +4,7 @@
  "wowsims": "775eed4",
  "iterations": 10000,
  "seed": 1,
- "math": "points = the change / the goal's unit weight from the same setup (Prot: TPS / Spell Damage + TMI / Stamina; EHP: TMI / Stamina; Dungeon: DPS / Spell Damage; the rest DPS / their unit). A loss counts as 0.",
+ "math": "points = the change / the goal's unit weight from the same setup (Prot: TPS / Spell Damage + TMI / Stamina; EHP: TMI / Stamina; Dungeon: DPS / Spell Damage; the rest DPS / their unit). A loss counts as 0. Cat: DPS / Attack Power. Bear: TPS / Attack Power (its TMI changes are inside the noise and an idol that only changes rage use can't raise damage taken, so they count as 0). Hybrid: the mean of Cat and Bear.",
  "runs": {
   "paladin/protection": {
    "setup": "defaults.siml",
@@ -479,6 +479,195 @@
    },
    "units": {
     "DPS per AttackPower": 0.2049632353898445
+   }
+  },
+  "druid/feralcat": {
+   "setup": "tools/labsw/feral_cat.siml",
+   "base": {
+    "dps": 924.95,
+    "tps": 682.22,
+    "tmi": 0
+   },
+   "change": {
+    "220606": {
+     "dps": 17.82,
+     "tps": 12.583,
+     "tmi": 0
+    },
+    "22397": {
+     "dps": 5.569,
+     "tps": 3.843,
+     "tmi": 0
+    },
+    "22398": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22399": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23004": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23197": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23198": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272427": {
+     "dps": 6.325,
+     "tps": 5.664,
+     "tmi": 0
+    },
+    "272428": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272429": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272430": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "278460": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279250": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279251": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    }
+   },
+   "unit": {
+    "dps": {
+     "StatAttackPower": 0.2616,
+     "StatStrength": 0.6277
+    },
+    "tps": {
+     "StatAttackPower": 0.1859,
+     "StatStrength": 0.4461
+    }
+   }
+  },
+  "druid/feralbear": {
+   "setup": "tools/labsw/feral_bear.siml",
+   "base": {
+    "dps": 381.29,
+    "tps": 1334.76,
+    "tmi": 24.98
+   },
+   "change": {
+    "220606": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "22397": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "22398": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "22399": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23004": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23197": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23198": {
+     "dps": 0.104,
+     "tps": 0.302,
+     "tmi": 0.032
+    },
+    "272427": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "272428": {
+     "dps": 0.114,
+     "tps": 0.47,
+     "tmi": 0.037
+    },
+    "272429": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "272430": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "278460": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "279250": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "279251": {
+     "dps": 0.391,
+     "tps": 3.745,
+     "tmi": 0.161
+    }
+   },
+   "unit": {
+    "dps": {
+     "StatArmor": 0.0019,
+     "StatArmorNoMods": 0.0002,
+     "StatAttackPower": 0.148,
+     "StatStamina": 0.0045
+    },
+    "tps": {
+     "StatArmor": -0.0291,
+     "StatArmorNoMods": -0.0078,
+     "StatAttackPower": 0.4499,
+     "StatStamina": 0.0674
+    },
+    "tmi": {
+     "StatArmor": -0.0124,
+     "StatArmorNoMods": -0.0029,
+     "StatStamina": -0.0833
+    }
    }
   }
  },

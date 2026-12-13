@@ -121,8 +121,29 @@ in `tools/goals.json`; the runs are in `snapshots/wowsims-relic-runs.json`.
 - Balance: Swarming Idol 12.5, Idol of the Moon 4.5, Idol of the Wild Court 2.3.
 - Elemental: Totem of the Storm 29.2, Totem of Thunder 7.0, Totem of Rage 3.0, Burning Totem 1.8. Enhancement:
   Totem of the Maelstrom 37.3, Totem of the Storm 20.8, Totem of Rage 20.6, Burning Totem 14.4, Totem of Elders 6.1.
-- Not simmed (WoWSims has no setup for them): Holy and Shockadin Paladin, Feral, Restoration. Their relics stay
-  unranked; a healing relic's worth needs a healing sim.
+- Feral (2.9.75, setups `tools/labsw/feral_cat.siml` and `feral_bear.siml`, built from each page's presets.ts
+  defaults, since those pages have no defaults.siml). Cat, DPS / Attack Power: Idol of the Dream 16.7, Howling Idol
+  5.9, Idol of Ferocity 5.2. Bear, TPS / Attack Power: Idol of the Ursine Twins 1.7, Enraged Idol 0.2, Idol of
+  Brutality 0.1 (the last two inside the noise). Bear's TMI moved by under 0.2 either way for every idol: noise, as
+  an idol that only changes rage use can't raise damage taken, so it counts 0. Hybrid: the mean of Cat and Bear.
+- Healers and Shockadin: no healing sim exists, so these are **hand estimates from the effect text** (2.9.75).
+  Method: a cast model per 100 s at full activity, with Classic coefficients (cast time / 3.5; HoTs 0.8): Holy
+  Paladin 33 Flash of Light, 16 Holy Light, 3 Holy Shock; Restoration Druid 15 Healing Touch, 15 Regrowth, 10
+  Rejuvenation, about 6 Swiftmend; Restoration Shaman 30 Lesser Healing Wave, 15 Healing Wave, 6 Chain Heal, 6
+  Riptide. A flat bonus to one spell = bonus x its casts / (healing power gained per 100 s from +1 healing). Mana
+  saved per 100 s / 20 = mana per 5, times the goal's `mp` weight. Time saved = that share of healing, halved (healers
+  run short of mana before time). Crit = the spell's healing share x chance x 0.5. Cleanses: one per 30 s.
+  - Holy: Libram of Light 102, Economy 53, Grace 8, Holy Alacrity 5, Divinity 5 (one Judgement a minute), Truth 4,
+    Infusion 3, Hope 0.
+  - Restoration Druid: Idol of Health 29, Synthesis 22, Swiftness 20 (Swiftmend's extra casts, halved for the
+    Rejuvenation it eats), Rejuvenation 15, Longevity 11.
+  - Restoration Shaman: Totem of Life 70, Urgency 20, Tidal Totem 13, Flowing Water 9, Tides 4, Sustaining 2.
+  - Shockadin: Libram of Infusion 15, close to its 14.9 in the simmed Holy Shock Retribution build.
+  These rank the relics against each other; the sizes are rough. Replace them with sims when WoWSims gets a healer.
+- Ranged slot, checked for every goal (2.9.75): Warrior, Rogue and Hunter goals rank bows, guns, crossbows and thrown
+  weapons from their weapon DPS, Attack Power and stats; caster and priest goals rank wands. No goal but Custom has an
+  empty relic slot. Relics that only work against one creature type (Libram of the Wild Sky, Totem of The Undergrove:
+  Beasts, Undead) sim at 0 against the raid target and stay 0.
 - The Retribution page's own setup uses a simple rotation that the site builds in the browser; these runs give it its
   Default APL (Holy Shock build: the Holy Shock APL), as the simple rotation picks from the talents.
 

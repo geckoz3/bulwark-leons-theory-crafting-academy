@@ -1,0 +1,59 @@
+siml 1
+// Ours (MIT). Copy into WoWSims Forever's ui/specs/druid/feralbear/ to run: the gear and APL paths are relative to it.
+// Built from that page's presets.ts defaults (gear set, adaptive APL, talents, consumables, buffs).
+spec feral_bear_druid
+talents "-50230332123110125511-055"
+use "gear_sets/bear.gear.siml"
+use "apls/adaptive.apl.siml"
+
+settings:
+  race tauren
+  profession1 engineering
+  profession2 blacksmithing
+  reaction_time 150ms 350ms
+  in_front_of_target
+  distance_from_target 25
+  healing_model(hps=985,
+      cadence_seconds=0.3,
+      cadence_variation=0.64,
+      absorb_frac=0.015,
+      burst_window=6,
+      inspiration_uptime=0.25)
+  tanks player1
+
+consumables:
+  flask flask_of_natural_aggression
+  food swiftstrike_steak
+  elixir elixir_of_the_mongoose
+  extra juju_might, juju_power
+  defensive_pot greater_stoneshield_potion
+
+buffs:
+  greater_blessing_of_kings
+  greater_blessing_of_might 1
+  thorns
+
+party_buffs: devotion_aura, mana_spring_totem, retribution_aura
+
+raid_buffs:
+  arcane_intellect, prayer_of_spirit, mark_of_the_wild, power_word_fortitude, shadow_protection, windfury_totem
+  strength_of_earth_totem 1
+  grace_of_air_totem 1
+  battle_shout 1
+
+debuffs: judgement_of_light, judgement_of_wisdom
+
+encounter:
+  duration 180
+  duration_variation 5
+  execute_proportion_20 0.2
+  execute_proportion_35 0.35
+  targets(id=31146,
+      name="Raid Target",
+      level=63,
+      stats(attack_power=320, block_value=54, armor=3731, health=1428900),
+      min_base_damage=7640,
+      damage_spread=0.5,
+      swing_speed=2,
+      parry_haste,
+      can_crush)
