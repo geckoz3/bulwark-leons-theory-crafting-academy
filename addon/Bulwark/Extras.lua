@@ -334,12 +334,13 @@ local function sgn(v, pct, dec)
   local s = dec and string.format("%.2f", math.abs(v)) or tostring(math.floor(math.abs(v) + 0.5))
   return (v > 0 and (V_GREEN .. "+") or (V_RED .. "-")) .. s .. (pct and "%" or "") .. "|r"
 end
-function X.wearList(tt, it, olds, cmp, head)
+-- the list's rows: {coloured label, value text, plain label}
+function X.wearRows(it, olds, cmp)
   local rows, covered = {}, {}
   local function row(label, v, note, keys, key)
     if not v then return end
     local hex = (key and X.STATHEX[key]) or X.ROWHEX[label] or "|cffd9d9d9"
-    table.insert(rows, {hex .. label .. "|r", v .. (note and (V_GREY .. "  " .. note .. "|r") or "")})
+    table.insert(rows, {hex .. label .. "|r", v .. (note and (V_GREY .. "  " .. note .. "|r") or ""), label})
     for _, k in ipairs(keys or {}) do covered[k] = true end
   end
   local used = false
@@ -364,7 +365,25 @@ function X.wearList(tt, it, olds, cmp, head)
   for _, c in ipairs(ch) do
     if not covered[c[1]] then row(c[2], sgn(c[3], X.PCTSTAT[c[1]], X.PCTSTAT[c[1]] and true or false), nil, nil, c[1]) end
   end
+  return rows, used
+end
+-- (2.9.76) two = {{olds, cmp, name}, {olds, cmp, name}}: a ring or trinket, one column for each of the two you have
+function X.wearList(tt, it, olds, cmp, head, two)
   tt:AddLine(" ")
+  if two then
+    local a, usedA = X.wearRows(it, two[1][1], two[1][2])
+    local b, usedB = X.wearRows(it, two[2][1], two[2][2])
+    local order, va, vb, lab = {}, {}, {}, {}
+    for _, r in ipairs(a) do table.insert(order, r[3]); va[r[3]] = r[2]; lab[r[3]] = r[1] end
+    for _, r in ipairs(b) do if not lab[r[3]] then table.insert(order, r[3]); lab[r[3]] = r[1] end; vb[r[3]] = r[2] end
+    local q = function(n) return V_WHITE .. n .. "|r" end
+    tt:AddLine(V_GOLD .. "If you wear it|r" .. V_GREY .. "  in place of " .. q(two[1][3]) .. V_GREY .. "  |  " .. q(two[2][3]) .. "|r", 1, 1, 1, true)
+    if #order == 0 then tt:AddLine(V_GREY .. "  nothing changes|r") end
+    local none = V_GREY .. "0|r"
+    for _, l in ipairs(order) do tt:AddDoubleLine("  " .. lab[l], (va[l] or none) .. V_GREY .. "  |  |r" .. (vb[l] or none), 0.85, 0.85, 0.85) end
+    return usedA or usedB
+  end
+  local rows, used = X.wearRows(it, olds, cmp)
   tt:AddLine(V_GOLD .. "If you wear it|r" .. (head ~= "" and (V_GREY .. "  " .. head .. "|r") or ""), 1, 1, 1, true)
   if #rows == 0 then tt:AddLine(V_GREY .. "  nothing changes|r") end
   for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.85, 0.85, 0.85) end
@@ -486,9 +505,21 @@ function NS.tipVerdict(tt, key, it, cmp)
   end
   -- every change, once: against what you wear with your tank numbers, or against the set it's judged by
   -- (2.9.66) a ring or trinket's list is against the weaker of your two: say which
-  local head = ""
-  if PAIRS[NS.slotType and NS.slotType(it.s) or it.s] and olds[1] and I[olds[1]] then head = "in place of " .. (I[olds[1]].n or olds[1]) end
-  if not same then X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, head) end
+  -- (2.9.76) a ring or trinket with two worn: one column for each, in the order of the "in place of" lines
+  local head, two = "", nil
+  local pr = PAIRS[NS.slotType and NS.slotType(it.s) or it.s]
+  if pr and olds[1] and I[olds[1]] then head = "in place of " .. (I[olds[1]].n or olds[1]) end
+  if pr and gear[pr[1]] and gear[pr[2]] and I[gear[pr[1]]] and I[gear[pr[2]]] then
+    local INV = {finger1 = 11, finger2 = 12, trinket1 = 13, trinket2 = 14}
+    local function cmpFor(slot)
+      if setName or not cmp then return nil end
+      for _, r in ipairs(cmp.all or {}) do if r.slot == INV[slot] then return r end end
+      return cmp.slot == INV[slot] and cmp or nil
+    end
+    two = {}
+    for i, slot in ipairs(pr) do two[i] = {{gear[slot]}, cmpFor(slot), I[gear[slot]].n or gear[slot]} end
+  end
+  if not same then X.cmpUsed = X.wearList(tt, it, olds, (not setName) and cmp or nil, head, two) end
 end
 
 function X.clearMarks() markCache, markSig, X.baseAt = {}, nil, nil end
