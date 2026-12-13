@@ -453,5 +453,21 @@ if os.path.exists(spells_p):
         lines.append(f"[{sid}]=" + lua_exact(s) + ",")
     lines.append("}")
     lines.append("Bulwark_Data.spellList = " + lua_val(json.load(open(os.path.join(HERE, "spells.json")))["classes"]))
+# the Professions page (tools/build_professions.py): every profession, its recipes, their materials and what the
+# gathering professions bring in
+prof_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "professions.json")
+if os.path.exists(prof_p):
+    PJ = json.load(open(prof_p))
+    lines.append("Bulwark_Data.professions = {list = " + lua_val(PJ["professions"]) + ", recipes = {}, mats = {}, gather = "
+                 + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"]) + "}")
+    lines.append("local PR = Bulwark_Data.professions.recipes")
+    for pname, lst in PJ["recipes"].items():
+        lines.append(f"PR[{lua_str(pname)}] = {{")
+        for r in lst:
+            lines.append(lua_val({k: v for k, v in r.items() if v is not None}) + ",")
+        lines.append("}")
+    lines.append("local PM = Bulwark_Data.professions.mats")
+    for mid, m in PJ["mats"].items():
+        lines.append(f"PM[{int(mid)}]={lua_val(m)}")
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

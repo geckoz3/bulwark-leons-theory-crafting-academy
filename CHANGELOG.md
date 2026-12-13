@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.9.89 (2026-12-13)
+- **A Professions page** under My Character (`/lab professions`), the first part of a full profession window.
+  - **Overview**: every profession with your skill and rank, how many of its recipes you know and your favorites.
+    Click one to open it.
+  - **Profession list** on the left: Crafting (Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking,
+    Tailoring), Secondary (Cooking, First Aid, Fishing) and Gathering (Herbalism, Mining, Skinning), with your skill
+    beside each one you have.
+  - **All recipes**: about 1,280 recipes, lowest skill first: what each makes, the skill it needs, where you learn it
+    (trainer, vendor and their price, quest, or the drop and its chance), its reagents with how many you have (green
+    when you have enough), and **Known** (in the game's difficulty colour), **Can learn** or **Needs** a higher skill.
+    **Can make** counts how many you could craft from your bags and bank. Search by recipe, reagent or source; **Show**
+    cycles all, can learn now, known and not known; **Sort** by skill or name.
+  - **Favorites**: click a recipe's star (or right-click the row) to keep it on the Favorites tab.
+  - Gathering professions list what they bring in, with how many recipes use each material and how many you have.
+  - **It learns from the game.** Your skills come from your skill list. Open a profession window and Leon's Academy
+    reads every recipe you know there, with its difficulty and reagents, so recipes new to Forever show up too
+    (marked "learned in game"), and enchants get their reagents.
+  - Coming next as their own updates: Skill-Up Helper, costs and profit, and trainers.
+- The self-check (`/lab selftest`) has a Professions line: the recipe data, your skills and which of the game's
+  profession functions this client has.
 ## 2.9.88 (2026-12-13)
 - **A tidier sidebar**: 21 entries down to 14, in four groups.
   - **My Character**: Character, Talents (with your specs), Enchanting, Stat weights.

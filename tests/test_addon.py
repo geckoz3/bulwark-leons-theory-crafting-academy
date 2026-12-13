@@ -1408,7 +1408,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar: My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
+check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -3941,6 +3941,143 @@ local wl, tl = tostring(rawget(NS.enchantPage.bWear.t, "text")), tostring(rawget
 return opened, wl, tl
 """, ns)
 check("2.9.59 Enchanting: buttons read On you and Planned", r[1] == "On you" and r[2] == "Planned", str(r))
+
+# 2.9.89: Professions: the page, its data, your skills and known recipes read from the game, All recipes, Favorites
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local out = {}
+local n = 0
+for _, list in pairs(PD.recipes) do n = n + #list end
+out.data = #PD.list .. "," .. n
+SlashCmdList.BULWARK("professions")
+out.opened = NS.profPage and NS.profPage.P:IsShown() or false
+local o = NS.profPage
+local nav = 0
+for _ in pairs(o.navB) do nav = nav + 1 end
+out.nav = nav
+out.overview = o.sel == "overview" and tostring(rawget(o.title, "text"))
+-- skills from the skill list
+_G.GetNumSkillLines = function() return 4 end
+local SL = {{"Professions", true}, {"Blacksmithing", false, false, 250, 0, 0, 300}, {"Mining", false, false, 200, 0, 0, 225}, {"Swords", false, false, 300, 0, 0, 300}}
+_G.GetSkillLineInfo = function(i) return unpack(SL[i]) end
+PROF.readSkills()
+local S = PROF.store()
+out.skills = (S.skills.Blacksmithing and S.skills.Blacksmithing.r or 0) .. "," .. (S.skills.Mining and S.skills.Mining.m or 0) .. "," .. tostring(S.skills.Swords)
+out.saved = NS.DB().prof == S
+-- the Blacksmithing window: one recipe the data has, one it doesn't (new in Forever)
+__bank[2840] = 3
+_G.GetTradeSkillLine = function() return "Blacksmithing", 251, 300 end
+_G.GetNumTradeSkills = function() return 3 end
+local TS = {{"Armor", "header"}, {"Copper Bracers", "trivial"}, {"Forever Test Blade", "optimal"}}
+_G.GetTradeSkillInfo = function(i) return TS[i][1], TS[i][2] end
+_G.GetTradeSkillItemLink = function(i) return i == 2 and "|cffffffff|Hitem:2853::::|h[Copper Bracers]|h|r" or "|Hitem:999001|h" end
+_G.GetTradeSkillNumMade = function() return 1, 1 end
+_G.GetTradeSkillNumReagents = function() return 1 end
+_G.GetTradeSkillReagentInfo = function(i, j) return "Copper Bar", nil, 2 end
+_G.GetTradeSkillReagentItemLink = function(i, j) return "|Hitem:2840|h" end
+PROF.ev:GetScript("OnEvent")(PROF.ev, "TRADE_SKILL_SHOW")
+out.scanned = PROF.lastScan
+out.skill2 = S.skills.Blacksmithing.r
+local rows = PROF.recipes("Blacksmithing")
+local known, extra, bracers
+for _, rw in ipairs(rows) do
+  if rw.k then known = (known or 0) + 1 end
+  if rw.extra then extra = rw end
+  if rw.n == "Copper Bracers" then bracers = rw end
+end
+out.known = known
+out.extra = extra and (extra.n .. "," .. PROF.learnText(extra) .. "," .. tostring(extra.i)) or "none"
+out.bracers = bracers and (PROF.status("Blacksmithing", bracers)) .. "," .. tostring(PROF.canMake(bracers)) or "none"
+-- open Blacksmithing: rows drawn, Known in grey for a trivial recipe, Can make from the bank's bars
+o.select("Blacksmithing")
+out.title = tostring(rawget(o.title, "text")) .. "|" .. tostring(rawget(o.sub, "text"))
+local first
+for _, rr in ipairs(o.rows) do if rr:IsShown() and rawget(rr, "rec") and rr.rec.n == "Copper Bracers" then first = rr end end
+out.row = first and (tostring(rawget(first.st, "text")) .. "|" .. tostring(rawget(first.st2, "text")) .. "|" .. tostring(rawget(first.l3, "text"))) or "none"
+out.all = #o.found
+-- Show: can learn now keeps recipes at or under 251 you don't know
+o.show = "learn"; o.draw()
+local bad = 0
+for _, rw in ipairs(o.found) do if rw.k or not rw.sk or rw.sk > 251 then bad = bad + 1 end end
+out.learn = #o.found .. "," .. bad
+o.show = "all"
+o.search("thorium")
+local thor = 0
+for _, rw in ipairs(o.found) do
+  local hay = (rw.n or "") .. PROF.learnText(rw)
+  local rg = PROF.reagents(rw)
+  for j = 1, #rg, 2 do hay = hay .. PROF.matName(rg[j]) end
+  if not hay:lower():find("thorium") then thor = thor + 1 end
+end
+out.search = #o.found .. "," .. thor
+o.search("")
+-- Favorites: empty note, then a star keeps one
+o.tab = "fav"; o.draw()
+out.favEmpty = #o.found .. "|" .. tostring(rawget(o.rows[1].name, "text"))
+o.tab = "all"; o.draw()
+for _, rr in ipairs(o.rows) do if rr:IsShown() and rawget(rr, "rec") and rr.rec.n == "Copper Bracers" then rr.star.scripts.OnClick(rr.star) end end
+o.tab = "fav"; o.draw()
+out.fav = #o.found .. "," .. tostring(o.found[1] and o.found[1].n) .. "," .. tostring(PROF.isFav("Blacksmithing", "i2853"))
+local _, _, favN = PROF.counts("Blacksmithing")
+out.favN = favN
+o.tab = "all"
+-- a gathering profession lists what it brings in
+o.select("Herbalism")
+local herbs = 0
+local head
+for _, rr in ipairs(o.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if t:find("brings in") then head = t elseif rawget(rr, "tip") then herbs = herbs + 1 end
+  end
+end
+out.herbs = herbs .. "," .. #PD.gather.Herbalism .. "," .. tostring(head)
+-- Enchanting on an older client reads its craft window; an enchant matches the data by its spell
+_G.GetCraftDisplaySkillLine = function() return "Enchanting", 120, 150 end
+_G.GetNumCrafts = function() return 1 end
+_G.GetCraftInfo = function() return "Enchant Bracer - Minor Spirit", "", "medium" end
+_G.GetCraftItemLink = function() return "|Henchant:7456|h[Enchant Bracer - Minor Spirit]|h" end
+_G.GetCraftNumReagents = function() return 1 end
+_G.GetCraftReagentInfo = function() return "Strange Dust", nil, 2 end
+_G.GetCraftReagentItemLink = function() return "|Hitem:10940|h" end
+_G.GetTradeSkillLine = function() return nil end
+PROF.scan()
+local ench
+for _, rw in ipairs(PROF.recipes("Enchanting")) do if rw.n == "Enchant Bracer - Minor Spirit" then ench = rw end end
+out.ench = ench and (tostring(ench.k ~= nil) .. "," .. #PROF.reagents(ench) .. "," .. tostring(ench.extra)) or "none"
+-- the Overview counts what you know and your favorites
+o.select("overview")
+local ovBS
+for _, rr in ipairs(o.rows) do if rr:IsShown() and rawget(rr, "rec") and rr.rec.n == "Blacksmithing" then ovBS = rr end end
+out.ov = ovBS and (tostring(rawget(ovBS.st, "text")) .. "|" .. tostring(rawget(ovBS.l2, "text")) .. "|" .. tostring(rawget(ovBS.st2, "text"))) or "none"
+-- a later tab plugs in beside Favorites
+PROF.addTab("test", "Test tab", {draw = function(page, prof) page.noteRow(1, "drawn for " .. prof, 0); page.used = 1; return 30 end})
+o.select("Blacksmithing"); o.tab = "test"; o.draw()
+out.tab = tostring(rawget(o.rows[1].name, "text")) .. "," .. tostring(o.tabB.test and o.tabB.test:IsShown())
+-- every tab button and filter fits in the right card
+local maxX = 0
+for i in ipairs(PROF.tabs) do maxX = math.max(maxX, 16 + (i - 1) * 116 + 112) end
+out.fit = maxX .. "," .. (420 + 120)
+for i, t in ipairs(PROF.tabs) do if t.key == "test" then table.remove(PROF.tabs, i) end end
+o.tab = "all"; o.tabsChanged(); o.draw()
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.9.89 Professions: 12 professions and over 1,000 recipes in the data", r["data"].split(",")[0] == "12" and int(r["data"].split(",")[1]) > 1000, r["data"])
+check("2.9.89 Professions: /lab professions opens the page on the Overview, with every profession in the list", r["opened"] and r["nav"] == 13 and r["overview"] == "Overview", str((r["opened"], r["nav"], r["overview"])))
+check("2.9.89 Professions: skills read from the skill list (weapon skills left out) and saved per character", r["skills"] == "250,225,nil" and r["saved"], str((r["skills"], r["saved"])))
+check("2.9.89 Professions: the profession window's recipes are read and matched; a recipe the data lacks is an extra row", r["scanned"] == 2 and r["known"] == 2 and r["skill2"] == 251 and r["extra"] == "Forever Test Blade,learned in game,999001", str((r["scanned"], r["known"], r["extra"])))
+check("2.9.89 Professions: a known recipe reads Known, and Can make counts your bags and bank", r["bracers"] == "known,1" and "Known" in r["row"] and "Can make 1" in r["row"] and "Copper Bar (3)" in r["row"], str((r["bracers"], r["row"])))
+check("2.9.89 Professions: the page shows your skill, rank and known count", "Blacksmithing|Your skill: 251/300" in r["title"] and "Artisan" in r["title"] and "2 of " in r["title"], r["title"])
+check("2.9.89 Professions: Show can learn now keeps only recipes at your skill you don't know", int(r["learn"].split(",")[0]) > 10 and r["learn"].split(",")[1] == "0", r["learn"])
+check("2.9.89 Professions: search narrows by name, reagent or source", int(r["search"].split(",")[0]) >= 5 and r["search"].split(",")[1] == "0", r["search"])
+check("2.9.89 Professions: Favorites starts empty with a hint, and a star keeps a recipe there", r["favEmpty"].startswith("0|") and "star" in r["favEmpty"] and r["fav"] == "1,Copper Bracers,true" and r["favN"] == 1, str((r["favEmpty"], r["fav"])))
+check("2.9.89 Professions: a gathering profession lists the materials it brings in", r["herbs"].split(",")[0] == r["herbs"].split(",")[1] and int(r["herbs"].split(",")[0]) > 20 and "brings in" in r["herbs"], r["herbs"])
+check("2.9.89 Professions: an enchant read from the craft window matches the data by its spell, with its reagents", r["ench"] == "true,2,nil", r["ench"])
+check("2.9.89 Professions: the Overview shows skill, known count and favorites", "of " in r["ov"] and "250/300" in r["ov"] or "251/300" in r["ov"] and "1 favorite" in r["ov"], r["ov"])
+check("2.9.89 Professions: a later tab plugs in beside Favorites and draws", r["tab"] == "drawn for Blacksmithing,true", r["tab"])
+check("2.9.89 Professions: tabs and filters fit in the card", all(int(x) <= 618 for x in r["fit"].split(",")), r["fit"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

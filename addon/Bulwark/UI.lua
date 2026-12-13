@@ -538,6 +538,11 @@ if NS.makeEnchantPage then
   local pen = addPage("enchanting", "Enchanting", "Interface\\Icons\\Trade_Engraving")
   NS.makeEnchantPage(kit, pen, MW, MH)
 end
+-- (2.9.89) Professions: every profession, its recipes and what you know (Enchanting.lua)
+if NS.makeProfessionsPage then
+  local ppr = addPage("professions", "Professions", "Interface\\Icons\\Trade_BlackSmithing")
+  NS.makeProfessionsPage(kit, ppr, MW, MH)
+end
 local mode = "wear"
 local sel = "head"
 
@@ -2476,7 +2481,7 @@ end
 -- (2.9.88) the sidebar, top down: My Character, Simulate, Bulwark, Tools (Settings is the cog in the header)
 do
   local order = {
-    {"My Character", {"char", "talents", "talentsSub", "enchanting", "weights"}},
+    {"My Character", {"char", "talents", "talentsSub", "enchanting", "professions", "weights"}},
     {"Simulate", {"simclasses", "profiles"}},
     {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets"}},
     {"Tools", {"druns", "gold", "sims"}},
@@ -3023,7 +3028,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns"}
 -- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
 -- It opens Leon's Academy on Character, or closes it when Character is already showing. When Ctrl+C is bound to
 -- something else in your key bindings, it's left alone.
