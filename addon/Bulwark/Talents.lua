@@ -395,8 +395,7 @@ end
 function NS.specSet(e)
   return e and e.tree and NS.linkedSet and NS.linkedSet(e.tree) or nil
 end
--- (2.9.48) a spec's own saved gear (What I wear, or a set's pieces filled in): kept apart from your theory, so a sim
--- or an edit on Character doesn't overwrite it
+-- (2.9.48) a spec's own saved gear, from the old What I wear (removed in 2.9.79): nothing reads it now
 function NS.specKept(id)
   local DB = NS.DB()
   DB.specKept = DB.specKept or {}
@@ -412,8 +411,7 @@ end
 function NS.specShownGear(e)
   local set = NS.specSet(e)
   if set and NS.setKeys then return NS.setKeys(set), set end
-  local kept = NS.specKept(e.id)
-  if kept and next(kept) then return kept, nil, true end
+  -- (2.9.79) What I wear is gone: a spec shows its linked set, else your theory for it
   return NS.specGear(e.id), nil
 end
 function NS.setSpecGear(id, m)
@@ -627,8 +625,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   gc:SetPoint("TOPLEFT", 0, -(TOPH + 8))
   local gl = K.label(gc, "Gear for this spec"); gl:SetPoint("TOPLEFT", 14, -10)
   local gs = K.text(gc, 11, C.text); gs:SetPoint("TOPLEFT", 14, -36); gs:SetWidth(W0 - 28)
-  local bWorn = K.button(gc, "What I wear", 92, 22); bWorn:SetPoint("TOPRIGHT", -12, -8)
-  local bSets = K.button(gc, "Gear set", 76, 22); bSets:SetPoint("RIGHT", bWorn, "LEFT", -4, 0)
+  local bSets = K.button(gc, "Gear set", 76, 22); bSets:SetPoint("TOPRIGHT", -12, -8)
   local bEdit = K.button(gc, "Edit on Character", 124, 22); bEdit:SetPoint("RIGHT", bSets, "LEFT", -4, 0)
   local slots = {}
   for i, s in ipairs(NS.SLOTS) do
@@ -671,7 +668,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     local g, n = {}, 0
     for k, v in pairs((select(1, NS.specShownGear(e)))) do g[k] = v end
     for k, key in pairs(keys) do g[k] = key; n = n + 1 end
-    NS.setSpecKept(e.id, g)
+    NS.setSpecGear(e.id, g)
     NS.say(string.format("%s's gear: %d slot%s from your %s set.%s", e.name, n, n == 1 and "" or "s", set.name,
       unknown > 0 and string.format(" %d item%s aren't in Leon's Academy's item list.", unknown, unknown == 1 and "" or "s") or ""))
     if NS.refreshAll then NS.refreshAll() end
@@ -692,11 +689,6 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
         if NS.refreshAll then NS.refreshAll() end
       else fillFromSet(set) end
     end}) end
-    if not cur and e and NS.specKept(e.id) then table.insert(rows, {label = "My theory (forget saved gear)", fn = function()
-      NS.setSpecKept(e.id, nil)
-      NS.say(e.name .. " shows your theory again.")
-      if NS.refreshAll then NS.refreshAll() end
-    end}) end
     if cur then table.insert(rows, {label = "No set: my own picks", fn = function()
       NS.linkSet(cur.name, false)
       NS.say(e.name .. " no longer follows " .. cur.name .. ": it shows its own planned gear.")
@@ -712,16 +704,6 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     menu:SetHeight(12 + #rows * 24)
     menu:ClearAllPoints(); menu:SetPoint("TOPRIGHT", bSets, "BOTTOMRIGHT", 0, -2)
     menu:Show()
-  end)
-  bWorn:SetScript("OnClick", function()
-    local e = NS.selectedSpec()
-    if not e then return end
-    local m = {}
-    for k, v in pairs(NS.equippedKeys()) do m[k] = v end
-    -- (2.9.48) saved for this spec, apart from your theory: Sim and Character edits leave it alone
-    NS.setSpecKept(e.id, m)
-    NS.say(e.name .. "'s gear is now what you're wearing, saved for this spec (Sim and your theory don't change it).")
-    if NS.refreshAll then NS.refreshAll() end
   end)
   bEdit:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("char") end end)
 
@@ -871,12 +853,11 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   end
 
   local function drawGear(e)
-    local gear, set, kept = NS.specShownGear(e)
+    local gear, set = NS.specShownGear(e)
     gl:SetText(string.upper(set and ("Gear for this spec  ·  your " .. set.name .. " set, as saved (bank pieces count)")
-      or (kept and "Gear for this spec  ·  saved (What I wear)" or "Gear for this spec  ·  your theory")))
+      or "Gear for this spec  ·  your theory"))
     bSets:SetLabel(set and ("Set: " .. set.name) or "Gear set")
     bSets:SetWidth(set and math.min(140, 50 + #set.name * 7) or 76)
-    bWorn:SetShown(not set)
     local R = NS.specReady(e)
     local miss = {}
     for _, m in ipairs(R.missing) do miss[m.key] = true end
@@ -895,7 +876,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     end
     local parts = {}
     if R.total == 0 then
-      gs:SetText(GREY .. "No gear planned yet. Use what you wear, a gear set, or pick items on Character.|r")
+      gs:SetText(GREY .. "No gear planned yet. Link a gear set, or pick items on Character.|r")
     elseif R.ready then
       gs:SetText(GREEN .. "Ready to swap|r" .. GREY .. string.format(": you own all %d pieces%s.|r", R.total, R.goal and (" · " .. R.goal) or ""))
     else

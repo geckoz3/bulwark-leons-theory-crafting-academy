@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.79 (2026-12-12)
+- **What I wear is gone from Talents.** A spec's gear card now shows its linked gear set (the **Gear set** button links
+  one from the game's Equipment Manager, bank pieces included), or else your theory for that spec. The saved
+  "What I wear" copy kept going stale and fought with the linked set, so it's no longer read.
 ## 2.9.78 (2026-12-12)
 - **Dungeon tracker.** In a dungeon or raid, a small window (drag to move) shows:
   - the run's clock, which starts at your first fight;

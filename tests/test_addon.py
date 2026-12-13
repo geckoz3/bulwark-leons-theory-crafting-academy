@@ -3581,34 +3581,29 @@ check("2.9.78 dungeon runs: kills once each (encounter and boss deaths), your lo
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
 
-# 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
+# 2.9.48: What I wear on Talents is saved -> 2.9.79: removed. The spec shows its linked set, else your theory for it,
+# even with gear saved by an older version
 r = L.execute("""local NS = ...
-local DB, S = NS.DB(), NS.sim
-local say = NS.say; NS.say = function() end
-S.stop(); NS.setPlanClass(NS.realClass())
-DB.cfg.setLinks = {Prot = {spec = false}}  -- no set linked to the spec, as in your saved data
-DB.cfg.linkFix253 = true  -- (kept that way: 2.9.53's one-time fix has run)
+local DB = NS.DB()
+NS.setPlanClass(NS.realClass())
+DB.cfg.setLinks = {Prot = {spec = false}}
+DB.cfg.linkFix253 = true
 NS.ui.open("talents")
 local e = NS.selectedSpec()
-local worn = NS.equippedKeys()
-local bWorn
+DB.specKept = {[e.id] = {head = "16727"}}
+local button = false
 for _, f in ipairs(__frames) do
-  local t, sc = rawget(f, "t"), rawget(f, "scripts")
-  if type(t) == "table" and rawget(t, "text") == "What I wear" and sc and sc.OnClick then bWorn = f end
+  local t = rawget(f, "t")
+  if type(t) == "table" and rawget(t, "text") == "What I wear" and f:IsShown() then button = true end
 end
-bWorn.scripts.OnClick(bWorn)
--- Sim on: Best fills your theory
-S.start(true); DB.cfg.simBestOf = nil; NS.refreshAll()
-local gear, set, kept = NS.specShownGear(NS.selectedSpec())
-local same = kept == true
-for k, v in pairs(worn) do if gear[k] ~= v then same = false end end
-local theoryMoved = false
-for k, v in pairs(DB.plan) do if worn[k] ~= v then theoryMoved = true end end
-S.stop(); DB.cfg.setLinks = nil; DB.specKept = nil; NS.say = say
+local gear, set, kept = NS.specShownGear(e)
+local theory = true
+for k, v in pairs(NS.specGear(e.id)) do if gear[k] ~= v then theory = false end end
+DB.cfg.setLinks = nil; DB.specKept = nil
 NS.ui.refresh()
-return same, theoryMoved
+return button, kept == nil and theory
 """, ns)
-check("2.9.48 Talents: What I wear is saved for the spec, and Sim filling Best doesn't overwrite it", r[0] and r[1], str(r))
+check("2.9.79 Talents: no What I wear; a spec shows its theory, older saved gear ignored", not r[0] and r[1], str(r))
 
 # 2.9.49: PvP, Crafted and World sets pages, from the item data's sets
 r = L.execute("""local NS = ...
