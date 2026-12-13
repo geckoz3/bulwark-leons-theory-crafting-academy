@@ -534,7 +534,249 @@ function Live.report()
   local out = {"Leon's Academy accuracy check  " .. (date and date("%Y-%m-%d %H:%M") or ""),
     string.format("%d items match the game, %d differ, %d not in Bulwark's list", a.ok, a.bad, a.missing)}
   for _, l in ipairs(a.lines) do table.insert(out, l) end
+  if Live.learned then
+    local f, n, sc = Live.learned.count()
+    table.insert(out, string.format("Learned from the game: %d item%s scored with the game's numbers, %d new item%s%s", f, f == 1 and "" or "s", n, n == 1 and "" or "s",
+      sc and sc.done and "; the look for new items is done" or (sc and sc.at and (", looking: up to " .. sc.at) or "")))
+    for key, x in pairs(Live.learned.store().fix) do table.insert(out, "  " .. (x.n or key) .. " (" .. key .. "): " .. table.concat(x.k or {}, ", ")) end
+  end
   table.insert(out, "Character sheet vs gear:")
   for _, r in ipairs(a.totals) do table.insert(out, string.format("  %s: sheet %s, items %s", r[1], r[2] and NS.f1(r[2]) or "?", r[3] and NS.f1(r[3]) or "?")) end
   return table.concat(out, "\n"), a
+end
+
+-- ---------------------------------------------------------------- items learned from the game (2.9.84)
+-- Leon's Academy carries every item's stats (Data.lua, from the WoWSims Forever database), so nothing waits on the
+-- server. On top of that it learns from the game, account-wide (BulwarkCheckDB.learn):
+--  * a correction: an item you see (tooltip, worn, bags) whose stats the game gives differently (a hotfix) is scored
+--    with the game's numbers from then on; when Data.lua changes for that item, the correction is dropped;
+--  * a new item: one the game has that Data.lua doesn't is added (name, slot, armor or weapon type, stats), so it
+--    ranks too; a slow background look through Forever's new item numbers finds them without you seeing them.
+-- Settings, Items: "Learn items from the game" (cfg.learn, on unless turned off).
+local L = {seen = {}, queue = {}, wait = {}}
+Live.learned = L
+-- slots, weapon and ranged types in Data.lua's codes (tools/build_items.py: WoWSims')
+local LOC = {INVTYPE_HEAD = "head", INVTYPE_NECK = "neck", INVTYPE_SHOULDER = "shoulder", INVTYPE_CLOAK = "back",
+  INVTYPE_CHEST = "chest", INVTYPE_ROBE = "chest", INVTYPE_WRIST = "wrist", INVTYPE_HAND = "hands", INVTYPE_WAIST = "waist",
+  INVTYPE_LEGS = "legs", INVTYPE_FEET = "feet", INVTYPE_FINGER = "finger", INVTYPE_TRINKET = "trinket",
+  INVTYPE_WEAPONMAINHAND = "mh", INVTYPE_WEAPON = "mh", INVTYPE_2HWEAPON = "mh", INVTYPE_WEAPONOFFHAND = "oh",
+  INVTYPE_SHIELD = "oh", INVTYPE_HOLDABLE = "oh", INVTYPE_RANGED = "relic", INVTYPE_RANGEDRIGHT = "relic",
+  INVTYPE_THROWN = "relic", INVTYPE_RELIC = "relic"}
+local HANDS = {INVTYPE_WEAPONMAINHAND = 1, INVTYPE_WEAPON = 2, INVTYPE_WEAPONOFFHAND = 3, INVTYPE_2HWEAPON = 4, INVTYPE_SHIELD = 3, INVTYPE_HOLDABLE = 3}
+local WSUB = {[0] = 1, [1] = 1, [4] = 4, [5] = 4, [6] = 6, [7] = 9, [8] = 9, [10] = 8, [13] = 3, [15] = 2}
+local RSUB = {[2] = 1, [18] = 2, [3] = 3, [16] = 4, [19] = 5}
+local ASUB_RELIC = {[7] = 7, [8] = 6, [9] = 8}
+-- the stats a correction may change, and how close counts as the same
+local FIX = {"st", "sr", "ag", "in", "sv", "ar", "sp", "hl", "ap", "mp", "df", "dg", "pa", "bl", "hi", "cr", "ex", "bv", "dps", "rdps"}
+local PCT = {dg = true, pa = true, bl = true, hi = true, cr = true, ex = true}
+-- the stats the game's stats call always gives when an item has them: missing there means the item has none
+local SURE = {st = true, sr = true, ag = true, ["in"] = true, sv = true}
+function L.on()
+  local DB = NS.DB and NS.DB()
+  return not DB or DB.cfg.learn ~= false
+end
+function L.store()
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  local s = BulwarkCheckDB.learn
+  if type(s) ~= "table" then s = {fix = {}, new = {}, scan = {}}; BulwarkCheckDB.learn = s end
+  s.fix, s.new, s.scan = s.fix or {}, s.new or {}, s.scan or {}
+  return s
+end
+local function copy(t) local o = {}; for k, v in pairs(t or {}) do o[k] = v end; return o end
+local function same(a, b)
+  for k, v in pairs(a or {}) do if (b or {})[k] ~= v then return false end end
+  for k, v in pairs(b or {}) do if (a or {})[k] ~= v then return false end end
+  return true
+end
+local function bump() NS.learnStamp = (NS.learnStamp or 0) + 1 end
+-- the game's stats for a link, in Data.lua's keys; nil when the game gave nothing readable
+local function gameStats(link)
+  local s = Live.itemStats(link)
+  if not s then return nil end
+  local out, n = {}, 0
+  for k, v in pairs(s) do if k ~= "unknown" and type(v) == "number" then out[k] = v; n = n + 1 end end
+  return n > 0 and out or nil
+end
+-- the class list on an item's tooltip ("Classes: Paladin"), as class tokens
+local function classesOf(link)
+  local names = {}
+  for k, v in pairs(LOCALIZED_CLASS_NAMES_MALE or {}) do names[v:lower()] = k end
+  for k, v in pairs(LOCALIZED_CLASS_NAMES_FEMALE or {}) do names[v:lower()] = k end
+  for _, line in ipairs(tooltipLines(link)) do
+    local list = line:match("^Classes: (.+)$")
+    if list then
+      local out = {}
+      for n in list:gmatch("[^,]+") do local t = names[n:gsub("^%s+", ""):gsub("%s+$", ""):lower()]; if t then table.insert(out, t) end end
+      return #out > 0 and out or nil
+    end
+  end
+end
+-- a correction for an item in Data.lua: the game's numbers where they differ, nil when they agree
+function L.correction(it, game)
+  local st, changed = copy(it.st), {}
+  for _, k in ipairs(FIX) do
+    local g = game[k]
+    local mine = st[k] or 0
+    if k == "ar" then mine = mine + (st.ba or 0) end
+    if g == nil and SURE[k] then g = 0 end
+    if g ~= nil then
+      local tol = PCT[k] and 0.06 or 0.5
+      if math.abs(g - mine) > tol then
+        if k == "ar" then st.ar = g - (st.ba or 0) else st[k] = g end
+        if st[k] == 0 then st[k] = nil end
+        table.insert(changed, k)
+      end
+    end
+  end
+  if #changed == 0 then return nil end
+  return st, changed
+end
+-- learn from one link: a correction, or a new item. Returns "fix", "new" or nil.
+function L.learn(link)
+  if not L.on() or type(link) ~= "string" then return nil end
+  local id = tonumber(link:match("item:(%d+)"))
+  if not id then return nil end
+  local sig = link:match("item:[%-%d:]+") or link
+  if L.seen[sig] then return nil end
+  local I = NS.I
+  local key = tostring(id)
+  local it = I[key]
+  -- a random-suffix item ("of the Bear") is keyed by name: left alone
+  if not it and NS.keyFromLink and NS.keyFromLink(link) then L.seen[sig] = true; return nil end
+  local name, _, q, ilvl, req, _, _, _, loc, _, _, classID, subID = V(GetItemInfo, link)
+  if not name then return nil end -- not loaded yet: try again next time
+  L.seen[sig] = true
+  -- without its enchant: only the item's own numbers
+  local game = gameStats((link:gsub("(item:%d+):%d*", "%1:")))
+  local S = L.store()
+  if it and not it.live then
+    if not game then return nil end
+    local orig = it.st0 or it.st
+    local st, changed = L.correction({st = orig}, game)
+    if not st then
+      if S.fix[key] then S.fix[key] = nil; it.st, it.st0, it.fixed = orig, nil, nil; bump() end
+      return nil
+    end
+    S.fix[key] = {was = copy(orig), st = st, n = name, t = time and time() or 0, k = changed}
+    it.st0, it.st, it.fixed = orig, st, changed
+    bump()
+    return "fix"
+  end
+  -- not in Data.lua: an equippable item of rare quality or better at level 40 and up
+  local s = LOC[loc or ""]
+  if not s or (q or 0) < 2 or (req or 0) < 40 or it then return nil end
+  local rec = {id = id, n = name, q = q, s = s, l = ilvl or 0, r = req, st = game or {}, g = "New",
+    src = "Seen in the game (not in Leon's Academy's item data yet)", live = 1}
+  if classID == 4 and subID and subID >= 1 and subID <= 4 and s ~= "back" and s ~= "neck" and s ~= "finger" and s ~= "trinket" then rec.a = subID end
+  if classID == 4 and subID == 6 then rec.wt, rec.h = 7, 3 end
+  if loc == "INVTYPE_HOLDABLE" then rec.wt, rec.h = 5, 3 end
+  if classID == 2 and WSUB[subID] then rec.wt, rec.h = WSUB[subID], HANDS[loc] end
+  if classID == 2 and RSUB[subID] then rec.rt = RSUB[subID] end
+  if classID == 4 and ASUB_RELIC[subID] then rec.rt = ASUB_RELIC[subID] end
+  if s == "relic" and not rec.rt then return nil end
+  if s == "mh" and not rec.wt then return nil end
+  rec.c = classesOf(link)
+  if (req or 0) < 55 or q < 3 then rec.nr = 1 end
+  S.new[key] = rec
+  I[key] = rec
+  bump()
+  return "new"
+end
+Live.learn = L.learn
+-- at login: put the saved corrections and new items in; a correction Data.lua has caught up with (or changed) goes
+function L.apply()
+  local S, I = L.store(), NS.I
+  local n = 0
+  for key, f in pairs(S.fix) do
+    local it = I[key]
+    if not it or it.live or not same(it.st, f.was) then S.fix[key] = nil
+    else it.st0, it.st, it.fixed = it.st, f.st, f.k; n = n + 1 end
+  end
+  for key, rec in pairs(S.new) do
+    if I[key] and not I[key].live then S.new[key] = nil else I[key] = rec; n = n + 1 end
+  end
+  if n > 0 then bump() end
+  return n
+end
+-- what you wear and carry
+function L.mine()
+  if not L.on() then return end
+  for inv = 1, 19 do local l = V(GetInventoryItemLink, "player", inv); if l then L.learn(l) end end
+  local C = C_Container
+  for bag = 0, 4 do
+    local slots = (C and V(C.GetContainerNumSlots, bag)) or V(GetContainerNumSlots, bag) or 0
+    for slot = 1, slots do
+      local l = (C and V(C.GetContainerItemLink, bag, slot)) or V(GetContainerItemLink, bag, slot)
+      if l then L.learn(l) end
+    end
+  end
+end
+-- the background look: Forever's new item numbers (from 270000 to a little past the highest Data.lua knows), a few
+-- each tick and never in combat; once through for each Data.lua, then only past the highest number found
+function L.range()
+  if not L.hi then
+    local hi = 270000
+    for _, it in pairs(NS.I) do if not it.live and type(it.id) == "number" and it.id > hi and it.id < 400000 then hi = it.id end end
+    L.hi = hi
+  end
+  return 270000, L.hi + 3000, L.hi
+end
+function L.tick()
+  if not L.on() or (InCombatLockdown and InCombatLockdown()) then return end
+  local S = L.store()
+  local lo, top, hi = L.range()
+  local sc = S.scan
+  if sc.data ~= hi then sc.data, sc.at, sc.done = hi, lo, nil end
+  if sc.done then
+    -- later sessions: only past the highest number found
+    if not L.again then L.again = true; sc.at = math.max(lo, (sc.found or hi) + 1); sc.done = nil else return end
+  end
+  local C = C_Item
+  local exists = C and C.DoesItemExistByID
+  for _ = 1, 8 do
+    local id = sc.at or lo
+    if id > math.max(top, (sc.found or 0) + 3000) then sc.done = true; return end
+    sc.at = id + 1
+    if not NS.I[tostring(id)] or NS.I[tostring(id)].live then
+      local ok = true
+      if exists then ok = V(exists, id) end
+      if ok then
+        sc.found = math.max(sc.found or 0, id)
+        local _, link = V(GetItemInfo, id)
+        if link then L.learn(link)
+        elseif C and C.RequestLoadItemDataByID then L.wait[id] = true; pcall(C.RequestLoadItemDataByID, id) end
+      end
+    end
+  end
+end
+function L.received(id, ok)
+  if not L.wait[id] then return end
+  L.wait[id] = nil
+  if ok == false then return end
+  local _, link = V(GetItemInfo, id)
+  if link then L.learn(link) end
+end
+function L.count()
+  local S = L.store()
+  local f, n = 0, 0
+  for _ in pairs(S.fix) do f = f + 1 end
+  for _ in pairs(S.new) do n = n + 1 end
+  return f, n, S.scan
+end
+do
+  local f = CreateFrame("Frame")
+  for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED"}) do pcall(f.RegisterEvent, f, e) end
+  f:SetScript("OnEvent", function(_, e, a1, a2)
+    if e == "ADDON_LOADED" then
+      if a1 == ADDON then pcall(L.apply) end
+    elseif e == "PLAYER_LOGIN" then
+      pcall(L.mine)
+      if C_Timer and C_Timer.NewTicker then L.ticker = C_Timer.NewTicker(0.25, function() pcall(L.tick) end) end
+    elseif e == "GET_ITEM_INFO_RECEIVED" then
+      pcall(L.received, a1, a2)
+    elseif NS.DB and NS.DB() then
+      pcall(L.mine)
+    end
+  end)
+  L.frame = f
 end

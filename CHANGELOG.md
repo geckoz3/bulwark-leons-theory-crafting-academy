@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9.84 (2026-12-12)
+- **Leon's Academy learns items from the game.** It still carries every item's stats, so nothing waits on the server,
+  but now it also checks them against the game:
+  - **Hotfixed items**: when an item you see (a tooltip, what you wear, your bags) has different numbers in the game,
+    it's scored with the game's from then on, and its tooltip says which. When a later version's item data changes
+    for that item, the correction goes.
+  - **New items**: an item the game has and the item data doesn't is added, with its slot, armor or weapon type and
+    stats, and ranks like any other ("Seen in the game" as its source). A slow look through Forever's new item
+    numbers runs in the background, out of combat, so new items turn up without you finding them first.
+  - It's on by default: Settings, Items, **Learn items from the game**. `/lab check` lists what was learned.
 ## 2.9.83 (2026-12-12)
 - **Gear sets is folded into Profiles.** The Gear sets page is gone from the sidebar. Its list, your custom sims (the
   sets made when you change a slot while simming), now sits on **Profiles** under your profiles, with a heading per

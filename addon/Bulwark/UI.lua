@@ -2495,6 +2495,8 @@ local mn = text(c4, 10, C.mute); mn:SetPoint("TOPLEFT", 16, -240); mn:SetWidth(C
 mn:SetText("A star on items in your plan, an arrow on upgrades: in bags, loot rolls and quest rewards.")
 -- (2.9.31) the tooltip's verdict: better or worse for your goal, every stat, your other specs
 table.insert(tg, toggle(c4, -290, "Upgrade % in tooltips", function() return cfg().tipVerdict ~= false end, function(v) cfg().tipVerdict = v end))
+-- (2.9.84) items learned from the game (Live.lua): hotfixed numbers and items the item data doesn't have yet
+table.insert(tg, toggle(c4, -312, "Learn items from the game", function() return cfg().learn ~= false end, function(v) cfg().learn = v end))
 -- the feature guide (Guide.lua): open it, and whether it shows after updates (account-wide, like its own checkbox)
 local gdL = text(c4, 12, C.text); gdL:SetPoint("TOPLEFT", 16, -336); gdL:SetText("Feature guide")
 local gdN = text(c4, 10, C.mute); gdN:SetPoint("TOPLEFT", 16, -354); gdN:SetWidth(CW - 32); gdN:SetWordWrap(true)
