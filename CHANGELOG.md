@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.87 (2026-12-12)
+- **Talents is talents only.** The "Gear for this spec" card (its item row, Not ready line, Edit on Character and
+  Gear set buttons) is gone from the Talents page; the three trees get its room. Gear lives on Character, where the
+  GS row links your Equipment Manager sets. A set already linked to a spec stays linked, and item tooltips still say
+  which of your specs' gear holds an item.
 ## 2.9.86 (2026-12-12)
 - **The key is Ctrl+C now, and it works.** 2.9.85's Shift+C did nothing: the game presses a bound button on key down,
   and the button only listened for key up. It now takes either, once per press, and binds again after the game
