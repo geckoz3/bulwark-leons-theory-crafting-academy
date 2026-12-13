@@ -56,8 +56,10 @@ NS.GUIDE = {
     {"Learning from the game", "Open a profession window and Leon's Academy reads what you know, including recipes new to Forever."},
     {"Skill-Up Helper", "The cheapest route from your skill to a target (75, 150, 225, 300 or your cap): which recipe for each stretch, expected crafts, training and the materials still to get."},
     {"Skill-Up choices", "Pick which patterns count (trainer, vendor, the auction house, drops and quests, only known) and whether your bags and bank count. Recalculate reads your skills again."},
-    {"Skill-Up costs", "Totals for the route: auction house, vendors, patterns, training and what the crafts sell for. Each step shows its cost; each material how many are in your bags and bank."},
+    {"Skill-Up costs", "Route totals: auction house, vendors, patterns, training (prices seen at trainers) and resale. Each step shows its cost; each material your bags and bank count."},
     {"Profit", "Every recipe that makes an item: what it costs to craft, what it sells for and the profit, best first. Sort by profit or margin."},
+    {"Merchant's Favor", "Your Merchant's Favor, camp standing and crates. Open the camp's recipe vendor once and its recipes show with price, standing and skill; plus rewards and how to earn."},
+    {"Trainers", "Each rank, what it needs and where it's trained, the trainers you've visited and their recipes. Open a trainer once and its prices show here and in the Skill-Up Helper."},
     {"Recipe prices", "Hover a recipe for what it costs to craft, what it sells for and the profit."},
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
