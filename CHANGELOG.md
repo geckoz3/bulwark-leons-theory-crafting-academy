@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.74 (2026-12-12)
+- **Librams, idols and totems are ranked.** They have no stats, only an effect, so the relic slot used to stay
+  empty. Each one was now simmed with WoWSims Forever, in the relic slot against an empty one, and its gain counts
+  in your goal's points. Protection: **Libram of Fervor** first (worth about 36 spell damage), then Libram of Law
+  and Steadfast Libram. Retribution: Fervor, then Law (and Libram of Infusion for Holy Shock builds). Balance,
+  Elemental and Enhancement get their idols and totems too. Holy, Feral and Restoration relics aren't simmed yet
+  (WoWSims has no setup for them), so they stay unranked.
 ## 2.9.73 (2026-12-12)
 - **Rank PvP gear.** A new setting under Settings, Items, off by default. On, your faction's PvP gear (honor pieces,
   Forever's Premier sets and the battleground reputation gear) counts in every ranking, BiS list, upgrade mark and

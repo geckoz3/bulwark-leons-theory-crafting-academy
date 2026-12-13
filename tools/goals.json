@@ -60,7 +60,13 @@
       },
       "hit": 4,
       "defAfter": 0.01,
-      "spec": "paladin_protection"
+      "spec": "paladin_protection",
+      "relics": {
+        "23203": 34.17,
+        "272434": 6.92,
+        "272435": 8.74,
+        "279247": 0.03
+      }
     },
     "ehp": {
       "name": "EHP",
@@ -91,7 +97,11 @@
       "spTarget": 188,
       "source": "WoWSims Forever Stat Weights run 2026-12-12 (775eed4; docs/research/snapshots/wowsims-protection-paladin-run.json): TMI column / Stamina. Hit from a second run at 6% hit. Dodge, parry, block, Agility and Defense from a 100,000-iteration run.",
       "spec": "paladin_protection",
-      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]}
+      "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TMI", "Stamina"]]},
+      "relics": {
+        "23203": 0.71,
+        "279247": 2.76
+      }
     },
     "threat": {
       "name": "Prot",
@@ -127,7 +137,13 @@
       "avoidAfter": true,
       "sim": {"run": "wowsims-protection-paladin-run.json", "terms": [["TPS", "Spell Damage"], ["TMI", "Stamina"]]},
       "hitPast": 7.834,
-      "hitPastTo": 16
+      "hitPastTo": 16,
+      "relics": {
+        "23203": 35.82,
+        "272434": 6.3,
+        "272435": 8.2,
+        "279247": 2.76
+      }
     },
     "custom": {
       "name": "440 Defense",
@@ -185,7 +201,11 @@
         "spec": "paladin/retribution",
         "preset": "Unsealed Wrath"
       },
-      "spec": "paladin_retribution"
+      "spec": "paladin_retribution",
+      "relics": {
+        "23203": 48.2,
+        "272435": 20.75
+      }
     },
     "retshock": {
       "name": "DPS (Holy Shock)",
@@ -214,6 +234,11 @@
       "wowsims": {
         "spec": "paladin/retribution",
         "preset": "Holy Shock"
+      },
+      "relics": {
+        "23203": 55.22,
+        "272435": 26.35,
+        "279248": 14.92
       }
     },
     "holy": {
@@ -751,6 +776,12 @@
       "wowsims": {
         "spec": "shaman/elemental",
         "preset": "Default"
+      },
+      "relics": {
+        "22395": 3.0,
+        "228176": 7.0,
+        "23199": 29.2,
+        "272433": 1.77
       }
     },
     "enh": {
@@ -781,6 +812,14 @@
       "wowsims": {
         "spec": "shaman/enhancement",
         "preset": "Pre-BiS"
+      },
+      "relics": {
+        "22395": 20.59,
+        "228176": 3.65,
+        "23199": 20.81,
+        "272432": 37.28,
+        "272433": 14.38,
+        "278963": 6.07
       }
     },
     "boomkin": {
@@ -807,6 +846,11 @@
       "wowsims": {
         "spec": "druid/balance",
         "preset": "Pre-BiS"
+      },
+      "relics": {
+        "23197": 4.45,
+        "272430": 12.54,
+        "278460": 2.34
       }
     },
     "cat": {

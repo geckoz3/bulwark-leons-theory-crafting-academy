@@ -1,0 +1,527 @@
+{
+ "run": "WoWSims Forever plain sims (core.RunRaidSim, tools/labsw -relics), each relic in the relic slot against an empty one, same seed",
+ "date": "2026-12-12",
+ "wowsims": "775eed4",
+ "iterations": 10000,
+ "seed": 1,
+ "math": "points = the change / the goal's unit weight from the same setup (Prot: TPS / Spell Damage + TMI / Stamina; EHP: TMI / Stamina; Dungeon: DPS / Spell Damage; the rest DPS / their unit). A loss counts as 0.",
+ "runs": {
+  "paladin/protection": {
+   "setup": "defaults.siml",
+   "base": {
+    "dps": 515.55,
+    "tps": 1735.07,
+    "tmi": 34.93
+   },
+   "change": {
+    "22400": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "22401": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "22402": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "228175": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23006": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23201": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "23203": {
+     "dps": 9.139,
+     "tps": 34.228,
+     "tmi": -0.09
+    },
+    "272434": {
+     "dps": 1.851,
+     "tps": 6.142,
+     "tmi": 0.073
+    },
+    "272435": {
+     "dps": 2.336,
+     "tps": 7.99,
+     "tmi": 0.0
+    },
+    "272436": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "278278": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    },
+    "279247": {
+     "dps": 0.008,
+     "tps": -0.223,
+     "tmi": -0.349
+    },
+    "279248": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0.0
+    }
+   },
+   "units": {
+    "TPS per Spell Damage": 0.9747464103576596,
+    "TMI per Stamina": -0.1264544039134413,
+    "DPS per Spell Damage": 0.2674453143188786
+   }
+  },
+  "paladin/retribution": {
+   "setup": "defaults.siml + apls/default.apl.siml",
+   "base": {
+    "dps": 961.88,
+    "tps": 788.84,
+    "tmi": 0
+   },
+   "change": {
+    "22400": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22401": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22402": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "228175": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23006": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23201": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23203": {
+     "dps": 9.692,
+     "tps": 7.754,
+     "tmi": 0
+    },
+    "272434": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272435": {
+     "dps": 4.172,
+     "tps": 3.338,
+     "tmi": 0
+    },
+    "272436": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "278278": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279247": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279248": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    }
+   },
+   "units": {
+    "DPS per AttackPower": 0.20107748607699305
+   }
+  },
+  "paladin/retribution (Holy Shock)": {
+   "setup": "builds/holy_shock.siml + apls/holy_shock.apl.siml",
+   "base": {
+    "dps": 930.12,
+    "tps": 764.94,
+    "tmi": 0
+   },
+   "change": {
+    "22400": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22401": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22402": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "228175": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23006": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23201": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23203": {
+     "dps": 9.551,
+     "tps": 7.641,
+     "tmi": 0
+    },
+    "272434": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272435": {
+     "dps": 4.557,
+     "tps": 3.646,
+     "tmi": 0
+    },
+    "272436": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "278278": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279247": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279248": {
+     "dps": 2.582,
+     "tps": 2.065,
+     "tmi": 0
+    }
+   },
+   "units": {
+    "DPS per AttackPower": 0.1729817116072892
+   }
+  },
+  "druid/balance": {
+   "setup": "defaults.siml",
+   "base": {
+    "dps": 871.96,
+    "tps": 890.17,
+    "tmi": 0
+   },
+   "change": {
+    "220606": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22397": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22398": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22399": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23004": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23197": {
+     "dps": 3.414,
+     "tps": 3.414,
+     "tmi": 0
+    },
+    "23198": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272427": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272428": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272429": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272430": {
+     "dps": 9.62,
+     "tps": 9.302,
+     "tmi": 0
+    },
+    "278460": {
+     "dps": 1.792,
+     "tps": 1.714,
+     "tmi": 0
+    },
+    "279250": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279251": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    }
+   },
+   "units": {
+    "DPS per SpellDamage": 0.766943709178786
+   }
+  },
+  "shaman/elemental": {
+   "setup": "defaults.siml",
+   "base": {
+    "dps": 860.37,
+    "tps": 794.14,
+    "tmi": 0
+   },
+   "change": {
+    "22345": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22395": {
+     "dps": 1.881,
+     "tps": 1.881,
+     "tmi": 0
+    },
+    "22396": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "228176": {
+     "dps": 4.385,
+     "tps": 3.833,
+     "tmi": 0
+    },
+    "23005": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23199": {
+     "dps": 18.301,
+     "tps": 16.301,
+     "tmi": 0
+    },
+    "23200": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272431": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272432": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272433": {
+     "dps": 1.112,
+     "tps": 0.719,
+     "tmi": 0
+    },
+    "278440": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "278963": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "279249": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    }
+   },
+   "units": {
+    "DPS per SpellDamage": 0.6268021265034407
+   }
+  },
+  "shaman/enhancement": {
+   "setup": "defaults.siml",
+   "base": {
+    "dps": 1046.95,
+    "tps": 763.39,
+    "tmi": 0
+   },
+   "change": {
+    "22345": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "22395": {
+     "dps": 4.22,
+     "tps": 2.954,
+     "tmi": 0
+    },
+    "22396": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "228176": {
+     "dps": 0.749,
+     "tps": 0.524,
+     "tmi": 0
+    },
+    "23005": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "23199": {
+     "dps": 4.265,
+     "tps": 2.985,
+     "tmi": 0
+    },
+    "23200": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272431": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "272432": {
+     "dps": 7.641,
+     "tps": 5.386,
+     "tmi": 0
+    },
+    "272433": {
+     "dps": 2.947,
+     "tps": 2.076,
+     "tmi": 0
+    },
+    "278440": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    },
+    "278963": {
+     "dps": 1.245,
+     "tps": 0.88,
+     "tmi": 0
+    },
+    "279249": {
+     "dps": 0.0,
+     "tps": 0.0,
+     "tmi": 0
+    }
+   },
+   "units": {
+    "DPS per AttackPower": 0.2049632353898445
+   }
+  }
+ },
+ "names": {
+  "22400": "Libram of Truth",
+  "22401": "Libram of Hope",
+  "22402": "Libram of Grace",
+  "228175": "Libram of Holy Alacrity",
+  "23006": "Libram of Light",
+  "23201": "Libram of Divinity",
+  "23203": "Libram of Fervor",
+  "272434": "Sentinel's Libram",
+  "272435": "Libram of Law",
+  "272436": "Libram of Economy",
+  "278278": "Libram of the Wild Sky",
+  "279247": "Steadfast Libram",
+  "279248": "Libram of Infusion",
+  "220606": "Idol of the Dream",
+  "22397": "Idol of Ferocity",
+  "22398": "Idol of Rejuvenation",
+  "22399": "Idol of Health",
+  "23004": "Idol of Longevity",
+  "23197": "Idol of the Moon",
+  "23198": "Idol of Brutality",
+  "272427": "Howling Idol",
+  "272428": "Enraged Idol",
+  "272429": "Idol of Synthesis",
+  "272430": "Swarming Idol",
+  "278460": "Idol of the Wild Court",
+  "279250": "Idol of Swiftness",
+  "279251": "Idol of the Ursine Twins",
+  "22345": "Totem of Tides",
+  "22395": "Totem of Rage",
+  "22396": "Totem of Life",
+  "228176": "Totem of Thunder",
+  "23005": "Totem of Flowing Water",
+  "23199": "Totem of the Storm",
+  "23200": "Totem of Sustaining",
+  "272431": "Tidal Totem",
+  "272432": "Totem of the Maelstrom",
+  "272433": "Burning Totem",
+  "278440": "Totem of The Undergrove",
+  "278963": "Totem of Elders",
+  "279249": "Totem of Urgency"
+ }
+}

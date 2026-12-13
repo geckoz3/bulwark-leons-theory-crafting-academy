@@ -106,6 +106,26 @@ Geared Forever's, read in the right unit, within about 15%.
 - **Survival spreads** stay wide for dodge, parry, block and haste even at 25,000 iterations; those rows come from a
   100,000-iteration run. Treat them as roughly right.
 
+## Relics: librams, idols and totems (2026-12-12)
+
+They carry no stats, only an effect, so a weight can't rank them. `tools/labsw -relics` sims each one in the relic slot
+against an empty slot on the same seed (10,000 iterations, WoWSims 775eed4) and turns the gain into the goal's
+points with that setup's own unit weight: Prot = TPS / Spell Damage + TMI / Stamina, EHP = TMI / Stamina, Dungeon =
+DPS / Spell Damage, the rest DPS / their unit (Attack Power or Spell Damage). The values sit in each goal's `relics`
+in `tools/goals.json`; the runs are in `snapshots/wowsims-relic-runs.json`.
+
+- Protection: Libram of Fervor 35.8 (its Seal of the Crusader judgement), Libram of Law 8.2, Sentinel's Libram 6.3
+  (PvP), Steadfast Libram 2.8 (its Holy Shield block value lowers TMI).
+- Retribution: Libram of Fervor 48.2 AP, Libram of Law 20.8. Holy Shock build: Fervor 55.2, Law 26.4, Libram of
+  Infusion 14.9.
+- Balance: Swarming Idol 12.5, Idol of the Moon 4.5, Idol of the Wild Court 2.3.
+- Elemental: Totem of the Storm 29.2, Totem of Thunder 7.0, Totem of Rage 3.0, Burning Totem 1.8. Enhancement:
+  Totem of the Maelstrom 37.3, Totem of the Storm 20.8, Totem of Rage 20.6, Burning Totem 14.4, Totem of Elders 6.1.
+- Not simmed (WoWSims has no setup for them): Holy and Shockadin Paladin, Feral, Restoration. Their relics stay
+  unranked; a healing relic's worth needs a healing sim.
+- The Retribution page's own setup uses a simple rotation that the site builds in the browser; these runs give it its
+  Default APL (Holy Shock build: the Holy Shock APL), as the simple rotation picks from the talents.
+
 ## What the Mage and Warlock runs say (2026-12-10, rerun 2026-12-12)
 
 Rerun on master 775eed4 with the same builds, seed and iterations: every Warlock weight came back the same, and the

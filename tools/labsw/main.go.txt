@@ -58,6 +58,8 @@ func main() {
 	ref := flag.String("ref", "StatStrength", "EP reference stat")
 	hitTo := flag.Float64("hit-to", -1, "lower melee hit rating so hit is this % (rating plus talents); -1 keeps the gear")
 	show := flag.Bool("show", false, "print the setup's final stats and stop")
+	aplPath := flag.String("apl", "", "an x.apl.siml to sim with, for setups whose rotation the site builds in the browser (simple)")
+	relics := flag.String("relics", "", "comma list of relic item ids (0 = none): run a plain sim with each in the relic slot and print its averages")
 	flag.Parse()
 	sim.RegisterAll()
 
@@ -80,6 +82,14 @@ func main() {
 			os.Exit(1)
 		}
 		s = f.Settings
+	}
+	if *aplPath != "" {
+		af, err := siml.ReadFile(*aplPath)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		s.Player.Rotation = af.Rotation()
 	}
 	if s.Encounter == nil || len(s.Encounter.Targets) == 0 {
 		s.Encounter = siteEncounter()
@@ -107,6 +117,30 @@ func main() {
 		raid.Parties[0].Players[0] = player
 		fs2 := final(raid, s.Encounter)
 		info["hitPctRun"] = fs2.PseudoStats[proto.PseudoStat_PseudoStatMeleeHitPercent]
+	}
+	if *relics != "" {
+		out := map[string]any{"iterations": *iters, "seed": *seed}
+		for _, rs := range strings.Split(*relics, ",") {
+			var id int32
+			fmt.Sscan(strings.TrimSpace(rs), &id)
+			p := googleProto.Clone(player).(*proto.Player)
+			eq := p.Equipment
+			for len(eq.Items) <= int(proto.ItemSlot_ItemSlotRanged) {
+				eq.Items = append(eq.Items, &proto.ItemSpec{})
+			}
+			eq.Items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: id}
+			_, rr := raidOf(&proto.IndividualSimSettings{Player: p, RaidBuffs: s.RaidBuffs, PartyBuffs: s.PartyBuffs, Debuffs: s.Debuffs, Tanks: s.Tanks, TargetDummies: s.TargetDummies})
+			res := core.RunRaidSim(&proto.RaidSimRequest{Raid: rr, Encounter: s.Encounter, SimOptions: &proto.SimOptions{Iterations: int32(*iters), RandomSeed: *seed}})
+			if res.Error != nil {
+				out[rs] = res.Error.Message
+				continue
+			}
+			m := res.RaidMetrics.Parties[0].Players[0]
+			out[rs] = map[string]float64{"dps": m.Dps.Avg, "tps": m.Threat.Avg, "dtps": m.Dtps.Avg, "tmi": m.Tmi.Avg, "hps": m.Hps.Avg, "dpsStdev": m.Dps.Stdev}
+		}
+		b, _ := json.MarshalIndent(out, "", " ")
+		fmt.Println(string(b))
+		return
 	}
 	var st []proto.Stat
 	for _, n := range strings.Split(*statsArg, ",") {
