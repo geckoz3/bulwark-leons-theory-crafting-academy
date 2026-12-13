@@ -133,6 +133,14 @@ check("2.9.76 ring tooltip: If you wear it has a column for each ring", "If you 
 ringrows = [l for l in lines if "|cffaaaaaa  |  |r" in l]
 check("2.9.76 ring tooltip: each change shows against both rings", len(ringrows) >= 3, " / ".join(ringrows)[:600])
 
+# 2.9.81 an item nothing can get yet (WoWSims' phase data): the tooltip says so, not "raid loot"
+L.execute('NS_rr = nil; TT.n = 0; TT.lines = {}; __tiplink = "|cffa335ee|Hitem:22657::::::::60:::::|h[Amulet of the Dawn]|h|r"')
+L.execute("local NS = ...; NS.DB().cfg.rankRaid = false", ns)
+fn(L.eval("TT"))
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+txt = " ".join(lines)
+check("2.9.81 tooltip: Amulet of the Dawn is not obtainable yet, not raid loot", "Not obtainable in WoW Forever yet" in txt and "Raid loot isn't ranked" not in txt, txt[:500])
+
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
 L.execute("__sets_keep = C_EquipmentSet; C_EquipmentSet = nil")  # against what you wear, with the tank numbers
