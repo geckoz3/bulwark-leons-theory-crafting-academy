@@ -3671,7 +3671,7 @@ check("2.9.84 learn: an item Data.lua doesn't have is added (plate head) and ran
 check("2.9.84 learn: the background look finds an item by number and learns it once loaded", r[9], str(r))
 check("2.9.84 learn: off in Settings, nothing is learned", r[10], str(r))
 
-# 2.9.85 Shift+C opens Leon's Academy on Character (and closes it): an override binding, left off when Shift+C is
+# 2.9.85 Ctrl+C opens Leon's Academy on Character (and closes it): an override binding, left off when Ctrl+C is
 # bound to something else, cleared when turned off, never set in combat
 r = L.execute("""local NS = ...
 local binds, cleared = {}, 0
@@ -3683,31 +3683,35 @@ GetBindingAction = function(k) return action end
 local combat = false
 InCombatLockdown = function() return combat end
 local cfg = NS.DB().cfg
-cfg.shiftC = nil
+cfg.ctrlC = nil
 NS.ui.bindKey()
-local bound = binds["SHIFT-C"] == "LeonsAcademyToggleButton"
+local bound = binds["CTRL-C"] == "LeonsAcademyToggleButton"
 -- the key: opens Character, again closes it
 NS.ui.open("settings"); local w = _G.BulwarkWindow or nil
 local b = NS.ui.keyButton
-b.scripts.OnClick(b)
+local keepT = GetTime; local T = 5000; GetTime = function() return T end
+b.scripts.OnClick(b, "LeftButton", true)
+b.scripts.OnClick(b, "LeftButton", false)  -- the same press's key up: once only
 local opened = NS.ui.shown() and NS.ui.page("char"):IsShown()
-b.scripts.OnClick(b)
+T = T + 1
+b.scripts.OnClick(b, "LeftButton", true)
 local closed = not NS.ui.shown()
+GetTime = keepT
 -- bound to something else: left alone
 action = "TOGGLEPETBOOK"
 NS.ui.bindKey()
-local left = binds["SHIFT-C"] == nil and NS.ui.keyTaken == "TOGGLEPETBOOK"
+local left = binds["CTRL-C"] == nil and NS.ui.keyTaken == "TOGGLEPETBOOK"
 action = ""
 -- off: cleared; in combat: waits
-cfg.shiftC = false; NS.ui.bindKey()
-local off = binds["SHIFT-C"] == nil
-cfg.shiftC = nil; combat = true; NS.ui.bindKey()
-local waited = binds["SHIFT-C"] == nil
+cfg.ctrlC = false; NS.ui.bindKey()
+local off = binds["CTRL-C"] == nil
+cfg.ctrlC = nil; combat = true; NS.ui.bindKey()
+local waited = binds["CTRL-C"] == nil
 combat = false
 SetOverrideBindingClick, ClearOverrideBindings, GetBindingAction, InCombatLockdown = keep[1], keep[2], keep[3], keep[4]
 return bound, opened, closed, left, off, waited""", ns)
-check("2.9.85 Shift+C: bound to Leon's Academy; opens Character, then closes", r[0] and r[1] and r[2], str(r))
-check("2.9.85 Shift+C: left alone when bound to something else; off clears it; waits out combat", r[3] and r[4] and r[5], str(r))
+check("2.9.86 Ctrl+C: bound to Leon's Academy; a press (key down and up) opens Character once, the next closes", r[0] and r[1] and r[2], str(r))
+check("2.9.85 Ctrl+C: left alone when bound to something else; off clears it; waits out combat", r[3] and r[4] and r[5], str(r))
 
 # 2.9.48: What I wear on Talents is saved -> 2.9.79: removed. The spec shows its linked set, else your theory for it,
 # even with gear saved by an older version

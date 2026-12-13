@@ -1685,6 +1685,14 @@ slash = function(msg)
     DB.cfg.prec = tonumber(arg)
     say("Precision set to " .. arg .. "% hit.")
     refreshPanel()
+  elseif cmd == "key" or cmd == "ctrlc" then
+    -- (2.9.86) what Ctrl+C does now
+    if NS.ui and NS.ui.keyState then
+      if InCombatLockdown and not InCombatLockdown() then NS.ui.bindKey(true) end
+      local now2, saved, on, taken = NS.ui.keyState()
+      say(string.format("Ctrl+C: %s.%s", (now2 == "CLICK LeonsAcademyToggleButton:LeftButton") and "opens Leon's Academy" or ("does \"" .. tostring(now2) .. "\"" .. (on and "" or ", not ours")),
+        taken and (" Your key bindings have it as " .. taken .. ", so it's left alone.") or (DB.cfg.ctrlC == false and " Turned off in Settings, General." or "")))
+    end
   elseif cmd == "tracker" then
     -- (2.9.78) the dungeon tracker window: back on, shown again if you hid it here
     if NS.runs then DB.cfg.runTracker = nil; NS.runs.hidden = nil; pcall(NS.runs.draw)

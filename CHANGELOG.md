@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.86 (2026-12-12)
+- **The key is Ctrl+C now, and it works.** 2.9.85's Shift+C did nothing: the game presses a bound button on key down,
+  and the button only listened for key up. It now takes either, once per press, and binds again after the game
+  loads your key bindings. Ctrl+C opens Leon's Academy on Character and closes it again; C is still the game's
+  character screen. Settings, General: **Ctrl+C opens Leon's Academy**. `/lab key` says what Ctrl+C does right now.
 ## 2.9.85 (2026-12-12)
 - **Shift+C opens Leon's Academy** on the Character page, and closes it again. C still opens the game's character
   screen. It's a key of its own that isn't written into your key bindings, it's never set in combat, and if Shift+C

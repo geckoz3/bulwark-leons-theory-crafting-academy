@@ -712,6 +712,16 @@ add("learn", "Items learned from the game: corrections and new items", function(
   return "pass", txt
 end)
 
+add("ctrlc", "Ctrl+C opens Leon's Academy", function()
+  need(NS.ui and NS.ui.keyState, "no Ctrl+C in this build")
+  need(NS.DB().cfg.ctrlC ~= false, "turned off in Settings")
+  need(GetBindingAction and SetOverrideBindingClick, "no key bindings in this client")
+  local now, saved, on, taken = NS.ui.keyState()
+  if taken then return "warn", "your key bindings have Ctrl+C as " .. tostring(taken) end
+  if now ~= "CLICK LeonsAcademyToggleButton:LeftButton" then return "fail", "Ctrl+C does " .. tostring(now) .. " (bound: " .. tostring(on) .. ")" end
+  return "pass", "bound"
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end
