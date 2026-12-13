@@ -1677,6 +1677,10 @@ slash = function(msg)
     DB.cfg.prec = tonumber(arg)
     say("Precision set to " .. arg .. "% hit.")
     refreshPanel()
+  elseif cmd == "tracker" then
+    -- (2.9.78) the dungeon tracker window: back on, shown again if you hid it here
+    if NS.runs then DB.cfg.runTracker = nil; NS.runs.hidden = nil; pcall(NS.runs.draw)
+      say(NS.runs.inside and "dungeon tracker shown." or "dungeon tracker on: it shows in dungeons and raids. History: /lab history.") end
   elseif cmd == "tips" then
     DB.cfg.tips = not DB.cfg.tips
     say("item tooltips " .. (DB.cfg.tips and "on." or "off."))
@@ -1690,6 +1694,7 @@ slash = function(msg)
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
     say("/lab guide  the feature guide; /lab news  what's new")
+    say("/lab gold  your gold; /lab history  dungeon runs; /lab tracker  show the dungeon tracker")
     say("/lab cleared [dungeon]  toggle today's clear (default: where you are)")
     say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
     say("/blw and /bulwark still work.")

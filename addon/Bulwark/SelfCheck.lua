@@ -683,6 +683,19 @@ add("gold", "Gold: your gold is read and saved, and the page draws", function()
   return "pass", string.format("%d characters saved; session %d in, %d out", n, GT.sess.i, GT.sess.o)
 end)
 
+add("druns", "Dungeon runs: the run, the tracker window and the page", function()
+  local R = need(NS.runs, "no Dungeon runs in this build")
+  need(NS.ui and NS.ui.has and NS.ui.has("druns"), "no Dungeon runs page")
+  local P = NS.ui.page("druns")
+  local ok, e = pcall(P.Refresh, P)
+  if not ok then return "fail", "page: " .. tostring(e) end
+  local name = R.where()
+  local run = R.cur()
+  if name and not (run and run.name == name) then return "fail", "in " .. name .. " but the run is " .. tostring(run and run.name) end
+  if name and R.wanted() and not (R.win and R.win:IsShown()) then return "fail", "in " .. name .. " but the tracker window is hidden" end
+  return "pass", string.format("%s; %d runs saved; %d instances this hour", name and ("in " .. name) or "not in an instance", #R.store().hist, R.instancesThisHour())
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end

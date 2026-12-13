@@ -124,6 +124,12 @@ NS.GUIDE = {
     {"Sources", "Loot, quests, vendors and repairs, auction house, mail, trainers, flights, trades: the window open when the money moved."},
     {"Your characters", "By realm, richest first. Forget removes one you deleted (click twice)."},
   }},
+  {"Dungeon runs", "Every dungeon and raid run: time, bosses, gold and loot. /lab history", {
+    {"Tracker window", "In a dungeon or raid: the clock, each boss as it dies with its time, gold, loot value, deaths and instances this hour."},
+    {"Runs", "A run goes on if you come back within an hour, and ends on a reset, in another instance, or with End run."},
+    {"By dungeon", "How many runs, the best and the average time of full runs."},
+    {"Every run", "Newest first; click one for its kills with their times and your loot."},
+  }},
   {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
