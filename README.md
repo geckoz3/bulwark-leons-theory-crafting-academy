@@ -274,6 +274,11 @@ A page under My Character (`/lab professions`): every profession and its recipes
   what the crafts sell for.
 - **Profit**: every recipe that makes an item, with what it costs to craft, what it sells for and the profit, best
   first (sort by profit or margin). Prices come from vendors and your last auction house scan.
+- **Merchant's Favor**: your currency, your standing with your camp and crates in your bags; every recipe your camp's
+  vendor sells for it (read when you open the vendor) with price, standing and skill; the other rewards and how to earn
+  more.
+- **Trainers**: each rank with what it needs and where it's trained (Artisan by name), the trainers you've visited and
+  the recipes they teach, with the prices you saw. Those prices go into the Skill-Up Helper's Training total.
 - Your skills come from the game's skill list; open a profession window and every recipe you know there is read, so
   recipes new to Forever show up too.
 
@@ -719,7 +724,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 | Folder | What it is |
 |---|---|
 | `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll); `Fonts/` (the title's script font and its license) |
-| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
+| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `trainers.json` (profession ranks, Artisan trainers, Merchant's Favor camps), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |

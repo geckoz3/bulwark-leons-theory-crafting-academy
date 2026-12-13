@@ -169,6 +169,8 @@ def lua_str(s):
 
 
 def lua_val(v):
+    if v is None:
+        return "nil"
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, (int, float)):
@@ -483,5 +485,10 @@ if os.path.exists(prof_p):
     lines.append("local PM = Bulwark_Data.professions.mats")
     for mid, m in PJ["mats"].items():
         lines.append(f"PM[{int(mid)}]={lua_val(m)}")
+# (2.9.93) the Professions page's Trainers and Merchant's Favor tabs: ranks, Artisan trainers and the Merchant's Favor
+# camps (tools/trainers.json; sources in docs/research/professions-trainers.md)
+TJ = json.load(open(os.path.join(HERE, "trainers.json")))
+TJ.pop("_about", None)
+lines.append("Bulwark_Data.trainers = " + lua_val(TJ))
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

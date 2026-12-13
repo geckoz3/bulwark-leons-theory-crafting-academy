@@ -18,6 +18,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   Helper. `build_addon_data.py` adds them to each recipe in `Data.lua` (`su`, `so`, `cd`).
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
+- `tools/trainers.json` is the Professions page's Trainers and Merchant's Favor data: ranks and their needs, Artisan
+  trainers, the Merchant's Favor currency id and both camps (NPCs, rewards). `build_addon_data.py` writes it as
+  `trainers`. Training prices and the camp's recipe lists are read from the game, not stored here. Sources and open
+  questions: `docs/research/professions-trainers.md`.
 - `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by
   name (from raid logs), what isn't confirmed and the sources. `build_items.py` gives each named item its raid and boss
   as a drop source and the raid flag; `build_addon_data.py` writes it into `Data.lua` as `raids`. Sources and open

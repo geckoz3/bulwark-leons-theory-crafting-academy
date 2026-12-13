@@ -774,6 +774,12 @@ do
     if PROF.page then PROF.page.tabsChanged() end
     return t
   end
+  -- (2.9.93) the tab buttons share the card's width: 112 wide while they fit, narrower once more tabs come. Width, step.
+  function PROF.tabLayout(n, avail)
+    avail = avail or 586
+    local w = math.min(112, math.floor((avail - (n - 1) * 4) / math.max(1, n)))
+    return w, w + 4
+  end
   PROF.addTab("all", "All recipes", {filter = function() return true end})
   PROF.addTab("fav", "Favorites", {filter = function(row, prof) return PROF.isFav(prof, row.key) end})
 
@@ -858,6 +864,7 @@ do
     o.tabB = {}
     function o.tabsChanged()
       for _, b in pairs(o.tabB) do b:Hide() end
+      local tw, step = PROF.tabLayout(#PROF.tabs, RW - 32)
       for i, t in ipairs(PROF.tabs) do
         local b = o.tabB[t.key]
         if not b then
@@ -867,7 +874,9 @@ do
           o.tabB[t.key] = b
         end
         b:SetLabel(t.name)
-        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16 + (i - 1) * 116, -68)
+        b:SetSize(tw, 22)
+        if b.t.SetFont and K.FONT then b.t:SetFont(K.FONT, tw < 104 and 11 or 12, "") end
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16 + (i - 1) * step, -68)
       end
     end
     -- filters: search, show, sort
@@ -1399,6 +1408,8 @@ do
     local crafts, patterns, learn, seen = 0, 0, 0, {}
     local pat = {vendor = 0, ah = 0}
     local trainer, resale, unsold = 0, 0, 0
+    local TR = PROF.trainers
+    local tcost, tseen = 0, 0 -- (2.9.93) training prices seen at a trainer
     for _, st in ipairs(steps) do
       crafts = crafts + st.crafts
       if not seen[st.row.key] then
@@ -1408,7 +1419,11 @@ do
           local pc, where = patternCost(st.row)
           patterns = patterns + pc
           if where then pat[where] = pat[where] + pc end
-          if (st.row.r and st.row.r.l or {})[1] == "trainer" then trainer = trainer + 1 end
+          if (st.row.r and st.row.r.l or {})[1] == "trainer" then
+            trainer = trainer + 1
+            local tp = TR and TR.price(prof, st.row)
+            if tp then tcost, tseen = tcost + tp, tseen + 1 end
+          end
         end
       end
       local v = PROF.value(st.row)
@@ -1433,8 +1448,15 @@ do
       table.insert(mats, {id = id, need = need[id], have = have, bags = bags, bank = bank, each = p, how = how, buy = buy})
     end
     table.sort(mats, function(a, b) if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end return a.id < b.id end)
+    -- (2.9.93) the ranks to train on the way, at the price a trainer showed you
+    local ranks = SU.training(from, to, PROF.skill(prof))
+    for _, t in ipairs(ranks) do
+      local rp = TR and TR.rankPrice(prof, t[4])
+      if rp then tcost, tseen = tcost + rp, tseen + 1 end
+    end
     return {steps = steps, gap = gap, mats = mats, crafts = crafts, cost = cost, patterns = patterns, learn = learn, priced = priced,
-      by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns}
+      by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns + tcost,
+      training = tcost, trainSeen = tseen, trainAll = trainer + #ranks}
   end
 
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
@@ -1623,9 +1645,11 @@ do
     local mon = function(v) return v > 0 and NS.money(v) or "-" end
     local ranks = #SU.training(from, to, s)
     local trainTxt = (plan.trainer + ranks) > 0 and (plan.trainer .. (ranks > 0 and (" + " .. ranks .. " rank" .. (ranks == 1 and "" or "s")) or "")) or "-"
+    if plan.trainSeen > 0 then trainTxt = NS.money(plan.training) .. ((plan.trainSeen < plan.trainAll) and "+" or "") end
     local ahAll = plan.by.ah + plan.by.sell
     tiles({mon(plan.total), mon(ahAll), mon(plan.by.vendor), mon(plan.patterns), trainTxt, plan.crafts .. " (" .. #plan.steps .. ")", mon(plan.resale)}, {
-      {"Everything the route costs that has a price: reagents still to get, and patterns to buy.", "Training at the trainer isn't counted (no prices for it yet).",
+      {"Everything the route costs that has a price: reagents still to get, patterns to buy, and training at the prices a trainer showed you.",
+        plan.trainSeen < plan.trainAll and ((plan.trainAll - plan.trainSeen) .. " training price" .. ((plan.trainAll - plan.trainSeen) == 1 and "" or "s") .. " not seen yet, so not counted: open your trainer's window once.") or "Every training price on the route is counted.",
         c.own and "What's in your bags and bank counts as free." or "Your own materials are priced as if you bought them."},
       {"Reagents you'd buy from other players, at your last auction house scan.",
         plan.by.sell > 0 and ("Of that, " .. NS.money(plan.by.sell) .. " is for reagents with no scan, at what they sell to a vendor for: scan the auction house for real prices.") or "Every reagent here has a scanned price."},
@@ -1633,7 +1657,7 @@ do
       {plan.learn .. " recipe" .. (plan.learn == 1 and "" or "s") .. " to learn on the way.",
         "From vendors: " .. NS.money(plan.pat.vendor) .. ".  From the auction house: " .. NS.money(plan.pat.ah) .. "."},
       {plan.trainer .. " recipe" .. (plan.trainer == 1 and "" or "s") .. " to learn from your trainer" .. (ranks > 0 and (", and " .. ranks .. " rank" .. (ranks == 1 and "" or "s") .. " to train") or "") .. ".",
-        "Trainer prices aren't in Leon's Academy yet, so they're not in the total."},
+        plan.trainSeen > 0 and (NS.money(plan.training) .. " for the " .. plan.trainSeen .. " price" .. (plan.trainSeen == 1 and "" or "s") .. " a trainer has shown you" .. (plan.trainSeen < plan.trainAll and "; the rest show once you open your trainer's window." or ".")) or "Open your trainer's window once and Leon's Academy saves its prices; they go into the total."},
       {plan.crafts .. " crafts expected over " .. #plan.steps .. " step" .. (#plan.steps == 1 and "" or "s") .. ". Yellow and green recipes don't always give a point, so this counts the misses."},
       {"What the crafted items sell for: the auction house after its 5% cut (your last scan), or a vendor, whichever pays more.",
         plan.unsold > 0 and (plan.unsold .. " craft" .. (plan.unsold == 1 and "" or "s") .. " make nothing to sell (enchants) or have no price.") or "Every craft on the route has a price.",
@@ -1651,7 +1675,9 @@ do
     local ti = 1
     local function trainRow(t)
       i = i + 1
-      local r = o.noteRow(i, string.format("%sTrain %s|r at a trainer (skill %d, level %d) to go past %d, up to %d.", GOLD2, t[4], t[2], t[3], t[1], t[5]), yy, 30)
+      local rp = PROF.trainers and PROF.trainers.rankPrice(prof, t[4])
+      local r = o.noteRow(i, string.format("%sTrain %s|r at a trainer (skill %d, level %d) to go past %d, up to %d%s.", GOLD2, t[4], t[2], t[3], t[1], t[5],
+        rp and (", " .. NS.money(rp)) or ""), yy, 30)
       r.icon:Show(); r.icon:SetItem("Interface\\Icons\\INV_Misc_Book_11", nil)
       yy = yy + 33
     end
@@ -1665,7 +1691,8 @@ do
       r.l2:SetText(string.format("%d craft%s expected  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
         st.each > 0 and (GOLD2 .. NS.money(st.each * st.crafts) .. "|r for the step (" .. NS.money(st.each) .. " each)") or "no price",
         st.row.k and (GREEN2 .. "Known|r") or ((pwhere == "ah") and "Pattern from the auction house" or PROF.learnText(st.row)),
-        (not st.row.k and pc > 0) and ("  ·  pattern " .. NS.money(pc)) or ""))
+        (not st.row.k and pc > 0) and ("  ·  pattern " .. NS.money(pc)) or "")
+        .. ((not st.row.k and PROF.trainers and PROF.trainers.price(prof, st.row)) and ("  ·  training " .. NS.money(PROF.trainers.price(prof, st.row))) or ""))
       r.st:SetText(tostring(st.crafts))
       local can = PROF.canMake(st.row)
       r.st2:SetText(can and (((can >= st.crafts) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "")
@@ -1830,4 +1857,635 @@ do
   end
 
   PROF.addTab("profit", "Profit", {draw = draw, hide = hideAll, after = "skillup"})
+end
+
+-- ================================================================ Trainers (2.9.93)
+-- Leon's Academy: the Professions page's Trainers tab. The four ranks (what each needs and where to train it), the
+-- trainers you've visited and the recipes a trainer teaches. Prices come from the game: open a profession trainer's
+-- window and every price it lists is saved (per character, since standing with a city changes them), with the
+-- trainer's name and where they stand. The Skill-Up Helper counts those prices in its Training total. The rank
+-- rules and the Artisan trainers come from tools/trainers.json (sources in docs/research/professions-trainers.md).
+do
+  local PROF = NS.prof
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local TR = {}
+  PROF.trainers = TR
+  local function TD() return (Bulwark_Data and Bulwark_Data.trainers) or {ranks = {}, artisan = {}, camps = {}} end
+  TR.TD = TD
+  local function stamp() return (NS.now and NS.now()) or (GetServerTime and GetServerTime()) or 0 end
+  TR.stamp = stamp
+  -- the word a rank's name uses for each profession ("Journeyman Blacksmith")
+  local NOUN = {Alchemist = "Alchemy", Blacksmith = "Blacksmithing", Enchanter = "Enchanting", Engineer = "Engineering",
+    Leatherworker = "Leatherworking", Tailor = "Tailoring", Cook = "Cooking", Fisherman = "Fishing", Herbalist = "Herbalism",
+    Miner = "Mining", Skinner = "Skinning"}
+  local RANKI = {Apprentice = 1, Journeyman = 2, Expert = 3, Artisan = 4}
+
+  -- what's saved per character: {[prof] = {rec = {[recipe name] = {c, sk, lv, at}}, ranks = {[rank] = {c, sk, lv, at}},
+  -- who = {[trainer] = {z, sz, x, y, top, n, at, fac}}}
+  function TR.store()
+    local S = PROF.store()
+    S.train = S.train or {}
+    return S.train
+  end
+  function TR.forProf(prof)
+    local T = TR.store()
+    T[prof] = T[prof] or {rec = {}, ranks = {}, who = {}}
+    return T[prof]
+  end
+  -- a rank service's profession and rank: "Journeyman Blacksmith" -> Blacksmithing, Journeyman
+  function TR.profOfRank(name)
+    local rk, rest = tostring(name or ""):match("^(%a+) (.+)$")
+    if not (rk and RANKI[rk]) then return nil end
+    if NOUN[rest] then return NOUN[rest], rk end
+    if PROF.info(rest) then return rest, rk end
+    return nil, rk
+  end
+  local byName
+  local function recipeProf(name)
+    if not byName then
+      byName = {}
+      local R = (Bulwark_Data and Bulwark_Data.professions and Bulwark_Data.professions.recipes) or {}
+      for _, p in ipairs(PROF.list()) do
+        for _, r in ipairs(R[p.n] or {}) do local k = r.n:lower(); byName[k] = byName[k] or p.n end
+      end
+    end
+    return byName[tostring(name or ""):lower()]
+  end
+  -- where you stand: zone, subzone, x, y (map percent)
+  function TR.where()
+    local z = GetRealZoneText and GetRealZoneText() or ""
+    local sz = GetSubZoneText and GetSubZoneText() or ""
+    local x, y
+    if C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition then
+      local ok, m = pcall(C_Map.GetBestMapForUnit, "player")
+      if ok and m then
+        local ok2, p = pcall(C_Map.GetPlayerMapPosition, m, "player")
+        if ok2 and p and p.GetXY then
+          local a, b = p:GetXY()
+          if a and b then x, y = math.floor(a * 1000 + 0.5) / 10, math.floor(b * 1000 + 0.5) / 10 end
+        end
+      end
+    end
+    return z, sz, x, y
+  end
+  local function pass(ok, ...) if ok then return ... end return nil end
+  local function call(f, ...)
+    if type(f) ~= "function" then return nil end
+    return pass(pcall(f, ...))
+  end
+
+  -- read the open trainer window: every service it lists with its price, skill and level, the trainer's name and
+  -- where they stand. Returns how many services were read and the profession.
+  function TR.scan()
+    if type(GetNumTrainerServices) ~= "function" or type(GetTrainerServiceInfo) ~= "function" then return 0 end
+    if type(IsTradeskillTrainer) == "function" and call(IsTradeskillTrainer) == false then return 0 end
+    local n = tonumber(call(GetNumTrainerServices)) or 0
+    local svc, votes = {}, {}
+    for i = 1, n do
+      local name, _, kind = call(GetTrainerServiceInfo, i)
+      if name and kind ~= "header" then
+        local cost = tonumber((call(GetTrainerServiceCost, i))) or 0
+        local skName, skRank = call(GetTrainerServiceSkillReq, i)
+        local lv = tonumber((call(GetTrainerServiceLevelReq, i)))
+        local line = call(GetTrainerServiceSkillLine, i)
+        local rp, rk = TR.profOfRank(name)
+        local p = (line and PROF.info(line) and line) or rp or (skName and PROF.info(skName) and skName) or recipeProf(name)
+        if p then votes[p] = (votes[p] or 0) + 1 end
+        table.insert(svc, {n = name, c = cost, sk = tonumber(skRank), lv = lv, rk = rk, p = p})
+      end
+    end
+    local prof, best = nil, 0
+    for p, v in pairs(votes) do if v > best or (v == best and prof and p < prof) then prof, best = p, v end end
+    if not prof then return 0 end
+    local T = TR.forProf(prof)
+    local now, top, kept = stamp(), nil, 0
+    for _, s in ipairs(svc) do
+      if (s.p or prof) == prof then
+        local e = {c = s.c, sk = s.sk, lv = (s.lv and s.lv > 0) and s.lv or nil, at = now}
+        if s.rk then
+          T.ranks[s.rk] = e
+          if not top or RANKI[s.rk] > RANKI[top] then top = s.rk end
+        else
+          T.rec[s.n:lower()] = e
+        end
+        kept = kept + 1
+      end
+    end
+    local who = UnitName and call(UnitName, "npc")
+    if who then
+      local z, sz, x, y = TR.where()
+      local old = T.who[who] or {}
+      if old.top and (not top or RANKI[old.top] > RANKI[top]) then top = old.top end
+      T.who[who] = {z = z, sz = sz, x = x, y = y, top = top, n = kept, at = now, fac = UnitFactionGroup and call(UnitFactionGroup, "player")}
+    end
+    TR.last = {prof = prof, n = kept, who = who}
+    return kept, prof
+  end
+
+  -- a trainer recipe's price, as a trainer showed it (nil when not seen)
+  function TR.price(prof, row)
+    local T = TR.store()[prof]
+    local e = T and row and T.rec[tostring(row.n or ""):lower()]
+    return e and e.c or nil, e
+  end
+  function TR.rankPrice(prof, rk)
+    local T = TR.store()[prof]
+    local e = T and T.ranks[rk]
+    return e and e.c or nil, e
+  end
+
+  -- a rank for you: state ("done", "now", "skill", "level", "later", "none") and its words
+  function TR.rankState(prof, rk)
+    local s = PROF.skill(prof)
+    local p = PROF.info(prof) or {}
+    local lvNeed = (p.kind == "gather" and rk.glevel or rk.level) or 0
+    local myLv = (UnitLevel and call(UnitLevel, "player")) or 0
+    local max = s and s.m or 0
+    if max >= rk.cap then return "done", GREEN2 .. "Trained|r" end
+    if not s then
+      if rk.cap == 75 then return "none", GREY2 .. "Not learned|r" end
+      return "later", GREY2 .. "Learn " .. prof .. " first|r"
+    end
+    if max < rk.cap - 75 then return "later", GREY2 .. "After the rank before|r" end
+    if rk.skill > 0 and s.r < rk.skill then return "skill", RED2 .. "Needs skill " .. rk.skill .. "|r" end
+    if lvNeed > 0 and myLv < lvNeed then return "level", RED2 .. "Needs level " .. lvNeed .. "|r" end
+    return "now", GOLD2 .. "Train now|r"
+  end
+  local function coords(x, y) return (x and y) and string.format(" (%.1f, %.1f)", x, y) or "" end
+  TR.coords = coords
+  -- where to train a rank, in words
+  function TR.whereText(prof, rk)
+    local p = PROF.info(prof) or {}
+    if rk.n ~= "Artisan" or p.kind == "gather" then return "any " .. prof .. " trainer" end
+    local a = TD().artisan[prof]
+    if not a then return "an Artisan " .. prof .. " trainer" end
+    local fac = UnitFactionGroup and call(UnitFactionGroup, "player")
+    local t = a[fac or ""] or a.Both
+    if not t then t = a.Alliance or a.Horde end
+    if not t then return "an Artisan " .. prof .. " trainer" end
+    return (a.quest and "a quest from " or "") .. t[1] .. ", " .. t[2] .. coords(t[3], t[4])
+  end
+  local function when(at)
+    if not (at and at > 0) then return "" end
+    return (date and date("%b %d", at)) or ""
+  end
+
+  -- ---------------------------------------------------------------- the tab
+  local function header(o, i, txt, sub, yy)
+    local r = o.noteRow(i, GOLD2 .. txt .. "|r", yy, sub and 40 or 26)
+    r.bg:SetAlpha(0)
+    if sub then r.l2:SetText(sub) end
+    return r
+  end
+  local function draw(o, prof)
+    local yy, i = 0, 0
+    local p = PROF.info(prof) or {}
+    local s = PROF.skill(prof)
+    local T = TR.store()[prof] or {rec = {}, ranks = {}, who = {}}
+    -- ranks
+    i = i + 1
+    local myLv = (UnitLevel and call(UnitLevel, "player")) or 0
+    header(o, i, "Ranks", (s and string.format("Your skill %d/%d (%s)", s.r, s.m, PROF.rankName(s.m)) or "Not learned on this character")
+      .. "  ·  level " .. myLv .. "  ·  prices show once you open a trainer's window", yy)
+    yy = yy + 43
+    for _, rk in ipairs(TD().ranks or {}) do
+      i = i + 1
+      local r = o.row(i)
+      r:SetPoint("TOPLEFT", 0, -yy)
+      r.icon:SetItem("Interface\\Icons\\INV_Misc_Book_11", nil)
+      local lvNeed = (p.kind == "gather" and rk.glevel or rk.level) or 0
+      local needs = {}
+      if rk.skill > 0 then table.insert(needs, "skill " .. rk.skill) end
+      if lvNeed > 0 then table.insert(needs, "level " .. lvNeed) end
+      r.name:SetText(GOLD2 .. rk.n .. "|r" .. GREY2 .. "   skill up to " .. rk.cap .. "|r")
+      r.l2:SetText((#needs > 0 and ("Needs " .. table.concat(needs, " and ")) or "No skill or level needed") .. "  ·  " .. TR.whereText(prof, rk))
+      local _, stTxt = TR.rankState(prof, rk)
+      r.st:SetText(stTxt)
+      local rp = TR.rankPrice(prof, rk.n)
+      r.st2:SetText(rp and NS.money(rp) or "price not seen")
+      r:Show()
+      yy = yy + 49
+    end
+    -- trainers you've visited
+    local seen = {}
+    for name, w in pairs(T.who or {}) do table.insert(seen, {n = name, w = w}) end
+    table.sort(seen, function(a, b) if (a.w.at or 0) ~= (b.w.at or 0) then return (a.w.at or 0) > (b.w.at or 0) end return a.n < b.n end)
+    i = i + 1
+    header(o, i, "Trainers you've visited", nil, yy)
+    yy = yy + 28
+    if #seen == 0 then
+      i = i + 1
+      o.noteRow(i, GREY2 .. "None yet. Open a " .. prof .. " trainer's window and Leon's Academy saves who they are, where they stand and every price they list.|r", yy, 34)
+      yy = yy + 37
+    end
+    for _, t in ipairs(seen) do
+      i = i + 1
+      local r = o.row(i)
+      r:SetPoint("TOPLEFT", 0, -yy)
+      r.icon:SetItem("Interface\\Icons\\" .. (p.icon or "INV_Misc_QuestionMark"), nil)
+      r.name:SetText(t.n)
+      local place = (t.w.sz and t.w.sz ~= "" and t.w.sz ~= t.w.z) and (t.w.sz .. ", " .. (t.w.z or "")) or (t.w.z or "")
+      r.l2:SetText(place .. coords(t.w.x, t.w.y) .. "  ·  " .. (t.w.n or 0) .. " listed")
+      r.st:SetText(t.w.top and ("Up to " .. t.w.top) or "")
+      r.st2:SetText(when(t.w.at))
+      r:Show()
+      yy = yy + 49
+    end
+    -- recipes the trainer teaches
+    local list = o.find(prof, {filter = function(rw) return rw.r and rw.r.l and rw.r.l[1] == "trainer" end})
+    o.found = list
+    local notKnown, priced, cost, learnNow = 0, 0, 0, 0
+    for _, rw in ipairs(list) do
+      if not rw.k then
+        notKnown = notKnown + 1
+        local c = TR.price(prof, rw)
+        if c then priced, cost = priced + 1, cost + c end
+        if PROF.status(prof, rw) == "learn" then learnNow = learnNow + 1 end
+      end
+    end
+    i = i + 1
+    header(o, i, "Recipes from the trainer", string.format("%d listed  ·  %d not known (%d you can learn now)  ·  %s", #list, notKnown, learnNow,
+      notKnown == 0 and "nothing left to train" or (priced > 0 and (NS.money(cost) .. " for the " .. priced .. " with a price seen" .. (priced < notKnown and (", " .. (notKnown - priced) .. " not seen yet") or ""))
+      or "no prices seen yet")), yy)
+    yy = yy + 43
+    local n = math.min(#list, 150)
+    for k = 1, n do
+      local rw = list[k]
+      i = i + 1
+      local r = o.recipeRow(i, prof, rw, yy)
+      local c = TR.price(prof, rw)
+      local can = PROF.canMake(rw)
+      r.st2:SetText(rw.k and ((can and can > 0) and (GREEN2 .. "Can make " .. can .. "|r") or "")
+        or (c and (GOLD2 .. NS.money(c) .. "|r") or (GREY2 .. "price not seen|r")))
+      yy = yy + 49
+    end
+    if #list > n then
+      i = i + 1
+      o.noteRow(i, GREY2 .. string.format("Showing the first %d of %d. Search or change Show to narrow it.", n, #list) .. "|r", yy)
+      yy = yy + 33
+    elseif #list == 0 then
+      i = i + 1
+      o.noteRow(i, GREY2 .. ((o.q ~= "" or o.show ~= "all") and "Nothing matches. Clear the search or set Show to all."
+        or (prof .. " has no recipes from a trainer in the data: you learn it at the trainer and level it by " .. (p.kind == "gather" and "gathering." or "doing it."))) .. "|r", yy, 34)
+      yy = yy + 37
+    end
+    o.used = i
+    return yy
+  end
+
+  PROF.addTab("trainers", "Trainers", {draw = draw, after = "profit"})
+
+  -- read a trainer's window when it opens and whenever it changes
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({"TRAINER_SHOW", "TRAINER_UPDATE"}) do pcall(ev.RegisterEvent, ev, e) end
+  TR.ev = ev
+  local due = false
+  ev:SetScript("OnEvent", function()
+    if due then return end
+    due = true
+    local function run()
+      due = false
+      local okk, n = pcall(TR.scan)
+      local pg = PROF.page
+      if okk and n and n > 0 and pg and pg.P and pg.P:IsShown() then pg.draw() end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0.3, run) else run() end
+  end)
+end
+
+-- ================================================================ Merchant's Favor (2.9.93)
+-- Leon's Academy: the Professions page's Merchant's Favor tab. WoW: Forever's currency from Waylaid Crates, spent at
+-- your faction's camp (the Azeroth Commerce Authority in Redridge, Durotar Supply and Logistics by the Crossroads).
+-- Your balance and standing come from the game; so does each camp vendor's list: open a vendor's window there and
+-- every item it sells for Merchant's Favor is saved with its price and the standing it needs. The camps, their
+-- vendors and the rewards come from tools/trainers.json (sources in docs/research/professions-trainers.md).
+do
+  local PROF = NS.prof
+  local TR = PROF.trainers
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local MF = {}
+  PROF.favor = MF
+  local TD = TR.TD
+  -- an item's recipe kind (the Recipe class's subclasses) -> profession
+  local SUBCLASS = {[1] = "Leatherworking", [2] = "Tailoring", [3] = "Engineering", [4] = "Blacksmithing", [5] = "Cooking",
+    [6] = "Alchemy", [7] = "First Aid", [8] = "Enchanting", [9] = "Fishing"}
+  local STAND = {"Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted"}
+  MF.STAND = STAND
+  local PREFIX = {"Pattern", "Plans", "Formula", "Recipe", "Schematic", "Manual", "Design"}
+  local function pass(ok, ...) if ok then return ... end return nil end
+  local function call(f, ...)
+    if type(f) ~= "function" then return nil end
+    return pass(pcall(f, ...))
+  end
+
+  function MF.store()
+    local S = PROF.store()
+    S.favor = S.favor or {}
+    S.favor.items, S.favor.vendors = S.favor.items or {}, S.favor.vendors or {}
+    return S.favor
+  end
+  -- your faction's camp (nil when the faction isn't known)
+  function MF.camp()
+    local fac = UnitFactionGroup and call(UnitFactionGroup, "player")
+    return (TD().camps or {})[fac or ""], fac
+  end
+  -- how much Merchant's Favor you have (nil when the game doesn't say)
+  function MF.balance()
+    local id = TD().currency or 3402
+    if C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then
+      local info = call(C_CurrencyInfo.GetCurrencyInfo, id)
+      if type(info) == "table" and info.quantity then return tonumber(info.quantity) end
+    end
+    if type(GetCurrencyInfo) == "function" then
+      local name, q = call(GetCurrencyInfo, id)
+      if name and q then return tonumber(q) end
+    end
+    return nil
+  end
+  local function label(id) return (_G["FACTION_STANDING_LABEL" .. tostring(id)]) or STAND[id] or "?" end
+  -- your standing with your camp: {id (1 Hated .. 8 Exalted), label, cur, max} or nil
+  function MF.standing()
+    local camp = MF.camp()
+    if not camp then return nil end
+    if C_Reputation and C_Reputation.GetFactionDataByID then
+      local d = call(C_Reputation.GetFactionDataByID, camp.faction)
+      if type(d) == "table" and d.reaction then
+        local lo = d.currentReactionThreshold or 0
+        return {id = d.reaction, label = label(d.reaction), cur = (d.currentStanding or lo) - lo, max = (d.nextReactionThreshold or lo) - lo}
+      end
+    end
+    if type(GetFactionInfoByID) == "function" then
+      local name, _, st, lo, hi, v = call(GetFactionInfoByID, camp.faction)
+      if name and st then return {id = st, label = label(st), cur = (v or 0) - (lo or 0), max = (hi or 0) - (lo or 0)} end
+    end
+    return nil
+  end
+  local function standingId(word)
+    for k, v in ipairs(STAND) do if v == word or label(k) == word then return k end end
+  end
+  MF.standingId = standingId
+
+  -- what a recipe item teaches: "Pattern: Mender's Leather Gloves" -> "Mender's Leather Gloves"
+  function MF.product(name)
+    name = tostring(name or "")
+    for _, pf in ipairs(PREFIX) do
+      local rest = name:match("^" .. pf .. ": (.+)$")
+      if rest then return rest end
+    end
+    return name
+  end
+  local function classOf(id)
+    local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if type(f) ~= "function" then return nil end
+    return select(6, call(f, id)) -- classID, subclassID
+  end
+  -- the Merchant's Favor an item on the open vendor costs (nil when it costs none)
+  local function favorCost(i, cid)
+    local n = tonumber((call(GetMerchantItemCostInfo, i))) or 0
+    for j = 1, n do
+      local _, val, link, name = call(GetMerchantItemCostItem, i, j)
+      if (link and tostring(link):match("currency:(%d+)") == tostring(cid)) or name == "Merchant's Favor" then return tonumber(val) end
+    end
+  end
+  -- what the item's tooltip says it needs: a standing ("Requires Durotar Supply and Logistics - Friendly") and a skill
+  local function needs(i)
+    local lines = {}
+    if C_TooltipInfo and C_TooltipInfo.GetMerchantItem then
+      local d = call(C_TooltipInfo.GetMerchantItem, i)
+      if type(d) == "table" and d.lines then for _, l in ipairs(d.lines) do table.insert(lines, tostring(l.leftText or "")) end end
+    end
+    local rep, sk
+    for _, t in ipairs(lines) do
+      local f, st = t:match("^Requires (.+) %- (%a+)$")
+      if f and st and standingId(st) then rep = st end
+      local s = t:match("^Requires [%a ]+ %((%d+)%)$")
+      if s then sk = tonumber(s) end
+    end
+    return rep, sk
+  end
+
+  -- read the open vendor: every item it sells for Merchant's Favor, with its price and what it needs
+  function MF.scanMerchant()
+    if type(GetMerchantNumItems) ~= "function" then return 0 end
+    local n = tonumber((call(GetMerchantNumItems))) or 0
+    local cid = TD().currency or 3402
+    local S = MF.store()
+    local who = (UnitName and call(UnitName, "npc")) or "?"
+    local now = TR.stamp()
+    local found = 0
+    for i = 1, n do
+      local cost = favorCost(i, cid)
+      if cost then
+        local link = call(GetMerchantItemLink, i)
+        local id = link and tonumber(tostring(link):match("item:(%d+)"))
+        local name = (call(GetMerchantItemInfo, i)) or (link and tostring(link):match("%[(.-)%]"))
+        if id then
+          local cls, sub = classOf(id)
+          local prof = (cls == 9) and SUBCLASS[sub] or nil
+          if not prof and MF.product(name) ~= name then
+            local pn = MF.product(name):lower()
+            for _, p in ipairs(PROF.list()) do
+              for _, rw in ipairs(PROF.recipes(p.n)) do if not prof and (rw.n or ""):lower() == pn then prof = p.n end end
+            end
+          end
+          local rep, sk = needs(i)
+          S.items[id] = {n = name, c = cost, rep = rep, sk = sk, p = prof, npc = who, at = now}
+          found = found + 1
+        end
+      end
+    end
+    if found > 0 then S.vendors[who] = {n = found, at = now} end
+    return found
+  end
+
+  -- the saved items for a profession (prof = false: the ones that aren't recipes), cheapest first
+  function MF.items(prof)
+    local out = {}
+    for id, it in pairs(MF.store().items) do
+      if (prof == false and not it.p) or (prof and it.p == prof) then table.insert(out, {id = id, it = it}) end
+    end
+    table.sort(out, function(a, b) if a.it.c ~= b.it.c then return a.it.c < b.it.c end return (a.it.n or "") < (b.it.n or "") end)
+    return out
+  end
+  -- the recipe row an item teaches (matched by what it makes), or nil
+  function MF.rowFor(prof, name)
+    local pn = MF.product(name):lower()
+    for _, rw in ipairs(PROF.recipes(prof)) do if (rw.n or ""):lower() == pn then return rw end end
+  end
+  -- Waylaid Crates in your bags: count and how many kinds
+  function MF.crates()
+    local CC = C_Container
+    local nSlots = (CC and CC.GetContainerNumSlots) or GetContainerNumSlots
+    local getLink = (CC and CC.GetContainerItemLink) or GetContainerItemLink
+    local getInfo = CC and CC.GetContainerItemInfo
+    local want = TD().crate or "Waylaid Crate"
+    local n, kinds, seen = 0, 0, {}
+    if type(nSlots) ~= "function" or type(getLink) ~= "function" then return 0, 0 end
+    for bag = 0, 4 do
+      for slot = 1, tonumber((call(nSlots, bag))) or 0 do
+        local l = call(getLink, bag, slot)
+        local nm = l and tostring(l):match("%[(.-)%]")
+        if nm and nm:sub(1, #want) == want then
+          local info = getInfo and call(getInfo, bag, slot)
+          n = n + ((type(info) == "table" and info.stackCount) or 1)
+          if not seen[nm] then seen[nm] = true; kinds = kinds + 1 end
+        end
+      end
+    end
+    return n, kinds
+  end
+
+  -- ---------------------------------------------------------------- the tab
+  local function header(o, i, txt, sub, yy)
+    local r = o.noteRow(i, GOLD2 .. txt .. "|r", yy, sub and 40 or 26)
+    r.bg:SetAlpha(0)
+    if sub then r.l2:SetText(sub) end
+    return r
+  end
+  local function npc(t) return t and (t[1] .. TR.coords(t[2], t[3])) or "?" end
+  local function draw(o, prof)
+    o.bShow:Hide(); o.bSort:Hide()
+    local yy, i = 0, 0
+    local camp, fac = MF.camp()
+    local bal = MF.balance()
+    local st = MF.standing()
+    -- your Merchant's Favor and standing
+    i = i + 1
+    local top = o.row(i)
+    top:SetPoint("TOPLEFT", 0, -yy); top:SetHeight(58)
+    top.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_17", nil)
+    top.name:SetText(GOLD2 .. "Merchant's Favor: " .. (bal and tostring(bal) or "?") .. "|r" ..
+      (camp and ("   " .. camp.n .. ": " .. (st and (st.label .. ((st.max and st.max > 0) and string.format(" %d/%d", st.cur, st.max) or "")) or "standing not read")) or ""))
+    if camp then
+      top.l2:SetText("Your camp: " .. camp.where .. TR.coords(camp.x, camp.y) .. "  ·  crates to " .. npc(camp.crates) .. "  ·  rewards from " .. npc(camp.rewards))
+      local nc, kinds = MF.crates()
+      top.l3:SetText(nc > 0 and (GREEN2 .. nc .. " Waylaid Crate" .. (nc == 1 and "" or "s") .. " in your bags" .. (kinds > 1 and (" (" .. kinds .. " kinds)") or "") .. "|r: fill each with one of the materials it asks for, then hand it in.")
+        or "No Waylaid Crates in your bags. They drop all over the world and in dungeons, or buy one on the auction house.")
+    else
+      top.l2:SetText("Your faction isn't known yet, so neither is your camp.")
+    end
+    top:Show()
+    yy = yy + 61
+    -- this profession's recipes
+    local vend = camp and camp.vendors and camp.vendors[prof]
+    local items = MF.items(prof)
+    local q = (o.q or ""):lower()
+    local shown = {}
+    for _, e in ipairs(items) do
+      if q == "" or (e.it.n or ""):lower():find(q, 1, true) then table.insert(shown, e) end
+    end
+    local afford, known = 0, 0
+    for _, e in ipairs(items) do
+      if bal and bal >= e.it.c then afford = afford + 1 end
+      local rw = MF.rowFor(prof, e.it.n)
+      if rw and rw.k then known = known + 1 end
+    end
+    i = i + 1
+    header(o, i, prof .. " recipes for Merchant's Favor",
+      vend and ((#items > 0 and (#items .. " seen  ·  " .. known .. " known  ·  " .. afford .. " you can afford  ·  ") or "") .. "Sold by " .. npc(vend) .. " at your camp")
+      or ("The camps sell recipes for Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, Leatherworking and Tailoring, not " .. prof .. "."), yy)
+    yy = yy + 43
+    if vend and #items == 0 then
+      i = i + 1
+      local r = o.noteRow(i, GREY2 .. "Open " .. vend[1] .. "'s window at your camp and Leon's Academy lists every recipe it sells for Merchant's Favor, its price and the standing it needs.|r", yy, 46)
+      r.l3:SetText(GREY2 .. "Guides put them at 30 to 360 Merchant's Favor: the cheapest need no standing, most of the middle ones Friendly and the top ones Honored.|r")
+      yy = yy + 49
+    end
+    for k = 1, math.min(#shown, 150) do
+      local e = shown[k]
+      i = i + 1
+      local r = o.row(i)
+      r:SetPoint("TOPLEFT", 0, -yy)
+      local rw = MF.rowFor(prof, e.it.n)
+      r.icon:SetItem(NS.kit.iconOf(e.id), nil)
+      r.name:SetText(MF.product(e.it.n))
+      local bits = {e.it.n or "?"}
+      if e.it.sk then table.insert(bits, "skill " .. e.it.sk) end
+      table.insert(bits, e.it.rep and ("needs " .. e.it.rep) or "no standing needed")
+      if e.it.npc then table.insert(bits, "from " .. e.it.npc) end
+      r.l2:SetText(table.concat(bits, "  ·  "))
+      local repOk = (not e.it.rep) or (st and st.id >= (standingId(e.it.rep) or 0))
+      local status
+      if rw and rw.k then status = GREEN2 .. "Known|r"
+      elseif not repOk then status = RED2 .. "Needs " .. e.it.rep .. "|r"
+      elseif e.it.sk and not (PROF.skill(prof) and PROF.skill(prof).r >= e.it.sk) then status = RED2 .. "Needs " .. e.it.sk .. "|r"
+      else status = (rw and select(2, PROF.status(prof, rw))) or "" end
+      r.l3:SetText(status)
+      r.st:SetText(((bal and bal >= e.it.c) and GOLD2 or GREY2) .. e.it.c .. "|r")
+      r.st2:SetText("Merchant's Favor")
+      r.tip = function(self) NS.kit.showItemTip(self, e.id) end
+      r:SetScript("OnClick", function() o.linkIt(e.id) end)
+      r:Show()
+      yy = yy + 49
+    end
+    if #items > 0 and #shown == 0 then
+      i = i + 1
+      o.noteRow(i, GREY2 .. "Nothing matches. Clear the search.|r", yy)
+      yy = yy + 33
+    end
+    -- the camp's other rewards
+    if camp then
+      i = i + 1
+      header(o, i, "Other rewards at your camp", "From " .. npc(camp.rewards) .. ", and the mount from " .. npc(camp.mount), yy)
+      yy = yy + 43
+      local others = MF.items(false)
+      if #others > 0 then
+        for _, e in ipairs(others) do
+          i = i + 1
+          local r = o.row(i)
+          r:SetPoint("TOPLEFT", 0, -yy)
+          r.icon:SetItem(NS.kit.iconOf(e.id), nil)
+          r.name:SetText(e.it.n or "?")
+          r.l2:SetText((e.it.rep and ("Needs " .. e.it.rep) or "No standing needed") .. (e.it.npc and ("  ·  from " .. e.it.npc) or ""))
+          r.st:SetText(((bal and bal >= e.it.c) and GOLD2 or GREY2) .. e.it.c .. "|r")
+          r.st2:SetText("Merchant's Favor")
+          r.tip = function(self) NS.kit.showItemTip(self, e.id) end
+          r:Show()
+          yy = yy + 49
+        end
+      else
+        for _, rwd in ipairs(TD().rewards or {}) do
+          i = i + 1
+          local r = o.noteRow(i, rwd[1] .. GREY2 .. "   " .. (rwd[3] and ("needs " .. rwd[3]) or "no standing needed") .. "|r", yy, 26)
+          r.st:SetText(((bal and bal >= rwd[2]) and GOLD2 or GREY2) .. rwd[2] .. "|r")
+          yy = yy + 28
+        end
+        i = i + 1
+        o.noteRow(i, GREY2 .. "Prices from guides. Open the rewards vendor's window for the game's own list.|r", yy, 26)
+        yy = yy + 28
+      end
+      i = i + 1
+      header(o, i, "Earning it", nil, yy)
+      yy = yy + 28
+      for _, line in ipairs({"Hand a filled Waylaid Crate to " .. camp.crates[1] .. " for Merchant's Favor and standing.",
+          "Higher-rank crates give a little more. Each needs just one of the materials it lists.",
+          "Your first hand-in also gives a Shipping Label: its quest gives 50 Merchant's Favor."}) do
+        i = i + 1
+        o.noteRow(i, GREY2 .. line .. "|r", yy, 24)
+        yy = yy + 26
+      end
+    end
+    o.used = i
+    return yy
+  end
+
+  PROF.addTab("favor", "Merchant's Favor", {draw = draw, after = "profit"})
+
+  -- read a vendor's window when it opens, and redraw when your balance or standing changes
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({"MERCHANT_SHOW", "MERCHANT_UPDATE", "CURRENCY_DISPLAY_UPDATE", "UPDATE_FACTION"}) do pcall(ev.RegisterEvent, ev, e) end
+  MF.ev = ev
+  local due = false
+  ev:SetScript("OnEvent", function(_, event)
+    if due then return end
+    due = true
+    local function run()
+      due = false
+      local okk, n = true, 1
+      if event == "MERCHANT_SHOW" or event == "MERCHANT_UPDATE" then okk, n = pcall(MF.scanMerchant) end
+      local pg = PROF.page
+      if okk and n and n > 0 and pg and pg.P and pg.P:IsShown() and pg.tab == "favor" then pg.draw() end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0.3, run) else run() end
+  end)
 end

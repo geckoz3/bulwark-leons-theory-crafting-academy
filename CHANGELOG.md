@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.9.93 (2026-12-13)
+- **Merchant's Favor**, a new tab on the Professions page, after Profit.
+  - Across the top: your **Merchant's Favor**, your standing with your camp (Azeroth Commerce Authority in Redridge or
+    Durotar Supply and Logistics near the Crossroads), the camp's crate and reward NPCs, and the **Waylaid Crates** in
+    your bags.
+  - **Recipes for Merchant's Favor**: open your profession's recipe vendor at the camp once and every recipe it sells
+    shows here with what it makes, its price, the standing and skill it needs, and whether you know it. Prices you
+    can't afford yet are grey. Before that, the tab names the vendor and where they stand.
+  - **Other rewards** at your camp (certification, licence, mount, tabard) with their cost and standing, and **Earning
+    it**: where to hand in crates and the first Shipping Label.
+- **Trainers**, a new tab after Merchant's Favor.
+  - **Ranks**: Apprentice, Journeyman, Expert and Artisan with the skill and level each needs, whether you've trained
+    it, and where: any trainer, or Artisan's trainer by name and map position for your faction.
+  - **Trainers you've visited**, with where they stand and the highest rank they teach.
+  - **Recipes from the trainer**, with the price you were charged.
+  - Open any profession trainer's window and its prices are saved for that character.
+- **Skill-Up Helper**: **Training** now counts the trainer prices you've seen and goes into the total (a "+" means some
+  aren't seen yet). Route steps add their training price.
+- The profession tabs share the card's width, so all six fit.
 ## 2.9.92 (2026-12-13)
 - **Forever gear** is a new set on the **Weights** row for every spec of every class: the community's hand-built
   level 60 weights for Forever gear, the same numbers the other popular Forever gear planners rank with. Pick it to

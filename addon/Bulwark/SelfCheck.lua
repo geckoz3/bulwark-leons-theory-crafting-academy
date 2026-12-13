@@ -580,6 +580,31 @@ add("profit", "Professions: crafting costs and the Profit tab", function()
     best and (", best " .. best .. " " .. NS.money(bestPf)) or "", scan and "found" or "not found (scan the auction house)")
 end)
 
+add("trainers", "Professions: Trainers and Merchant's Favor", function()
+  local PROF = NS.prof
+  local TR, MF = need(PROF and PROF.trainers, "not in this build"), need(PROF and PROF.favor, "not in this build")
+  local TD = Bulwark_Data and Bulwark_Data.trainers
+  if not (TD and TD.ranks and #TD.ranks == 4 and TD.camps) then return "fail", "no trainer data in this build" end
+  -- which of the game's trainer, vendor, currency and reputation functions this client has
+  local api = {}
+  if type(GetNumTrainerServices) == "function" and type(GetTrainerServiceCost) == "function" then table.insert(api, "trainer window") end
+  if type(GetMerchantNumItems) == "function" and type(GetMerchantItemCostItem) == "function" then table.insert(api, "vendor costs") end
+  if C_TooltipInfo and C_TooltipInfo.GetMerchantItem then table.insert(api, "vendor tooltips") end
+  if C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then table.insert(api, "currency") end
+  if (C_Reputation and C_Reputation.GetFactionDataByID) or type(GetFactionInfoByID) == "function" then table.insert(api, "reputation") end
+  local profs, prices = 0, 0
+  for _, t in pairs(TR.store()) do
+    profs = profs + 1
+    for _ in pairs(t.rec or {}) do prices = prices + 1 end
+    for _ in pairs(t.ranks or {}) do prices = prices + 1 end
+  end
+  local items = 0
+  for _ in pairs(MF.store().items) do items = items + 1 end
+  local st = MF.standing()
+  return "pass", string.format("trainer prices for %d professions (%d prices); %d camp items read; Merchant's Favor %s; standing %s; API: %s",
+    profs, prices, items, tostring(MF.balance() or "not read"), st and st.label or "not read", #api > 0 and table.concat(api, ", ") or "none")
+end)
+
 add("statmult", "Talent and Kings stat bonuses", function()
   need(NS.statMult, "not in this build")
   local M = NS.statMult()

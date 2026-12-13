@@ -4056,7 +4056,7 @@ o.select("Blacksmithing"); o.tab = "test"; o.draw()
 out.tab = tostring(rawget(o.rows[1].name, "text")) .. "," .. tostring(o.tabB.test and o.tabB.test:IsShown())
 -- every tab button and filter fits in the right card
 local maxX = 0
-for i in ipairs(PROF.tabs) do maxX = math.max(maxX, 16 + (i - 1) * 116 + 112) end
+for _, t in ipairs(PROF.tabs) do local b = o.tabB[t.key]; if b then local _, _, _, x = b:GetPoint(1); maxX = math.max(maxX, x + b:GetWidth()) end end
 out.fit = maxX .. "," .. (420 + 120)
 for i, t in ipairs(PROF.tabs) do if t.key == "test" then table.remove(PROF.tabs, i) end end
 o.tab = "all"; o.tabsChanged(); o.draw()
@@ -4322,7 +4322,7 @@ for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "te
 out.ench = tostring(enNote)
 -- tabs still fit in the card
 local maxX = 0
-for i in ipairs(PROF.tabs) do maxX = math.max(maxX, 16 + (i - 1) * 116 + 112) end
+for _, t in ipairs(PROF.tabs) do local b = pg.tabB[t.key]; if b then local _, _, _, x = b:GetPoint(1); maxX = math.max(maxX, x + b:GetWidth()) end end
 out.fit = maxX
 Auctionator = nil
 __bags[0][1] = nil; __bags[0][2] = nil; __bank[2840] = nil; __bags[0][3] = nil; __bags[0][4] = nil; __bank[mid] = nil
@@ -4341,13 +4341,13 @@ check("2.9.91 Skill-Up Helper: the totals add up (total = auction house + vendor
 check("2.9.91 Skill-Up Helper: seven total tiles fit the panel", int(r["tilesFit"]) <= 594, str(r["tilesFit"]))
 check("2.9.91 Skill-Up Helper: route rows give the step's cost", "for the step" in r["step"] and " each)" in r["step"], r["step"])
 check("2.9.91 Skill-Up Helper: materials say how many are in your bags and bank", "2 in bags" in r["mat"] and "5 in bank" in r["mat"], r["mat"])
-check("2.9.91 Profit: the tab sits after the Skill-Up Helper", r["order"] == "all,fav,skillup,profit", r["order"])
+check("2.9.91 Profit: the tab sits after the Skill-Up Helper", r["order"].startswith("all,fav,skillup,profit"), r["order"])
 check("2.9.91 Profit: recipes that make an item, priced ones first, best profit first", int(r["profitTab"].split(",")[0]) > 50 and r["profitTab"].split(",")[1] == "true" and r["profitTab"].split(",")[2] == "Copper Bracers", r["profitTab"])
 check("2.9.91 Profit: a header with the counts, and a row with its profit, margin and costs", "Profit a craft" in r["hdr"] and "priced" in r["hdr"] and r["brRow"].startswith("|cff4fe0a0+13s|r|217% margin") and "Costs 6s" in r["brRow"] and "sells for 19s (auction house)" in r["brRow"], str((r["hdr"], r["brRow"])))
 check("2.9.91 Profit: enchants (no item) aren't listed, and Enchanting says why", r["noEnch"] == "true" and r["ench"] == "true", str((r["noEnch"], r["ench"])))
 check("2.9.91 Profit: the search stays, the page's sort gives way to profit and margin, and comes back on All recipes", r["filters"] == "true,false" and r["margin"] == "true" and r["back"] == "true", str((r["filters"], r["margin"], r["back"])))
 check("2.9.91 Profit: search narrows it", int(r["search"].split(",")[0]) >= 1 and r["search"].endswith(",true"), r["search"])
-check("2.9.91 Professions: four tabs fit in the card", int(r["fit"]) <= 618, str(r["fit"]))
+check("2.9.91 Professions: the tabs fit in the card", int(r["fit"]) <= 602, str(r["fit"]))
 # 2.9.92: Forever gear, a weight set for every tree of every class (Feral: Cat and Bear), on the Weights row
 r = L.execute("""local NS = ...
 local W, D = NS.W, NS.D
@@ -4391,6 +4391,168 @@ check("2.9.92 Forever gear: Bear weighs Defense flat, armor and bonus armor alik
 check("2.9.92 Forever gear: labelled Forever gear on the Weights row", r["label"] == "Forever gear|Forever gear (Cat)", r["label"])
 check("2.9.92 Forever gear: relics borrow the simmed worth (Retribution: same attack power scale)", abs(r["relic"] - 48.2) < 0.01, str(r["relic"]))
 check("2.9.92 Forever gear: casters count spell hit, melee counts melee hit", r["hitKind"] == "spell,nil", r["hitKind"])
+
+# 2.9.93: Professions: the Trainers tab (ranks, trainers you visit, their prices) and the Merchant's Favor tab
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local TR, MF, SU = PROF.trainers, PROF.favor, PROF.skillup
+local pg = NS.profPage
+local out = {}
+local order = {}
+for _, t in ipairs(PROF.tabs) do table.insert(order, t.key) end
+out.order = table.concat(order, ",")
+-- a trainer's window: a header, a rank, and every Blacksmithing recipe the trainer teaches
+local trainerRecipes = {}
+for _, rw in ipairs(PROF.recipes("Blacksmithing")) do
+  if rw.r and rw.r.l and rw.r.l[1] == "trainer" then table.insert(trainerRecipes, rw.n) end
+end
+local svc = {{"Blacksmithing", "header"}, {"Journeyman Blacksmith", "used", 500, 50, 10}}
+for _, n in ipairs(trainerRecipes) do table.insert(svc, {n, "available", 100, 1, 0}) end
+local keep = {UnitName = UnitName, UnitFactionGroup = UnitFactionGroup, UnitLevel = UnitLevel, C_Map = C_Map}
+GetNumTrainerServices = function() return #svc end
+GetTrainerServiceInfo = function(i) local s = svc[i]; return s[1], "", s[2] end
+GetTrainerServiceCost = function(i) return svc[i][3] or 0 end
+GetTrainerServiceSkillReq = function(i) return svc[i][4] and "Blacksmithing" or nil, svc[i][4], true end
+GetTrainerServiceLevelReq = function(i) return svc[i][5] or 0 end
+IsTradeskillTrainer = function() return true end
+UnitName = function(u) if u == "npc" then return "Test Smith" end return "Tester" end
+UnitFactionGroup = function() return "Horde", "Horde" end
+UnitLevel = function() return 60 end
+GetRealZoneText = function() return "Orgrimmar" end
+GetSubZoneText = function() return "The Drag" end
+C_Map = {GetBestMapForUnit = function() return 1454 end,
+  GetPlayerMapPosition = function() return {GetXY = function() return 0.5, 0.25 end} end}
+local n, prof = TR.scan()
+local T = TR.store().Blacksmithing
+local w = T and T.who["Test Smith"]
+out.scan = n .. "," .. tostring(prof) .. "," .. tostring(T and T.ranks.Journeyman and T.ranks.Journeyman.c) .. "," .. string.format("%.1f", w and w.x or -1) .. "," .. string.format("%.1f", w and w.y or -1) .. "," .. tostring(w and w.top) .. "," .. tostring(w and w.sz)
+out.price = tostring(TR.price("Blacksmithing", {n = trainerRecipes[1]})) .. "," .. tostring(TR.rankPrice("Blacksmithing", "Journeyman")) .. "," .. tostring(TR.price("Blacksmithing", {n = "Nothing Like It"}))
+out.nTrainer = #trainerRecipes
+-- a rank's name tells its profession
+local a, b = TR.profOfRank("Expert Leatherworker")
+local c2, d2 = TR.profOfRank("Copper Bracers")
+out.rankOf = tostring(a) .. "," .. tostring(b) .. "," .. tostring(c2)
+-- ranks for you: Blacksmithing 250/300 is all trained; a profession you don't have starts with Apprentice
+local R = TR.TD().ranks
+out.ranks = #R .. "," .. (TR.rankState("Blacksmithing", R[4])) .. "," .. (TR.rankState("Tailoring", R[1])) .. "," .. (TR.rankState("Tailoring", R[2]))
+-- where the Artisan rank is trained
+out.whereBS = TR.whereText("Blacksmithing", R[4])
+out.whereAl = TR.whereText("Alchemy", R[4])
+out.whereEx = TR.whereText("Alchemy", R[3])
+out.whereFish = TR.whereText("Fishing", R[4])
+-- the Skill-Up Helper counts the prices it has seen
+local plan = SU.plan("Blacksmithing", 1, 75)
+out.plan = plan.trainSeen .. "," .. plan.training .. "," .. tostring(plan.total == plan.by.ah + plan.by.sell + plan.by.vendor + plan.by.none + plan.patterns + plan.training) .. "," .. tostring(plan.training == 100 * plan.trainSeen)
+-- the Trainers tab
+pg.select("Blacksmithing"); pg.tab = "trainers"; pg.draw()
+local rankRow, whoRow, recRow, hdr
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local nm = tostring(rawget(rr.name, "text"))
+    if nm:find("Journeyman") and not rankRow then rankRow = nm .. "|" .. tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.st, "text")) .. "|" .. tostring(rawget(rr.st2, "text")) end
+    if nm == "Test Smith" then whoRow = tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.st, "text")) end
+    if nm:find("Recipes from the trainer") then hdr = tostring(rawget(rr.l2, "text")) end
+    if rawget(rr, "rec") and rr.rec.n == trainerRecipes[#trainerRecipes] then recRow = tostring(rawget(rr.st2, "text")) end
+  end
+end
+out.rankRow, out.whoRow, out.recRow, out.hdr = tostring(rankRow), tostring(whoRow), tostring(recRow), tostring(hdr)
+out.filters = tostring(pg.box:IsShown()) .. "," .. tostring(pg.bShow:IsShown())
+-- Merchant's Favor: your balance, your standing with your camp, and the camp vendor's list read from its window
+C_CurrencyInfo = {GetCurrencyInfo = function(id) if id == 3402 then return {name = "Merchant's Favor", quantity = 100} end end}
+C_Reputation = {GetFactionDataByID = function(id) if id == 2587 then return {reaction = 5, currentStanding = 3500, currentReactionThreshold = 3000, nextReactionThreshold = 9000} end end}
+local merch = {
+  {"Plans: Copper Bracers", 900001, 120, {"Plans: Copper Bracers", "Requires Durotar Supply and Logistics - Honored", "Requires Blacksmithing (275)"}, 9, 4},
+  {"Plans: Copper Chain Belt", 900002, nil, {}, 9, 4},
+  {"Durotar Supply and Logistics Tabard", 262764, 200, {"Requires Durotar Supply and Logistics - Exalted"}, 4, 0},
+  {"Plans: Cheap One", 900003, 30, {}, 9, 4},
+}
+GetMerchantNumItems = function() return #merch end
+GetMerchantItemInfo = function(i) return merch[i][1] end
+GetMerchantItemLink = function(i) return "|Hitem:" .. merch[i][2] .. "::::|h[" .. merch[i][1] .. "]|h" end
+GetMerchantItemCostInfo = function(i) return merch[i][3] and 1 or 0 end
+GetMerchantItemCostItem = function(i, j) return 12345, merch[i][3], "|Hcurrency:3402:0|h[Merchant's Favor]|h", "Merchant's Favor" end
+C_TooltipInfo = {GetMerchantItem = function(i) local L2 = {}; for _, t in ipairs(merch[i][4]) do table.insert(L2, {leftText = t}) end; return {lines = L2} end}
+local keepII, keepCI = GetItemInfoInstant, C_Item
+GetItemInfoInstant = function(id) for _, m in ipairs(merch) do if m[2] == id then return id, "", "", "", 0, m[5], m[6] end end end
+C_Item = setmetatable({GetItemInfoInstant = GetItemInfoInstant}, {__index = keepCI})
+UnitName = function(u) if u == "npc" then return "Gor'mak" end return "Tester" end
+local found = MF.scanMerchant()
+local bs = MF.items("Blacksmithing")
+local other = MF.items(false)
+out.mf = found .. "," .. #bs .. "," .. #other .. "," .. tostring(bs[1] and bs[1].it.c) .. "," .. tostring(bs[2] and bs[2].it.rep) .. "," .. tostring(bs[2] and bs[2].it.sk) .. "," .. tostring(bs[2] and bs[2].it.npc)
+out.product = MF.product("Plans: Copper Bracers") .. "," .. MF.product("Formula: Enchant Bracer - Minor Spirit") .. "," .. MF.product("Odd Thing")
+local st = MF.standing()
+out.stand = tostring(MF.balance()) .. "," .. tostring(st and st.label) .. "," .. tostring(st and st.cur) .. "," .. tostring(st and st.max)
+-- Waylaid Crates in your bags
+local keepCC = C_Container
+C_Container = {GetContainerNumSlots = function(bag) return bag == 0 and 3 or 0 end,
+  GetContainerItemLink = function(bag, slot) if slot == 1 then return "|Hitem:1|h[Waylaid Crate: Expert Ore]|h" elseif slot == 2 then return "|Hitem:2|h[Waylaid Crate: Apprentice Herbs]|h" end end,
+  GetContainerItemInfo = function(bag, slot) return {stackCount = slot == 1 and 2 or 1} end}
+local nc, kinds = MF.crates()
+out.crates = nc .. "," .. kinds
+-- the tab
+pg.select("Blacksmithing"); pg.tab = "favor"; pg.draw()
+local top, rec, cheap, tabard, earn
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local nm = tostring(rawget(rr.name, "text"))
+    if nm:find("Merchant's Favor: ") then top = nm .. "|" .. tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.l3, "text")) end
+    if nm == "Copper Bracers" then rec = tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.l3, "text")) .. "|" .. tostring(rawget(rr.st, "text")) end
+    if nm == "Cheap One" then cheap = tostring(rawget(rr.st, "text")) end
+    if nm == "Durotar Supply and Logistics Tabard" then tabard = tostring(rawget(rr.l2, "text")) end
+    if nm:find("first hand%-in") then earn = true end
+  end
+end
+out.top, out.rec, out.cheap, out.tabard, out.earn = tostring(top), tostring(rec), tostring(cheap), tostring(tabard), tostring(earn)
+out.mfFilters = tostring(pg.box:IsShown()) .. "," .. tostring(pg.bShow:IsShown()) .. "," .. tostring(pg.bSort:IsShown())
+-- a camp profession with nothing read yet points at its vendor; a profession the camps don't serve says so
+pg.select("Tailoring"); pg.draw()
+local tail
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Jim'bek") then tail = tostring(rawget(rr.name, "text")) end end
+out.tail = tostring(tail)
+pg.select("Mining"); pg.draw()
+local mine
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.l2, "text")):find("not Mining") then mine = true end end
+out.mine = tostring(mine)
+-- the other tabs bring Show and Sort back
+pg.tab = "all"; pg.select("Blacksmithing")
+out.back = tostring(pg.bShow:IsShown()) .. "," .. tostring(pg.bSort:IsShown())
+-- every tab fits the card, the labels at a smaller size
+local maxX, tw = 0, nil
+for _, t in ipairs(PROF.tabs) do local b = pg.tabB[t.key]; if b then local _, _, _, x = b:GetPoint(1); maxX = math.max(maxX, x + b:GetWidth()); tw = b:GetWidth() end end
+out.fit = maxX .. "," .. tw
+C_Container = keepCC; GetItemInfoInstant = keepII; C_Item = keepCI
+C_CurrencyInfo, C_Reputation, C_TooltipInfo = nil, nil, nil
+GetNumTrainerServices, GetTrainerServiceInfo, GetTrainerServiceCost, GetTrainerServiceSkillReq, GetTrainerServiceLevelReq, IsTradeskillTrainer = nil, nil, nil, nil, nil, nil
+GetMerchantNumItems, GetMerchantItemInfo, GetMerchantItemLink, GetMerchantItemCostInfo, GetMerchantItemCostItem = nil, nil, nil, nil, nil
+GetRealZoneText, GetSubZoneText = nil, nil
+UnitName, UnitFactionGroup, UnitLevel, C_Map = keep.UnitName, keep.UnitFactionGroup, keep.UnitLevel, keep.C_Map
+pg.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.9.93 Professions: Merchant's Favor and Trainers come after Profit, as in the note", r["order"] == "all,fav,skillup,profit,favor,trainers", r["order"])
+check("2.9.93 Trainers: a trainer's window is read: the profession, the rank's price, the trainer and where they stand", r["scan"] == str(r["nTrainer"] + 1) + ",Blacksmithing,500,50.0,25.0,Journeyman,The Drag", r["scan"])
+check("2.9.93 Trainers: a recipe's and a rank's price once seen, none for anything else", r["price"] == "100,500,nil", r["price"])
+check("2.9.93 Trainers: a rank's name tells its profession and rank", r["rankOf"] == "Leatherworking,Expert,nil", r["rankOf"])
+check("2.9.93 Trainers: four ranks; trained, not learned and learn-first states", r["ranks"] == "4,done,none,later", r["ranks"])
+check("2.9.93 Trainers: Artisan is trained at the named trainer for your faction; the other ranks at any trainer", "Brikk Keencraft" in r["whereBS"] and "(29.0, 75.6)" in r["whereBS"] and r["whereAl"].startswith("Rogvar, Stonard") and r["whereEx"] == "any Alchemy trainer" and r["whereFish"].startswith("a quest from Nat Pagle"), str((r["whereBS"], r["whereAl"], r["whereEx"], r["whereFish"])))
+check("2.9.93 Skill-Up Helper: training prices seen at a trainer count in Training and the total", int(r["plan"].split(",")[0]) > 0 and r["plan"].endswith(",true,true"), r["plan"])
+check("2.9.93 Trainers tab: each rank with its needs, your state and the price seen", "Journeyman" in r["rankRow"] and "skill 50 and level 10" in r["rankRow"] and "Trained" in r["rankRow"] and r["rankRow"].endswith("|5s"), r["rankRow"])
+check("2.9.93 Trainers tab: the trainers you've visited with where they stand", r["whoRow"].startswith("The Drag, Orgrimmar (50.0, 25.0)") and "Up to Journeyman" in r["whoRow"], r["whoRow"])
+check("2.9.93 Trainers tab: trainer recipes with their price, and a header with the counts", ("1s" in r["recRow"] or "Can make" in r["recRow"] or r["recRow"] == "") and "listed" in r["hdr"] and "not known" in r["hdr"], str((r["recRow"], r["hdr"])))
+check("2.9.93 Trainers tab: search and Show stay", r["filters"] == "true,true", r["filters"])
+check("2.9.93 Merchant's Favor: the camp vendor's window is read: recipes by profession, rewards apart, price, standing, skill and vendor", r["mf"] == "3,2,1,30,Honored,275,Gor'mak", r["mf"])
+check("2.9.93 Merchant's Favor: a recipe item's name gives what it teaches", r["product"] == "Copper Bracers,Enchant Bracer - Minor Spirit,Odd Thing", r["product"])
+check("2.9.93 Merchant's Favor: your balance and your standing with your camp", r["stand"] == "100,Friendly,500,6000", r["stand"])
+check("2.9.93 Merchant's Favor: Waylaid Crates in your bags are counted", r["crates"] == "3,2", r["crates"])
+check("2.9.93 Merchant's Favor tab: balance, camp, standing and crates at the top", "Merchant's Favor: 100" in r["top"] and "Durotar Supply and Logistics: Friendly 500/6000" in r["top"] and "Dokimi" in r["top"] and "3 Waylaid Crates" in r["top"], r["top"])
+check("2.9.93 Merchant's Favor tab: a recipe with its standing, skill, vendor and price; what you can't afford is grey", "needs Honored" in r["rec"] and "skill 275" in r["rec"] and "from Gor'mak" in r["rec"] and r["rec"].endswith("|cffaaaaaa120|r") and r["cheap"] == "|cffffd35a30|r", str((r["rec"], r["cheap"])))
+check("2.9.93 Merchant's Favor tab: rewards that aren't recipes, and how to earn it", "Needs Exalted" in r["tabard"] and r["earn"] == "true", str((r["tabard"], r["earn"])))
+check("2.9.93 Merchant's Favor tab: search stays, Show and Sort hide, and come back on All recipes", r["mfFilters"] == "true,false,false" and r["back"] == "true,true", str((r["mfFilters"], r["back"])))
+check("2.9.93 Merchant's Favor tab: before the vendor is read it names the vendor; professions the camps don't serve say so", "Jim'bek" in r["tail"] and r["mine"] == "true", str((r["tail"], r["mine"])))
+check("2.9.93 Professions: six tabs fit in the card", int(r["fit"].split(",")[0]) <= 602 and int(r["fit"].split(",")[1]) >= 90, r["fit"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

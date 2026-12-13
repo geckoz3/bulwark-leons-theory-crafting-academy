@@ -1,0 +1,51 @@
+{
+  "_about": "The Professions page's Trainers and Merchant's Favor tabs. Facts from public guides, checked against each other and against WoWSims Forever where it overlaps; sources and open questions in docs/research/professions-trainers.md. build_addon_data.py writes this into Data.lua as Bulwark_Data.trainers. Coordinates are map percentages (x, y) in the named zone. What the addon reads from the game (trainers you visit, their prices, the camp vendor's list) always wins over this file.",
+  "ranks": [
+    {"n": "Apprentice", "cap": 75, "skill": 0, "level": 0, "glevel": 0},
+    {"n": "Journeyman", "cap": 150, "skill": 50, "level": 10, "glevel": 0},
+    {"n": "Expert", "cap": 225, "skill": 125, "level": 20, "glevel": 10},
+    {"n": "Artisan", "cap": 300, "skill": 200, "level": 35, "glevel": 25}
+  ],
+  "artisan": {
+    "Alchemy": {"Alliance": ["Kylanna Windwhisper", "Feathermoon Stronghold, Feralas", 32.6, 43.8], "Horde": ["Rogvar", "Stonard, Swamp of Sorrows", 48.5, 55.9]},
+    "Blacksmithing": {"Both": ["Brikk Keencraft", "Booty Bay, Stranglethorn Vale", 29.0, 75.6]},
+    "Enchanting": {"Both": ["Annora", "inside Uldaman, near the Ancient Stone Keeper", null, null]},
+    "Engineering": {"Both": ["Buzzek Bracketswing", "Gadgetzan, Tanaris", 52.3, 27.7]},
+    "Leatherworking": {"Alliance": ["Drakk Stonehand", "Aerie Peak, The Hinterlands", 13.4, 43.5], "Horde": ["Hahrana Ironhide", "Camp Mojache, Feralas", 74.4, 43.1]},
+    "Tailoring": {"Alliance": ["Timothy Worthington", "Theramore Isle, Dustwallow Marsh", 66.2, 51.8], "Horde": ["Daryl Stack", "Tarren Mill, Hillsbrad Foothills", 63.8, 20.8]},
+    "Cooking": {"Both": ["Dirge Quikcleave", "Gadgetzan, Tanaris", 52.6, 28.1], "quest": true},
+    "First Aid": {"Alliance": ["Doctor Gustaf VanHowzen", "Theramore Isle, Dustwallow Marsh", 67.8, 49.0], "Horde": ["Doctor Gregory Victor", "Hammerfall, Arathi Highlands", 73.4, 36.9], "quest": true},
+    "Fishing": {"Both": ["Nat Pagle", "the coast of Dustwallow Marsh", 58.6, 60.1], "quest": true}
+  },
+  "currency": 3402,
+  "camps": {
+    "Alliance": {
+      "faction": 2586, "n": "Azeroth Commerce Authority", "where": "Three Corners, Redridge Mountains", "x": 9.7, "y": 71.8,
+      "crates": ["Marcy Baker", 9.6, 71.0], "rewards": ["Tamelyn Aldridge", 10.6, 71.6], "mount": ["Huey Sunnydale", 8.6, 71.8],
+      "vendors": {
+        "Alchemy": ["Nina Surefire", 10.8, 72.6], "Blacksmithing": ["Stondry Darkhammer", 10.4, 74.6],
+        "Cooking": ["Kalsey Sanden", 10.8, 72.6], "Enchanting": ["Alynsia", 11.2, 71.4],
+        "Engineering": ["Fritz Fizzle", 10.4, 74.6], "Leatherworking": ["Daniel Stitchsong", 10.0, 72.6],
+        "Tailoring": ["Mivin Shadowweave", 10.0, 72.8]
+      }
+    },
+    "Horde": {
+      "faction": 2587, "n": "Durotar Supply and Logistics", "where": "beside the Crossroads, The Barrens", "x": 49.4, "y": 28.9,
+      "crates": ["Dokimi", 50.0, 29.2], "rewards": ["Gishah", 49.4, 29.4], "mount": ["Okamache", 49.6, 28.8],
+      "vendors": {
+        "Alchemy": ["Apothecary Durelle", 49.8, 29.6], "Blacksmithing": ["Gor'mak", 49.8, 29.6],
+        "Cooking": ["Aza'bek", 49.6, 29.4], "Enchanting": ["Beneris", 49.6, 29.8],
+        "Engineering": ["Fizzlefuse", 49.8, 29.6], "Leatherworking": ["Pawani", 49.6, 29.6],
+        "Tailoring": ["Jim'bek", 49.6, 29.6]
+      }
+    }
+  },
+  "rewards": [
+    ["Profession certification (a title)", 1000, null],
+    ["Advertising License Application (a toy)", 1200, "Honored"],
+    ["Packmule Treat (a pet)", 1500, "Revered"],
+    ["Reins of the Pack Kodo (a mount)", 6000, "Exalted"],
+    ["Camp tabard", 200, "Exalted"]
+  ],
+  "crate": "Waylaid Crate"
+}
