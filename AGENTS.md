@@ -9,6 +9,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   qualities) and `data/enchants.json` (every enchant). Items rankings leave out by default carry `nr` in Data.lua.
 - `tools/build_spells.py` turns WoWSims Forever's copy of the game's spell files into `data/spells.json`, for the spells
   listed in `tools/spells.json` (the stat sheet's heals and damage spells).
+- `tools/build_professions.py` turns wow-classic-items (npm package, MIT) and the WoWSims Forever database into
+  `data/professions.json`: every profession, its recipes (product, skill, reagents, where it's learned), materials and
+  what gathering brings in. `build_addon_data.py` writes it into `Data.lua` as `professions`. What a character knows
+  comes from the game (Enchanting.lua, `NS.prof`), never from the data.
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by

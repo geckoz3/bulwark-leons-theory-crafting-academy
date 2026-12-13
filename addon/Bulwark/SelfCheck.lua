@@ -505,6 +505,30 @@ add("enchants", "Enchants: data, fit and planning", function()
   return fits > 0 and "pass" or "fail", n .. " enchants, " .. fits .. " fit your chest"
 end)
 
+add("professions", "Professions: recipe data, your skills and the game's profession API", function()
+  local PD = Bulwark_Data and Bulwark_Data.professions
+  local PROF = NS.prof
+  need(PD and PROF, "no profession data in this build")
+  local n = 0
+  for _, list in pairs(PD.recipes or {}) do n = n + #list end
+  if #(PD.list or {}) < 12 or n < 1000 then return "fail", #(PD.list or {}) .. " professions, " .. n .. " recipes" end
+  PROF.readSkills()
+  local mine = {}
+  for name, s in pairs(PROF.store().skills) do table.insert(mine, name .. " " .. s.r .. "/" .. s.m) end
+  table.sort(mine)
+  -- which of the game's profession functions this client has (the Skill-Up Helper and Trainers tabs build on them)
+  local api = {}
+  if type(GetSkillLineInfo) == "function" then table.insert(api, "skill lines") end
+  if type(GetProfessions) == "function" then table.insert(api, "profession list") end
+  if type(GetTradeSkillInfo) == "function" then table.insert(api, "trade skill window") end
+  if type(GetCraftInfo) == "function" then table.insert(api, "craft window") end
+  if C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo then table.insert(api, "C_TradeSkillUI") end
+  local known = 0
+  for _, t in pairs(PROF.store().known) do for _ in pairs(t) do known = known + 1 end end
+  return "pass", string.format("%d recipes; yours: %s; %d recipes read from your windows; API: %s", n,
+    #mine > 0 and table.concat(mine, ", ") or "none read", known, #api > 0 and table.concat(api, ", ") or "none")
+end)
+
 add("statmult", "Talent and Kings stat bonuses", function()
   need(NS.statMult, "not in this build")
   local M = NS.statMult()

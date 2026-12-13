@@ -390,3 +390,757 @@ function NS.makeEnchantPage(K, P, W0, H0)
   P.Refresh = function() o.draw() end
   return o
 end
+
+-- ================================================================ Professions (2.9.89)
+-- Leon's Academy: the Professions page (My Character). Every profession with its recipes, built from the recipe data
+-- in Data.lua (tools/build_professions.py), and what you know, read from the game: your skill from the skill list, and
+-- each recipe you know (with its difficulty and reagents) from your profession window whenever you open it. Recipes
+-- Forever added that the data doesn't have show up once you've opened the window that knows them. Tabs: All recipes,
+-- Favorites, and any tab a later module adds with NS.prof.addTab.
+do
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local PROF = {tabs = {}}
+  NS.prof = PROF
+  local function PD() return (Bulwark_Data and Bulwark_Data.professions) or {list = {}, recipes = {}, mats = {}, gather = {}} end
+  local RANKS = {{75, "Apprentice"}, {150, "Journeyman"}, {225, "Expert"}, {300, "Artisan"}}
+  -- the game's difficulty for a known recipe: its colour and word
+  local DIFF = {optimal = {"|cffff8040", "Orange"}, medium = {"|cffffff00", "Yellow"}, easy = {"|cff40c040", "Green"},
+    trivial = {"|cff808080", "Grey"}}
+  local function stamp() return (NS.now and NS.now()) or (GetServerTime and GetServerTime()) or 0 end
+  local DIFFENUM = {[0] = "optimal", [1] = "medium", [2] = "easy", [3] = "trivial"}
+  PROF.DIFF = DIFF
+
+  function PROF.list() return PD().list or {} end
+  function PROF.info(name)
+    for _, p in ipairs(PROF.list()) do if p.n == name then return p end end
+  end
+  local function byLine(line)
+    for _, p in ipairs(PROF.list()) do if p.line == line then return p end end
+  end
+  function PROF.rankName(max)
+    for _, r in ipairs(RANKS) do if (max or 0) <= r[1] then return r[2] end end
+    return "Artisan"
+  end
+  -- what Leon's Academy keeps per character: skills {[prof] = {r, m, t}}, known {[prof] = {[key] = recipe}},
+  -- fav {[prof] = {[key] = true}}
+  function PROF.store()
+    local DB = NS.DB and NS.DB()
+    if not DB then PROF.tmp = PROF.tmp or {skills = {}, known = {}, fav = {}}; return PROF.tmp end
+    DB.prof = DB.prof or {}
+    local s = DB.prof
+    s.skills, s.known, s.fav = s.skills or {}, s.known or {}, s.fav or {}
+    return s
+  end
+  function PROF.skill(name) return PROF.store().skills[name] end
+
+  -- a recipe's key: its product, else its spell, else its name
+  local function keyOf(i, sp, n)
+    if i then return "i" .. i end
+    if sp then return "s" .. sp end
+    return "n" .. tostring(n)
+  end
+  PROF.keyOf = keyOf
+  local function idOf(link) return link and tonumber(tostring(link):match("item:(%d+)")) end
+  local function spellOf(link) return link and tonumber(tostring(link):match("enchant:(%d+)") or tostring(link):match("spell:(%d+)")) end
+
+  -- how many of an item you have, bags and bank
+  function PROF.have(id)
+    if not id then return 0 end
+    local ok, n = false, nil
+    if C_Item and C_Item.GetItemCount then ok, n = pcall(C_Item.GetItemCount, id, true) end
+    if (not ok or type(n) ~= "number") and GetItemCount then ok, n = pcall(GetItemCount, id, true) end
+    return (ok and type(n) == "number") and n or 0
+  end
+  function PROF.matName(id)
+    local m = PD().mats[id]
+    if m then return m.n, m.q end
+    local n, _, q = nil, nil, nil
+    if GetItemInfo then local ok, a, _, c = pcall(GetItemInfo, id); if ok then n, q = a, c end end
+    return n or ("item " .. tostring(id)), q
+  end
+
+  -- ---------------------------------------------------------------- reading the game
+  -- your professions and skill, from the skill list (classic) or the profession list (modern clients)
+  function PROF.readSkills()
+    if not (NS.DB and NS.DB()) then return end
+    local found, n = {}, 0
+    if type(GetNumSkillLines) == "function" and type(GetSkillLineInfo) == "function" then
+      local ok, cnt = pcall(GetNumSkillLines)
+      for i = 1, (ok and tonumber(cnt) or 0) do
+        local ok2, name, header, _, rank, _, _, max = pcall(GetSkillLineInfo, i)
+        if ok2 and name and not header and PROF.info(name) then found[name] = {r = rank or 0, m = max or 0, t = stamp()}; n = n + 1 end
+      end
+    end
+    if n == 0 and type(GetProfessions) == "function" and type(GetProfessionInfo) == "function" then
+      local ok, a, b, c, d, e, f = pcall(GetProfessions)
+      for _, idx in ipairs(ok and {a, b, c, d, e, f} or {}) do
+        local ok2, name, _, rank, max, _, _, line = pcall(GetProfessionInfo, idx)
+        local p = ok2 and ((line and byLine(line)) or PROF.info(name))
+        if p then found[p.n] = {r = rank or 0, m = max or 0, t = stamp()}; n = n + 1 end
+      end
+    end
+    if n > 0 then PROF.store().skills = found end
+    return n
+  end
+
+  local function profFor(name, line)
+    local p = (line and byLine(line)) or (name and PROF.info(name))
+    return p and p.n
+  end
+  local function keep(prof, rec)
+    local S = PROF.store()
+    S.known[prof] = S.known[prof] or {}
+    rec.t = stamp()
+    S.known[prof][keyOf(rec.i, rec.s, rec.n)] = rec
+  end
+  local function setSkill(prof, rank, max)
+    if prof and rank then PROF.store().skills[prof] = {r = rank, m = max or 0, t = stamp()} end
+  end
+
+  -- the open profession window: every recipe it lists is one you know. Only adds (a filtered window lists fewer).
+  function PROF.scan()
+    if not (NS.DB and NS.DB()) then return 0 end
+    local got = 0
+    -- classic trade skills
+    if type(GetTradeSkillLine) == "function" and type(GetNumTradeSkills) == "function" then
+      local ok, name, rank, max = pcall(GetTradeSkillLine)
+      local prof = ok and profFor(name)
+      if prof then
+        setSkill(prof, rank, max)
+        local ok2, cnt = pcall(GetNumTradeSkills)
+        for i = 1, (ok2 and tonumber(cnt) or 0) do
+          local ok3, sname, stype = pcall(GetTradeSkillInfo, i)
+          if ok3 and sname and stype ~= "header" and stype ~= "subheader" then
+            local rec = {n = sname, d = DIFF[stype] and stype or nil, r = {}}
+            local _, link = pcall(GetTradeSkillItemLink, i)
+            rec.i = idOf(link)
+            if not rec.i then rec.s = spellOf(link) end
+            local _, lo, hi = pcall(GetTradeSkillNumMade, i)
+            if tonumber(lo) then rec.mk = (tonumber(hi) and hi > lo) and {lo, hi} or lo end
+            local _, nr = pcall(GetTradeSkillNumReagents, i)
+            for j = 1, tonumber(nr) or 0 do
+              local _, _, _, need = pcall(GetTradeSkillReagentInfo, i, j)
+              local _, rl = pcall(GetTradeSkillReagentItemLink, i, j)
+              local rid = idOf(rl)
+              if rid then table.insert(rec.r, rid); table.insert(rec.r, tonumber(need) or 1) end
+            end
+            keep(prof, rec); got = got + 1
+          end
+        end
+      end
+    end
+    -- classic crafts (the Enchanting window on older clients)
+    if type(GetCraftDisplaySkillLine) == "function" and type(GetNumCrafts) == "function" then
+      local ok, name, rank, max = pcall(GetCraftDisplaySkillLine)
+      local prof = ok and profFor(name)
+      if prof then
+        setSkill(prof, rank, max)
+        local ok2, cnt = pcall(GetNumCrafts)
+        for i = 1, (ok2 and tonumber(cnt) or 0) do
+          local ok3, cname, _, ctype = pcall(GetCraftInfo, i)
+          if ok3 and cname and ctype ~= "header" then
+            local rec = {n = cname, d = DIFF[ctype] and ctype or nil, r = {}}
+            local _, link = pcall(GetCraftItemLink, i)
+            rec.i = idOf(link)
+            if not rec.i then rec.s = spellOf(link) end
+            local _, nr = pcall(GetCraftNumReagents, i)
+            for j = 1, tonumber(nr) or 0 do
+              local _, _, _, need = pcall(GetCraftReagentInfo, i, j)
+              local _, rl = pcall(GetCraftReagentItemLink, i, j)
+              local rid = idOf(rl)
+              if rid then table.insert(rec.r, rid); table.insert(rec.r, tonumber(need) or 1) end
+            end
+            keep(prof, rec); got = got + 1
+          end
+        end
+      end
+    end
+    -- modern clients
+    local T = C_TradeSkillUI
+    if got == 0 and T and T.GetAllRecipeIDs and T.GetRecipeInfo then
+      local prof
+      if T.GetBaseProfessionInfo then
+        local ok, info = pcall(T.GetBaseProfessionInfo)
+        if ok and type(info) == "table" then
+          prof = profFor(info.professionName, info.profession or info.professionID)
+          setSkill(prof, info.skillLevel, info.maxSkillLevel)
+        end
+      end
+      local ok, ids = pcall(T.GetAllRecipeIDs)
+      if prof and ok and type(ids) == "table" then
+        for _, rid in ipairs(ids) do
+          local ok2, info = pcall(T.GetRecipeInfo, rid)
+          if ok2 and type(info) == "table" and info.learned and info.name then
+            local rec = {n = info.name, d = DIFFENUM[info.relativeDifficulty], r = {}, s = rid}
+            local ok3, sc = false, nil
+            if T.GetRecipeSchematic then ok3, sc = pcall(T.GetRecipeSchematic, rid, false) end
+            if ok3 and type(sc) == "table" then
+              rec.i = sc.outputItemID
+              if sc.outputItemID then rec.s = nil end
+              if sc.quantityMin then rec.mk = (sc.quantityMax and sc.quantityMax > sc.quantityMin) and {sc.quantityMin, sc.quantityMax} or sc.quantityMin end
+              for _, slot in ipairs(sc.reagentSlotSchematics or {}) do
+                local first = slot.reagents and slot.reagents[1]
+                if first and first.itemID then table.insert(rec.r, first.itemID); table.insert(rec.r, slot.quantityRequired or 1) end
+              end
+            end
+            if not rec.i then rec.i = idOf(info.hyperlink) end
+            keep(prof, rec); got = got + 1
+          end
+        end
+      end
+    end
+    PROF.lastScan = got
+    return got
+  end
+
+  -- ---------------------------------------------------------------- the merged list
+  -- one row per recipe: the data's recipe (r), what you know of it (k) and its key. Recipes you know that the data
+  -- doesn't have come last as extra rows (r = nil).
+  function PROF.recipes(prof)
+    local out, data = {}, PD().recipes[prof] or {}
+    local known = PROF.store().known[prof] or {}
+    local byName, used = {}, {}
+    for key, k in pairs(known) do if k.n then byName[k.n:lower()] = key end end
+    for _, r in ipairs(data) do
+      local key = keyOf(r.i, r.sp, r.n)
+      local kk = known[key] and key or byName[r.n:lower()]
+      if kk then used[kk] = true end
+      table.insert(out, {r = r, k = kk and known[kk] or nil, key = key, n = r.n, sk = r.sk, i = r.i})
+    end
+    for key, k in pairs(known) do
+      if not used[key] then table.insert(out, {k = k, key = key, n = k.n, i = k.i, extra = true}) end
+    end
+    return out
+  end
+  -- a row's reagents: the data's, else the game's
+  function PROF.reagents(row)
+    if row.r and row.r.r and #row.r.r > 0 then return row.r.r end
+    return (row.k and row.k.r) or {}
+  end
+  -- how many you could make now from your bags and bank (nil when the reagents aren't known)
+  function PROF.canMake(row)
+    local rg = PROF.reagents(row)
+    if #rg == 0 then return nil end
+    local n
+    for j = 1, #rg, 2 do
+      local c = math.floor(PROF.have(rg[j]) / math.max(1, rg[j + 1] or 1))
+      n = n and math.min(n, c) or c
+    end
+    return n
+  end
+  -- where a recipe comes from, in words
+  local function coins(c)
+    c = tonumber(c) or 0
+    if c <= 0 then return nil end
+    local g, s, cp = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+    local t = {}
+    if g > 0 then table.insert(t, g .. "g") end
+    if s > 0 then table.insert(t, s .. "s") end
+    if cp > 0 then table.insert(t, cp .. "c") end
+    return table.concat(t, " ")
+  end
+  function PROF.learnText(row)
+    if row.extra then return "learned in game" end
+    local l = row.r and row.r.l or {}
+    local how = l[1]
+    if how == "trainer" then return "Trainer" end
+    if how == "vendor" then
+      local f = (l[4] and l[4] ~= "Both") and (" (" .. l[4] .. ")") or ""
+      local c = coins(l[3])
+      return "Vendor: " .. tostring(l[2] or "?") .. f .. (c and (", " .. c) or "")
+    end
+    if how == "quest" then return "Quest: " .. tostring(l[2] or "?") .. ((l[3] and l[3] ~= "Both") and (" (" .. l[3] .. ")") or "") end
+    if how == "drop" then
+      local kind = ({boss = "Boss drop", rare = "Rare drop", zone = "World drop"})[l[2]] or "Drop"
+      return kind .. ((tonumber(l[3]) and l[3] > 0) and string.format(" (%s%%)", NS.f1 and NS.f1(l[3]) or l[3]) or "")
+    end
+    if how == "item" then return "Recipe item" end
+    return "unknown source"
+  end
+  -- known, can learn now, or the skill it needs
+  function PROF.status(prof, row)
+    if row.k then
+      local d = DIFF[row.k.d or ""]
+      return "known", d and (d[1] .. "Known|r") or (GREEN2 .. "Known|r")
+    end
+    local s = PROF.skill(prof)
+    if not row.sk then return "unknown", GREY2 .. "Skill ?|r" end
+    if not s then return "nolearn", GREY2 .. "Skill " .. row.sk .. "|r" end
+    if s.r >= row.sk then return "learn", GREEN2 .. "Can learn|r" end
+    return "short", RED2 .. "Needs " .. row.sk .. "|r"
+  end
+  function PROF.counts(prof)
+    local rows, known = PROF.recipes(prof), 0
+    for _, r in ipairs(rows) do if r.k then known = known + 1 end end
+    local fav = 0
+    for _ in pairs(PROF.store().fav[prof] or {}) do fav = fav + 1 end
+    return known, #rows, fav
+  end
+  function PROF.isFav(prof, key) local f = PROF.store().fav[prof]; return f and f[key] or false end
+  function PROF.toggleFav(prof, key)
+    local S = PROF.store()
+    S.fav[prof] = S.fav[prof] or {}
+    if S.fav[prof][key] then S.fav[prof][key] = nil else S.fav[prof][key] = true end
+    return S.fav[prof][key] == true
+  end
+  -- a tab beside All recipes and Favorites: draw(page, prof) draws into page.body and returns the content height;
+  -- or give filter(row, prof) to show the recipe rows it keeps
+  function PROF.addTab(key, name, spec)
+    for _, t in ipairs(PROF.tabs) do if t.key == key then t.name = name; t.draw, t.filter = spec.draw, spec.filter; return t end end
+    local t = {key = key, name = name, draw = spec.draw, filter = spec.filter}
+    table.insert(PROF.tabs, t)
+    if PROF.page then PROF.page.tabsChanged() end
+    return t
+  end
+  PROF.addTab("all", "All recipes", {filter = function() return true end})
+  PROF.addTab("fav", "Favorites", {filter = function(row, prof) return PROF.isFav(prof, row.key) end})
+
+  -- ---------------------------------------------------------------- events
+  local pev = CreateFrame("Frame")
+  for _, e in ipairs({"PLAYER_LOGIN", "SKILL_LINES_CHANGED", "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE",
+      "TRADE_SKILL_DATA_SOURCE_CHANGED", "CRAFT_SHOW", "CRAFT_UPDATE", "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_TAB",
+      "BAG_UPDATE_DELAYED"}) do
+    pcall(pev.RegisterEvent, pev, e)
+  end
+  PROF.ev = pev
+  local due = false
+  local function redraw()
+    local o = PROF.page
+    if o and o.P and o.P:IsShown() then o.draw() end
+  end
+  pev:SetScript("OnEvent", function(_, event)
+    if event == "BAG_UPDATE_DELAYED" then redraw(); return end
+    if due then return end
+    due = true
+    local function run()
+      due = false
+      PROF.readSkills()
+      if event ~= "PLAYER_LOGIN" and event ~= "SKILL_LINES_CHANGED" then PROF.scan() end
+      redraw()
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0.2, run) else run() end
+  end)
+
+  -- ---------------------------------------------------------------- the page
+  local SHOWS = {{"all", "Show: all"}, {"learn", "Show: can learn now"}, {"known", "Show: known"}, {"unknown", "Show: not known"}}
+  local SHOWCAP = 150
+  function NS.makeProfessionsPage(K, P, W0, H0)
+    local C = K.C
+    local DB = NS.DB and NS.DB() or {}
+    DB.cfg = DB.cfg or {}
+    local o = {P = P, sel = DB.cfg.profSel or "overview", tab = "all", show = "all", sort = "skill", q = ""}
+    PROF.page = o
+    local LW = 200
+    local left = K.card(P, LW, H0, C.card)
+    left:SetPoint("TOPLEFT")
+    local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 14, -14); lt:SetText("Professions")
+    o.navB = {}
+    local function nav(key, txt, icon, y)
+      local b = CreateFrame("Button", nil, left)
+      b:SetSize(LW - 16, 26); b:SetPoint("TOPLEFT", 8, y)
+      b.bg = K.tex(b, "BACKGROUND", {1, 1, 1}, 0); b.bg:SetAllPoints()
+      b.hl = K.tex(b, "HIGHLIGHT", {1, 1, 1}, 0.06); b.hl:SetAllPoints()
+      b.ic = b:CreateTexture(nil, "ARTWORK"); b.ic:SetSize(18, 18); b.ic:SetPoint("LEFT", 6, 0)
+      b.ic:SetTexture("Interface\\Icons\\" .. icon); b.ic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+      b.t = K.text(b, 12, C.text); b.t:SetPoint("LEFT", 30, 0); b.t:SetText(txt)
+      b.v = K.text(b, 11, C.mute); b.v:SetPoint("RIGHT", -6, 0); b.v:SetJustifyH("RIGHT")
+      b.key = key
+      b:SetScript("OnClick", function(self) o.select(self.key) end)
+      o.navB[key] = b
+      return b
+    end
+    local y = -44
+    nav("overview", "Overview", "INV_Misc_Book_09", y)
+    y = y - 32
+    for _, grp in ipairs({{"craft", "CRAFTING"}, {"secondary", "SECONDARY"}, {"gather", "GATHERING"}}) do
+      local gl = K.text(left, 10, C.mute); gl:SetPoint("TOPLEFT", 16, y); gl:SetText(grp[2])
+      y = y - 16
+      for _, p in ipairs(PROF.list()) do
+        if p.kind == grp[1] then nav(p.n, p.n, p.icon or "INV_Misc_QuestionMark", y); y = y - 27 end
+      end
+      y = y - 6
+    end
+    local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 14, 12); foot:SetWidth(LW - 28)
+    foot:SetWordWrap(true); foot:SetText("Open a profession window in game to update the recipes you know.")
+
+    local RW = W0 - LW - 14
+    local right = K.card(P, RW, H0, C.card)
+    right:SetPoint("TOPLEFT", LW + 14, 0)
+    local hic = right:CreateTexture(nil, "ARTWORK"); hic:SetSize(36, 36); hic:SetPoint("TOPLEFT", 16, -14)
+    hic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    local rt = K.text(right, 20, C.text, "", K.TITLEFONT); rt:SetPoint("TOPLEFT", 62, -12)
+    local rs = K.text(right, 11, C.mute); rs:SetPoint("TOPLEFT", 62, -38); rs:SetWidth(RW - 80)
+    local sbar = K.bar(right, RW - 78, 5); sbar:SetPoint("TOPLEFT", 62, -54)
+    o.title, o.sub, o.bar, o.icon = rt, rs, sbar, hic
+    -- tabs
+    o.tabB = {}
+    function o.tabsChanged()
+      for _, b in pairs(o.tabB) do b:Hide() end
+      for i, t in ipairs(PROF.tabs) do
+        local b = o.tabB[t.key]
+        if not b then
+          b = K.button(right, t.name, 112, 22)
+          b.key = t.key
+          b:SetScript("OnClick", function(self) o.tab = self.key; o.list:Top(); o.draw() end)
+          o.tabB[t.key] = b
+        end
+        b:SetLabel(t.name)
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16 + (i - 1) * 116, -68)
+      end
+    end
+    -- filters: search, show, sort
+    local box = CreateFrame("EditBox", nil, right)
+    box:SetSize(220, 22); box:SetPoint("TOPLEFT", 16, -98)
+    box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(8, 6, 0, 0)
+    box:SetTextColor(C.text[1], C.text[2], C.text[3])
+    local bbg = K.tex(box, "BACKGROUND", C.card2 or C.card); bbg:SetAllPoints(); K.border(box, C.line, 0.4)
+    local hint = K.text(box, 11, C.mute); hint:SetPoint("LEFT", 8, 0); hint:SetText("Recipe, reagent or source...")
+    o.box = box
+    local bShow = K.button(right, "Show: all", 170, 22); bShow:SetPoint("TOPLEFT", 244, -98)
+    bShow:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    bShow:SetScript("OnClick", function(_, btn)
+      local at = 1
+      for i, s in ipairs(SHOWS) do if s[1] == o.show then at = i end end
+      at = btn == "RightButton" and (at - 2) % #SHOWS + 1 or at % #SHOWS + 1
+      o.show = SHOWS[at][1]; o.list:Top(); o.draw()
+    end)
+    o.bShow = bShow
+    local bSort = K.button(right, "Sort: skill", 120, 22); bSort:SetPoint("TOPLEFT", 420, -98)
+    bSort:SetScript("OnClick", function() o.sort = (o.sort == "skill") and "name" or "skill"; o.draw() end)
+    o.bSort = bSort
+    o.filters = {box, bShow, bSort}
+
+    local LT = 128
+    local sf, body = K.scroller(right, RW - 24, H0 - LT - 10)
+    sf:SetPoint("TOPLEFT", 12, -LT)
+    o.list, o.body = sf, body
+    local rows = {}
+    o.rows = rows
+    local RWID = RW - 40
+    local function row(i)
+      local r = rows[i]
+      if not r then
+        r = CreateFrame("Button", nil, body)
+        r:SetSize(RWID, 46)
+        r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        r.bg = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.bg:SetAllPoints()
+        r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); r.hl:SetAllPoints()
+        r.star = CreateFrame("Button", nil, r); r.star:SetSize(16, 16); r.star:SetPoint("LEFT", 4, 0)
+        r.star.t = r.star:CreateTexture(nil, "ARTWORK"); r.star.t:SetAllPoints()
+        r.star.t:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+        r.icon = K.itemIcon(r, 32); r.icon:SetPoint("LEFT", 24, 0); r.icon:EnableMouse(false)
+        r.name = K.text(r, 12, C.text); r.name:SetPoint("TOPLEFT", 64, -4); r.name:SetPoint("RIGHT", -120, 0)
+        r.l2 = K.text(r, 10, C.mute); r.l2:SetPoint("TOPLEFT", 64, -18); r.l2:SetPoint("RIGHT", -120, 0)
+        r.l3 = K.text(r, 10, C.mute); r.l3:SetPoint("TOPLEFT", 64, -31); r.l3:SetPoint("RIGHT", -8, 0)
+        r.st = K.text(r, 12, C.text); r.st:SetPoint("TOPRIGHT", -8, -5); r.st:SetJustifyH("RIGHT")
+        r.st2 = K.text(r, 10, C.mute); r.st2:SetPoint("TOPRIGHT", -8, -19); r.st2:SetJustifyH("RIGHT")
+        r:SetScript("OnEnter", function(self) if self.tip then self.tip(self) end end)
+        r:SetScript("OnLeave", K.hideTip)
+        rows[i] = r
+      end
+      r:ClearAllPoints()
+      r.tip, r.rec = false, false
+      r:SetScript("OnClick", nil)
+      r.star:Hide(); r.icon:Show(); r.l3:SetText(""); r.st2:SetText(""); r.st:SetText("")
+      r.bg:SetAlpha(1); r:SetHeight(46)
+      return r
+    end
+    o.row = row
+
+    function o.select(key)
+      o.sel = key
+      DB.cfg.profSel = key
+      o.list:Top()
+      o.draw()
+    end
+
+    -- reagents in a line: "2 Thorium Bar (5)" green when you have enough
+    local function reagentLine(rg)
+      if #rg == 0 then return nil end
+      local parts = {}
+      for j = 1, #rg, 2 do
+        local id, need = rg[j], rg[j + 1] or 1
+        local n = PROF.matName(id)
+        local have = PROF.have(id)
+        table.insert(parts, (have >= need and GREEN2 or GREY2) .. need .. " " .. n .. " (" .. have .. ")|r")
+      end
+      return table.concat(parts, ",  ")
+    end
+    o.reagentLine = reagentLine
+    local function recipeIcon(row)
+      if row.i then return K.iconOf(row.i) end
+      local sp = (row.r and row.r.sp) or (row.k and row.k.s)
+      if sp and GetSpellTexture then local ok, t = pcall(GetSpellTexture, sp); if ok and t then return t end end
+      if row.r and row.r.ri then return K.iconOf(row.r.ri) end
+      return "Interface\\Icons\\Trade_Engraving"
+    end
+    local function tipFor(prof, rw)
+      return function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local sp = (rw.r and rw.r.sp) or (rw.k and rw.k.s)
+        local ok = false
+        if rw.i then ok = pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. rw.i)
+        elseif sp then ok = pcall(GameTooltip.SetHyperlink, GameTooltip, "spell:" .. sp) end
+        if not ok then GameTooltip:SetText(rw.n or "?") end
+        if GameTooltip.AddLine then
+          GameTooltip:AddLine(" ")
+          GameTooltip:AddLine(prof .. "  ·  " .. (rw.sk and ("skill " .. rw.sk) or "skill not in the data") .. "  ·  " .. PROF.learnText(rw), 0.8, 0.8, 0.8)
+          local rg = PROF.reagents(rw)
+          if #rg > 0 then
+            GameTooltip:AddLine("Reagents (you have):", 1, 0.83, 0.35)
+            for j = 1, #rg, 2 do
+              local have, need = PROF.have(rg[j]), rg[j + 1] or 1
+              local g = have >= need
+              GameTooltip:AddLine("  " .. need .. "x " .. PROF.matName(rg[j]) .. "  (" .. have .. ")", g and 0.31 or 0.7, g and 0.88 or 0.7, g and 0.63 or 0.7)
+            end
+          elseif not rw.k then
+            GameTooltip:AddLine("Reagents show once you know it and open the window.", 0.7, 0.7, 0.7)
+          end
+          if rw.i then GameTooltip:AddLine("Shift-click to link it in chat.", 0.6, 0.6, 0.6) end
+        end
+        GameTooltip:Show()
+      end
+    end
+    local function linkIt(id)
+      if not (id and IsShiftKeyDown and IsShiftKeyDown()) then return false end
+      local link
+      if GetItemInfo then local ok, _, l = pcall(GetItemInfo, id); if ok then link = l end end
+      link = link or ("item:" .. id)
+      if ChatEdit_InsertLink then pcall(ChatEdit_InsertLink, link) end
+      return true
+    end
+    o.linkIt = linkIt
+
+    -- the rows a recipe tab keeps, after search and Show
+    function o.find(prof, tab)
+      local q = (o.q or ""):lower()
+      local out = {}
+      for _, rw in ipairs(PROF.recipes(prof)) do
+        local keepIt = (not tab.filter) or tab.filter(rw, prof)
+        if keepIt and o.show ~= "all" then
+          local st = PROF.status(prof, rw)
+          keepIt = (o.show == "known" and st == "known") or (o.show == "unknown" and st ~= "known") or (o.show == "learn" and st == "learn")
+        end
+        if keepIt and q ~= "" then
+          local hay = (rw.n or ""):lower() .. "|" .. ((rw.r and rw.r.ty) or ""):lower() .. "|" .. PROF.learnText(rw):lower()
+          local rg = PROF.reagents(rw)
+          for j = 1, #rg, 2 do hay = hay .. "|" .. (PROF.matName(rg[j]) or ""):lower() end
+          keepIt = hay:find(q, 1, true) ~= nil
+        end
+        if keepIt then table.insert(out, rw) end
+      end
+      table.sort(out, function(a, b)
+        if o.sort == "skill" and (a.sk or 999) ~= (b.sk or 999) then return (a.sk or 999) < (b.sk or 999) end
+        if (a.n or "") ~= (b.n or "") then return (a.n or "") < (b.n or "") end
+        return a.key < b.key
+      end)
+      return out
+    end
+
+    -- one recipe row
+    function o.recipeRow(i, prof, rw, y0)
+      local r = row(i)
+      r:SetPoint("TOPLEFT", 0, -y0)
+      r.rec = rw
+      local q = (rw.r and rw.r.q) or select(2, PROF.matName(rw.i or 0)) or 1
+      r.icon:SetItem(recipeIcon(rw), rw.i and q or nil)
+      local mk = (rw.r and rw.r.mk) or (rw.k and rw.k.mk)
+      local made = type(mk) == "table" and (" x" .. mk[1] .. "-" .. mk[2]) or ((tonumber(mk) or 1) > 1 and (" x" .. mk) or "")
+      r.name:SetText(K.qhex(q) .. (rw.n or "?") .. "|r" .. GREY2 .. made .. "|r")
+      local ty = (rw.r and rw.r.ty) or (rw.extra and "new in Forever" or nil)
+      r.l2:SetText((rw.sk and ("Skill " .. rw.sk) or "Skill ?") .. (ty and ("  ·  " .. ty) or "") .. "  ·  " .. PROF.learnText(rw))
+      local rl = reagentLine(PROF.reagents(rw))
+      r.l3:SetText(rl or (GREY2 .. (rw.k and "Reagents not read yet" or "Reagents show once you know it") .. "|r"))
+      local _, stTxt = PROF.status(prof, rw)
+      r.st:SetText(stTxt)
+      local can = PROF.canMake(rw)
+      r.st2:SetText((can and can > 0) and (GREEN2 .. "Can make " .. can .. "|r") or "")
+      local fav = PROF.isFav(prof, rw.key)
+      r.star:Show()
+      r.star.t:SetDesaturated(not fav); r.star.t:SetAlpha(fav and 1 or 0.35)
+      r.star:SetScript("OnClick", function() PROF.toggleFav(prof, rw.key); o.draw() end)
+      r:SetScript("OnClick", function(_, btn)
+        if btn == "RightButton" then PROF.toggleFav(prof, rw.key); o.draw(); return end
+        linkIt(rw.i)
+      end)
+      r.tip = tipFor(prof, rw)
+      r:Show()
+      return r
+    end
+    -- a note row
+    function o.noteRow(i, txt, y0, h)
+      local r = row(i)
+      r:SetPoint("TOPLEFT", 0, -y0)
+      r.icon:Hide()
+      r.name:SetText(txt); r.l2:SetText("")
+      r:SetHeight(h or 30)
+      r:Show()
+      return r
+    end
+    local function header(i, txt, y0)
+      local r = o.noteRow(i, GOLD2 .. txt .. "|r", y0, 26)
+      r.bg:SetAlpha(0)
+      return r
+    end
+
+    local function drawOverview()
+      hic:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+      rt:SetText("Overview")
+      local S = PROF.store()
+      local mine, kn = 0, 0
+      for _, p in ipairs(PROF.list()) do if S.skills[p.n] then mine = mine + 1 end end
+      for _, p in ipairs(PROF.list()) do kn = kn + (PROF.counts(p.n)) end
+      rs:SetText(mine > 0 and string.format("You have %d profession%s and know %d recipe%s. Click one to open it.", mine, mine == 1 and "" or "s", kn, kn == 1 and "" or "s")
+        or "No professions read yet. Open your skills or a profession window, or click one to browse it.")
+      sbar:Hide()
+      for _, b in pairs(o.tabB) do b:Hide() end
+      for _, f in ipairs(o.filters) do f:Hide() end
+      sf:ClearAllPoints(); sf:SetPoint("TOPLEFT", 12, -68)
+      local yy, i = 0, 0
+      for _, p in ipairs(PROF.list()) do
+        i = i + 1
+        local r = row(i)
+        r:SetHeight(46)
+        r:SetPoint("TOPLEFT", 0, -yy)
+        r.icon:SetItem("Interface\\Icons\\" .. (p.icon or "INV_Misc_QuestionMark"), nil)
+        local s = S.skills[p.n]
+        local known, total, fav = PROF.counts(p.n)
+        r.name:SetText(p.n .. (s and "" or (GREY2 .. "  ·  not learned|r")))
+        local g = PD().gather[p.n]
+        r.l2:SetText(s and string.format("Skill %d/%d  ·  %s", s.r, s.m, PROF.rankName(s.m)) or (p.kind == "gather" and "Gathering" or (p.kind == "secondary" and "Secondary" or "Crafting")))
+        r.l3:SetText(string.format("%d recipe%s in the data", total, total == 1 and "" or "s") .. ((g and #g > 0) and string.format("  ·  brings in %d material%s", #g, #g == 1 and "" or "s") or ""))
+        r.st:SetText(total > 0 and string.format("%s%d|r of %d known", known > 0 and GREEN2 or GREY2, known, total) or "")
+        r.st2:SetText(fav > 0 and (fav .. " favorite" .. (fav == 1 and "" or "s")) or "")
+        r.rec = p
+        r:SetScript("OnClick", function() o.select(p.n) end)
+        r:Show()
+        yy = yy + 49
+      end
+      return yy, i
+    end
+
+    local function drawGather(prof, i, yy)
+      local g = PD().gather[prof] or {}
+      if #g == 0 then return yy, i end
+      i = i + 1
+      header(i, "What " .. prof .. " brings in", yy); yy = yy + 28
+      -- how many recipes use each material
+      local uses = {}
+      for _, list in pairs(PD().recipes) do
+        for _, rc in ipairs(list) do
+          for j = 1, #(rc.r or {}), 2 do uses[rc.r[j]] = (uses[rc.r[j]] or 0) + 1 end
+        end
+      end
+      local q = (o.q or ""):lower()
+      for _, id in ipairs(g) do
+        local n, mq = PROF.matName(id)
+        if q == "" or n:lower():find(q, 1, true) then
+          i = i + 1
+          local r = row(i)
+          r:SetHeight(46)
+          r:SetPoint("TOPLEFT", 0, -yy)
+          r.icon:SetItem(K.iconOf(id), mq)
+          r.name:SetText(K.qhex(mq or 1) .. n .. "|r")
+          local m = PD().mats[id]
+          r.l2:SetText((m and m.ty or "Material") .. "  ·  used by " .. (uses[id] or 0) .. " recipe" .. ((uses[id] or 0) == 1 and "" or "s"))
+          local have = PROF.have(id)
+          r.st:SetText(have > 0 and (GREEN2 .. "Have " .. have .. "|r") or (GREY2 .. "None|r"))
+          r.tip = function(self) K.showItemTip(self, id) end
+          r:SetScript("OnClick", function() linkIt(id) end)
+          r:Show()
+          yy = yy + 49
+        end
+      end
+      return yy, i
+    end
+
+    local function drawProf(prof)
+      local p = PROF.info(prof) or {}
+      hic:SetTexture("Interface\\Icons\\" .. (p.icon or "INV_Misc_QuestionMark"))
+      rt:SetText(prof)
+      local s = PROF.skill(prof)
+      local known, total = PROF.counts(prof)
+      if s then
+        rs:SetText(string.format("Your skill: %d/%d  ·  %s  ·  %d of %d recipes known", s.r, s.m, PROF.rankName(s.m), known, total))
+        sbar:Show(); sbar:Set(s.r / math.max(1, (s.m and s.m > 0) and s.m or 300), C.green)
+      else
+        rs:SetText(string.format("Not learned on this character (or not read yet)  ·  %d recipes", total))
+        sbar:Hide()
+      end
+      o.tabsChanged()
+      for _, b in pairs(o.tabB) do b:Show() end
+      for k, b in pairs(o.tabB) do b:SetOn(k == o.tab) end
+      for _, f in ipairs(o.filters) do f:Show() end
+      for _, sh in ipairs(SHOWS) do if sh[1] == o.show then bShow:SetLabel(sh[2]) end end
+      bSort:SetLabel(o.sort == "skill" and "Sort: skill" or "Sort: name")
+      sf:ClearAllPoints(); sf:SetPoint("TOPLEFT", 12, -LT)
+      local tab
+      for _, t in ipairs(PROF.tabs) do if t.key == o.tab then tab = t end end
+      if not tab then o.tab = "all"; tab = PROF.tabs[1] end
+      if tab.draw then
+        local okd, h = pcall(tab.draw, o, prof)
+        if not okd then return o.noteRow(1, RED2 .. "This tab couldn't draw: " .. tostring(h) .. "|r", 0) and 30, 1 end
+        return h or 0, o.used or 0
+      end
+      local list = o.find(prof, tab)
+      o.found = list
+      local yy, i = 0, 0
+      local n = math.min(#list, SHOWCAP)
+      for k = 1, n do
+        i = i + 1
+        local r = o.recipeRow(i, prof, list[k], yy)
+        r:SetHeight(46)
+        yy = yy + 49
+      end
+      if #list > SHOWCAP then
+        i = i + 1
+        o.noteRow(i, GREY2 .. string.format("Showing the first %d of %d. Search or change Show to narrow it.", SHOWCAP, #list) .. "|r", yy)
+        yy = yy + 33
+      end
+      if #list == 0 then
+        i = i + 1
+        local why = (o.tab == "fav" and o.q == "" and o.show == "all") and "No favorites yet. Click a recipe's star (or right-click it) to keep it here."
+          or (total == 0 and (prof .. " has no recipes to craft.")) or "Nothing matches. Clear the search or set Show to all."
+        o.noteRow(i, GREY2 .. why .. "|r", yy)
+        yy = yy + 33
+      end
+      if o.tab == "all" then yy, i = drawGather(prof, i, yy) end
+      return yy, i
+    end
+
+    function o.draw()
+      for k, b in pairs(o.navB) do
+        local on = (k == o.sel)
+        b.bg:SetColorTexture(0.62, 0.25, 0.45, on and 0.55 or 0)
+        local s = k ~= "overview" and PROF.skill(k)
+        b.v:SetText(s and tostring(s.r) or "")
+      end
+      for _, r in ipairs(rows) do r:Hide() end
+      o.used = 0
+      local h, used
+      if o.sel == "overview" or not PROF.info(o.sel) then o.sel = "overview"; h, used = drawOverview()
+      else h, used = drawProf(o.sel) end
+      for k = (used or 0) + 1, #rows do rows[k]:Hide() end
+      sf:SetContentHeight(h or 0)
+    end
+
+    box:SetScript("OnTextChanged", function(self)
+      local t = self:GetText() or ""
+      hint:SetShown(t == "")
+      if t == o.q then return end
+      o.q = t
+      o.typed = (o.typed or 0) + 1
+      local n = o.typed
+      C_Timer.After(0.25, function() if o.typed == n then o.list:Top(); o.draw() end end)
+    end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    function o.search(t) o.q = t or ""; box:SetText(t or ""); o.draw() end
+
+    P.Refresh = function() PROF.readSkills(); o.draw() end
+    o.tabsChanged()
+    o.draw()
+    NS.profPage = o
+    return o
+  end
+end

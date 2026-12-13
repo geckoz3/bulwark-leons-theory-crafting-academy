@@ -47,6 +47,14 @@ NS.GUIDE = {
     {"Every slot", "With no slot picked: each slot's enchant now and planned, and the planned ones still to get, by source."},
     {"Best for every slot", "Plans the best enchant for your goal on every slot; your gear stays as it is."},
   }},
+  {"Professions", "Every profession and its recipes, with what you know. /lab professions", {
+    {"Overview", "Each profession with your skill, rank, how many recipes you know and your favorites. Click one to open it."},
+    {"Profession list", "Crafting, secondary and gathering professions on the left, with your skill beside each one you have."},
+    {"All recipes", "Every recipe by skill: what it makes, where you learn it, its reagents (green when you have enough) and Known or Can learn."},
+    {"Search and Show", "Search by recipe, reagent or source. Show cycles all, can learn now, known and not known (right-click goes back)."},
+    {"Favorites", "Click a recipe's star, or right-click the row, to keep it in Favorites. Shift-click links what it makes in chat."},
+    {"Learning from the game", "Open a profession window and Leon's Academy reads what you know, including recipes new to Forever."},
+  }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
     {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},
     {"Primary and Secondary", "Read from the game, read-only here. A green dot marks the active one; changing spec in game picks it again. Save a copy makes a spec you can edit."},

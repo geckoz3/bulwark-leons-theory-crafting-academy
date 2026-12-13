@@ -259,6 +259,18 @@ enchanted and has none. The weapons' enchants sit under the doll, with how many 
 - **Best for every slot** plans the best enchant for your goal everywhere; **Plan what I have on** copies the enchants
   you wear into your plan. With Sim on, both go into the sim like any other change.
 
+### Professions
+
+A page under My Character (`/lab professions`): every profession and its recipes, with what you know.
+
+- **Overview**: each profession with your skill and rank, how many recipes you know and your favorites.
+- **All recipes**: every recipe by skill, with what it makes, where you learn it, its reagents (and how many you have),
+  and **Known**, **Can learn** or **Needs** a higher skill. Search, **Show** (all, can learn now, known, not known) and
+  **Sort** narrow it. Gathering professions also list the materials they bring in.
+- **Favorites**: star a recipe (or right-click it) to keep it here. Shift-click a recipe to link what it makes.
+- Your skills come from the game's skill list; open a profession window and every recipe you know there is read, so
+  recipes new to Forever show up too.
+
 ### Talents
 
 Your specs, one at a time, listed under **Talents** in the sidebar: **Primary** and **Secondary** read from the game (a
@@ -700,7 +712,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 | Folder | What it is |
 |---|---|
 | `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll); `Fonts/` (the title's script font and its license) |
-| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
+| `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
