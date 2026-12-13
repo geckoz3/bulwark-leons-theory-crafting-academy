@@ -343,8 +343,8 @@ end
 -- ---------------------------------------------------------------- Dungeon runs (2.9.78)
 -- A run starts when you enter a dungeon or raid and goes on if you come back to the same one within an hour (after a
 -- death, say). It ends when the game says the instance was reset, when you go into another one, or with End run. The
--- clock starts at your first fight or kill. Bosses come from the game's encounter events, and from deaths of the
--- bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that data's, narrowed to a wing at the
+-- clock starts at your first fight or kill. Bosses come from the game's encounter events, and from targets seen dead
+-- that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that data's, narrowed to a wing at the
 -- first kill (Dire Maul, Stratholme). Gold looted, mob XP, your loot with its vendor value, and deaths are counted.
 -- Saved per character (DB.druns: cur, hist); instances entered in the last hour, account-wide (BulwarkCheckDB.inst).
 -- The small tracker window shows the run in the instance; Tools, Dungeon runs (/lab runs) has the history.
@@ -536,11 +536,9 @@ function R.event(event, a1, a2, a3, a4, a5)
       R.inside = true
       R.xpLast, R.xpMax = UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
       R.moneyLast = GetMoney and GetMoney() or 0
-      if R.cleu then pcall(R.frame.RegisterEvent, R.frame, "COMBAT_LOG_EVENT_UNFILTERED") end
       R.hidden = R.hiddenFor == R.cur() and R.hidden or nil
     else
       if R.inside then R.leave() end
-      pcall(R.frame.UnregisterEvent, R.frame, "COMBAT_LOG_EVENT_UNFILTERED")
     end
   elseif not R.inside then
     if event == "CHAT_MSG_SYSTEM" then R.systemMsg(a1) end
@@ -549,8 +547,10 @@ function R.event(event, a1, a2, a3, a4, a5)
     if a5 == 1 or a5 == true then R.kill(a2) end
   elseif event == "BOSS_KILL" then
     R.kill(a2)
-  elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
-    R.combatLog()
+  elseif event == "UNIT_HEALTH" or event == "UNIT_FLAGS" then
+    if a1 == "target" or a1 == "focus" or a1 == "mouseover" or (type(a1) == "string" and a1:match("^boss%d$")) then R.deadUnit(a1) end
+  elseif event == "PLAYER_REGEN_ENABLED" then
+    for _, u in ipairs({"target", "focus", "mouseover", "party1target", "party2target", "party3target", "party4target"}) do R.deadUnit(u) end
   elseif event == "PLAYER_REGEN_DISABLED" then
     R.fight()
   elseif event == "PLAYER_XP_UPDATE" then
@@ -584,23 +584,29 @@ function R.systemMsg(msg)
   local who = msg:match(lootPattern(INSTANCE_RESET_SUCCESS, "%s has been reset."))
   if who and who == run.name and not R.inside then R.finish("reset") end
 end
--- the fallback for bosses the game doesn't send an encounter for: a death of a boss in the loot data
-function R.combatLog()
-  if not CombatLogGetCurrentEventInfo then return end
-  local _, sub, _, _, _, _, _, _, dest = CombatLogGetCurrentEventInfo()
-  if issecretvalue and (issecretvalue(sub) or issecretvalue(dest)) then return end
-  if sub ~= "UNIT_DIED" or type(dest) ~= "string" then return end
+-- the fallback for bosses the game doesn't send an encounter for: a boss in the loot data you (or your party) had
+-- targeted, seen dead. (2.9.82: not the combat log. Forever, like the newest clients, keeps it to Blizzard's own UI:
+-- registering for it brought up "blocked from an action only available to the Blizzard UI".)
+function R.deadUnit(u)
+  if not (UnitExists and UnitIsDead and UnitName) then return end
+  local okE, ex = pcall(UnitExists, u)
+  if not okE or not ex or (issecretvalue and issecretvalue(ex)) then return end
+  local okD, dead = pcall(UnitIsDead, u)
+  if not okD or (issecretvalue and issecretvalue(dead)) or not dead then return end
+  if UnitIsPlayer and UnitIsPlayer(u) then return end
+  local okN, name = pcall(UnitName, u)
+  if not okN or type(name) ~= "string" or (issecretvalue and issecretvalue(name)) then return end
   local run = R.cur()
   if not run then return end
   R.idx = (R.idxFor == run.name and R.idx) or R.bossIndex(run.name)
   R.idxFor = run.name
-  if R.idx[plainName(dest)] ~= nil then R.kill(dest) end
+  if R.idx[plainName(name)] ~= nil then R.kill(name) end
 end
 do
   local f = CreateFrame("Frame")
-  R.frame, R.cleu = f, true
+  R.frame = f
   for _, e in ipairs({"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_DISABLED",
-    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM"}) do pcall(f.RegisterEvent, f, e) end
+    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if not NS.DB or not NS.DB() then return end
     local ok, err = pcall(R.event, event, ...)

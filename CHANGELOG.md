@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.82 (2026-12-12)
+- **Fixed: "Bulwark has been blocked from an action only available to the Blizzard UI."** The dungeon tracker (2.9.78)
+  listened to the combat log for boss deaths. WoW Forever keeps the combat log to Blizzard's own UI, so asking for it
+  brought up that box at login and when zoning. It no longer touches the combat log. Bosses still count from the
+  game's encounter events; the fallback is now a boss you or your party had targeted seen dead.
+- What's new now shows the newest version's notes (2.9.81's showed 2.9.80's).
 ## 2.9.81 (2026-12-12)
 - **"Not obtainable yet" instead of "raid loot".** Some items in the item data can't be had in WoW Forever yet, by
   WoWSims Forever's phase data: Amulet of the Dawn and the other Epic Armaments of Battle rewards cost the Scourge
