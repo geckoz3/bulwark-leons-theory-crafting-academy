@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.76 (2026-12-12)
+- **Ring and trinket tooltips compare against both.** The "If you wear it" list now has two columns, one for each
+  ring (or trinket) you have, named in its header in the same order as the "in place of" percents above it. Each
+  change (health, effective health, spell power, Intellect...) shows what you'd get swapping out the first, then the
+  second. Before, the list only went against the weaker of the two.
 ## 2.9.75 (2026-12-12)
 - **Healers' and Feral relics are ranked too.** Holy Paladin librams, Restoration Druid idols and Restoration Shaman
   totems now count in your points, so the relic slot shows a best pick for every spec. Healing has no sim yet, so

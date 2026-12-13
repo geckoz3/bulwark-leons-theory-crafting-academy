@@ -436,7 +436,7 @@ function Live.compare(link, bossLevel)
     -- dual-wielding: a one-hander can go in the off hand too
     if loc == "INVTYPE_WEAPON" and t.dualWield then choices[#choices + 1] = {17} end
   end
-  local best
+  local best, all = nil, {}
   for _, invs in ipairs(choices) do
     local links = {}
     for _, inv in ipairs(invs) do
@@ -476,8 +476,11 @@ function Live.compare(link, bossLevel)
     D.ehpPct = ehpNow > 0 and (D.ehp / ehpNow * 100) or nil
     r.after = {def = t.def + D.def, target = t.target}
     r.score = D.def * 10 + D.ehp / 50
+    all[#all + 1] = r
     if not best or r.score > best.score then best = r end
   end
+  -- (2.9.76) every slot it could go in, for the ring and trinket tooltips' two columns
+  if best then best.all = all end
   return best
 end
 

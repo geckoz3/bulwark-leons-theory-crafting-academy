@@ -127,7 +127,9 @@ L.execute("C_EquipmentSet = __sets_keep; __equipped[11], __equipped[12] = __ring
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
 check("2.9.66 ring tooltip: a percent in place of each ring you wear", "in place of|r" in txt and "Eye of Orgrimmar" in txt and "Bloodmaster's Ring" in txt and txt.count("in place of|r") == 2, txt[:900])
-check("2.9.66 ring tooltip: If you wear it names the ring it's against", "If you wear it|r|cffaaaaaa  in place of" in txt, txt[-700:])
+check("2.9.76 ring tooltip: If you wear it has a column for each ring", "If you wear it|r|cffaaaaaa  in place of |cffffffffEye of Orgrimmar|r|cffaaaaaa  |  |cffffffffBloodmaster's Ring" in txt, txt[-900:])
+ringrows = [l for l in lines if "|cffaaaaaa  |  |r" in l]
+check("2.9.76 ring tooltip: each change shows against both rings", len(ringrows) >= 3, " / ".join(ringrows)[:600])
 
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
