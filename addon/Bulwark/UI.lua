@@ -2404,7 +2404,7 @@ if NS.makeRunsPage then
   if not okR and NS.report then NS.report("dungeon runs page", eR) end
 end
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01")
--- (2.9.70) the Gear page under Settings is gone from the sidebar: Character's Equip theory and What I wear do its
+-- (2.9.70) the Gear page under Settings is gone from the sidebar: Character's Equip theory and Gear set links do its
 -- jobs. Its frame stays hidden so /lab set (My sets) keeps working; /lab gear opens Character.
 local P4 = CreateFrame("Frame", nil, win)
 P4:SetPoint("TOPLEFT", MX, MY); P4:SetSize(MW, MH); P4:Hide()
