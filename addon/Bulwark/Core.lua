@@ -840,6 +840,11 @@ function W.score(it, g, b, off)
   if not s then return 0 end
   local w = W.get(g)
   local v = 0
+  -- (2.9.74) a libram, idol or totem has no stats: its effect's worth, simmed by WoWSims Forever, in the goal's points
+  if it.s == "relic" then
+    local G = D.goals and D.goals[g]
+    v = (G and G.relics and G.relics[tostring(it.id)]) or 0
+  end
   -- talents and Kings that scale a stat (Divine Strength: +10 Strength on an item is +11 on you); 1 when none
   local M = W.mult or {}
   for k, x in pairs(w) do

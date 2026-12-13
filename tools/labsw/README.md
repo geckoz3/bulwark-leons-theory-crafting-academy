@@ -19,6 +19,9 @@ labsw -siml ui/specs/warlock/dps/builds/destro.build.json -iters 12500 -stats ..
 python tools/labsw/mage_setups.py /tmp && labsw -siml /tmp/mage_arcane.json -iters 12500 -stats ... -ref StatSpellDamage
 ```
 
+`-relics 0,23203,...` runs a plain sim with each relic (0: none) in the relic slot and prints its DPS, TPS, DTPS and
+TMI. `-apl x.apl.siml` sims with that APL, for a page whose rotation the site builds in the browser (Retribution).
+
 `-siml` takes a `.siml` setup or an IndividualSimSettings JSON (a build file); with no encounter it uses the site's
 default fight. `-hit-to` lowers the hit rating so melee hit is that percent, for the hit row below the cap. `-show`
 prints the setup's hit, expertise and Defense and stops. The output is raw weights per point with WoWSims' spread;

@@ -3455,6 +3455,17 @@ return off, on, other, back, NS.pvpFaction("Premier Field Marshal's Chevalier Fa
 check("2.9.73 Rank PvP gear: off leaves PvP out; on ranks your faction's only", r[0] == 0 and r[1] > 0 and r[2] == 0 and r[3] == 0, str(r))
 check("2.9.73 PvP faction: Premier gear, High Warlord and battleground reputations read right", r[4] == "Alliance" and r[5] == "Horde" and r[6] == "Horde", str(r))
 
+# 2.9.74: librams, idols and totems rank by their simmed worth: Prot's best relic is Libram of Fervor
+r = L.execute("""local NS = ...
+local W, I = NS.W, NS.I
+local top = W.top("threat", "relic")
+local first = top[1] and I[top[1].key]
+local n = 0; for _, e in ipairs(top) do n = n + 1 end
+local fervor = W.score(I["23203"], "threat") 
+local economy = W.score(I["272436"], "threat")
+return first and first.n or "none", n, fervor, economy, W.score(I["23203"], "holy")""", ns)
+check("2.9.74 relics: Prot ranks librams, Libram of Fervor first; an effect it doesn't help counts 0", r[0] == "Libram of Fervor" and r[1] >= 3 and r[2] > 30 and r[3] == 0 and r[4] == 0, str(r))
+
 # 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
 r = L.execute("""local NS = ...
 local DB, S = NS.DB(), NS.sim
