@@ -458,6 +458,84 @@ do
     if GetItemInfo then local ok, a, _, c = pcall(GetItemInfo, id); if ok then n, q = a, c end end
     return n or ("item " .. tostring(id)), q
   end
+  -- (2.9.91) how many you have in your bags and in your bank, apart: bags, bank. The bank count is what the game
+  -- remembers from your last visit.
+  function PROF.haveSplit(id)
+    local all = PROF.have(id)
+    if not id then return 0, 0 end
+    local ok, n = false, nil
+    if C_Item and C_Item.GetItemCount then ok, n = pcall(C_Item.GetItemCount, id, false) end
+    if (not ok or type(n) ~= "number") and GetItemCount then ok, n = pcall(GetItemCount, id, false) end
+    local bags = math.min(all, (ok and type(n) == "number") and n or 0)
+    return bags, all - bags
+  end
+
+  -- ---------------------------------------------------------------- prices (2.9.91)
+  -- what a reagent costs to buy: a vendor's price when one sells it, else your last auction house scan, else what it
+  -- sells to a vendor for (the least it's worth). Copper and how: "vendor", "ah", "sell" or "none".
+  PROF.AHCUT = 0.95 -- the auction house keeps 5% of a sale
+  function PROF.price(id)
+    local m = PD().mats[id] or {}
+    if m.bp and m.bp > 0 then return m.bp, "vendor" end
+    local ah = NS.ahPrice and NS.ahPrice(id)
+    if ah and ah > 0 then return ah, "ah" end
+    if m.sv and m.sv > 0 then return m.sv, "sell" end
+    return 0, "none"
+  end
+  -- what one of an item sells for: the auction house (your last scan, after its cut) or a vendor, whichever pays more
+  function PROF.worth(id, sv)
+    if not id then return 0, "none" end
+    local m = PD().mats[id]
+    sv = tonumber(sv) or (m and m.sv) or 0
+    local ah = NS.ahPrice and NS.ahPrice(id)
+    local a = (ah and ah > 0) and math.floor(ah * PROF.AHCUT) or 0
+    if a > 0 and a >= sv then return a, "ah" end
+    if sv > 0 then return sv, "sell" end
+    return 0, "none"
+  end
+  -- how many one craft makes (the middle of a range)
+  function PROF.made(row)
+    local mk = (row.r and row.r.mk) or (row.k and row.k.mk) or 1
+    if type(mk) == "table" then return ((tonumber(mk[1]) or 1) + (tonumber(mk[2]) or 1)) / 2 end
+    return tonumber(mk) or 1
+  end
+  -- one craft's reagents at those prices: {all, vendor, ah, sell, none = copper by how it was priced, missing =
+  -- reagents with no price, n = reagents}
+  function PROF.cost(row)
+    local rg = PROF.reagents(row)
+    local t = {all = 0, vendor = 0, ah = 0, sell = 0, none = 0, missing = 0, n = 0}
+    for j = 1, #rg, 2 do
+      local p, how = PROF.price(rg[j])
+      local c = p * (rg[j + 1] or 1)
+      t.all, t[how], t.n = t.all + c, t[how] + c, t.n + 1
+      if how == "none" then t.missing = t.missing + 1 end
+    end
+    return t
+  end
+  -- what one craft's product sells for, and how it was priced (enchants make no item: 0, "none")
+  function PROF.value(row)
+    if not row.i then return 0, "none" end
+    local each, how = PROF.worth(row.i, row.r and row.r.sv)
+    return each * PROF.made(row), how
+  end
+  -- a craft's cost in words: "Costs 1g 20s to craft (auction house 1g, vendors 20s)"
+  function PROF.costText(c)
+    if c.n == 0 then return "Reagents not known yet" end
+    local parts = {}
+    if c.ah > 0 then table.insert(parts, "auction house " .. NS.money(c.ah)) end
+    if c.vendor > 0 then table.insert(parts, "vendors " .. NS.money(c.vendor)) end
+    if c.sell > 0 then table.insert(parts, "not scanned, at vendor sell price " .. NS.money(c.sell)) end
+    local s = "Costs " .. NS.money(c.all) .. " to craft" .. (#parts > 0 and (" (" .. table.concat(parts, ", ") .. ")") or "")
+    if c.missing > 0 then s = s .. ", " .. c.missing .. " reagent" .. (c.missing == 1 and "" or "s") .. " with no price" end
+    return s
+  end
+  -- a craft's profit: value - cost, or nil when either side has no price (no reagents known, or nothing to sell)
+  function PROF.profit(row)
+    local c = PROF.cost(row)
+    local v, how = PROF.value(row)
+    if c.n == 0 or c.missing > 0 or v <= 0 then return nil, c, v, how end
+    return v - c.all, c, v, how
+  end
 
   -- ---------------------------------------------------------------- reading the game
   -- your professions and skill, from the skill list (classic) or the profession list (modern clients)
@@ -900,6 +978,17 @@ do
           elseif not rw.k then
             GameTooltip:AddLine("Reagents show once you know it and open the window.", 0.7, 0.7, 0.7)
           end
+          -- (2.9.91) what a craft costs and what it sells for
+          local pf, c, v, how = PROF.profit(rw)
+          if c.n > 0 then
+            GameTooltip:AddLine(PROF.costText(c), 1, 0.83, 0.35)
+          end
+          if v > 0 then
+            GameTooltip:AddLine("Sells for " .. NS.money(v) .. (how == "ah" and " (auction house, after its 5% cut)" or " (to a vendor)"), 0.8, 0.8, 0.8)
+          end
+          if pf then
+            GameTooltip:AddLine((pf >= 0 and "Profit " or "Loss ") .. NS.money(math.abs(pf)) .. " a craft" .. (c.sell > 0 and " (estimate: scan the auction house)" or ""), pf >= 0 and 0.31 or 1, pf >= 0 and 0.88 or 0.42, pf >= 0 and 0.63 or 0.5)
+          end
           if rw.i then GameTooltip:AddLine("Shift-click to link it in chat.", 0.6, 0.6, 0.6) end
         end
         GameTooltip:Show()
@@ -1165,6 +1254,7 @@ do
   SU.TRAIN = {{75, 50, 10, "Journeyman", 150}, {150, 125, 20, "Expert", 225}, {225, 200, 35, "Artisan", 300}}
   SU.TARGETS = {75, 150, 225, 300}
   SU.CAP = {[75] = true, [150] = true, [225] = true} -- a step ends at each cap, where the training goes
+  SU.TILEW = 78 -- (2.9.91) seven total tiles across the panel
   local OVER = 50 -- every craft costs a little on its own (time), so a cheap recipe with poor odds loses to a sure one
 
   -- what you picked, per account: target (nil = your next cap) and which recipes the route may use
@@ -1179,6 +1269,7 @@ do
     if s.other == nil then s.other = false end
     if s.known == nil then s.known = false end
     if s.own == nil then s.own = true end
+    if s.ahpat == nil then s.ahpat = true end -- (2.9.91) patterns you can buy on the auction house
     s.targets = s.targets or {}
     return s
   end
@@ -1207,28 +1298,30 @@ do
     return math.min(1, (gr - k) / math.max(1, gr - y))
   end
 
-  -- what a reagent costs: a vendor's price when one sells it, else the last auction house scan, else what it sells
-  -- to a vendor for (the least it's worth). Returns copper and how it was priced.
-  function SU.price(id)
-    local m = (Bulwark_Data and Bulwark_Data.professions and Bulwark_Data.professions.mats or {})[id] or {}
-    if m.bp and m.bp > 0 then return m.bp, "vendor" end
-    local ah = NS.ahPrice and NS.ahPrice(id)
-    if ah and ah > 0 then return ah, "ah" end
-    if m.sv and m.sv > 0 then return m.sv, "sell" end
-    return 0, "none"
-  end
+  -- what a reagent costs (vendor, then your last auction house scan, then its vendor sell price): PROF.price
+  SU.price = PROF.price
   function SU.craftCost(row)
     local rg, c = PROF.reagents(row), 0
     for j = 1, #rg, 2 do c = c + SU.price(rg[j]) * (rg[j + 1] or 1) end
     return c
   end
-  -- what a pattern costs at a vendor (0 for trainer recipes and ones you know)
-  local function patternCost(row)
-    if row.k then return 0 end
-    local l = row.r and row.r.l or {}
-    if l[1] == "vendor" then return tonumber(l[3]) or 0 end
-    return 0
+  -- what a pattern costs and where you'd buy it: a vendor's price, or (2.9.91) the auction house's for a pattern
+  -- that drops or comes from a quest, when your last scan has one. 0 for trainer recipes and ones you know.
+  local function ahPattern(row)
+    local ri = row.r and row.r.ri
+    local p = ri and NS.ahPrice and NS.ahPrice(ri)
+    return (p and p > 0) and p or nil
   end
+  local function patternCost(row)
+    if row.k then return 0, nil end
+    local l = row.r and row.r.l or {}
+    if l[1] == "vendor" then return tonumber(l[3]) or 0, "vendor" end
+    if l[1] == "trainer" then return 0, nil end
+    local p = SU.cfg().ahpat and ahPattern(row)
+    if p then return p, "ah" end
+    return 0, nil
+  end
+  SU.patternCost = patternCost
 
   -- may the route use this recipe, with what you picked?
   function SU.allowed(row, c, fac)
@@ -1243,7 +1336,8 @@ do
       return c.vendor
     end
     if how == "quest" and fac and l[3] and l[3] ~= "Both" and l[3] ~= fac then return false end
-    return c.other
+    if c.other then return true end
+    return (c.ahpat and ahPattern(row)) and true or false
   end
 
   -- the route from skill `from` to `to`: steps {a, b, row, crafts, each}, and what stopped it (a skill no recipe
@@ -1295,18 +1389,30 @@ do
     return steps, gap, list
   end
 
-  -- what the route needs: materials {id, need, have}, totals
+  -- what the route needs: materials {id, need, have, bags, bank, each, how, buy} and totals: cost (what's left to
+  -- buy), split by where you'd buy it (ah, vendor; sell = no scan, at its vendor sell price), patterns (vendor and
+  -- auction house), trainer recipes to learn, and what the crafts are worth (resale)
   function SU.plan(prof, from, to)
     local c = SU.cfg()
     local steps, gap = SU.route(prof, from, to)
     local need, order = {}, {}
     local crafts, patterns, learn, seen = 0, 0, 0, {}
+    local pat = {vendor = 0, ah = 0}
+    local trainer, resale, unsold = 0, 0, 0
     for _, st in ipairs(steps) do
       crafts = crafts + st.crafts
       if not seen[st.row.key] then
         seen[st.row.key] = true
-        if not st.row.k then learn = learn + 1; patterns = patterns + patternCost(st.row) end
+        if not st.row.k then
+          learn = learn + 1
+          local pc, where = patternCost(st.row)
+          patterns = patterns + pc
+          if where then pat[where] = pat[where] + pc end
+          if (st.row.r and st.row.r.l or {})[1] == "trainer" then trainer = trainer + 1 end
+        end
       end
+      local v = PROF.value(st.row)
+      if v > 0 then resale = resale + v * st.crafts else unsold = unsold + st.crafts end
       local rg = PROF.reagents(st.row)
       for j = 1, #rg, 2 do
         local id = rg[j]
@@ -1315,16 +1421,20 @@ do
       end
     end
     local mats, cost, priced = {}, 0, {vendor = 0, ah = 0, sell = 0, none = 0}
+    local by = {vendor = 0, ah = 0, sell = 0, none = 0}
     for _, id in ipairs(order) do
-      local have = PROF.have(id)
+      local bags, bank = PROF.haveSplit(id)
+      local have = bags + bank
       local p, how = SU.price(id)
       local buy = c.own and math.max(0, need[id] - have) or need[id]
       cost = cost + p * buy
+      by[how] = by[how] + p * buy
       priced[how] = priced[how] + 1
-      table.insert(mats, {id = id, need = need[id], have = have, each = p, how = how, buy = buy})
+      table.insert(mats, {id = id, need = need[id], have = have, bags = bags, bank = bank, each = p, how = how, buy = buy})
     end
     table.sort(mats, function(a, b) if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end return a.id < b.id end)
-    return {steps = steps, gap = gap, mats = mats, crafts = crafts, cost = cost, patterns = patterns, learn = learn, priced = priced}
+    return {steps = steps, gap = gap, mats = mats, crafts = crafts, cost = cost, patterns = patterns, learn = learn, priced = priced,
+      by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns}
   end
 
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
@@ -1419,12 +1529,12 @@ do
     W.skill = K.text(box, 13, C.text); W.skill:SetPoint("TOPLEFT", 10, -8)
     W.note = K.text(box, 10, C.mute); W.note:SetPoint("TOPRIGHT", -10, -10); W.note:SetJustifyH("RIGHT")
     W.checks = {}
-    local opts = {{"trainer", "Trainer recipes"}, {"vendor", "Patterns from vendors"}, {"other", "Patterns from drops and quests"},
-      {"known", "Only recipes I know"}, {"own", "Count what's in my bags and bank"}}
+    local opts = {{"trainer", "Trainer recipes"}, {"vendor", "Patterns from vendors"}, {"ahpat", "Patterns from the auction house"},
+      {"other", "Patterns from drops and quests"}, {"known", "Only recipes I know"}, {"own", "Count my bags and bank"}}
     for i, op in ipairs(opts) do
       local b = check(box, op[2], op[1], o)
       local col, rowi = (i - 1) % 3, math.floor((i - 1) / 3)
-      b:SetPoint("TOPLEFT", 10 + col * 190, -30 - rowi * 22)
+      b:SetPoint("TOPLEFT", 10 + col * 186, -30 - rowi * 22)
       b:SetWidth(186)
       W.checks[i] = b
     end
@@ -1436,14 +1546,23 @@ do
       local t = K.tex(W.bar, "OVERLAY", {1, 1, 1}, 0.35); t:SetWidth(1); t:SetPoint("TOP"); t:SetPoint("BOTTOM")
       W.ticks[i] = t
     end
-    -- totals
+    -- totals (2.9.91): what the route costs, split by where you'd buy it, and what the crafts are worth
     W.tiles = {}
-    local names = {"CRAFTS", "STEPS", "REAGENTS", "PATTERNS", "TO LEARN"}
+    local names = {"TOTAL", "AUCTION HOUSE", "VENDORS", "PATTERNS", "TRAINING", "CRAFTS", "RESALE VALUE"}
     for i, n in ipairs(names) do
-      local t = K.card(pn, 104, 44, C.card2 or C.card)
-      t:SetPoint("TOPLEFT", (i - 1) * 109, -114)
+      local t = K.card(pn, SU.TILEW, 44, C.card2 or C.card)
+      t:SetPoint("TOPLEFT", (i - 1) * (SU.TILEW + 4), -114)
       t.l = K.text(t, 9, C.mute); t.l:SetPoint("TOP", 0, -6); t.l:SetText(n); t.l:SetJustifyH("CENTER")
       t.v = K.text(t, 13, C.text); t.v:SetPoint("TOP", 0, -22); t.v:SetJustifyH("CENTER")
+      t:EnableMouse(true)
+      t:SetScript("OnEnter", function(self)
+        if not self.tipText then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(n, 1, 0.83, 0.35)
+        for _, line in ipairs(self.tipText) do GameTooltip:AddLine(line, 0.85, 0.85, 0.85, true) end
+        GameTooltip:Show()
+      end)
+      t:SetScript("OnLeave", K.hideTip)
       W.tiles[i] = t
     end
     W.prices = K.text(pn, 10, C.mute); W.prices:SetPoint("TOPLEFT", 0, -166); W.prices:SetWidth(540); W.prices:SetWordWrap(true)
@@ -1469,13 +1588,12 @@ do
       local cap = SU.TARGETS[k]
       if cap < to then t:Show(); t:ClearAllPoints(); t:SetPoint("TOP", W.bar, "TOPLEFT", 540 * cap / to, 0); t:SetPoint("BOTTOM", W.bar, "BOTTOMLEFT", 540 * cap / to, 0) else t:Hide() end
     end
-    local function tiles(a, b, cc, d, e)
-      local v = {a, b, cc, d, e}
-      for k, t in ipairs(W.tiles) do t.v:SetText(v[k] or "-") end
+    local function tiles(v, tips)
+      for k, t in ipairs(W.tiles) do t.v:SetText(v[k] or "-"); t.tipText = tips and tips[k] or nil end
     end
     yy = 202
     if p.kind == "gather" and prof ~= "Mining" then
-      tiles("-", "-", "-", "-", "-")
+      tiles({})
       W.note:SetText("")
       W.prices:SetText("")
       i = i + 1
@@ -1484,7 +1602,7 @@ do
       return yy + 44
     end
     if from >= to then
-      tiles("0", "0", "-", "-", "0")
+      tiles({"-", "-", "-", "-", "-", "0", "-"})
       W.note:SetText("")
       W.prices:SetText("")
       i = i + 1
@@ -1502,8 +1620,25 @@ do
     local nAll, nSu = 0, 0
     for _, rw in ipairs(PROF.recipes(prof)) do nAll = nAll + 1; if rw.r and rw.r.su then nSu = nSu + 1 end end
     W.note:SetText(string.format("Skill-up colours for %d of %d recipes", nSu, nAll))
-    tiles(tostring(plan.crafts), tostring(#plan.steps), plan.cost > 0 and NS.money(plan.cost) or "-",
-      plan.patterns > 0 and NS.money(plan.patterns) or "-", tostring(plan.learn))
+    local mon = function(v) return v > 0 and NS.money(v) or "-" end
+    local ranks = #SU.training(from, to, s)
+    local trainTxt = (plan.trainer + ranks) > 0 and (plan.trainer .. (ranks > 0 and (" + " .. ranks .. " rank" .. (ranks == 1 and "" or "s")) or "")) or "-"
+    local ahAll = plan.by.ah + plan.by.sell
+    tiles({mon(plan.total), mon(ahAll), mon(plan.by.vendor), mon(plan.patterns), trainTxt, plan.crafts .. " (" .. #plan.steps .. ")", mon(plan.resale)}, {
+      {"Everything the route costs that has a price: reagents still to get, and patterns to buy.", "Training at the trainer isn't counted (no prices for it yet).",
+        c.own and "What's in your bags and bank counts as free." or "Your own materials are priced as if you bought them."},
+      {"Reagents you'd buy from other players, at your last auction house scan.",
+        plan.by.sell > 0 and ("Of that, " .. NS.money(plan.by.sell) .. " is for reagents with no scan, at what they sell to a vendor for: scan the auction house for real prices.") or "Every reagent here has a scanned price."},
+      {"Reagents a vendor sells (thread, vials, flux and the like), at the vendor's price."},
+      {plan.learn .. " recipe" .. (plan.learn == 1 and "" or "s") .. " to learn on the way.",
+        "From vendors: " .. NS.money(plan.pat.vendor) .. ".  From the auction house: " .. NS.money(plan.pat.ah) .. "."},
+      {plan.trainer .. " recipe" .. (plan.trainer == 1 and "" or "s") .. " to learn from your trainer" .. (ranks > 0 and (", and " .. ranks .. " rank" .. (ranks == 1 and "" or "s") .. " to train") or "") .. ".",
+        "Trainer prices aren't in Leon's Academy yet, so they're not in the total."},
+      {plan.crafts .. " crafts expected over " .. #plan.steps .. " step" .. (#plan.steps == 1 and "" or "s") .. ". Yellow and green recipes don't always give a point, so this counts the misses."},
+      {"What the crafted items sell for: the auction house after its 5% cut (your last scan), or a vendor, whichever pays more.",
+        plan.unsold > 0 and (plan.unsold .. " craft" .. (plan.unsold == 1 and "" or "s") .. " make nothing to sell (enchants) or have no price.") or "Every craft on the route has a price.",
+        plan.resale > 0 and ("Total less resale: " .. NS.money(math.max(0, plan.total - plan.resale)) .. (plan.resale > plan.total and " (the route pays for itself)" or "")) or nil},
+    })
     local pr = plan.priced
     W.prices:SetText(string.format("Reagent prices: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house for real prices).",
       pr.vendor, pr.ah, pr.sell + pr.none) .. (c.own and " What you already have counts as free." or ""))
@@ -1526,9 +1661,11 @@ do
       local r = o.recipeRow(i, prof, st.row, yy)
       local col = SU.color(st.row, st.a)
       r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
-      r.l2:SetText(string.format("%d craft%s expected  ·  %s each  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
-        st.each > 0 and NS.money(st.each) or "no price", st.row.k and (GREEN2 .. "Known|r") or PROF.learnText(st.row),
-        (not st.row.k and patternCost(st.row) > 0) and ("  ·  pattern " .. NS.money(patternCost(st.row))) or ""))
+      local pc, pwhere = patternCost(st.row)
+      r.l2:SetText(string.format("%d craft%s expected  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
+        st.each > 0 and (GOLD2 .. NS.money(st.each * st.crafts) .. "|r for the step (" .. NS.money(st.each) .. " each)") or "no price",
+        st.row.k and (GREEN2 .. "Known|r") or ((pwhere == "ah") and "Pattern from the auction house" or PROF.learnText(st.row)),
+        (not st.row.k and pc > 0) and ("  ·  pattern " .. NS.money(pc)) or ""))
       r.st:SetText(tostring(st.crafts))
       local can = PROF.canMake(st.row)
       r.st2:SetText(can and (((can >= st.crafts) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "")
@@ -1553,7 +1690,10 @@ do
         r.icon:SetItem(NS.kit.iconOf(m.id), q)
         r.name:SetText(NS.kit.qhex(q or 1) .. n .. "|r")
         local how = ({vendor = "vendor", ah = "auction house", sell = "vendor sell price"})[m.how] or "no price"
-        r.l2:SetText(m.each > 0 and (NS.money(m.each) .. " each (" .. how .. ")") or "no price")
+        local where = {}
+        if m.bags > 0 then table.insert(where, m.bags .. " in bags") end
+        if m.bank > 0 then table.insert(where, m.bank .. " in bank") end
+        r.l2:SetText((m.each > 0 and (NS.money(m.each) .. " each (" .. how .. ")") or "no price") .. (#where > 0 and ("  ·  " .. GREEN2 .. table.concat(where, ", ") .. "|r") or ""))
         r.st:SetText(((m.have >= m.need) and GREEN2 or "") .. m.have .. " / " .. m.need .. "|r")
         r.st2:SetText(m.buy > 0 and m.each > 0 and NS.money(m.buy * m.each) or "")
         r.tip = function(self) NS.kit.showItemTip(self, m.id) end
@@ -1567,4 +1707,127 @@ do
   end
 
   PROF.addTab("skillup", "Skill-Up Helper", {draw = draw, hide = hideAll, after = "fav"})
+end
+
+-- ================================================================ Profit (2.9.91)
+-- Leon's Academy: the Professions page's Profit tab. What each recipe that makes an item costs to craft (its reagents
+-- at a vendor's price, your last auction house scan, or their vendor sell price when there's no scan) against what
+-- the item sells for (the auction house after its 5% cut, or a vendor, whichever pays more), best first. Prices come
+-- from PROF.cost and PROF.value; reagents count at their price even when you have them (they could be sold too).
+do
+  local PROF = NS.prof
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local PF = {cap = 150}
+  PROF.profitTab = PF
+  local W = {}
+  local function hideAll() if W.sort then W.sort:Hide() end end
+
+  -- the rows the tab lists for a profession, after the page's search and Show: {rw, pf (profit or nil), c, v, how,
+  -- margin, est}, best profit (or margin) first: fully priced ones, then estimates (a reagent with no auction house
+  -- scan, counted at its vendor sell price, so the real cost is likely higher), then no price; and counts
+  -- {n, priced, est, ah, gain}
+  function PF.rows(o, prof, by)
+    local list = o.find(prof, {filter = function(rw) return rw.i ~= nil end})
+    local out, n = {}, {n = 0, priced = 0, est = 0, ah = 0, gain = 0}
+    for _, rw in ipairs(list) do
+      local pf, c, v, how = PROF.profit(rw)
+      local e = {rw = rw, pf = pf, c = c, v = v, how = how, margin = (pf and c.all > 0) and (pf / c.all) or nil, est = pf and c.sell > 0}
+      table.insert(out, e)
+      n.n = n.n + 1
+      if pf and e.est then n.est = n.est + 1
+      elseif pf then n.priced = n.priced + 1; if pf > 0 then n.gain = n.gain + 1 end end
+      if how == "ah" then n.ah = n.ah + 1 end
+    end
+    table.sort(out, function(a, b)
+      local ga, gb = a.pf and (a.est and 2 or 1) or 3, b.pf and (b.est and 2 or 1) or 3
+      if ga ~= gb then return ga < gb end
+      if a.pf and b.pf then
+        local ka, kb = a.pf, b.pf
+        if by == "margin" then ka, kb = a.margin or math.huge, b.margin or math.huge end
+        if ka ~= kb then return ka > kb end
+      end
+      if (a.rw.n or "") ~= (b.rw.n or "") then return (a.rw.n or "") < (b.rw.n or "") end
+      return a.rw.key < b.rw.key
+    end)
+    return out, n
+  end
+
+  local function signed(v)
+    if v >= 0 then return GREEN2 .. "+" .. NS.money(v) .. "|r" end
+    return RED2 .. "-" .. NS.money(-v) .. "|r"
+  end
+  PF.signed = signed
+
+  local function draw(o, prof)
+    local K = NS.kit
+    if not W.sort then
+      W.sort = K.button(o.box:GetParent(), "Sort: profit", 120, 22)
+      W.sort:SetPoint("TOPLEFT", 420, -98)
+      W.sort:SetScript("OnClick", function() PF.by = (PF.by == "margin") and "profit" or "margin"; o.list:Top(); o.draw() end)
+    end
+    o.bSort:Hide()
+    W.sort:Show()
+    W.sort:SetLabel(PF.by == "margin" and "Sort: margin" or "Sort: profit")
+    local yy, i = 0, 0
+    local p = PROF.info(prof) or {}
+    local rows, n = PF.rows(o, prof, PF.by)
+    o.found = {}
+    for _, e in ipairs(rows) do table.insert(o.found, e.rw) end
+    o.profitRows = rows
+    i = i + 1
+    local hdr = o.noteRow(i, GOLD2 .. "Profit a craft|r", yy, 36)
+    hdr.bg:SetAlpha(0)
+    hdr.l2:SetText(string.format("%d of %d recipes priced  ·  %d make money  ·  %d estimated (a reagent not scanned)  ·  %d sell at your scan's price",
+      n.priced, n.n, n.gain, n.est, n.ah))
+    hdr.l3:SetText("Reagents at a vendor's price or your scan; the item at the auction house after its 5% cut, or a vendor, whichever pays more.")
+    hdr:SetHeight(46)
+    yy = yy + 49
+    if n.n == 0 then
+      i = i + 1
+      local why = (p.kind == "gather" and (prof .. " makes nothing to sell here. All recipes lists what it brings in."))
+        or ((o.q ~= "" or o.show ~= "all") and "Nothing matches. Clear the search or set Show to all.")
+        or (prof .. " has no recipes that make an item.")
+      o.noteRow(i, GREY2 .. why .. "|r", yy)
+      o.used = i
+      return yy + 33
+    end
+    for k = 1, math.min(#rows, PF.cap) do
+      local e = rows[k]
+      i = i + 1
+      local r = o.recipeRow(i, prof, e.rw, yy)
+      local _, stTxt = PROF.status(prof, e.rw)
+      local can = PROF.canMake(e.rw)
+      local parts = {}
+      table.insert(parts, e.c.n > 0 and (e.c.missing > 0 and ("Costs " .. NS.money(e.c.all) .. "+ (" .. e.c.missing .. " unpriced)") or ("Costs " .. NS.money(e.c.all))) or "Reagents not known yet")
+      table.insert(parts, e.v > 0 and ("sells for " .. NS.money(e.v) .. (e.how == "ah" and " (auction house)" or " (vendor)")) or "no sell price")
+      table.insert(parts, stTxt)
+      if can and can > 0 and e.pf then table.insert(parts, "can make " .. can .. " now (" .. signed(e.pf * can) .. ")") end
+      r.l2:SetText(table.concat(parts, "  ·  "))
+      if e.pf and e.est then
+        r.st:SetText(GREY2 .. "about|r " .. signed(e.pf))
+        r.st2:SetText("estimate")
+      elseif e.pf then
+        r.st:SetText(signed(e.pf))
+        r.st2:SetText(e.margin and (string.format("%d%% margin", math.floor(e.margin * 100 + 0.5))) or "")
+      else
+        r.st:SetText(GREY2 .. "no price|r")
+        r.st2:SetText("")
+      end
+      yy = yy + 49
+    end
+    if #rows > PF.cap then
+      i = i + 1
+      o.noteRow(i, GREY2 .. string.format("Showing the first %d of %d. Search or change Show to narrow it.", PF.cap, #rows) .. "|r", yy)
+      yy = yy + 33
+    end
+    if prof == "Enchanting" then
+      i = i + 1
+      o.noteRow(i, GREY2 .. "Enchants put on gear make no item to sell, so only the rods, oils and wands are here.|r", yy)
+      yy = yy + 33
+    end
+    o.used = i
+    return yy
+  end
+
+  PROF.addTab("profit", "Profit", {draw = draw, hide = hideAll, after = "skillup"})
 end

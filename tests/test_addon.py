@@ -4189,6 +4189,166 @@ check("2.9.90 Skill-Up Helper: another faction's vendor pattern is left out", r[
 check("2.9.90 Skill-Up Helper: Herbalism says it levels by gathering", r["herb"] == "true", r["herb"])
 check("2.9.90 Skill-Up Helper: its target row and panel fit in the card", all(int(x) <= 594 for x in r["fit"].split(",")), r["fit"])
 
+# 2.9.91: Professions: costs (by where you'd buy), materials in bags and bank, and the Profit tab
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local SU = PROF.skillup
+local out = {}
+-- prices: a vendor's when one sells it, else the auction house scan, else the vendor sell price
+local vendMat, ahMat
+for id, m in pairs(PD.mats) do
+  id = tonumber(id) or id
+  if m.bp and m.bp > 0 and not vendMat then vendMat = id end
+  if not m.bp and (m.sv or 0) > 0 and not ahMat then ahMat = id end
+end
+local scan = {}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
+local p0, h0 = PROF.price(ahMat)
+scan[ahMat] = 12345
+local p1, h1 = PROF.price(ahMat)
+local pv, hv = PROF.price(vendMat)
+out.price = h0 .. "," .. h1 .. "," .. p1 .. "," .. hv
+-- what an item sells for: the auction house after its 5% cut, or a vendor, whichever pays more
+scan[2853] = 10000
+local w1, wh1 = PROF.worth(2853, 50)
+local w2, wh2 = PROF.worth(2853, 20000)
+scan[2853] = nil
+local w3, wh3 = PROF.worth(2853, 50)
+out.worth = w1 .. wh1 .. "," .. w2 .. wh2 .. "," .. w3 .. wh3
+-- bags and bank apart
+__bags[0][1] = "2840"; __bags[0][2] = "2840"; __bank[2840] = 5
+local bg, bk = PROF.haveSplit(2840)
+out.split = bg .. "," .. bk
+-- a craft's cost, value and profit: Copper Bracers (2 Copper Bar)
+local bracers
+for _, rw in ipairs(PROF.recipes("Blacksmithing")) do if rw.n == "Copper Bracers" then bracers = rw end end
+scan[2840] = 300; scan[2853] = 2000
+local pf, c, v, how = PROF.profit(bracers)
+out.profit = tostring(pf) .. "," .. c.all .. "," .. c.ah .. "," .. v .. "," .. how
+out.costText = PROF.costText(c)
+-- Skill-Up Helper: a drop pattern counts once the auction house has a price for it
+local drop
+for _, rw in ipairs(PROF.recipes("Blacksmithing")) do
+  local r = rw.r
+  if not drop and r and r.su and not r.cd and r.ri and r.l and r.l[1] == "drop" and not rw.k then drop = rw end
+end
+local cf = SU.cfg()
+cf.other, cf.ahpat = false, true
+local before = SU.allowed(drop, cf, "Alliance")
+scan[drop.r.ri] = 45000
+local after = SU.allowed(drop, cf, "Alliance")
+local pc, pw = SU.patternCost(drop)
+cf.ahpat = false
+local off = SU.allowed(drop, cf, "Alliance")
+cf.ahpat = true
+scan[drop.r.ri] = nil
+out.ahpat = tostring(before) .. "," .. tostring(after) .. "," .. pc .. "," .. tostring(pw) .. "," .. tostring(off)
+-- the plan's totals add up: total = auction house + not scanned + vendors + patterns
+local from, to = SU.span("Blacksmithing")
+local plan = SU.plan("Blacksmithing", from, to)
+out.sum = tostring(plan.total == plan.by.ah + plan.by.sell + plan.by.vendor + plan.by.none + plan.patterns) .. "," .. tostring(plan.cost == plan.by.ah + plan.by.sell + plan.by.vendor + plan.by.none)
+out.resale = tostring(plan.resale >= 0)
+-- the tab: seven tiles in order, route rows with the step's cost, materials with bags and bank
+local pg = NS.profPage
+local mid = plan.mats[1] and plan.mats[1].id
+__bags[0][3] = tostring(mid); __bags[0][4] = tostring(mid); __bank[mid] = 5
+pg.select("Blacksmithing"); pg.tab = "skillup"; pg.draw()
+out.tilesFit = 7 * (SU.TILEW + 4) - 4
+local stepRow, matRow
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local l2 = tostring(rawget(rr.l2, "text"))
+    if not stepRow and l2:find("for the step") then stepRow = l2 end
+    if not matRow and l2:find("in bank") then matRow = tostring(rawget(rr.name, "text")) .. "|" .. l2 end
+  end
+end
+out.step = tostring(stepRow)
+out.mat = tostring(matRow)
+-- the Profit tab: after the Skill-Up Helper, best profit first, with the search row and its own sort
+pg.tab = "profit"; pg.draw()
+local order = {}
+for _, t in ipairs(PROF.tabs) do table.insert(order, t.key) end
+out.order = table.concat(order, ",")
+local rows = pg.profitRows
+-- fully priced first, then estimates (a reagent not scanned), then no price; best first in each group
+local function grp(e) return e.pf and (e.est and 2 or 1) or 3 end
+local function inOrder(list, key)
+  local g, last = 0, math.huge
+  for _, e in ipairs(list) do
+    local ge = grp(e)
+    if ge < g then return false end
+    if ge > g then g, last = ge, math.huge end
+    local v = e[key]
+    if ge < 3 and v then if v > last then return false end; last = v end
+  end
+  return true
+end
+local sorted = inOrder(rows, "pf")
+local first = rows[1]
+out.profitTab = #rows .. "," .. tostring(sorted) .. "," .. tostring(first and first.rw.n) .. "," .. tostring(first and first.pf)
+local brRow, hdr
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if t:find("Profit a craft") then hdr = t .. "|" .. tostring(rawget(rr.l2, "text")) end
+    if rawget(rr, "rec") and rr.rec.n == "Copper Bracers" then brRow = tostring(rawget(rr.st, "text")) .. "|" .. tostring(rawget(rr.st2, "text")) .. "|" .. tostring(rawget(rr.l2, "text")) end
+  end
+end
+out.hdr = tostring(hdr)
+out.brRow = tostring(brRow)
+local noEnch = true
+for _, e in ipairs(rows) do if not e.rw.i then noEnch = false end end
+out.noEnch = tostring(noEnch)
+out.filters = tostring(pg.box:IsShown()) .. "," .. tostring(pg.bSort:IsShown())
+-- sort by margin, then back to All recipes: the page's sort comes back
+PROF.profitTab.by = "margin"; pg.draw()
+out.margin = tostring(inOrder(pg.profitRows, "margin"))
+PROF.profitTab.by = nil
+-- search narrows the Profit tab too
+pg.search("bracers")
+local allB = true
+for _, e in ipairs(pg.profitRows) do if not (e.rw.n or ""):lower():find("bracer") and not PROF.learnText(e.rw):lower():find("bracer") then
+  local rg, hit = PROF.reagents(e.rw), false
+  for j = 1, #rg, 2 do if PROF.matName(rg[j]):lower():find("bracer") then hit = true end end
+  if not hit then allB = false end end end
+out.search = #pg.profitRows .. "," .. tostring(allB)
+pg.search("")
+pg.tab = "all"; pg.draw()
+out.back = tostring(pg.bSort:IsShown())
+-- Enchanting: enchants make no item, so a note says why they aren't listed
+pg.select("Enchanting"); pg.tab = "profit"; pg.draw()
+local enNote
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "text")):find("no item to sell") then enNote = true end end
+out.ench = tostring(enNote)
+-- tabs still fit in the card
+local maxX = 0
+for i in ipairs(PROF.tabs) do maxX = math.max(maxX, 16 + (i - 1) * 116 + 112) end
+out.fit = maxX
+Auctionator = nil
+__bags[0][1] = nil; __bags[0][2] = nil; __bank[2840] = nil; __bags[0][3] = nil; __bags[0][4] = nil; __bank[mid] = nil
+pg.tab = "all"; pg.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.9.91 Prices: a vendor's price, else the auction house scan, else the vendor sell price", r["price"] == "sell,ah,12345,vendor", r["price"])
+check("2.9.91 Prices: an item sells for the scan after the 5% cut, or a vendor's price when that pays more", r["worth"] == "9500ah,20000sell,50sell", r["worth"])
+check("2.9.91 Materials: what you have in bags and in the bank, apart", r["split"] == "2,5", r["split"])
+check("2.9.91 Profit: Copper Bracers cost 2 Copper Bars at the scan and sell for the scan after its cut", r["profit"] == "1300,600,600,1900,ah", r["profit"])
+check("2.9.91 Costs: a craft's cost in words, by where you'd buy it", r["costText"].startswith("Costs 6s to craft") and "auction house 6s" in r["costText"], r["costText"])
+check("2.9.91 Skill-Up Helper: a drop pattern counts once the auction house has it, at that price, and not with the box off", r["ahpat"] == "false,true,45000,ah,false", r["ahpat"])
+check("2.9.91 Skill-Up Helper: the totals add up (total = auction house + vendors + patterns)", r["sum"] == "true,true" and r["resale"] == "true", r["sum"])
+check("2.9.91 Skill-Up Helper: seven total tiles fit the panel", int(r["tilesFit"]) <= 594, str(r["tilesFit"]))
+check("2.9.91 Skill-Up Helper: route rows give the step's cost", "for the step" in r["step"] and " each)" in r["step"], r["step"])
+check("2.9.91 Skill-Up Helper: materials say how many are in your bags and bank", "2 in bags" in r["mat"] and "5 in bank" in r["mat"], r["mat"])
+check("2.9.91 Profit: the tab sits after the Skill-Up Helper", r["order"] == "all,fav,skillup,profit", r["order"])
+check("2.9.91 Profit: recipes that make an item, priced ones first, best profit first", int(r["profitTab"].split(",")[0]) > 50 and r["profitTab"].split(",")[1] == "true" and r["profitTab"].split(",")[2] == "Copper Bracers", r["profitTab"])
+check("2.9.91 Profit: a header with the counts, and a row with its profit, margin and costs", "Profit a craft" in r["hdr"] and "priced" in r["hdr"] and r["brRow"].startswith("|cff4fe0a0+13s|r|217% margin") and "Costs 6s" in r["brRow"] and "sells for 19s (auction house)" in r["brRow"], str((r["hdr"], r["brRow"])))
+check("2.9.91 Profit: enchants (no item) aren't listed, and Enchanting says why", r["noEnch"] == "true" and r["ench"] == "true", str((r["noEnch"], r["ench"])))
+check("2.9.91 Profit: the search stays, the page's sort gives way to profit and margin, and comes back on All recipes", r["filters"] == "true,false" and r["margin"] == "true" and r["back"] == "true", str((r["filters"], r["margin"], r["back"])))
+check("2.9.91 Profit: search narrows it", int(r["search"].split(",")[0]) >= 1 and r["search"].endswith(",true"), r["search"])
+check("2.9.91 Professions: four tabs fit in the card", int(r["fit"]) <= 618, str(r["fit"]))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

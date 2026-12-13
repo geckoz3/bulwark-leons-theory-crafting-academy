@@ -268,6 +268,11 @@ A page under My Character (`/lab professions`): every profession and its recipes
   and **Known**, **Can learn** or **Needs** a higher skill. Search, **Show** (all, can learn now, known, not known) and
   **Sort** narrow it. Gathering professions also list the materials they bring in.
 - **Favorites**: star a recipe (or right-click it) to keep it here. Shift-click a recipe to link what it makes.
+- **Skill-Up Helper**: the cheapest route from your skill to a target, step by step, with training, the materials still
+  to get (and how many are in your bags and bank) and totals: auction house, vendors, patterns, training, crafts and
+  what the crafts sell for.
+- **Profit**: every recipe that makes an item, with what it costs to craft, what it sells for and the profit, best
+  first (sort by profit or margin). Prices come from vendors and your last auction house scan.
 - Your skills come from the game's skill list; open a profession window and every recipe you know there is read, so
   recipes new to Forever show up too.
 
