@@ -1689,7 +1689,7 @@ slash = function(msg)
   else
     say("commands:")
     say("/lab  open or close the window")
-    say("/lab talents, gearsets, weights, hunt, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab talents, profiles, weights, hunt, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")

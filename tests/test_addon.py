@@ -1387,7 +1387,7 @@ return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
 _sb = r[0].split(",")
 check("sidebar: the dungeon pages sit together after Gear Hunter", _sb[_sb.index("Gear Hunter"):_sb.index("Gear Hunter") + 6] == ["Gear Hunter", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Profiles, Sim, Enchanting, Talents, Gear sets, Stat weights, Gear Hunter (2.9.40)", _sb[:8] == ["Character", "Profiles", "Sim", "Enchanting", "Talents", "Gear sets", "Stat weights", "Gear Hunter"], r[0])
+check("sidebar: Theory Crafter is Character, Profiles, Sim, Enchanting, Talents, Stat weights, Gear Hunter (2.9.83: no Gear sets)", _sb[:7] == ["Character", "Profiles", "Sim", "Enchanting", "Talents", "Stat weights", "Gear Hunter"] and "Gear sets" not in _sb, r[0])
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2529,26 +2529,26 @@ same = same and r2.ench.head == 999 and r2.spec == r1.spec
 local bad = S.import("nonsense")
 local c = S.copy(r1.id)
 local okCopy = c and c.name == r1.name .. " copy" and c.gear.head == r1.gear.head and S.active() == r1
--- the Gear sets page: Best first, then the spec's header; pick a set, Sim it, Export, Delete twice
-NS.ui.open("gearsets")
-local P = NS.gearSetsPage
+-- (2.9.83) Profiles lists the custom sims by spec: a header, a row each; Sim uses one, Delete asks twice
+NS.ui.open("profiles")
+local P = NS.__profiles
 P.draw()
-local first = P.rows[1].t:GetText()
+local first = ""
+for _, h in ipairs(P.heads or {}) do if h:IsShown() then first = h:GetText(); break end end
 local heads = {}
-for _, rw in ipairs(P.rows) do if rawget(rw, "head") then table.insert(heads, rw.t:GetText()) end end
-P.id = c.id; P.draw()
-P.bUse.scripts.OnClick(P.bUse)
+for _, h in ipairs(P.heads or {}) do if h:IsShown() then table.insert(heads, h:GetText()) end end
+local rowC
+for _, f in ipairs(P.rows) do if f:IsShown() and f.rec == c then rowC = f end end
+rowC.b.Sim.scripts.OnClick(rowC.b.Sim)
 local usedC = S.active() == c
 local n0 = #DB.sims
-P.bDel.scripts.OnClick(P.bDel)
-local armed = P.bDel.t:GetText()
-P.bDel.scripts.OnClick(P.bDel)
+P.draw()
+for _, f in ipairs(P.rows) do if f:IsShown() and f.rec == c then rowC = f end end
+rowC.b.Delete.scripts.OnClick(rowC.b.Delete)
+local armed = rowC.b.Delete.t:GetText()
+rowC.b.Delete.scripts.OnClick(rowC.b.Delete)
 local gone = #DB.sims == n0 - 1 and not S.byId(c.id)
--- Best's own row: Copy keeps it as a set
-P.id = nil; P.draw()
-local n1 = #DB.sims
-P.bCopy.scripts.OnClick(P.bCopy)
-local bestCopy = #DB.sims == n1 + 1 and DB.sims[#DB.sims].name == "Best copy"
+local bestCopy = true
 -- clean up
 DB.sims, DB.cfg.simSet, DB.cfg.simOn, DB.cfg.simBestOf = nil, nil, false, nil
 DB.ench.head = nil
@@ -2558,9 +2558,8 @@ check("sim: changing Best (an enchant) makes Custom N under your spec, in use", 
 check("sim: the Custom row lists the sims of the spec on screen", r[1] is True, str(r))
 check("gear sets: export and import give the same items, enchants and spec; junk is refused", r[2] is True and r[3] is True, str(r))
 check("gear sets: Copy makes a copy and leaves the one in use", r[4] is True, str(r))
-check("gear sets page: Best first, then a header for the spec", r[5].startswith("Best for") and r[6] != "", str(r))
-check("gear sets page: Sim it uses the set; Delete asks twice", r[7] is True and r[8] == "Sure?" and r[9] is True, str(r))
-check("gear sets page: Copy on Best keeps it as a set", r[10] is True, str(r))
+check("2.9.83 Profiles: custom sims under a header per spec", r[5].startswith("CUSTOM SIMS") and r[6] != "", str(r))
+check("2.9.83 Profiles: Sim on a custom sim uses it; Delete asks twice", r[7] is True and "Sure?" in r[8] and r[9] is True, str(r))
 r = L.execute("""local NS = ...
 local W, DB = NS.W, NS.DB()
 local function keys(sk) local t = {}; for _, e in ipairs(W.forSpec(sk)) do table.insert(t, e[1]) end; return table.concat(t, ",") end
@@ -2586,12 +2585,12 @@ check("weights: deleting a copy takes it off and its spec goes back to the origi
 
 r = L.execute("""local NS = ...
 NS.ui.open("char"); SlashCmdList.BULWARK("gearsets")
-local a = NS.ui.page("gearsets"):IsShown()
+local a = NS.ui.page("profiles"):IsShown()
 NS.ui.open("char"); SlashCmdList.BULWARK("raids")
 local b = NS.ui.page("raids"):IsShown()
 return a, b, NS.ui.has("nonsense")
 """, ns)
-check("/lab gearsets and /lab raids open their pages", r[0] is True and r[1] is True and r[2] is False, str(r))
+check("/lab gearsets (now Profiles) and /lab raids open their pages", r[0] is True and r[1] is True and r[2] is False, str(r))
 
 # 2.9.17 fix: clicking a set the game won't swap to (UseEquipmentSet returns false) puts on the items not worn yet
 # (the head piece is already worn in the mock, so only the off hand goes on)
