@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.85 (2026-12-12)
+- **Shift+C opens Leon's Academy** on the Character page, and closes it again. C still opens the game's character
+  screen. It's a key of its own that isn't written into your key bindings, it's never set in combat, and if Shift+C
+  is already bound to something in your key bindings it's left alone (`/lab` still opens the window). Settings,
+  General: **Shift+C opens Leon's Academy** turns it off.
 ## 2.9.84 (2026-12-12)
 - **Leon's Academy learns items from the game.** It still carries every item's stats, so nothing waits on the server,
   but now it also checks them against the game:
