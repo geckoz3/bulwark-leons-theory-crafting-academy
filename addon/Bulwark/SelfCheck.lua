@@ -669,6 +669,20 @@ add("sidebar", "Sidebar fits the window (scrolls when it's long) and Talents' Si
     head and "shown" or "hidden (sub-menu closed)")
 end)
 
+add("gold", "Gold: your gold is read and saved, and the page draws", function()
+  local GT = need(NS.extras and NS.extras.gold, "no Gold in this build")
+  need(NS.ui and NS.ui.has and NS.ui.has("gold"), "no Gold page")
+  local c = GT.touch()
+  local real = GetMoney and GetMoney() or 0
+  if c.money ~= real then return "fail", "saved " .. tostring(c.money) .. ", the game says " .. tostring(real) end
+  local P = NS.ui.page("gold")
+  local ok, e = pcall(P.Refresh, P)
+  if not ok then return "fail", "page: " .. tostring(e) end
+  local n = 0
+  for _ in pairs(GT.acct().chars) do n = n + 1 end
+  return "pass", string.format("%d characters saved; session %d in, %d out", n, GT.sess.i, GT.sess.o)
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end

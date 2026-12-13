@@ -3494,6 +3494,42 @@ check("2.9.75 relics: Holy, Restoration, Feral and Shockadin rank their relics; 
       r[0] == "Libram of Economy" and r[1] == "Idol of Synthesis" and r[2] == "Totem of Urgency" and r[3] == "Idol of the Dream"
       and r[4] == "Idol of the Ursine Twins" and r[5] == "Libram of Infusion" and r[6] == "", str(r))
 
+# 2.9.77 Gold: money moves are logged by source (the window open, or closed within 2 s), per day and per character;
+# the session counts them; the page lists your characters by realm and Forget needs two clicks
+r = L.execute("""local NS = ...
+local GT = NS.extras.gold
+local keepMoney, keepTime = GetMoney, GetTime
+local m, t = 1000000, 2000
+GetMoney = function() return m end
+GetTime = function() return t end
+BulwarkCheckDB = BulwarkCheckDB or {}
+BulwarkCheckDB.gold = {chars = {["Alt-Forever"] = {n = "Alt", r = "Forever", money = 50000, class = "MAGE", seen = 1}}, days = {}}
+GT.sess = {i = 0, o = 0}; GT.t0 = 0; GT.open = {}; GT.shut = {}
+local ev = GT.frame.scripts.OnEvent
+ev(GT.frame, "PLAYER_ENTERING_WORLD")
+ev(GT.frame, "LOOT_OPENED"); m = m + 2550; ev(GT.frame, "PLAYER_MONEY"); ev(GT.frame, "LOOT_CLOSED")
+t = t + 1; m = m + 100; ev(GT.frame, "PLAYER_MONEY")          -- 1 s after the loot window closed: still loot
+t = t + 10; ev(GT.frame, "MERCHANT_SHOW"); m = m - 4000; ev(GT.frame, "PLAYER_MONEY"); ev(GT.frame, "MERCHANT_CLOSED")
+t = t + 10; m = m + 10000; ev(GT.frame, "PLAYER_MONEY")        -- nothing open: other
+local today = GT.period(1, GT.me())
+local all = GT.period(30)
+NS.ui.open("gold")
+local P = NS.ui.page("gold")
+local rows = 0
+for _, f in ipairs(__frames) do local fn = rawget(f, "n"); if type(fn) == "table" and type(rawget(fn, "text")) == "string" and fn.text:find("Alt") then rows = rows + 1 end end
+-- Forget: twice
+local fb
+for _, f in ipairs(__frames) do if rawget(f, "id") == "Alt-Forever" then fb = f end end
+fb.scripts.OnClick(fb); local after1 = BulwarkCheckDB.gold.chars["Alt-Forever"] ~= nil
+fb.scripts.OnClick(fb); local after2 = BulwarkCheckDB.gold.chars["Alt-Forever"] == nil
+GetMoney, GetTime = keepMoney, keepTime
+return today.s.loot and today.s.loot[1] or 0, today.s.vendor and today.s.vendor[2] or 0, today.s.other and today.s.other[1] or 0,
+  GT.sess.i, GT.sess.o, rows, after1, after2, GT.coins(123456), BulwarkCheckDB.gold.chars[GT.me()].money""", ns)
+check("2.9.77 gold: loot (window open or just closed), vendor and other, by day and source", r[0] == 2650 and r[1] == 4000 and r[2] == 10000, str(r))
+check("2.9.77 gold: the session counts earned and spent", r[3] == 12650 and r[4] == 4000, str(r))
+check("2.9.77 gold page: your other characters listed; Forget needs two clicks", r[5] >= 1 and r[6] and r[7], str(r))
+check("2.9.77 gold: coins in gold, silver and copper; your own gold kept", "12|cffffd35ag|r 34|cffc7c7cfs|r 56|cffeda55fc|r" == r[8] and r[9] == 1008650, str(r))
+
 # 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
 r = L.execute("""local NS = ...
 local DB, S = NS.DB(), NS.sim

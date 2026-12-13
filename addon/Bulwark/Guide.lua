@@ -118,6 +118,12 @@ NS.GUIDE = {
     {"Per goal", "Each stat's raw sim value, how the weight is worked out, what the goal ships and whether they match."},
     {"Raw runs", "Under the class and spec they feed, closed until you click them: the goal's own first. Each with its settings, to sim yourself."},
   }},
+  {"Gold", "Every character's gold and where it came from and went. /lab gold", {
+    {"This session", "Earned, spent, net and gold an hour since you logged in."},
+    {"Earned and spent", "Today, yesterday, 7 and 30 days; this character or all. Click one to see it by source."},
+    {"Sources", "Loot, quests, vendors and repairs, auction house, mail, trainers, flights, trades: the window open when the money moved."},
+    {"Your characters", "By realm, richest first. Forget removes one you deleted (click twice)."},
+  }},
   {"Settings", "How Leon's Academy works out your numbers and what it shows.", {
     {"Numbers", "Boss level (62 or 63) and Precision, used only when the game gives no hit."},
     {"Show", "Tooltip lines, item comparison, the small Defense panel, the minimap button, upgrade marks and the stat sheet in the character screen."},
