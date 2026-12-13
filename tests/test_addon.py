@@ -3713,6 +3713,19 @@ return bound, opened, closed, left, off, waited""", ns)
 check("2.9.86 Ctrl+C: bound to Leon's Academy; a press (key down and up) opens Character once, the next closes", r[0] and r[1] and r[2], str(r))
 check("2.9.85 Ctrl+C: left alone when bound to something else; off clears it; waits out combat", r[3] and r[4] and r[5], str(r))
 
+# 2.9.87 Talents is talents only: no gear card (no Edit on Character, Gear set or "Not ready" line on screen)
+r = L.execute("""local NS = ...
+NS.ui.open("talents"); NS.talentsPage.draw()
+local P = NS.ui.page("talents")
+local seen = {}
+local function visible(f) while f do if f.IsShown and not f:IsShown() then return false end; if f == P then return true end; f = f.GetParent and f:GetParent() end return false end
+for _, f in ipairs(__frames) do
+  local t = rawget(f, "t")
+  if type(t) == "table" and (rawget(t, "text") == "Edit on Character" or rawget(t, "text") == "Gear set") and visible(f) then table.insert(seen, t.text) end
+end
+return table.concat(seen, ",")""", ns)
+check("2.9.87 Talents: no gear card buttons on screen", r == "", str(r))
+
 # 2.9.48: What I wear on Talents is saved -> 2.9.79: removed. The spec shows its linked set, else your theory for it,
 # even with gear saved by an older version
 r = L.execute("""local NS = ...

@@ -600,8 +600,7 @@ end
 -- ---------------------------------------------------------------- the Talents page
 -- One spec at a time: the one picked in the sidebar (Talents' sub-entries: Primary, Secondary, your saved specs,
 -- New spec). The trees are drawn on the game's grid, the rank in a badge on each icon's corner. Your game specs are
--- read-only here (the game's talent window changes them); a saved spec takes clicks. Under the header, the spec's
--- gear: what you own, what you still need, and whether you're ready to swap.
+-- read-only here (the game's talent window changes them); a saved spec takes clicks. (2.9.87: no gear card.)
 local GREEN, GOLD, RED, GREY = "|cff4fe0a0", "|cffffd35a", "|cffff6b7f", "|cffaaaaaa"
 function NS.makeTalentsPage(K, P, W0, H0, side)
   local C = K.C
@@ -623,6 +622,9 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   -- the spec's gear
   local gc = K.card(P, W0, GEARH, C.card)
   gc:SetPoint("TOPLEFT", 0, -(TOPH + 8))
+  -- (2.9.87) the gear card is off the page: Talents is talents only (gear lives on Character; the GS row links sets).
+  -- Its code stays for the Specs tooltip line and the readiness check, which other pages use.
+  gc:Hide()
   local gl = K.label(gc, "Gear for this spec"); gl:SetPoint("TOPLEFT", 14, -10)
   local gs = K.text(gc, 11, C.text); gs:SetPoint("TOPLEFT", 14, -36); gs:SetWidth(W0 - 28)
   local bSets = K.button(gc, "Gear set", 76, 22); bSets:SetPoint("TOPRIGHT", -12, -8)
@@ -708,7 +710,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
   bEdit:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("char") end end)
 
   -- the three trees
-  local TREEY = -(TOPH + 8 + GEARH + 8)
+  local TREEY = -(TOPH + 8)
   local TH = H0 + TREEY
   local HEADH = 46
   local cards, cells = {}, {}
@@ -912,7 +914,6 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
     if e.spent > T.budget then pts:SetTextColor(C.red[1], C.red[2], C.red[3]) else pts:SetTextColor(C.gold[1], C.gold[2], C.gold[3]) end
     bCopy:SetShown(not editing)
     bRen:SetShown(editing); bClear:SetShown(editing); bDel:SetShown(editing); bCopy2:SetShown(editing)
-    drawGear(e)
     -- every tree on the same grid (the game's: four columns, seven rows), so rows line up across trees
     local cols, rows = 4, 7
     for _, g in ipairs(T.groups) do cols, rows = math.max(cols, g.cols), math.max(rows, g.rows) end
