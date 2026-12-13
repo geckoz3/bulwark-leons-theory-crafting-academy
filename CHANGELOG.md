@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.9.91 (2026-12-13)
+- **Crafting costs** on the Professions page's **Skill-Up Helper**, the third part of the profession window.
+  - **Totals** across the top: **Total**, **Auction house** (reagents you'd buy from players), **Vendors** (thread,
+    vials, flux), **Patterns**, **Training**, **Crafts** (with the number of steps) and **Resale value** (what the crafted
+    items sell for). Hover a total for what's in it.
+  - **Each step** of the route shows what it costs, like "3g 40s for the step (68s each)".
+  - **Materials** say where yours are: "3 in bags, 2 in bank" (the bank count is from your last visit).
+  - **Patterns from the auction house**, a new choice (on by default): a pattern that drops or comes from a quest counts
+    when your last auction house scan has a price for it, and that price goes into Patterns.
+  - **Count my bags and bank** is the new, shorter name of "Count what's in my bags and bank".
+  - Trainer prices aren't known yet, so Training counts the recipes and ranks to train and stays out of the total.
+- **Profit**, a new tab after the Skill-Up Helper: every recipe that makes an item, with what it costs to craft, what it
+  sells for and the profit a craft, best first.
+  - Reagents count at a vendor's price or your last auction house scan; the item sells at the auction house after its
+    5% cut, or to a vendor, whichever pays more. Your own materials count at their price too, since you could sell them.
+  - A recipe with a reagent you haven't scanned shows **about** and **estimate** (that reagent counts at its vendor
+    sell price, so the real cost is likely higher) and comes after the fully priced ones.
+  - **Can make** says how many you could craft now and what that would earn. **Sort** switches between profit and
+    margin; search and **Show** work as on All recipes. Enchants put on gear make no item, so they aren't listed.
+- **Recipe prices**: hover any recipe for what it costs to craft (auction house and vendor parts), what it sells for
+  and the profit.
+- `/lab selftest` has a Profit line: how many of your known recipes are priced and the best one.
+
 ## 2.9.90 (2026-12-13)
 - **Skill-Up Helper**, a new tab on the Professions page. It plans the cheapest way to level a profession from your skill
   to a target.

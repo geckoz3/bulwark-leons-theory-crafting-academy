@@ -557,6 +557,29 @@ add("skillup", "Professions: Skill-Up Helper colours and routes", function()
   return (total > 0 and same < total) and "warn" or "pass", msg
 end)
 
+add("profit", "Professions: crafting costs and the Profit tab", function()
+  local PROF = NS.prof
+  need(PROF and PROF.profit and PROF.profitTab, "not in this build")
+  -- your known recipes that make an item: how many have a full price, how many an estimate, and the best one
+  local known, priced, est, best, bestPf = 0, 0, 0, nil, nil
+  for _, p in ipairs(PROF.list()) do
+    for _, rw in ipairs(PROF.recipes(p.n)) do
+      if rw.k and rw.i then
+        known = known + 1
+        local pf, c = PROF.profit(rw)
+        if pf and c.sell > 0 then est = est + 1
+        elseif pf then
+          priced = priced + 1
+          if not bestPf or pf > bestPf then best, bestPf = rw.n, pf end
+        end
+      end
+    end
+  end
+  local scan = NS.ahPrice and (NS.ahPrice(2840) or NS.ahPrice(12359) or NS.ahPrice(2589)) -- copper, thorium, linen
+  return "pass", string.format("%d known recipes make an item: %d priced, %d estimated%s; auction house prices %s", known, priced, est,
+    best and (", best " .. best .. " " .. NS.money(bestPf)) or "", scan and "found" or "not found (scan the auction house)")
+end)
+
 add("statmult", "Talent and Kings stat bonuses", function()
   need(NS.statMult, "not in this build")
   local M = NS.statMult()

@@ -55,7 +55,10 @@ NS.GUIDE = {
     {"Favorites", "Click a recipe's star, or right-click the row, to keep it in Favorites. Shift-click links what it makes in chat."},
     {"Learning from the game", "Open a profession window and Leon's Academy reads what you know, including recipes new to Forever."},
     {"Skill-Up Helper", "The cheapest route from your skill to a target (75, 150, 225, 300 or your cap): which recipe for each stretch, expected crafts, training and the materials still to get."},
-    {"Skill-Up choices", "Pick which patterns count (trainer, vendor, drops and quests, only known) and whether your bags and bank count. Recalculate reads your skills again."},
+    {"Skill-Up choices", "Pick which patterns count (trainer, vendor, the auction house, drops and quests, only known) and whether your bags and bank count. Recalculate reads your skills again."},
+    {"Skill-Up costs", "Totals for the route: auction house, vendors, patterns, training and what the crafts sell for. Each step shows its cost; each material how many are in your bags and bank."},
+    {"Profit", "Every recipe that makes an item: what it costs to craft, what it sells for and the profit, best first. Sort by profit or margin."},
+    {"Recipe prices", "Hover a recipe for what it costs to craft, what it sells for and the profit."},
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
     {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},
