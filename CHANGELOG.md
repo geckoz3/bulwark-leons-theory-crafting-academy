@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9.80 (2026-12-12)
+- **The tooltip's UPGRADE line says what it measures.** Under the big percent, a line names your spec and goal and
+  what it's against, in the same form as your other specs' lines: for example **Protection · Avoid · your whole gear,
+  vs what you wear** (or **vs Prot set** when the spec's linked set is what it's judged against). The percent is how
+  much the item adds to your whole gear's score for that goal.
 ## 2.9.79 (2026-12-12)
 - **What I wear is gone from Talents.** A spec's gear card now shows its linked gear set (the **Gear set** button links
   one from the game's Equipment Manager, bank pieces included), or else your theory for that spec. The saved

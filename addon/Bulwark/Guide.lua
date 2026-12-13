@@ -148,7 +148,7 @@ NS.GUIDE = {
     {"Talents", "Procs and what they add, and every talent you have at your rank."},
   }},
   {"Everywhere else", "Outside the window.", {
-    {"Item tooltips", "Its BiS place for every class's specs, then upgrade or downgrade overall, your other specs, and what changes if you wear it."},
+    {"Item tooltips", "BiS places, then UPGRADE or DOWNGRADE: the % it adds to your whole gear for your spec's goal, then your other specs and stat changes."},
     {"Rings and trinkets", "The percent in place of each of your two, and If you wear it in two columns, one for each."},
     {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
     {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},

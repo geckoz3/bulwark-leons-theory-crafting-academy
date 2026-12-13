@@ -469,6 +469,13 @@ function NS.tipVerdict(tt, key, it, cmp)
     local icon = up and "|TInterface\\Buttons\\Arrow-Up-Up:16:16|t " or (down and "|TInterface\\Buttons\\Arrow-Down-Up:16:16|t " or "")
     tt:AddLine(icon .. word .. "  " .. pt)
     X.bigLine(tt)
+    -- (2.9.80) what that percent is: your spec and goal, against which gear, like the lines for your other specs
+    local trees0 = NS.CLASS_TREES[sp.class or NS.playerClass()] or {}
+    local tr0 = sp.trees and sp.trees[sp.index]
+    local role0 = trees0[sp.index] and trees0[sp.index][2] or "dps"
+    local gname = NS.sim and NS.sim.goalName and NS.sim.goalName(goal) or goal
+    tt:AddDoubleLine("  |cff" .. (X.ROLEHEX[role0] or "ffffff") .. (tr0 and tr0[1] or sp.name or "Your spec") .. "|r" .. V_GREY .. " · " .. tostring(gname) .. "  ·  your whole gear|r",
+      V_GREY .. (setName and ("vs " .. setName .. " set") or "vs what you wear") .. "|r")
     -- (2.9.66) a ring or trinket: what it does in place of each of the two you have, not only the weaker one
     local pair = PAIRS[NS.slotType and NS.slotType(it.s) or it.s]
     if pair then
