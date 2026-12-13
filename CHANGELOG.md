@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.83 (2026-12-12)
+- **Gear sets is folded into Profiles.** The Gear sets page is gone from the sidebar. Its list, your custom sims (the
+  sets made when you change a slot while simming), now sits on **Profiles** under your profiles, with a heading per
+  spec and the same Sim, Copy, Rename, Export and Delete buttons. `/lab gearsets` opens Profiles. Nothing is lost: the
+  sims are the same ones Character's Custom row lists. "Gear set" elsewhere (the GS row on Character and the Gear set
+  button on Talents) still means the game's Equipment Manager sets.
 ## 2.9.82 (2026-12-12)
 - **Fixed: "Bulwark has been blocked from an action only available to the Blizzard UI."** The dungeon tracker (2.9.78)
   listened to the combat log for boss deaths. WoW Forever keeps the combat log to Blizzard's own UI, so asking for it

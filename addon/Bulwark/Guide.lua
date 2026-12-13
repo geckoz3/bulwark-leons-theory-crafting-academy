@@ -31,8 +31,9 @@ NS.GUIDE = {
     {"Enchants", "Pick a slot, then Plan an enchant. Best for every slot plans them all."},
     {"Equip theory", "Puts on your plan's items from your bags, out of combat. /lab equip does the same."},
   }},
-  {"Profiles", "Manage your profiles and saved characters.", {
+  {"Profiles", "Your profiles, saved characters and custom sims, in one place. /lab profiles", {
     {"Each profile", "Sim, Copy, Rename, Export or Delete (click Delete twice). Yours first, then other classes."},
+    {"Custom sims", "Below them, by spec: the sets made when you change a slot while simming. Unnamed ones get reused; rename one to keep it."},
     {"New and Import", "+ New profile keeps your theory. Import takes a profile's text from Export."},
   }},
   {"Sim", "Every class to sim, yours included. /lab classes", {
@@ -53,13 +54,6 @@ NS.GUIDE = {
     {"Gear for this spec", "Its linked Equipment Manager set (bank pieces too), else your theory for it. Gear set links one."},
     {"Ready to swap", "Says when you own every piece, the talents fit and you're crit immune (tank) or hit capped (melee), or lists what's missing."},
     {"Export", "The spec's talents and gear as text."},
-  }},
-  {"Gear sets", "Your custom sims, in Theory Crafter under Talents.", {
-    {"Sets by spec", "Best for your goal first, then your sets under the spec you made each in. Click one to see every item and enchant."},
-    {"Made for you", "Change anything while Best is simmed (an item, an enchant, a set) and a new Custom set takes it, under your spec. Best stays as it is."},
-    {"Sim it", "Makes the set your theory, Sim on. It shows on Character's Custom row while you're on its spec."},
-    {"Manage", "Copy, Rename, Export and Delete. Copy keeps a set (or Best) as a new one. Export gives a line to share; Delete asks twice."},
-    {"Import a set", "Paste a gear set line to add it as a new set. Nothing you have changes."},
   }},
   {"Stat weights", "The weights behind every goal, now in Theory Crafter.", {
     {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
