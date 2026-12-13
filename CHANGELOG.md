@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.88 (2026-12-13)
+- **A tidier sidebar**: 21 entries down to 14, in four groups.
+  - **My Character**: Character, Talents (with your specs), Enchanting, Stat weights.
+  - **Simulate**: Sim, Profiles.
+  - **Bulwark**: Gear Hunter, Item database, Dungeons, Raids and **Sets**.
+  - **Tools**: Dungeon runs, Gold, WoWSims data.
+- **Sets** holds the seven set lists behind a row of tabs: Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted, World.
+  It opens the one you used last. `/lab pvp`, `/lab crafted`, `/lab quests` and the rest still open their list.
+- **Settings** is a cog next to Reload UI in the header (`/lab settings` too).
 ## 2.9.87 (2026-12-12)
 - **Talents is talents only.** The "Gear for this spec" card (its item row, Not ready line, Edit on Character and
   Gear set buttons) is gone from the Talents page; the three trees get its room. Gear lives on Character, where the

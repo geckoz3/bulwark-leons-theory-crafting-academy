@@ -9,7 +9,7 @@ local PINKC = "|cfff48cba"
 -- The font ships in the addon (Fonts\GreatVibes-Regular.ttf, SIL Open Font License, Fonts\GreatVibes-OFL.txt).
 NS.BRAND = {
   name = "Leon's Academy",
-  sub = "Theory Crafter · Bulwark · Tools",
+  sub = "My Character · Simulate · Bulwark · Tools",
   font = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Fonts\\GreatVibes-Regular.ttf",
   fallback = "Fonts\\MORPHEUS.TTF",
 }

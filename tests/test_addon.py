@@ -1235,7 +1235,7 @@ out.scrolls = sf and sf.over and sf.child:GetHeight() >= NS.__navBottom or false
 out.nav = NS.__navBottom .. "/" .. NS.__navRoom
 return out
 """, ns)
-check("2.9.6: sidebar headers are Theory Crafter, Bulwark and Tools, each with its line", r["heads"] == "Theory Crafter+line,Bulwark+line,Tools+line", r["heads"])
+check("2.9.88: sidebar headers are My Character, Simulate, Bulwark and Tools, each with its line", r["heads"] == "My Character+line,Simulate+line,Bulwark+line,Tools+line", r["heads"])
 check("2.9.6: Character's Wearing button reads Equipped", r["wear"] == "Equipped", str(r["wear"]))
 check("2.9.6: Spec and Weights rows stack without overlapping the slot", r["rows"])
 check("2.9.6: the sidebar's pages fit with Talents open (or scroll, 2.9.9)", r["fits"] or r["scrolls"], r["nav"])
@@ -1385,9 +1385,32 @@ for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end
 NS.ui.open("quests")
 return table.concat(names, ","), NS.DB().cfg.tab""", ns)
 check("sidebar: Pre-Raid .5 is the Tier 0.5 quests page's new name (/lab quests opens it)", "Pre-Raid .5" in r[0] and "Tier 0.5 quests" not in r[0] and r[1] == "chain", str(r))
-_sb = r[0].split(",")
-check("sidebar: the dungeon pages sit together after Gear Hunter", _sb[_sb.index("Gear Hunter"):_sb.index("Gear Hunter") + 6] == ["Gear Hunter", "Item database", "Dungeons", "Tiered sets", "Pre-Raid .5", "Dungeon sets"], r[0])
-check("sidebar: Theory Crafter is Character, Profiles, Sim, Enchanting, Talents, Stat weights, Gear Hunter (2.9.83: no Gear sets)", _sb[:7] == ["Character", "Profiles", "Sim", "Enchanting", "Talents", "Stat weights", "Gear Hunter"] and "Gear sets" not in _sb, r[0])
+# 2.9.88 the sidebar: four groups, the seven set lists behind one Sets entry with tabs, Settings a cog in the header
+r = L.execute("""local NS = ...
+local list = table.concat(NS.navList(), ",")
+-- Sets opens the last set page used, with the tabs; a tab switches; /lab pvp still opens its page
+NS.ui.open("char")
+for _, e in ipairs(NS.navList()) do end
+NS.DB().cfg.setsTab = "pvpsets"
+local sets
+for _, f in ipairs(__frames) do local t = rawget(f, "t"); if type(t) == "table" and rawget(t, "text") == "Sets" and rawget(f, "scripts") and f.scripts.OnClick then sets = f end end
+sets.scripts.OnClick(sets)
+local opened = NS.DB().cfg.tab == "pvpsets" and NS.__setStrip:IsShown()
+local tabs = {}
+for _, tb in ipairs(NS.__setStrip.tabs) do table.insert(tabs, tb.t:GetText()) end
+NS.__setStrip.tabs[1].scripts.OnClick(NS.__setStrip.tabs[1])
+local switched = NS.DB().cfg.tab == "dsets" and NS.DB().cfg.setsTab == "dsets"
+NS.ui.open("char")
+local stripOff = not NS.__setStrip:IsShown()
+SlashCmdList.BULWARK("crafted")
+local slash = NS.DB().cfg.tab == "craftsets" and NS.__setStrip:IsShown()
+NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
+local cog = NS.DB().cfg.tab == "settings"
+NS.ui.open("char")
+return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
+check("2.9.88 sidebar: My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
+check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
+check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -2456,14 +2479,14 @@ local missing = {SetFont = function(_, f, size) table.insert(got, f .. "@" .. si
 ns.brandFont(missing, 36)
 return B.name .. "|" .. B.sub .. "|" .. table.concat(got, ",")""", ns)
 fontfile = brand.split("|")[2].split("@")[0].split("\\")[-1]
-check("title: Leon's Academy over the sidebar's headers", brand.startswith("Leon's Academy|Theory Crafter · Bulwark · Tools|"), brand)
+check("title: Leon's Academy over the sidebar's headers", brand.startswith("Leon's Academy|My Character · Simulate · Bulwark · Tools|"), brand)
 # 2.9.13: the subtitle is the sidebar's headers, in order, read from the sidebar
 r = L.execute("""local NS = ...
 NS.ui.open("char")
 local heads = {}
 for _, h in ipairs(NS.__navHeaders()) do table.insert(heads, h:GetText()) end
 return NS.__titleSub:GetText(), table.concat(heads, " · "), NS.brandSub()""", ns)
-check("title: the subtitle names the sidebar's headers in their order", r[0] == r[1] == r[2] and r[0] == "Theory Crafter · Bulwark · Tools", str(r))
+check("title: the subtitle names the sidebar's headers in their order", r[0] == r[1] == r[2] and r[0] == "My Character · Simulate · Bulwark · Tools", str(r))
 r = L.execute("""local NS = ...
 local h = NS.__navHeaders()
 local keep = h[2]:GetText()
@@ -2471,7 +2494,7 @@ h[2]:SetText("Raids")
 local s = NS.brandSub()
 h[2]:SetText(keep)
 return s""", ns)
-check("title: a renamed or added header shows in the subtitle too", r == "Theory Crafter · Raids · Tools", str(r))
+check("title: a renamed or added header shows in the subtitle too", r == "My Character · Raids · Bulwark · Tools", str(r))
 check("title: script font, Morpheus when the file is missing",
       brand.endswith("GreatVibes-Regular.ttf@36,Interface\\AddOns\\Bulwark\\Fonts\\GreatVibes-Regular.ttf@36,Fonts\\MORPHEUS.TTF@29"), brand)
 check("title: the font and its license ship in the addon folder",
