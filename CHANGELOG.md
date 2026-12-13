@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9.75 (2026-12-12)
+- **Healers' and Feral relics are ranked too.** Holy Paladin librams, Restoration Druid idols and Restoration Shaman
+  totems now count in your points, so the relic slot shows a best pick for every spec. Healing has no sim yet, so
+  these are estimates worked out from each effect's text (how often you cast the spell it helps, and what the mana it
+  saves is worth). Without raid gear (the default): **Libram of Economy** leads for Holy, **Idol of Synthesis** for
+  Restoration Druid, **Totem of Urgency** for Restoration Shaman. With Rank raid gear on, the raid ones take over:
+  Libram of Light, Idol of Health, Totem of Life. Feral idols were simmed with WoWSims Forever: **Idol of the Dream** for Cat, **Idol of the
+  Ursine Twins** for Bear. Shockadin ranks **Libram of Infusion**. Ranged weapons and wands were checked for every
+  class: each spec's relic slot now has a ranking.
 ## 2.9.74 (2026-12-12)
 - **Librams, idols and totems are ranked.** They have no stats, only an effect, so the relic slot used to stay
   empty. Each one was now simmed with WoWSims Forever, in the relic slot against an empty one, and its gain counts

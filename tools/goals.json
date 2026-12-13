@@ -257,7 +257,16 @@
       },
       "hit": 0,
       "defAfter": 0,
-      "spec": "paladin_holy"
+      "spec": "paladin_holy",
+      "relics": {
+        "22400": 4,
+        "22402": 8,
+        "228175": 5,
+        "23006": 102,
+        "23201": 5,
+        "272436": 53,
+        "279248": 3
+      }
     },
     "shock": {
       "name": "Shockadin",
@@ -276,7 +285,10 @@
       "hit": 8,
       "defAfter": 0,
       "hitKind": "spell",
-      "spec": "paladin_holy"
+      "spec": "paladin_holy",
+      "relics": {
+        "279248": 15
+      }
     },
     "warfury": {
       "name": "DPS (Fury)",
@@ -879,6 +891,11 @@
       "wowsims": {
         "spec": "druid/feralcat",
         "preset": "Cat"
+      },
+      "relics": {
+        "220606": 16.69,
+        "22397": 5.22,
+        "272427": 5.92
       }
     },
     "bear": {
@@ -911,6 +928,11 @@
       "wowsims": {
         "spec": "druid/feralbear",
         "preset": "Bear"
+      },
+      "relics": {
+        "23198": 0.14,
+        "272428": 0.22,
+        "279251": 1.74
       }
     },
     "feralhybrid": {
@@ -944,6 +966,14 @@
       "wowsims": {
         "spec": "druid/feralcat",
         "preset": "Hybrid"
+      },
+      "relics": {
+        "220606": 8.35,
+        "22397": 2.61,
+        "23198": 0.07,
+        "272427": 2.96,
+        "272428": 0.11,
+        "279251": 0.87
       }
     },
     "rdruid": {
@@ -967,6 +997,13 @@
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Raid Healing"
+      },
+      "relics": {
+        "22398": 15,
+        "22399": 29,
+        "23004": 11,
+        "272429": 22,
+        "279250": 20
       }
     },
     "rsham": {
@@ -990,6 +1027,14 @@
       "wowsims": {
         "spec": "priest/healer",
         "preset": "Holy Raid Healing"
+      },
+      "relics": {
+        "22345": 4,
+        "22396": 70,
+        "23005": 9,
+        "23200": 2,
+        "272431": 13,
+        "279249": 20
       }
     },
     "arcane": {

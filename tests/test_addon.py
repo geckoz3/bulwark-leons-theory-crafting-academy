@@ -3466,6 +3466,32 @@ local economy = W.score(I["272436"], "threat")
 return first and first.n or "none", n, fervor, economy, W.score(I["23203"], "holy")""", ns)
 check("2.9.74 relics: Prot ranks librams, Libram of Fervor first; an effect it doesn't help counts 0", r[0] == "Libram of Fervor" and r[1] >= 3 and r[2] > 30 and r[3] == 0 and r[4] == 0, str(r))
 
+# 2.9.75: every healer and Feral goal ranks its relic slot (raid gear off: Economy, Synthesis, Urgency lead); every goal of every class has something there
+r = L.execute("""local NS = ...
+local W, I, D = NS.W, NS.I, NS.D
+local function first(g, cls)
+  NS.setPlanClass(cls)
+  local top = W.top(g, "relic")
+  return top[1] and I[top[1].key].n or "none"
+end
+local out = {first("holy", "PALADIN"), first("rdruid", "DRUID"), first("rsham", "SHAMAN"), first("cat", "DRUID"),
+  first("bear", "DRUID"), first("shock", "PALADIN")}
+local empty = {}
+for g, G in pairs(D.goals) do
+  local h = G.spec and (G.spec:match("^(%a+)[_/]") or G.spec)
+  if g ~= "custom" and h then
+    NS.setPlanClass(h:upper())
+    if #W.top(g, "relic") == 0 then table.insert(empty, g) end
+  end
+end
+NS.setPlanClass(NS.realClass())
+table.sort(empty)
+table.insert(out, table.concat(empty, ","))
+return unpack(out)""", ns)
+check("2.9.75 relics: Holy, Restoration, Feral and Shockadin rank their relics; no goal's relic slot is empty",
+      r[0] == "Libram of Economy" and r[1] == "Idol of Synthesis" and r[2] == "Totem of Urgency" and r[3] == "Idol of the Dream"
+      and r[4] == "Idol of the Ursine Twins" and r[5] == "Libram of Infusion" and r[6] == "", str(r))
+
 # 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
 r = L.execute("""local NS = ...
 local DB, S = NS.DB(), NS.sim

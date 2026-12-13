@@ -64,7 +64,7 @@ NS.GUIDE = {
   {"Stat weights", "The weights behind every goal, now in Theory Crafter.", {
     {"Edit", "Change any weight. Hit and expertise stop counting once you're capped (Drop weights at caps)."},
     {"Share", "Export and import weight strings."},
-    {"Relics", "Librams, idols and totems rank by their effect's worth, simmed by WoWSims Forever for Prot, Ret, Balance, Elemental and Enhancement."},
+    {"Relics", "Librams, idols and totems rank by their effect: simmed by WoWSims Forever, healers' estimated from the effect text."},
     {"Your copies", "Copy makes your own goal from any goal, listed right after it for the same spec. Your copies can be renamed and deleted."},
     {"Goal list", "Your spec's goals first, then each class under a heading you click to open. The goal you picked is marked."},
     {"Restore all to defaults", "Puts every goal's weights back and turns both switches on again. It asks twice; your copies stay."},
