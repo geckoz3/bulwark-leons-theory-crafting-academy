@@ -1,5 +1,8 @@
 # Third-party data and code
 
+Leon's Academy is licensed under the GNU General Public License version 3 (`LICENSE`) since 2.9.92; it was MIT before.
+Everything below is compatible with it.
+
 - **WoWSims Forever** (https://github.com/wowsims/forever), MIT License: item, enchant and set data
   (`tools/build_items.py` reads its database), and the Retribution stat weights in `tools/goals.json` (UnsealedWrathEpWeights,
   converted from per rating point to per 1%), its copy of the game's spell files (`sim/core/spelldata/spells_auto_gen.go`:

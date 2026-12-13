@@ -133,7 +133,8 @@ and the saved data (`BulwarkDB`).
 
 - Game: WoW: Forever, client 1.60.x (interface 16001)
 - Version: see `addon/Bulwark/Bulwark.toc` and [`CHANGELOG.md`](CHANGELOG.md)
-- Licence: MIT ([`LICENSE`](LICENSE)); third-party data in [`THIRD_PARTY.md`](THIRD_PARTY.md)
+- Licence: GNU General Public License version 3, GPL-3.0 ([`LICENSE`](LICENSE)), since 2.9.92 (MIT before); third-party data in
+  [`THIRD_PARTY.md`](THIRD_PARTY.md)
 
 ## Contents
 
@@ -474,6 +475,7 @@ A goal is what the optimiser gears for. Each has weights (points per stat) that 
 | Holy | **Healing** | Healing, Intellect, crit, mana per 5 | Leon's Academy |
 | Holy | **Shockadin** | Holy spell damage: spell power, crit, Intellect, spell hit to 16% | Leon's Academy (preview) |
 | every spec | **440 Defense** | Crit immune first: Defense 10 a point until 440, then EHP's survival weights. Yours to change or replace with an imported string | you |
+| every spec | **Forever gear** | The community's hand-built level 60 weights, one set per tree (Feral: Cat and Bear); relics borrow the spec's simmed worth | Geared Forever 1.4 (GPL-3.0), via `tools/forever_gear.py` |
 
 The old Aggressive Threat goal is gone: it was Threat with nothing for survival, which you can build on the 440 Defense goal if you want it.
 WoWSims Forever is the default source: Retribution's two goals use its shipped weights, and EHP and Threat come from
@@ -758,6 +760,6 @@ The packager uploads files only: the CurseForge project description is edited on
 - Drop chances: Wowhead loot data.
 - Title font: [Great Vibes](https://github.com/googlefonts/great-vibes) by Robert Leuschke (SIL Open Font License 1.1,
   `addon/Bulwark/Fonts/GreatVibes-OFL.txt`).
-- Ideas and cross-checks: DevTanks (goals), StatSheet (the stat sheet's depth), OneForAll and Geared Forever (weights,
-  cross-check only; none of their numbers ship).
+- The Forever gear weight sets: Geared Forever 1.4 by fistedwaffles05 (GPL-3.0), read from the copy OneForAll carries.
+- Ideas and cross-checks: DevTanks (goals), StatSheet (the stat sheet's depth), OneForAll and Geared Forever (weights).
 - Made by geckoz3 (Leon).

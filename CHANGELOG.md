@@ -10,6 +10,8 @@
   - Relics have no stats, so a Paladin, Shaman or Druid set borrows the relic worth of the spec's simmed set, scaled
     to Forever gear's numbers.
   - Stat weights shows each one with its source, and **Copy** makes your own version to edit.
+- **Leon's Academy is now GPL-3.0** (it was MIT), to match the licence of the Forever gear weights. Nothing changes in
+  game; anyone who shares a changed copy must keep it GPL-3.0 with its source.
 ## 2.9.91 (2026-12-13)
 - **Crafting costs** on the Professions page's **Skill-Up Helper**, the third part of the profession window.
   - **Totals** across the top: **Total**, **Auction house** (reagents you'd buy from players), **Vendors** (thread,
