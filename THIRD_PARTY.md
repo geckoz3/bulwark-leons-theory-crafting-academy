@@ -10,6 +10,11 @@
 - **wow-classic-items** (https://github.com/Nakroma/wow-classic-items), MIT License: recipes, their reagents and
   where each is learned, read by `tools/build_professions.py` into `data/professions.json` (the Professions page).
   Copyright (c) 2019 Nakroma; full notice in `docs/research/snapshots/WOW-CLASSIC-ITEMS-LICENSE.txt`.
+- **Skill-up colours** for the Skill-Up Helper (the skill where each recipe turns yellow, green and grey): the game's own
+  SkillLineAbility table for Classic Era 1.15.8 (build 65300), plus item-keyed numbers originally from Wowhead for the few
+  recipes it can't match, taken from the public recipe data file `SkillLevelData1.lua` in
+  https://github.com/b-morgan/Skillet-Classic (GPL-3.0) at commit 8f0671ca5c6ffc109733bd2cfa02802b9e9debf6.
+  `tools/build_skillups.py` reads only the numbers into `data/skillups.json`; no code is copied.
 - **Great Vibes** (https://github.com/googlefonts/great-vibes) by Robert Leuschke, SIL Open Font License 1.1: the window title's
   script font, `addon/Bulwark/Fonts/GreatVibes-Regular.ttf`, with its license in `addon/Bulwark/Fonts/GreatVibes-OFL.txt`.
 - **Wowhead** loot data: drop chances and kill counts in `tools/drops.json`, shown with credit.
