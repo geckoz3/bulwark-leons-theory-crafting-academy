@@ -513,6 +513,7 @@ local W, I = NS.W, NS.I
 W.setCaps(false)
 NS.DB().cfg.rankAll = nil -- clicking every button above turned "Rank green and low-level items" on
 NS.DB().cfg.rankRaid = nil -- and "Rank raid loot" (2.9.46)
+NS.DB().cfg.rankPvp = nil -- and "Rank PvP gear" (2.9.73)
 local same, total = 0, 0
 for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
   for _, slot in ipairs({"head", "chest", "finger", "trinket", "shield"}) do
@@ -3430,6 +3431,29 @@ NS.DB().cfg.rankRaid = true; local on = raidIn(); NS.DB().cfg.rankRaid = nil
 local back = raidIn()
 return off, on, back""", ns)
 check("2.9.46 Rank raid loot: off leaves raid drops out; on ranks them", r[0] == 0 and r[1] > 0 and r[2] == 0, str(r))
+
+# 2.9.73: Rank PvP gear (off by default) ranks your faction's PvP gear, never the other faction's
+r = L.execute("""local NS = ...
+local W, I = NS.W, NS.I
+local keepF = UnitFactionGroup
+UnitFactionGroup = function() return "Horde" end
+local function pvpIn()
+  local n, other = 0, 0
+  for _, sl in ipairs({"head", "chest", "legs", "shoulder", "hands", "feet"}) do
+    for _, e in ipairs(W.top("threat", sl)) do
+      local it = I[e.key]
+      if it.g == "PvP" then n = n + 1; if NS.pvpFaction(it.n) == "Alliance" then other = other + 1 end end
+    end
+  end
+  return n, other
+end
+local off = pvpIn()
+NS.DB().cfg.rankPvp = true; local on, other = pvpIn(); NS.DB().cfg.rankPvp = nil
+local back = pvpIn()
+UnitFactionGroup = keepF
+return off, on, other, back, NS.pvpFaction("Premier Field Marshal's Chevalier Faceguard"), NS.pvpFaction("Premier High Warlord's Shield Wall"), NS.pvpFaction("Outrider's Plate Legguards")""", ns)
+check("2.9.73 Rank PvP gear: off leaves PvP out; on ranks your faction's only", r[0] == 0 and r[1] > 0 and r[2] == 0 and r[3] == 0, str(r))
+check("2.9.73 PvP faction: Premier gear, High Warlord and battleground reputations read right", r[4] == "Alliance" and r[5] == "Horde" and r[6] == "Horde", str(r))
 
 # 2.9.48: What I wear on Talents is saved for the spec, apart from your theory: Sim refilling Best doesn't overwrite it
 r = L.execute("""local NS = ...

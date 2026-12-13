@@ -952,7 +952,14 @@ end
 -- healing, so its tank and healing goals skip two-handers, and its tank goals rank only shields in the off hand
 local function eligible(it, g)
   -- (2.9.46) raid loot ranks only when Settings says so (Rank raid loot); PvP gear never
-  if (it.raid and not DB.cfg.rankRaid) or it.g == "PvP" then return false end
+  if it.raid and not DB.cfg.rankRaid then return false end
+  -- (2.9.73) PvP gear only when Settings says so (Rank PvP gear), and only your faction's
+  if it.g == "PvP" then
+    if not DB.cfg.rankPvp then return false end
+    local f = NS.pvpFaction and NS.pvpFaction(it.n)
+    local mine = UnitFactionGroup and UnitFactionGroup("player")
+    if f and mine and f ~= mine then return false end
+  end
   -- green and low-level gear is in the data but ranks only when Settings says so (random world-drop greens would crowd
   -- out everything you can farm)
   if it.nr and not DB.cfg.rankAll then return false end
@@ -978,7 +985,7 @@ function W.top(g, slot)
   local M = NS.statMult and NS.statMult() or nil
   W.mult = M
   local msig = M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or ""
-  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
+  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. (DB.cfg.rankPvp and "/pvp" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end
@@ -1050,7 +1057,7 @@ function W.twoHand(g)
   local b = W.caps() and W.base("mh") or nil
   local M = NS.statMult and NS.statMult() or nil
   local sig = NS.playerClass() .. (M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or "")
-    .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d", b.hit, b.shit, b.ex, b.def) or "off")
+    .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. (DB.cfg.rankPvp and "/pvp" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%d", b.hit, b.shit, b.ex, b.def) or "off")
     .. "/" .. tostring(DB.cfg.customPlate)
   if c and c.sig == sig then c.at = now; return c.v end
   W.inTwo = true

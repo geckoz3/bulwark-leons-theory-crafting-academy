@@ -743,8 +743,14 @@ local QNAME = {[2] = "Uncommon", [3] = "Rare", [4] = "Epic", [5] = "Legendary"}
 local FACTION = {{"^Champion's ", "Horde"}, {"^Warlord's ", "Horde"}, {"^The Defiler's ", "Horde"}, {"^Legionnaire's ", "Horde"},
   {"^Blood Guard's ", "Horde"}, {"^General's ", "Horde"}, {"^Lieutenant Commander's ", "Alliance"}, {"^Field Marshal's ", "Alliance"},
   {"^The Highlander's ", "Alliance"}, {"^Knight%-Lieutenant's ", "Alliance"}, {"^Marshal's ", "Alliance"}, {"^Commander's ", "Alliance"}}
+-- (2.9.73) more ranks and the battleground reputations; "Premier " (Forever's later PvP gear) is read past
+local FACTION2 = {{"^High Warlord's ", "Horde"}, {"^Lieutenant General's ", "Horde"}, {"^Centurion's ", "Horde"},
+  {"^Knight%-Captain's ", "Alliance"}, {"^Knight%-Champion's ", "Alliance"}, {"^Grand Marshal's ", "Alliance"},
+  {"^Sentinel's ", "Alliance"}, {"^Outrider's ", "Horde"}, {"^Highlander's ", "Alliance"}, {"^Defiler's ", "Horde"}}
 function NS.pvpFaction(name)
-  for _, f in ipairs(FACTION) do if tostring(name):match(f[1]) then return f[2] end end
+  local n = tostring(name):gsub("^Premier ", "")
+  for _, f in ipairs(FACTION) do if n:match(f[1]) then return f[2] end end
+  for _, f in ipairs(FACTION2) do if n:match(f[1]) then return f[2] end end
 end
 function NS.setsByKind()
   if NS.__setsByKind then return NS.__setsByKind end

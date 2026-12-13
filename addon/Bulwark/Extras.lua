@@ -423,6 +423,8 @@ function NS.tipVerdict(tt, key, it, cmp)
     for i = 1, math.min(8, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
   elseif it.raid and not DB.cfg.rankRaid then
     tt:AddLine(V_GREY .. "Raid loot isn't ranked: Settings, Rank raid loot.|r", 1, 1, 1, true)
+  elseif it.g == "PvP" and not DB.cfg.rankPvp then
+    tt:AddLine(V_GREY .. "PvP gear isn't ranked: Settings, Rank PvP gear.|r", 1, 1, 1, true)
   end
   if not (NS.canUse and NS.canUse(it)) then
     tt:AddLine(V_GREY .. "Your class can't use it.|r")
