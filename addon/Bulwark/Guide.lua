@@ -54,6 +54,8 @@ NS.GUIDE = {
     {"Search and Show", "Search by recipe, reagent or source. Show cycles all, can learn now, known and not known (right-click goes back)."},
     {"Favorites", "Click a recipe's star, or right-click the row, to keep it in Favorites. Shift-click links what it makes in chat."},
     {"Learning from the game", "Open a profession window and Leon's Academy reads what you know, including recipes new to Forever."},
+    {"Skill-Up Helper", "The cheapest route from your skill to a target (75, 150, 225, 300 or your cap): which recipe for each stretch, expected crafts, training and the materials still to get."},
+    {"Skill-Up choices", "Pick which patterns count (trainer, vendor, drops and quests, only known) and whether your bags and bank count. Recalculate reads your skills again."},
   }},
   {"Talents", "Your specs, listed under Talents in the sidebar.", {
     {"Sim mode", "A small header in the sub-menu that groups the specs you sim, your saved specs and New spec, under Primary and Secondary."},

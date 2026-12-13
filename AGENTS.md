@@ -13,6 +13,9 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
   `data/professions.json`: every profession, its recipes (product, skill, reagents, where it's learned), materials and
   what gathering brings in. `build_addon_data.py` writes it into `Data.lua` as `professions`. What a character knows
   comes from the game (Enchanting.lua, `NS.prof`), never from the data.
+- `tools/build_skillups.py` turns a skill-level data file (see THIRD_PARTY.md) and `data/professions.json` into
+  `data/skillups.json`: each recipe's yellow, green and grey skill and whether it's a cooldown craft, for the Skill-Up
+  Helper. `build_addon_data.py` adds them to each recipe in `Data.lua` (`su`, `so`, `cd`).
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by

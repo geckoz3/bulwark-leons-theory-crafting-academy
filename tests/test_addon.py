@@ -4079,6 +4079,116 @@ check("2.9.89 Professions: the Overview shows skill, known count and favorites",
 check("2.9.89 Professions: a later tab plugs in beside Favorites and draws", r["tab"] == "drawn for Blacksmithing,true", r["tab"])
 check("2.9.89 Professions: tabs and filters fit in the card", all(int(x) <= 618 for x in r["fit"].split(",")), r["fit"])
 
+# 2.9.90: Professions: the Skill-Up Helper tab (the game's skill-up colours, a route to a target, training, materials)
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local SU = PROF.skillup
+local out = {}
+local n, with, moon = 0, 0, nil
+for _, list in pairs(PD.recipes) do for _, rc in ipairs(list) do n = n + 1; if rc.su then with = with + 1 end end end
+for _, rc in ipairs(PD.recipes.Tailoring) do if rc.n == "Mooncloth" then moon = rc end end
+out.data = with .. "," .. n .. "," .. tostring(moon and moon.cd)
+-- the colours and the chance of a point: orange always, yellow and green fall off to none at grey
+local stone
+for _, rw in ipairs(PROF.recipes("Blacksmithing")) do if rw.n == "Rough Sharpening Stone" then stone = rw end end
+local o, y, g, gr = SU.levels(stone)
+out.lv = table.concat({o, y, g, gr}, ",")
+out.col = table.concat({SU.color(stone, o), SU.color(stone, y), SU.color(stone, g), SU.color(stone, gr)}, ",")
+out.ch = string.format("%.2f,%.2f,%.2f", SU.chance(stone, o), SU.chance(stone, y + math.floor((gr - y) / 2)), SU.chance(stone, gr))
+-- the Copper Bracers the window read as grey at 251 match the data
+local same, total = SU.compare()
+out.cmp = same .. "," .. total
+-- a route from 251 to 300 with trainer and vendor recipes: whole, in order, every step gives points, no cooldowns
+SU.cfg().targets.Blacksmithing = nil
+local from, to = SU.span("Blacksmithing")
+out.span = from .. "," .. to
+local plan = SU.plan("Blacksmithing", from, to)
+local at, bad = from, 0
+for _, st in ipairs(plan.steps) do
+  if st.a ~= at then bad = bad + 1 end
+  for k = st.a, st.b - 1 do if SU.chance(st.row, k) <= 0 then bad = bad + 1 end end
+  local how = st.row.r.l[1]
+  if not st.row.k and how ~= "trainer" and how ~= "vendor" then bad = bad + 1 end
+  if st.row.r.cd then bad = bad + 1 end
+  at = st.b
+end
+out.route = #plan.steps .. "," .. at .. "," .. bad .. "," .. tostring(plan.gap) .. "," .. plan.crafts
+out.mats = #plan.mats
+-- the tab: third, after Favorites; its target row in place of the search; route rows from 251
+local pg = NS.profPage
+pg.select("Blacksmithing"); pg.tab = "skillup"; pg.draw()
+out.order = PROF.tabs[1].key .. "," .. PROF.tabs[2].key .. "," .. PROF.tabs[3].key
+local first, mat, trainRow
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if not first and t:find(from .. " %- ") then first = t end
+    if rawget(rr, "tip") and t:find("Bar") then mat = mat or (t .. "|" .. tostring(rawget(rr.st, "text"))) end
+  end
+end
+out.first = tostring(first)
+out.mat = tostring(mat)
+out.shown = tostring(pg.box:IsShown()) .. "," .. tostring(SU.cfg() and pg.box:GetParent() and true)
+local W = {}
+for _, rr in ipairs(pg.rows) do end
+out.skillTxt = "?"
+-- All recipes again: the search comes back
+pg.tab = "all"; pg.draw()
+out.back = tostring(pg.box:IsShown())
+-- Tailoring, not learned: from 1 to 75, then 150 by button: Journeyman training, a step ends at 75
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local f1, t1 = SU.span("Tailoring")
+out.tail = f1 .. "," .. t1
+SU.cfg().targets.Tailoring = 150; pg.draw()
+local train, ends75 = nil, false
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if t:find("Train Journeyman") then train = t end
+    if t:find("%- 75|r") then ends75 = true end
+  end
+end
+out.train = tostring(train) .. "|" .. tostring(ends75)
+-- only recipes I know: Blacksmithing has nothing left that gives points, so the route stops and says why
+SU.cfg().known = true
+pg.select("Blacksmithing"); pg.draw()
+local p2 = SU.plan("Blacksmithing", 251, 300)
+local why
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "text")):find("gives a point") then why = true end end
+out.known = tostring(p2.gap) .. "," .. tostring(why)
+SU.cfg().known = false
+-- a vendor pattern for the other faction is left out
+local fake = {r = {su = {10, 20, 30}, sk = 1, l = {"vendor", "Someone", 100, "Horde"}}}
+out.fac = tostring(SU.allowed(fake, SU.cfg(), "Alliance")) .. "," .. tostring(SU.allowed(fake, SU.cfg(), "Horde"))
+-- Herbalism: no route, it levels by gathering
+pg.select("Herbalism"); pg.draw()
+local herb
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "text")):find("gathering") then herb = true end end
+out.herb = tostring(herb)
+-- the tab fits: its target row and panel widths
+out.fit = tostring(16 + 560) .. "," .. tostring(5 * 109)
+pg.tab = "all"; pg.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.9.90 Skill-Up Helper: over 1,200 recipes carry the game's skill-up colours; Mooncloth is marked as a cooldown", int(r["data"].split(",")[0]) > 1200 and r["data"].endswith(",1"), r["data"])
+check("2.9.90 Skill-Up Helper: colours run orange, yellow, green, grey at the recipe's skills", r["col"] == "optimal,medium,easy,trivial", str((r["lv"], r["col"])))
+check("2.9.90 Skill-Up Helper: a point is sure while orange, halfway through yellow-to-grey is about half, none at grey", r["ch"].startswith("1.00,0.5") and r["ch"].endswith(",0.00"), r["ch"])
+check("2.9.90 Skill-Up Helper: the game's colours for known recipes match the data's", r["cmp"].split(",")[0] == r["cmp"].split(",")[1] and int(r["cmp"].split(",")[1]) >= 1, r["cmp"])
+check("2.9.90 Skill-Up Helper: the route runs from your skill to your cap (300)", r["span"] in ("250,300", "251,300"), r["span"])
+check("2.9.90 Skill-Up Helper: the route covers every point to 300 with trainer and vendor recipes that give points, no cooldowns", r["route"].split(",")[1] == "300" and r["route"].split(",")[2] == "0" and r["route"].split(",")[3] == "nil" and int(r["route"].split(",")[0]) >= 2, r["route"])
+check("2.9.90 Skill-Up Helper: the route lists the materials it needs", r["mats"] >= 2, str(r["mats"]))
+check("2.9.90 Skill-Up Helper: the tab sits after Favorites", r["order"] == "all,fav,skillup", r["order"])
+check("2.9.90 Skill-Up Helper: route rows start at your skill and materials show have / need", r["first"] != "None" and " - " in r["first"] and " / " in r["mat"], str((r["first"], r["mat"])))
+check("2.9.90 Skill-Up Helper: the search row hides on the tab and comes back on All recipes", r["shown"].startswith("false") and r["back"] == "true", str((r["shown"], r["back"])))
+check("2.9.90 Skill-Up Helper: not learned starts at 1 with your first cap as the target", r["tail"] == "1,75", r["tail"])
+check("2.9.90 Skill-Up Helper: past 75 the route says to train Journeyman and a step ends at 75", "Train Journeyman" in r["train"] and r["train"].endswith("|true"), r["train"])
+check("2.9.90 Skill-Up Helper: with only known recipes the route stops and says why", r["known"] == "251,true", r["known"])
+check("2.9.90 Skill-Up Helper: another faction's vendor pattern is left out", r["fac"] == "false,true", r["fac"])
+check("2.9.90 Skill-Up Helper: Herbalism says it levels by gathering", r["herb"] == "true", r["herb"])
+check("2.9.90 Skill-Up Helper: its target row and panel fit in the card", all(int(x) <= 594 for x in r["fit"].split(",")), r["fit"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

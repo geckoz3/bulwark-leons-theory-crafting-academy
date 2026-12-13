@@ -458,6 +458,20 @@ if os.path.exists(spells_p):
 prof_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "professions.json")
 if os.path.exists(prof_p):
     PJ = json.load(open(prof_p))
+    # the Skill-Up Helper's colours (tools/build_skillups.py): su = {yellow, green, grey}, so = the orange start when
+    # the recipe data has no skill for it, cd = a craft on a cooldown
+    su_p = os.path.join(os.path.dirname(prof_p), "skillups.json")
+    SU = json.load(open(su_p))["levels"] if os.path.exists(su_p) else {}
+    for pname, lst in PJ["recipes"].items():
+        for r in lst:
+            key = f"i{r['i']}" if r.get("i") else (f"s{r['sp']}" if r.get("sp") else f"n{r['n']}")
+            lv = SU.get(pname, {}).get(key)
+            if lv:
+                r["su"] = lv[1:4]
+                if not r.get("sk"):
+                    r["so"] = lv[0]
+                if "cooldown" in lv[5:]:
+                    r["cd"] = 1
     lines.append("Bulwark_Data.professions = {list = " + lua_val(PJ["professions"]) + ", recipes = {}, mats = {}, gather = "
                  + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"]) + "}")
     lines.append("local PR = Bulwark_Data.professions.recipes")

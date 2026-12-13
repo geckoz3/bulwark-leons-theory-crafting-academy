@@ -491,6 +491,7 @@ do
     local S = PROF.store()
     S.known[prof] = S.known[prof] or {}
     rec.t = stamp()
+    rec.at = S.skills[prof] and S.skills[prof].r or nil -- your skill when the window showed its colour
     S.known[prof][keyOf(rec.i, rec.s, rec.n)] = rec
   end
   local function setSkill(prof, rank, max)
@@ -684,11 +685,14 @@ do
     return S.fav[prof][key] == true
   end
   -- a tab beside All recipes and Favorites: draw(page, prof) draws into page.body and returns the content height;
-  -- or give filter(row, prof) to show the recipe rows it keeps
+  -- or give filter(row, prof) to show the recipe rows it keeps. hide(page) hides what a tab drew of its own (every
+  -- tab's runs before each draw); after = "key" puts the tab right after that one.
   function PROF.addTab(key, name, spec)
-    for _, t in ipairs(PROF.tabs) do if t.key == key then t.name = name; t.draw, t.filter = spec.draw, spec.filter; return t end end
-    local t = {key = key, name = name, draw = spec.draw, filter = spec.filter}
-    table.insert(PROF.tabs, t)
+    for _, t in ipairs(PROF.tabs) do if t.key == key then t.name = name; t.draw, t.filter, t.hide = spec.draw, spec.filter, spec.hide; return t end end
+    local t = {key = key, name = name, draw = spec.draw, filter = spec.filter, hide = spec.hide}
+    local at = #PROF.tabs + 1
+    for i, x in ipairs(PROF.tabs) do if spec.after and x.key == spec.after then at = i + 1 end end
+    table.insert(PROF.tabs, at, t)
     if PROF.page then PROF.page.tabsChanged() end
     return t
   end
@@ -1116,6 +1120,7 @@ do
         b.v:SetText(s and tostring(s.r) or "")
       end
       for _, r in ipairs(rows) do r:Hide() end
+      for _, t in ipairs(PROF.tabs) do if t.hide then pcall(t.hide, o) end end
       o.used = 0
       local h, used
       if o.sel == "overview" or not PROF.info(o.sel) then o.sel = "overview"; h, used = drawOverview()
@@ -1143,4 +1148,423 @@ do
     NS.profPage = o
     return o
   end
+end
+
+-- Leon's Academy: the Professions page's Skill-Up Helper tab. The cheapest run of recipes from your skill to a target:
+-- each recipe's skill-up colours come from the game's own table (tools/build_skillups.py, su = {yellow, green, grey} in
+-- Data.lua), so the chance of a point at each skill is known: orange always, yellow and green fall off to none at grey
+-- ((grey - skill) / (grey - yellow)). Every point picks the recipe with the lowest expected cost (reagents per craft
+-- over the chance), and switching recipes costs a little extra so the route keeps to a few steps.
+do
+  local PROF = NS.prof
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local COL = {optimal = "|cffff8040", medium = "|cffffff00", easy = "|cff40c040", trivial = "|cff808080"}
+  local SU = {}
+  PROF.skillup = SU
+  -- the ranks you train to go past each cap: {cap, skill to train it, level, rank, new cap}
+  SU.TRAIN = {{75, 50, 10, "Journeyman", 150}, {150, 125, 20, "Expert", 225}, {225, 200, 35, "Artisan", 300}}
+  SU.TARGETS = {75, 150, 225, 300}
+  SU.CAP = {[75] = true, [150] = true, [225] = true} -- a step ends at each cap, where the training goes
+  local OVER = 50 -- every craft costs a little on its own (time), so a cheap recipe with poor odds loses to a sure one
+
+  -- what you picked, per account: target (nil = your next cap) and which recipes the route may use
+  function SU.cfg()
+    local DB = NS.DB and NS.DB()
+    local c = DB and DB.cfg or (SU.tmp or {})
+    if not DB then SU.tmp = c end
+    c.skillup = c.skillup or {}
+    local s = c.skillup
+    if s.trainer == nil then s.trainer = true end
+    if s.vendor == nil then s.vendor = true end
+    if s.other == nil then s.other = false end
+    if s.known == nil then s.known = false end
+    if s.own == nil then s.own = true end
+    s.targets = s.targets or {}
+    return s
+  end
+
+  -- a recipe's colours: orange from the skill that learns it, then yellow, green and grey (nil when unknown)
+  function SU.levels(row)
+    local r = row and row.r
+    if not (r and r.su) then return nil end
+    return r.sk or r.so or r.su[1], r.su[1], r.su[2], r.su[3]
+  end
+  -- the colour at skill k: "optimal" (orange), "medium" (yellow), "easy" (green), "trivial" (grey), or nil when you
+  -- can't learn it yet
+  function SU.color(row, k)
+    local o, y, g, gr = SU.levels(row)
+    if not o or k < o then return nil end
+    if k >= gr then return "trivial" end
+    if k < y then return "optimal" end
+    if k < g then return "medium" end
+    return "easy"
+  end
+  -- the chance a craft at skill k gives a point
+  function SU.chance(row, k)
+    local o, y, _, gr = SU.levels(row)
+    if not o or k < o or k >= gr then return 0 end
+    if k < y then return 1 end
+    return math.min(1, (gr - k) / math.max(1, gr - y))
+  end
+
+  -- what a reagent costs: a vendor's price when one sells it, else the last auction house scan, else what it sells
+  -- to a vendor for (the least it's worth). Returns copper and how it was priced.
+  function SU.price(id)
+    local m = (Bulwark_Data and Bulwark_Data.professions and Bulwark_Data.professions.mats or {})[id] or {}
+    if m.bp and m.bp > 0 then return m.bp, "vendor" end
+    local ah = NS.ahPrice and NS.ahPrice(id)
+    if ah and ah > 0 then return ah, "ah" end
+    if m.sv and m.sv > 0 then return m.sv, "sell" end
+    return 0, "none"
+  end
+  function SU.craftCost(row)
+    local rg, c = PROF.reagents(row), 0
+    for j = 1, #rg, 2 do c = c + SU.price(rg[j]) * (rg[j + 1] or 1) end
+    return c
+  end
+  -- what a pattern costs at a vendor (0 for trainer recipes and ones you know)
+  local function patternCost(row)
+    if row.k then return 0 end
+    local l = row.r and row.r.l or {}
+    if l[1] == "vendor" then return tonumber(l[3]) or 0 end
+    return 0
+  end
+
+  -- may the route use this recipe, with what you picked?
+  function SU.allowed(row, c, fac)
+    if not (row.r and row.r.su) or row.r.cd then return false end
+    if row.k then return true end
+    if c.known then return false end
+    local l = row.r.l or {}
+    local how = l[1]
+    if how == "trainer" then return c.trainer end
+    if how == "vendor" then
+      if fac and l[4] and l[4] ~= "Both" and l[4] ~= fac then return false end
+      return c.vendor
+    end
+    if how == "quest" and fac and l[3] and l[3] ~= "Both" and l[3] ~= fac then return false end
+    return c.other
+  end
+
+  -- the route from skill `from` to `to`: steps {a, b, row, crafts, each}, and what stopped it (a skill no recipe
+  -- gives a point at), or nil
+  function SU.route(prof, from, to)
+    local c = SU.cfg()
+    local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
+    local list = {}
+    for _, rw in ipairs(PROF.recipes(prof)) do
+      if SU.allowed(rw, c, fac) then
+        table.insert(list, {rw = rw, cost = SU.craftCost(rw) + OVER, pat = patternCost(rw)})
+      end
+    end
+    local best, hist, gap = {}, {}, nil
+    local hadPrev = false
+    for k = from, to - 1 do
+      local bi, bv = nil, 0
+      for i, v in pairs(best) do if not bi or v < bv then bi, bv = i, v end end
+      local nb, back = {}, {}
+      for i, x in ipairs(list) do
+        local p = SU.chance(x.rw, k)
+        if p > 0 then
+          local step = x.cost / p
+          local stay = best[i]
+          local enter = bv + x.pat + (hadPrev and (2 * x.cost + 100) or 0)
+          if stay and stay <= enter then nb[i] = stay + step; back[i] = i
+          else nb[i] = enter + step; back[i] = bi or 0 end
+        end
+      end
+      if not next(nb) then gap = k; break end
+      table.insert(hist, back)
+      best, hadPrev = nb, true
+    end
+    local steps = {}
+    if #hist == 0 then return steps, gap, list end
+    local i, bv = nil, 0
+    for j, v in pairs(best) do if not i or v < bv then i, bv = j, v end end
+    local path = {}
+    for h = #hist, 1, -1 do path[h] = i; i = hist[h][i] end
+    for h, idx in ipairs(path) do
+      local k = from + h - 1
+      local x = list[idx]
+      local cr = 1 / SU.chance(x.rw, k)
+      local last = steps[#steps]
+      if last and last.x == x and not SU.CAP[k] then last.b = k + 1; last.exp = last.exp + cr
+      else table.insert(steps, {a = k, b = k + 1, x = x, row = x.rw, exp = cr, each = x.cost - OVER}) end
+    end
+    for _, st in ipairs(steps) do st.crafts = math.ceil(st.exp - 0.001) end
+    return steps, gap, list
+  end
+
+  -- what the route needs: materials {id, need, have}, totals
+  function SU.plan(prof, from, to)
+    local c = SU.cfg()
+    local steps, gap = SU.route(prof, from, to)
+    local need, order = {}, {}
+    local crafts, patterns, learn, seen = 0, 0, 0, {}
+    for _, st in ipairs(steps) do
+      crafts = crafts + st.crafts
+      if not seen[st.row.key] then
+        seen[st.row.key] = true
+        if not st.row.k then learn = learn + 1; patterns = patterns + patternCost(st.row) end
+      end
+      local rg = PROF.reagents(st.row)
+      for j = 1, #rg, 2 do
+        local id = rg[j]
+        if not need[id] then need[id] = 0; table.insert(order, id) end
+        need[id] = need[id] + st.crafts * (rg[j + 1] or 1)
+      end
+    end
+    local mats, cost, priced = {}, 0, {vendor = 0, ah = 0, sell = 0, none = 0}
+    for _, id in ipairs(order) do
+      local have = PROF.have(id)
+      local p, how = SU.price(id)
+      local buy = c.own and math.max(0, need[id] - have) or need[id]
+      cost = cost + p * buy
+      priced[how] = priced[how] + 1
+      table.insert(mats, {id = id, need = need[id], have = have, each = p, how = how, buy = buy})
+    end
+    table.sort(mats, function(a, b) if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end return a.id < b.id end)
+    return {steps = steps, gap = gap, mats = mats, crafts = crafts, cost = cost, patterns = patterns, learn = learn, priced = priced}
+  end
+
+  -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
+  function SU.span(prof)
+    local s = PROF.skill(prof)
+    local from = s and s.r or 1
+    local c = SU.cfg()
+    local to = c.targets[prof]
+    if not to then
+      to = (s and s.m and s.m > from) and s.m or nil
+      for _, t in ipairs(SU.TARGETS) do if not to and t > from then to = t end end
+    end
+    to = to or 300
+    return math.max(1, from), math.min(300, to), s
+  end
+
+  -- the ranks you'd have to train on the way: {cap, need, level, rank}
+  function SU.training(from, to, s)
+    local out = {}
+    local max = (s and s.m and s.m > 0) and s.m or 75
+    for _, t in ipairs(SU.TRAIN) do
+      if t[1] < to and max <= t[1] then table.insert(out, t) end
+    end
+    return out
+  end
+
+  -- the game's colours for the recipes you know (read when you opened the window) against the helper's at that
+  -- skill: {match, total, first mismatches}
+  function SU.compare()
+    local same, total, off = 0, 0, {}
+    for _, p in ipairs(PROF.list()) do
+      for _, rw in ipairs(PROF.recipes(p.n)) do
+        if rw.k and rw.k.d and rw.k.at and rw.r and rw.r.su then
+          total = total + 1
+          local mine = SU.color(rw, rw.k.at)
+          if mine == rw.k.d then same = same + 1
+          elseif #off < 5 then table.insert(off, string.format("%s at %d: game %s, data %s", rw.n, rw.k.at, rw.k.d, tostring(mine))) end
+        end
+      end
+    end
+    return same, total, off
+  end
+
+  -- ---------------------------------------------------------------- the tab
+  local W = {} -- this tab's own widgets, made once
+  local function hideAll() if W.top then W.top:Hide() end; if W.pn then W.pn:Hide() end end
+  local function check(parent, txt, key, o)
+    local K = NS.kit
+    local C = K.C
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(250, 20)
+    b.box = CreateFrame("Frame", nil, b); b.box:SetSize(14, 14); b.box:SetPoint("LEFT")
+    local bg = K.tex(b.box, "BACKGROUND", C.card2 or C.card); bg:SetAllPoints()
+    K.border(b.box, C.line, 0.6)
+    b.fill = K.tex(b.box, "ARTWORK", C.line); b.fill:SetPoint("TOPLEFT", 3, -3); b.fill:SetPoint("BOTTOMRIGHT", -3, 3)
+    b.t = K.text(b, 11, C.text); b.t:SetPoint("LEFT", 20, 0); b.t:SetText(txt)
+    b.key = key
+    function b.Update() b.fill:SetShown(SU.cfg()[key] and true or false) end
+    b:SetScript("OnClick", function() local c = SU.cfg(); c[key] = not c[key]; b.Update(); o.draw() end)
+    return b
+  end
+  local function build(o)
+    local K = NS.kit
+    local C = K.C
+    local right = o.box:GetParent()
+    -- the row the search and Show buttons use on the other tabs: target buttons and Recalculate
+    local top = CreateFrame("Frame", nil, right)
+    top:SetSize(560, 22); top:SetPoint("TOPLEFT", 16, -98)
+    W.top = top
+    local tl = K.text(top, 12, C.text); tl:SetPoint("LEFT", 0, 0); tl:SetText("Target")
+    W.tgt = {}
+    local x = 50
+    for _, t in ipairs(SU.TARGETS) do
+      local b = K.button(top, tostring(t), 44, 22)
+      b:SetPoint("LEFT", x, 0); x = x + 48
+      b.v = t
+      b:SetScript("OnClick", function(self) SU.cfg().targets[o.sel] = self.v; o.draw() end)
+      W.tgt[t] = b
+    end
+    local auto = K.button(top, "Next cap", 80, 22); auto:SetPoint("LEFT", x + 4, 0)
+    auto:SetScript("OnClick", function() SU.cfg().targets[o.sel] = nil; o.draw() end)
+    W.auto = auto
+    local rc = K.button(top, "Recalculate", 110, 22, true); rc:SetPoint("LEFT", x + 92, 0)
+    rc:SetScript("OnClick", function() PROF.readSkills(); o.draw() end)
+    W.recalc = rc
+    -- the panel at the top of the list: skill, choices, progress and totals
+    local pn = CreateFrame("Frame", nil, o.body)
+    pn:SetSize(o.body:GetWidth() > 10 and o.body:GetWidth() or 560, 196)
+    pn:SetPoint("TOPLEFT")
+    W.pn = pn
+    local box = K.card(pn, nil, nil, C.card2 or C.card); box:SetPoint("TOPLEFT", 0, 0); box:SetPoint("TOPRIGHT", -10, 0); box:SetHeight(78)
+    W.skill = K.text(box, 13, C.text); W.skill:SetPoint("TOPLEFT", 10, -8)
+    W.note = K.text(box, 10, C.mute); W.note:SetPoint("TOPRIGHT", -10, -10); W.note:SetJustifyH("RIGHT")
+    W.checks = {}
+    local opts = {{"trainer", "Trainer recipes"}, {"vendor", "Patterns from vendors"}, {"other", "Patterns from drops and quests"},
+      {"known", "Only recipes I know"}, {"own", "Count what's in my bags and bank"}}
+    for i, op in ipairs(opts) do
+      local b = check(box, op[2], op[1], o)
+      local col, rowi = (i - 1) % 3, math.floor((i - 1) / 3)
+      b:SetPoint("TOPLEFT", 10 + col * 190, -30 - rowi * 22)
+      b:SetWidth(186)
+      W.checks[i] = b
+    end
+    -- progress
+    W.bar = K.bar(pn, 540, 18); W.bar:SetPoint("TOPLEFT", 0, -88)
+    W.barT = K.text(W.bar, 11, C.text, "OUTLINE"); W.barT:SetPoint("CENTER")
+    W.ticks = {}
+    for i = 1, 3 do
+      local t = K.tex(W.bar, "OVERLAY", {1, 1, 1}, 0.35); t:SetWidth(1); t:SetPoint("TOP"); t:SetPoint("BOTTOM")
+      W.ticks[i] = t
+    end
+    -- totals
+    W.tiles = {}
+    local names = {"CRAFTS", "STEPS", "REAGENTS", "PATTERNS", "TO LEARN"}
+    for i, n in ipairs(names) do
+      local t = K.card(pn, 104, 44, C.card2 or C.card)
+      t:SetPoint("TOPLEFT", (i - 1) * 109, -114)
+      t.l = K.text(t, 9, C.mute); t.l:SetPoint("TOP", 0, -6); t.l:SetText(n); t.l:SetJustifyH("CENTER")
+      t.v = K.text(t, 13, C.text); t.v:SetPoint("TOP", 0, -22); t.v:SetJustifyH("CENTER")
+      W.tiles[i] = t
+    end
+    W.prices = K.text(pn, 10, C.mute); W.prices:SetPoint("TOPLEFT", 0, -166); W.prices:SetWidth(540); W.prices:SetWordWrap(true)
+  end
+
+  local function draw(o, prof)
+    if not W.top then build(o) end
+    for _, f in ipairs(o.filters) do f:Hide() end
+    W.top:Show(); W.pn:Show()
+    local from, to, s = SU.span(prof)
+    local c = SU.cfg()
+    for t, b in pairs(W.tgt) do b:SetOn(t == to and c.targets[prof] ~= nil) end
+    W.auto:SetOn(c.targets[prof] == nil)
+    for _, b in ipairs(W.checks) do b.Update() end
+    local p = PROF.info(prof) or {}
+    W.skill:SetText(s and string.format("Your skill: %s%d|r/%d   Target %s%d|r", GOLD2, s.r, s.m, GOLD2, to)
+      or string.format("Not learned on this character: route from 1   Target %s%d|r", GOLD2, to))
+    local yy, i = 0, 0
+    -- progress bar: your skill against the target, with the rank caps marked
+    W.bar:Set((s and s.r or 0) / math.max(1, to), (from >= to) and (NS.kit.C.green) or {0.85, 0.62, 0.2})
+    W.barT:SetText(string.format("Skill %d / %d (%d%%)", s and s.r or 0, to, math.floor(100 * (s and s.r or 0) / math.max(1, to))))
+    for k, t in ipairs(W.ticks) do
+      local cap = SU.TARGETS[k]
+      if cap < to then t:Show(); t:ClearAllPoints(); t:SetPoint("TOP", W.bar, "TOPLEFT", 540 * cap / to, 0); t:SetPoint("BOTTOM", W.bar, "BOTTOMLEFT", 540 * cap / to, 0) else t:Hide() end
+    end
+    local function tiles(a, b, cc, d, e)
+      local v = {a, b, cc, d, e}
+      for k, t in ipairs(W.tiles) do t.v:SetText(v[k] or "-") end
+    end
+    yy = 202
+    if p.kind == "gather" and prof ~= "Mining" then
+      tiles("-", "-", "-", "-", "-")
+      W.note:SetText("")
+      W.prices:SetText("")
+      i = i + 1
+      o.noteRow(i, GREY2 .. prof .. " levels by gathering, not crafting, so there's no route to plan. All recipes lists what it brings in.|r", yy, 40)
+      o.used = i
+      return yy + 44
+    end
+    if from >= to then
+      tiles("0", "0", "-", "-", "0")
+      W.note:SetText("")
+      W.prices:SetText("")
+      i = i + 1
+      o.noteRow(i, GREEN2 .. "You're at your target. Pick a higher one above.|r", yy, 34)
+      o.used = i
+      return yy + 38
+    end
+    if prof == "Mining" then
+      i = i + 1
+      o.noteRow(i, GREY2 .. "Mining levels mostly by mining ore. Smelting gives points only where the route shows it.|r", yy, 30)
+      yy = yy + 33
+    end
+    local plan = SU.plan(prof, from, to)
+    o.plan = plan
+    local nAll, nSu = 0, 0
+    for _, rw in ipairs(PROF.recipes(prof)) do nAll = nAll + 1; if rw.r and rw.r.su then nSu = nSu + 1 end end
+    W.note:SetText(string.format("Skill-up colours for %d of %d recipes", nSu, nAll))
+    tiles(tostring(plan.crafts), tostring(#plan.steps), plan.cost > 0 and NS.money(plan.cost) or "-",
+      plan.patterns > 0 and NS.money(plan.patterns) or "-", tostring(plan.learn))
+    local pr = plan.priced
+    W.prices:SetText(string.format("Reagent prices: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house for real prices).",
+      pr.vendor, pr.ah, pr.sell + pr.none) .. (c.own and " What you already have counts as free." or ""))
+    i = i + 1
+    local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts (expected)  ·  where to learn it|r", yy, 26)
+    hdr.bg:SetAlpha(0)
+    yy = yy + 28
+    -- the training you need on the way, placed before the step that crosses each cap
+    local train = SU.training(from, to, s)
+    local ti = 1
+    local function trainRow(t)
+      i = i + 1
+      local r = o.noteRow(i, string.format("%sTrain %s|r at a trainer (skill %d, level %d) to go past %d, up to %d.", GOLD2, t[4], t[2], t[3], t[1], t[5]), yy, 30)
+      r.icon:Show(); r.icon:SetItem("Interface\\Icons\\INV_Misc_Book_11", nil)
+      yy = yy + 33
+    end
+    for _, st in ipairs(plan.steps) do
+      while train[ti] and train[ti][1] < st.b do trainRow(train[ti]); ti = ti + 1 end
+      i = i + 1
+      local r = o.recipeRow(i, prof, st.row, yy)
+      local col = SU.color(st.row, st.a)
+      r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
+      r.l2:SetText(string.format("%d craft%s expected  ·  %s each  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
+        st.each > 0 and NS.money(st.each) or "no price", st.row.k and (GREEN2 .. "Known|r") or PROF.learnText(st.row),
+        (not st.row.k and patternCost(st.row) > 0) and ("  ·  pattern " .. NS.money(patternCost(st.row))) or ""))
+      r.st:SetText(tostring(st.crafts))
+      local can = PROF.canMake(st.row)
+      r.st2:SetText(can and (((can >= st.crafts) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "")
+      yy = yy + 49
+    end
+    while train[ti] do trainRow(train[ti]); ti = ti + 1 end
+    if plan.gap then
+      i = i + 1
+      o.noteRow(i, RED2 .. string.format("No recipe you picked gives a point at skill %d. Turn on more pattern sources above, or check All recipes.", plan.gap) .. "|r", yy, 34)
+      yy = yy + 37
+    end
+    if #plan.mats > 0 then
+      i = i + 1
+      local h2 = o.noteRow(i, GOLD2 .. "Materials|r" .. GREY2 .. "   have / need  ·  cost of what's left to get|r", yy, 26)
+      h2.bg:SetAlpha(0)
+      yy = yy + 28
+      for _, m in ipairs(plan.mats) do
+        i = i + 1
+        local r = o.row(i)
+        r:SetPoint("TOPLEFT", 0, -yy); r:SetHeight(34)
+        local n, q = PROF.matName(m.id)
+        r.icon:SetItem(NS.kit.iconOf(m.id), q)
+        r.name:SetText(NS.kit.qhex(q or 1) .. n .. "|r")
+        local how = ({vendor = "vendor", ah = "auction house", sell = "vendor sell price"})[m.how] or "no price"
+        r.l2:SetText(m.each > 0 and (NS.money(m.each) .. " each (" .. how .. ")") or "no price")
+        r.st:SetText(((m.have >= m.need) and GREEN2 or "") .. m.have .. " / " .. m.need .. "|r")
+        r.st2:SetText(m.buy > 0 and m.each > 0 and NS.money(m.buy * m.each) or "")
+        r.tip = function(self) NS.kit.showItemTip(self, m.id) end
+        r:SetScript("OnClick", function() o.linkIt(m.id) end)
+        r:Show()
+        yy = yy + 37
+      end
+    end
+    o.used = i
+    return yy
+  end
+
+  PROF.addTab("skillup", "Skill-Up Helper", {draw = draw, hide = hideAll, after = "fav"})
 end

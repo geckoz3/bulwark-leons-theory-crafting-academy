@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.9.90 (2026-12-13)
+- **Skill-Up Helper**, a new tab on the Professions page. It plans the cheapest way to level a profession from your skill
+  to a target.
+  - **Target**: 75, 150, 225 or 300, or **Next cap** (your current cap, or the next rank above you). **Recalculate**
+    reads your skills again.
+  - **The route**: one row per stretch of skill, like "250 - 260 Dense Sharpening Stone", with the expected number of
+    crafts (yellow and green recipes don't always give a point, so it counts the misses), the cost of each craft,
+    whether you know it or where to learn it, and the pattern's price. Rows show the recipe's colour for that stretch.
+  - **Training**: when the route passes a rank cap it says which rank to train, at what skill and level
+    (Journeyman, Expert, Artisan).
+  - **Choices**: which patterns count (trainer recipes, patterns from vendors, patterns from drops and quests, or only
+    recipes you know) and whether what's in your bags and bank counts. Vendor patterns for the other faction are left
+    out, and so are crafts on a cooldown (Mooncloth, transmutes).
+  - **Progress bar** with the rank caps marked, and totals for crafts, steps, reagents, patterns to buy and recipes to
+    learn.
+  - **Materials**: every reagent the route needs, how many you have and need, and the cost of what's left.
+  - **Prices** come from the vendor price when a vendor sells it, then your last auction house scan, then the vendor
+    sell price.
+  - **Skill-up colours** (when a recipe turns yellow, green and grey) come from the game's own skill-up table for
+    Classic Era (1.15.8), for about 1,235 of the 1,280 recipes. Recipes new to Forever without that data aren't used
+    in routes.
+  - When no recipe you picked gives a point at some skill, the route stops there and says so. Gathering professions
+    say they level by gathering.
+  - `/lab selftest` checks the colours against the ones your profession window shows.
+
 ## 2.9.89 (2026-12-13)
 - **A Professions page** under My Character (`/lab professions`), the first part of a full profession window.
   - **Overview**: every profession with your skill and rank, how many of its recipes you know and your favorites.

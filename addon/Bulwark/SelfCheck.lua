@@ -529,6 +529,34 @@ add("professions", "Professions: recipe data, your skills and the game's profess
     #mine > 0 and table.concat(mine, ", ") or "none read", known, #api > 0 and table.concat(api, ", ") or "none")
 end)
 
+add("skillup", "Professions: Skill-Up Helper colours and routes", function()
+  local PROF = NS.prof
+  local SU = need(PROF and PROF.skillup, "not in this build")
+  local with, n = 0, 0
+  for _, list in pairs(Bulwark_Data.professions.recipes or {}) do
+    for _, r in ipairs(list) do n = n + 1; if r.su then with = with + 1 end end
+  end
+  if with < 1000 then return "fail", with .. " of " .. n .. " recipes have skill-up colours" end
+  -- a route for each crafting profession you have, from your skill to its target
+  local routes = {}
+  for name, s in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local plan = SU.plan(name, from, to)
+        table.insert(routes, string.format("%s %d-%d: %d steps, %d crafts%s", name, from, to, #plan.steps, plan.crafts, plan.gap and (", stops at " .. plan.gap) or ""))
+      end
+    end
+  end
+  table.sort(routes)
+  -- the game's colours for recipes you know against the data's (open a profession window first)
+  local same, total, off = SU.compare()
+  local msg = string.format("%d of %d recipes have colours; routes: %s; colours match the game for %d of %d known recipes%s", with, n,
+    #routes > 0 and table.concat(routes, "; ") or "none (no crafting skill read)", same, total, #off > 0 and (" (" .. table.concat(off, "; ") .. ")") or "")
+  return (total > 0 and same < total) and "warn" or "pass", msg
+end)
+
 add("statmult", "Talent and Kings stat bonuses", function()
   need(NS.statMult, "not in this build")
   local M = NS.statMult()
