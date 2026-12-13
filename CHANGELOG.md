@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.81 (2026-12-12)
+- **"Not obtainable yet" instead of "raid loot".** Some items in the item data can't be had in WoW Forever yet, by
+  WoWSims Forever's phase data: Amulet of the Dawn and the other Epic Armaments of Battle rewards cost the Scourge
+  Invasion's insignias, and the invasion isn't running. They were already left out of rankings, but their tooltip
+  wrongly called them raid loot. It now says they aren't obtainable yet. **Rank raid loot** still counts them if you
+  want to plan ahead.
 ## 2.9.80 (2026-12-12)
 - **The tooltip's UPGRADE line says what it measures.** Under the big percent, a line names your spec and goal and
   what it's against, in the same form as your other specs' lines: for example **Protection · Avoid · your whole gear,
