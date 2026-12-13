@@ -20,3 +20,7 @@ Commands (/lab; /blw and /bulwark also work):
 
 Item data and Retribution weights: WoWSims Forever (MIT, github.com/wowsims/forever).
 Drop chances: Wowhead loot data.
+Forever gear weights: community level 60 weights (GPL-3.0); credits in THIRD_PARTY.md on GitHub.
+
+Copyright (C) 2026 geckoz3. Free software under the GNU General Public License version 3 (GPL-3.0): you may share and
+change it under those terms. Full text: https://www.gnu.org/licenses/gpl-3.0.txt

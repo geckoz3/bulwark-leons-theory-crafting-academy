@@ -119,6 +119,32 @@ Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
 | Holy damage |  | - | 0.022 | own |
 | Strength |  | - | 0.005 | own |
 
+## Goal: Forever gear (`fgpaladinprotection`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 17.0 | own |
+| Crit |  | - | 10.8 | own |
+| Expertise |  | - | 10.0 | own |
+| Haste |  | - | 6.30 | own |
+| Dodge |  | - | 5.60 | own |
+| Parry |  | - | 5.04 | own |
+| Block |  | - | 3.92 | own |
+| dps |  | - | 2.00 | own |
+| Stamina |  | - | 1.50 | own |
+| Defense |  | - | 0.95 | own: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
+| Holy damage |  | - | 0.90 | own |
+| Spell damage |  | - | 0.90 | own |
+| Agility |  | - | 0.59 | own |
+| Intellect |  | - | 0.55 | own |
+| Block value |  | - | 0.40 | own |
+| Strength |  | - | 0.35 | own |
+| Attack power |  | - | 0.17 | own |
+| Armor |  | - | 0.077 | own |
+| Bonus armor |  | - | 0.077 | own |
+
 ## Goal: DPS (Unsealed Wrath) (`ret`)
 
 Source: WoWSims Forever ui/specs/paladin/retribution/presets.ts, 'Unsealed Wrath' (commit 775eed4e4).
@@ -169,6 +195,27 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | SpellPiercing | 0.84 per point | 0.84 | 0.84 | same |
 | Strength | 2.40 per point | 2.40 | 2.40 | same |
 
+## Goal: Forever gear (`fgpaladinretribution`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 67.0 | own |
+| Expertise |  | - | 48.0 | own |
+| Crit |  | - | 37.8 | own |
+| Haste |  | - | 34.0 | own |
+| dps |  | - | 14.7 | own |
+| Strength |  | - | 2.20 | own |
+| Agility |  | - | 1.90 | own |
+| Holy damage |  | - | 1.70 | own |
+| Spell damage |  | - | 1.70 | own |
+| Intellect |  | - | 1.30 | own |
+| Attack power |  | - | 1.00 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: Healing (`holy`)
 
 Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
@@ -195,6 +242,23 @@ Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
 | Mana per 5 |  | - | 1.00 | own |
 | Intellect |  | - | 0.40 | own |
 | Stamina |  | - | 0.050 | own |
+
+## Goal: Forever gear (`fgpaladinholy`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 8.40 | own |
+| Haste |  | - | 4.00 | own |
+| Healing |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.95 | own |
+| Spirit |  | - | 0.52 | own |
+| Mana per 5 |  | - | 0.50 | own |
+| Stamina |  | - | 0.10 | own |
+| Armor |  | - | 0.003 | own |
+| Bonus armor |  | - | 0.003 | own |
 
 ## Goal: DPS (Fury) (`warfury`)
 
@@ -234,6 +298,26 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | HitRating | 5.17 per rating x 10 | 51.7 | 51.7 | same |
 | Strength | 2.20 per point | 2.20 | 2.20 | same |
 
+## Goal: Forever gear (`fgwarriorfury`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 34.8 | own |
+| Hit |  | - | 26.3 | own |
+| Expertise |  | - | 25.5 | own |
+| Haste |  | - | 18.1 | own |
+| dps |  | - | 14.0 | own |
+| odps |  | - | 8.68 | own |
+| Strength |  | - | 2.00 | own |
+| Agility |  | - | 1.76 | own |
+| Attack power |  | - | 1.00 | own |
+| rdps |  | - | 0.42 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: DPS (Arms) (`wararms`)
 
 Source: WoWSims Forever ui/specs/warrior/dps/presets.ts, 'Pre-BiS - Arms' (commit 775eed4e4).
@@ -252,6 +336,25 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | HasteRating | 1.29 per rating x 10 | 12.9 | 12.9 | same |
 | HitRating | 5.03 per rating x 10 | 50.3 | 50.3 | same |
 | Strength | 2.20 per point | 2.20 | 2.20 | same |
+
+## Goal: Forever gear (`fgwarriorarms`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 33.3 | own |
+| Hit |  | - | 27.9 | own |
+| Expertise |  | - | 27.1 | own |
+| Haste |  | - | 19.7 | own |
+| dps |  | - | 14.0 | own |
+| Strength |  | - | 2.00 | own |
+| Agility |  | - | 1.68 | own |
+| Attack power |  | - | 1.00 | own |
+| rdps |  | - | 0.42 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
 
 ## Goal: Threat (balanced) (`warprot`)
 
@@ -309,6 +412,30 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Stamina | 1.15 per point | 1.15 | 1.15 | same |
 | Strength | 0.62 per point | 0.62 | 0.62 | same |
 
+## Goal: Forever gear (`fgwarriorprotection`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Expertise |  | - | 18.4 | own |
+| Hit |  | - | 13.8 | own |
+| Crit |  | - | 7.84 | own |
+| Dodge |  | - | 5.60 | own |
+| Parry |  | - | 5.04 | own |
+| Haste |  | - | 4.80 | own |
+| Block |  | - | 3.36 | own |
+| dps |  | - | 2.50 | own |
+| Stamina |  | - | 1.50 | own |
+| Defense |  | - | 0.85 | own: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
+| Agility |  | - | 0.57 | own |
+| Block value |  | - | 0.45 | own |
+| Strength |  | - | 0.45 | own |
+| Attack power |  | - | 0.23 | own |
+| rdps |  | - | 0.10 | own |
+| Armor |  | - | 0.070 | own |
+| Bonus armor |  | - | 0.070 | own |
+
 ## Goal: DPS (Combat, Sinister Strike) (`roguecombat`)
 
 Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Combat Sinister' (commit 775eed4e4).
@@ -353,6 +480,26 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Stamina | 0.010 per point | 0.010 | 0.010 | same |
 | Strength | 1.10 per point | 1.10 | 1.10 | same |
 
+## Goal: Forever gear (`fgroguecombat`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 27.1 | own |
+| Expertise |  | - | 26.3 | own |
+| Crit |  | - | 22.7 | own |
+| Haste |  | - | 14.7 | own |
+| dps |  | - | 14.0 | own |
+| odps |  | - | 9.38 | own |
+| Agility |  | - | 1.80 | own |
+| Attack power |  | - | 1.00 | own |
+| Strength |  | - | 1.00 | own |
+| rdps |  | - | 0.70 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: DPS (Assassination) (`rogueassn`)
 
 Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Assassination' (commit 775eed4e4).
@@ -375,6 +522,26 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Stamina | 0.010 per point | 0.010 | 0.010 | same |
 | Strength | 1.10 per point | 1.10 | 1.10 | same |
 
+## Goal: Forever gear (`fgrogueassassination`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 27.1 | own |
+| Expertise |  | - | 26.3 | own |
+| Crit |  | - | 26.1 | own |
+| Haste |  | - | 17.0 | own |
+| dps |  | - | 14.0 | own |
+| odps |  | - | 11.2 | own |
+| Agility |  | - | 1.92 | own |
+| Attack power |  | - | 1.00 | own |
+| Strength |  | - | 1.00 | own |
+| rdps |  | - | 0.70 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: DPS (Subtlety) (`roguesub`)
 
 Source: WoWSims Forever ui/specs/rogue/dps/presets.ts, 'Subtlety' (commit 775eed4e4).
@@ -396,6 +563,26 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | SpellPiercing | 0.16 per point | 0.16 | 0.16 | same |
 | Stamina | 0.010 per point | 0.010 | 0.010 | same |
 | Strength | 1.10 per point | 1.10 | 1.10 | same |
+
+## Goal: Forever gear (`fgroguesubtlety`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 27.1 | own |
+| Expertise |  | - | 26.3 | own |
+| Crit |  | - | 24.9 | own |
+| Haste |  | - | 17.0 | own |
+| dps |  | - | 14.0 | own |
+| odps |  | - | 8.40 | own |
+| Agility |  | - | 1.88 | own |
+| Attack power |  | - | 1.00 | own |
+| Strength |  | - | 1.00 | own |
+| rdps |  | - | 0.70 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
 
 ## Goal: DPS (melee weave) (`huntweave`)
 
@@ -463,6 +650,72 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | RangedAttackPower | 0.14 per point | 0.14 | 0.14 | same |
 | Strength | 0.38 per point | 0.38 | 0.38 | same |
 
+## Goal: Forever gear (`fghunterbeastmastery`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 47.0 | own |
+| Crit |  | - | 43.2 | own |
+| Expertise |  | - | 23.8 | own |
+| Haste |  | - | 19.4 | own |
+| rdps |  | - | 14.0 | own |
+| Agility |  | - | 2.84 | own |
+| dps |  | - | 2.10 | own |
+| Intellect |  | - | 1.30 | own |
+| Attack power |  | - | 1.00 | own |
+| rap |  | - | 1.00 | own |
+| odps |  | - | 0.98 | own |
+| Stamina |  | - | 0.30 | own |
+| Strength |  | - | 0.10 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
+## Goal: Forever gear (`fghuntermarksmanship`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 47.0 | own |
+| Crit |  | - | 46.2 | own |
+| Haste |  | - | 28.5 | own |
+| Expertise |  | - | 19.4 | own |
+| rdps |  | - | 14.7 | own |
+| Agility |  | - | 2.96 | own |
+| dps |  | - | 2.10 | own |
+| Intellect |  | - | 1.50 | own |
+| Attack power |  | - | 1.00 | own |
+| rap |  | - | 1.00 | own |
+| odps |  | - | 0.98 | own |
+| Stamina |  | - | 0.30 | own |
+| Strength |  | - | 0.10 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
+## Goal: Forever gear (`fghuntersurvival`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 47.0 | own |
+| Crit |  | - | 46.2 | own |
+| Expertise |  | - | 32.4 | own |
+| Haste |  | - | 30.2 | own |
+| dps |  | - | 9.80 | own |
+| rdps |  | - | 7.00 | own |
+| odps |  | - | 7.00 | own |
+| Agility |  | - | 3.25 | own |
+| Intellect |  | - | 1.30 | own |
+| Strength |  | - | 1.10 | own |
+| Attack power |  | - | 1.00 | own |
+| rap |  | - | 0.50 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: Healing (raid) (`discraid`)
 
 Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Disc Raid Healing' (commit 775eed4e4).
@@ -492,6 +745,22 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Intellect | 0.20 per point | 0.20 | 0.20 | same |
 | MP5 | 0.40 per point | 0.40 | 0.40 | same |
 | Spirit | 0.15 per point | 0.15 | 0.15 | same |
+
+## Goal: Forever gear (`fgpriestdiscipline`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 7.00 | own |
+| Haste |  | - | 4.00 | own |
+| rdps |  | - | 1.00 | own |
+| Healing |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Mana per 5 |  | - | 0.90 | own |
+| Spirit |  | - | 0.80 | own |
+| Intellect |  | - | 0.75 | own |
+| Stamina |  | - | 0.10 | own |
 
 ## Goal: Healing (raid) (`holyraid`)
 
@@ -541,6 +810,22 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
 | Spirit | 0.57 per point | 0.57 | 0.57 | same |
 
+## Goal: Forever gear (`fgpriestholy`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 7.00 | own |
+| Haste |  | - | 4.00 | own |
+| rdps |  | - | 1.00 | own |
+| Healing |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.92 | own |
+| Mana per 5 |  | - | 0.90 | own |
+| Spirit |  | - | 0.80 | own |
+| Stamina |  | - | 0.10 | own |
+
 ## Goal: DPS (Shadow) (`shadow`)
 
 Source: WoWSims Forever ui/specs/priest/dps/presets.ts, 'Shadow' (commit 775eed4e4).
@@ -557,6 +842,24 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | ShadowDamage | 1.00 per point | 1.00 | 1.00 | same |
 | SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
 | SpellPiercing | 2.49 per point | 2.49 | 2.49 | same |
+
+## Goal: Forever gear (`fgpriestshadow`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 10.2 | own |
+| Crit |  | - | 8.50 | own |
+| rdps |  | - | 1.20 | own |
+| Shadow damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Haste |  | - | 0.85 | own |
+| Intellect |  | - | 0.36 | own |
+| Mana per 5 |  | - | 0.30 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Spirit |  | - | 0.25 | own |
+| Stamina |  | - | 0.15 | own |
 
 ## Goal: DPS (Elemental) (`ele`)
 
@@ -576,6 +879,25 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
 | SpellPiercing | 1.81 per point | 1.81 | 1.81 | same |
 | Spirit | 0.020 per point | 0.020 | 0.020 | same |
+
+## Goal: Forever gear (`fgshamanelemental`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 11.3 | own |
+| Crit |  | - | 8.50 | own |
+| Haste |  | - | 5.95 | own |
+| Spell damage |  | - | 1.00 | own |
+| Nature damage |  | - | 0.90 | own |
+| Intellect |  | - | 0.51 | own |
+| Mana per 5 |  | - | 0.40 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Fire damage |  | - | 0.25 | own |
+| Stamina |  | - | 0.15 | own |
+| Frost damage |  | - | 0.10 | own |
+| Spirit |  | - | 0.050 | own |
 
 ## Goal: DPS (Enhancement) (`enh`)
 
@@ -601,6 +923,28 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Spirit | 0.28 per point | 0.28 | 0.28 | same |
 | Strength | 2.20 per point | 2.20 | 2.20 | same |
 
+## Goal: Forever gear (`fgshamanenhancement`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 28.1 | own |
+| Hit |  | - | 25.9 | own |
+| Expertise |  | - | 25.2 | own |
+| dps |  | - | 15.4 | own |
+| Haste |  | - | 15.4 | own |
+| Intellect |  | - | 2.00 | own |
+| Strength |  | - | 1.95 | own |
+| Nature damage |  | - | 1.50 | own |
+| Spell damage |  | - | 1.50 | own |
+| Spell penetration |  | - | 1.46 | own |
+| Agility |  | - | 1.45 | own |
+| Attack power |  | - | 1.00 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
 ## Goal: DPS (Balance) (`boomkin`)
 
 Source: WoWSims Forever ui/specs/druid/balance/presets.ts, 'Pre-BiS' (commit 775eed4e4).
@@ -618,6 +962,24 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | NatureDamage | 0.38 per point | 0.38 | 0.38 | same |
 | SpellDamage | 1.00 per point | 1.00 | 1.00 | same |
 | Spirit | 0.020 per point | 0.020 | 0.020 | same |
+
+## Goal: Forever gear (`fgdruidbalance`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 11.7 | own |
+| Crit |  | - | 10.8 | own |
+| Haste |  | - | 9.66 | own |
+| Spell penetration |  | - | 1.98 | own |
+| Spell damage |  | - | 1.00 | own |
+| Arcane damage |  | - | 0.62 | own |
+| Nature damage |  | - | 0.38 | own |
+| Mana per 5 |  | - | 0.35 | own |
+| Intellect |  | - | 0.27 | own |
+| Stamina |  | - | 0.15 | own |
+| Spirit |  | - | 0.050 | own |
 
 ## Goal: DPS (Cat) (`cat`)
 
@@ -702,6 +1064,46 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Stamina | 0.51 per point | 0.51 | 0.51 | same |
 | Strength | 0.51 per point | 0.51 | 0.51 | same |
 
+## Goal: Forever gear (Cat) (`fgdruidferalcombatcat`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 23.8 | own |
+| Hit |  | - | 23.5 | own |
+| Expertise |  | - | 22.8 | own |
+| dps |  | - | 15.4 | own |
+| Haste |  | - | 9.72 | own |
+| Agility |  | - | 2.21 | own |
+| Strength |  | - | 2.20 | own |
+| Attack power |  | - | 1.00 | own |
+| fap |  | - | 1.00 | own |
+| Stamina |  | - | 0.30 | own |
+| Armor |  | - | 0.010 | own |
+| Bonus armor |  | - | 0.010 | own |
+
+## Goal: Forever gear (Bear) (`fgdruidferalcombatbear`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Expertise |  | - | 21.2 | own |
+| Hit |  | - | 8.20 | own |
+| Crit |  | - | 6.02 | own |
+| Haste |  | - | 4.30 | own |
+| dps |  | - | 3.70 | own |
+| Stamina |  | - | 1.80 | own |
+| Dodge |  | - | 1.56 | own |
+| Defense |  | - | 1.05 | own: Defense follows the goal's cap rule (held at the crit-immune cap, then its past-cap value), not the sim |
+| Strength |  | - | 0.58 | own |
+| Agility |  | - | 0.52 | own |
+| Attack power |  | - | 0.26 | own |
+| fap |  | - | 0.26 | own |
+| Armor |  | - | 0.21 | own |
+| Bonus armor |  | - | 0.21 | own |
+
 ## Goal: Healing (stand-in) (`rdruid`)
 
 Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Raid Healing' (commit 775eed4e4).
@@ -717,6 +1119,21 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | MP5 | 0.60 per point | 0.60 | 0.60 | same |
 | Spirit | 0.25 per point | 0.25 | 0.25 | same |
 
+## Goal: Forever gear (`fgdruidrestoration`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 6.30 | own |
+| Haste |  | - | 4.00 | own |
+| Healing |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.90 | own |
+| Spirit |  | - | 0.85 | own |
+| Mana per 5 |  | - | 0.70 | own |
+| Stamina |  | - | 0.10 | own |
+
 ## Goal: Healing (stand-in) (`rsham`)
 
 Source: WoWSims Forever ui/specs/priest/healer/presets.ts, 'Holy Raid Healing' (commit 775eed4e4).
@@ -731,6 +1148,21 @@ Math: WoWSims' weight per rating point x rating per 1% (hit 10, crit 14, haste 1
 | Intellect | 0.30 per point | 0.30 | 0.30 | same |
 | MP5 | 0.60 per point | 0.60 | 0.60 | same |
 | Spirit | 0.25 per point | 0.25 | 0.25 | same |
+
+## Goal: Forever gear (`fgshamanrestoration`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 11.2 | own |
+| Haste |  | - | 4.00 | own |
+| Healing |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.75 | own |
+| Spirit |  | - | 0.65 | own |
+| Mana per 5 |  | - | 0.50 | own |
+| Stamina |  | - | 0.10 | own |
 
 ## Goal: DPS (Arcane) (`arcane`)
 
@@ -753,6 +1185,26 @@ Math: Arcane / Spell Damage's Arcane (1.00), negatives as 0; hit, crit and haste
 | MP5 | Arcane 0.28 / 1.00 | 0.28 | 0.28 | same |
 | Frost Damage | Arcane 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
 
+## Goal: Forever gear (`fgmagearcane`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 11.2 | own |
+| Hit |  | - | 10.2 | own |
+| Haste |  | - | 7.80 | own |
+| rdps |  | - | 1.20 | own |
+| Arcane damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.75 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Fire damage |  | - | 0.15 | own |
+| Frost damage |  | - | 0.15 | own |
+| Stamina |  | - | 0.15 | own |
+| Spirit |  | - | 0.10 | own |
+
 ## Goal: DPS (Fire) (`fire`)
 
 Source: WoWSims Forever Stat Weights run, 2026-12-12 (775eed4 (master that day), run locally with core.StatWeights, the code the site runs): WoWSims Forever Mage, Stat Weights on its three default builds (pre-raid gear sets, talents and APLs from ui/specs/mage/dps; Human, Mage Armor, the page's default consumables, buffs and debuffs; 180 s +/-5 against one level 63 target).
@@ -773,6 +1225,24 @@ Math: Fire / Spell Damage's Fire (1.00), negatives as 0; hit, crit and haste rat
 | Mana | Fire 0.008 / 1.00 | 0.008 | - | not used: Not a stat the addon weighs |
 | MP5 | Fire 0.22 / 1.00 | 0.22 | 0.22 | same |
 | Frost Damage | Fire 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: Forever gear (`fgmagefire`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 11.2 | own |
+| Hit |  | - | 10.2 | own |
+| Haste |  | - | 6.80 | own |
+| rdps |  | - | 1.20 | own |
+| Fire damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.51 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Spirit |  | - | 0.30 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Stamina |  | - | 0.15 | own |
 
 ## Goal: DPS (Frost) (`frost`)
 
@@ -795,6 +1265,24 @@ Math: Frost Incin / Spell Damage's Frost Incin (1.00), negatives as 0; hit, crit
 | MP5 | Frost Incin 0.83 / 1.00 | 0.83 | 0.83 | same |
 | Frost Damage | Frost Incin 1.00 / 1.00 | 1.00 | 1.00 | same |
 
+## Goal: Forever gear (`fgmagefrost`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Haste |  | - | 10.6 | own |
+| Hit |  | - | 10.2 | own |
+| Crit |  | - | 8.50 | own |
+| rdps |  | - | 1.20 | own |
+| Frost damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.40 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Stamina |  | - | 0.15 | own |
+| Spirit |  | - | 0.10 | own |
+
 ## Goal: DPS (Affliction) (`affli`)
 
 Source: WoWSims Forever Stat Weights run, 2026-12-12 (775eed4 (master that day), run locally with core.StatWeights, the code the site runs): WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target).
@@ -813,6 +1301,24 @@ Math: Affliction (Wrack) / Spell Damage's Affliction (Wrack) (1.00), negatives a
 | Haste Rating | Affliction (Wrack) 0.35 / 1.00 x 10 | 3.55 | 3.55 | same |
 | MP5 | Affliction (Wrack) 0.33 / 1.00 | 0.33 | 0.33 | same |
 | Fire Damage | Affliction (Wrack) 0.00 / 1.00 | 0.00 | - | not used: The goal doesn't weigh it |
+
+## Goal: Forever gear (`fgwarlockaffliction`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Crit |  | - | 10.9 | own |
+| Hit |  | - | 10.2 | own |
+| Haste |  | - | 5.53 | own |
+| rdps |  | - | 1.20 | own |
+| Shadow damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Intellect |  | - | 0.51 | own |
+| Spell penetration |  | - | 0.30 | own |
+| Spirit |  | - | 0.30 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Stamina |  | - | 0.20 | own |
 
 ## Goal: DPS (Demonology) (`demo`)
 
@@ -833,6 +1339,25 @@ Math: Demonology (Fire Brand) / Spell Damage's Demonology (Fire Brand) (1.00), n
 | MP5 | Demonology (Fire Brand) 0.29 / 1.00 | 0.29 | 0.29 | same |
 | Fire Damage | Demonology (Fire Brand) 0.74 / 1.00 | 0.74 | 0.74 | same |
 
+## Goal: Forever gear (`fgwarlockdemonology`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 10.2 | own |
+| Crit |  | - | 8.50 | own |
+| Haste |  | - | 5.53 | own |
+| rdps |  | - | 1.20 | own |
+| Shadow damage |  | - | 1.00 | own |
+| Spell damage |  | - | 1.00 | own |
+| Spell penetration |  | - | 0.55 | own |
+| Intellect |  | - | 0.51 | own |
+| Fire damage |  | - | 0.35 | own |
+| Spirit |  | - | 0.30 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Stamina |  | - | 0.20 | own |
+
 ## Goal: DPS (Destruction) (`destro`)
 
 Source: WoWSims Forever Stat Weights run, 2026-12-12 (775eed4 (master that day), run locally with core.StatWeights, the code the site runs): WoWSims Forever Warlock, Stat Weights on the page's builds aff_wrack, demo_fire_brand (its default) and destro (ui/specs/warlock/dps/builds: gear, talents, APL, consumables, buffs; 180 s +/-5 against one level 63 target).
@@ -851,6 +1376,25 @@ Math: Destruction / Spell Damage's Destruction (1.00), negatives as 0; hit, crit
 | Haste Rating | Destruction 0.76 / 1.00 x 10 | 7.59 | 7.59 | same |
 | MP5 | Destruction 0.28 / 1.00 | 0.28 | 0.28 | same |
 | Fire Damage | Destruction 0.65 / 1.00 | 0.65 | 0.65 | same |
+
+## Goal: Forever gear (`fgwarlockdestruction`)
+
+Source: Leon's Academy's own weights: WoWSims has nothing for this goal yet.
+
+| Stat | Raw | Worked out | Goal ships | |
+|---|---|---:|---:|---|
+| Hit |  | - | 10.2 | own |
+| Crit |  | - | 8.50 | own |
+| Haste |  | - | 8.07 | own |
+| rdps |  | - | 1.20 | own |
+| Spell damage |  | - | 1.00 | own |
+| Shadow damage |  | - | 0.75 | own |
+| Fire damage |  | - | 0.60 | own |
+| Spell penetration |  | - | 0.55 | own |
+| Intellect |  | - | 0.51 | own |
+| Mana per 5 |  | - | 0.25 | own |
+| Spirit |  | - | 0.25 | own |
+| Stamina |  | - | 0.15 | own |
 
 ## Raw run: `wowsims-mage-run.json`
 

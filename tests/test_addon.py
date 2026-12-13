@@ -607,8 +607,8 @@ return table.concat(names, ","), S.name, table.concat(prot, ","), table.concat(r
 groups, spec, prot, ret, s3, cur3, nnodes = r
 check("talents: the game's three trees, in order, on a 2x3 grid", groups == "Holy=5,Protection=17,Retribution=2,grid2x3", groups)
 check("talents: spec from the most points", spec == "Protection", spec)
-check("goals per spec: Protection has DPS, EHP, Prot (was Threat), Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,custom", prot)
-check("goals per spec: Retribution has its DPS goals, and no 440 Defense (a tank goal, 2.9.37)", ret == "ret,retshock", ret)
+check("goals per spec: Protection has DPS, EHP, Prot (was Threat), Avoid, 440 Defense", prot == "dungeon,ehp,threat,avoid,fgpaladinprotection,custom", prot)
+check("goals per spec: Retribution has its DPS goals, and no 440 Defense (a tank goal, 2.9.37)", ret == "ret,retshock,fgpaladinretribution", ret)
 check("picking a spec switches its goals", s3 == "Retribution" and cur3 == "ret", f"{s3} {cur3}")
 r = L.execute("""local NS = ...
 local function keys(sk) local t = {} for _, e in ipairs(NS.W.forSpec(sk)) do table.insert(t, e[1]) end return table.concat(t, ",") end
@@ -618,9 +618,9 @@ local wsk = NS.W.specKey()
 UnitClass = uc
 return keys("warrior_protection"), keys("priest_holy"), keys("hunter_marksmanship"), keys("druid_feralcombat"), wsk
 """, ns)
-check("goals by class and spec: Protection Warrior gets its own, not the Paladin's", r[0] == "warprot,avoid,warprotoff,custom", r[0])
-check("goals by class and spec: Holy Priest isn't given the Holy Paladin's, nor 440 Defense", r[1] == "holyraid,holyst,smite", r[1])
-check("goals by class and spec: a goal for a whole class shows in every tree", r[2] == "huntweave,huntturret,huntmelee", r[2])
+check("goals by class and spec: Protection Warrior gets its own, not the Paladin's", r[0] == "warprot,avoid,warprotoff,fgwarriorprotection,custom", r[0])
+check("goals by class and spec: Holy Priest isn't given the Holy Paladin's, nor 440 Defense", r[1] == "holyraid,holyst,smite,fgpriestholy", r[1])
+check("goals by class and spec: a goal for a whole class shows in every tree", r[2] == "huntweave,huntturret,huntmelee,fghuntermarksmanship", r[2])
 check("2.9.37 goals: a Feral druid (Bear tanks) keeps 440 Defense; Holy Paladin doesn't get it", "custom" in r[3], r[3])
 check("goals by class and spec: the spec key is class_tree, like the spec id", r[4].startswith("warrior_"), r[4])
 
@@ -4348,6 +4348,49 @@ check("2.9.91 Profit: enchants (no item) aren't listed, and Enchanting says why"
 check("2.9.91 Profit: the search stays, the page's sort gives way to profit and margin, and comes back on All recipes", r["filters"] == "true,false" and r["margin"] == "true" and r["back"] == "true", str((r["filters"], r["margin"], r["back"])))
 check("2.9.91 Profit: search narrows it", int(r["search"].split(",")[0]) >= 1 and r["search"].endswith(",true"), r["search"])
 check("2.9.91 Professions: four tabs fit in the card", int(r["fit"]) <= 618, str(r["fit"]))
+# 2.9.92: Forever gear, a weight set for every tree of every class (Feral: Cat and Bear), on the Weights row
+r = L.execute("""local NS = ...
+local W, D = NS.W, NS.D
+local out, n, missing, named = {}, 0, {}, {}
+for k, G in pairs(D.goals) do
+  if G.foreverGear then
+    n = n + 1
+    for _, f in ipairs({"name", "short", "desc", "source"}) do
+      local t = tostring(G[f] or "")
+      if t:find("OneForAll") or t:find("Geared") or t:find("Pawn") then table.insert(named, k .. "." .. f) end
+    end
+  end
+end
+for cls, trees in pairs(NS.CLASS_TREES) do
+  for _, tr in ipairs(trees) do
+    local sk = cls:lower() .. "_" .. tr[1]:lower():gsub("[^%a]", "")
+    local c = 0
+    for _, e in ipairs(W.forSpec(sk)) do if D.goals[e[1]] and D.goals[e[1]].foreverGear then c = c + 1 end end
+    if c ~= (sk == "druid_feralcombat" and 2 or 1) then table.insert(missing, sk .. "=" .. c) end
+  end
+end
+table.sort(missing); table.sort(named)
+local ret, fury, bear = W.defaults("fgpaladinretribution"), W.defaults("fgwarriorfury"), W.defaults("fgdruidferalcombatbear")
+out.n, out.missing, out.named = n, table.concat(missing, ","), table.concat(named, ",")
+out.ret = table.concat({ret.hi, ret.ex, ret.cr, ret.hs, ret.dps, tostring(ret.rdps), tostring(ret.ex2)}, ",")
+out.fury = table.concat({fury.dps, fury.odps, fury.rdps}, ",")
+out.bear = table.concat({bear.df, bear.dfx, bear.ar, bear.ba, bear.fap, bear.ex, bear.ex2}, ",")
+out.label = D.goals.fgpaladinretribution.short .. "|" .. D.goals.fgdruidferalcombatcat.short
+out.relic = D.goals.fgpaladinretribution.relics and D.goals.fgpaladinretribution.relics["23203"] or 0
+out.hitKind = tostring(D.goals.fgmagefire.hitKind) .. "," .. tostring(D.goals.fgwarriorarms.hitKind)
+return out
+""", ns)
+r = dict(r.items())
+check("2.9.92 Forever gear: 28 sets, one on every spec's Weights row (Feral: Cat and Bear)", r["n"] == 28 and r["missing"] == "", str((r["n"], r["missing"])))
+check("2.9.92 Forever gear: no other addon named in its name, description or source", r["named"] == "", r["named"])
+check("2.9.92 Forever gear: Retribution's numbers as shipped, expertise x4 to per 1%, no ranged DPS",
+      r["ret"] == "67,48,37.8,34,14.7,nil,nil", r["ret"])
+check("2.9.92 Forever gear: Fury weighs main hand, off hand and ranged weapon DPS", r["fury"] == "14,8.68,0.42", r["fury"])
+check("2.9.92 Forever gear: Bear weighs Defense flat, armor and bonus armor alike, half expertise past 6.5% (tank)",
+      r["bear"] == "1.05,1.05,0.21,0.21,0.26,21.2,10.6", r["bear"])
+check("2.9.92 Forever gear: labelled Forever gear on the Weights row", r["label"] == "Forever gear|Forever gear (Cat)", r["label"])
+check("2.9.92 Forever gear: relics borrow the simmed worth (Retribution: same attack power scale)", abs(r["relic"] - 48.2) < 0.01, str(r["relic"]))
+check("2.9.92 Forever gear: casters count spell hit, melee counts melee hit", r["hitKind"] == "spell,nil", r["hitKind"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
