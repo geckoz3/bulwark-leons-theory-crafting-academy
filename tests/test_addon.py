@@ -3540,6 +3540,11 @@ check("2.9.77 gold: the session counts earned and spent", r[3] == 12650 and r[4]
 check("2.9.77 gold page: your other characters listed; Forget needs two clicks", r[5] >= 1 and r[6] and r[7], str(r))
 check("2.9.77 gold: coins in gold, silver and copper; your own gold kept", "12|cffffd35ag|r 34|cffc7c7cfs|r 56|cffeda55fc|r" == r[8] and r[9] == 1008650, str(r))
 
+# 2.9.82 no addon file asks for the combat log: Forever keeps it to Blizzard's UI ("blocked from an action")
+import glob as _glob
+_cl = [os.path.basename(f) for f in _glob.glob(os.path.join(ADDON, "*.lua")) if "COMBAT_LOG_EVENT" in open(f).read()]
+check("2.9.82 no file registers the combat log", not _cl, str(_cl))
+
 # 2.9.78 Dungeon runs: entering starts a run, the first fight its clock; encounter and combat-log deaths count as kills
 # (the first picks the wing); loot, gold, deaths; the window shows it; leaving and coming back goes on; a reset ends it
 r = L.execute("""local NS = ...
@@ -3560,8 +3565,15 @@ ev("PLAYER_ENTERING_WORLD")
 local run = R.cur()
 T = T + 30; ev("PLAYER_REGEN_DISABLED")
 T = T + 300; ev("ENCOUNTER_END", 1, "Baron Rivendare", 1, 5, 1)
-T = T + 60; cl = {0, "UNIT_DIED", false, "", "", 0, 0, "", "Stonespine"}; ev("COMBAT_LOG_EVENT_UNFILTERED")
-cl = {0, "UNIT_DIED", false, "", "", 0, 0, "", "Skeletal Guardian"}; ev("COMBAT_LOG_EVENT_UNFILTERED")
+local tname = "Stonespine"
+local keepU = {n = 4, UnitExists, UnitIsDead, UnitName, UnitIsPlayer}
+UnitExists = function(u) return u == "target" end; UnitIsDead = function(u) return u == "target" end
+UnitName = function(u) if u == "target" then return tname end return keepU[3] and keepU[3](u) end; UnitIsPlayer = function() return false end
+T = T + 60; ev("UNIT_HEALTH", "target")
+tname = "Skeletal Guardian"; ev("PLAYER_REGEN_ENABLED")
+UnitExists, UnitIsDead, UnitName, UnitIsPlayer = keepU[1], keepU[2], keepU[3], keepU[4]
+local regs = f.events or {}
+local cleu = regs.COMBAT_LOG_EVENT_UNFILTERED and true or false
 ev("ENCOUNTER_END", 1, "Baron Rivendare", 1, 5, 1)  -- twice: once
 ev("CHAT_MSG_LOOT", "You receive loot: |cff0070dd|Hitem:13353::::::::60:::::|h[Book of the Dead]|h|r.")
 ev("CHAT_MSG_LOOT", "Troy Lock receives loot: |cff0070dd|Hitem:13353::::::::60:::::|h[Book of the Dead]|h|r.")
@@ -3583,11 +3595,12 @@ local best, avg, cnt = R.stats("Stratholme")
 NS.ui.open("druns")
 local P = NS.ui.page("druns"); P:Refresh()
 local ih = R.instancesThisHour()
-IsInInstance, GetInstanceInfo, time, GetMoney, CombatLogGetCurrentEventInfo, GetItemInfo = unpack(keep)
+IsInInstance, GetInstanceInfo, time, GetMoney, CombatLogGetCurrentEventInfo, GetItemInfo = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
 return shown, sub, wing, #run.kills, #run.loot, run.money, run.deaths, R.lootValue(run), hidden, same,
-  R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725)""", ns)
+  R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725), cleu""", ns)
 check("2.9.78 dungeon runs: the tracker shows the wing's bosses after the first kill", r[0] and r[1] == "2 / 8 bosses" and r[2] == "Stratholme Dead", str(r))
-check("2.9.78 dungeon runs: kills once each (encounter and boss deaths), your loot only, gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
+check("2.9.82 dungeon runs: never registers the combat log (Blizzard UI only in Forever)", r[15] == False, str(r))
+check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot only, gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
 
