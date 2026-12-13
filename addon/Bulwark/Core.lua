@@ -362,6 +362,8 @@ local function onTooltip(tt)
   if not DB or not tt or not tt.GetItem then return end
   local _, link = tt:GetItem()
   if not link then return end
+  -- (2.9.84) what the game says about it first: a hotfixed item's numbers, or an item Data.lua doesn't have yet
+  if NS.Live and NS.Live.learn then pcall(NS.Live.learn, link) end
   local key = keyFromLink(link)
   local it = key and I[key]
   local cmp = DB.cfg.cmp and NS.Live and NS.Live.compare(link, DB.cfg.boss)
@@ -395,6 +397,12 @@ local function onTooltip(tt)
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
     tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
+    -- (2.9.84) numbers the game gives differently from the item data: scored with the game's
+    if it.fixed then
+      local names = {}
+      for _, k in ipairs(it.fixed) do table.insert(names, (NS.extras and NS.extras.STAT and NS.extras.STAT[k]) or k) end
+      tt:AddLine(GREY .. "Scored with the game's numbers for " .. table.concat(names, ", ") .. " (they differ from the item data)|r", 0.85, 0.85, 0.85, true)
+    end
     local w = wanted()
     if DB.owned[key] then
       tt:AddLine(GREEN .. "Collected|r" .. (w[key] and GREY .. "  ·  in your plan|r" or ""))
@@ -990,7 +998,7 @@ function W.top(g, slot)
   local M = NS.statMult and NS.statMult() or nil
   W.mult = M
   local msig = M and string.format("%.2f%.2f%.2f%.2f%.2f%.2f", M.sr, M.ag, M.st, M["in"], M.sv, M.ar) or ""
-  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. (DB.cfg.rankPvp and "/pvp" or "") .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
+  local sig = NS.playerClass() .. msig .. (DB.cfg.rankAll and "/all" or "") .. (DB.cfg.rankRaid and "/raid" or "") .. (DB.cfg.rankPvp and "/pvp" or "") .. "/l" .. (NS.learnStamp or 0) .. "/" .. (b and string.format("%.2f/%.2f/%.2f/%.2f/%d/%d", b.hit, b.shit, b.rhit or 0, b.ex, b.def, b.target) or "off")
   wcache[g] = wcache[g] or {}
   local c = wcache[g][slot]
   if c and c.sig == sig then return c.l end

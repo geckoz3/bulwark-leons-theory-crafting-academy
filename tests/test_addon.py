@@ -3603,6 +3603,74 @@ check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dea
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
 
+# 2.9.84 items learned from the game: a hotfixed number is scored with the game's and dropped once Data.lua changes;
+# an item Data.lua doesn't have is added and ranks; the background look finds one by its number; off means off
+r = L.execute("""local NS = ...
+local Lr, I, W, DB = NS.Live.learned, NS.I, NS.W, NS.DB()
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.learn = nil
+Lr.seen, Lr.wait = {}, {}
+local keepGII, keepExists, keepReq, keepStats = GetItemInfo, C_Item.DoesItemExistByID, C_Item.RequestLoadItemDataByID, __itemstats["16727"]
+local info = {}
+GetItemInfo = function(x)
+  local id = tostring(type(x) == "number" and x or x:match("item:(%d+)"))
+  local e = info[id]; if not e then return nil end
+  return e[1], "|cffa335ee|Hitem:" .. id .. "::::::::60:::::|h[" .. e[1] .. "]|h|r", e[2], e[3], e[4], "Armor", "Plate", 1, e[5], 0, 100, e[6], e[7]
+end
+-- 1. a correction: the game says 5 more Stamina than Data.lua
+local it = I["16727"]
+local orig = {}; for k, v in pairs(it.st) do orig[k] = v end
+local g = {}
+local MODK = {st = "ITEM_MOD_STAMINA_SHORT", sr = "ITEM_MOD_STRENGTH_SHORT", ag = "ITEM_MOD_AGILITY_SHORT", ["in"] = "ITEM_MOD_INTELLECT_SHORT", sv = "ITEM_MOD_SPIRIT_SHORT", ar = "RESISTANCE0_NAME"}
+for k, v in pairs(orig) do if MODK[k] then g[MODK[k]] = v end end
+g.ITEM_MOD_STAMINA_SHORT = (orig.st or 0) + 5
+__itemstats["16727"] = g
+info["16727"] = {it.n, it.q, it.l, 60, "INVTYPE_HEAD", 4, 4}
+local stamp0 = NS.learnStamp or 0
+local r1 = Lr.learn("|cffa335ee|Hitem:16727:1508:::::::60:::::|h[x]|h|r")
+local fixed = it.st.st == (orig.st or 0) + 5 and it.fixed ~= nil and (NS.learnStamp or 0) > stamp0
+-- a new Data.lua with other numbers for it: the correction goes
+local saved = BulwarkCheckDB.learn.fix["16727"]
+it.st, it.st0, it.fixed = {st = 99}, nil, nil
+Lr.apply()
+local dropped = BulwarkCheckDB.learn.fix["16727"] == nil and it.st.st == 99
+it.st = orig
+-- 2. a new item: a level-60 epic plate helm the item data doesn't have
+info["299999"] = {"Helm of Tomorrow", 4, 70, 60, "INVTYPE_HEAD", 4, 4}
+__itemstats["299999"] = {ITEM_MOD_STAMINA_SHORT = 400, RESISTANCE0_NAME = 900}
+local r2 = Lr.learn("|cffa335ee|Hitem:299999::::::::60:::::|h[Helm of Tomorrow]|h|r")
+local new = I["299999"]
+local top = W.top("ehp", "head")
+local ranked = top[1] and top[1].key == "299999"
+-- after a restart: back from the saved list
+I["299999"] = nil; Lr.apply()
+local back = I["299999"] ~= nil and I["299999"].live == 1
+-- 3. the background look: an item number found, loaded, learned
+info["292995"] = nil
+__itemstats["292995"] = {ITEM_MOD_STAMINA_SHORT = 20}
+C_Item.DoesItemExistByID = function(id) return id == 292995 end
+local asked = {}
+C_Item.RequestLoadItemDataByID = function(id) table.insert(asked, id) end
+BulwarkCheckDB.learn.scan = {data = select(3, Lr.range()), at = 292990}
+Lr.L_again = nil
+for _ = 1, 3 do Lr.tick() end
+info["292995"] = {"Ring of Later", 3, 65, 60, "INVTYPE_FINGER", 4, 0}
+local f = Lr.frame; f.scripts.OnEvent(f, "GET_ITEM_INFO_RECEIVED", 292995, true)
+local found = I["292995"] ~= nil and I["292995"].s == "finger" and asked[1] == 292995
+-- 4. off: nothing learned
+DB.cfg.learn = false; Lr.seen = {}
+info["299997"] = {"Off Helm", 4, 70, 60, "INVTYPE_HEAD", 4, 4}; __itemstats["299997"] = {ITEM_MOD_STAMINA_SHORT = 5}
+local off = Lr.learn("|cffa335ee|Hitem:299997::::::::60:::::|h[Off Helm]|h|r") == nil and I["299997"] == nil
+DB.cfg.learn = nil
+-- clean up
+I["299999"], I["292995"] = nil, nil; BulwarkCheckDB.learn = nil; NS.learnStamp = (NS.learnStamp or 0) + 1
+GetItemInfo, C_Item.DoesItemExistByID, C_Item.RequestLoadItemDataByID, __itemstats["16727"] = keepGII, keepExists, keepReq, keepStats
+return r1, fixed, saved ~= nil, dropped, r2, new and new.a, new and new.s, ranked, back, found, off""", ns)
+check("2.9.84 learn: the game's other Stamina is a correction, scored at once", r[0] == "fix" and r[1] and r[2], str(r))
+check("2.9.84 learn: the correction goes when Data.lua changes for the item", r[3], str(r))
+check("2.9.84 learn: an item Data.lua doesn't have is added (plate head) and ranks; it's back after a restart", r[4] == "new" and r[5] == 4 and r[6] == "head" and r[7] and r[8], str(r))
+check("2.9.84 learn: the background look finds an item by number and learns it once loaded", r[9], str(r))
+check("2.9.84 learn: off in Settings, nothing is learned", r[10], str(r))
+
 # 2.9.48: What I wear on Talents is saved -> 2.9.79: removed. The spec shows its linked set, else your theory for it,
 # even with gear saved by an older version
 r = L.execute("""local NS = ...

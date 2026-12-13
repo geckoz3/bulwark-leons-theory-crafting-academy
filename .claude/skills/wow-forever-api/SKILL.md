@@ -29,3 +29,9 @@ Stat conversions, caps and the full call-to-field chart: `docs/STATS.md` (and th
 - A new, removed or renamed file, or a TOC change beyond `## Version`, needs a full game restart; `/reload` re-runs the files the game already knows (a version bump alone is fine with `/reload`).
 - Forever Protection talents that matter: Anticipation, Redoubt (block proc), Holy Shield, Improved Righteous Fury
   (damage taken), Iron Creed (damage taken after Holy Strike), Reckoning, Shieldsworn (Holy Strike with the shield).
+- The combat log is Blizzard-UI only: `RegisterEvent`/`UnregisterEvent` of `COMBAT_LOG_EVENT_UNFILTERED` brings up
+  "blocked from an action only available to the Blizzard UI" (pcall doesn't stop it). Use `ENCOUNTER_END`,
+  `BOSS_KILL` and unit checks (`UnitIsDead("target")`) instead; a test fails if any addon file names the event.
+- Item data from the server: `C_Item.DoesItemExistByID(id)` (local, no request), `C_Item.RequestLoadItemDataByID(id)`
+  then `GET_ITEM_INFO_RECEIVED(id, success)`; `GetItemInfo` returns classID/subclassID 12th/13th. Live.lua's
+  learning layer (2.9.84) uses them.

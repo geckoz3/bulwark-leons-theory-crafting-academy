@@ -143,6 +143,7 @@ NS.GUIDE = {
   }},
   {"Everywhere else", "Outside the window.", {
     {"Item tooltips", "BiS places, then UPGRADE or DOWNGRADE: the % it adds to your whole gear for your spec's goal, then your other specs and stat changes."},
+    {"Learned from the game", "Hotfixed numbers are scored as the game gives them; items the item data lacks are added. Settings, Items."},
     {"Rings and trinkets", "The percent in place of each of your two, and If you wear it in two columns, one for each."},
     {"Upgrade marks", "A gold star on items in your plan and a green arrow on upgrades, in your bags, loot rolls and quest rewards."},
     {"Defense panel", "A small on-screen panel with your Defense and how often bosses crit you. /lab mini."},

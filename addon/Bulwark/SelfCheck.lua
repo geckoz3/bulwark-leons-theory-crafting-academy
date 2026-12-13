@@ -696,6 +696,22 @@ add("druns", "Dungeon runs: the run, the tracker window and the page", function(
   return "pass", string.format("%s; %d runs saved; %d instances this hour", name and ("in " .. name) or "not in an instance", #R.store().hist, R.instancesThisHour())
 end)
 
+add("learn", "Items learned from the game: corrections and new items", function()
+  local Lr = need(NS.Live and NS.Live.learned, "no learning in this build")
+  need(NS.DB().cfg.learn ~= false, "turned off in Settings")
+  local f, n, sc = Lr.count()
+  -- many of what you wear corrected at once would mean a misread, not hotfixes
+  local worn, fixedWorn = 0, 0
+  for inv = 1, 19 do
+    local link = GetInventoryItemLink and GetInventoryItemLink("player", inv)
+    local key = link and NS.keyFromLink(link)
+    if key and NS.I[key] then worn = worn + 1; if NS.I[key].fixed then fixedWorn = fixedWorn + 1 end end
+  end
+  local txt = string.format("%d corrected (%d of %d worn), %d new; look %s", f, fixedWorn, worn, n, sc.done and "done" or ("at " .. tostring(sc.at or "start")))
+  if worn > 0 and fixedWorn > 5 then return "warn", txt .. ": more worn items corrected than hotfixes explain" end
+  return "pass", txt
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end
