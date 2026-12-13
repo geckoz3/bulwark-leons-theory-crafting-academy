@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.73 (2026-12-12)
+- **Rank PvP gear.** A new setting under Settings, Items, off by default. On, your faction's PvP gear (honor pieces,
+  Forever's Premier sets and the battleground reputation gear) counts in every ranking, BiS list, upgrade mark and
+  Best. The other faction's never does. Off, a PvP item's tooltip says how to turn it on. Before, PvP gear was never
+  ranked: that was the largest part of what OneForAll's pre-raid lists have and ours didn't (24 of its 135
+  Protection picks).
 ## 2.9.72 (2026-12-12)
 - **Ready for CurseForge.** The addon now carries its CurseForge project number (Leon's Academy, 1866211), so a tagged
   release uploads there as well as to GitHub Releases. Nothing changes in game.
