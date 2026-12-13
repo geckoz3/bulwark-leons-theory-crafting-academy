@@ -2479,6 +2479,8 @@ local tg = {
   toggle(c3, -224, "Tank numbers in tooltips", function() return cfg().cmp end, function(v) cfg().cmp = v end),
   toggle(c3, -252, "Stats on the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
+  -- (2.9.85) Shift+C opens Leon's Academy on Character (only when Shift+C isn't bound to anything else)
+  toggle(c3, -308, "Shift+C opens Leon's Academy", function() return cfg().shiftC ~= false end, function(v) cfg().shiftC = v; NS.ui.bindKey(true) end),
 }
 -- a second Settings card: what the rankings and marks consider
 local c4 = section(CW + 14, "Items", "What gets ranked and marked.", P5)
@@ -2506,12 +2508,12 @@ bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end 
 local tGuide = toggle(c4, -424, "Show the guide after updates",
   function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
 table.insert(tg, tGuide)
-local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -322); thL:SetText("Theme")
-local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -340)
+local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -350); thL:SetText("Theme")
+local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -368)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
-local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -340)
-local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -368); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
-local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -390); thReload:Hide()
+local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -368)
+local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -396); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
+local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -418); thReload:Hide()
 thReload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
 local function themeIndex() local k = cfg().theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
 local function showTheme()
@@ -2528,7 +2530,7 @@ thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then
 thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
-help:SetText("/lab opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
+help:SetText("/lab or Shift+C opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
   showTheme()
   for _, f in ipairs(upd) do f() end
@@ -2923,7 +2925,30 @@ end
 
 -- ---------------------------------------------------------------- public
 local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns"}
+-- (2.9.85) Shift+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
+-- It opens Leon's Academy on Character, or closes it when Character is already showing. When Shift+C is bound to
+-- something else in your key bindings, it's left alone.
+local keyBtn = CreateFrame("Button", "LeonsAcademyToggleButton", UIParent)
+keyBtn:SetScript("OnClick", function()
+  if win:IsShown() and current == "char" then win:Hide() else win:Show(); showPage("char") end
+end)
+local keyOwner = CreateFrame("Frame")
+keyOwner:SetScript("OnEvent", function(self) self:UnregisterEvent("PLAYER_REGEN_ENABLED"); if self.pending then self.pending = nil; NS.ui.bindKey() end end)
 NS.ui = {
+  bindKey = function(loud)
+    if InCombatLockdown and InCombatLockdown() then keyOwner.pending = true; pcall(keyOwner.RegisterEvent, keyOwner, "PLAYER_REGEN_ENABLED"); return end
+    if ClearOverrideBindings then pcall(ClearOverrideBindings, keyOwner) end
+    NS.ui.keyOn, NS.ui.keyTaken = false, nil
+    if cfg().shiftC == false or not SetOverrideBindingClick then return end
+    local cur = GetBindingAction and GetBindingAction("SHIFT-C") or ""
+    if cur ~= nil and cur ~= "" then
+      NS.ui.keyTaken = cur
+      if loud then NS.say("Shift+C is already bound to " .. cur .. " in your key bindings, so Leon's Academy left it alone. /lab still opens it.") end
+      return
+    end
+    NS.ui.keyOn = pcall(SetOverrideBindingClick, keyOwner, false, "SHIFT-C", "LeonsAcademyToggleButton")
+  end,
+  keyButton = keyBtn,
   toggle = function() if win:IsShown() then win:Hide() else win:Show() end end,
   open = function(tab) win:Show(); if tab == "stats" or tab == "defense" or tab == "sheet" then setSheet(true) return end; tab = ALIAS[tab] or tab; if tab and pages[tab] then showPage(tab) end end,
   suggest = function(slot) if slot and NS.SLOTBYKEY[slot] then sel = slot end; win:Show(); showPage("char") end,
@@ -2966,6 +2991,7 @@ end -- build
 
 NS.buildUI = function()
   local ok, err = xpcall(build, function(e) return tostring(e) .. (debugstack and ("\n" .. debugstack(2, 3, 0)) or "") end)
+  if ok and NS.ui and NS.ui.bindKey then pcall(NS.ui.bindKey) end
   if not ok then
     NS.uiError = err
     DEFAULT_CHAT_FRAME:AddMessage("|cfff48cbaLeon's Academy|r couldn't build its window: " .. tostring(err))
