@@ -15,59 +15,73 @@ Built around the Protection Paladin, and now every class and spec has its own go
 - Where a boss's swings land on you: miss, dodge, parry, block, crit, crush and hit.
 - Procs and what they add, like your avoidance with Holy Shield up or after a Redoubt proc.
 - Your heals: cast time, mana, average heal, heal per second, heal per mana and casts from full.
+- Dual wield and ranged hit, with melee and Auto Shot damage per second.
 - Show it as Tank, DPS (melee, ranged or caster, picked for you) or Healer. Open it with the STATS tab, `/lab stats`, or right in your character screen.
 
 **Gear for the goal you pick**
-- Protection: DPS, EHP, Threat, Avoid and 440 Defense. Retribution: DPS, Holy Shock and 440 Defense. Holy: Healing, Shockadin and 440 Defense.
-- Every other class and spec has goals too, from WoWSims Forever's weights, and rankings show only what your class can wear and wield.
-- Click any slot for its top 15 picks, with where each one drops and how it compares with your plan.
-- BiS list: your goal's best item for every slot at once.
-- Sim: one click fills your theory with the best gear for your goal; pick items and it keeps them as a custom sim
-  you can rename. The stat strip under your character shows what the sim gains or loses against what you wear, counting
-  the picked spec's talents, and Farm follows it. While Sim is on, the stat sheet's headline tiles and Attributes show
-  the sim'd character, with its gain or loss against what you wear beside each number.
+- Every class and spec has its own goals, and rankings show only what your class can wear and wield.
+- Paladins: Protection has DPS, EHP, Prot, Avoid and 440 Defense. Retribution has DPS and Holy Shock. Holy has Healing and Shockadin.
+- Forever gear: the community's hand-built level 60 weights, as a goal for every spec (Cat and Bear for Feral).
+- Click any slot for its Top 10, with where each one drops. Click it again for every slot at once.
+- BiS list: your goal's best item for every slot. Librams, idols and totems are ranked by their effect.
+- Your Equipment Manager sets sit on Character. Wear one and Auto picks its spec and weights for you.
 - Equip your theory from your bags in one click.
 
+**Sim any character**
+- Sim fills your theory with your goal's best gear in one click. Change a slot and it's kept as a custom sim you can rename.
+- The stat strip under your character, and the whole stat sheet, show what the sim gains or loses against what you wear, counting the spec's talents.
+- Sim any class from the Sim page, save it as a character, and share profiles with Export and Import.
+
 **Know where to farm**
-- Farm shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
+- Gear Hunter shows which dungeon gives you the most of what you still need per clear, using Wowhead drop chances.
 - Mark a dungeon cleared and it stays hidden until the daily reset.
-- The Dungeons page lists every dungeon and raid with each boss's loot, ranked for your goal.
-- The Raids page covers the three WoW: Forever raids (Hyjal Summit, The Barrow Deeps, Onyxia's Lair): how to get in,
-  every boss by wing with the loot seen in raid logs, The Watchers' rings, and what isn't confirmed yet.
-- The Tiered sets page is a checklist of your class's Tier 0 and Tier 0.5 sets, with drop sources; pieces you own
-  tick themselves, and a Tier 0 piece ticks when you have its Tier 0.5 upgrade. Dungeon sets lists every other level
-  50-60 dungeon set the same way.
-- The Item database lists every item the addon knows: search, filter by slot and source, sort by your goal's score.
-- The Pre-Raid .5 page walks Tier 0 to Tier 0.5 in four parts, with shopping lists; steps tick themselves as you
-  finish their quests, and a finished part (its last quest done, or its Tier 0.5 pieces in your bags, bank or on you)
-  ticks its whole shopping list. The page follows the game while it's open, and Clear and sync clears your own ticks
-  and reads it all again. With Auctionator, its shopping lists show auction prices and can search the auction house.
+- Dungeons lists every dungeon and raid with each boss's loot, ranked for your goal.
+- Raids covers Hyjal Summit, The Barrow Deeps and Onyxia's Lair: how to get in, every boss by wing, The Watchers' rings, and what isn't confirmed yet.
+- Item database: every item the addon knows. Search it, filter by slot and source, and sort by your goal's score.
+- Sets: seven checklists (Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted and World). Pieces you own tick themselves.
+- Pre-Raid .5 walks Tier 0 to Tier 0.5 in four parts, with shopping lists, and ticks each step as you finish its quests.
+
+**Enchants and professions**
+- Enchanting: each slot's enchant now and planned, against the best for your goal. Best for every slot plans them all.
+- Professions: every profession and recipe, what you know, the reagents you have, and your favorites.
+- Skill-Up Helper: the cheapest route from your skill to a target, with the crafts, materials and training it takes.
+- Profit: what every recipe costs to craft and sells for, best first.
+- Trainers and Merchant's Favor: each rank and where to train it, trainer prices, and your camp's recipes and rewards.
 
 **Try it before you equip it**
-- Hover any item anywhere to see its ranks for your goals, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.
+- Hover any item anywhere to see how much it upgrades your gear for your goal, its BiS places, where it drops, and what changes if you wear it: Defense, avoidance, health, effective health, block value, spell power, hit and expertise.
+- Rings and trinkets compare against both of yours.
+- A gold star marks items in your plan and a green arrow marks upgrades, in your bags, loot rolls and quest rewards.
 
 **Plan your talents**
 - Your class's trees, read from the game, with each talent's description at your rank, so hotfixes show up on their own.
-- Plan ranks with a click, check your points and export the plan as text.
+- Save specs on paper, plan ranks with a click, check your points and export the plan as text.
 
 **Stat weights you can see and change**
-- Default weights come from WoWSims Forever's sims where they exist, and the SIMS tab shows where every number comes from.
+- Default weights come from WoWSims Forever's sims for every spec, and the WoWSims data page shows the raw numbers and the math behind each goal.
 - Hit and expertise stop counting once you're capped.
-- Edit any weight, and export or import weight strings to share them.
+- Edit any weight, copy a goal to make your own, export or import weight strings, or restore everything to defaults.
+
+**Track your gold and runs**
+- Gold: every character's gold, and what you earned and spent, by source.
+- Dungeon runs: a small tracker in dungeons and raids with your time, bosses, gold and loot, and a history of every run.
 
 ## Getting started
 1. Install it, then type **/reload** (or restart the game if it doesn't show up).
-2. Type **/lab** or click the minimap button.
-3. Check your spec at the top right and pick a goal.
+2. Type **/lab**, click the minimap button, or press **Ctrl+C**.
+3. Check your spec at the top right (tick Auto to read it from your talents) and pick your weights.
 4. Click a slot on the paper doll to see its Top 10.
 
-`/lab help` lists every command.
+`/lab help` lists every command, and `/lab guide` walks you through every feature.
 
 ## Good to know
 - Made for WoW: Forever (client 1.60.x). Gear rankings, the stat sheet and Talents work for every class.
 - `/lab selftest` checks the addon inside the game and saves a report.
-- Addons can't reach the internet in game, so item data, drop chances and weights are built in with each release.
-- Item and set data and the Retribution weights come from WoWSims Forever (MIT). Drop chances come from Wowhead.
+- Addons can't reach the internet in game, so item data, drop chances and weights are built in with each release. Items the data lacks are learned from the game.
+- Auction house prices come from your auction house scans. Without them, vendor prices are used.
+- Item, set, enchant and spell data and the simmed weights come from WoWSims Forever (MIT). Recipes come from wow-classic-items (MIT). The Forever gear weights come from Geared Forever 1.4 by fistedwaffles05 (GPL-3.0). Drop chances come from Wowhead. Full credits are in THIRD_PARTY.md.
+- Leon's Academy is free software under the GPL-3.0 licence.
+- Source code, the full guide and the changelog: https://github.com/geckoz3/bulwark-leons-theory-crafting-academy
 
 I'm a wizard.
 
@@ -756,7 +770,9 @@ Releases and, once set up, CurseForge:
 2. Its ID is in `addon/Bulwark/Bulwark.toc`: `## X-Curse-Project-ID: 1866211` (since 2.9.72).
 3. Create an API token (CurseForge > My API Tokens) and add it to this repo as the secret `CF_API_KEY`.
 
-The packager uploads files only: the CurseForge project description is edited on CurseForge's site.
+The packager uploads files only: the CurseForge project description is edited on CurseForge's site. Its text lives in
+[`docs/curseforge-description.md`](docs/curseforge-description.md) (the same as the top of this README, up to "I'm a wizard."):
+update both together, then paste it into CurseForge.
 
 ## Credits
 
