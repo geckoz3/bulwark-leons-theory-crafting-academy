@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.16.0 (2026-12-14)
+- **Skill-Up Helper** prices each reagent at the cheaper of a vendor and your last auction house scan. Before, any
+  reagent a vendor sells counted at the vendor's price, even when players sold it for less.
+  - A vendor that sells only a few at a time (**limited stock**) counts only when the auction house has no price, since
+    you can't buy a route's worth there. Open a vendor's window once and Leon's Academy notes which of its reagents are
+    limited and what it charges you, standing discount included.
+  - **Materials** rows say where each price comes from and what the other source asks, like "97c each (vendor;
+    auction house 1s 20c)" or "(auction house; the vendor's stock is limited)".
+  - The **Auction house** and **Vendors** totals split the same way; hover them for the rule.
+- **Profit** and **Merchant's Favor** count reagents by the same rule, so a craft's cost matches across the page.
+- **Recipe prices**: hover a recipe and each reagent shows its price and source next to how many you have.
+- `/lab selftest` has a reagent prices line: how many reagents are cheaper at the auction house and how many vendor
+  items you've seen in limited stock.
+
 ## 2.15.0 (2026-12-14)
 - **Gold tracker** you can pop out: a small window for farming that you move anywhere, and it stays where you put it.
   Open it with **Pop out tracker** on the Gold page, **Alt+Shift+G** or **/lab gt**; the same again pops it back in.

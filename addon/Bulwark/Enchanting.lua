@@ -470,17 +470,108 @@ do
     return bags, all - bags
   end
 
-  -- ---------------------------------------------------------------- prices (2.9.91)
-  -- what a reagent costs to buy: a vendor's price when one sells it, else your last auction house scan, else what it
-  -- sells to a vendor for (the least it's worth). Copper and how: "vendor", "ah", "sell" or "none".
+  -- ---------------------------------------------------------------- prices (2.9.91, 2.16.0)
   PROF.AHCUT = 0.95 -- the auction house keeps 5% of a sale
+  -- (2.16.0) what vendor windows have shown you: per item, the price of one from a vendor that sells it without a
+  -- limit (u) and from one that sells only a few at a time (l, limited stock), with when (t)
+  function PROF.stock()
+    local s = PROF.store()
+    s.stock = s.stock or {}
+    return s.stock
+  end
+  -- what a vendor sells one for, and whether that's only in limited stock: a vendor you've seen selling it with no
+  -- limit first (its price, your standing's discount included), else the data's vendor price (limited when the only
+  -- vendors you've seen sell it in limited stock), else a limited vendor's price you've seen. nil when no vendor sells it.
+  function PROF.vendorBuy(id)
+    local seen = id and PROF.stock()[id]
+    if seen and seen.u then return seen.u, false end
+    local m = PD().mats[id]
+    if m and m.bp and m.bp > 0 then return m.bp, (seen and seen.l) and true or false end
+    if seen and seen.l then return seen.l, true end
+    return nil, false
+  end
+  -- what a reagent costs to buy: the cheaper of a vendor's price and your last auction house scan (a vendor on a tie).
+  -- A vendor with only limited stock counts only when the auction house has no price. With neither, what it sells to
+  -- a vendor for (the least it's worth). Returns copper, how ("vendor", "ah", "sell" or "none"), then the vendor's
+  -- price, the scan's price (nil when there's none) and whether the vendor's stock is limited.
   function PROF.price(id)
-    local m = PD().mats[id] or {}
-    if m.bp and m.bp > 0 then return m.bp, "vendor" end
+    local vp, lim = PROF.vendorBuy(id)
     local ah = NS.ahPrice and NS.ahPrice(id)
-    if ah and ah > 0 then return ah, "ah" end
-    if m.sv and m.sv > 0 then return m.sv, "sell" end
-    return 0, "none"
+    if not (type(ah) == "number" and ah > 0) then ah = nil end
+    if vp and not lim then
+      if ah and ah < vp then return ah, "ah", vp, ah, lim end
+      return vp, "vendor", vp, ah, lim
+    end
+    if ah then return ah, "ah", vp, ah, lim end
+    if vp then return vp, "vendor", vp, ah, lim end
+    local m = PD().mats[id] or {}
+    if m.sv and m.sv > 0 then return m.sv, "sell", vp, ah, lim end
+    return 0, "none", vp, ah, lim
+  end
+  -- (2.16.0) where a reagent's price comes from, in a few words: "vendor; auction house 1s 20c",
+  -- "auction house; vendor 97c", "vendor, limited stock", "not scanned, at vendor sell price"
+  function PROF.priceSource(id)
+    local _, how, vp, ah, lim = PROF.price(id)
+    if how == "vendor" then
+      if lim then return "vendor, limited stock" end
+      return ah and ("vendor; auction house " .. NS.money(ah)) or "vendor"
+    elseif how == "ah" then
+      if vp and lim then return "auction house; the vendor's stock is limited" end
+      return vp and ("auction house; vendor " .. NS.money(vp)) or "auction house"
+    elseif how == "sell" then
+      return "not scanned, at vendor sell price"
+    end
+    return "no price"
+  end
+  -- read the open vendor window: every reagent it sells for gold, with the price of one and whether its stock is
+  -- limited (the game gives how many are left; unlimited reads -1). Items the profession data doesn't know are kept
+  -- only when they're trade goods. Returns how many it saved.
+  function PROF.readVendor()
+    if type(GetMerchantNumItems) ~= "function" then return 0 end
+    local ok, n = pcall(GetMerchantNumItems)
+    n = ok and tonumber(n) or 0
+    local S, now, saved = PROF.stock(), stamp(), 0
+    for i = 1, n do
+      local okl, link = pcall(GetMerchantItemLink, i)
+      local id = okl and idOf(link)
+      local price, qty, avail, ext
+      if type(GetMerchantItemInfo) == "function" then
+        -- (name, texture, price, quantity, numAvailable, isUsable, extendedCost) on older clients; newer ones put
+        -- isPurchasable before isUsable, so extendedCost is the 8th value there
+        local r = {pcall(GetMerchantItemInfo, i)}
+        if r[1] then price, qty, avail = r[4], r[5], r[6]; if r[9] ~= nil then ext = r[9] else ext = r[8] end end
+      elseif C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+        local oki, t = pcall(C_MerchantFrame.GetItemInfo, i)
+        if oki and type(t) == "table" then price, qty, avail, ext = t.price, t.stackCount, t.numAvailable, t.hasExtendedCost end
+      end
+      price, qty, avail = tonumber(price) or 0, math.max(1, tonumber(qty) or 1), tonumber(avail) or -1
+      local want = id and (PD().mats[id] ~= nil)
+      if id and not want then
+        local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+        if f then local okc, _, _, _, _, _, cls = pcall(f, id); want = okc and cls == 7 end
+      end
+      if want and price > 0 and ext ~= true then
+        local each = math.floor(price / qty + 0.5)
+        local e = S[id] or {}
+        local k = (avail >= 0) and "l" or "u"
+        e[k] = e[k] and math.min(e[k], each) or each
+        e.t = now
+        S[id] = e
+        saved = saved + 1
+      end
+    end
+    return saved
+  end
+  do
+    local f = CreateFrame and CreateFrame("Frame")
+    if f then
+      pcall(f.RegisterEvent, f, "MERCHANT_SHOW")
+      -- a moment after it opens, when the window has its items (as the Merchant's Favor reader does)
+      f:SetScript("OnEvent", function()
+        if C_Timer and C_Timer.After then C_Timer.After(0.3, function() pcall(PROF.readVendor) end) else pcall(PROF.readVendor) end
+      end)
+      PROF.vendorEv = f
+    end
   end
   -- what one of an item sells for: the auction house (your last scan, after its cut) or a vendor, whichever pays more
   function PROF.worth(id, sv)
@@ -1093,7 +1184,9 @@ do
             for j = 1, #rg, 2 do
               local have, need = PROF.have(rg[j]), rg[j + 1] or 1
               local g = have >= need
-              GameTooltip:AddLine("  " .. need .. "x " .. PROF.matName(rg[j]) .. "  (" .. have .. ")", g and 0.31 or 0.7, g and 0.88 or 0.7, g and 0.63 or 0.7)
+              -- (2.16.0) each reagent's price and where it comes from
+              local ea = PROF.price(rg[j])
+              GameTooltip:AddLine("  " .. need .. "x " .. PROF.matName(rg[j]) .. "  (" .. have .. ")" .. (ea > 0 and ("  " .. NS.money(ea) .. " each, " .. PROF.priceSource(rg[j])) or "  no price"), g and 0.31 or 0.7, g and 0.88 or 0.7, g and 0.63 or 0.7)
             end
           elseif not rw.k then
             GameTooltip:AddLine("Reagents show once you know it and open the window.", 0.7, 0.7, 0.7)
@@ -1441,7 +1534,7 @@ do
     return math.min(1, (gr - k) / math.max(1, gr - y))
   end
 
-  -- what a reagent costs (vendor, then your last auction house scan, then its vendor sell price): PROF.price
+  -- what a reagent costs (the cheaper of a vendor and your last auction house scan, then its vendor sell price): PROF.price
   SU.price = PROF.price
   function SU.craftCost(row)
     local rg, c = PROF.reagents(row), 0
@@ -1579,7 +1672,7 @@ do
       cost = cost + p * buy
       by[how] = by[how] + p * buy
       priced[how] = priced[how] + 1
-      table.insert(mats, {id = id, need = need[id], have = have, bags = bags, bank = bank, each = p, how = how, buy = buy})
+      table.insert(mats, {id = id, need = need[id], have = have, bags = bags, bank = bank, each = p, how = how, buy = buy, src = PROF.priceSource(id)})
     end
     table.sort(mats, function(a, b) if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end return a.id < b.id end)
     -- (2.9.93) the ranks to train on the way, at the price a trainer showed you
@@ -1785,9 +1878,10 @@ do
       {"Everything the route costs that has a price: reagents still to get, patterns to buy, and training at the prices a trainer showed you.",
         plan.trainSeen < plan.trainAll and ((plan.trainAll - plan.trainSeen) .. " training price" .. ((plan.trainAll - plan.trainSeen) == 1 and "" or "s") .. " not seen yet, so not counted: open your trainer's window once.") or "Every training price on the route is counted.",
         c.own and "What's in your bags and bank counts as free." or "Your own materials are priced as if you bought them."},
-      {"Reagents you'd buy from other players, at your last auction house scan.",
+      {"Reagents you'd buy from other players, at your last auction house scan: where it's cheaper than a vendor, or no vendor sells them in full stock.",
         plan.by.sell > 0 and ("Of that, " .. NS.money(plan.by.sell) .. " is for reagents with no scan, at what they sell to a vendor for: scan the auction house for real prices.") or "Every reagent here has a scanned price."},
-      {"Reagents a vendor sells (thread, vials, flux and the like), at the vendor's price."},
+      {"Reagents you'd buy from a vendor (thread, vials, flux and the like), where the vendor is cheaper than your last auction house scan.",
+        "A vendor that sells only a few at a time (limited stock) counts only when the auction house has no price. Open a vendor's window once and Leon's Academy notes its stock."},
       {plan.learn .. " recipe" .. (plan.learn == 1 and "" or "s") .. " to learn on the way.",
         "From vendors: " .. NS.money(plan.pat.vendor) .. ".  From the auction house: " .. NS.money(plan.pat.ah) .. "."},
       {plan.trainer .. " recipe" .. (plan.trainer == 1 and "" or "s") .. " to learn from your trainer" .. (ranks > 0 and (", and " .. ranks .. " rank" .. (ranks == 1 and "" or "s") .. " to train") or "") .. ".",
@@ -1798,7 +1892,7 @@ do
         plan.resale > 0 and ("Total less resale: " .. NS.money(math.max(0, plan.total - plan.resale)) .. (plan.resale > plan.total and " (the route pays for itself)" or "")) or nil},
     })
     local pr = plan.priced
-    W.prices:SetText(string.format("Reagent prices: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house for real prices).",
+    W.prices:SetText(string.format("Reagents at the cheaper source: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house).",
       pr.vendor, pr.ah, pr.sell + pr.none) .. (c.own and " What you already have counts as free." or ""))
     i = i + 1
     local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts (expected)  ·  where to learn it|r", yy, 26)
@@ -1850,7 +1944,7 @@ do
         local n, q = PROF.matName(m.id)
         r.icon:SetItem(NS.kit.iconOf(m.id), q)
         r.name:SetText(NS.kit.qhex(q or 1) .. n .. "|r")
-        local how = ({vendor = "vendor", ah = "auction house", sell = "vendor sell price"})[m.how] or "no price"
+        local how = m.src or ({vendor = "vendor", ah = "auction house", sell = "vendor sell price"})[m.how] or "no price"
         local where = {}
         if m.bags > 0 then table.insert(where, m.bags .. " in bags") end
         if m.bank > 0 then table.insert(where, m.bank .. " in bank") end
@@ -1872,7 +1966,7 @@ end
 
 -- ================================================================ Profit (2.9.91)
 -- Leon's Academy: the Professions page's Profit tab. What each recipe that makes an item costs to craft (its reagents
--- at a vendor's price, your last auction house scan, or their vendor sell price when there's no scan) against what
+-- at the cheaper of a vendor's price and your last auction house scan, or their vendor sell price with neither) against what
 -- the item sells for (the auction house after its 5% cut, or a vendor, whichever pays more), best first. Prices come
 -- from PROF.cost and PROF.value; reagents count at their price even when you have them (they could be sold too).
 do
@@ -1940,7 +2034,7 @@ do
     hdr.bg:SetAlpha(0)
     hdr.l2:SetText(string.format("%d of %d recipes priced  ·  %d make money  ·  %d estimated (a reagent not scanned)  ·  %d sell at your scan's price",
       n.priced, n.n, n.gain, n.est, n.ah))
-    hdr.l3:SetText("Reagents at a vendor's price or your scan; the item at the auction house after its 5% cut, or a vendor, whichever pays more.")
+    hdr.l3:SetText("Reagents at the cheaper of a vendor and your scan; the item at the auction house after its 5% cut, or a vendor, whichever pays more.")
     hdr:SetHeight(46)
     yy = yy + 49
     if n.n == 0 then

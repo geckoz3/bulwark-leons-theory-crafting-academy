@@ -5875,6 +5875,122 @@ _bx = open(os.path.join(ADDON, "Bindings.xml")).read()
 _bn = re.findall(r'<Binding name="(\w+)"', _bx)
 _bc = re.findall(r'LeonsAcademy_Key\("(\w+)"\)', _bx)
 check("2.15.0 keys: Bindings.xml lists the five actions, each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER"] and _bc == ["toggle", "gold", "pause", "reset", "runs"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
+# 2.16.0: reagents cost the cheaper of a vendor and the auction house; limited-stock vendors only when there's no scan
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local out = {}
+local scan = {}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
+local S = PROF.stock()
+for k in pairs(S) do S[k] = nil end
+-- Coarse Thread: a vendor sells it for 10c
+local th = 2320
+local bp = PD.mats[th].bp
+local function p(id) local a, b = PROF.price(id); return a .. b end
+local noScan = p(th)
+scan[th] = bp - 3
+local ahLower = p(th)
+scan[th] = bp + 5
+local ahHigher = p(th)
+scan[th] = bp
+local tie = p(th)
+out.cheaper = noScan .. "," .. ahLower .. "," .. ahHigher .. "," .. tie
+out.bp = bp
+-- what the tooltips say about where it came from
+scan[th] = bp + 5
+local s1 = PROF.priceSource(th)
+scan[th] = bp - 3
+local s2 = PROF.priceSource(th)
+-- a vendor window showed it only in limited stock: the auction house wins while it has a price, even dearer
+S[th] = {l = bp}
+scan[th] = bp + 5
+local limAh = p(th)
+local s3 = PROF.priceSource(th)
+scan[th] = nil
+local limNoScan = p(th)
+local s4 = PROF.priceSource(th)
+-- another vendor sells it with no limit, with your standing's discount: that price counts, and the cheaper rule again
+S[th] = {l = bp, u = bp - 1}
+scan[th] = bp + 5
+local unl = p(th)
+S[th] = nil; scan[th] = nil
+out.limited = limAh .. "," .. limNoScan .. "," .. unl
+out.src = s1 .. "|" .. s2 .. "|" .. s3 .. "|" .. s4
+-- reading a vendor window: price of one (a stack of 5 for 100c is 20c each), limited stock from how many are left,
+-- items bought with something other than gold and items that aren't reagents are skipped
+local keep = {GetMerchantNumItems, GetMerchantItemLink, GetMerchantItemInfo, C_Item}
+local items = {
+  {2321, 100, 5, -1, false},   -- Fine Thread, a stack of 5, unlimited
+  {3857, 450, 1, 3, false},    -- Coal, 3 left: limited
+  {2589, 0, 1, -1, true},      -- Linen Cloth for tokens: skipped
+  {6948, 50, 1, -1, false},    -- Hearthstone: not a reagent, skipped
+  {777777, 80, 1, -1, false},  -- a trade good the data doesn't know: kept
+}
+GetMerchantNumItems = function() return #items end
+GetMerchantItemLink = function(i) return "|cffffffff|Hitem:" .. items[i][1] .. "::::::::60:::::|h[x]|h|r" end
+-- the newer return order: isPurchasable before isUsable, extendedCost 8th
+GetMerchantItemInfo = function(i) local e = items[i]; return "x", 1, e[2], e[3], e[4], true, true, e[5] end
+C_Item = setmetatable({GetItemInfoInstant = function(id) if id == 777777 then return id, "Trade Goods", "", "", 1, 7, 0 end return id, "Misc", "", "", 1, 15, 0 end}, {__index = keep[4]})
+local n = PROF.readVendor()
+local a, b, c, d, e = S[2321], S[3857], S[2589], S[6948], S[777777]
+out.read = n .. "," .. tostring(a and a.u) .. "," .. tostring(b and b.l) .. "," .. tostring(b and b.u) .. "," .. tostring(c) .. "," .. tostring(d) .. "," .. tostring(e and e.u)
+-- the older return order (isUsable, then extendedCost 7th) reads the same
+for k in pairs(S) do S[k] = nil end
+GetMerchantItemInfo = function(i) local e = items[i]; return "x", 1, e[2], e[3], e[4], true, e[5] end
+out.readOld = PROF.readVendor() .. "," .. tostring(S[2321] and S[2321].u) .. "," .. tostring(S[2589])
+GetMerchantNumItems, GetMerchantItemLink, GetMerchantItemInfo, C_Item = keep[1], keep[2], keep[3], keep[4]
+-- Fine Thread seen at 20c with no limit beats the data's 97c
+local ft = p(2321)
+for k in pairs(S) do S[k] = nil end
+out.seen = ft
+-- one rule everywhere: a craft's cost, the Skill-Up Helper's materials and the recipe tooltip
+local rec
+for _, rw in ipairs(PROF.recipes("Tailoring")) do
+  local rg = PROF.reagents(rw)
+  if not rec and rw.i then for j = 1, #rg, 2 do if rg[j] == th then rec = rw end end end
+end
+scan[th] = 1
+local c1 = PROF.cost(rec)
+local thAh = c1.ah > 0
+scan[th] = nil
+local c2 = PROF.cost(rec)
+out.cost = tostring(thAh) .. "," .. tostring(c2.vendor > 0)
+out.su = tostring(PROF.skillup.price == PROF.price)
+-- the recipe tooltip names each reagent's price and source
+scan[th] = 1
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "profit"; pg.search(rec.n); pg.draw()
+local tipLine
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and rr.rec and rr.rec.n == rec.n and rr.tip then
+    GameTooltip.lines = {}
+    rr.tip(rr)
+    for _, l in ipairs(GameTooltip.lines or {}) do if tostring(l):find(PD.mats[th].n, 1, true) then tipLine = tostring(l) end end
+  end
+end
+out.tip = tostring(tipLine)
+pg.search("")
+scan[th] = nil
+pg.tab = "all"; pg.select("overview")
+Auctionator = nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+bp = int(r["bp"])
+check("2.16.0 Prices: a vendor's price until the auction house is cheaper; a tie stays with the vendor",
+      r["cheaper"] == "%dvendor,%dah,%dvendor,%dvendor" % (bp, bp - 3, bp, bp), r["cheaper"])
+check("2.16.0 Prices: a vendor with limited stock counts only when the auction house has no price; one with no limit counts again",
+      r["limited"] == "%dah,%dvendor,%dvendor" % (bp + 5, bp, bp - 1), r["limited"])
+check("2.16.0 Prices: the source in words names the other price, or the limited stock",
+      r["src"].split("|")[0].startswith("vendor; auction house") and r["src"].split("|")[1].startswith("auction house; vendor")
+      and r["src"].split("|")[2] == "auction house; the vendor's stock is limited" and r["src"].split("|")[3] == "vendor, limited stock", r["src"])
+check("2.16.0 Vendor window: the price of one, limited stock noted, token items and non-reagents skipped",
+      r["read"] == "3,20,450,nil,nil,nil,80", r["read"])
+check("2.16.0 Vendor window: the older client's return order reads the same", r["readOld"] == "3,20,nil", r["readOld"])
+check("2.16.0 Vendor window: a price a vendor showed you with no limit counts over the data's", r["seen"] == "20vendor", r["seen"])
+check("2.16.0 Prices: a craft's cost follows the same rule, and the Skill-Up Helper prices with it", r["cost"] == "true,true" and r["su"] == "true", str((r["cost"], r["su"])))
+check("2.16.0 Recipe tooltip: each reagent shows its price and where it comes from", "each, auction house; vendor" in r["tip"], r["tip"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
