@@ -3974,6 +3974,58 @@ check("2.11.0 run tracker: raids follow the Raids page; other dungeons learn you
 check("2.11.0 run tracker: short coins and wing labels", r["coins"] == "22|cffffd35ag|r 44|cffc7c7cfs|r|12|cffc7c7cfs|r 70|cffeda55fc|r|9|cffeda55fc|r" and r["wing"] == "Dead,Upper Blackrock Spire,nil", r["coins"] + " / " + r["wing"])
 check("2.11.0 run tracker: every boss in the order data drops loot in the data (Lady Illucia Barov aside)", r["missing"] == "", r["missing"])
 
+# 2.11.0 run gold: the coin you loot and your shares, read from the loot money lines (as the chat shows them), plus
+# quest rewards inside; a vendor window, a zone change or a missed money event doesn't lose any of it
+r = L.execute("""local NS = ...
+local R = NS.runs
+local GT = NS.extras.gold
+local keep = {IsInInstance, GetInstanceInfo, time, GetMoney, GetTime}
+local T, money, gt = 300000, 1000000, 5000
+time = function() return T end
+GetTime = function() return gt end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Scholomance", "party", 1, "Normal", 5, 0, false, 289 end
+GetMoney = function() return money end
+NS.DB().druns = nil; R.hidden = nil; R.bossMemo = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+local gev = function(e) GT.event(e) end
+ev("PLAYER_ENTERING_WORLD")
+local run = R.cur()
+local o = {}
+o.parse = table.concat({R.moneyMsg("Your share of the loot is 3 Silver, 66 Copper."), R.moneyMsg("You loot 1 Gold, 2 Silver"),
+  R.moneyMsg("Your share of the loot is 1 Silver. (5 Copper deposited to guild bank)"), tostring(R.moneyMsg("Troy loots 5 Silver")),
+  tostring(R.moneyMsg("You receive loot: [Runecloth]."))}, ",")
+-- a share: the line and the money event
+money = money + 366; ev("CHAT_MSG_MONEY", "Your share of the loot is 3 Silver, 66 Copper."); ev("PLAYER_MONEY")
+-- the game still counts a vendor window open (it never closed): the share counts all the same
+gev("MERCHANT_SHOW")
+money = money + 134; ev("PLAYER_MONEY"); ev("CHAT_MSG_MONEY", "Your share of the loot is 1 Silver, 34 Copper.")
+-- selling at that vendor is not loot
+money = money + 5000; ev("PLAYER_MONEY")
+gev("MERCHANT_CLOSED"); gt = gt + 10
+-- a zone change between the coin coming in and the money event
+money = money + 10000; ev("ZONE_CHANGED_NEW_AREA"); ev("CHAT_MSG_MONEY", "You loot 1 Gold")
+-- a quest reward handed in inside
+gev("QUEST_COMPLETE"); money = money + 2500; ev("PLAYER_MONEY"); gev("QUEST_FINISHED"); gt = gt + 10
+-- repairs don't take any off
+gev("MERCHANT_SHOW"); money = money - 3000; ev("PLAYER_MONEY"); gev("MERCHANT_CLOSED"); gt = gt + 10
+o.money = run.money
+o.foot = (rawget(R.win.cells[3].v, "text") or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+-- a client with no loot money lines: the balance, as before (vendor sales left out)
+NS.DB().druns = nil
+ev("PLAYER_ENTERING_WORLD")
+local run2 = R.cur()
+money = money + 700; ev("PLAYER_MONEY")
+gev("MERCHANT_SHOW"); money = money + 900; ev("PLAYER_MONEY"); gev("MERCHANT_CLOSED")
+o.fallback = run2.money
+IsInInstance, GetInstanceInfo, time, GetMoney, GetTime = keep[1], keep[2], keep[3], keep[4], keep[5]
+return o""", ns)
+check("2.11.0 run gold: reads the loot money lines (shares, your own, the guild's cut left out; other players' and item lines ignored)", r["parse"] == "366,10200,100,nil,nil", r["parse"])
+check("2.11.0 run gold: shares count with a vendor window open and across a zone change; vendor sales and repairs don't; quest rewards do", r["money"] == 366 + 134 + 10000 + 2500, str(r["money"]))
+check("2.11.0 run gold: the tracker's Gold cell shows it", r["foot"] == "1g 30s", str(r["foot"]))
+check("2.11.0 run gold: a client with no loot money lines counts your balance going up, as before", r["fallback"] == 700, str(r["fallback"]))
+
 # 2.9.84 items learned from the game: a hotfixed number is scored with the game's and dropped once Data.lua changes;
 # an item Data.lua doesn't have is added and ranks; the background look finds one by its number; off means off
 r = L.execute("""local NS = ...

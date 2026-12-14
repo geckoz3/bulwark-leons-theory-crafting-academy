@@ -1460,6 +1460,41 @@ local function lootPattern(fmt, def)
   local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
   return "^" .. p .. "$"
 end
+-- (2.11.0) the run's gold: the coin you looted and your share of the group's ("You loot 3 Silver", "Your share of the
+-- loot is 1 Silver, 27 Copper."), plus quest rewards handed in inside. It used to be every rise in your balance, which
+-- missed money that came in while the game still counted a vendor window open, and lost what came in between a
+-- zone change and the next money event. The balance stays the count for a client that shows no loot money lines.
+local function amountPattern(fmt, def)
+  return ((fmt or def):gsub("%%d", "(%%d+)"))
+end
+function R.coinsIn(s)
+  if type(s) ~= "string" then return nil end
+  local g = tonumber(s:match(amountPattern(GOLD_AMOUNT, "%d Gold")) or 0)
+  local si = tonumber(s:match(amountPattern(SILVER_AMOUNT, "%d Silver")) or 0)
+  local c = tonumber(s:match(amountPattern(COPPER_AMOUNT, "%d Copper")) or 0)
+  local v = g * 10000 + si * 100 + c
+  return v > 0 and v or nil
+end
+function R.moneyMsg(msg)
+  if type(msg) ~= "string" then return nil end
+  for _, f in ipairs({{LOOT_MONEY_SPLIT_GUILD, "Your share of the loot is %s. (%s deposited to guild bank)"}, {LOOT_MONEY_SPLIT, "Your share of the loot is %s."},
+    {YOU_LOOT_MONEY_GUILD, "You loot %s (%s deposited to guild bank)"}, {YOU_LOOT_MONEY, "You loot %s"}}) do
+    local fmt = f[1] or f[2]
+    local pre = type(fmt) == "string" and fmt:match("^(.-)%%s")
+    if pre and pre ~= "" and msg:sub(1, #pre) == pre then
+      -- only the part before a guild deposit: that much went to your bags
+      local rest = msg:sub(#pre + 1)
+      local cut = fmt:match("%%s(.-)%%s")
+      if cut and cut ~= "" then local at = rest:find(cut, 1, true); if at then rest = rest:sub(1, at - 1) end end
+      return R.coinsIn(rest)
+    end
+  end
+  return nil
+end
+function R.sumMoney(run)
+  if run.coin then run.money = run.coin + (run.quest or 0) else run.money = run.bal or 0 end
+  return run.money
+end
 function R.lootMsg(msg)
   local run = R.inside and R.cur()
   if not run or type(msg) ~= "string" then return end
@@ -1541,9 +1576,19 @@ function R.event(event, a1, a2, a3, a4, a5)
     local run = R.cur()
     local m = GetMoney and GetMoney() or 0
     local d = m - (R.moneyLast or m)
-    -- only money that came in, and not at a vendor
-    if run and d > 0 and not (NS.extras and NS.extras.gold and NS.extras.gold.open.vendor) then run.money = run.money + d end
     R.moneyLast = m
+    if run and d > 0 then
+      local GT = NS.extras and NS.extras.gold
+      local src = GT and GT.source and GT.source() or "other"
+      -- (2.11.0) the balance is only a fallback for a client that shows no loot money lines, and quest rewards
+      if src ~= "vendor" then run.bal = (run.bal or 0) + d end
+      if src == "quest" then run.quest = (run.quest or 0) + d end
+      R.sumMoney(run)
+    end
+  elseif event == "CHAT_MSG_MONEY" then
+    local run = R.cur()
+    local c = run and R.moneyMsg(a1)
+    if c then run.coin = (run.coin or 0) + c; R.sumMoney(run) end
   elseif event == "CHAT_MSG_LOOT" then
     R.lootMsg(a1)
   elseif event == "PLAYER_DEAD" then
@@ -1584,7 +1629,7 @@ do
   local f = CreateFrame("Frame")
   R.frame = f
   for _, e in ipairs({"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_DISABLED",
-    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
+    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if not NS.DB or not NS.DB() then return end
     local ok, err = pcall(R.event, event, ...)

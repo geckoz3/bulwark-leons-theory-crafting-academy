@@ -20,6 +20,11 @@
     best time there. Coins show in short (22g 44s).
   - **Lock** in the header stops it moving; **x** still hides it until you leave (/lab tracker shows it again), and
     right-click still opens **Dungeon runs**.
+- **Gold on the dungeon tracker** was too low (1g 65s where another tracker showed 4g 6s). It counted rises in your
+  balance, which dropped any money that came in while the game still counted a vendor window open, and missed money
+  that came in around a zone change. It now reads the loot money lines your chat shows: the coin you loot and **your
+  share of the group's** ("Your share of the loot is 1 Silver, 27 Copper."), plus quest rewards handed in inside.
+  Selling and repairs still don't count. A client with no such lines counts your balance as before.
 ## 2.10.0 (2026-12-14)
 - **Version 2.10.0** starts a new numbering. The first number goes up for something new, the second for new or updated
   features, the third for fixes. Before this, features went into the last number too (up to 2.9.100).
