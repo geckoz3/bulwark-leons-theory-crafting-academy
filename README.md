@@ -3,7 +3,7 @@
 
 Ever wondered how strong your tank really is when your procs go off? How much Crit you have for heals? What your max healing per second is? Wonder no longer, my friend.
 
-**Leon's Academy** is the theorycrafting addon for WoW: Forever. It reads your character live, explains every number, ranks gear for your goal, tells you where it drops and shows what any item changes before you wear it. Every class, every spec. Type **/lab**.
+**Leon's Academy** is a theorycrafting addon for WoW: Forever. I built it for my own use, and it grew as I developed it. It reads your character live, explains every number, lets you set your own stat weights, ranks gear for your goal, tells you where it drops and shows what any item changes before you wear it. Every class, every spec. Type **/lab**.
 
 ## What it does
 
