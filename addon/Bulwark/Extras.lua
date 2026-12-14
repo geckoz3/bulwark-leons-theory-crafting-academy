@@ -1140,7 +1140,7 @@ function NS.makeGoldPage(K, P, W0, H0)
   local ls = label(top, "This session"); ls:SetPoint("TOPLEFT", 14, -84)
   local sess = text(top, 12, C.text); sess:SetPoint("TOPLEFT", 14, -100); sess:SetWidth(CW - 28); sess:SetJustifyH("LEFT")
   local sess2 = text(top, 11, C.mute); sess2:SetPoint("TOPLEFT", 14, -120); sess2:SetWidth(CW - 28); sess2:SetJustifyH("LEFT")
-  -- (2.14.0) the gold tracker: pop it out (or back in)
+  -- (2.15.0) the gold tracker: pop it out (or back in)
   local bGT = button(top, "Pop out tracker", 116, 20)
   bGT.t:SetFont(K.FONT, 10, "")
   bGT:SetPoint("TOPRIGHT", -12, -8)
@@ -1293,7 +1293,7 @@ function X.ago(t)
   return math.floor(d / 86400) .. " days ago"
 end
 
--- ---------------------------------------------------------------- Gold tracker (2.14.0)
+-- ---------------------------------------------------------------- Gold tracker (2.15.0)
 -- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (from
 -- your first gain after a new session; it stops while paused or logged out), the coin you looted and your shares,
 -- quest gold, your loot at a vendor and at your last auction house scan, each quality's count and value, gold an hour,

@@ -1417,7 +1417,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
+check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data,Theme art", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -2621,6 +2621,68 @@ return top .. "|" .. best .. "|" .. shown .. "|" .. offTop .. "|" .. stars .. "|
 top, best, shown, offTop, stars, errs = res.split("|", 5)
 check("2.9.97 Gear Hunter page: top 10, best run, rows by dungeon; Hunt, + more and Goal picks all draw (%s rows)" % shown,
       top == "10" and best != "" and int(shown) > 10 and int(offTop) < 10 and errs == "", res)
+
+# 2.14.0 Theme art: every theme (15 and the five 3.0 ideas) with the game's loading screens behind a Soft Slate header
+L, ns = boot()
+r = L.execute("""local NS = ...
+local A = NS.themeArt
+local errs, noPics, badKey, names = {}, {}, {}, {}
+local ids, dupIds = {}, 0
+for k, s in pairs(A.screens) do if ids[s[1]] then dupIds = dupIds + 1 end; ids[s[1]] = k end
+for key, list in pairs(A.pick) do for _, k in ipairs(list) do if not (k:find("^ej:") or A.screens[k]) then table.insert(badKey, key .. ":" .. k) end end end
+local themes = A.themes()
+for _, t in ipairs(themes) do
+  table.insert(names, t.name)
+  if #A.pictures(t.key) == 0 then table.insert(noPics, t.key) end
+  if #A.pictures(t.key) > 5 then table.insert(badKey, t.key .. " has more than 5 pictures") end
+end
+SlashCmdList.BULWARK("art")
+local P = NS.ui.page("themeart")
+local o = P.o
+local tab = NS.DB().cfg.tab
+local start = o.list[o.at].key
+-- every theme draws, with every picture, in Fill and Whole
+for i = 1, #o.list do
+  local n = #A.pictures(o.list[o.at].key)
+  for j = 1, n do
+    local ok, e = pcall(o.bPic.scripts.OnClick, o.bPic); if not ok then table.insert(errs, o.list[o.at].key .. " pic: " .. tostring(e)) end
+    ok, e = pcall(o.bFit.scripts.OnClick, o.bFit); if not ok then table.insert(errs, o.list[o.at].key .. " fit: " .. tostring(e)) end
+  end
+  local ok, e = pcall(o.bNext.scripts.OnClick, o.bNext); if not ok then table.insert(errs, "next: " .. tostring(e)) end
+end
+local back = o.list[o.at].key
+o.bPrev.scripts.OnClick(o.bPrev)
+local prev = o.list[o.at].key
+P.scripts.OnMouseWheel(P, -1)
+local wheel = o.list[o.at].key
+-- a picture the game says it doesn't have: the plain backdrop, said in words
+GetFileIDFromPath = function(p) return nil end
+for i, t in ipairs(o.list) do if t.key == "naxxramas" then o.at = i end end
+o.pic = 1; o.draw()
+local missing, missingText = o.status, rawget(o.picT, "text") or ""
+local artHidden = o.art.shown == false
+GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
+o.draw()
+local found, foundText = o.status, rawget(o.picT, "text") or ""
+GetFileIDFromPath = nil
+-- an idea is marked as one; your own theme doesn't change
+for i, t in ipairs(o.list) do if t.key == "darkmoon" then o.at = i end end
+o.draw()
+local ideaText = rawget(o.eyebrow, "text") or ""
+local rep = A.report()
+return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, table.concat(errs, "; "), tab,
+  start .. ">" .. back .. ">" .. prev .. ">" .. wheel, missing, missingText, artHidden and 1 or 0, found, foundText, ideaText,
+  NS.DB().cfg.theme or "paladin", #rep, #o.chips
+""", ns)
+names = r[0].split(",")
+check("2.14.0 theme art: the 15 themes in order, then the five 3.0 ideas", len(names) == 20 and names[0] == "Paladin" and names[14] == "Undermine" and names[15:] == ["Ahn'Qiraj", "Zul'Gurub", "Emerald Dream", "Winterspring", "Darkmoon Faire"], r[0])
+check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no file listed twice", r[1] == "" and r[2] == "" and r[3] == 0, str(r[1:4]))
+check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
+check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>darkmoon>paladin", r[6])
+check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
+check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
+check("2.14.0 theme art: an idea says it isn't a theme yet; your theme is left alone", "IDEA" in r[12] and r[13] == "paladin", str(r[12:14]))
+check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
@@ -5625,7 +5687,7 @@ check("2.10.0 Professions: a profession you don't have says so", r["notMine"].st
 check("2.10.0 Professions: Nothing matches only when the search hid recipes", r["noMatch"].startswith("0|") and "Nothing matches" in r["noMatch"] and r["full"] == 240, str((r["noMatch"], r["full"])))
 check("2.10.0 Profit: sorted by margin, rows without a margin come last", r["margin"] == "true", r["margin"])
 
-# 2.14.0 gold tracker: a pop-out farming session (coin, quest gold, loot by quality at vendor and auction prices, gold an
+# 2.15.0 gold tracker: a pop-out farming session (coin, quest gold, loot by quality at vendor and auction prices, gold an
 # hour, XP, instances, best loot, alerts), pause and new session with a history, the Gold page's button, keys
 r = L.execute("""local NS = ...
 local GK = NS.extras.gtrack
@@ -5786,33 +5848,33 @@ BulwarkCheckDB.inst = keepInst
 NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.trackerKeys = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("2.14.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
-check("2.14.0 gold tracker: the clock waits for the first loot", r["wait"] == "waiting for loot", r["wait"])
-check("2.14.0 gold tracker: coin lines, quest gold, loot (yours only), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
+check("2.15.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
+check("2.15.0 gold tracker: the clock waits for the first loot", r["wait"] == "waiting for loot", r["wait"])
+check("2.15.0 gold tracker: coin lines, quest gold, loot (yours only), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
       r["totals"] == "10250,3000,26325,27825,2700,3,5,41075,41075,3600,5000,5000", r["totals"])
-check("2.14.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
-check("2.14.0 gold tracker: the bound blue worth 2g 50s gets a chat alert; the rest don't", r["alert"] == 1 and "2g 50s" in r["alertMsg"] and "Ward of the Elements" in r["alertMsg"], str((r["alert"], r.get("alertMsg"))))
-check("2.14.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 10s 75c" and r["ph"] == "4g 10s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
-check("2.14.0 gold tracker: lines for coin, quests, items at vendor and auction, qualities, XP, level time and instances",
+check("2.15.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
+check("2.15.0 gold tracker: the bound blue worth 2g 50s gets a chat alert; the rest don't", r["alert"] == 1 and "2g 50s" in r["alertMsg"] and "Ward of the Elements" in r["alertMsg"], str((r["alert"], r.get("alertMsg"))))
+check("2.15.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 10s 75c" and r["ph"] == "4g 10s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
+check("2.15.0 gold tracker: lines for coin, quests, items at vendor and auction, qualities, XP, level time and instances",
       r["lines"] == "Coin looted=1g 2s 50c|Quest gold=30s 0c|Items (5)=2g 78s 25c|   at a vendor=2g 63s 25c|   at auction (3 priced)=27s 0c|Poor x1=1s 25c|Common x3=27s 0c|Rare x1=2g 50s 0c|XP an hour=5000|Level 56 in=2:48:00|Instances this hour=2  ·  next frees in 10:00|BEST LOOT=", r["lines"])
-check("2.14.0 gold tracker: best loot, most valuable first", r["items"] == "Ward of the Elements=2g 50s|Runecloth x3=27s 0c|Rabbit's Foot=1s 25c", r["items"])
-check("2.14.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
-check("2.14.0 gold tracker: folded shows no lines and is shorter", r["mini"] == "0,true", r["mini"])
-check("2.14.0 gold tracker: paused, nothing counts and the clock stops; resumed, it goes on", r["paused"] == "true,0,10250,paused 1:00:00" and r["resumed"] == 60, str((r["paused"], r["resumed"])))
-check("2.14.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "waiting for loot", str((r["armed"], r["hist"], r["fresh"])))
-check("2.14.0 gold tracker: the clock leaves out time logged out", r["relog"] == 120, str(r["relog"]))
-check("2.14.0 gold tracker: /lab gt alert 2 sets 2 gold; 0 turns alerts off", r["alertAt"] == 20000 and r["alertOff"], str((r["alertAt"], r["alertOff"])))
-check("2.14.0 gold tracker: /lab gt pops it in, the Gold page's button says Pop out, and it keeps counting", r["popin"] == "false,nil,Pop out tracker" and r["hiddenCounts"] == 102, str((r["popin"], r["hiddenCounts"])))
-check("2.14.0 keys: Alt+Shift+G is set when free; Alt+Shift+D, bound to something else, is left alone", r["keys1"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,nil" and "Alt+Shift+D is bound to TOGGLEWORLDMAP" in r["report1"], str((r["keys1"], r["report1"])))
-check("2.14.0 keys: /lab keys off takes the default off", r["keysOff"] == "nil,false", r["keysOff"])
-check("2.14.0 keys: a key from Key Bindings wins; names read Alt+Shift+G", r["keys2"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,F7,Alt+Shift+G", r["keys2"])
-check("2.14.0 keys: one press of the gold tracker key pops it out once", r["keyGold"] == "true,true", r["keyGold"])
-check("2.14.0 keys: the dungeon tracker key says where it shows outside; inside it hides and shows the tracker", r["runOut"] and r["runKey"] == "true,false,true", str((r["runOut"], r["runKey"])))
-check("2.14.0 keys: Key Bindings names for every action", r["names"] == "Leon's Academy|Gold tracker: show or hide|Dungeon tracker: show or hide" and "false" not in r["acts"], r["names"] + " / " + r["acts"])
+check("2.15.0 gold tracker: best loot, most valuable first", r["items"] == "Ward of the Elements=2g 50s|Runecloth x3=27s 0c|Rabbit's Foot=1s 25c", r["items"])
+check("2.15.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
+check("2.15.0 gold tracker: folded shows no lines and is shorter", r["mini"] == "0,true", r["mini"])
+check("2.15.0 gold tracker: paused, nothing counts and the clock stops; resumed, it goes on", r["paused"] == "true,0,10250,paused 1:00:00" and r["resumed"] == 60, str((r["paused"], r["resumed"])))
+check("2.15.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "waiting for loot", str((r["armed"], r["hist"], r["fresh"])))
+check("2.15.0 gold tracker: the clock leaves out time logged out", r["relog"] == 120, str(r["relog"]))
+check("2.15.0 gold tracker: /lab gt alert 2 sets 2 gold; 0 turns alerts off", r["alertAt"] == 20000 and r["alertOff"], str((r["alertAt"], r["alertOff"])))
+check("2.15.0 gold tracker: /lab gt pops it in, the Gold page's button says Pop out, and it keeps counting", r["popin"] == "false,nil,Pop out tracker" and r["hiddenCounts"] == 102, str((r["popin"], r["hiddenCounts"])))
+check("2.15.0 keys: Alt+Shift+G is set when free; Alt+Shift+D, bound to something else, is left alone", r["keys1"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,nil" and "Alt+Shift+D is bound to TOGGLEWORLDMAP" in r["report1"], str((r["keys1"], r["report1"])))
+check("2.15.0 keys: /lab keys off takes the default off", r["keysOff"] == "nil,false", r["keysOff"])
+check("2.15.0 keys: a key from Key Bindings wins; names read Alt+Shift+G", r["keys2"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,F7,Alt+Shift+G", r["keys2"])
+check("2.15.0 keys: one press of the gold tracker key pops it out once", r["keyGold"] == "true,true", r["keyGold"])
+check("2.15.0 keys: the dungeon tracker key says where it shows outside; inside it hides and shows the tracker", r["runOut"] and r["runKey"] == "true,false,true", str((r["runOut"], r["runKey"])))
+check("2.15.0 keys: Key Bindings names for every action", r["names"] == "Leon's Academy|Gold tracker: show or hide|Dungeon tracker: show or hide" and "false" not in r["acts"], r["names"] + " / " + r["acts"])
 _bx = open(os.path.join(ADDON, "Bindings.xml")).read()
 _bn = re.findall(r'<Binding name="(\w+)"', _bx)
 _bc = re.findall(r'LeonsAcademy_Key\("(\w+)"\)', _bx)
-check("2.14.0 keys: Bindings.xml lists the five actions, each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER"] and _bc == ["toggle", "gold", "pause", "reset", "runs"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
+check("2.15.0 keys: Bindings.xml lists the five actions, each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER"] and _bc == ["toggle", "gold", "pause", "reset", "runs"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

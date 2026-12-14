@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.14.0 (2026-12-14)
+## 2.15.0 (2026-12-14)
 - **Gold tracker** you can pop out: a small window for farming that you move anywhere, and it stays where you put it.
   Open it with **Pop out tracker** on the Gold page, **Alt+Shift+G** or **/lab gt**; the same again pops it back in.
   It keeps counting while it's hidden.
@@ -23,6 +23,18 @@
   trackers, pause, new session and the main window, so you can set your own (yours win over the defaults).
   **/lab keys** shows which keys are set, and **/lab keys off** turns the defaults off.
 - The dungeon tracker's **x** says how to bring it back, with its key.
+
+## 2.14.0 (2026-12-14)
+- **Theme art** is a new test page under **Tools** (or /lab art) for the 3.0 look. It shows each theme with one of the
+  game's own loading screens behind it, under a header in the Soft Slate style: a solid slate card with the theme's
+  accent on top. Nothing is copied into the addon; the pictures come straight from your game.
+  - **< and >** (or the mouse wheel) step through all 15 themes, then the five theme ideas for 3.0: Ahn'Qiraj,
+    Zul'Gurub, Emerald Dream, Winterspring and Darkmoon Faire. Your own theme doesn't change.
+  - **Next picture** and the strip at the bottom try every loading screen that could fit the theme, WoW: Forever's own
+    first where there is one (Hyjal Summit, Alcaz Prison, Darkspear Islands, Dalaran, Ruins of Lordaeron and more).
+  - Each picture has a dot: **green** the game confirms the file is there, **gold** shown by its file number but the
+    game can't confirm it, **red** not in this client, so the page shows a plain backdrop in the theme's colours.
+  - **Fill** crops the picture to the page; **Whole** shows all of it.
 
 ## 2.13.0 (2026-12-14)
 - **Gear Hunter** works out by itself what you already have: an item you wear, carry in your bags or keep in your bank
