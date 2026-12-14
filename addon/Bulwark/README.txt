@@ -14,7 +14,6 @@ Commands (/lab; /blw and /bulwark also work):
   /lab farm           best dungeons to farm and what's left to collect
   /lab check          the game's item stats against the addon's, for what you wear
   /lab equip          put on your plan's gear from your bags (out of combat)
-  /lab cleared        toggle today's clear for the dungeon you're in
   /lab boss 62|63     boss level for targets (435 or 440 Defense)
   /lab precision 0-3, /lab tips, /lab mini, /lab reset, /lab help
 

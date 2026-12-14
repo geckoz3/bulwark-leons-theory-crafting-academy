@@ -339,7 +339,7 @@ make **New weights** from nothing or import a string to get a set of your own to
 
 The dungeon (or wing) with the most expected wanted drops per clear, from your plan, your farm stars and the
 priorities you set, with drop chances from Wowhead's loot data. Below it, every dungeon with what's left to get there.
-**Mark cleared** (or `/lab cleared` inside the dungeon) hides a dungeon until the daily reset.
+Items you already have (worn, in your bags or in your bank) leave the lists and counts by themselves.
 
 ### Item database
 
@@ -635,7 +635,6 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab check` | Accuracy check: the game's item stats against the addon's, as copyable text |
 | `/lab selftest` | Self-check: the addon tests itself in game and saves the results for your PC (see [Self-check](#self-check)) |
 | `/lab equip` | Put on your plan from your bags |
-| `/lab cleared [dungeon]` | Mark or unmark today's clear (default: where you are) |
 | `/lab boss 62` or `63` | Boss level for every target: 435 or 440 Defense, hit and swing tables |
 | `/lab precision 0-3` | Your Precision talent, used only when the game doesn't report your hit |
 | `/lab tips` | Item tooltip lines on or off |

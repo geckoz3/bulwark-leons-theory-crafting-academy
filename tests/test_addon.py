@@ -2543,30 +2543,56 @@ for i, e in ipairs(top) do
   if i > 1 and top[i - 1].score < e.score then topOk = false end
   if ids[e.it.id] then topOk = false end; ids[e.it.id] = true
 end
--- clearing Scholomance drops its items from the top 10 and sends it down the list
-NS.DB().cleared["Scholomance"] = NS.now()
-local list2 = H.groups(true)
-local inTop = false
-for _, e in ipairs(H.top(list2, 10)) do if e.g == "Scholomance" then inTop = true end end
-local lastInst
-for _, g in ipairs(list2) do if g.inst then lastInst = g end end
-local firstCleared
-for i, g in ipairs(list2) do if g.cleared then firstCleared = firstCleared or i end end
-local ordered = true
-for i, g in ipairs(list2) do if g.inst and not g.cleared and firstCleared and i > firstCleared then ordered = false end end
-NS.DB().cleared["Scholomance"] = nil
+-- (2.13.0) nothing is cleared by hand any more: every dungeon stays in the top 10 and the list
+local noCleared = NS.DB().cleared == nil
+for _, g in ipairs(list) do if g.cleared ~= nil then noCleared = false end end
+-- an item you carry or keep in the bank leaves the lists and the counts by itself (no Mark cleared)
+local pick
+for _, g in ipairs(list) do if g.inst and g.d then for _, e in ipairs(g.items) do pick = pick or {g = g, e = e} end end end
+local pid, pg = pick.e.it.id, pick.g.n
+local needBefore, expBefore = pick.g.need, pick.g.exp
+local function find(l)
+  local g0, inG, inTop = nil, false, false
+  for _, g in ipairs(l) do if g.n == pg then g0 = g; for _, e in ipairs(g.items) do if e.it.id == pid then inG = true end end end end
+  for _, e in ipairs(H.top(l, 50)) do if e.it.id == pid then inTop = true end end
+  return g0, inG, inTop
+end
+__bank[pid] = 1
+local gB, inGB, inTopB = find(H.groups(true))
+__bank[pid] = nil
+__bags[0][16] = pick.e.key
+local gG, inGG, inTopG = find(H.groups(true))
+__bags[0][16] = nil
+local gA, inGA = find(H.groups(true))
+local bankOk = not inGB and not inTopB and ((gB == nil and needBefore == 1) or (gB and gB.need == needBefore - 1 and gB.exp <= expBefore))
+local bagOk = not inGG and not inTopG
+local backOk = inGA and gA.need == needBefore
+-- the Gear Hunter page has no Mark cleared buttons
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+local marks = 0
+for _, f in ipairs(__frames) do
+  local t = rawget(f, "t")
+  local txt = type(t) == "table" and rawget(t, "text")
+  if type(txt) == "string" and (txt:find("Mark cleared", 1, true) or txt:find("Cleared today", 1, true)) then marks = marks + 1 end
+end
+local fg = NS.farmGroups()
 local fg = NS.farmGroups()
 return scholo and 1 or 0, planWhy, planScore, have and 1 or 0, whyOk and 1 or 0, #off, #top, topOk and 1 or 0,
-  inTop and 1 or 0, ordered and 1 or 0, sortedOk and 1 or 0, fg[1] and fg[1].n or "", list[1] and list[1].n or "", H.level(3), H.level(1.8), H.level(1)
+  noCleared and 1 or 0, 1, sortedOk and 1 or 0, fg[1] and fg[1].n or "", list[1] and list[1].n or "", H.level(3), H.level(1.8), H.level(1),
+  bankOk and 1 or 0, bagOk and 1 or 0, backOk and 1 or 0, marks
 """, ns)
 check("2.9.97 Gear Hunter: the planned Band of the Steadfast Hero is Plan, high (3); worn gear isn't hunted",
       r[0] == 1 and r[1] == "Plan" and r[2] == 3 and r[3] == 0, str(r))
 check("2.9.97 Gear Hunter: each dungeon's items by priority; Goal picks off leaves your plan, hunted and other specs only",
       r[10] == 1 and r[4] == 1 and r[5] >= 1, str(r))
 check("2.9.97 Gear Hunter: the top 10 is by priority, one row per item", r[6] == 10 and r[7] == 1, str(r))
-check("2.9.97 Gear Hunter: a cleared dungeon leaves the top 10 and goes below the ones you can still run",
-      r[8] == 0 and r[9] == 1, str(r))
-check("2.9.97 Gear Hunter: Best run (launcher, /lab cleared) goes by the same list; High, Medium, Low",
+check("2.13.0 Gear Hunter: no dungeon is marked cleared, so none drops out of the top 10 or down the list",
+      r[8] == 1 and r[9] == 1, str(r))
+check("2.13.0 Gear Hunter: an item in your bank leaves the dungeon's list, the top 10 and its counts", r[16] == 1, str(r))
+check("2.13.0 Gear Hunter: an item in your bags leaves the lists too, by the game's count before Leon's Academy has scanned it", r[17] == 1 and r[18] == 1, str(r))
+check("2.13.0 Gear Hunter: no Mark cleared buttons on the page", r[19] == 0, str(r))
+check("2.9.97 Gear Hunter: Best run (launcher) goes by the same list; High, Medium, Low",
       r[11] == r[12] and r[11] != "" and r[13] == "High" and r[14] == "Medium" and r[15] == "Low", str(r))
 res = L.execute("""local NS = ...
 NS.ui.open("runs")

@@ -95,7 +95,7 @@ local function summary()
   local short = t.target - t.def
   local best
   local ok, list = pcall(NS.farmGroups)
-  for _, g in ipairs(ok and list or {}) do if g.inst and not g.cleared and g.need > 0 then best = g break end end
+  for _, g in ipairs(ok and list or {}) do if g.inst and g.need > 0 then best = g break end end
   return t, short, best
 end
 local function verdict(t, short)
