@@ -80,8 +80,12 @@ NS.GUIDE = {
     {"Restore all to defaults", "Puts your sets back where they started and both switches on. It asks twice; your sets stay."},
     {"Forever gear", "The community's hand-built level 60 weights, for every spec. Pick it on the Weights row."},
   }},
-  {"Gear Hunter", "Where to go next.", {
+  {"Gear Hunter", "What to farm and where, by priority.", {
     {"Best dungeon", "The dungeon or wing with the most of what you need per clear, by Wowhead drop chances."},
+    {"Top 10", "The ten items most worth farming in dungeons you haven't cleared today, with boss and drop chance."},
+    {"Priority", "High: your plan and your goal's BiS. Medium: its ranks #1 to #8. Low: the rest, Hunt and other specs."},
+    {"Goal picks", "On: your goal's BiS and ranked items count. Off: your plan, Hunt and other specs only."},
+    {"By dungeon", "Best first, the top 5 each. + more shows the rest, Dungeon opens its loot."},
     {"Mark cleared", "Hides a dungeon until the daily reset. /lab cleared inside does the same."},
   }},
   {"Item database", "Every item Leon's Academy knows, searchable.", {
@@ -93,7 +97,7 @@ NS.GUIDE = {
   {"Dungeons", "Every dungeon and raid, every boss's loot.", {
     {"Loot", "Drop chance and marks: BiS for your goal, its rank (#3 DPS), Plan and Have."},
     {"Filters", "Usable by me hides what you can't use. Goal picks keeps BiS, ranked and planned items."},
-    {"Hunt", "Adds an item to Gear Hunter."},
+    {"Hunt", "Adds an item to Gear Hunter. Gear Hunter ranks what's worth farming."},
   }},
   {"Tiered sets", "Your class's Tier 0 and Tier 0.5 sets, as a checklist.", {
     {"Checklist", "Every piece and where it drops. Pieces you own tick themselves."},

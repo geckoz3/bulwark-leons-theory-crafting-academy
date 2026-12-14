@@ -115,6 +115,361 @@ function NS.dungeonMarks(x, cx, pink)
   return table.concat(m, GREY .. "  ·  |r")
 end
 
+-- ---------------------------------------------------------------- Gear Hunter (2.9.97)
+-- What to farm, in one list: your plan (high), your goal's BiS and its top 15 from every dungeon, what you marked Hunt
+-- and your other specs' gear, all of it only while you don't have it. Each item gets a priority score; a dungeon's value
+-- is the score of each item times its drop chance, summed, so the best run is the one with the most of what matters per
+-- clear. (Before 2.9.97 the goal's picks only showed on the Dungeons page and Gear Hunter listed your plan alone.)
+local H = {}
+NS.hunt = H
+-- the score of each reason, highest first: in your plan, BiS, ranked in your goal's top 15, hunted, another spec's
+H.SCORE = {plan = 3, bis = 2.5, hunt = 1, spec = 1, low = 0.3}
+function H.rankScore(n) return 2.2 - 0.08 * math.min(15, n) end
+-- High, Medium or Low, from the score
+function H.level(score)
+  if score >= 2.5 then return "High", GREEN end
+  if score >= 1.5 then return "Medium", GOLD end
+  return "Low", GREY
+end
+local NONDUNGEON = {["World drops"] = true, Quests = true, Crafting = true, Vendors = true, Reputation = true, PvP = true}
+-- why you want an item, and its score: plan and hunt from your saved lists (priority set on Character wins), then the goal
+local function reason(x, cx, w, DB)
+  local score, why = 0, nil
+  for _, k in ipairs(x.keys) do
+    local p = w[k]
+    if p then
+      local s = (p == "h" and H.SCORE.plan) or (p == "l" and H.SCORE.hunt) or H.SCORE.low
+      local y = cx.plan[k] and "Plan" or ((DB.stars or {})[k] and "Hunted") or "Other spec"
+      if s > score then score, why = s, y end
+    end
+  end
+  if x.use and x.bis and H.SCORE.bis > score then score, why = H.SCORE.bis, "BiS" end
+  if x.use and x.rank and H.rankScore(x.rank) > score then score, why = H.rankScore(x.rank), "#" .. x.rank .. " " .. cx.gname end
+  return score, why
+end
+-- every item worth farming, by dungeon: {{n, inst, d, items = {...}, ev, exp, need, high, cleared}, ...}, best first.
+-- picks = false leaves out the goal's picks (your plan, hunted and other specs only)
+function H.groups(picks)
+  local DB = NS.DB()
+  local cx = context()
+  local w = NS.wanted and NS.wanted() or {}
+  local groups, seenKey, list = {}, {}, {}
+  local function group(n, inst, d)
+    local g = groups[n]
+    if not g then g = {n = n, inst = inst, d = d, items = {}, ev = 0, exp = 0, high = 0, need = 0}; groups[n] = g end
+    return g
+  end
+  for _, d in ipairs(NS.D.dungeons or {}) do
+    local byId = {}
+    for _, b in ipairs(d.b) do
+      for _, e in ipairs(b.i) do
+        local x = NS.dungeonItem(e[1], cx)
+        if x and not x.have then
+          for _, k in ipairs(x.keys) do seenKey[k] = true end
+          local score, why = reason(x, cx, w, DB)
+          if why and (picks ~= false or why == "Plan" or why == "Hunted" or why == "Other spec") then
+            local cur = byId[e[1]]
+            local p = e[2] and e[2] >= 0 and e[2] or nil
+            if not cur then
+              x.base = e[3]
+              cur = {key = x.key, it = x.it, x = x, score = score, why = why, chance = p, boss = b.n, g = d.n}
+              byId[e[1]] = cur
+              table.insert(group(d.n, true, d).items, cur)
+            elseif p and (not cur.chance or p > cur.chance) then
+              cur.chance, cur.boss = p, b.n
+            end
+          end
+        end
+      end
+    end
+  end
+  -- what you want from elsewhere: quests, crafting, vendors, world drops (grouped as the item data groups them)
+  for key, p in pairs(w) do
+    local it = NS.I[key]
+    if it and not seenKey[key] and not (DB.owned or {})[key] then
+      local x = NS.dungeonItem(it.id, cx)
+      if x and not x.have then
+        local score, why = reason(x, cx, w, DB)
+        if why then
+          local g = group(it.g or "World drops", not NONDUNGEON[it.g or "World drops"])
+          local dup = false
+          for _, e in ipairs(g.items) do if e.it.id == it.id then dup = true end end
+          if not dup then table.insert(g.items, {key = key, it = it, x = x, score = score, why = why, chance = it.p, g = g.n}) end
+        end
+      end
+    end
+  end
+  local lr = NS.lastReset and NS.lastReset() or 0
+  for _, g in pairs(groups) do
+    for _, e in ipairs(g.items) do
+      local c = e.chance and math.max(e.chance, 0.05) / 100 or nil
+      g.ev = g.ev + e.score * (c or 0.15)
+      g.exp = g.exp + (c or 0)
+      g.need = g.need + 1
+      if e.score >= 2.5 then g.high = g.high + 1 end
+    end
+    table.sort(g.items, function(a, b)
+      if a.score ~= b.score then return a.score > b.score end
+      if (a.chance or -1) ~= (b.chance or -1) then return (a.chance or -1) > (b.chance or -1) end
+      return a.it.n < b.it.n
+    end)
+    g.cleared = g.inst and ((DB.cleared or {})[g.n] or 0) >= lr
+    -- the old farm list's fields: each item's priority key (h, l, d)
+    for _, e in ipairs(g.items) do e.p = e.score >= 2.5 and "h" or (e.score >= 1 and "l" or "d") end
+    if #g.items > 0 then table.insert(list, g) end
+  end
+  table.sort(list, function(a, b)
+    if a.inst ~= b.inst then return a.inst end
+    if a.cleared ~= b.cleared then return not a.cleared end
+    if a.ev ~= b.ev then return a.ev > b.ev end
+    return a.n < b.n
+  end)
+  return list, cx
+end
+-- the top items to farm across every dungeon you haven't cleared today: highest score, then best drop chance
+function H.top(list, n)
+  local all, seen = {}, {}
+  for _, g in ipairs(list) do
+    if g.inst and not g.cleared then
+      for _, e in ipairs(g.items) do
+        local s = seen[e.it.id]
+        if not s then seen[e.it.id] = #all + 1; table.insert(all, e)
+        elseif (e.chance or -1) > (all[s].chance or -1) then all[s] = e end
+      end
+    end
+  end
+  table.sort(all, function(a, b)
+    if a.score ~= b.score then return a.score > b.score end
+    if (a.chance or -1) ~= (b.chance or -1) then return (a.chance or -1) > (b.chance or -1) end
+    return a.it.n < b.it.n
+  end)
+  local out = {}
+  for i = 1, math.min(n or 10, #all) do out[i] = all[i] end
+  return out
+end
+-- the launcher's Best run and /lab cleared go by the same list
+NS.farmGroups = function() return (H.groups(NS.DB().cfg.huntPicks ~= false)) end
+
+function NS.makeHunterPage(K, P, W0, H0)
+  local C, text, card, label, button, tex, border = K.C, K.text, K.card, K.label, K.button, K.tex, K.border
+  local PINK = K.PINK
+  local open = {}
+  -- the best run: its name, what it holds for you, Mark cleared and its top items
+  local hero = card(P, W0, 96, C.card2)
+  hero:SetPoint("TOPLEFT")
+  local glow = tex(hero, "ARTWORK", C.gold, 0.9)
+  glow:SetPoint("TOPLEFT"); glow:SetPoint("BOTTOMLEFT"); glow:SetWidth(3)
+  local heroL = label(hero, "Best run right now")
+  heroL:SetPoint("TOPLEFT", 18, -12)
+  local heroN = text(hero, 26, C.gold, "", K.TITLEFONT)
+  heroN:SetPoint("TOPLEFT", 18, -28)
+  local heroI = text(hero, 12, C.text)
+  heroI:SetPoint("TOPLEFT", 18, -66)
+  local heroB = button(hero, "Mark cleared", 116, 26, true)
+  heroB:SetPoint("RIGHT", -18, 0)
+  local heroIcons = {}
+  for i = 1, 6 do
+    local ic = K.itemIcon(hero, 34)
+    ic:SetPoint("RIGHT", heroB, "LEFT", -16 - (i - 1) * 38, 0)
+    ic:EnableMouse(true)
+    ic:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
+    ic:SetScript("OnLeave", K.hideTip)
+    heroIcons[i] = ic
+  end
+  -- the bar: what counts, and the score key
+  local bar = CreateFrame("Frame", nil, P)
+  bar:SetSize(W0, 26)
+  bar:SetPoint("TOPLEFT", 0, -102)
+  local fPicks = button(bar, "Goal picks", 96, 22)
+  fPicks.t:SetFont(K.FONT, 10, "")
+  fPicks:SetPoint("LEFT", 0, 0)
+  fPicks:SetScript("OnClick", function() local c = NS.DB().cfg; c.huntPicks = (c.huntPicks == false) and nil or false; NS.refreshAll() end)
+  fPicks:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Goal picks")
+    GameTooltip:AddLine("On: your goal's BiS and its top 15 from every dungeon are hunted too, after your plan. Off: your plan, what you marked Hunt and your other specs' gear only.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  fPicks:SetScript("OnLeave", K.hideTip)
+  local key = text(bar, 10, C.mute)
+  key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
+  key:SetWidth(W0 - 120)
+  key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
+  key:SetWordWrap(false)
+
+  local list = K.scroller(P, W0, H0 - 134)
+  list:SetPoint("TOPLEFT", 0, -134)
+  local hPool, gPool, iPool, mPool = {}, {}, {}, {}
+  local function sect(i)
+    local t = hPool[i]
+    if t then t:Show() return t end
+    t = label(list.child, "")
+    hPool[i] = t
+    return t
+  end
+  local function gHead(i)
+    local r = gPool[i]
+    if r then r:Show() return r end
+    r = CreateFrame("Frame", nil, list.child)
+    r:SetSize(W0 - 10, 30)
+    r.bg = tex(r, "BACKGROUND", C.card2); r.bg:SetAllPoints()
+    border(r, C.line, 0.2)
+    r.n = text(r, 14, C.text); r.n:SetPoint("LEFT", 12, 0)
+    r.info = text(r, 11, C.mute); r.info:SetPoint("LEFT", r.n, "RIGHT", 12, 0)
+    r.clr = button(r, "Mark cleared", 92, 20); r.clr.t:SetFont(K.FONT, 10, ""); r.clr:SetPoint("RIGHT", -8, 0)
+    r.go = button(r, "Dungeon", 64, 20); r.go.t:SetFont(K.FONT, 10, ""); r.go:SetPoint("RIGHT", r.clr, "LEFT", -6, 0)
+    r.go:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Open on the Dungeons page"); GameTooltip:AddLine("Every boss, its loot and drop chances.", 1, 1, 1, true); GameTooltip:Show() end)
+    r.go:SetScript("OnLeave", K.hideTip)
+    gPool[i] = r
+    return r
+  end
+  local function iRow(i)
+    local r = iPool[i]
+    if r then r:Show() return r end
+    r = CreateFrame("Frame", nil, list.child)
+    r:SetSize(W0 - 10, 24)
+    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 14, 0)
+    r.icon:EnableMouse(true)
+    r.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
+    r.icon:SetScript("OnLeave", K.hideTip)
+    r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0); r.n:SetWidth(232); r.n:SetWordWrap(false)
+    r.w = text(r, 11, C.mute); r.w:SetPoint("LEFT", 280, 0); r.w:SetWidth(250); r.w:SetWordWrap(false)
+    r.why = text(r, 11, C.text); r.why:SetPoint("LEFT", 536, 0); r.why:SetWidth(120); r.why:SetWordWrap(false)
+    r.p = text(r, 11, C.mute); r.p:SetPoint("RIGHT", -118, 0); r.p:SetJustifyH("RIGHT")
+    r.lv = text(r, 11, C.mute); r.lv:SetPoint("RIGHT", -54, 0); r.lv:SetJustifyH("RIGHT")
+    r.farm = button(r, "Hunt", 38, 18); r.farm.t:SetFont(K.FONT, 10, ""); r.farm:SetPoint("RIGHT", -8, 0)
+    iPool[i] = r
+    return r
+  end
+  local function more(i)
+    local b = mPool[i]
+    if b then b:Show() return b end
+    b = CreateFrame("Button", nil, list.child)
+    b:SetSize(W0 - 10, 20)
+    local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+    b.t = text(b, 11, C.gold); b.t:SetPoint("LEFT", 42, 0)
+    mPool[i] = b
+    return b
+  end
+  local function pct(p)
+    if not p then return "" end
+    if p < 0.1 then return "under 0.1%" end
+    return NS.f1(p):gsub("%.0$", "") .. "%"
+  end
+  P.rows = iPool
+
+  function P:Refresh()
+    local DB = NS.DB()
+    local picks = DB.cfg.huntPicks ~= false
+    fPicks:SetOn(picks)
+    local groups, cx = H.groups(picks)
+    P.groups = groups
+    heroL:SetText(string.upper(NS.sim and NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
+    local best
+    for _, g in ipairs(groups) do if g.inst and not g.cleared and g.need > 0 then best = g break end end
+    P.best = best
+    if best then
+      heroN:SetText(best.n)
+      heroI:SetText(string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
+      heroB:Show()
+      heroB:SetScript("OnClick", function() DB.cleared[best.n] = NS.now(); NS.refreshAll() end)
+      for i = 1, 6 do
+        local e = best.items[i]
+        if e then heroIcons[i]:Show(); heroIcons[i]:SetItem(K.iconOf(e.it.id), e.it.q); heroIcons[i].id = e.it.id else heroIcons[i]:Hide() end
+      end
+    else
+      heroN:SetText("Nothing left to hunt")
+      heroI:SetText("You have everything your plan and goal want from dungeons, or every dungeon is cleared for today.")
+      heroB:Hide()
+      for i = 1, 6 do heroIcons[i]:Hide() end
+    end
+
+    local y, ns, ng, ni, nm = 0, 0, 0, 0, 0
+    local function head(s)
+      ns = ns + 1
+      local t = sect(ns)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6); t:SetText(string.upper(s))
+      y = y + 24
+    end
+    local function item(e, where)
+      ni = ni + 1
+      local r = iRow(ni)
+      r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+      r.icon:SetItem(K.iconOf(e.it.id), e.it.q); r.icon.id = e.it.id
+      r.n:SetText(K.qhex(e.it.q) .. ((e.x and e.x.base) or e.it.n) .. "|r")
+      r.w:SetText(where)
+      local why = e.why or ""
+      local col = (why == "Plan" and PINK) or (why == "BiS" and GOLD) or (why:sub(1, 1) == "#" and "|cffffffff") or GREY
+      r.why:SetText(col .. why .. "|r")
+      r.p:SetText(pct(e.chance))
+      local lv, lc = H.level(e.score)
+      r.lv:SetText(lc .. lv .. "|r")
+      local starred = false
+      for _, k in ipairs(e.x and e.x.keys or {e.key}) do if DB.stars[k] then starred = true end end
+      r.farm:SetOn(starred)
+      r.farm:SetScript("OnClick", function()
+        if starred then for _, k in ipairs(e.x and e.x.keys or {e.key}) do DB.stars[k] = nil end else DB.stars[e.key] = true end
+        NS.refreshAll()
+      end)
+      y = y + 24
+    end
+    -- the top 10 across every dungeon you can still run today
+    local top = H.top(groups, 10)
+    P.top = top
+    if #top > 0 then
+      head("Top " .. #top .. " to farm  ·  " .. cx.gname)
+      for _, e in ipairs(top) do item(e, e.g .. (e.boss and (GREY .. "  ·  " .. e.boss .. "|r") or "")) end
+      y = y + 6
+    end
+    head("By dungeon  ·  best first")
+    for _, g in ipairs(groups) do
+      ng = ng + 1
+      local h = gHead(ng)
+      h:ClearAllPoints(); h:SetPoint("TOPLEFT", 0, -y)
+      h.n:SetText((g.cleared and GREY or (g == best and GOLD or "|cffffffff")) .. g.n .. "|r")
+      local bits = {string.format("%d to get", g.need)}
+      if g.high > 0 then table.insert(bits, GREEN .. g.high .. " high|r") end
+      if g.inst and g.exp > 0 then table.insert(bits, "~" .. NS.f1(g.exp) .. " wanted drops a clear") end
+      h.info:SetText(table.concat(bits, GREY .. "  ·  |r"))
+      h.clr:SetShown(g.inst)
+      h.clr:SetLabel(g.cleared and "Cleared today" or "Mark cleared")
+      h.clr:SetOn(g.cleared)
+      h.clr:SetScript("OnClick", function() if g.cleared then DB.cleared[g.n] = nil else DB.cleared[g.n] = NS.now() end; NS.refreshAll() end)
+      h.go:SetShown(g.d ~= nil)
+      h.go:SetScript("OnClick", function() if NS.ui then NS.ui.open("dungeons"); local pd = NS.ui.page("dungeons"); if pd and pd.select then pd.select(g.n) end end end)
+      y = y + 32
+      if not g.cleared or open[g.n] then
+        local cap = open[g.n] and #g.items or math.min(5, #g.items)
+        for i = 1, cap do
+          local e = g.items[i]
+          item(e, (e.boss or (e.it.src or "")):gsub("^" .. g.n:gsub("%p", "%%%0") .. " · ", "") .. "  " .. GREY .. NS.itemKind(e.it) .. "|r")
+        end
+        if #g.items > 5 then
+          nm = nm + 1
+          local b = more(nm)
+          b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -y)
+          b.t:SetText(open[g.n] and "Show the top 5" or string.format("+ %d more", #g.items - 5))
+          b:SetScript("OnClick", function() open[g.n] = not open[g.n] or nil; P:Refresh() end)
+          y = y + 20
+        end
+      end
+      y = y + 10
+    end
+    if #groups == 0 then
+      ns = ns + 1
+      local t = sect(ns)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6)
+      t:SetText(picks and "NOTHING TO HUNT: YOU HAVE YOUR PLAN AND YOUR GOAL'S PICKS." or "NOTHING TO HUNT: TURN ON GOAL PICKS, OR PLAN GEAR ON CHARACTER.")
+      y = y + 24
+    end
+    for i = ns + 1, #hPool do hPool[i]:Hide() end
+    for i = ng + 1, #gPool do gPool[i]:Hide() end
+    for i = ni + 1, #iPool do iPool[i]:Hide() end
+    for i = nm + 1, #mPool do mPool[i]:Hide() end
+    list:SetContentHeight(y)
+  end
+  return P
+end
+
 function NS.makeDungeonsPage(K, P, W0, H0)
   local C, text, card, label, button, tex, border = K.C, K.text, K.card, K.label, K.button, K.tex, K.border
   local PINK = K.PINK

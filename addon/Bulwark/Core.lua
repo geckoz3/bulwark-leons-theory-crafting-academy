@@ -1262,6 +1262,8 @@ function NS.enchantsFor(k, ik)
   return out
 end
 NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
+-- (2.9.97) Gear Hunter (Dungeons.lua) builds its list from what you want and the daily reset
+NS.wanted, NS.lastReset = wanted, lastReset
 NS.findInBags = findInBags
 
 -- ---------------------------------------------------------------- sim mode (Character's Sim toggle)

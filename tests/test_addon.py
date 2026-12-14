@@ -2376,6 +2376,84 @@ SlashCmdList.BULWARK("dungeons")
 return n .. "|" .. table.concat(out, "; ")""", ns)
 n, errs = res.split("|", 1)
 check("Dungeons page: every dungeon with every filter draws (%s)" % n, errs == "" and int(n) >= 4 * 17, errs)
+# 2.9.97 Gear Hunter: your plan, your goal's BiS and ranks from every dungeon, what you hunt and other specs' gear,
+# each with a priority; the top 10 across every dungeon, then each dungeon best first
+L, ns = boot()
+r = L.execute("""local NS = ...
+local H = NS.hunt
+local list = H.groups(true)
+local scholo, planWhy, planScore, have, whyOk, sortedOk = nil, "", 0, false, true, true
+for _, g in ipairs(list) do
+  if g.n == "Scholomance" then scholo = g end
+  for i, e in ipairs(g.items) do
+    if e.it.id == 22331 then planWhy, planScore = e.why, e.score end
+    if e.it.id == 16727 then have = true end
+    if i > 1 and g.items[i - 1].score < e.score then sortedOk = false end
+  end
+end
+local off = H.groups(false)
+for _, g in ipairs(off) do for _, e in ipairs(g.items) do
+  if not (e.why == "Plan" or e.why == "Hunted" or e.why == "Other spec") then whyOk = false end
+end end
+local top = H.top(list, 10)
+local topOk, ids = true, {}
+for i, e in ipairs(top) do
+  if i > 1 and top[i - 1].score < e.score then topOk = false end
+  if ids[e.it.id] then topOk = false end; ids[e.it.id] = true
+end
+-- clearing Scholomance drops its items from the top 10 and sends it down the list
+NS.DB().cleared["Scholomance"] = NS.now()
+local list2 = H.groups(true)
+local inTop = false
+for _, e in ipairs(H.top(list2, 10)) do if e.g == "Scholomance" then inTop = true end end
+local lastInst
+for _, g in ipairs(list2) do if g.inst then lastInst = g end end
+local firstCleared
+for i, g in ipairs(list2) do if g.cleared then firstCleared = firstCleared or i end end
+local ordered = true
+for i, g in ipairs(list2) do if g.inst and not g.cleared and firstCleared and i > firstCleared then ordered = false end end
+NS.DB().cleared["Scholomance"] = nil
+local fg = NS.farmGroups()
+return scholo and 1 or 0, planWhy, planScore, have and 1 or 0, whyOk and 1 or 0, #off, #top, topOk and 1 or 0,
+  inTop and 1 or 0, ordered and 1 or 0, sortedOk and 1 or 0, fg[1] and fg[1].n or "", list[1] and list[1].n or "", H.level(3), H.level(1.8), H.level(1)
+""", ns)
+check("2.9.97 Gear Hunter: the planned Band of the Steadfast Hero is Plan, high (3); worn gear isn't hunted",
+      r[0] == 1 and r[1] == "Plan" and r[2] == 3 and r[3] == 0, str(r))
+check("2.9.97 Gear Hunter: each dungeon's items by priority; Goal picks off leaves your plan, hunted and other specs only",
+      r[10] == 1 and r[4] == 1 and r[5] >= 1, str(r))
+check("2.9.97 Gear Hunter: the top 10 is by priority, one row per item", r[6] == 10 and r[7] == 1, str(r))
+check("2.9.97 Gear Hunter: a cleared dungeon leaves the top 10 and goes below the ones you can still run",
+      r[8] == 0 and r[9] == 1, str(r))
+check("2.9.97 Gear Hunter: Best run (launcher, /lab cleared) goes by the same list; High, Medium, Low",
+      r[11] == r[12] and r[11] != "" and r[13] == "High" and r[14] == "Medium" and r[15] == "Low", str(r))
+res = L.execute("""local NS = ...
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+local errs = {}
+local function clickAll()
+  for _, f in ipairs(__frames) do
+    local sc = rawget(f, "scripts")
+    if sc and sc.OnClick and f:IsVisible() and rawget(f, "t") and f.t.GetText and
+       (f.t:GetText() == "Hunt" or (f.t:GetText() or ""):find("more") or f.t:GetText() == "Show the top 5") then
+      local ok, e = pcall(sc.OnClick, f, "LeftButton"); if not ok then table.insert(errs, tostring(e)) end
+    end
+  end
+end
+P:Refresh()
+local top, best, shown = #(P.top or {}), P.best and P.best.n or "", 0
+for _, r in ipairs(P.rows) do if r:IsShown() then shown = shown + 1 end end
+NS.DB().cfg.huntPicks = false; P:Refresh()
+local offTop = #(P.top or {})
+NS.DB().cfg.huntPicks = nil; P:Refresh()
+clickAll()
+P:Refresh()
+local stars = 0; for _ in pairs(NS.DB().stars) do stars = stars + 1 end
+SlashCmdList.BULWARK("hunt")
+return top .. "|" .. best .. "|" .. shown .. "|" .. offTop .. "|" .. stars .. "|" .. table.concat(errs, "; ")""", ns)
+top, best, shown, offTop, stars, errs = res.split("|", 5)
+check("2.9.97 Gear Hunter page: top 10, best run, rows by dungeon; Hunt, + more and Goal picks all draw (%s rows)" % shown,
+      top == "10" and best != "" and int(shown) > 10 and int(offTop) < 10 and errs == "", res)
+
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
 r = L.execute("""local NS = ...

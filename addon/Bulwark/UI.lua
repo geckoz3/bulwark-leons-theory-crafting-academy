@@ -1693,7 +1693,7 @@ function CH.drawCustomSpecs()
   CH.csDrop:SetOn(picked ~= nil)
   return list
 end
--- (2.9.95) the Weights row: a button for every goal your spec has (it was five, so a sixth, like Protection's 440 Defense
+-- (2.9.97) the Weights row: a button for every goal your spec has (it was five, so a sixth, like Protection's 440 Defense
 -- after Forever gear, was left off). The buttons share the row by the width of their labels (CH.layoutGoals); past
 -- CH.GMAX goals the last button opens a menu of the rest.
 CH.GMAX, CH.GROW, CH.GGAP = 7, RW - 28, 1
@@ -2338,118 +2338,10 @@ do
   local pw = addPage("weights", "Stat weights", "Interface\\Icons\\INV_Misc_Book_11")
   NS.makeWeightsPage(kit, pw, MW, MH)
 end
-local P3 = addPage("runs", "Gear Hunter", "Interface\\Icons\\INV_Misc_Map_01")
-local hero = card(P3, MW, 96, C.card2)
-hero:SetPoint("TOPLEFT")
-local heroGlow = tex(hero, "ARTWORK", C.gold, 0.9)
-heroGlow:SetPoint("TOPLEFT"); heroGlow:SetPoint("BOTTOMLEFT"); heroGlow:SetWidth(3)
-local heroL = label(hero, "Best run right now")
-heroL:SetPoint("TOPLEFT", 18, -12)
-local heroN = text(hero, 26, C.gold, "", TITLEFONT)
-heroN:SetPoint("TOPLEFT", 18, -28)
-local heroI = text(hero, 12, C.text)
-heroI:SetPoint("TOPLEFT", 18, -66)
-local heroB = button(hero, "Mark cleared", 116, 26, true)
-heroB:SetPoint("RIGHT", -18, 0)
-local heroIcons = {}
-for i = 1, 6 do
-  local ic = itemIcon(hero, 34)
-  ic:SetPoint("RIGHT", heroB, "LEFT", -16 - (i - 1) * 38, 0)
-  ic:EnableMouse(true)
-  ic:SetScript("OnEnter", function(self) if self.id then showItemTip(self, self.id) end end)
-  ic:SetScript("OnLeave", hideTip)
-  heroIcons[i] = ic
-end
-local runList = scroller(P3, MW, MH - 108)
-runList:SetPoint("TOPLEFT", 0, -108)
-local gPool, iPool = {}, {}
-local function gHead(i)
-  local r = gPool[i]
-  if r then r:Show() return r end
-  r = CreateFrame("Button", nil, runList.child)
-  r:SetSize(MW - 10, 30)
-  r.bg = tex(r, "BACKGROUND", C.card2); r.bg:SetAllPoints()
-  border(r, C.line, 0.2)
-  local hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
-  r.n = text(r, 14, C.text); r.n:SetPoint("LEFT", 12, 0)
-  r.info = text(r, 11, C.mute); r.info:SetPoint("LEFT", r.n, "RIGHT", 12, 0)
-  r.state = text(r, 11, C.mute); r.state:SetPoint("RIGHT", -12, 0); r.state:SetJustifyH("RIGHT")
-  r:SetScript("OnClick", function(self) if self.onClick then self.onClick() end end)
-  gPool[i] = r
-  return r
-end
-local function iRow(i)
-  local r = iPool[i]
-  if r then r:Show() return r end
-  r = CreateFrame("Frame", nil, runList.child)
-  r:SetSize(MW - 10, 24)
-  r.icon = itemIcon(r, 20); r.icon:SetPoint("LEFT", 14, 0)
-  r.icon:EnableMouse(true)
-  r.icon:SetScript("OnEnter", function(self) if self.id then showItemTip(self, self.id) end end)
-  r.icon:SetScript("OnLeave", hideTip)
-  r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0); r.n:SetWidth(300)
-  r.w = text(r, 11, C.mute); r.w:SetPoint("LEFT", 350, 0); r.w:SetWidth(340)
-  r.p = text(r, 11, C.mute); r.p:SetPoint("RIGHT", -12, 0); r.p:SetJustifyH("RIGHT")
-  iPool[i] = r
-  return r
-end
-function P3:Refresh()
-  local DB = NS.DB()
-  heroL:SetText(string.upper(NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
-  local list = NS.farmGroups()
-  local best
-  for _, g in ipairs(list) do if g.inst and not g.cleared and g.need > 0 then best = g break end end
-  if best then
-    heroN:SetText(best.n)
-    heroI:SetText(string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s still to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
-    heroB:Show()
-    heroB:SetScript("OnClick", function() DB.cleared[best.n] = NS.now(); NS.refreshAll() end)
-    table.sort(best.items, function(a, b) return NS.PRI[a.p][2] > NS.PRI[b.p][2] end)
-    local n = 0
-    for _, x in ipairs(best.items) do
-      if not DB.owned[x.key] and n < 6 then n = n + 1; heroIcons[n]:Show(); heroIcons[n]:SetItem(iconOf(x.it.id), x.it.q); heroIcons[n].id = x.it.id end
-    end
-    for i = n + 1, 6 do heroIcons[i]:Hide() end
-  else
-    heroN:SetText("Nothing left to hunt")
-    heroI:SetText("Every dungeon item in your plan is collected, or every dungeon is cleared for today.")
-    heroB:Hide()
-    for i = 1, 6 do heroIcons[i]:Hide() end
-  end
-  local y, ng, ni = 0, 0, 0
-  for _, g in ipairs(list) do
-    if g.need > 0 or g.inst then
-      ng = ng + 1
-      local h = gHead(ng)
-      h:SetPoint("TOPLEFT", 0, -y)
-      h.n:SetText((g.cleared and GREY or (g == best and GOLD or "|cffffffff")) .. g.n .. "|r")
-      if g.inst then
-        h.info:SetText(g.need == 0 and "all collected" or string.format("%d high  ·  ~%s wanted drops a clear", g.high, NS.f1(g.exp)))
-        h.state:SetText(g.cleared and (GREY .. "Cleared today  ·  click to undo|r") or (PINK .. "Click when cleared|r"))
-        h.onClick = function() if g.cleared then DB.cleared[g.n] = nil else DB.cleared[g.n] = NS.now() end; NS.refreshAll() end
-      else
-        h.info:SetText(string.format("%d to get", g.need)); h.state:SetText(""); h.onClick = nil
-      end
-      y = y + 32
-      table.sort(g.items, function(a, b) return NS.PRI[a.p][2] > NS.PRI[b.p][2] end)
-      for _, x in ipairs(g.items) do
-        if not DB.owned[x.key] then
-          ni = ni + 1
-          local r = iRow(ni)
-          r:SetPoint("TOPLEFT", 0, -y)
-          r.icon:SetItem(iconOf(x.it.id), x.it.q); r.icon.id = x.it.id
-          r.n:SetText(qhex(x.it.q) .. x.it.n .. "|r")
-          r.w:SetText((x.it.src:gsub("^" .. g.n:gsub("%p", "%%%0") .. " · ", "")))
-          r.p:SetText(NS.PRI[x.p][3] .. NS.PRI[x.p][1] .. "|r")
-          y = y + 24
-        end
-      end
-      y = y + 10
-    end
-  end
-  for i = ng + 1, #gPool do gPool[i]:Hide() end
-  for i = ni + 1, #iPool do iPool[i]:Hide() end
-  runList:SetContentHeight(y)
+-- (2.9.97) Dungeons.lua builds it: your plan and your goal's picks from every dungeon, sorted by priority
+do
+  local P3 = addPage("runs", "Gear Hunter", "Interface\\Icons\\INV_Misc_Map_01")
+  NS.makeHunterPage(kit, P3, MW, MH)
 end
 
 -- ---------------------------------------------------------------- Dungeons (Dungeons.lua builds it)
