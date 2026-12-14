@@ -1693,14 +1693,19 @@ function CH.drawCustomSpecs()
   CH.csDrop:SetOn(picked ~= nil)
   return list
 end
+-- (2.9.95) the Weights row: a button for every goal your spec has (it was five, so a sixth, like Protection's 440 Defense
+-- after Forever gear, was left off). The buttons share the row by the width of their labels (CH.layoutGoals); past
+-- CH.GMAX goals the last button opens a menu of the rest.
+CH.GMAX, CH.GROW, CH.GGAP = 7, RW - 28, 1
 local goalBtns = {}
-local gw = (RW - 28 - 4) / 5
-for i = 1, 5 do
-  local b = button(right, "", gw, 22)
-  b:SetPoint("TOPLEFT", 14 + (i - 1) * (gw + 1), -12 - CH.TY2)
+for i = 1, CH.GMAX do
+  local b = button(right, "", 40, 22)
+  b:SetPoint("TOPLEFT", 14, -12 - CH.TY2)
   b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b.t:SetWordWrap(false)
   -- (2.9.57) right-click: make these the spec's preferred weights (a star), or clear that
   b:SetScript("OnClick", function(self, mb)
+    if self.more then CH.openMenu(self, CH.moreGoals(), 200); return end
     if mb == "RightButton" then
       local sp = NS.spec and NS.spec()
       local name = sp and sp.trees and sp.trees[sp.index] and sp.trees[sp.index][1] or "this spec"
@@ -1715,6 +1720,11 @@ for i = 1, 5 do
     NS.refreshAll()
   end)
   b:SetScript("OnEnter", function(self)
+    if self.more then
+      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("More weights")
+      GameTooltip:AddLine("The rest of this spec's weights. Click for the list; right-click one there to make it the spec's preferred weights.", 1, 1, 1, true)
+      GameTooltip:Show(); return
+    end
     local G = GD[self.g]
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(G and G.name or "Avoidance")
@@ -1728,6 +1738,88 @@ for i = 1, 5 do
   goalBtns[i] = b
 end
 NS.__goalBtns = goalBtns
+CH.STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t "
+-- a goal's label on the row: its tab name (shorter, for the long ones), else its short name; the star marks the
+-- spec's preferred weights
+function CH.goalTab(e)
+  local G = GD[e[1]]
+  return (NS.W.preferred() == e[1] and CH.STAR or "") .. ((G and G.tab) or e[2])
+end
+-- how wide a label is at a font size: the game measures it; outside the game (tests) it's estimated
+function CH.labelW(fs, s, size)
+  fs:SetFont(FONT, size, ""); fs:SetText(s)
+  local w = fs.GetStringWidth and fs:GetStringWidth()
+  if type(w) == "number" and w > 0 then return w end
+  local star = s:find("|T", 1, true) and size + 2 or 0
+  return #(s:gsub("|T.-|t ?", "")) * size * 0.55 + star
+end
+-- the goals past the row's last button, as a menu
+function CH.moreGoals()
+  local goal, glist = NS.W.current()
+  local rows = {}
+  for i = CH.GMAX, #glist do
+    local e = glist[i]
+    local G = GD[e[1]]
+    table.insert(rows, {label = CH.goalTab(e), on = e[1] == goal, tip = G and G.desc,
+      fn = function() NS.W.pick(e[1]); NS.refreshAll() end,
+      rfn = function()
+        if NS.W.preferred() == e[1] then NS.W.prefer(nil) else NS.W.prefer(e[1]); NS.W.pick(e[1]) end
+        NS.refreshAll()
+      end})
+  end
+  return rows
+end
+-- lay the row out: each button as wide as its label plus padding, the space left shared out (or all even when every
+-- label fits that, as the row was before); the font steps down
+-- (12, 11, 10) until every label fits, and a label that still doesn't fit is cut short (the tooltip has its full name)
+function CH.layoutGoals(glist, goal)
+  local n = #glist
+  local over = n > CH.GMAX
+  local slots = over and CH.GMAX or n
+  local labs, gs = {}, {}
+  for i = 1, slots do
+    local e = glist[i]
+    if over and i == slots then
+      -- the last button stands for the rest: it shows the picked one when that's among them
+      local pick
+      for j = slots, n do if glist[j][1] == goal then pick = glist[j] end end
+      labs[i] = pick and (CH.goalTab(pick) .. " +") or string.format("+%d more", n - slots + 1)
+      gs[i] = pick and pick[1] or nil
+    else labs[i], gs[i] = CH.goalTab(e), e[1] end
+  end
+  local PAD, room = 12, CH.GROW - (slots - 1) * CH.GGAP
+  local size, ws, sum = 12, {}, 0
+  for _, sz in ipairs({12, 11, 10}) do
+    size, sum = sz, 0
+    for i = 1, slots do ws[i] = CH.labelW(goalBtns[i].t, labs[i], sz) + PAD; sum = sum + ws[i] end
+    if sum <= room then break end
+  end
+  -- even buttons when every label fits one: the old width (five to the row) while there are five or fewer, else an
+  -- even share of the row; otherwise each as wide as its label
+  local widest = 0
+  for i = 1, slots do widest = math.max(widest, ws[i]) end
+  local five = (CH.GROW - 4 * CH.GGAP) / 5
+  local even = (size == 12 and slots <= 5 and widest <= five and five) or (size == 12 and widest <= room / slots and room / slots) or nil
+  local x = 14
+  for i = 1, CH.GMAX do
+    local b = goalBtns[i]
+    if i <= slots then
+      local w = even or (sum <= room and (ws[i] + (room - sum) / slots)) or (ws[i] * room / sum)
+      b.g, b.more = gs[i], over and i == slots
+      b:SetWidth(w)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, -12 - CH.TY2)
+      b.t:SetFont(FONT, size, ""); b.t:SetWidth(w - 6)
+      b:SetLabel(labs[i])
+      b:SetOn(b.g ~= nil and b.g == goal)
+      b:Show()
+      x = x + w + CH.GGAP
+    else b.g, b.more = nil, nil; b:Hide() end
+  end
+  CH.goalFont = size
+end
+NS.__goalLayout = CH.layoutGoals
+NS.__goalRow = function() return CH.GROW end
+NS.__goalFontSize = function() return CH.goalFont or 12 end
 CH.heads = {}
 -- (2.9.71) the Spec header says where its weights come from
 for i, h in ipairs({{"Role(Spec) - Based on WoW Forever Sim", -12 - CH.TYS}, {"Weights", -12 - CH.TY2}, {false, -70 - CH.TY}}) do
@@ -2061,10 +2153,7 @@ local function drawRight()
       b.t:SetTextColor(c[1], c[2], c[3])
     else b:Hide() end
   end
-  for i, b in ipairs(goalBtns) do
-    local e = glist[i]
-    if e then b.g = e[1]; b:SetLabel((NS.W.preferred() == e[1] and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t " or "") .. e[2]); b:SetOn(e[1] == goal); b:Show() else b.g = nil; b:Hide() end
-  end
+  CH.layoutGoals(glist, goal)
   local s = sel and NS.SLOTBYKEY[sel]
   local eq = NS.equippedKeys()
   local view = DB.cfg.charView or "top"

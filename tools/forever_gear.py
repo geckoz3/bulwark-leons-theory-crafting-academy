@@ -77,6 +77,8 @@ def goal_for(cls, name, raw):
     G = {
         "name": "Forever gear" + (f" ({form})" if form else ""),
         "short": "Forever gear" + (f" ({form})" if form else ""),
+        # the Weights row on Character is one line for every goal: a form's set gets a shorter label there
+        **({"tab": f"Forever ({form})"} if form else {}),
         "role": role,
         "keepDef": False,
         "hit": round(raw.get("hit", 0), 4),
