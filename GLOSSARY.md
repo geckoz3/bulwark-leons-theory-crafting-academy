@@ -32,7 +32,7 @@
 | **Sustained (HPS, DPS)** | The same over a 1, 3 or 5 minute fight, keeping to what your mana and regen can pay for. |
 | **Top, Crit top** | A spell's or swing's biggest roll without a crit, and with one (150% spells and heals, 200% melee and ranged). |
 | **Show as** | The stat sheet's role (Auto, Tank, DPS, Healer): picks its three headline tiles. DPS shows melee, ranged or caster (`NS.sheetDpsKind`). Only the roles your class plays show (`NS.canPlay`). |
-| **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`, edits in `DB.weights`. |
+| **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`. Built-in goals are locked (2.9.96, `W.locked`); **your own sets** (Copy, New weights, Import: `DB.goalCopies`, `W.isOwn`) keep their numbers in `DB.weights`. A New weights set is `blank`: its defaults are empty. |
 | **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |
 | **Dungeons page** | Every dungeon and raid with its bosses' loot (`Bulwark_Data.dungeons`), marked BiS, ranked, Plan and Have. |
 | **Best run** | The dungeon (or wing) with the most expected wanted drops per clear. |

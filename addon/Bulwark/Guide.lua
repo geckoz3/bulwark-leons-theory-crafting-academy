@@ -69,13 +69,15 @@ NS.GUIDE = {
     {"New spec", "A blank spec with the gear you wear. Rename, Copy, Clear and Delete sit above the trees."},
     {"Export", "The spec's talents as text."},
   }},
-  {"Stat weights", "The weights behind every goal, and every one is yours to change.", {
-    {"Edit", "Change any weight. Hit and expertise stop counting at the cap (Drop weights at caps)."},
-    {"Share", "Export and import weight strings."},
+  {"Stat weights", "The weights behind every goal. Built-in ones are locked; make your own to change.", {
+    {"Locked weights", "Built-in goals show their weights but don't take edits. Copy one, or make New weights, to change it."},
+    {"New weights", "An empty set of your own, named by you. It ranks like the goal on screen and shows on the Weights row."},
+    {"Edit", "Change any weight in your own sets. Hit and expertise stop counting at the cap (Drop weights at caps)."},
+    {"Share", "Export a weight string, or Import one: on a built-in goal it becomes a new set of yours."},
     {"Relics", "Librams, idols and totems rank by their effect: simmed by WoWSims Forever, healers' from the text."},
-    {"Your copies", "Copy any goal to make your own, listed right after it. Rename or delete your copies."},
+    {"Your copies", "Copy any goal to make your own, listed right after it and marked (yours). Rename or delete them."},
     {"Goal list", "Your spec's goals first, then every class under a heading you click. Your pick is marked."},
-    {"Restore all to defaults", "Puts every weight back and both switches on. It asks twice; your copies stay."},
+    {"Restore all to defaults", "Puts your sets back where they started and both switches on. It asks twice; your sets stay."},
     {"Forever gear", "The community's hand-built level 60 weights, for every spec. Pick it on the Weights row."},
   }},
   {"Gear Hunter", "Where to go next.", {

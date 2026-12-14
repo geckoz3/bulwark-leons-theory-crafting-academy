@@ -303,7 +303,8 @@ add("goals", "Goals switch weights and gear", function()
     local ws = {}
     for k, v in pairs(w) do if type(v) == "number" and v ~= 0 then table.insert(ws, k .. "=" .. v) end end
     table.sort(ws)
-    if #ws == 0 and g ~= "avoid" then table.insert(bad, g .. " has no weights") end
+    -- (2.9.96) a set you made with New weights may still be empty
+    if #ws == 0 and g ~= "avoid" and not (W.isOwn and W.isOwn(g)) then table.insert(bad, g .. " has no weights") end
     weightsSeen[table.concat(ws, ",")] = true
     local keys = {}
     for _, sl in ipairs(slots) do
@@ -349,6 +350,33 @@ add("weightsrow", "Weights row shows every goal of your spec", function()
   if #missing > 0 then table.insert(bad, "not on the row: " .. table.concat(missing, ", ")) end
   if #bad > 0 then return "fail", table.concat(bad, "; ") end
   return "pass", string.format("%d goals on the row%s", #list, more and " (the last button lists the rest)" or "")
+end)
+
+-- (2.9.96) built-in weights are locked; a set of your own takes numbers. Makes one with New weights, tries both, and
+-- deletes it again
+add("ownweights", "Built-in weights locked, your own sets editable", function()
+  local W = need(NS.W, "no weights engine")
+  need(W.locked and W.newGoal and W.deleteGoal, "not in this build")
+  local g = W.current()
+  if g == "avoid" or not (NS.D.goals[g]) then g = "threat" end
+  local bad = {}
+  local base = g
+  if W.isOwn(g) then base = NS.D.goals[g].base or g end
+  local before = W.get(base).st
+  if W.set(base, "st", 12345) ~= false or W.get(base).st ~= before then table.insert(bad, base .. " took an edit") end
+  local seq = NS.DB().cfg.goalSeq
+  local id = W.newGoal(base, "Self-check set")
+  if not id then return "fail", "New weights made nothing from " .. tostring(base) end
+  if next(W.get(id)) ~= nil then table.insert(bad, "a new set isn't empty") end
+  W.set(id, "st", 2)
+  if W.get(id).st ~= 2 then table.insert(bad, "a set of your own didn't take a number") end
+  local listed
+  for _, e in ipairs(W.forSpec(W.specKey())) do if e[1] == id then listed = true end end
+  W.deleteGoal(id)
+  NS.DB().cfg.goalSeq = seq -- your settings come back as they were
+  if NS.D.goals[id] then table.insert(bad, "deleting the set left it behind") end
+  if #bad > 0 then return "fail", table.concat(bad, "; ") end
+  return "pass", "built-in " .. tostring(base) .. " locked; a new set took a number" .. (listed and ", showed for your spec" or "") .. " and was deleted"
 end)
 
 add("classgear", "Picks fit your class", function()

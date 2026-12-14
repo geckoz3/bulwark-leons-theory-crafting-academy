@@ -178,7 +178,7 @@
       "role": "tank",
       "keepDef": true,
       "short": "440 Def",
-      "desc": "Crit immune first: Defense counts 10 a point until 440 (435 vs level 62), then survival (EHP's weights). Yours to edit in Stat weights or replace with an imported string.",
+      "desc": "Crit immune first: Defense counts 10 a point until 440 (435 vs level 62), then survival (EHP's weights). Copy it on Stat weights to change the numbers, or import a string as your own set.",
       "w": {
         "sr": 0.005,
         "ag": 0.196,

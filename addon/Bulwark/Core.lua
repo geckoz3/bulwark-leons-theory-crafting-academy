@@ -623,7 +623,7 @@ NS.equipMap = equipMap
 
 -- ---------------------------------------------------------------- stat weights
 -- A goal's weights are one flat table: points per stat as items carry it (hit, crit, expertise, dodge, parry and block
--- per 1%, the rest per point). Defaults come from tools/goals.json; your edits (DB.weights) replace a goal's table.
+-- per 1%, the rest per point). Defaults come from tools/goals.json; your own sets' weights (DB.weights, 2.9.96: copies, New weights, imports; built-in goals are locked).
 -- Item rankings are worked out here from whichever weights are in force, so an edit re-ranks everything.
 local W = {twoCache = {}}
 -- Weapon DPS is per 1 damage per second of the weapon: "dps" in the main hand (or a two-hander), "odps" for a weapon
@@ -658,6 +658,8 @@ function W.defaults(g)
   if g == "avoid" then return {df = 0.16, dfx = 0.16, dg = 1, pa = 1, bl = 1, ag = 0.05} end
   local G = D.goals and D.goals[g]
   if not G then return {} end
+  -- (2.9.96) a set you made with New weights starts empty: its defaults are nothing
+  if rawget(G, "blank") then return {} end
   local w = copy(G.w or {})
   if (G.hit or 0) ~= 0 then w.hi = (w.hi or 0) + G.hit end
   if (G.hitDW or 0) ~= 0 then w.hi2 = G.hitDW end
@@ -693,7 +695,8 @@ function W.forSpec(specKey)
     if fits and G.spec == "any" and G.role == "tank" and known and not roles.tank then fits = false end
     if fits then
       table.insert(G.spec == "any" and last or out, {k, G.short or G.name})
-      if G.avoidAfter then table.insert(out, {"avoid", "Avoid"}) end
+      -- Fixed (2.9.96): a copy of Prot inherits avoidAfter from it, which put a second Avoid after the copy
+      if G.avoidAfter and not G.userCopy then table.insert(out, {"avoid", "Avoid"}) end
     end
   end
   for _, e in ipairs(last) do table.insert(out, e) end
@@ -730,13 +733,25 @@ function W.current()
   return list[1] and list[1][1] or "custom", list
 end
 function W.pick(g) DB.cfg.goals = DB.cfg.goals or {}; DB.cfg.goals[W.specKey()] = g; DB.cfg.goal = g; DB.cfg.lastSpecKey = W.specKey() end
-function W.edited(g) return g ~= "avoid" and DB.weights[g] ~= nil end
--- your copies of a goal (Stat weights' Copy): DB.goalCopies {id, base, name}. Each is a goal of its own, listed with the
--- spec of the goal it came from, right after it; its weights are yours (DB.weights[id]), its defaults the original's
+-- (2.9.96) built-in weights are locked: only your own sets (copies, New weights, imports) take edits
+function W.isCopy(g) return D.goals[g] and D.goals[g].userCopy and true or false end
+W.isOwn = W.isCopy
+function W.locked(g) return not W.isCopy(g) end
+function W.edited(g) return W.isCopy(g) and DB.weights[g] ~= nil end
+-- your own sets (Stat weights' Copy, New weights and Import): DB.goalCopies {id, base, name, blank}. Each is a goal of
+-- its own, listed with the spec of the goal it came from, right after it; its weights are yours (DB.weights[id]), its
+-- defaults the original's (a copy) or nothing (blank: made with New weights). It ranks the way its original does
+-- (role, hit and armor rules).
 local function addCopy(rec)
   local base = D.goals[rec.base]
   if not base or D.goals[rec.id] then return end
-  D.goals[rec.id] = setmetatable({name = rec.name, short = rec.name, userCopy = true, base = rec.base}, {__index = base})
+  local G = {name = rec.name, short = rec.name, userCopy = true, base = rec.base}
+  if rec.blank then
+    G.blank = true
+    G.desc = "Your own weights, made from nothing with New weights. Items rank the way " .. (base.name or rec.base)
+      .. " ranks them (its role, hit and armor rules); the numbers are all yours."
+  end
+  D.goals[rec.id] = setmetatable(G, {__index = base})
   for i, k in ipairs(W.ORDER) do if k == rec.base then table.insert(W.ORDER, i + 1, rec.id); break end end
   for i, k in ipairs(W.EDITABLE) do if k == rec.base then table.insert(W.EDITABLE, i + 1, rec.id); break end end
 end
@@ -745,20 +760,75 @@ local function dropCopy(id)
   for i = #W.ORDER, 1, -1 do if W.ORDER[i] == id then table.remove(W.ORDER, i) end end
   for i = #W.EDITABLE, 1, -1 do if W.EDITABLE[i] == id then table.remove(W.EDITABLE, i) end end
 end
+local function newRec(base, name, blank)
+  DB.goalCopies = DB.goalCopies or {}
+  DB.cfg.goalSeq = (DB.cfg.goalSeq or 0) + 1
+  local rec = {id = "copy" .. DB.cfg.goalSeq, base = base, name = tostring(name):sub(1, 24), blank = blank or nil}
+  table.insert(DB.goalCopies, rec)
+  addCopy(rec)
+  return rec
+end
+local function sameWeights(a, b)
+  for k, v in pairs(a or {}) do if math.abs((b[k] or 0) - v) > 1e-9 then return false end end
+  for k, v in pairs(b or {}) do if math.abs((a[k] or 0) - v) > 1e-9 then return false end end
+  return true
+end
 function W.loadCopies()
   DB.goalCopies = DB.goalCopies or {}
   for _, rec in ipairs(DB.goalCopies) do addCopy(rec) end
+  -- (2.9.96) built-in weights are locked. Weights you had changed on a built-in goal become your own copy of it
+  -- ("My EHP"), and whatever used that goal (each spec's pick and favourite, custom sims and profiles) moves to the
+  -- copy, so your rankings stay exactly as they were. Runs once per character.
+  W.moved = nil
+  if DB.cfg.weightsLocked then return end
+  DB.cfg.weightsLocked = true
+  local keys = {}
+  for g in pairs(DB.weights) do if type(g) == "string" and not W.isCopy(g) then table.insert(keys, g) end end
+  table.sort(keys)
+  local map, names = {}, {}
+  for _, g in ipairs(keys) do
+    local w = DB.weights[g]
+    DB.weights[g] = nil
+    local G = rawget(D.goals, g) and D.goals[g]
+    if G and type(w) == "table" and not sameWeights(w, W.defaults(g)) then
+      local rec = newRec(g, "My " .. (G.short or G.name or g))
+      DB.weights[rec.id] = w
+      map[g] = rec.id
+      table.insert(names, rec.name)
+    end
+  end
+  if #names == 0 then return end
+  local function move(t, k) if t and map[t[k]] then t[k] = map[t[k]] end end
+  for sk in pairs(DB.cfg.goals or {}) do move(DB.cfg.goals, sk) end
+  for sk in pairs(DB.cfg.goalPref or {}) do move(DB.cfg.goalPref, sk) end
+  move(DB.cfg, "goal")
+  for _, r in pairs(DB.sims or {}) do if type(r) == "table" then move(r, "goal") end end
+  W.moved = names
+  say("built-in weights are locked now. Your changed weights moved to your own copies, so nothing ranks differently: "
+    .. table.concat(names, ", ") .. ". Edit them on the Stat weights page.")
 end
-function W.isCopy(g) return D.goals[g] and D.goals[g].userCopy and true or false end
 function W.copyGoal(g, name)
   if g == "avoid" or not D.goals[g] then return nil end
-  DB.goalCopies = DB.goalCopies or {}
-  DB.cfg.goalSeq = (DB.cfg.goalSeq or 0) + 1
-  local base = D.goals[g].userCopy and D.goals[g].base or g
-  local rec = {id = "copy" .. DB.cfg.goalSeq, base = base, name = (name or ((D.goals[g].short or D.goals[g].name) .. " copy")):sub(1, 24)}
-  table.insert(DB.goalCopies, rec)
-  addCopy(rec)
+  local G = D.goals[g]
+  local base = G.userCopy and G.base or g
+  local rec = newRec(base, name or ((G.short or G.name) .. " copy"), rawget(G, "blank"))
   DB.weights[rec.id] = W.edited(g) and copy(W.get(g)) or nil
+  if NS.refreshAll then NS.refreshAll() end
+  return rec.id
+end
+-- (2.9.96) New weights: your own set from nothing, every weight empty. It ranks like the goal it's made from (g: the
+-- goal on screen; a copy's original) and is listed with that goal's spec
+function W.newGoal(g, name)
+  if g == "avoid" or not D.goals[g] then g = W.current() end
+  if g == "avoid" or not D.goals[g] then return nil end
+  local G = D.goals[g]
+  local base = G.userCopy and G.base or g
+  local n = 0
+  for _, r in ipairs(DB.goalCopies or {}) do if r.blank then n = n + 1 end end
+  name = (name or ""):gsub("^%s+", ""):gsub("%s+$", ""):gsub("[|\n:]", "")
+  if name == "" then name = "My weights" .. (n > 0 and (" " .. (n + 1)) or "") end
+  local rec = newRec(base, name, true)
+  DB.weights[rec.id] = nil
   if NS.refreshAll then NS.refreshAll() end
   return rec.id
 end
@@ -785,21 +855,24 @@ function W.deleteGoal(g)
   if NS.refreshAll then NS.refreshAll() end
   return true
 end
-function W.get(g) return (g ~= "avoid" and DB.weights[g]) or W.defaults(g) end
+function W.get(g) return (W.isCopy(g) and DB.weights[g]) or W.defaults(g) end
 function W.caps() return DB.cfg.caps ~= false end
 local wcache = {}
 local function changed(g) if g then wcache[g] = nil; W.twoCache[g] = nil else wcache = {}; W.twoCache = {} end; if NS.refreshAll then NS.refreshAll() end end
+-- built-in goals are locked (2.9.96): these change your own sets only, and return false for a built-in one
 function W.set(g, k, v)
+  if W.locked(g) then return false end
   local c = DB.weights[g] or W.defaults(g)
   c[k] = (v and v ~= 0) and v or nil
   DB.weights[g] = c
   changed(g)
+  return true
 end
-function W.setAll(g, w) DB.weights[g] = w; changed(g) end
-function W.reset(g) DB.weights[g] = nil; changed(g) end
--- Restore all to defaults (Stat weights): every goal's weights back to default, your copies included (they take the
--- defaults of the goal they came from), and Drop weights at caps and Custom's best armor only back on. Your copies
--- stay. Returns how many goals had weights of their own.
+function W.setAll(g, w) if W.locked(g) then return false end; DB.weights[g] = w; changed(g); return true end
+function W.reset(g) if W.locked(g) then return false end; DB.weights[g] = nil; changed(g); return true end
+-- Restore all to defaults (Stat weights): your sets back to where they started (a copy to the weights of the goal it
+-- came from, a New weights set to empty), and Drop weights at caps and Custom's best armor only back on. Your sets
+-- stay. Built-in goals are locked, so they're always at their defaults. Returns how many sets had weights of their own.
 function W.resetAll()
   local n = 0
   for g in pairs(DB.weights) do n = n + 1; DB.weights[g] = nil end
@@ -1133,15 +1206,24 @@ function W.parse(str)
   end
   return nil, "that isn't a Leon's Academy or Pawn weights string"
 end
+-- (2.9.96) importing into a built-in goal (locked) makes your own copy of it with the string's weights, named after the
+-- string; importing into one of your own sets replaces its weights. Returns ok, message and the goal it went into.
 function W.import(g, str)
   local w, name, skipped = W.parse(str)
   if not w then return false, name end
+  if g == "avoid" or not D.goals[g] then return false, "pick a goal to import into" end
   -- a string without past-cap values (Pawn has none): tank goals keep half the expertise weight from 6.5% to 14%
   if w.ex and w.ex2 == nil and D.goals[g] and D.goals[g].role == "tank" then w.ex2 = w.ex / 2 end
+  local made
+  if W.locked(g) then
+    local nm = (name or ""):gsub("[|\n:]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    g = W.copyGoal(g, nm ~= "" and nm or ((D.goals[g].short or D.goals[g].name) .. " import"))
+    made = true
+  end
   W.setAll(g, w)
-  local msg = string.format("%s weights now from %s", D.goals[g] and D.goals[g].name or g, (name and name ~= "") and ('"' .. name .. '"') or "your string")
+  local msg = string.format(made and "imported %s as your own set, from %s" or "%s weights now from %s", D.goals[g] and D.goals[g].name or g, (name and name ~= "") and ('"' .. name .. '"') or "your string")
   if skipped and #skipped > 0 then msg = msg .. " (skipped: " .. table.concat(skipped, ", ") .. ")" end
-  return true, msg
+  return true, msg, g
 end
 
 -- ---------------------------------------------------------------- shared with UI.lua
