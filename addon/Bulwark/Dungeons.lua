@@ -470,228 +470,434 @@ function NS.makeHunterPage(K, P, W0, H0)
   return P
 end
 
+-- (2.9.99) the Dungeons page is the reference: every dungeon and raid by level band (levels, zone, what you still
+-- need from it, the map), and one dungeon at a time: its bosses, numbered, with level and rank, and each boss's loot
+-- with drop chances. What's worth farming is on Gear Hunter. Levels and zones: tools/dungeon_info.json (Data.lua
+-- dinfo); boss levels and ranks: QuestieDB's NPC data.
+local BANDS = {{10, 19}, {20, 29}, {30, 39}, {40, 49}, {50, 60}}
+-- the world map's zone ids, for when the game can't find a zone by name
+local MAPID = {["Orgrimmar"] = 1454, ["The Barrens"] = 1413, ["Westfall"] = 1436, ["Silverpine Forest"] = 1421,
+  ["Stormwind City"] = 1453, ["Dun Morogh"] = 1426, ["Tirisfal Glades"] = 1420, ["Badlands"] = 1418, ["Tanaris"] = 1446,
+  ["Desolace"] = 1443, ["Swamp of Sorrows"] = 1435, ["Burning Steppes"] = 1428, ["Feralas"] = 1444,
+  ["Eastern Plaguelands"] = 1423, ["Western Plaguelands"] = 1422, ["Wetlands"] = 1437, ["Alterac Mountains"] = 1416,
+  ["Stranglethorn Vale"] = 1434, ["Dustwallow Marsh"] = 1445, ["Azshara"] = 1447, ["Un'Goro Crater"] = 1449,
+  ["Ashenvale"] = 1440, ["Winterspring"] = 1452}
+local DL = {}
+NS.dlist = DL
+-- a dungeon's info: levels, zone, entrance, new in WoW: Forever, boss levels and ranks
+function DL.info(name) return (NS.D.dinfo or {})[name] or {} end
+-- "Levels 58-60", "Level 60"
+function DL.levels(i)
+  if not i.lo then return "" end
+  return i.lo == i.hi and ("Level " .. i.lo) or ("Levels " .. i.lo .. "-" .. i.hi)
+end
+-- the band a dungeon sits in: "Levels 10-19" ... "Levels 50-60", "Raids"
+function DL.band(d)
+  if d.raid then return "Raids", 99 end
+  local lo = DL.info(d.n).lo or 60
+  for i, b in ipairs(BANDS) do if lo >= b[1] and lo <= b[2] then return "Levels " .. b[1] .. "-" .. b[2], i end end
+  return "Levels 50-60", #BANDS
+end
+-- a boss's line: "Level 61  ·  Elite", or the rank alone
+function DL.bossLine(dn, bn)
+  local b = (DL.info(dn).b or {})
+  local parts = {}
+  for part in (bn .. " / "):gmatch("(.-) / ") do
+    local e = b[part]
+    if e and e.l then
+      local lv = type(e.l) == "table" and (e.l[1] .. "-" .. e.l[2]) or tostring(e.l)
+      if e.l == 63 or (type(e.l) ~= "table" and e.l > 62) then lv = "??" end
+      table.insert(parts, "Level " .. lv .. (e.r == "rare" and "  ·  |cffc0c0ffRare|r" or (e.r == "boss" and "  ·  Boss" or (e.r == "elite" and "  ·  Elite" or ""))))
+      break
+    end
+  end
+  return parts[1] or ""
+end
+-- is this loot entry a boss (numbered) or other drops (trash, a kind of mob, a chest)?
+function DL.isBoss(dn, bn)
+  if bn == "Trash" or bn == "Multiple NPCs" or bn == "Boss not confirmed" then return false end
+  for _, w in ipairs({"Chest", "Coffer", "Heirlooms", "Tribute", "Plunder", "Minibosses"}) do
+    if bn:find(w, 1, true) and bn ~= "Plunder" then return false end
+  end
+  local i = DL.info(dn)
+  if i.out then return false end
+  local e = (i.b or {})[bn]
+  return not (e and e.m)
+end
+-- every dungeon in list order: by band, then level, then name; search matches name, zone, entrance or a boss
+function DL.list(q)
+  q = q and q:lower():gsub("^%s+", ""):gsub("%s+$", "") or ""
+  local out = {}
+  for _, d in ipairs(NS.D.dungeons or {}) do
+    local i = DL.info(d.n)
+    local hit = q == "" or d.n:lower():find(q, 1, true) or (i.z or ""):lower():find(q, 1, true) or (i.w or ""):lower():find(q, 1, true)
+    if not hit then for _, b in ipairs(d.b) do if b.n:lower():find(q, 1, true) then hit = true break end end end
+    if hit then table.insert(out, d) end
+  end
+  table.sort(out, function(a, b)
+    local _, ba = DL.band(a); local _, bb = DL.band(b)
+    if ba ~= bb then return ba < bb end
+    local ia, ib = DL.info(a.n), DL.info(b.n)
+    if (ia.lo or 0) ~= (ib.lo or 0) then return (ia.lo or 0) < (ib.lo or 0) end
+    return a.n < b.n
+  end)
+  return out
+end
+-- opens the world map on the dungeon's zone; false when the game has no map for it
+function DL.openMap(name)
+  local z = DL.info(name).z
+  if not z then return false end
+  local id
+  if C_Map and C_Map.GetMapChildrenInfo then
+    local ok, kids = pcall(C_Map.GetMapChildrenInfo, 947, (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3, true)
+    if ok and type(kids) == "table" then for _, m in ipairs(kids) do if m.name == z then id = m.mapID break end end end
+  end
+  id = id or MAPID[z]
+  if not id then return false end
+  if OpenWorldMap then OpenWorldMap(id)
+  elseif WorldMapFrame then
+    if ShowUIPanel then ShowUIPanel(WorldMapFrame) else WorldMapFrame:Show() end
+    if WorldMapFrame.SetMapID then WorldMapFrame:SetMapID(id) end
+  else return false end
+  return true
+end
+-- an item that beats what you wear for your goal (the upgrade arrow in bags)
+local function upgrade(x)
+  if not (NS.extras and NS.extras.markFor) or #x.keys > 1 then return false end
+  local ok, m = pcall(NS.extras.markFor, "item:" .. x.it.id)
+  return ok and m == "up"
+end
+
 function NS.makeDungeonsPage(K, P, W0, H0)
   local C, text, card, label, button, tex, border = K.C, K.text, K.card, K.label, K.button, K.tex, K.border
   local PINK = K.PINK
-  local D = NS.D
-  local LIST = D.dungeons or {}
-  local LW = 214
-  local RX = LW + 12
-  local RW = W0 - RX
+  local S = {}            -- the page's state: mode ("list" or "view"), sel (dungeon), boss, q (search)
+  P.state = S
+  local LV = CreateFrame("Frame", nil, P); LV:SetAllPoints()
+  local VV = CreateFrame("Frame", nil, P); VV:SetAllPoints()
 
-  -- left: every dungeon, then the raids
-  local left = card(P, LW, H0, C.card)
-  left:SetPoint("TOPLEFT")
-  local dl = K.scroller(left, LW - 8, H0 - 12)
-  dl:SetPoint("TOPLEFT", 4, -6)
-  local navs, heads = {}, {}
-  local sel
-  local page = {}
+  -- ---------------- the list
+  local box = CreateFrame("EditBox", nil, LV)
+  box:SetSize(300, 26); box:SetPoint("TOPLEFT", 0, 0)
+  box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(8, 6, 0, 0)
+  box:SetTextColor(C.text[1], C.text[2], C.text[3])
+  local bbg = tex(box, "BACKGROUND", C.card2 or C.card); bbg:SetAllPoints(); border(box, C.line, 0.4)
+  local hint = text(box, 11, C.mute); hint:SetPoint("LEFT", 8, 0); hint:SetText("Search name, zone or boss")
+  box:SetScript("OnTextChanged", function(self) S.q = self:GetText(); hint:SetShown(S.q == ""); P:Refresh() end)
+  box:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+  box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  P.box = box
+  local count = text(LV, 11, C.mute); count:SetPoint("LEFT", box, "RIGHT", 12, 0)
+  local gh = button(LV, "What to farm: Gear Hunter", 190, 24)
+  gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", 0, -1)
+  gh:SetScript("OnClick", function() if NS.ui then NS.ui.open("runs") end end)
+  -- columns
+  local COL = {{"DUNGEON", 12}, {"LEVELS", 330}, {"ZONE", 420}, {"TO GET", 640}, {"", 0}}
+  local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -34)
+  for _, c in ipairs(COL) do if c[1] ~= "" then local t = text(hdr, 10, C.mute); t:SetPoint("LEFT", c[2], 0); t:SetText(c[1]) end end
+  local ls = K.scroller(LV, W0, H0 - 56)
+  ls:SetPoint("TOPLEFT", 0, -54)
+  local bandPool, rowPool = {}, {}
+  local function bandHead(i)
+    local h = bandPool[i]
+    if h then h:Show() return h end
+    h = CreateFrame("Frame", nil, ls.child); h:SetSize(W0 - 10, 26)
+    h.bg = tex(h, "BACKGROUND", C.card2); h.bg:SetAllPoints(); border(h, C.line, 0.2)
+    h.t = text(h, 13, C.gold); h.t:SetPoint("LEFT", 12, 0)
+    bandPool[i] = h
+    return h
+  end
+  local function row(i)
+    local r = rowPool[i]
+    if r then r:Show() return r end
+    r = CreateFrame("Button", nil, ls.child); r:SetSize(W0 - 10, 26)
+    local hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+    r.n = text(r, 13, C.text); r.n:SetPoint("LEFT", 12, 0); r.n:SetWidth(310); r.n:SetWordWrap(false)
+    r.l = text(r, 12, C.text); r.l:SetPoint("LEFT", 330, 0)
+    r.z = text(r, 11, C.mute); r.z:SetPoint("LEFT", 420, 0); r.z:SetWidth(210); r.z:SetWordWrap(false)
+    r.g = text(r, 11, C.gold); r.g:SetPoint("LEFT", 640, 0); r.g:SetWidth(100); r.g:SetWordWrap(false)
+    r.map = button(r, "Map", 44, 20); r.map.t:SetFont(K.FONT, 10, ""); r.map:SetPoint("RIGHT", -8, 0)
+    r.map:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Open the world map on " .. (self.z or "its zone")); GameTooltip:Show() end)
+    r.map:SetScript("OnLeave", K.hideTip)
+    r:SetScript("OnClick", function(self) P.select(self.d.n) end)
+    r:SetScript("OnEnter", function(self)
+      if not self.tip then return end
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(self.d.n); GameTooltip:AddLine(self.tip, 1, 1, 1, true); GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", K.hideTip)
+    rowPool[i] = r
+    return r
+  end
+  local lempty = text(ls.child, 12, C.mute); lempty:SetPoint("TOPLEFT", 12, -12)
 
-  local y = 0
-  local lastRaid
-  for i, d in ipairs(LIST) do
-    if i == 1 or (d.raid and not lastRaid) then
-      local l = label(dl.child, d.raid and "Raids" or "Dungeons")
-      l:SetPoint("TOPLEFT", 12, -y - 8)
-      heads[#heads + 1] = l
+  -- how many items each place holds that Gear Hunter would hunt
+  local function needs()
+    local out = {}
+    local ok, groups = pcall(function() return NS.hunt and (NS.hunt.groups(NS.DB().cfg.huntPicks ~= false)) or {} end)
+    for _, g in ipairs(ok and groups or {}) do out[g.n] = g end
+    return out
+  end
+
+  local function drawList()
+    local list = DL.list(S.q)
+    P.shown = list
+    local need = needs()
+    count:SetText(#list .. " of " .. #(NS.D.dungeons or {}))
+    local y, nb, nr, band = 0, 0, 0, nil
+    local per = {}
+    for _, d in ipairs(list) do local b = DL.band(d); per[b] = (per[b] or 0) + 1 end
+    for _, d in ipairs(list) do
+      local b = DL.band(d)
+      if b ~= band then
+        band = b; nb = nb + 1
+        local h = bandHead(nb)
+        h:ClearAllPoints(); h:SetPoint("TOPLEFT", 0, -y)
+        h.t:SetText(b .. GREY .. "   " .. per[b] .. "|r")
+        y = y + 28
+      end
+      nr = nr + 1
+      local r = row(nr)
+      r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+      r.d = d
+      local i = DL.info(d.n)
+      local tags = ""
+      if i.new then tags = tags .. "  " .. PINK .. "NEW|r" end
+      if i.out then tags = tags .. "  " .. GREY .. "zone|r"
+      elseif i.whole then tags = tags .. "  " .. GREY .. "rares and trash|r" end
+      r.n:SetText(d.n .. tags)
+      r.l:SetText(i.lo and (i.lo == i.hi and tostring(i.lo) or (i.lo .. "-" .. i.hi)) or "")
+      r.z:SetText((i.z or "") .. (i.w and (GREY .. "  ·  " .. i.w .. "|r") or ""))
+      local g = need[d.n]
+      r.g:SetText(g and g.need > 0 and (g.need .. (g.high > 0 and (GREEN .. "  " .. g.high .. " high|r") or "")) or "")
+      r.tip = (i.note and (i.note .. ". ") or "") .. (g and g.need > 0 and string.format("%d item%s Gear Hunter would hunt here.", g.need, g.need == 1 and "" or "s") or "")
+      if r.tip == "" then r.tip = nil end
+      r.map.z = i.z
+      r.map:SetShown(i.z ~= nil)
+      r.map:SetScript("OnClick", function() DL.openMap(d.n) end)
       y = y + 26
     end
-    lastRaid = d.raid
-    local b = CreateFrame("Button", nil, dl.child)
-    b:SetSize(LW - 18, 24)
-    b:SetPoint("TOPLEFT", 0, -y)
+    for k = nb + 1, #bandPool do bandPool[k]:Hide() end
+    for k = nr + 1, #rowPool do rowPool[k]:Hide() end
+    lempty:SetText(#list == 0 and ("Nothing matches \"" .. (S.q or "") .. "\".") or "")
+    ls:SetContentHeight(math.max(y, 40))
+  end
+
+  -- ---------------- one dungeon
+  local head = card(VV, W0, 62, C.card2)
+  head:SetPoint("TOPLEFT")
+  local back = button(head, "< Dungeons", 92, 22); back.t:SetFont(K.FONT, 10, ""); back:SetPoint("TOPLEFT", 10, -8)
+  back:SetScript("OnClick", function() S.mode = "list"; NS.DB().cfg.dgView = nil; P:Refresh() end)
+  local prev = button(head, "<", 24, 22); prev:SetPoint("LEFT", back, "RIGHT", 6, 0)
+  local nxt = button(head, ">", 24, 22); nxt:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+  local hn = text(head, 20, C.gold, "", K.TITLEFONT); hn:SetPoint("LEFT", nxt, "RIGHT", 14, 0)
+  local hi = text(head, 11, C.mute); hi:SetPoint("TOPLEFT", 12, -38); hi:SetWidth(W0 - 340); hi:SetWordWrap(false)
+  local fMine = button(head, "Usable by me", 96, 20); fMine.t:SetFont(K.FONT, 10, ""); fMine:SetPoint("TOPRIGHT", -12, -8)
+  local vmap = button(head, "Map", 50, 20); vmap.t:SetFont(K.FONT, 10, ""); vmap:SetPoint("RIGHT", fMine, "LEFT", -6, 0)
+  local vgh = button(head, "Gear Hunter", 86, 20); vgh.t:SetFont(K.FONT, 10, ""); vgh:SetPoint("TOPRIGHT", fMine, "BOTTOMRIGHT", 0, -4)
+  vgh:SetScript("OnClick", function() if NS.ui then NS.ui.open("runs") end end)
+  fMine:SetScript("OnClick", function() local c = NS.DB().cfg; c.dgAll = not c.dgAll or nil; P:Refresh() end)
+  fMine:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Usable by me"); GameTooltip:AddLine("Only items your class can wear and wield. Off: every class's, the rest greyed.", 1, 1, 1, true); GameTooltip:Show() end)
+  fMine:SetScript("OnLeave", K.hideTip)
+  local function step(dir)
+    local list = DL.list(S.q)
+    for k, d in ipairs(list) do
+      if d.n == S.sel then local o = list[(k - 1 + dir) % #list + 1]; if o then P.select(o.n) end return end
+    end
+  end
+  prev:SetScript("OnClick", function() step(-1) end)
+  nxt:SetScript("OnClick", function() step(1) end)
+
+  local BW = 268
+  local bl = card(VV, BW, H0 - 70, C.card)
+  bl:SetPoint("TOPLEFT", 0, -70)
+  local bs = K.scroller(bl, BW - 8, H0 - 82); bs:SetPoint("TOPLEFT", 4, -6)
+  local RX = BW + 12
+  local RW = W0 - RX
+  local ph = CreateFrame("Frame", nil, VV); ph:SetSize(RW, 52); ph:SetPoint("TOPLEFT", RX, -70)
+  local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 4, -2)
+  local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 4, -28); pi:SetWidth(RW - 8); pi:SetWordWrap(false)
+  local il = K.scroller(VV, RW, H0 - 126); il:SetPoint("TOPLEFT", RX, -124)
+  local bPool, sPool, iPool = {}, {}, {}
+  local function bossBtn(i)
+    local b = bPool[i]
+    if b then b:Show() return b end
+    b = CreateFrame("Button", nil, bs.child); b:SetSize(BW - 18, 34)
     b.sel = tex(b, "BACKGROUND", C.line, 0.14); b.sel:SetAllPoints(); b.sel:Hide()
     local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
-    b.t = text(b, 12, C.text); b.t:SetPoint("LEFT", 12, 0); b.t:SetWidth(LW - 70); b.t:SetText(d.n)
-    b.c = text(b, 11, C.gold); b.c:SetPoint("RIGHT", -8, 0); b.c:SetJustifyH("RIGHT")
-    b.d = d
-    b:SetScript("OnClick", function() sel = d.n; NS.DB().cfg.dungeon = d.n; P:Refresh() end)
-    b:SetScript("OnEnter", function(self)
-      if not self.tip then return end
-      GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(d.n); GameTooltip:AddLine(self.tip, 1, 1, 1, true); GameTooltip:Show()
-    end)
-    b:SetScript("OnLeave", K.hideTip)
-    navs[#navs + 1] = b
-    y = y + 26
+    b.num = text(b, 12, C.mute); b.num:SetPoint("LEFT", 8, 6); b.num:SetWidth(20)
+    b.n = text(b, 12, C.text); b.n:SetPoint("LEFT", 30, 6); b.n:SetWidth(BW - 60); b.n:SetWordWrap(false)
+    b.sub = text(b, 10, C.mute); b.sub:SetPoint("LEFT", 30, -8); b.sub:SetWidth(BW - 60); b.sub:SetWordWrap(false)
+    b:SetScript("OnClick", function(self) S.boss = self.bn; NS.DB().cfg.dgBoss = self.bn; P:Refresh() end)
+    bPool[i] = b
+    return b
   end
-  dl:SetContentHeight(y + 6)
-
-  -- right: the dungeon's name and counts, two filters, then each boss and its loot
-  local head = card(P, RW, 62, C.card2)
-  head:SetPoint("TOPLEFT", RX, 0)
-  local hn = text(head, 22, C.gold, "", K.TITLEFONT)
-  hn:SetPoint("TOPLEFT", 14, -9)
-  local hi = text(head, 11, C.mute)
-  hi:SetPoint("TOPLEFT", 14, -40)
-  hi:SetWidth(RW - 220)
-  local fMine = button(head, "Usable by me", 96, 20)
-  fMine.t:SetFont(K.FONT, 10, "")
-  fMine:SetPoint("TOPRIGHT", -12, -10)
-  local fPick = button(head, "Goal picks", 96, 20)
-  fPick.t:SetFont(K.FONT, 10, "")
-  fPick:SetPoint("TOPRIGHT", fMine, "BOTTOMRIGHT", 0, -2)
-  fMine:SetScript("OnClick", function() local c = NS.DB().cfg; c.dgAll = not c.dgAll or nil; P:Refresh() end)
-  fPick:SetScript("OnClick", function() local c = NS.DB().cfg; c.dgPicks = not c.dgPicks or nil; P:Refresh() end)
-  for _, f in ipairs({{fMine, "Usable by me", "Only items your class can wear and wield. Off: every class's, the rest greyed."},
-      {fPick, "Goal picks", "Only your goal's picks: BiS, its top 15, and what's in your plan."}}) do
-    f[1]:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(f[2]); GameTooltip:AddLine(f[3], 1, 1, 1, true); GameTooltip:Show() end)
-    f[1]:SetScript("OnLeave", K.hideTip)
-  end
-
-  local list = K.scroller(P, RW, H0 - 70)
-  list:SetPoint("TOPLEFT", RX, -70)
-  local bPool, iPool = {}, {}
-  local function bossRow(i)
-    local r = bPool[i]
-    if r then r:Show() return r end
-    r = CreateFrame("Frame", nil, list.child)
-    r:SetSize(RW - 10, 26)
-    r.bg = tex(r, "BACKGROUND", C.card2); r.bg:SetAllPoints()
-    border(r, C.line, 0.2)
-    r.n = text(r, 13, C.text); r.n:SetPoint("LEFT", 12, 0)
-    r.info = text(r, 10, C.mute); r.info:SetPoint("RIGHT", -12, 0); r.info:SetJustifyH("RIGHT")
-    bPool[i] = r
-    return r
+  local function sect(i)
+    local t = sPool[i]
+    if t then t:Show() return t end
+    t = label(bs.child, ""); sPool[i] = t
+    return t
   end
   local function itemRow(i)
     local r = iPool[i]
     if r then r:Show() return r end
-    r = CreateFrame("Frame", nil, list.child)
-    r:SetSize(RW - 10, 24)
-    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 12, 0)
+    r = CreateFrame("Frame", nil, il.child); r:SetSize(RW - 10, 26)
+    r.icon = K.itemIcon(r, 22); r.icon:SetPoint("LEFT", 6, 0)
     r.icon:EnableMouse(true)
     r.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
     r.icon:SetScript("OnLeave", K.hideTip)
-    r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0); r.n:SetWidth(216)
-    r.k = text(r, 11, C.mute); r.k:SetPoint("LEFT", 262, 0); r.k:SetWidth(118)
-    r.m = text(r, 11, C.text); r.m:SetPoint("LEFT", 384, 0); r.m:SetWidth(RW - 10 - 384 - 100)
-    r.p = text(r, 11, C.mute); r.p:SetPoint("RIGHT", -54, 0); r.p:SetJustifyH("RIGHT")
-    r.farm = button(r, "Hunt", 38, 18)
-    r.farm.t:SetFont(K.FONT, 10, "")
-    r.farm:SetPoint("RIGHT", -8, 0)
+    r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0); r.n:SetWidth(186); r.n:SetWordWrap(false)
+    r.k = text(r, 11, C.mute); r.k:SetPoint("LEFT", 224, 0); r.k:SetWidth(98); r.k:SetWordWrap(false)
+    r.m = text(r, 11, C.text); r.m:SetPoint("LEFT", 326, 0); r.m:SetWidth(RW - 10 - 326 - 124); r.m:SetWordWrap(false)
+    r.p = text(r, 11, C.text); r.p:SetPoint("RIGHT", -54, 0); r.p:SetJustifyH("RIGHT")
+    r.farm = button(r, "Hunt", 38, 18); r.farm.t:SetFont(K.FONT, 10, ""); r.farm:SetPoint("RIGHT", -8, 0)
     iPool[i] = r
     return r
   end
-  local empty = text(list.child, 12, C.mute)
-  empty:SetPoint("TOPLEFT", 12, -12)
-  empty:SetWidth(RW - 40)
-  empty:SetWordWrap(true)
-
+  local vempty = text(il.child, 12, C.mute); vempty:SetPoint("TOPLEFT", 8, -12); vempty:SetWidth(RW - 30); vempty:SetWordWrap(true)
   local function pct(p)
-    if not p or p < 0 then return "" end
+    if not p or p < 0 then return GREY .. "unknown|r" end
     if p == 0 then return "under 0.1%" end
     return NS.f1(p):gsub("%.0$", "") .. "%"
   end
-  -- what a dungeon holds for you: items, picks you still need, BiS and plan items
-  local function tally(d, cx, all)
-    local t = {items = 0, need = 0, bis = 0, plan = 0, have = 0}
-    local seen = {}
-    for _, b in ipairs(d.b) do
-      for _, e in ipairs(b.i) do
-        if not seen[e[1]] then
-          seen[e[1]] = true
-          local x = NS.dungeonItem(e[1], cx)
-          if x and (all or x.use) then
-            t.items = t.items + 1
-            if x.use and x.pick and not x.have then t.need = t.need + 1 end
-            if x.bis then t.bis = t.bis + 1 end
-            if x.plan then t.plan = t.plan + 1 end
-            if x.have then t.have = t.have + 1 end
-          end
-        end
-      end
-    end
-    return t
+  -- light marks: Have, Plan, the upgrade arrow, Hunted
+  local function marks(x)
+    if not x.use then return GREY .. "not for your class|r" end
+    local m = {}
+    if x.have then table.insert(m, GREEN .. "Have|r") end
+    if x.plan then table.insert(m, PINK .. "Plan|r") end
+    if not x.have and upgrade(x) then table.insert(m, GREEN .. "^ upgrade|r") end
+    return table.concat(m, GREY .. "  ·  |r")
   end
 
-  -- the dungeon you're in, if the page doesn't have one picked yet
+  local function drawView()
+    local DB = NS.DB()
+    local all = DB.cfg.dgAll
+    fMine:SetOn(not all)
+    local cur
+    for _, d in ipairs(NS.D.dungeons or {}) do if d.n == S.sel then cur = d end end
+    if not cur then S.mode = "list"; return drawList() end
+    local i = DL.info(cur.n)
+    hn:SetText(cur.n .. (i.new and ("  " .. PINK .. "NEW|r") or ""))
+    local bits = {}
+    if i.lo then table.insert(bits, DL.levels(i)) end
+    if i.z then table.insert(bits, i.z .. (i.w and (" (" .. i.w .. ")") or "")) end
+    if cur.raid then table.insert(bits, "Raid") end
+    if i.note then table.insert(bits, i.note) end
+    hi:SetText(table.concat(bits, "  ·  "))
+    vmap:SetShown(i.z ~= nil)
+    vmap:SetScript("OnClick", function() DL.openMap(cur.n) end)
+    -- the boss list: bosses numbered, then other drops
+    local cx = context()
+    local loot = NS.dungeonLoot(cur, cx, true)
+    local byBoss = {}
+    for _, g in ipairs(loot) do byBoss[g.boss.n] = g end
+    local bosses, other = {}, {}
+    for _, b in ipairs(cur.b) do table.insert(DL.isBoss(cur.n, b.n) and bosses or other, b) end
+    local found = false
+    for _, b in ipairs(cur.b) do if b.n == S.boss then found = true end end
+    if not found then S.boss = (bosses[1] or other[1] or {}).n end
+    local y, nb, ns = 0, 0, 0
+    local function add(b, num)
+      nb = nb + 1
+      local w = bossBtn(nb)
+      w:ClearAllPoints(); w:SetPoint("TOPLEFT", 0, -y)
+      w.bn = b.n
+      local on = b.n == S.boss
+      w.sel:SetShown(on)
+      local c = on and C.gold or C.text
+      w.n:SetTextColor(c[1], c[2], c[3])
+      w.num:SetText(num and tostring(num) or "")
+      w.n:SetText(b.n)
+      local line = DL.bossLine(cur.n, b.n)
+      local nItems = #b.i
+      w.sub:SetText((line ~= "" and (line .. "  ·  ") or "") .. nItems .. " item" .. (nItems == 1 and "" or "s"))
+      y = y + 36
+    end
+    local function head2(s)
+      ns = ns + 1
+      local t = sect(ns)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 8, -y - 6); t:SetText(string.upper(s))
+      y = y + 24
+    end
+    if #bosses > 0 then head2(i.out and "Elites and rares" or ("Bosses  ·  " .. #bosses)) end
+    for k, b in ipairs(bosses) do add(b, k) end
+    if #other > 0 then head2(i.out and "Elites and rares" or "Other drops") end
+    for _, b in ipairs(other) do add(b) end
+    for k = nb + 1, #bPool do bPool[k]:Hide() end
+    for k = ns + 1, #sPool do sPool[k]:Hide() end
+    bs:SetContentHeight(y + 6)
+    -- the boss's loot
+    local sb
+    for _, b in ipairs(cur.b) do if b.n == S.boss then sb = b end end
+    local g = sb and byBoss[sb.n]
+    local num
+    for k, b in ipairs(bosses) do if b == sb then num = k end end
+    pn:SetText(sb and sb.n or "")
+    local pb = {}
+    local line = sb and DL.bossLine(cur.n, sb.n) or ""
+    if line ~= "" then table.insert(pb, line) end
+    if num then table.insert(pb, "Boss " .. num .. " of " .. #bosses) end
+    if sb and sb.k then table.insert(pb, "drop chances from " .. K.num(sb.k) .. " kills") end
+    pi:SetText(table.concat(pb, "  ·  "))
+    local yy, ni = 0, 0
+    for _, x in ipairs(g and g.rows or {}) do
+      if all or x.use then
+        ni = ni + 1
+        local r = itemRow(ni)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -yy)
+        local it = x.it
+        r.icon:SetItem(K.iconOf(it.id), it.q); r.icon.id = it.id
+        r.n:SetText((x.use and K.qhex(it.q) or GREY) .. (x.base and (x.base .. GREY .. "  random bonus|r") or it.n) .. "|r")
+        r.k:SetText(NS.itemKind(it))
+        r.m:SetText(marks(x))
+        r.p:SetText(pct(x.p))
+        r.farm:SetOn(x.star)
+        r.farm:SetShown(x.use)
+        local key = x.key
+        r.farm:SetScript("OnClick", function()
+          local stars = NS.DB().stars
+          if x.star then for _, k in ipairs(x.keys) do stars[k] = nil end else stars[key] = true end
+          NS.refreshAll()
+        end)
+        yy = yy + 26
+      end
+    end
+    for k = ni + 1, #iPool do iPool[k]:Hide() end
+    if ni == 0 then
+      vempty:SetText(g and "Nothing here your class can use. Turn off Usable by me to see all of it." or "No loot recorded for this one.")
+      vempty:Show(); yy = 40
+    else vempty:Hide() end
+    il:SetContentHeight(yy)
+  end
+
+  -- the dungeon you're in, if you open the page inside one
   local function here()
     local name = GetInstanceInfo and GetInstanceInfo()
     if not name or name == "" then return nil end
-    for _, d in ipairs(LIST) do if d.n == name or d.n:find(name, 1, true) == 1 then return d.n end end
+    for _, d in ipairs(NS.D.dungeons or {}) do if d.n == name or d.n:find(name, 1, true) == 1 then return d.n end end
   end
 
   function P:Refresh()
     local DB = NS.DB()
-    local all, picks = DB.cfg.dgAll, DB.cfg.dgPicks
-    fMine:SetOn(not all); fPick:SetOn(picks and true or false)
-    sel = sel or here() or DB.cfg.dungeon or (LIST[1] and LIST[1].n)
-    local cx = context()
-    local cur
-    for _, b in ipairs(navs) do
-      local on = b.d.n == sel
-      if on then cur = b.d end
-      b.sel:SetShown(on)
-      local c = on and C.gold or C.text
-      b.t:SetTextColor(c[1], c[2], c[3])
-      local t = tally(b.d, cx, all)
-      b.c:SetText(t.need > 0 and tostring(t.need) or "")
-      b.tip = t.need > 0 and string.format("%d item%s for %s you don't have yet.", t.need, t.need == 1 and "" or "s", cx.gname) or nil
+    if not S.mode then
+      local h = here()
+      if h then S.sel, S.mode = h, "view"
+      else S.sel = DB.cfg.dungeon; S.mode = (DB.cfg.dgView and S.sel) and "view" or "list" end
+      S.boss = DB.cfg.dgBoss
     end
-    if not cur then
-      hn:SetText("No loot data"); hi:SetText(""); empty:SetText("This build of Leon's Academy has no dungeon loot.")
-      empty:Show()
-      for _, r in ipairs(bPool) do r:Hide() end
-      for _, r in ipairs(iPool) do r:Hide() end
-      list:SetContentHeight(40)
-      return
-    end
-    local t = tally(cur, cx, all)
-    hn:SetText(cur.n .. (cur.raid and (GREY .. "  raid|r") or ""))
-    local parts = {string.format("%d boss%s  ·  %d item%s", #cur.b, #cur.b == 1 and "" or "es", t.items, t.items == 1 and "" or "s")}
-    if t.need > 0 then table.insert(parts, GOLD .. t.need .. " for " .. cx.gname .. " to get|r") end
-    if t.bis > 0 then table.insert(parts, t.bis .. " BiS") end
-    if t.plan > 0 then table.insert(parts, PINK .. t.plan .. " in your plan|r") end
-    if t.have > 0 then table.insert(parts, GREEN .. t.have .. " collected|r") end
-    hi:SetText(table.concat(parts, "  ·  "))
-
-    local yy, nb, ni = 0, 0, 0
-    for _, g in ipairs(NS.dungeonLoot(cur, cx, all, picks)) do
-      local b, rows = g.boss, g.rows
-      do
-        nb = nb + 1
-        local h = bossRow(nb)
-        h:SetPoint("TOPLEFT", 0, -yy)
-        h.n:SetText(b.n)
-        h.info:SetText(b.k and string.format("%d item%s  ·  chances from %s kills", #rows, #rows == 1 and "" or "s", K.num(b.k)) or string.format("%d item%s", #rows, #rows == 1 and "" or "s"))
-        yy = yy + 28
-        for _, x in ipairs(rows) do
-          ni = ni + 1
-          local r = itemRow(ni)
-          r:SetPoint("TOPLEFT", 0, -yy)
-          local it = x.it
-          r.icon:SetItem(K.iconOf(it.id), it.q); r.icon.id = it.id
-          r.n:SetText((x.use and K.qhex(it.q) or GREY) .. (x.base and (x.base .. GREY .. "  random bonus|r") or it.n) .. "|r")
-          r.k:SetText(NS.itemKind(it))
-          r.m:SetText(NS.dungeonMarks(x, cx, PINK))
-          r.p:SetText(pct(x.p))
-          local key = x.key
-          r.farm:SetOn(x.star)
-          r.farm:SetShown(x.use)
-          r.farm:SetScript("OnClick", function()
-            local stars = NS.DB().stars
-            if x.star then for _, k in ipairs(x.keys) do stars[k] = nil end else stars[key] = true end
-            NS.refreshAll()
-          end)
-          yy = yy + 24
-        end
-        yy = yy + 8
-      end
-    end
-    for i = nb + 1, #bPool do bPool[i]:Hide() end
-    for i = ni + 1, #iPool do iPool[i]:Hide() end
-    if nb == 0 then
-      empty:SetText(picks and ("Nothing here is a pick for " .. cx.gname .. ". Turn off Goal picks to see all of it.")
-        or "Nothing here your class can use. Turn off Usable by me to see all of it.")
-      empty:Show()
-      yy = 40
-    else
-      empty:Hide()
-    end
-    list:SetContentHeight(yy)
+    LV:SetShown(S.mode == "list"); VV:SetShown(S.mode == "view")
+    if S.mode == "view" then drawView() else drawList() end
+    LV:SetShown(S.mode == "list"); VV:SetShown(S.mode == "view")
   end
-  P.select = function(name) sel = name; NS.DB().cfg.dungeon = name; P:Refresh() end
+  P.select = function(name, boss)
+    S.sel, S.mode, S.boss = name, "view", boss
+    local c = NS.DB().cfg
+    c.dungeon, c.dgView, c.dgBoss = name, true, boss
+    P:Refresh()
+  end
+  P.boss = function(bn) S.boss = bn; NS.DB().cfg.dgBoss = bn; P:Refresh() end
+  P.back = function() S.mode = "list"; NS.DB().cfg.dgView = nil; P:Refresh() end
+  P.rows, P.items = rowPool, iPool
   return P
 end
 

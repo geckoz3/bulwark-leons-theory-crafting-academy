@@ -29,4 +29,10 @@ Everything below is compatible with it.
   (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), Wowhead, Zockify, MetaMMO,
   MetaForge and Timesaver, with thanks. Only facts (names, numbers) are kept, written into our own JSON; no text is
   copied. Sources per fact are in `docs/research/professions-trainers.md`.
+- **QuestieDB** (https://github.com/Questie/QuestieDB, from the Questie project, GPL-3.0): the level and rank (elite,
+  rare, boss) of each classic dungeon boss on the Dungeons page, read from its classic NPC data file by
+  `tools/build_dungeon_info.py` into `tools/dungeon_info.json`. Only the numbers are taken; no code is copied.
+- **Dungeon levels and zones** in `tools/dungeon_info.json`: Blizzard's recommended level ranges for the classic dungeons,
+  and WoW: Forever's own dungeons from Icy Veins' list of all nine (with the corrected Krol'dok Stronghold range),
+  warcraft.wiki.gg (Riverglades) and metammo.com (locations). The sources are listed in the file.
 - **Wowhead** loot data: drop chances and kill counts in `tools/drops.json`, shown with credit.

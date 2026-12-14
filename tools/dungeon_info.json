@@ -1,0 +1,1574 @@
+{
+ "about": "Dungeons page: each dungeon's levels (Blizzard's recommended range), zone, where its entrance is, and whether it's new in WoW: Forever. The bosses section is written by tools/build_dungeon_info.py from QuestieDB's NPC data (level and rank). Rebuild Data.lua after editing: python tools/build_addon_data.py data/items.json addon/Bulwark/Data.lua",
+ "sources": [
+  [
+   "Icy Veins: Krol'dok Stronghold level range and all 9 WoW: Forever dungeons",
+   "https://www.icy-veins.com/wow-forever/news/kroldok-stronghold-dungeon-level-range-change-all-9-dungeons-listed/"
+  ],
+  [
+   "warcraft.wiki.gg: Riverglades (zone, levels 35 to 45, Krol'dok Stronghold)",
+   "https://warcraft.wiki.gg/wiki/Riverglades"
+  ],
+  [
+   "metammo.com: WoW Forever dungeons (locations, bosses)",
+   "https://metammo.com/wow-forever/dungeons"
+  ],
+  [
+   "QuestieDB classic NPC data (boss levels and ranks), GPL-3.0",
+   "https://github.com/Questie/QuestieDB"
+  ]
+ ],
+ "dungeons": {
+  "Ragefire Chasm": {
+   "lo": 13,
+   "hi": 18,
+   "zone": "Orgrimmar",
+   "area": 2437
+  },
+  "Wailing Caverns": {
+   "lo": 17,
+   "hi": 24,
+   "zone": "The Barrens",
+   "area": 718
+  },
+  "The Deadmines": {
+   "lo": 17,
+   "hi": 26,
+   "zone": "Westfall",
+   "area": 1581
+  },
+  "Shadowfang Keep": {
+   "lo": 22,
+   "hi": 30,
+   "zone": "Silverpine Forest",
+   "area": 209
+  },
+  "The Stockade": {
+   "lo": 24,
+   "hi": 32,
+   "zone": "Stormwind City",
+   "area": 717
+  },
+  "Gnomeregan": {
+   "lo": 29,
+   "hi": 38,
+   "zone": "Dun Morogh",
+   "area": 721
+  },
+  "Razorfen Kraul": {
+   "lo": 29,
+   "hi": 38,
+   "zone": "The Barrens",
+   "area": 491
+  },
+  "Scarlet Monastery": {
+   "lo": 34,
+   "hi": 45,
+   "zone": "Tirisfal Glades",
+   "area": 796
+  },
+  "Razorfen Downs": {
+   "lo": 37,
+   "hi": 46,
+   "zone": "The Barrens",
+   "area": 722
+  },
+  "Uldaman": {
+   "lo": 41,
+   "hi": 51,
+   "zone": "Badlands",
+   "area": 1337
+  },
+  "Zul'Farrak": {
+   "lo": 44,
+   "hi": 54,
+   "zone": "Tanaris",
+   "area": 1176
+  },
+  "Maraudon": {
+   "lo": 46,
+   "hi": 55,
+   "zone": "Desolace",
+   "area": 2100
+  },
+  "The Temple of Atal'Hakkar": {
+   "lo": 50,
+   "hi": 60,
+   "zone": "Swamp of Sorrows",
+   "area": 1477
+  },
+  "Blackrock Depths": {
+   "lo": 52,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 1584
+  },
+  "Blackrock Spire": {
+   "lo": 55,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 1583,
+   "whole": true
+  },
+  "Lower Blackrock Spire": {
+   "lo": 55,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 1583
+  },
+  "Upper Blackrock Spire": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 1583
+  },
+  "Dire Maul": {
+   "lo": 56,
+   "hi": 60,
+   "zone": "Feralas",
+   "area": 2557,
+   "whole": true
+  },
+  "Dire Maul East": {
+   "lo": 56,
+   "hi": 60,
+   "zone": "Feralas",
+   "area": 2557
+  },
+  "Dire Maul West": {
+   "lo": 56,
+   "hi": 60,
+   "zone": "Feralas",
+   "area": 2557
+  },
+  "Dire Maul North": {
+   "lo": 56,
+   "hi": 60,
+   "zone": "Feralas",
+   "area": 2557
+  },
+  "Stratholme": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Eastern Plaguelands",
+   "area": 2017,
+   "whole": true
+  },
+  "Stratholme Living": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Eastern Plaguelands",
+   "area": 2017
+  },
+  "Stratholme Dead": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Eastern Plaguelands",
+   "area": 2017
+  },
+  "Scholomance": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Western Plaguelands",
+   "area": 2057
+  },
+  "The Hall of Thanes": {
+   "lo": 13,
+   "hi": 18,
+   "zone": "Dun Morogh",
+   "where": "Beneath Ironforge",
+   "new": true,
+   "area": 16919
+  },
+  "Ruins of Lordaeron": {
+   "lo": 15,
+   "hi": 20,
+   "zone": "Tirisfal Glades",
+   "new": true,
+   "area": 16611
+  },
+  "Excavation Site: Wetlands": {
+   "lo": 24,
+   "hi": 29,
+   "zone": "Wetlands",
+   "new": true,
+   "area": 16732
+  },
+  "City of Dalaran": {
+   "lo": 28,
+   "hi": 33,
+   "zone": "Alterac Mountains",
+   "new": true,
+   "area": 16544
+  },
+  "The Drowned City": {
+   "lo": 35,
+   "hi": 40,
+   "zone": "Stranglethorn Vale",
+   "where": "Off the coast",
+   "new": true,
+   "area": 16550
+  },
+  "Riverglades": {
+   "lo": 35,
+   "hi": 45,
+   "zone": "Riverglades",
+   "outdoor": true,
+   "new": true,
+   "note": "Not a dungeon: the zone's elites and rares"
+  },
+  "Krol'dok Stronghold": {
+   "lo": 40,
+   "hi": 45,
+   "zone": "Riverglades",
+   "new": true,
+   "area": 16842
+  },
+  "Alcaz Prison": {
+   "lo": 48,
+   "hi": 53,
+   "zone": "Dustwallow Marsh",
+   "where": "Alcaz Island",
+   "new": true,
+   "area": 16620
+  },
+  "Blackmaw Hold": {
+   "lo": 55,
+   "hi": 60,
+   "zone": "Azshara",
+   "new": true,
+   "area": 16554
+  },
+  "The Shaper's Terrace": {
+   "lo": 58,
+   "hi": 60,
+   "zone": "Un'Goro Crater",
+   "new": true,
+   "area": 16667
+  },
+  "Molten Core": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 2717
+  },
+  "Onyxia's Lair": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Dustwallow Marsh",
+   "area": 2159
+  },
+  "Blackwing Lair": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Burning Steppes",
+   "where": "Blackrock Mountain",
+   "area": 2677
+  },
+  "Zul'Gurub": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Stranglethorn Vale",
+   "area": 1977
+  },
+  "Naxxramas": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Eastern Plaguelands",
+   "area": 3456
+  },
+  "Hyjal Summit": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Mount Hyjal",
+   "new": true
+  },
+  "The Barrow Deeps": {
+   "lo": 60,
+   "hi": 60,
+   "zone": "Mount Hyjal",
+   "where": "Also from Winterspring and Blackmaw Hold",
+   "new": true
+  }
+ },
+ "mobs": {
+  "Ruins of Lordaeron": [
+   "Fallen Necromancer",
+   "Ghoul",
+   "Plague Ghoul",
+   "Ragged Ghoul",
+   "Skeletal Mage",
+   "Skeletal Soldier",
+   "Skeleton"
+  ],
+  "Excavation Site: Wetlands": [
+   "Thicket Lurker"
+  ],
+  "The Deadmines": [
+   "Defias Strip Miner"
+  ]
+ },
+ "bosses": {
+  "Blackrock Depths": {
+   "Ambassador Flamelash": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Anub'shiah": {
+    "l": 54,
+    "r": "elite"
+   },
+   "Bael'Gar": {
+    "l": 54,
+    "r": "elite"
+   },
+   "Emperor Dagran Thaurissan": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Eviscerator": {
+    "l": 54,
+    "r": "elite"
+   },
+   "Fineous Darkvire": {
+    "l": 54,
+    "r": "elite"
+   },
+   "General Angerforge": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Golem Lord Argelmach": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Gorosh the Dervish": {
+    "l": 56,
+    "r": "elite"
+   },
+   "Grizzle": {
+    "l": 54,
+    "r": "elite"
+   },
+   "Hedrum the Creeper": {
+    "l": 53,
+    "r": "elite"
+   },
+   "High Interrogator Gerstahn": {
+    "l": 52,
+    "r": "elite"
+   },
+   "Houndmaster Grebmar": {
+    "l": 52,
+    "r": "elite"
+   },
+   "Lord Incendius": {
+    "l": 55,
+    "r": "elite"
+   },
+   "Lord Roccor": {
+    "l": 51,
+    "r": "rare elite"
+   },
+   "Magmus": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Ok'thor the Breaker": {
+    "l": 53,
+    "r": "elite"
+   },
+   "Panzor the Invincible": {
+    "l": 57,
+    "r": "rare elite"
+   },
+   "Phalanx": {
+    "l": 55,
+    "r": "elite"
+   },
+   "Plugger Spazzring": {
+    "l": 55,
+    "r": "elite"
+   },
+   "Princess Moira Bronzebeard": {
+    "l": 58,
+    "r": "elite"
+   },
+   "Pyromancer Loregrain": {
+    "l": 52,
+    "r": "rare elite"
+   },
+   "Theldren": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Verek": {
+    "l": 55,
+    "r": "rare elite"
+   },
+   "Warder Stilgiss": {
+    "l": 56,
+    "r": "rare elite"
+   },
+   "Watchman Doomgrip": {
+    "l": 55,
+    "r": "elite"
+   }
+  },
+  "Blackwing Lair": {
+   "Broodlord Lashlayer": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Chromaggus": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Ebonroc": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Firemaw": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Flamegor": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Nefarian": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Razorgore the Untamed": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Vaelastrasz the Corrupt": {
+    "l": 63,
+    "r": "boss"
+   }
+  },
+  "Dire Maul": {
+   "Pimgib": {
+    "l": 56,
+    "r": "elite"
+   }
+  },
+  "Dire Maul East": {
+   "Alzzin the Wildshaper": {
+    "l": 58,
+    "r": "elite"
+   },
+   "Hydrospawn": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Isalien": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Lethtendris": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Zevrim Thornhoof": {
+    "l": 57,
+    "r": "elite"
+   }
+  },
+  "Dire Maul North": {
+   "Captain Kromcrush": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Guard Fengus": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Guard Mol'dar": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Guard Slip'kik": {
+    "l": 59,
+    "r": "elite"
+   },
+   "King Gordok": {
+    "l": [
+     61,
+     62
+    ],
+    "r": "elite"
+   },
+   "Stomper Kreeg": {
+    "l": 59,
+    "r": "elite"
+   }
+  },
+  "Dire Maul West": {
+   "Illyanna Ravenoak": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Immol'thar": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Lord Hel'nurath": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Magister Kalendris": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Prince Tortheldrin": {
+    "l": [
+     60,
+     61
+    ],
+    "r": "elite"
+   },
+   "Tendris Warpwood": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Tsu'zee": {
+    "l": 59,
+    "r": "elite"
+   }
+  },
+  "Gnomeregan": {
+   "Crowd Pummeler 9-60": {
+    "l": 32,
+    "r": "elite"
+   },
+   "Dark Iron Ambassador": {
+    "l": 33,
+    "r": "rare elite"
+   },
+   "Electrocutioner 6000": {
+    "l": 32,
+    "r": "elite"
+   },
+   "Grubbis": {
+    "l": 32,
+    "r": "elite"
+   },
+   "Mekgineer Thermaplugg": {
+    "l": 34,
+    "r": "elite"
+   },
+   "Viscous Fallout": {
+    "l": 30,
+    "r": "elite"
+   }
+  },
+  "Lower Blackrock Spire": {
+   "Bannok Grimaxe": {
+    "l": 59,
+    "r": "rare elite"
+   },
+   "Burning Felguard": {
+    "l": [
+     56,
+     57
+    ],
+    "r": "rare elite"
+   },
+   "Crystal Fang": {
+    "l": 60,
+    "r": "rare elite"
+   },
+   "Ghok Bashguud": {
+    "l": 59,
+    "r": "rare elite"
+   },
+   "Gizrul the Slavener": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Halycon": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Highlord Omokk": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Jed Runewatcher": {
+    "l": 59,
+    "r": "rare elite"
+   },
+   "Mother Smolderweb": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Overlord Wyrmthalak": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Quartermaster Zigris": {
+    "l": 59,
+    "r": "rare elite"
+   },
+   "Shadow Hunter Vosh'gajin": {
+    "l": 58,
+    "r": "elite"
+   },
+   "Spirestone Battle Lord": {
+    "l": 58,
+    "r": "rare elite"
+   },
+   "Spirestone Butcher": {
+    "l": 57,
+    "r": "rare elite"
+   },
+   "Spirestone Lord Magus": {
+    "l": 58,
+    "r": "rare elite"
+   },
+   "Urok Doomhowl": {
+    "l": 60,
+    "r": "rare elite"
+   },
+   "War Master Voone": {
+    "l": 58,
+    "r": "elite"
+   }
+  },
+  "Maraudon": {
+   "Celebras the Cursed": {
+    "l": 49,
+    "r": "elite"
+   },
+   "Landslide": {
+    "l": 50,
+    "r": "elite"
+   },
+   "Lord Vyletongue": {
+    "l": 47,
+    "r": "elite"
+   },
+   "Meshlok the Harvester": {
+    "l": 48,
+    "r": "rare elite"
+   },
+   "Noxxion": {
+    "l": 48,
+    "r": "elite"
+   },
+   "Princess Theradras": {
+    "l": 51,
+    "r": "elite"
+   },
+   "Razorlash": {
+    "l": 48,
+    "r": "elite"
+   },
+   "Rotgrip": {
+    "l": 50,
+    "r": "elite"
+   },
+   "Tinkerer Gizlock": {
+    "l": 50,
+    "r": "elite"
+   }
+  },
+  "Molten Core": {
+   "Baron Geddon": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Garr": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Gehennas": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Golemagg the Incinerator": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Lucifron": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Magmadar": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Majordomo Executus": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Ragnaros": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Shazzrah": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Sulfuron Harbinger": {
+    "l": 63,
+    "r": "boss"
+   }
+  },
+  "Naxxramas": {
+   "Anub'Rekhan": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Gluth": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Gothik the Harvester": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Grand Widow Faerlina": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Grobbulus": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Heigan the Unclean": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Instructor Razuvious": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Kel'Thuzad": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Loatheb": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Maexxna": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Noth the Plaguebringer": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Patchwerk": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Sapphiron": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Thaddius": {
+    "l": 63,
+    "r": "boss"
+   }
+  },
+  "Onyxia's Lair": {
+   "Onyxia": {
+    "l": 63,
+    "r": "boss"
+   }
+  },
+  "Ragefire Chasm": {
+   "Bazzalan": {
+    "l": 16,
+    "r": "elite"
+   },
+   "Jergosh the Invoker": {
+    "l": 16,
+    "r": "elite"
+   },
+   "Oggleflint": {
+    "l": 16,
+    "r": "elite"
+   },
+   "Taragaman the Hungerer": {
+    "l": 16,
+    "r": "elite"
+   }
+  },
+  "Razorfen Downs": {
+   "Amnennar the Coldbringer": {
+    "l": 41,
+    "r": "elite"
+   },
+   "Glutton": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Mordresh Fire Eye": {
+    "l": 39,
+    "r": "elite"
+   },
+   "Plaguemaw the Rotting": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Ragglesnout": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Tuten'kash": {
+    "l": 40,
+    "r": "elite"
+   }
+  },
+  "Razorfen Kraul": {
+   "Agathelos the Raging": {
+    "l": 33,
+    "r": "elite"
+   },
+   "Aggem Thorncurse": {
+    "l": 30,
+    "r": "elite"
+   },
+   "Blind Hunter": {
+    "l": 32,
+    "r": "rare elite"
+   },
+   "Charlga Razorflank": {
+    "l": 33,
+    "r": "elite"
+   },
+   "Death Speaker Jargba": {
+    "l": 30,
+    "r": "elite"
+   },
+   "Earthcaller Halmgar": {
+    "l": 32,
+    "r": "rare elite"
+   },
+   "Overlord Ramtusk": {
+    "l": 32,
+    "r": "elite"
+   },
+   "Roogug": {
+    "l": 28,
+    "r": "elite"
+   }
+  },
+  "Ruins of Lordaeron": {
+   "Ghoul": {
+    "l": [
+     14,
+     15
+    ]
+   },
+   "Plague Ghoul": {
+    "l": [
+     57,
+     58
+    ],
+    "r": "elite"
+   },
+   "Ragged Ghoul": {
+    "l": [
+     58,
+     59
+    ],
+    "r": "elite"
+   },
+   "Skeletal Mage": {
+    "l": [
+     22,
+     23
+    ]
+   },
+   "Skeletal Soldier": {
+    "l": [
+     6,
+     7
+    ]
+   },
+   "Skeleton": {
+    "l": [
+     24,
+     25
+    ]
+   }
+  },
+  "Scarlet Monastery": {
+   "Arcanist Doan": {
+    "l": 37,
+    "r": "elite"
+   },
+   "Azshir the Sleepless": {
+    "l": 33,
+    "r": "rare elite"
+   },
+   "Bloodmage Thalnos": {
+    "l": 34,
+    "r": "elite"
+   },
+   "Fallen Champion": {
+    "l": 33,
+    "r": "rare elite"
+   },
+   "Herod": {
+    "l": 40,
+    "r": "elite"
+   },
+   "High Inquisitor Fairbanks": {
+    "l": 40,
+    "r": "elite"
+   },
+   "High Inquisitor Whitemane": {
+    "l": 42,
+    "r": "elite"
+   },
+   "Houndmaster Loksey": {
+    "l": 34,
+    "r": "elite"
+   },
+   "Interrogator Vishas": {
+    "l": 32,
+    "r": "elite"
+   },
+   "Ironspine": {
+    "l": 33,
+    "r": "rare elite"
+   },
+   "Scarlet Abbot": {
+    "l": [
+     39,
+     40
+    ],
+    "r": "elite"
+   },
+   "Scarlet Commander Mograine": {
+    "l": 42,
+    "r": "elite"
+   },
+   "Scorn": {
+    "l": 34,
+    "r": "elite"
+   }
+  },
+  "Scholomance": {
+   "Darkmaster Gandling": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Death Knight Darkreaver": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Doctor Theolen Krastinov": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Instructor Malicia": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Jandice Barov": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Kirtonos the Herald": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Kormok": {
+    "l": [
+     58,
+     60
+    ],
+    "r": "elite"
+   },
+   "Lord Alexei Barov": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Lorekeeper Polkelt": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Marduk Blackpool": {
+    "l": 58,
+    "r": "elite"
+   },
+   "Ras Frostwhisper": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Rattlegore": {
+    "l": 61,
+    "r": "elite"
+   },
+   "The Ravenian": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Vectus": {
+    "l": 60,
+    "r": "elite"
+   }
+  },
+  "Shadowfang Keep": {
+   "Archmage Arugal": {
+    "l": 26,
+    "r": "elite"
+   },
+   "Baron Silverlaine": {
+    "l": 24,
+    "r": "elite"
+   },
+   "Commander Springvale": {
+    "l": 24,
+    "r": "elite"
+   },
+   "Deathsworn Captain": {
+    "l": 25,
+    "r": "rare elite"
+   },
+   "Fel Steed": {
+    "l": [
+     19,
+     20
+    ],
+    "r": "elite"
+   },
+   "Fenrus the Devourer": {
+    "l": 25,
+    "r": "elite"
+   },
+   "Odo the Blindwatcher": {
+    "l": 24,
+    "r": "elite"
+   },
+   "Razorclaw the Butcher": {
+    "l": 22,
+    "r": "elite"
+   },
+   "Rethilgore": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Shadow Charger": {
+    "l": [
+     20,
+     21
+    ],
+    "r": "elite"
+   },
+   "Wolf Master Nandos": {
+    "l": 25,
+    "r": "elite"
+   }
+  },
+  "Stratholme": {
+   "Balzaphon": {
+    "l": 60,
+    "r": "elite"
+   }
+  },
+  "Stratholme Dead": {
+   "Baron Rivendare": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Baroness Anastari": {
+    "l": 59,
+    "r": "elite"
+   },
+   "Black Guard Swordsmith": {
+    "l": [
+     61,
+     62
+    ],
+    "r": "elite"
+   },
+   "Magistrate Barthilas": {
+    "l": 58,
+    "r": "elite"
+   },
+   "Maleki the Pallid": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Nerub'enkan": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Ramstein the Gorger": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Stonespine": {
+    "l": 60,
+    "r": "rare elite"
+   }
+  },
+  "Stratholme Living": {
+   "Archivist Galford": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Balnazzar": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Cannon Master Willey": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Crimson Hammersmith": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Hearthsinger Forresten": {
+    "l": 57,
+    "r": "rare elite"
+   },
+   "Malor the Zealous": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Postmaster Malown": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Skul": {
+    "l": 58,
+    "r": "rare elite"
+   },
+   "The Unforgiven": {
+    "l": 57,
+    "r": "elite"
+   },
+   "Timmy the Cruel": {
+    "l": 58,
+    "r": "rare elite"
+   }
+  },
+  "The Deadmines": {
+   "Captain Greenskin": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Cookie": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Defias Blackguard": {
+    "l": [
+     19,
+     20
+    ],
+    "r": "elite"
+   },
+   "Defias Evoker": {
+    "l": [
+     17,
+     18
+    ],
+    "r": "elite"
+   },
+   "Defias Overseer": {
+    "l": [
+     17,
+     18
+    ],
+    "r": "elite"
+   },
+   "Defias Pirate": {
+    "l": [
+     19,
+     20
+    ],
+    "r": "elite"
+   },
+   "Defias Squallshaper": {
+    "l": [
+     19,
+     20
+    ],
+    "r": "elite"
+   },
+   "Defias Strip Miner": {
+    "l": [
+     18,
+     19
+    ]
+   },
+   "Defias Taskmaster": {
+    "l": [
+     18,
+     19
+    ],
+    "r": "elite"
+   },
+   "Defias Wizard": {
+    "l": [
+     18,
+     19
+    ],
+    "r": "elite"
+   },
+   "Edwin VanCleef": {
+    "l": 21,
+    "r": "rare elite"
+   },
+   "Gilnid": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Goblin Engineer": {
+    "l": [
+     18,
+     19
+    ],
+    "r": "elite"
+   },
+   "Miner Johnson": {
+    "l": 19,
+    "r": "rare elite"
+   },
+   "Mr. Smite": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Rhahk'Zor": {
+    "l": 19,
+    "r": "elite"
+   },
+   "Sneed": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Sneed's Shredder": {
+    "l": 20,
+    "r": "elite"
+   }
+  },
+  "The Stockade": {
+   "Bazil Thredd": {
+    "l": 29,
+    "r": "elite"
+   },
+   "Bruegal Ironknuckle": {
+    "l": 26,
+    "r": "rare elite"
+   },
+   "Defias Captive": {
+    "l": 23,
+    "r": "elite"
+   },
+   "Defias Convict": {
+    "l": [
+     24,
+     25
+    ],
+    "r": "elite"
+   },
+   "Defias Inmate": {
+    "l": [
+     24,
+     25
+    ],
+    "r": "elite"
+   },
+   "Defias Prisoner": {
+    "l": [
+     23,
+     24
+    ],
+    "r": "elite"
+   },
+   "Dextren Ward": {
+    "l": 26,
+    "r": "elite"
+   },
+   "Hamhock": {
+    "l": 28,
+    "r": "elite"
+   },
+   "Kam Deepfury": {
+    "l": 27,
+    "r": "elite"
+   },
+   "Targorr the Dread": {
+    "l": 24,
+    "r": "elite"
+   }
+  },
+  "The Temple of Atal'Hakkar": {
+   "Atal'alarion": {
+    "l": 50,
+    "r": "elite"
+   },
+   "Avatar of Hakkar": {
+    "l": [
+     49,
+     50
+    ],
+    "r": "elite"
+   },
+   "Dreamscythe": {
+    "l": 53,
+    "r": "elite"
+   },
+   "Hazzas": {
+    "l": 53,
+    "r": "elite"
+   },
+   "Jammal'an the Prophet": {
+    "l": 54,
+    "r": "elite"
+   },
+   "Morphaz": {
+    "l": 52,
+    "r": "elite"
+   },
+   "Ogom the Wretched": {
+    "l": 53,
+    "r": "elite"
+   },
+   "Shade of Eranikus": {
+    "l": 55,
+    "r": "elite"
+   },
+   "Slime Maggot": {
+    "l": [
+     45,
+     46
+    ]
+   },
+   "Spawn of Hakkar": {
+    "l": 51,
+    "r": "elite"
+   },
+   "Weaver": {
+    "l": 51,
+    "r": "elite"
+   }
+  },
+  "Uldaman": {
+   "Ancient Stone Keeper": {
+    "l": 44,
+    "r": "elite"
+   },
+   "Archaedas": {
+    "l": 47,
+    "r": "elite"
+   },
+   "Baelog": {
+    "l": 41,
+    "r": "elite"
+   },
+   "Earthen Rocksmasher": {
+    "l": [
+     42,
+     43
+    ]
+   },
+   "Galgann Firehammer": {
+    "l": 45,
+    "r": "elite"
+   },
+   "Grimlok": {
+    "l": 45,
+    "r": "elite"
+   },
+   "Ironaya": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Obsidian Sentinel": {
+    "l": 42,
+    "r": "elite"
+   },
+   "Olaf": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Revelosh": {
+    "l": 40,
+    "r": "elite"
+   },
+   "Stone Keeper": {
+    "l": 46,
+    "r": "elite"
+   }
+  },
+  "Upper Blackrock Spire": {
+   "General Drakkisath": {
+    "l": 62,
+    "r": "boss"
+   },
+   "Goraluk Anvilcrack": {
+    "l": 61,
+    "r": "elite"
+   },
+   "Gyth": {
+    "l": 62,
+    "r": "elite"
+   },
+   "Lord Valthalak": {
+    "l": 63,
+    "r": "boss"
+   },
+   "Mor Grayhoof": {
+    "l": 60,
+    "r": "elite"
+   },
+   "Pyroguard Emberseer": {
+    "l": 60,
+    "r": "boss"
+   },
+   "Solakar Flamewreath": {
+    "l": 60,
+    "r": "elite"
+   },
+   "The Beast": {
+    "l": 62,
+    "r": "boss"
+   },
+   "Warchief Rend Blackhand": {
+    "l": 62,
+    "r": "boss"
+   }
+  },
+  "Wailing Caverns": {
+   "Deviate Faerie Dragon": {
+    "l": 20,
+    "r": "rare elite"
+   },
+   "Deviate Moccasin": {
+    "l": [
+     20,
+     21
+    ],
+    "r": "elite"
+   },
+   "Kresh": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Lady Anacondra": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Lord Cobrahn": {
+    "l": 20,
+    "r": "elite"
+   },
+   "Lord Pythas": {
+    "l": 21,
+    "r": "elite"
+   },
+   "Lord Serpentis": {
+    "l": 21,
+    "r": "elite"
+   },
+   "Mutanus the Devourer": {
+    "l": 22,
+    "r": "elite"
+   },
+   "Skum": {
+    "l": 21,
+    "r": "elite"
+   },
+   "Verdan the Everliving": {
+    "l": 21,
+    "r": "elite"
+   }
+  },
+  "Zul'Farrak": {
+   "Antu'sul": {
+    "l": 48,
+    "r": "elite"
+   },
+   "Chief Ukorz Sandscalp": {
+    "l": 48,
+    "r": "elite"
+   },
+   "Dustwraith": {
+    "l": 45,
+    "r": "rare elite"
+   },
+   "Gahz'rilla": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Hydromancer Velratha": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Nekrum Gutchewer": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Ruuzlu": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Sandarr Dunereaver": {
+    "l": 45,
+    "r": "rare elite"
+   },
+   "Sandfury Executioner": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Sandfury Guardian": {
+    "l": [
+     45,
+     46
+    ],
+    "r": "elite"
+   },
+   "Scarab": {
+    "l": [
+     44,
+     46
+    ]
+   },
+   "Sergeant Bly": {
+    "l": 45,
+    "r": "elite"
+   },
+   "Shadowpriest Sezz'ziz": {
+    "l": 47,
+    "r": "elite"
+   },
+   "Theka the Martyr": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Witch Doctor Zum'rah": {
+    "l": 46,
+    "r": "elite"
+   },
+   "Zerillis": {
+    "l": 45,
+    "r": "rare elite"
+   }
+  },
+  "Zul'Gurub": {
+   "Jin'do the Hexxer": {
+    "l": 63,
+    "r": "boss"
+   }
+  }
+ }
+}
