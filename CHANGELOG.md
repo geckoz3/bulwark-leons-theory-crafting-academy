@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.14.0 (2026-12-14)
+- **Gold tracker** you can pop out: a small window for farming that you move anywhere, and it stays where you put it.
+  Open it with **Pop out tracker** on the Gold page, **Alt+Shift+G** or **/lab gt**; the same again pops it back in.
+  It keeps counting while it's hidden.
+  - **Session total** and **gold an hour** at the top, with the session's zone and clock. The clock starts at your
+    first loot ("waiting for loot" until then) and leaves out time you're logged out.
+  - **Lines** for coin you looted (with your shares in a group), quest gold, and your items: how many, what they're
+    worth at a vendor and at the auction house (from your last scan), and a line for each quality, gray to legendary.
+    Click **Items** to count them at vendor price only. Gray and bound items always count at vendor price.
+  - **XP an hour** and the time to your next level while you're levelling, and **instances this hour** with when the
+    next one frees up.
+  - **Best loot**: your six most valuable items of the session, with icons. Hover one for its tooltip, shift-click to
+    link it in chat.
+  - **Header buttons**: fold (only the total, gold an hour and clock), pause, new session (click twice), lock, the
+    Gold page, and pop in. Hover the total for this session's split and your last five sessions; right-click the
+    window for the Gold page.
+  - **Loot alerts**: a chat line and a coin sound for loot worth 1g or more. **/lab gt alert 2** sets 2g, **alert 0**
+    turns them off.
+- **Keys for both trackers**: **Alt+Shift+G** shows or hides the gold tracker and **Alt+Shift+D** the dungeon tracker,
+  when nothing else uses those keys. The game's **Key Bindings** menu gets a **Leon's Academy** section with the two
+  trackers, pause, new session and the main window, so you can set your own (yours win over the defaults).
+  **/lab keys** shows which keys are set, and **/lab keys off** turns the defaults off.
+- The dungeon tracker's **x** says how to bring it back, with its key.
+
 ## 2.13.0 (2026-12-14)
 - **Gear Hunter** works out by itself what you already have: an item you wear, carry in your bags or keep in your bank
   leaves the **Top 10**, every dungeon's list, its counts ("5 to get", wanted drops a clear) and the **Best run** pick.

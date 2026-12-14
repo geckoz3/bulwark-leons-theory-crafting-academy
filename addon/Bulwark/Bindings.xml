@@ -1,0 +1,18 @@
+<Bindings>
+	<!-- Leon's Academy's entries in the game's Key Bindings menu (2.13.0). Names: Extras.lua (BINDING_NAME_...). -->
+	<Binding name="LEONSACADEMY_TOGGLE" header="LEONSACADEMY" category="ADDONS">
+		LeonsAcademy_Key("toggle")
+	</Binding>
+	<Binding name="LEONSACADEMY_GOLDTRACKER" category="ADDONS">
+		LeonsAcademy_Key("gold")
+	</Binding>
+	<Binding name="LEONSACADEMY_GOLDPAUSE" category="ADDONS">
+		LeonsAcademy_Key("pause")
+	</Binding>
+	<Binding name="LEONSACADEMY_GOLDRESET" category="ADDONS">
+		LeonsAcademy_Key("reset")
+	</Binding>
+	<Binding name="LEONSACADEMY_RUNTRACKER" category="ADDONS">
+		LeonsAcademy_Key("runs")
+	</Binding>
+</Bindings>

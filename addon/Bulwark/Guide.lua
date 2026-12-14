@@ -147,9 +147,12 @@ NS.GUIDE = {
     {"Earned and spent", "Today, yesterday, 7 and 30 days, for this character or all. Click one for its sources."},
     {"Sources", "Loot, quests, vendors, repairs, auction house, mail, trainers, flights and trades."},
     {"Your characters", "By realm, richest first. Forget removes a deleted one (click twice)."},
+    {"Gold tracker", "Pop out tracker, Alt+Shift+G or /lab gt: a window you move anywhere with gold an hour, coin, quest gold, loot by quality, XP and your best loot."},
+    {"Tracker controls", "Pause, new session (click twice), lock and fold. Click Items for vendor or auction prices. /lab gt alert 2 for loot worth 2g."},
+    {"Keys", "Alt+Shift+G gold tracker, Alt+Shift+D dungeon tracker. Change them in Key Bindings, under Leon's Academy. /lab keys"},
   }},
   {"Dungeon runs", "Every dungeon and raid run: time, bosses, gold and loot. /lab history", {
-    {"Tracker window", "Bosses in kill order, ticked when down, marked for your plan, BiS and upgrades. Click to target, shift-click for its loot."},
+    {"Tracker window", "Bosses in kill order, ticked when down, marked for your plan, BiS and upgrades. Click to target, shift-click for its loot. Alt+Shift+D shows or hides it."},
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot."},

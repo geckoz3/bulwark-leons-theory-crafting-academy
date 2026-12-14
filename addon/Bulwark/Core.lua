@@ -1721,6 +1721,12 @@ slash = function(msg)
     -- (2.9.78) the dungeon tracker window: back on, shown again if you hid it here
     if NS.runs then DB.cfg.runTracker = nil; NS.runs.hidden = nil; pcall(NS.runs.draw)
       say(NS.runs.inside and "dungeon tracker shown." or "dungeon tracker on: it shows in dungeons and raids. History: /lab history.") end
+  elseif cmd == "gt" or cmd == "goldtracker" or cmd == "gtrack" then
+    -- (2.13.0) the gold tracker (Extras.lua): show or hide, new session, pause, loot alerts
+    if NS.extras and NS.extras.gtrack then NS.extras.gtrack.slash(arg) end
+  elseif cmd == "keys" or cmd == "binds" or cmd == "keybinds" or cmd == "bindings" then
+    -- (2.13.0) the default keys for the gold and dungeon trackers
+    if NS.extras and NS.extras.gtrack then NS.extras.gtrack.keysSlash(arg) end
   elseif cmd == "tips" then
     DB.cfg.tips = not DB.cfg.tips
     say("item tooltips " .. (DB.cfg.tips and "on." or "off."))
@@ -1734,7 +1740,8 @@ slash = function(msg)
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
     say("/lab guide  the feature guide; /lab news  what's new")
-    say("/lab gold  your gold; /lab history  dungeon runs; /lab tracker  show the dungeon tracker")
+    say("/lab gold  your gold; /lab gt  the gold tracker (reset, pause, alert 2); /lab history  dungeon runs; /lab tracker  show the dungeon tracker")
+    say("/lab keys  the trackers' keys (Alt+Shift+G gold, Alt+Shift+D dungeon); change them in Key Bindings, under Leon's Academy")
     say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
     say("/blw and /bulwark still work.")
   end

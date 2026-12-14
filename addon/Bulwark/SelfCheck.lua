@@ -987,6 +987,25 @@ add("druntrack", "Dungeon runs: the tracker's bosses in kill order", function()
   return "pass", string.format("%s: %d bosses (%s first, %s last), %d optional; portraits for %d", name, #list, list[1], list[#list], #opt, n)
 end)
 
+-- (2.14.0) the gold tracker: its session, the window and the keys (reads only; nothing is counted or changed)
+add("goldtracker", "Gold tracker: the session, the window and its keys", function()
+  local GK = need(NS.extras and NS.extras.gtrack, "no gold tracker in this build")
+  local c = GK.cur()
+  if not c then return "fail", "no session saved" end
+  local ok, t = pcall(GK.totals, c)
+  if not ok then return "fail", "totals: " .. tostring(t) end
+  local okB, f = pcall(GK.build)
+  if not okB or not f then return "fail", "window: " .. tostring(f) end
+  if NS.DB().cfg.goldTracker and not f:IsShown() then return "fail", "popped out but the window is hidden" end
+  local okL, lines = pcall(GK.lines, c, t)
+  if not okL then return "fail", "lines: " .. tostring(lines) end
+  local keys = table.concat(GK.keyReport(), "; ")
+  local menu = GetBindingKey and GetBindingKey("LEONSACADEMY_GOLDTRACKER")
+  local total = (NS.extras.gold.coins(t.total):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+  return "pass", string.format("%s, %s total, %d items, %d last sessions; keys: %s%s", c.started and GK.clock(t.secs) or "not started",
+    total, t.n, #GK.store().hist, keys, menu and ("; Key Bindings: " .. menu) or "")
+end)
+
 add("learn", "Items learned from the game: corrections and new items", function()
   local Lr = need(NS.Live and NS.Live.learned, "no learning in this build")
   need(NS.DB().cfg.learn ~= false, "turned off in Settings")

@@ -5625,6 +5625,195 @@ check("2.10.0 Professions: a profession you don't have says so", r["notMine"].st
 check("2.10.0 Professions: Nothing matches only when the search hid recipes", r["noMatch"].startswith("0|") and "Nothing matches" in r["noMatch"] and r["full"] == 240, str((r["noMatch"], r["full"])))
 check("2.10.0 Profit: sorted by margin, rows without a margin come last", r["margin"] == "true", r["margin"])
 
+# 2.14.0 gold tracker: a pop-out farming session (coin, quest gold, loot by quality at vendor and auction prices, gold an
+# hour, XP, instances, best loot, alerts), pause and new session with a history, the Gold page's button, keys
+r = L.execute("""local NS = ...
+local GK = NS.extras.gtrack
+local GT = NS.extras.gold
+local R = NS.runs
+local cfg = NS.DB().cfg
+local keepTime = time
+local keep = {GetServerTime, GetItemInfo, GetMoney, GetTime, UnitXP, UnitXPMax, UnitLevel, NS.ahPrice, GetRealZoneText, GetBindingAction, GetBindingKey, SetOverrideBindingClick, SetOverrideBinding}
+local T, money, gt = 1797000000, 500000, 9000
+GetServerTime = function() return T end
+time = function() return T end
+GetTime = function() return gt end
+GetMoney = function() return money end
+GetRealZoneText = function() return "Eastern Plaguelands" end
+-- items: quality, icon and vendor price by id; 14047 Runecloth (common), 4306 gray, 13000 a blue that's bound
+local II = {["14047"] = {1, 400, 0}, ["3300"] = {0, 125, 0}, ["13000"] = {3, 25000, 1}, ["12808"] = {2, 1500, 0}}
+GetItemInfo = function(l) local id = tostring(l):match("item:(%d+)"); local x = II[id]; if not x then return nil end
+  return "x", l, x[1], 60, 60, "Trade", "Cloth", 20, "", 134400 + x[1], x[2], 7, 0, x[3] end
+NS.ahPrice = function(id) if id == 14047 then return 900 end if id == 13000 then return 99999 end if id == 3300 then return 5000 end return nil end
+local xp = 1000
+UnitXP = function() return xp end; UnitXPMax = function() return 20000 end; UnitLevel = function() return 55 end
+NS.DB().gtrack = nil; cfg.goldTracker = nil; cfg.gtMini = nil; cfg.gtValue = nil; cfg.gtAlert = nil; cfg.gtPos = nil; GK.since = nil; GK.live = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; local keepInst = BulwarkCheckDB.inst
+local f = GK.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+local function plain(s) return (tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+local function fl(x) return x and math.floor(x) or "nil" end
+local o = {}
+ev("PLAYER_ENTERING_WORLD"); GT.event("PLAYER_ENTERING_WORLD")
+-- pop out from the Gold page's button
+NS.ui.open("gold")
+local P = NS.ui.page("gold"); P:Refresh()
+o.btn1 = rawget(P.gtBtn.t, "text")
+P.gtBtn.scripts.OnClick(P.gtBtn)
+o.btn2 = rawget(P.gtBtn.t, "text")
+local w = GK.win
+o.shown = w and w:IsShown() and cfg.goldTracker == true
+o.title = rawget(w.title, "text")
+o.wait = plain(rawget(w.clock, "text"))
+-- coin, a share and loot; a quest reward; loot money with no line doesn't double up once lines are seen
+ev("CHAT_MSG_MONEY", "You loot 1 Gold, 2 Silver")
+T = T + 30
+ev("CHAT_MSG_MONEY", "Your share of the loot is 50 Copper.")
+ev("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx3.")
+ev("CHAT_MSG_LOOT", "You receive loot: |cff9d9d9d|Hitem:3300::::::::60:::::|h[Rabbit's Foot]|h|r.")
+ev("CHAT_MSG_LOOT", "You receive loot: |cff0070dd|Hitem:13000::::::::60:::::|h[Ward of the Elements]|h|r.")
+ev("CHAT_MSG_LOOT", "Troy receives loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r.")
+o.alert = 0
+for _, m in pairs(__msgs) do if tostring(m):find("loot worth", 1, true) then o.alert = o.alert + 1; o.alertMsg = plain(m) end end
+GT.event("QUEST_COMPLETE"); money = money + 3000; GT.event("PLAYER_MONEY"); GT.event("QUEST_FINISHED")
+GT.event("LOOT_OPENED"); money = money + 10250; GT.event("PLAYER_MONEY"); GT.event("LOOT_CLOSED")
+GT.event("MERCHANT_SHOW"); money = money + 7777; GT.event("PLAYER_MONEY"); GT.event("MERCHANT_CLOSED")
+xp = 6000; ev("PLAYER_XP_UPDATE")
+T = T + 3570
+local c = GK.cur()
+local t = GK.totals(c)
+-- auction where known: Runecloth 900 (over its 400), the gray at vendor (125, though its scan is 5000), the bound blue at vendor
+o.totals = table.concat({t.coin, t.quest, t.vendor, t.items, t.ah, t.ahN, t.n, t.total, fl(t.ph), tostring(t.secs), tostring(c.xp), fl(t.xph)}, ",")
+o.q = table.concat({t.q[0].n, t.q[0].v, t.q[1].n, t.q[1].v, t.q[3].n, t.q[3].v}, ",")
+BulwarkCheckDB.inst = {T - 600, T - 3000}
+GK.draw()
+o.big = plain(rawget(w.big, "text")); o.ph = plain(rawget(w.ph, "text")); o.clock = plain(rawget(w.clock, "text"))
+local L = {}
+for _, r in ipairs(w.lines) do if r.shown then table.insert(L, plain(rawget(r.l, "text")) .. "=" .. plain(rawget(r.v, "text"))) end end
+o.lines = table.concat(L, "|")
+local I = {}
+for _, r in ipairs(w.items) do if r.shown then table.insert(I, plain(rawget(r.n, "text")) .. "=" .. plain(rawget(r.v, "text"))) end end
+o.items = table.concat(I, "|")
+o.h1 = w:GetHeight()
+-- vendor only: click the Items line
+for _, r in ipairs(w.lines) do if plain(rawget(r.l, "text")):find("^Items") then r.scripts.OnClick(r) break end end
+o.vendor = cfg.gtValue .. "," .. GK.totals(c).items
+cfg.gtValue = nil
+-- folded: only the clock, total and gold an hour
+w.fold.scripts.OnClick(w.fold)
+local n = 0; for _, r in ipairs(w.lines) do if r.shown then n = n + 1 end end
+o.mini = n .. "," .. tostring(w:GetHeight() < o.h1)
+w.fold.scripts.OnClick(w.fold)
+-- paused: nothing counts and the clock stops
+local secs0 = GK.elapsed(c)
+w.pause.scripts.OnClick(w.pause)
+T = T + 600
+ev("CHAT_MSG_MONEY", "You loot 5 Gold")
+o.paused = tostring(c.paused) .. "," .. (GK.elapsed(c) - secs0) .. "," .. c.coin .. "," .. plain(rawget(w.clock, "text"))
+w.pause.scripts.OnClick(w.pause)
+T = T + 60
+o.resumed = GK.elapsed(c) - secs0
+-- a new session: two clicks; the old one goes into the history
+w.reset.scripts.OnClick(w.reset)
+o.armed = GK.cur() == c
+gt = gt + 1
+w.reset.scripts.OnClick(w.reset)
+local s = GK.store()
+o.hist = #s.hist .. "," .. s.hist[1].total .. "," .. s.hist[1].zone .. "," .. tostring(s.hist[1].best):match("%[(.-)%]") .. "," .. GK.cur().n
+o.fresh = plain(rawget(w.clock, "text"))
+-- relog: the clock goes on from where it was, without the time logged out
+ev("CHAT_MSG_MONEY", "You loot 1 Silver")
+T = T + 100
+ev("PLAYER_LOGOUT"); T = T + 5000; GK.live = nil; ev("PLAYER_ENTERING_WORLD"); T = T + 20
+o.relog = GK.elapsed(GK.cur())
+-- alerts: 2 gold; 0 turns them off
+SlashCmdList.BULWARK("gt alert 2")
+o.alertAt = cfg.gtAlert
+cfg.gtAlert = 0
+local before = #__msgs
+ev("CHAT_MSG_LOOT", "You receive loot: |cff0070dd|Hitem:13000::::::::60:::::|h[Ward of the Elements]|h|r.")
+o.alertOff = #__msgs == before
+cfg.gtAlert = nil
+-- pop in: /lab gt hides it, it keeps counting
+SlashCmdList.BULWARK("gt")
+o.popin = tostring(w:IsShown()) .. "," .. tostring(cfg.goldTracker) .. "," .. rawget(P.gtBtn.t, "text")
+ev("CHAT_MSG_MONEY", "You loot 2 Copper")
+o.hiddenCounts = GK.cur().coin
+-- keys: defaults where free, left alone where bound, the menu's own key wins; off and on again
+local bound, over = {["ALT-SHIFT-D"] = "TOGGLEWORLDMAP"}, {}
+GetBindingAction = function(k, check) if check and over[k] then return over[k] end return bound[k] or "" end
+GetBindingKey = function(a) for k, v in pairs(bound) do if v == a then return k end end return nil end
+SetOverrideBindingClick = function(owner, prio, key, btn) over[key] = "CLICK " .. btn .. ":LeftButton" end
+SetOverrideBinding = function(owner, prio, key, act) over[key] = act end
+GK.bindKeys()
+o.keys1 = tostring(over["ALT-SHIFT-G"]) .. "," .. tostring(over["ALT-SHIFT-D"])
+o.report1 = table.concat(GK.keyReport(), ";")
+SlashCmdList.BULWARK("keys off")
+o.keysOff = tostring(over["ALT-SHIFT-G"]) .. "," .. tostring(cfg.trackerKeys)
+SlashCmdList.BULWARK("keys on")
+bound["F7"] = "LEONSACADEMY_RUNTRACKER"
+GK.bindKeys()
+o.keys2 = tostring(over["ALT-SHIFT-G"]) .. "," .. tostring(GK.keyFor("runs")) .. "," .. GK.pretty("ALT-SHIFT-G")
+-- the key toggles the gold tracker (a press sends down and up: one toggle)
+_G.LeonsAcademyGoldTrackerKey.scripts.OnClick(_G.LeonsAcademyGoldTrackerKey); _G.LeonsAcademyGoldTrackerKey.scripts.OnClick(_G.LeonsAcademyGoldTrackerKey)
+o.keyGold = tostring(cfg.goldTracker) .. "," .. tostring(w:IsShown())
+-- the dungeon tracker key: a line outside; inside, hide and show again
+R.inside = nil
+local m0 = #__msgs
+LeonsAcademy_Key("runs")
+o.runOut = plain(__msgs[#__msgs]):find("inside dungeons and raids", 1, true) ~= nil and #__msgs == m0 + 1
+local keepI, keepG = IsInInstance, GetInstanceInfo
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Scholomance", "party", 1, "Normal", 5, 0, false, 289 end
+NS.DB().druns = nil; R.hidden = nil
+R.frame.scripts.OnEvent(R.frame, "PLAYER_ENTERING_WORLD")
+local shown1 = R.win and R.win:IsShown()
+LeonsAcademy_Key("runs")
+local shown2 = R.win:IsShown()
+LeonsAcademy_Key("runs")
+o.runKey = tostring(shown1) .. "," .. tostring(shown2) .. "," .. tostring(R.win:IsShown())
+R.frame.scripts.OnEvent(R.frame, "ZONE_CHANGED_NEW_AREA")
+IsInInstance, GetInstanceInfo = function() return false end, keepG
+R.frame.scripts.OnEvent(R.frame, "ZONE_CHANGED_NEW_AREA")
+IsInInstance, GetInstanceInfo = keepI, keepG
+o.names = tostring(BINDING_HEADER_LEONSACADEMY) .. "|" .. tostring(BINDING_NAME_LEONSACADEMY_GOLDTRACKER) .. "|" .. tostring(BINDING_NAME_LEONSACADEMY_RUNTRACKER)
+local acts = {}
+for k in pairs(GK.ACTIONS) do table.insert(acts, k .. "=" .. tostring(_G["BINDING_NAME_" .. GK.BIND[k]] ~= nil)) end
+table.sort(acts); o.acts = table.concat(acts, ",")
+GK.toggle(false)
+GetServerTime, GetItemInfo, GetMoney, GetTime, UnitXP, UnitXPMax, UnitLevel, NS.ahPrice, GetRealZoneText, GetBindingAction, GetBindingKey, SetOverrideBindingClick, SetOverrideBinding = unpack(keep, 1, 13)
+time = keepTime
+BulwarkCheckDB.inst = keepInst
+NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.trackerKeys = nil
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.14.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
+check("2.14.0 gold tracker: the clock waits for the first loot", r["wait"] == "waiting for loot", r["wait"])
+check("2.14.0 gold tracker: coin lines, quest gold, loot (yours only), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
+      r["totals"] == "10250,3000,26325,27825,2700,3,5,41075,41075,3600,5000,5000", r["totals"])
+check("2.14.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
+check("2.14.0 gold tracker: the bound blue worth 2g 50s gets a chat alert; the rest don't", r["alert"] == 1 and "2g 50s" in r["alertMsg"] and "Ward of the Elements" in r["alertMsg"], str((r["alert"], r.get("alertMsg"))))
+check("2.14.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 10s 75c" and r["ph"] == "4g 10s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
+check("2.14.0 gold tracker: lines for coin, quests, items at vendor and auction, qualities, XP, level time and instances",
+      r["lines"] == "Coin looted=1g 2s 50c|Quest gold=30s 0c|Items (5)=2g 78s 25c|   at a vendor=2g 63s 25c|   at auction (3 priced)=27s 0c|Poor x1=1s 25c|Common x3=27s 0c|Rare x1=2g 50s 0c|XP an hour=5000|Level 56 in=2:48:00|Instances this hour=2  ·  next frees in 10:00|BEST LOOT=", r["lines"])
+check("2.14.0 gold tracker: best loot, most valuable first", r["items"] == "Ward of the Elements=2g 50s|Runecloth x3=27s 0c|Rabbit's Foot=1s 25c", r["items"])
+check("2.14.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
+check("2.14.0 gold tracker: folded shows no lines and is shorter", r["mini"] == "0,true", r["mini"])
+check("2.14.0 gold tracker: paused, nothing counts and the clock stops; resumed, it goes on", r["paused"] == "true,0,10250,paused 1:00:00" and r["resumed"] == 60, str((r["paused"], r["resumed"])))
+check("2.14.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "waiting for loot", str((r["armed"], r["hist"], r["fresh"])))
+check("2.14.0 gold tracker: the clock leaves out time logged out", r["relog"] == 120, str(r["relog"]))
+check("2.14.0 gold tracker: /lab gt alert 2 sets 2 gold; 0 turns alerts off", r["alertAt"] == 20000 and r["alertOff"], str((r["alertAt"], r["alertOff"])))
+check("2.14.0 gold tracker: /lab gt pops it in, the Gold page's button says Pop out, and it keeps counting", r["popin"] == "false,nil,Pop out tracker" and r["hiddenCounts"] == 102, str((r["popin"], r["hiddenCounts"])))
+check("2.14.0 keys: Alt+Shift+G is set when free; Alt+Shift+D, bound to something else, is left alone", r["keys1"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,nil" and "Alt+Shift+D is bound to TOGGLEWORLDMAP" in r["report1"], str((r["keys1"], r["report1"])))
+check("2.14.0 keys: /lab keys off takes the default off", r["keysOff"] == "nil,false", r["keysOff"])
+check("2.14.0 keys: a key from Key Bindings wins; names read Alt+Shift+G", r["keys2"] == "CLICK LeonsAcademyGoldTrackerKey:LeftButton,F7,Alt+Shift+G", r["keys2"])
+check("2.14.0 keys: one press of the gold tracker key pops it out once", r["keyGold"] == "true,true", r["keyGold"])
+check("2.14.0 keys: the dungeon tracker key says where it shows outside; inside it hides and shows the tracker", r["runOut"] and r["runKey"] == "true,false,true", str((r["runOut"], r["runKey"])))
+check("2.14.0 keys: Key Bindings names for every action", r["names"] == "Leon's Academy|Gold tracker: show or hide|Dungeon tracker: show or hide" and "false" not in r["acts"], r["names"] + " / " + r["acts"])
+_bx = open(os.path.join(ADDON, "Bindings.xml")).read()
+_bn = re.findall(r'<Binding name="(\w+)"', _bx)
+_bc = re.findall(r'LeonsAcademy_Key\("(\w+)"\)', _bx)
+check("2.14.0 keys: Bindings.xml lists the five actions, each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER"] and _bc == ["toggle", "gold", "pause", "reset", "runs"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
