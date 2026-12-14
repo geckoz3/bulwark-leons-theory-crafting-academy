@@ -58,6 +58,7 @@ NS.GUIDE = {
     {"Skill-Up Helper", "The cheapest route to 75, 150, 225, 300 or your cap: which recipe, how many crafts, what to buy."},
     {"Skill-Up choices", "Pick which patterns count and whether your bags and bank do. Recalculate reads your skills again."},
     {"Skill-Up costs", "Totals for the auction house, vendors, patterns, training and resale, plus each step's cost. Each reagent counts at the cheaper of vendor and auction house."},
+    {"Skill-Up guide", "Open guide walks the route: what to buy, materials left and steps that tick off. Craft all stops at the step's end. /lab skillup"},
     {"Profit", "Every craft's cost, sale price and profit, best first. Sort by profit or margin."},
     {"Merchant's Favor", "Your Favor, camp standing and crates, with Overview, Recipes and Calculator buttons beside the search."},
     {"Favor Overview", "Recipe counts by profession, how to earn Favor, what each crate rank pays and your camp. Click a name to mark it on the map."},

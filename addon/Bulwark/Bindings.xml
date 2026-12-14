@@ -15,4 +15,7 @@
 	<Binding name="LEONSACADEMY_RUNTRACKER" category="ADDONS">
 		LeonsAcademy_Key("runs")
 	</Binding>
+	<Binding name="LEONSACADEMY_SKILLUPGUIDE" category="ADDONS">
+		LeonsAcademy_Key("skillup")
+	</Binding>
 </Bindings>
