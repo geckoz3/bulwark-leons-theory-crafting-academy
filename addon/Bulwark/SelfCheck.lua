@@ -822,6 +822,27 @@ add("sidebar", "Sidebar fits the window (scrolls when it's long) and Talents' Si
     head and "shown" or "hidden (sub-menu closed)")
 end)
 
+add("hunter", "Gear Hunter: what to farm, by priority, and the page draws", function()
+  local H = need(NS.hunt, "no Gear Hunter ranking in this build")
+  need(NS.ui and NS.ui.has and NS.ui.has("runs"), "no Gear Hunter page")
+  local ok, list = pcall(H.groups, NS.DB().cfg.huntPicks ~= false)
+  if not ok then return "fail", tostring(list) end
+  local n, bad = 0, nil
+  for _, g in ipairs(list) do
+    for i, e in ipairs(g.items) do
+      n = n + 1
+      if i > 1 and g.items[i - 1].score < e.score then bad = g.n .. " isn't sorted by priority" end
+      if e.x and e.x.have then bad = e.it.n .. " is hunted but you have it" end
+    end
+  end
+  if bad then return "fail", bad end
+  local top = H.top(list, 10)
+  local P = NS.ui.page("runs")
+  local ok2, e2 = pcall(P.Refresh, P)
+  if not ok2 then return "fail", "the page: " .. tostring(e2) end
+  return "pass", string.format("%d items in %d places; top: %s", n, #list, top[1] and (top[1].it.n .. " (" .. top[1].why .. ")") or "nothing to hunt")
+end)
+
 add("gold", "Gold: your gold is read and saved, and the page draws", function()
   local GT = need(NS.extras and NS.extras.gold, "no Gold in this build")
   need(NS.ui and NS.ui.has and NS.ui.has("gold"), "no Gold page")

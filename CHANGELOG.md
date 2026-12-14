@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.9.97 (2026-12-14)
+- **Gear Hunter** now tells you what to farm, not only your plan. It looks through every dungeon's loot for what you
+  still need and puts the best first.
+  - **Top 10 to farm**: the ten items most worth your time across every dungeon you haven't cleared today, each with
+    its dungeon, boss, drop chance, why you want it and its priority.
+  - **Priority**: High is your plan and your goal's BiS, Medium your goal's ranks #1 to #8, Low its ranks #9 to #15,
+    what you marked **Hunt** and your other specs' gear. A dungeon's place is each item's priority times its drop
+    chance, so **Best run right now** is the clear with the most of what matters.
+  - **By dungeon**: every dungeon best first with how many items you still need, the top 5 of each, **+ more** for the
+    rest, **Mark cleared**, and **Dungeon** to open its loot on the Dungeons page.
+  - **Goal picks** (on by default) counts your goal's BiS and ranked items. Turn it off to hunt only your plan, what
+    you marked Hunt and your other specs' gear, as before.
+  - **Hunt** on any row adds or takes an item off your hunt list. Items you have or wear are left out.
 ## 2.9.96 (2026-12-14)
 - **Built-in weights are locked** on the **Stat weights** page. Every goal that ships with the addon shows its weights,
   but its boxes no longer take numbers, so the shared weights stay as they were simmed. A line under the buttons says
