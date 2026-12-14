@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.12.0 (2026-12-14)
+- **Dungeon tracker** looks and works more like a full tracker panel:
+  - **Header** with the instance's picture behind its name (where the game's Encounter Journal has one) and four framed
+    buttons: **+/-** (every boss or the next few), **lock**, **settings** (opens Dungeon runs) and **x** (hide).
+  - **Count line** reads "2 / 13 defeated" with the run's clock from the first pull in green on the right. Click it to
+    fold the boss list away and back.
+  - **Boss rows** are taller, with bigger portraits and a **loot icon** at the right: the best item for you from that
+    boss, or a loot bag when nothing there is for you.
+  - **Mouse actions** on a boss: **left-click targets it**, **shift-click** opens its loot on the Dungeons page,
+    **ctrl-click** links its best item for you in chat, **right-click** shows everything it drops for you. Hover shows
+    the boss, the best item for you, and these actions.
+  - In a fight the boss rows stay put (the game doesn't let a targeting button move in combat): a kill shows as a tick
+    in place, and the list moves on to the next bosses when the fight ends.
+  - **Footer** is **Time** (since you came in), **Mobs XP** (from kills only) and **Gold**.
+- **Gold on the dungeon tracker** now counts what your loot sells for too, so it lands much closer to other trackers
+  (yours read 2g 37s where another read 16g 74s). Hover **Gold** for the split: coin you looted and your shares, quest
+  rewards, and your items at vendor price.
+- **Loot read 0c all run** on some clients: the loot line was only recognised with a full stop at the end. It's now
+  read by how it starts, with stack counts, so every item you loot counts.
+
 ## 2.11.0 (2026-12-14)
 - **Dungeon tracker** (the small window in a dungeon or raid) is redone as a framed panel in Leon's Academy's style.
   The Dungeons page upgrade in 2.9.97 to 2.9.100 didn't touch it.

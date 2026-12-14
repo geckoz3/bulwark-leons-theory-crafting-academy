@@ -3919,7 +3919,10 @@ o.cells = table.concat(cells, ";")
 o.foot = rawget(win.foot2, "text")
 -- a click on Jandice Barov opens her on the Dungeons page
 rows = shownRows()
-rows[1].scripts.OnClick(rows[1], "LeftButton")
+local keepShift = IsShiftKeyDown
+IsShiftKeyDown = function() return true end
+rows[1].hooks.OnClick(rows[1], "LeftButton", false)
+IsShiftKeyDown = keepShift
 local DP = NS.ui.page("dungeons")
 o.click = tostring(DP.state.sel) .. "," .. tostring(DP.state.boss) .. "," .. tostring(DP.state.mode)
 -- locked: no drag
@@ -3963,11 +3966,11 @@ NS.DB().druns = nil
 return o""", ns)
 check("2.11.0 run tracker: Scholomance's 13 bosses in kill order, Kirtonos first, Lady Illucia Barov and Gandling last; Kormok and Darkreaver optional", r["order"] == "13,Kirtonos the Herald,Lady Illucia Barov,Darkmaster Gandling,Kormok+Death Knight Darkreaver,false", r["order"])
 check("2.11.0 run tracker: \"1 / 13 defeated\" after Kirtonos", r["sub"] == "1 / 13 defeated", r["sub"])
-check("2.11.0 run tracker: collapsed shows the next five, Jandice Barov first, and \"+ 10 more\"", r["collapsed"] == "5,Jandice Barov,+  10 more", r["collapsed"])
+check("2.11.0 run tracker: collapsed shows the next five, Jandice Barov first, and \"10 more\" (2.12.0: with an arrow)", r["collapsed"].startswith("5,Jandice Barov,") and "Arrow-Down-Up" in r["collapsed"] and r["collapsed"].endswith("  10 more"), r["collapsed"])
 check("2.11.0 run tracker: a boss whose loot is in your plan gets the plan star", r["star"] and r["wants"] == 1, str((r["star"], r["wants"])))
 check("2.11.0 run tracker: open shows every boss, Kirtonos ticked at 1:35, the optional ones last", r["open"] == "15,Kirtonos the Herald,true,1:35,Kormok,true,false", r["open"])
-check("2.11.0 run tracker: footer cells Time, XP, Gold (short coins) and Loot; deaths and instances this hour", r["cells"].startswith("Time=1:35;XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r;Loot=") and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
-check("2.11.0 run tracker: clicking a boss opens it on the Dungeons page", r["click"] == "Scholomance,Jandice Barov,view", r["click"])
+check("2.12.0 run tracker: footer cells Time (since you came in), Mobs XP and Gold (short coins); deaths and instances this hour", r["cells"] == "Time=2:05;Mobs XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r" and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
+check("2.12.0 run tracker: shift-clicking a boss opens it on the Dungeons page", r["click"] == "Scholomance,Jandice Barov,view", r["click"])
 check("2.11.0 run tracker: locked, dragging doesn't move it", r["lock"] == 1, str(r["lock"]))
 check("2.11.0 run tracker: Blackrock Spire waits for the first kill, then lists Lower Blackrock Spire's 9", r["brs1"] == "true,0 killed  ·  the wing shows at the first kill" and r["brs2"] == "Lower Blackrock Spire,9,1 / 9 defeated  ·  Lower Blackrock Spire", r["brs1"] + " / " + r["brs2"])
 check("2.11.0 run tracker: raids follow the Raids page; other dungeons learn your fullest run's order", r["raid"] == "Bandalar, Summit Guardian,raid" and r["learn"].split(",")[1:3] == ["Overseer Wrex", "Blazeroar"], r["raid"] + " / " + r["learn"])
@@ -4025,6 +4028,134 @@ check("2.11.0 run gold: reads the loot money lines (shares, your own, the guild'
 check("2.11.0 run gold: shares count with a vendor window open and across a zone change; vendor sales and repairs don't; quest rewards do", r["money"] == 366 + 134 + 10000 + 2500, str(r["money"]))
 check("2.11.0 run gold: the tracker's Gold cell shows it", r["foot"] == "1g 30s", str(r["foot"]))
 check("2.11.0 run gold: a client with no loot money lines counts your balance going up, as before", r["fallback"] == 700, str(r["fallback"]))
+
+# 2.12.0 run tracker: your loot read by the line's start (a client that drops the full stop lost every item: "Loot 0c");
+# Gold adds what your loot sells for; Mobs XP from kill lines; the fight clock beside the count; the loot icon per boss;
+# shift-click links the best item; the Gold cell's tooltip shows where it came from
+r = L.execute("""local NS = ...
+local R = NS.runs
+local keep = {IsInInstance, GetInstanceInfo, time, GetMoney, GetItemInfo, ChatEdit_InsertLink, IsShiftKeyDown}
+local T, money = 400000, 1000000
+time = function() return T end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Scholomance", "party", 1, "Normal", 5, 0, false, 289 end
+GetMoney = function() return money end
+GetItemInfo = function(l) return "x", "|cff0070dd|Hitem:" .. tostring(l):match("(%d+)") .. "|h[x]|h|r", 3, 60, 60, "Armor", "Plate", 1, "", "", 1250 end
+local linked
+ChatEdit_InsertLink = function(l) linked = l; return true end
+local shift = false
+local keepCtrl = IsControlKeyDown
+IsControlKeyDown = function() return shift end
+NS.DB().druns = nil; NS.DB().cfg.runTracker = nil; NS.DB().cfg.runOpen = nil; R.hidden = nil; R.bossMemo = nil; R.cxAt = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+ev("PLAYER_ENTERING_WORLD")
+local run = R.cur()
+local o = {}
+local function li(m) local l, n = R.lootItem(m); return tostring(l and l:match("%[(.-)%]")) .. "x" .. tostring(n) end
+o.parse = table.concat({li("You receive loot: |cffffffff|Hitem:7972::::::::60:::::|h[Ichor of Undeath]|h|r."),
+  li("You receive loot: |cffffffff|Hitem:7972::::::::60:::::|h[Ichor of Undeath]|h|r"),
+  li("You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx2."),
+  li("Troy receives loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r."),
+  li("You receive item: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r.")}, ",")
+ev("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:7972::::::::60:::::|h[Ichor of Undeath]|h|r")
+ev("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx2.")
+ev("CHAT_MSG_MONEY", "Your share of the loot is 3 Silver, 66 Copper.")
+o.xp = table.concat({tostring(R.killXP("Risen Aberration dies, you gain 312 experience.")), tostring(R.killXP("Rattlegore dies, you gain 1,234 experience. (+617 exp Rested bonus)")), tostring(R.killXP("You gain 500 experience."))}, ",")
+ev("CHAT_MSG_COMBAT_XP_GAIN", "Risen Aberration dies, you gain 312 experience.")
+T = T + 300; ev("PLAYER_REGEN_DISABLED")
+T = T + 62; R.draw()
+local win = R.win
+local cells = {}
+for _, c in ipairs(win.cells) do table.insert(cells, rawget(c.l, "text") .. "=" .. (rawget(c.v, "text") or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+o.cells = table.concat(cells, ";")
+o.fight = rawget(win.fight, "text")
+o.gold = R.runGold(run)
+-- the Gold cell's tooltip
+local tl = {}
+local keepTT = {GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText}
+GameTooltip.AddDoubleLine = function(_, a, b) table.insert(tl, a .. "=" .. (b or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+GameTooltip.AddLine = function(_, a) if a ~= " " then table.insert(tl, a) end end
+GameTooltip.SetText = function(_, a) table.insert(tl, a) end
+win.cells[3].scripts.OnEnter(win.cells[3])
+GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText = keepTT[1], keepTT[2], keepTT[3]
+o.tip = table.concat(tl, "|")
+-- each boss row: the loot icon is shown
+local rows = {}
+for _, r in ipairs(win.rows) do if r.shown ~= false and r.boss then table.insert(rows, r) end end
+local icons = 0
+for _, r in ipairs(rows) do if r.loot.shown and r.lootIcon then icons = icons + 1 end end
+o.icons = icons .. "/" .. #rows
+-- shift-click: the best item for you, if any, into the chat box
+local best
+for _, r in ipairs(rows) do local w = R.wants(run, r.boss); if w and w.top then best = r; break end end
+if best then shift = true; best.hooks.OnClick(best, "LeftButton", false); shift = false end
+IsControlKeyDown = keepCtrl
+o.link = best == nil and "none" or (tostring(linked and linked:find("Hitem:", 1, true) ~= nil) .. ":" .. tostring(linked))
+IsInInstance, GetInstanceInfo, time, GetMoney, GetItemInfo, ChatEdit_InsertLink, IsShiftKeyDown = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+return o""", ns)
+check("2.12.0 run tracker: your loot lines are read with or without the full stop, with stack counts; other players' and pushed items ignored", r["parse"] == "Ichor of Undeathx1,Ichor of Undeathx1,Runeclothx2,nilxnil,nilxnil", r["parse"])
+check("2.12.0 run tracker: Mobs XP reads the kill lines (rested bonus inside the number; quest XP left out)", r["xp"] == "312,1234,nil", r["xp"])
+check("2.12.0 run tracker: Gold is your coin plus what your loot sells for (3 items at 12s 50c = 37s 50c, plus a 3s 66c share)", r["gold"] == 3750 + 366 and r["cells"] == "Time=6:02;Mobs XP=312;Gold=41s 16c", str(r["gold"]) + " / " + r["cells"])
+check("2.12.0 run tracker: the clock from the first pull shows beside the count", r["fight"] == "1:02", str(r["fight"]))
+check("2.12.0 run tracker: hovering Gold shows where it came from", r["tip"] == "Gold this run|Coin you looted, and your shares=3s 66c|Your loot, at a vendor (2 items)=37s 50c|Total=41s 16c|Selling and repairs don't count.", r["tip"])
+check("2.12.0 run tracker: every boss row has a loot icon (its best item for you, or a bag)", r["icons"].split("/")[0] == r["icons"].split("/")[1] and r["icons"] != "0/0", r["icons"])
+check("2.12.0 run tracker: ctrl-click links the boss's best item for you in chat", r["link"] == "none" or r["link"].startswith("true:"), r["link"])
+
+# 2.12.0 run tracker in combat: secure rows (left-click targets) can't move in a fight, so a kill shows as a tick in place
+# and the list moves on after; right-click shows the loot; the count line folds the list away
+r = L.execute("""local NS = ...
+local R = NS.runs
+local keep = {IsInInstance, GetInstanceInfo, time, InCombatLockdown}
+local T, fight = 500000, false
+time = function() return T end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Scholomance", "party", 1, "Normal", 5, 0, false, 289 end
+InCombatLockdown = function() return fight end
+local cfg = NS.DB().cfg
+NS.DB().druns = nil; cfg.runTracker = nil; cfg.runOpen = nil; cfg.runMini = nil; R.hidden = nil; R.bossMemo = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+ev("PLAYER_ENTERING_WORLD")
+local win = R.win
+local o = {}
+local function shown() local t = {} for _, r in ipairs(win.rows) do if r.shown and r.boss then table.insert(t, r) end end return t end
+local rows = shown()
+o.macro = rows[1].macroFor .. "," .. rows[2].macroFor
+fight = true
+T = T + 10; ev("PLAYER_REGEN_DISABLED")
+T = T + 60; ev("ENCOUNTER_END", 1, "Kirtonos the Herald", 1, 5, 1)
+rows = shown()
+o.combat = rows[1].boss .. "," .. tostring(rows[1].tick.shown) .. "," .. tostring(R.dirty) .. "," .. rawget(win.sub, "text")
+fight = false
+ev("PLAYER_REGEN_ENABLED")
+rows = shown()
+o.after = rows[1].boss .. "," .. rows[1].macroFor .. "," .. tostring(R.dirty)
+-- right-click: the loot list
+local tl = {}
+local keepTT = {GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText}
+GameTooltip.AddDoubleLine = function(_, a) table.insert(tl, "item") end
+GameTooltip.AddLine = function(_, a) table.insert(tl, a) end
+GameTooltip.SetText = function(_, a) table.insert(tl, a) end
+R.tip(rows[1], false)
+o.hover = table.concat(tl, "|")
+tl = {}
+rows[1].hooks.OnClick(rows[1], "RightButton", false)
+o.right = table.concat(tl, "|")
+GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText = keepTT[1], keepTT[2], keepTT[3]
+-- the count line folds the boss list away, and back
+win.subB.scripts.OnClick(win.subB)
+o.mini = #shown() .. "," .. tostring(win.more.shown)
+win.subB.scripts.OnClick(win.subB)
+o.back = #shown()
+IsInInstance, GetInstanceInfo, time, InCombatLockdown = keep[1], keep[2], keep[3], keep[4]
+NS.DB().druns = nil; cfg.runMini = nil
+return o""", ns)
+check("2.12.0 run tracker: each row's left-click targets its boss", r["macro"] == "Kirtonos the Herald,Jandice Barov", r["macro"])
+check("2.12.0 run tracker: a kill in combat ticks the row in place and the count goes up; nothing moves", r["combat"] == "Kirtonos the Herald,true,true,1 / 13 defeated", r["combat"])
+check("2.12.0 run tracker: after the fight the list moves on, with the new targets", r["after"] == "Jandice Barov,Jandice Barov,nil", r["after"])
+check("2.12.0 run tracker: hover lists the mouse actions; right-click shows the loot", "Left-click: target" in r["hover"] and "Shift-click: open on the Dungeons page" in r["hover"] and "Right-click: show loot" in r["hover"] and "Left-click: target" not in r["right"], r["hover"] + " // " + r["right"])
+check("2.12.0 run tracker: the count line folds the boss list away and back", r["mini"] == "0,false" and r["back"] == 5, r["mini"] + " / " + str(r["back"]))
 
 # 2.9.84 items learned from the game: a hotfixed number is scored with the game's and dropped once Data.lua changes;
 # an item Data.lua doesn't have is added and ranks; the background look finds one by its number; off means off
