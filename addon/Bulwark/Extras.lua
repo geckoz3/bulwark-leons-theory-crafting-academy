@@ -1140,6 +1140,19 @@ function NS.makeGoldPage(K, P, W0, H0)
   local ls = label(top, "This session"); ls:SetPoint("TOPLEFT", 14, -84)
   local sess = text(top, 12, C.text); sess:SetPoint("TOPLEFT", 14, -100); sess:SetWidth(CW - 28); sess:SetJustifyH("LEFT")
   local sess2 = text(top, 11, C.mute); sess2:SetPoint("TOPLEFT", 14, -120); sess2:SetWidth(CW - 28); sess2:SetJustifyH("LEFT")
+  -- (2.15.0) the gold tracker: pop it out (or back in)
+  local bGT = button(top, "Pop out tracker", 116, 20)
+  bGT.t:SetFont(K.FONT, 10, "")
+  bGT:SetPoint("TOPRIGHT", -12, -8)
+  bGT:SetScript("OnClick", function() if X.gtrack then X.gtrack.toggle() end end)
+  bGT:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Gold tracker")
+    GameTooltip:AddLine("This farming session in detail, in a small window you can move: coin, quest gold, your loot by quality at vendor and auction prices, gold an hour and your best loot.", 1, 1, 1, true)
+    if X.gtrack then GameTooltip:AddLine(X.gtrack.keyHint("gold") .. " /lab gt works too.", 0.31, 0.88, 0.63, true) end
+    GameTooltip:Show()
+  end)
+  bGT:SetScript("OnLeave", K.hideTip)
+  P.gtBtn = bGT
   -- left bottom: periods, with this character or all of them
   local per = card(P, CW, H0 - 156, C.card)
   per:SetPoint("TOPLEFT", 0, -156)
@@ -1216,6 +1229,7 @@ function NS.makeGoldPage(K, P, W0, H0)
     local ph, secs = GT.perHour()
     sess:SetText(string.format("Earned %s   Spent %s   Net %s", GT.coins(GT.sess.i), GT.coins(GT.sess.o), GT.coins(GT.sess.i - GT.sess.o, true)))
     sess2:SetText(ph and string.format("%s an hour over %d min played", GT.coins(ph, true), math.floor(secs / 60)) or "Gold an hour shows after a minute.")
+    bGT.t:SetText(cfg().goldTracker and "Pop in tracker" or "Pop out tracker")
     local who = (not cfg().goldAll) and id or nil
     bAll.t:SetText(who and "This character" or "All characters")
     local pick = cfg().goldPer or 1
@@ -1277,4 +1291,657 @@ function X.ago(t)
   if d < 7200 then return math.floor(d / 60) .. " min ago" end
   if d < 172800 then return math.floor(d / 3600) .. " h ago" end
   return math.floor(d / 86400) .. " days ago"
+end
+
+-- ---------------------------------------------------------------- Gold tracker (2.15.0)
+-- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (from
+-- your first gain after a new session; it stops while paused or logged out), the coin you looted and your shares,
+-- quest gold, your loot at a vendor and at your last auction house scan, each quality's count and value, gold an hour,
+-- XP an hour and time to level below max level, instances this hour and your best loot. A chat alert for loot worth
+-- more than a set amount (1 gold by default). A new session keeps the last one in the history (20).
+-- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.moneyMsg); quest
+-- gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
+-- (shown), gtPos, gtLocked, gtMini (folded), gtValue ("vendor" or auction where known), gtAlert (copper, 0 = off).
+-- Keys: the Key Bindings menu (Bindings.xml, under Leon's Academy) and two default keys, Alt+Shift+G (gold tracker) and
+-- Alt+Shift+D (dungeon tracker), set as override bindings only while the key is free (cfg.trackerKeys = false: off).
+do
+local GK = {}
+X.gtrack = GK
+GK.W, GK.HEAD, GK.ROW, GK.ITEMS = 262, 30, 16, 6
+GK.QNAMES = {[0] = "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary"}
+GK.QHEX = {[0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"}
+GK.ALERT = 10000
+local function cfg() return NS.DB().cfg end
+local function coins(c, signed) return GT.coins(c, signed) end
+-- short coins: the two biggest (22g 44s), as the dungeon tracker shows them
+local function short(c) if NS.runs and NS.runs.coins then return NS.runs.coins(c) end return GT.coins(c) end
+local function clock(s)
+  s = math.max(0, math.floor(s or 0))
+  local h, m, x = math.floor(s / 3600), math.floor(s / 60) % 60, s % 60
+  if h > 0 then return string.format("%d:%02d:%02d", h, m, x) end
+  return string.format("%d:%02d", m, x)
+end
+GK.clock = clock
+local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
+function GK.fresh() return {coin = 0, bal = 0, quest = 0, xp = 0, n = 0, secs = 0, items = {}} end
+function GK.store()
+  local DB = NS.DB and NS.DB()
+  if not DB then return nil end
+  local s = DB.gtrack
+  if type(s) ~= "table" then s = {}; DB.gtrack = s end
+  s.hist = type(s.hist) == "table" and s.hist or {}
+  if type(s.cur) ~= "table" then s.cur = GK.fresh() end
+  s.cur.items = type(s.cur.items) == "table" and s.cur.items or {}
+  return s
+end
+function GK.cur() local s = GK.store(); return s and s.cur end
+-- the session's clock: banked seconds plus the running part (GK.since: when it last started running)
+function GK.elapsed(c)
+  c = c or GK.cur()
+  if not c then return 0 end
+  local run = (GK.since and c.started and not c.paused) and math.max(0, now() - GK.since) or 0
+  return (c.secs or 0) + run
+end
+function GK.bank()
+  local c = GK.cur()
+  if not c then return end
+  if GK.since and c.started and not c.paused then c.secs = (c.secs or 0) + math.max(0, now() - GK.since) end
+  GK.since = (c.started and not c.paused) and now() or nil
+end
+local function zone()
+  local z = (GetRealZoneText and GetRealZoneText()) or (GetZoneText and GetZoneText()) or ""
+  return z ~= "" and z or nil
+end
+GK.zone = zone
+-- the first gain of a session starts its clock
+function GK.begin(c)
+  if c.started then return end
+  c.started = now()
+  c.zone = c.zone or zone()
+  GK.since = now()
+end
+function GK.counting() local c = GK.cur(); return c and not c.paused and c or nil end
+-- an item's quality, vendor price, auction price (from your last scan, every 30 s) and whether it's bound
+local QBYHEX = {}
+for q, h in pairs(GK.QHEX) do QBYHEX[h] = q end
+function GK.fill(e)
+  if (e.v == nil or e.q == nil) and GetItemInfo then
+    local ok, _, _, q, _, _, _, _, _, _, icon, price, _, _, bind = pcall(GetItemInfo, e.l)
+    if ok then
+      if q then e.q = q end
+      if price then e.v = price end
+      if icon then e.i = icon end
+      if bind then e.b = (bind == 1 or bind == 4) or nil end
+    end
+  end
+  if e.q == nil then local h = type(e.l) == "string" and e.l:match("^|cff(%x%x%x%x%x%x)"); e.q = h and QBYHEX[h:lower()] end
+  return e
+end
+function GK.ahPrice(id)
+  if not NS.ahPrice then return nil end
+  local ok, p = pcall(NS.ahPrice, id)
+  return ok and type(p) == "number" and p > 0 and p or nil
+end
+function GK.prices(c, force)
+  local t = now()
+  if not force and GK.ahAt and t - GK.ahAt < 30 and t >= GK.ahAt then return end
+  GK.ahAt = t
+  for id, e in pairs(c.items) do e.a = GK.ahPrice(tonumber(id)) end
+end
+-- one item's worth: the vendor price, or with auction prices on (the default) the higher of the vendor and your last
+-- scan for anything above Poor that isn't bound
+function GK.each(e, mode)
+  local v = e.v or 0
+  if mode ~= "vendor" and e.a and not e.b and (e.q or 1) >= 1 then return math.max(v, e.a), e.a > v end
+  return v, false
+end
+function GK.totals(c)
+  c = c or GK.cur()
+  local mode = cfg().gtValue
+  local t = {coin = (c.coinSeen and c.coin or c.bal) or 0, quest = c.quest or 0, vendor = 0, ah = 0, ahN = 0, items = 0, n = 0, q = {}, list = {}}
+  for _, e in pairs(c.items) do
+    GK.fill(e)
+    local n = e.c or 0
+    t.n = t.n + n
+    t.vendor = t.vendor + (e.v or 0) * n
+    if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
+    local each = GK.each(e, mode)
+    t.items = t.items + each * n
+    local x = t.q[e.q or 1] or {n = 0, v = 0}
+    t.q[e.q or 1] = x
+    x.n, x.v = x.n + n, x.v + each * n
+    table.insert(t.list, {e = e, v = each * n})
+  end
+  table.sort(t.list, function(a, b) if a.v ~= b.v then return a.v > b.v end return (a.e.c or 0) > (b.e.c or 0) end)
+  t.total = t.coin + t.quest + t.items
+  t.secs = GK.elapsed(c)
+  t.ph = t.secs >= 60 and t.total / t.secs * 3600 or nil
+  t.xph = (t.secs >= 60 and (c.xp or 0) > 0) and c.xp / t.secs * 3600 or nil
+  return t
+end
+-- what came in: coin lines, loot lines, quest gold and loot money a client shows no line for (the balance), XP
+function GK.money(msg)
+  local c = GK.counting()
+  local v = c and NS.runs and NS.runs.moneyMsg and NS.runs.moneyMsg(msg)
+  if not v then return nil end
+  GK.begin(c)
+  c.coin, c.coinSeen = (c.coin or 0) + v, true
+  return v
+end
+function GK.loot(msg)
+  local c = GK.counting()
+  if not (c and NS.runs and NS.runs.lootItem) then return nil end
+  local link, n = NS.runs.lootItem(msg)
+  local id = link and tonumber(link:match("item:(%d+)"))
+  if not id then return nil end
+  GK.begin(c)
+  local e = c.items[id]
+  if not e then e = {l = link, c = 0}; c.items[id] = e end
+  e.c, e.t = (e.c or 0) + n, now()
+  c.n = (c.n or 0) + n
+  GK.fill(e)
+  if e.a == nil then e.a = GK.ahPrice(id) end
+  GK.alert(e, n)
+  return e
+end
+function GK.moved(d, src)
+  local c = GK.counting()
+  if not c or d <= 0 then return end
+  if src == "loot" then GK.begin(c); c.bal = (c.bal or 0) + d
+  elseif src == "quest" then GK.begin(c); c.quest = (c.quest or 0) + d end
+end
+local prevMoved = GT.onMoved
+GT.onMoved = function(d, src)
+  if prevMoved then pcall(prevMoved, d, src) end
+  GK.moved(d, src)
+end
+function GK.xpUpdate()
+  local xp, mx = UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
+  local d = xp - (GK.xpLast or xp)
+  if d < 0 then d = ((GK.xpMax or 0) - (GK.xpLast or 0)) + xp end
+  GK.xpLast, GK.xpMax = xp, mx
+  local c = GK.counting()
+  if c and d > 0 then GK.begin(c); c.xp = (c.xp or 0) + d end
+end
+-- loot worth more than the alert (1 gold by default; /lab gt alert 2 for 2 gold, 0 for off): a line in chat
+function GK.alertAt()
+  local a = cfg().gtAlert
+  if a == nil then return GK.ALERT end
+  return a
+end
+function GK.alert(e, n)
+  local lim = GK.alertAt()
+  if not lim or lim <= 0 then return false end
+  local v = GK.each(e, cfg().gtValue) * (n or 1)
+  if v < lim then return false end
+  if NS.say then NS.say("loot worth " .. coins(v) .. ": " .. tostring(e.l) .. ((n or 1) > 1 and ("x" .. n) or "")) end
+  if PlaySound and SOUNDKIT and SOUNDKIT.LOOT_WINDOW_COIN_SOUND then pcall(PlaySound, SOUNDKIT.LOOT_WINDOW_COIN_SOUND) end
+  return true
+end
+-- pause and resume: nothing counts and the clock stops while paused
+function GK.pause()
+  local c = GK.cur()
+  if not c then return end
+  GK.bank()
+  if c.paused then c.paused = nil; GK.since = c.started and now() or nil else c.paused = true; GK.since = nil end
+  GK.draw()
+  return c.paused
+end
+-- a new session; the last one goes into the history when it counted anything
+function GK.reset()
+  local s = GK.store()
+  if not s then return end
+  GK.bank()
+  local c = s.cur
+  local t = GK.totals(c)
+  if c.started and (t.total > 0 or t.n > 0 or (c.xp or 0) > 0) then
+    local best = t.list[1]
+    table.insert(s.hist, 1, {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items,
+      n = t.n, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v})
+    while #s.hist > 20 do table.remove(s.hist) end
+  end
+  s.cur = GK.fresh()
+  GK.since = nil
+  GK.armed = nil
+  GK.draw()
+  return s.cur
+end
+-- instances this hour, and when the oldest of them drops off (seconds)
+function GK.instances()
+  local R = NS.runs
+  local n = R and R.instancesThisHour and R.instancesThisHour() or 0
+  local l = type(BulwarkCheckDB) == "table" and type(BulwarkCheckDB.inst) == "table" and BulwarkCheckDB.inst or {}
+  local oldest
+  for _, t in ipairs(l) do if not oldest or t < oldest then oldest = t end end
+  return n, oldest and math.max(0, oldest + 3600 - now()) or nil
+end
+function GK.maxLevel()
+  local m = (GetMaxPlayerLevel and GetMaxPlayerLevel()) or MAX_PLAYER_LEVEL or 60
+  return m
+end
+
+-- the window
+function GK.shown() return GK.win ~= nil and GK.win:IsShown() and true or false end
+local function savePos(f)
+  f:StopMovingOrSizing()
+  local p, _, rp, x, y = f:GetPoint()
+  cfg().gtPos = {p, rp, x, y}
+end
+function GK.build()
+  if GK.win then return GK.win end
+  local K = NS.kit
+  if not K then return nil end
+  local C, text, tex = K.C, K.text, K.tex
+  local W = GK.W
+  local f = CreateFrame("Frame", "LeonsAcademyGoldTracker", UIParent)
+  f:SetSize(W, 120)
+  f:SetFrameStrata("MEDIUM")
+  f:SetClampedToScreen(true)
+  f.bg = tex(f, "BACKGROUND", C.bg); f.bg:SetAllPoints(); f.bg:SetAlpha(0.92)
+  K.border(f, C.line, 0.6)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  local function dragStart() if not cfg().gtLocked then f:StartMoving() end end
+  local function dragStop() savePos(f) end
+  f:SetScript("OnDragStart", dragStart)
+  f:SetScript("OnDragStop", dragStop)
+  f.dragStart, f.dragStop = dragStart, dragStop
+  local pos = cfg().gtPos
+  if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -260, -240) end
+  -- header: the title and six framed buttons, right to left: hide, Gold page, lock, new session, pause, fold
+  f.head = tex(f, "BORDER", C.head2 or C.card2); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(GK.HEAD)
+  f.hline = tex(f, "BORDER", C.gold, 0.45); f.hline:SetPoint("TOPLEFT", 1, -(GK.HEAD + 1)); f.hline:SetPoint("TOPRIGHT", -1, -(GK.HEAD + 1)); f.hline:SetHeight(1)
+  f.icon = f:CreateTexture(nil, "ARTWORK"); f.icon:SetSize(18, 18); f.icon:SetPoint("LEFT", f.head, "LEFT", 6, 0)
+  f.icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02"); f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  f.title = text(f, 14, C.gold, "", K.TITLEFONT); f.title:SetPoint("LEFT", f.icon, "RIGHT", 6, 0); f.title:SetWidth(W - 160)
+  f.title:SetText("Gold tracker")
+  local function hbtn(i, tip, body)
+    local b = CreateFrame("Button", nil, f); b:SetSize(18, 18); b:SetPoint("RIGHT", f.head, "RIGHT", -5 - (i - 1) * 21, 0)
+    b.bg = tex(b, "BACKGROUND", {0.12, 0.09, 0.05}, 0.9); b.bg:SetAllPoints()
+    K.border(b, C.gold, 0.8)
+    b.i = b:CreateTexture(nil, "ARTWORK"); b.i:SetPoint("TOPLEFT", 2, -2); b.i:SetPoint("BOTTOMRIGHT", -2, 2)
+    b.t = text(b, 11, C.gold); b.t:SetPoint("CENTER", 0, 1)
+    local hl = tex(b, "HIGHLIGHT", {1, 0.85, 0.3}, 0.18); hl:SetAllPoints()
+    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip(self)); GameTooltip:AddLine(body(self), 1, 1, 1, true); GameTooltip:Show() end)
+    b:SetScript("OnLeave", K.hideTip)
+    return b
+  end
+  f.x = hbtn(1, function() return "Pop in" end, function() return "Hides the tracker; it keeps counting. " .. GK.keyHint("gold") end)
+  f.x.t:SetText("x")
+  f.x:SetScript("OnClick", function() GK.toggle(false) end)
+  f.gear = hbtn(2, function() return "Gold page" end, function() return "Every character's gold, where it came from and went, and your last sessions." end)
+  f.gear.i:SetTexture("Interface\\Buttons\\UI-OptionsButton")
+  f.gear:SetScript("OnClick", function() if NS.ui then NS.ui.open("gold") end end)
+  f.lock = hbtn(3, function() return cfg().gtLocked and "Locked" or "Unlocked" end,
+    function() return cfg().gtLocked and "Click to unlock and drag the window again." or "Drag to move. Click to lock it in place." end)
+  f.lock:SetScript("OnClick", function() local c = cfg(); c.gtLocked = not c.gtLocked or nil; GK.draw() end)
+  f.reset = hbtn(4, function() return GK.armed and "Click again for a new session" or "New session" end,
+    function() return "Starts counting from zero. This session goes into your last sessions (hover the total)." end)
+  f.reset.i:SetTexture("Interface\\Buttons\\UI-RefreshButton")
+  f.reset:SetScript("OnClick", function(self)
+    local t = GetTime and GetTime() or 0
+    if GK.armed and t - GK.armed <= 4 and t >= GK.armed then GK.reset() else GK.armed = t end
+    GK.draw()
+    if self:GetScript("OnEnter") then self:GetScript("OnEnter")(self) end
+  end)
+  f.pause = hbtn(5, function() local c = GK.cur(); return c and c.paused and "Resume" or "Pause" end,
+    function() return "While paused nothing counts and the clock stops. " .. GK.keyHint("pause") end)
+  f.pause:SetScript("OnClick", function() GK.pause() end)
+  f.fold = hbtn(6, function() return cfg().gtMini and "Show everything" or "Fold" end,
+    function() return cfg().gtMini and "Every line: coin, quests, items by quality, XP, instances and your best loot." or "Only the clock, the total and gold an hour." end)
+  f.fold:SetScript("OnClick", function() local c = cfg(); c.gtMini = not c.gtMini or nil; GK.draw() end)
+  -- zone and clock, then the total and gold an hour
+  local top = -(GK.HEAD + 4)
+  f.zone = text(f, 10, C.mute); f.zone:SetPoint("TOPLEFT", 9, top); f.zone:SetWidth(W - 90)
+  f.clock = text(f, 12, C.green or {0.31, 0.88, 0.63}); f.clock:SetPoint("TOPRIGHT", -9, top + 1); f.clock:SetJustifyH("RIGHT")
+  f.big = text(f, 20, C.text, "", K.TITLEFONT); f.big:SetPoint("TOPLEFT", 9, top - 16); f.big:SetWidth(W - 110)
+  f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
+  f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
+  f.phL = text(f, 9, C.gold); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
+  -- hover the total: the last sessions
+  f.bigB = CreateFrame("Frame", nil, f); f.bigB:SetPoint("TOPLEFT", 4, top - 14); f.bigB:SetSize(W - 8, 38); f.bigB:EnableMouse(true)
+  f.bigB:SetScript("OnEnter", function(self) GK.histTip(self) end)
+  f.bigB:SetScript("OnLeave", K.hideTip)
+  f.bigB:SetScript("OnMouseUp", function(_, b) if b == "RightButton" and NS.ui then NS.ui.open("gold") end end)
+  f.lines, f.items, f.seps = {}, {}, {}
+  f:SetScript("OnMouseUp", function(_, b) if b == "RightButton" and NS.ui then NS.ui.open("gold") end end)
+  local acc = 0
+  f:SetScript("OnUpdate", function(_, e) acc = acc + (e or 0); if acc >= 1 then acc = 0; GK.draw() end end)
+  f:Hide()
+  GK.win = f
+  return f
+end
+-- a detail line: label left, value right, a tooltip and a click
+function GK.line(f, i)
+  local r = f.lines[i]
+  if r then return r end
+  local K = NS.kit
+  local C, text = K.C, K.text
+  r = CreateFrame("Button", nil, f); r:SetSize(GK.W - 12, GK.ROW)
+  r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); r.hl:SetAllPoints()
+  r.l = text(r, 11, C.text); r.l:SetPoint("LEFT", 3, 0); r.l:SetWidth(GK.W - 110)
+  r.v = text(r, 11, C.text); r.v:SetPoint("RIGHT", -3, 0); r.v:SetJustifyH("RIGHT")
+  r:RegisterForDrag("LeftButton"); r:SetScript("OnDragStart", f.dragStart); r:SetScript("OnDragStop", f.dragStop)
+  r:SetScript("OnEnter", function(self)
+    if not self.tip then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(self.tip[1]); GameTooltip:AddLine(self.tip[2], 1, 1, 1, true); GameTooltip:Show()
+  end)
+  r:SetScript("OnLeave", K.hideTip)
+  r:SetScript("OnClick", function(self) if self.click then self.click() end end)
+  f.lines[i] = r
+  return r
+end
+-- a best-loot row: icon, name and count, worth
+function GK.itemRow(f, i)
+  local r = f.items[i]
+  if r then return r end
+  local K = NS.kit
+  local C, text = K.C, K.text
+  r = CreateFrame("Button", nil, f); r:SetSize(GK.W - 12, 18)
+  r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); r.hl:SetAllPoints()
+  r.pic = r:CreateTexture(nil, "ARTWORK"); r.pic:SetSize(15, 15); r.pic:SetPoint("LEFT", 3, 0)
+  r.n = text(r, 11, C.text); r.n:SetPoint("LEFT", r.pic, "RIGHT", 5, 0); r.n:SetWidth(GK.W - 100)
+  r.v = text(r, 11, C.text); r.v:SetPoint("RIGHT", -3, 0); r.v:SetJustifyH("RIGHT")
+  r:RegisterForDrag("LeftButton"); r:SetScript("OnDragStart", f.dragStart); r:SetScript("OnDragStop", f.dragStop)
+  r:SetScript("OnEnter", function(self)
+    if not self.link then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); pcall(GameTooltip.SetHyperlink, GameTooltip, self.link); GameTooltip:Show()
+  end)
+  r:SetScript("OnLeave", K.hideTip)
+  r:SetScript("OnClick", function(self)
+    if self.link and IsShiftKeyDown and IsShiftKeyDown() and ChatEdit_InsertLink then ChatEdit_InsertLink(self.link) end
+  end)
+  f.items[i] = r
+  return r
+end
+local function sep(f, i)
+  local s = f.seps[i]
+  if s then return s end
+  s = NS.kit.tex(f, "BORDER", NS.kit.C.line, 0.35); s:SetHeight(1)
+  f.seps[i] = s
+  return s
+end
+-- the lines it shows now: {label, value, tooltip {title, body}, click}, with "-" for a divider and a heading as {h = text}
+function GK.lines(c, t)
+  local out = {}
+  local mode = cfg().gtValue
+  table.insert(out, {"Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
+  table.insert(out, {"Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
+  local itemsTip = {"Your loot", "What you looted is worth at a vendor" .. (mode == "vendor" and "." or ", or your last auction house scan where that's higher (Poor and bound items: vendor).") .. " Click to switch."}
+  table.insert(out, {string.format("Items |cffaaaaaa(%d)|r", t.n), coins(t.items), itemsTip, function() cfg().gtValue = (cfg().gtValue ~= "vendor") and "vendor" or nil; GK.draw() end})
+  table.insert(out, {"   at a vendor", "|cffaaaaaa" .. coins(t.vendor) .. "|r", itemsTip, out[#out][4]})
+  table.insert(out, {"   at auction" .. (t.ahN > 0 and string.format(" |cffaaaaaa(%d priced)|r", t.ahN) or ""), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.ah) .. "|r") or "|cffaaaaaano scan|r",
+    {"At auction", t.ahN > 0 and "Your last auction house scan, for the items it has a price for." or "Scan the auction house with your auction addon and prices show here."}, out[#out][4]})
+  local any = false
+  for q = 0, 5 do
+    local x = t.q[q]
+    if x and x.n > 0 then
+      if not any then table.insert(out, "-"); any = true end
+      table.insert(out, {string.format("|cff%s%s|r |cffaaaaaax%d|r", GK.QHEX[q], GK.QNAMES[q], x.n), coins(x.v), {GK.QNAMES[q] .. " items", x.n .. " looted, worth " .. coins(x.v) .. "."}})
+    end
+  end
+  table.insert(out, "-")
+  local lvl = UnitLevel and UnitLevel("player") or 0
+  if lvl > 0 and lvl < GK.maxLevel() then
+    local need = (UnitXPMax and UnitXPMax("player") or 0) - (UnitXP and UnitXP("player") or 0)
+    table.insert(out, {"XP an hour", t.xph and num(t.xph) or "|cffaaaaaa-|r", {"XP an hour", num(c.xp) .. " XP this session."}})
+    table.insert(out, {"Level " .. (lvl + 1) .. " in", (t.xph and t.xph > 0) and clock(need / t.xph * 3600) or "|cffaaaaaa-|r", {"Time to level", num(need) .. " XP to go, at this session's pace."}})
+  end
+  local n, left = GK.instances()
+  table.insert(out, {"Instances this hour", tostring(n) .. ((left and n > 0) and ("|cffaaaaaa  ·  next frees in " .. clock(left) .. "|r") or ""),
+    {"Instances this hour", "Dungeons and raids you entered in the last hour, on every character. The game limits how many you can enter in an hour."}})
+  return out
+end
+function GK.draw()
+  local f = GK.win
+  if not cfg or not NS.DB or not NS.DB() then return end
+  if not cfg().goldTracker then if f then f:Hide() end return end
+  f = GK.build()
+  if not f then return end
+  local c = GK.cur()
+  GK.prices(c)
+  local t = GK.totals(c)
+  local C = NS.kit.C
+  f:Show()
+  f.lock.i:SetTexture(cfg().gtLocked and "Interface\\Buttons\\LockButton-Locked-Up" or "Interface\\Buttons\\LockButton-Unlocked-Up")
+  f.pause.t:SetText(c.paused and ">" or "II")
+  f.fold.t:SetText(cfg().gtMini and "+" or "-")
+  f.reset.bg:SetColorTexture(GK.armed and 0.45 or 0.12, GK.armed and 0.12 or 0.09, 0.05, 0.9)
+  f.zone:SetText((zone() or c.zone or "") .. ((c.zone and zone() and c.zone ~= zone()) and ("|cffaaaaaa  ·  started in " .. c.zone .. "|r") or ""))
+  if c.paused then f.clock:SetText("|cffaaaaaapaused " .. clock(t.secs) .. "|r")
+  elseif not c.started then f.clock:SetText("|cffaaaaaawaiting for loot|r")
+  else f.clock:SetText(clock(t.secs)) end
+  f.big:SetText(coins(t.total))
+  f.ph:SetText(t.ph and coins(t.ph) or "|cffaaaaaa-|r")
+  local y = -(GK.HEAD + 4 + 52)
+  local li, si, ii = 0, 0, 0
+  if not cfg().gtMini then
+    for _, e in ipairs(GK.lines(c, t)) do
+      if e == "-" then
+        si = si + 1
+        local s = sep(f, si); s:ClearAllPoints(); s:SetPoint("TOPLEFT", 8, y - 3); s:SetPoint("TOPRIGHT", -8, y - 3); s:Show()
+        y = y - 7
+      else
+        li = li + 1
+        local r = GK.line(f, li)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
+        r.l:SetText(e[1]); r.v:SetText(e[2]); r.tip, r.click = e[3], e[4]
+        y = y - GK.ROW
+      end
+    end
+    if #t.list > 0 then
+      si = si + 1
+      local s = sep(f, si); s:ClearAllPoints(); s:SetPoint("TOPLEFT", 8, y - 3); s:SetPoint("TOPRIGHT", -8, y - 3); s:Show()
+      y = y - 7
+      li = li + 1
+      local h = GK.line(f, li)
+      h:ClearAllPoints(); h:SetPoint("TOPLEFT", 6, y); h:Show()
+      h.l:SetText("|cffffd35aBEST LOOT|r"); h.v:SetText(#t.list > GK.ITEMS and ("|cffaaaaaa" .. #t.list .. " kinds|r") or ""); h.tip = {"Best loot", "What you looted, most valuable first. Shift-click one to link it."}; h.click = nil
+      y = y - GK.ROW
+      for k = 1, math.min(GK.ITEMS, #t.list) do
+        local x = t.list[k]
+        ii = ii + 1
+        local r = GK.itemRow(f, ii)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
+        r.link = x.e.l
+        r.pic:SetTexture(x.e.i or (GetItemIcon and GetItemIcon(x.e.l)) or 134400)
+        local nm = type(x.e.l) == "string" and x.e.l:match("%[(.-)%]") or "?"
+        r.n:SetText("|cff" .. (GK.QHEX[x.e.q or 1] or "ffffff") .. nm .. "|r" .. ((x.e.c or 1) > 1 and ("|cffaaaaaa x" .. x.e.c .. "|r") or ""))
+        r.v:SetText(short(x.v))
+        y = y - 18
+      end
+    end
+  end
+  for j = li + 1, #f.lines do f.lines[j]:Hide() end
+  for j = si + 1, #f.seps do f.seps[j]:Hide() end
+  for j = ii + 1, #f.items do f.items[j]:Hide() end
+  f:SetHeight(-y + 6)
+end
+-- hover the total: where it came from and the last sessions
+function GK.histTip(owner)
+  local c = GK.cur()
+  local s = GK.store()
+  if not (c and s) then return end
+  local t = GK.totals(c)
+  GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+  GameTooltip:SetText("This session")
+  local function line(l, v) GameTooltip:AddDoubleLine(l, v, 1, 1, 1, 1, 1, 1) end
+  line("Coin and quests", coins(t.coin + t.quest))
+  line("Items (" .. t.n .. ")", coins(t.items))
+  line("Total", coins(t.total))
+  if t.ph then line("Gold an hour", coins(t.ph)) end
+  GameTooltip:AddLine(" ")
+  GameTooltip:AddLine("Last sessions", 1, 0.82, 0.2)
+  if #s.hist == 0 then GameTooltip:AddLine("None yet. New session (the arrows) keeps this one here.", 0.72, 0.68, 0.70, true) end
+  for k = 1, math.min(5, #s.hist) do
+    local h = s.hist[k]
+    local ph = (h.secs or 0) >= 60 and (h.total / h.secs * 3600) or nil
+    line((h.zone or "?") .. "  |cffaaaaaa" .. clock(h.secs) .. "  " .. (X.ago and X.ago(h.at) or "") .. "|r", short(h.total) .. (ph and ("|cffaaaaaa  " .. short(ph) .. "/h|r") or ""))
+  end
+  GameTooltip:AddLine("Selling and repairs don't count. Right-click: the Gold page.", 0.72, 0.68, 0.70, true)
+  GameTooltip:Show()
+end
+-- pop out and pop in (true, false, or nil to flip); it keeps counting while hidden
+function GK.toggle(show)
+  if not (NS.DB and NS.DB()) then return end
+  if show == nil then show = not cfg().goldTracker end
+  cfg().goldTracker = show and true or nil
+  if not show and GK.win then GK.win:Hide() end
+  GK.draw()
+  if GT.page and GT.page.gtBtn and GT.page.gtBtn.t then GT.page.gtBtn.t:SetText(show and "Pop in tracker" or "Pop out tracker") end
+  return show
+end
+-- the dungeon tracker from a key: hide it, or show it again (inside a dungeon or raid only)
+function GK.toggleRun()
+  local R = NS.runs
+  if not R then return nil end
+  if not R.inside then if NS.say then NS.say("the dungeon tracker shows inside dungeons and raids.") end return nil end
+  local show = not (R.win and R.win:IsShown())
+  if show then cfg().runTracker = nil; R.hidden = nil else R.hidden, R.hiddenFor = true, R.cur() end
+  pcall(R.draw)
+  return show
+end
+
+-- key bindings: the Key Bindings menu runs these (Bindings.xml)
+BINDING_HEADER_LEONSACADEMY = "Leon's Academy"
+BINDING_NAME_LEONSACADEMY_TOGGLE = "Open or close Leon's Academy"
+BINDING_NAME_LEONSACADEMY_GOLDTRACKER = "Gold tracker: show or hide"
+BINDING_NAME_LEONSACADEMY_GOLDPAUSE = "Gold tracker: pause or resume"
+BINDING_NAME_LEONSACADEMY_GOLDRESET = "Gold tracker: new session"
+BINDING_NAME_LEONSACADEMY_RUNTRACKER = "Dungeon tracker: show or hide"
+GK.ACTIONS = {toggle = function() if NS.ui then NS.ui.toggle() end end, gold = function() GK.toggle() end, pause = function() GK.pause() end,
+  reset = function() GK.reset(); if NS.say then NS.say("gold tracker: new session.") end end, runs = function() GK.toggleRun() end}
+GK.BIND = {toggle = "LEONSACADEMY_TOGGLE", gold = "LEONSACADEMY_GOLDTRACKER", pause = "LEONSACADEMY_GOLDPAUSE", reset = "LEONSACADEMY_GOLDRESET", runs = "LEONSACADEMY_RUNTRACKER"}
+function LeonsAcademy_Key(what)
+  local fn = GK.ACTIONS[what]
+  if fn and NS.DB and NS.DB() then local ok, err = pcall(fn); if not ok and NS.report then NS.report("keys", err) end end
+end
+-- the default keys: our own buttons, clicked through override bindings (not saved into your key bindings, never set in
+-- combat), only while the key isn't bound to anything else and you haven't given the action a key of your own
+GK.KEYS = {{"ALT-SHIFT-G", "LeonsAcademyGoldTrackerKey", "gold", "gold tracker"}, {"ALT-SHIFT-D", "LeonsAcademyRunTrackerKey", "runs", "dungeon tracker"}}
+GK.keyOn, GK.keyState = {}, {}
+GK.keyFrame = CreateFrame("Frame")
+for _, k in ipairs(GK.KEYS) do
+  local b = CreateFrame("Button", k[2], UIParent)
+  b:RegisterForClicks("AnyUp", "AnyDown")
+  local last
+  b:SetScript("OnClick", function()
+    local t = GetTime and GetTime() or 0
+    if last and t - last < 0.3 and t >= last then return end
+    last = t
+    LeonsAcademy_Key(k[3])
+  end)
+end
+function GK.pretty(key) return ((((key or ""):lower():gsub("(%a)(%a*)", function(a, b) return a:upper() .. b end)):gsub("%-", "+"))) end
+-- the key that does an action now: yours from Key Bindings, or our default
+function GK.keyFor(what)
+  local own = GetBindingKey and GK.BIND[what] and GetBindingKey(GK.BIND[what])
+  if own then return own end
+  for _, k in ipairs(GK.KEYS) do if k[3] == what and GK.keyOn[k[1]] then return k[1] end end
+  return nil
+end
+function GK.keyHint(what)
+  local k = GK.keyFor(what)
+  if k then return "Key: " .. GK.pretty(k) .. "." end
+  return "Set a key in the game's Key Bindings, under Leon's Academy."
+end
+function GK.bindKeys()
+  local kf = GK.keyFrame
+  if InCombatLockdown and InCombatLockdown() then kf.pending = true; pcall(kf.RegisterEvent, kf, "PLAYER_REGEN_ENABLED"); return end
+  if not (SetOverrideBindingClick and GetBindingAction and NS.DB and NS.DB()) then return end
+  for _, k in ipairs(GK.KEYS) do
+    local saved = GetBindingAction(k[1]) or ""
+    local own = GetBindingKey and GetBindingKey(GK.BIND[k[3]])
+    local state
+    if cfg().trackerKeys == false then state = "off"
+    elseif saved == GK.BIND[k[3]] then state = "yours"
+    elseif saved ~= "" then state = "taken"
+    elseif own then state = "moved"
+    else state = "on" end
+    local ours = GetBindingAction(k[1], true) == ("CLICK " .. k[2] .. ":LeftButton")
+    kf.busy = true
+    if state == "on" and not ours then pcall(SetOverrideBindingClick, kf, true, k[1], k[2])
+    elseif state ~= "on" and ours then pcall(SetOverrideBinding, kf, true, k[1], nil) end
+    kf.busy = nil
+    GK.keyOn[k[1]] = state == "on" or nil
+    GK.keyState[k[1]] = {state = state, saved = saved, own = own}
+  end
+end
+-- what /lab keys says: each default key and what it does now
+function GK.keyReport()
+  local out = {}
+  for _, k in ipairs(GK.KEYS) do
+    local s = GK.keyState[k[1]] or {state = "?"}
+    local p = GK.pretty(k[1])
+    local txt
+    if s.state == "on" then txt = p .. ": " .. k[4]
+    elseif s.state == "yours" then txt = p .. ": " .. k[4] .. " (your key bindings)"
+    elseif s.state == "taken" then txt = p .. " is bound to " .. tostring(s.saved) .. ", so the " .. k[4] .. " has no default key"
+    elseif s.state == "moved" then txt = "the " .. k[4] .. " is on " .. GK.pretty(s.own) .. " (your key bindings)"
+    elseif s.state == "off" then txt = p .. ": off (/lab keys on)"
+    else txt = p .. ": not set yet" end
+    table.insert(out, txt)
+  end
+  return out
+end
+GK.keyFrame:SetScript("OnEvent", function(self, e)
+  if e == "PLAYER_REGEN_ENABLED" then
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED"); if self.pending then self.pending = nil; pcall(GK.bindKeys) end
+  elseif e == "UPDATE_BINDINGS" and not self.busy then
+    self.busy = true; pcall(GK.bindKeys); self.busy = nil
+  end
+end)
+pcall(GK.keyFrame.RegisterEvent, GK.keyFrame, "UPDATE_BINDINGS")
+
+-- events
+function GK.event(event, a1)
+  if not (NS.DB and NS.DB()) then return end
+  if event == "CHAT_MSG_MONEY" then GK.money(a1)
+  elseif event == "CHAT_MSG_LOOT" then GK.loot(a1)
+  elseif event == "PLAYER_XP_UPDATE" then GK.xpUpdate()
+  elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+    if not GK.live then
+      GK.live = true
+      local c = GK.cur()
+      GK.since = (c and c.started and not c.paused) and now() or nil
+      pcall(GK.bindKeys)
+    end
+    GK.xpLast, GK.xpMax = UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
+  elseif event == "PLAYER_LOGOUT" then GK.bank()
+  end
+  GK.draw()
+end
+do
+  local f = CreateFrame("Frame")
+  GK.frame = f
+  for _, e in ipairs({"CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_XP_UPDATE", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "ZONE_CHANGED_NEW_AREA"}) do pcall(f.RegisterEvent, f, e) end
+  f:SetScript("OnEvent", function(_, event, a1)
+    local ok, err = pcall(GK.event, event, a1)
+    if not ok and NS.report then NS.report("gold tracker", err) end
+  end)
+end
+-- /lab gt [reset|pause|alert <gold>] and /lab keys [on|off]
+function GK.slash(arg)
+  arg = arg or ""
+  local say = NS.say or print
+  if arg == "" or arg == "show" or arg == "hide" then
+    local on = GK.toggle(arg == "" and nil or arg == "show")
+    say(on and "gold tracker shown. /lab gt again hides it." or "gold tracker hidden; it keeps counting.")
+  elseif arg == "reset" or arg == "new" then GK.reset(); say("gold tracker: new session.")
+  elseif arg == "pause" or arg == "resume" then local p = GK.pause(); say(p and "gold tracker paused." or "gold tracker counting.")
+  elseif arg:match("^alert") then
+    local g = tonumber(arg:match("^alert%s+([%d%.]+)"))
+    if g then cfg().gtAlert = math.floor(g * 10000 + 0.5) end
+    local a = GK.alertAt()
+    say(a > 0 and ("loot worth " .. coins(a) .. " or more gets a line in chat. /lab gt alert 0 turns it off.") or "loot alerts off. /lab gt alert 1 for loot worth 1 gold or more.")
+  else
+    say("/lab gt  show or hide the gold tracker; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
+  end
+end
+function GK.keysSlash(arg)
+  local say = NS.say or print
+  if arg == "off" then cfg().trackerKeys = false elseif arg == "on" then cfg().trackerKeys = nil end
+  GK.bindKeys()
+  for _, l in ipairs(GK.keyReport()) do say(l) end
+  say("Change them in the game's Key Bindings, under Leon's Academy. /lab keys off turns the defaults off.")
+end
 end

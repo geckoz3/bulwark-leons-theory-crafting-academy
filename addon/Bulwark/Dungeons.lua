@@ -1853,7 +1853,10 @@ function R.build()
     b:SetScript("OnLeave", K.hideTip)
     return b
   end
-  f.x = hbtn(-5, function() return "Hide until you leave" end, function() return "/lab tracker shows it again." end)
+  f.x = hbtn(-5, function() return "Hide until you leave" end, function()
+    local G = NS.extras and NS.extras.gtrack
+    local k = G and G.keyFor and G.keyFor("runs")
+    return "/lab tracker shows it again" .. (k and (", or " .. G.pretty(k)) or "") .. "." end)
   f.x.t:SetText("x")
   f.x:SetScript("OnClick", function() R.hidden, R.hiddenFor = true, R.cur(); pcall(R.draw) end)
   f.gear = hbtn(-26, function() return "Settings" end, function() return "Dungeon runs: turn the tracker off, end a run, your history and best times." end)
