@@ -1018,7 +1018,7 @@ function GT.source()
   for _, s in ipairs(GT.SOURCES) do if GT.open[s[1]] then return s[1] end end
   local best, at = "other", 0
   local t = GetTime and GetTime() or 0
-  for k, w in pairs(GT.shut) do if t - w <= 2 and w > at then best, at = k, w end end
+  for k, w in pairs(GT.shut) do if t >= w and t - w <= 2 and w > at then best, at = k, w end end
   return best
 end
 -- the character's own row, kept up to date

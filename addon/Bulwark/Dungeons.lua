@@ -1261,28 +1261,129 @@ function R.entries(name)
   if #wings == 0 then return whole and {whole} or {}, nil end
   return wings, whole
 end
--- the bosses to show for a run: {name, ...} (the wing's once it's known) and the rares
-function R.bosses(run)
-  local wings, whole = R.entries(run.name)
-  local list, rares, seen = {}, {}, {}
-  local function add(t, d)
-    for _, b in ipairs(d.b or {}) do
+-- (2.11.0) the bosses to show for a run, in kill order. The order comes from, first to last: Data.lua's dinfo (ko, the
+-- usual kill order, kx the optional ones: rares, summons, one of several; kw wings that share one map, picked at the
+-- first kill), the Raids page for WoW: Forever's raids, then the loot data's bosses with your fullest past run's kills
+-- first. Returns the bosses ({name, ...}), the optional ones, and whether the wing isn't known yet.
+local function dinfo(n) return (NS.D.dinfo or {})[n] or {} end
+local function entry(dn) for _, d in ipairs(NS.D.dungeons or {}) do if d.n == dn then return d end end end
+R.entry = entry
+-- a loot data entry's bosses, in its order (no trash, kinds of mobs or chests)
+local function dataBosses(dn)
+  local d, out, seen = entry(dn), {}, {}
+  if not d then return out end
+  for _, b in ipairs(d.b or {}) do
+    if isBoss(b.n) and DL.isBoss(dn, b.n) then
       for part in (b.n .. " / "):gmatch("(.-) / ") do
-        if isBoss(part) and not seen[part] then seen[part] = true; table.insert(t, part) end
+        if isBoss(part) and not seen[part] then seen[part] = true; table.insert(out, part) end
       end
     end
   end
-  for _, d in ipairs(wings) do if not run.wing or run.wing == d.n then add(list, d) end end
-  if whole then add(rares, whole) end
-  return list, rares, #wings > 1 and not run.wing
+  return out
 end
--- every boss name of the instance (all wings, rares), lower case -> its wing's name
+-- the order you killed them in your fullest past run there (wing or instance), to put first
+local function learned(dn, list)
+  local best
+  for _, r in ipairs(store().hist) do
+    if (r.wing == dn or r.name == dn) and #r.kills > 0 and (not best or #r.kills > #best.kills) then best = r end
+  end
+  if not best then return list end
+  local inList, out, used = {}, {}, {}
+  for _, n in ipairs(list) do inList[plainName(n)] = n end
+  for _, k in ipairs(best.kills) do
+    local n = inList[plainName(k.n)]
+    if n and not used[n] then used[n] = true; table.insert(out, n) end
+  end
+  for _, n in ipairs(list) do if not used[n] then table.insert(out, n) end end
+  return out
+end
+-- one loot data entry's bosses and optional ones, and where the order came from ("set", "raid" or "data")
+function R.orderFor(dn)
+  local i = dinfo(dn)
+  if i.ko then return i.ko, i.kx or {}, "set" end
+  for _, r in ipairs(NS.D.raids or {}) do
+    if r.n == dn then
+      local l = {}
+      for _, w in ipairs(r.wings or {}) do for _, b in ipairs(w.b or {}) do table.insert(l, b.n) end end
+      if #l > 0 then return l, {}, "raid" end
+    end
+  end
+  return learned(dn, dataBosses(dn)), {}, "data"
+end
+function R.bosses(run)
+  -- the same lists until the wing is picked or a run is added to the history (drawn every second)
+  local key = tostring(run.name) .. "/" .. tostring(run.wing) .. "/" .. #store().hist
+  local m = R.bossMemo
+  if m and m.key == key and m.run == run then return m[1], m[2], m[3] end
+  local a, b, c = R.bossList(run)
+  R.bossMemo = {key = key, run = run, a, b, c}
+  return a, b, c
+end
+function R.bossList(run)
+  local i = dinfo(run.name)
+  local list, opt, seen = {}, {}, {}
+  local function add(t, l) for _, n in ipairs(l or {}) do if not seen[n] then seen[n] = true; table.insert(t, n) end end end
+  if i.kw then
+    for _, w in ipairs(i.kw) do
+      if w.n == run.wing then add(list, w.b); add(opt, w.x); add(opt, dinfo(w.n).kx) end
+    end
+    if not run.wing then add(opt, i.kx) end
+    return list, opt, not run.wing
+  end
+  local wings, whole = R.entries(run.name)
+  for _, d in ipairs(wings) do
+    if not run.wing or run.wing == d.n or #wings == 1 then
+      local l, x = R.orderFor(d.n)
+      add(list, l); add(opt, x)
+    end
+  end
+  if whole then add(opt, dataBosses(whole.n)) end
+  return list, opt, #wings > 1 and not run.wing
+end
+-- every boss name of the instance (all wings, optional ones), lower case -> its wing's name, or false when a kill
+-- doesn't say which wing (rares of the whole instance)
 function R.bossIndex(name)
   local out = {}
+  local i = dinfo(name)
+  if i.kw then
+    for _, w in ipairs(i.kw) do
+      for _, n in ipairs(w.b) do out[plainName(n)] = w.n end
+      for _, n in ipairs(w.x or {}) do out[plainName(n)] = w.n end
+      for _, n in ipairs(dinfo(w.n).kx or {}) do out[plainName(n)] = out[plainName(n)] or false end
+    end
+    for _, n in ipairs(i.kx or {}) do if out[plainName(n)] == nil then out[plainName(n)] = false end end
+    return out
+  end
   local wings, whole = R.entries(name)
-  for _, d in ipairs(wings) do for _, b in ipairs(d.b or {}) do for part in (b.n .. " / "):gmatch("(.-) / ") do if isBoss(part) then out[plainName(part)] = d.n end end end end
-  if whole then for _, b in ipairs(whole.b or {}) do if isBoss(b.n) then out[plainName(b.n)] = out[plainName(b.n)] or false end end end
+  for _, d in ipairs(wings) do
+    local l, x = R.orderFor(d.n)
+    for _, n in ipairs(l) do out[plainName(n)] = d.n end
+    for _, n in ipairs(x) do out[plainName(n)] = d.n end
+    for _, n in ipairs(dataBosses(d.n)) do out[plainName(n)] = out[plainName(n)] or d.n end
+  end
+  if whole then for _, n in ipairs(dataBosses(whole.n)) do if out[plainName(n)] == nil then out[plainName(n)] = false end end end
   return out
+end
+-- the loot data entries a run's bosses drop from: the instance, its wings, and wings that are entries of their own
+function R.lootEntries(run)
+  local out, seen = {}, {}
+  local function add(d) if d and not seen[d.n] then seen[d.n] = true; table.insert(out, d) end end
+  local wings, whole = R.entries(run.name)
+  for _, d in ipairs(wings) do add(d) end
+  add(whole); add(entry(run.name))
+  for _, w in ipairs(dinfo(run.name).kw or {}) do add(entry(w.n)) end
+  return out
+end
+-- a boss's loot entry: {dn = entry name, bn = the entry's boss name (can be "A / B"), b = the boss}
+function R.lootOf(run, boss)
+  local key = plainName(boss)
+  for _, d in ipairs(R.lootEntries(run)) do
+    for _, b in ipairs(d.b or {}) do
+      for part in (b.n .. " / "):gmatch("(.-) / ") do
+        if plainName(part) == key then return {dn = d.n, bn = b.n, b = b} end
+      end
+    end
+  end
 end
 local function instancesThisHour(add)
   if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
@@ -1358,6 +1459,41 @@ local function lootPattern(fmt, def)
   fmt = fmt or def
   local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
   return "^" .. p .. "$"
+end
+-- (2.11.0) the run's gold: the coin you looted and your share of the group's ("You loot 3 Silver", "Your share of the
+-- loot is 1 Silver, 27 Copper."), plus quest rewards handed in inside. It used to be every rise in your balance, which
+-- missed money that came in while the game still counted a vendor window open, and lost what came in between a
+-- zone change and the next money event. The balance stays the count for a client that shows no loot money lines.
+local function amountPattern(fmt, def)
+  return ((fmt or def):gsub("%%d", "(%%d+)"))
+end
+function R.coinsIn(s)
+  if type(s) ~= "string" then return nil end
+  local g = tonumber(s:match(amountPattern(GOLD_AMOUNT, "%d Gold")) or 0)
+  local si = tonumber(s:match(amountPattern(SILVER_AMOUNT, "%d Silver")) or 0)
+  local c = tonumber(s:match(amountPattern(COPPER_AMOUNT, "%d Copper")) or 0)
+  local v = g * 10000 + si * 100 + c
+  return v > 0 and v or nil
+end
+function R.moneyMsg(msg)
+  if type(msg) ~= "string" then return nil end
+  for _, f in ipairs({{LOOT_MONEY_SPLIT_GUILD, "Your share of the loot is %s. (%s deposited to guild bank)"}, {LOOT_MONEY_SPLIT, "Your share of the loot is %s."},
+    {YOU_LOOT_MONEY_GUILD, "You loot %s (%s deposited to guild bank)"}, {YOU_LOOT_MONEY, "You loot %s"}}) do
+    local fmt = f[1] or f[2]
+    local pre = type(fmt) == "string" and fmt:match("^(.-)%%s")
+    if pre and pre ~= "" and msg:sub(1, #pre) == pre then
+      -- only the part before a guild deposit: that much went to your bags
+      local rest = msg:sub(#pre + 1)
+      local cut = fmt:match("%%s(.-)%%s")
+      if cut and cut ~= "" then local at = rest:find(cut, 1, true); if at then rest = rest:sub(1, at - 1) end end
+      return R.coinsIn(rest)
+    end
+  end
+  return nil
+end
+function R.sumMoney(run)
+  if run.coin then run.money = run.coin + (run.quest or 0) else run.money = run.bal or 0 end
+  return run.money
 end
 function R.lootMsg(msg)
   local run = R.inside and R.cur()
@@ -1440,9 +1576,19 @@ function R.event(event, a1, a2, a3, a4, a5)
     local run = R.cur()
     local m = GetMoney and GetMoney() or 0
     local d = m - (R.moneyLast or m)
-    -- only money that came in, and not at a vendor
-    if run and d > 0 and not (NS.extras and NS.extras.gold and NS.extras.gold.open.vendor) then run.money = run.money + d end
     R.moneyLast = m
+    if run and d > 0 then
+      local GT = NS.extras and NS.extras.gold
+      local src = GT and GT.source and GT.source() or "other"
+      -- (2.11.0) the balance is only a fallback for a client that shows no loot money lines, and quest rewards
+      if src ~= "vendor" then run.bal = (run.bal or 0) + d end
+      if src == "quest" then run.quest = (run.quest or 0) + d end
+      R.sumMoney(run)
+    end
+  elseif event == "CHAT_MSG_MONEY" then
+    local run = R.cur()
+    local c = run and R.moneyMsg(a1)
+    if c then run.coin = (run.coin or 0) + c; R.sumMoney(run) end
   elseif event == "CHAT_MSG_LOOT" then
     R.lootMsg(a1)
   elseif event == "PLAYER_DEAD" then
@@ -1451,7 +1597,8 @@ function R.event(event, a1, a2, a3, a4, a5)
   elseif event == "CHAT_MSG_SYSTEM" then
     R.systemMsg(a1)
   end
-  if R.draw then pcall(R.draw) end
+  -- (2.11.0) health and flag changes come many times a second: a kill they find draws by itself, the clock each second
+  if R.draw and event ~= "UNIT_HEALTH" and event ~= "UNIT_FLAGS" then pcall(R.draw) end
 end
 -- "Stratholme has been reset.": that run is over
 function R.systemMsg(msg)
@@ -1482,7 +1629,7 @@ do
   local f = CreateFrame("Frame")
   R.frame = f
   for _, e in ipairs({"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_DISABLED",
-    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
+    "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if not NS.DB or not NS.DB() then return end
     local ok, err = pcall(R.event, event, ...)
@@ -1491,45 +1638,255 @@ do
 end
 
 -- the small tracker window, in dungeons and raids (Settings on the Dungeon runs page: cfg.runTracker)
+-- (2.11.0) a framed panel: header with the instance, collapse, lock and hide; "3 / 13 defeated" with a bar; the bosses
+-- in kill order with a portrait (the game's Encounter Journal, where the client has one), a tick and kill time when
+-- down, and marks for what each drops for you (in your plan, BiS, an upgrade for your goal); collapsed to the next
+-- few bosses (cfg.runOpen opens all, the optional ones last); footer with time, XP, gold and loot value, then deaths,
+-- instances this hour and your best time. Click a boss: its loot on the Dungeons page. cfg.runLocked stops dragging.
 function R.wanted()
   local cfg = NS.DB().cfg
   return R.inside and cfg.runTracker ~= false and not R.hidden and R.cur() ~= nil
+end
+R.NEXT, R.MAX, R.W = 5, 24, 238
+local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t"
+local UP = "|TInterface\\Buttons\\Arrow-Up-Up:13:13:0:0:32:32:0:32:0:32:77:255:115|t"
+local SKULL = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull"
+-- coins in short: the two biggest (22g 44s, 12s 70c, 9c)
+function R.coins(c)
+  c = math.floor(c or 0)
+  local g, s, k = math.floor(c / 10000), math.floor(c / 100) % 100, c % 100
+  local G, S, K = "|cffffd35ag|r", "|cffc7c7cfs|r", "|cffeda55fc|r"
+  if g > 0 then return g .. G .. " " .. s .. S end
+  if s > 0 then return s .. S .. " " .. k .. K end
+  return k .. K
+end
+-- what you'd want from a boss, for your goal: {plan, bis, up (counts), top (the best item), list (items, best first)}.
+-- What you have or can't use is left out. Worked out again when your goal, plan or gear changes (every 10 s at most).
+function R.wants(run, boss)
+  local now1 = GetTime and GetTime() or now()
+  if not R.cx or not R.cxAt or now1 - R.cxAt > 10 or now1 < R.cxAt then
+    local ok, cx = pcall(NS.dungeonContext)
+    R.cx, R.cxAt, R.wantCache = ok and cx or nil, now1, {}
+  end
+  local cx = R.cx
+  if not cx then return nil end
+  local key = (run.wing or run.name) .. "/" .. boss
+  if R.wantCache[key] ~= nil then return R.wantCache[key] or nil end
+  local e = R.lootOf(run, boss)
+  local out = {plan = 0, bis = 0, up = 0, list = {}, at = e}
+  for _, it in ipairs(e and e.b.i or {}) do
+    local x = NS.dungeonItem(it[1], cx)
+    if x and x.use and not x.have then
+      x.p, x.base = it[2], it[3]
+      x.up = upgrade(x)
+      x.score = (x.plan and 4 or 0) + (x.bis and 3 or 0) + (x.up and 2 or 0) + (x.rank and (1 - x.rank / 100) or 0)
+      if x.plan then out.plan = out.plan + 1 end
+      if x.bis then out.bis = out.bis + 1 end
+      if x.up then out.up = out.up + 1 end
+      if x.score > 0 then table.insert(out.list, x) end
+    end
+  end
+  table.sort(out.list, function(a, b) return a.score > b.score end)
+  out.top = out.list[1]
+  R.wantCache[key] = (out.top or e) and out or false
+  return R.wantCache[key] or nil
+end
+-- a boss's marks: plan (star), BiS, upgrade (green arrow)
+function R.marks(w)
+  if not w then return "" end
+  local m = {}
+  if w.plan > 0 then table.insert(m, STAR) end
+  if w.bis > 0 then table.insert(m, "|cffffd35aBiS|r") end
+  if w.up > 0 then table.insert(m, UP) end
+  return table.concat(m, " ")
+end
+-- the game's Encounter Journal portraits for an instance, when the client has one: plain boss name -> {icon, disp}
+function R.portraits(name)
+  R.ej = R.ej or {}
+  if R.ej[name] ~= nil then return R.ej[name] end
+  local out = false
+  if EJ_GetNumTiers and EJ_SelectTier and EJ_GetInstanceByIndex and EJ_GetEncounterInfoByIndex and EJ_GetCreatureInfo then
+    local keep = EJ_GetCurrentTier and EJ_GetCurrentTier()
+    local ok = pcall(function()
+      out = {}
+      for t = 1, EJ_GetNumTiers() or 0 do
+        EJ_SelectTier(t)
+        for _, raid in ipairs({false, true}) do
+          for i = 1, 100 do
+            local jid, iname = EJ_GetInstanceByIndex(i, raid)
+            if not jid then break end
+            if iname == name or (type(iname) == "string" and iname:find(name, 1, true) == 1) then
+              for e = 1, 40 do
+                local en, _, enc = EJ_GetEncounterInfoByIndex(e, jid)
+                if not en then break end
+                local _, _, _, disp, icon = EJ_GetCreatureInfo(1, enc)
+                out[plainName(en)] = {icon = icon, disp = disp}
+              end
+            end
+          end
+        end
+      end
+    end)
+    if keep then pcall(EJ_SelectTier, keep) end
+    if not ok then out = false end
+  end
+  R.ej[name] = out
+  return out
+end
+local function setPortrait(t, run, boss)
+  local p = R.portraits(run.name)
+  local e = p and p[plainName(boss)]
+  if e and e.icon then t:SetTexture(e.icon); t:SetTexCoord(0.22, 0.78, 0.04, 0.96) return true end
+  if e and e.disp and SetPortraitTextureFromCreatureDisplayID then
+    local ok = pcall(SetPortraitTextureFromCreatureDisplayID, t, e.disp)
+    if ok then t:SetTexCoord(0, 1, 0, 1) return true end
+  end
+  t:SetTexture(SKULL); t:SetTexCoord(0, 1, 0, 1)
+  return false
+end
+-- the boss's loot on the Dungeons page (Bosses & Loot tab)
+function R.openBoss(boss)
+  local run = R.cur()
+  local e = run and R.lootOf(run, boss)
+  if not (NS.ui and e) then return false end
+  NS.ui.open("dungeons")
+  local P = NS.ui.page and NS.ui.page("dungeons")
+  if not (P and P.select) then return false end
+  if P.state then P.state.tab = "loot" end
+  NS.DB().cfg.dgTab = nil
+  P.select(e.dn, e.bn)
+  return true
+end
+function R.wingLabel(r)
+  if not r.wing or r.wing == r.name then return nil end
+  if r.wing:sub(1, #r.name + 1) == r.name .. " " then return r.wing:sub(#r.name + 2) end
+  return r.wing
+end
+local function savePos(f)
+  f:StopMovingOrSizing()
+  local p, _, rp, x, y = f:GetPoint()
+  NS.DB().cfg.runPos = {p, rp, x, y}
 end
 function R.build()
   if R.win then return R.win end
   local K = NS.kit
   if not K then return nil end
-  local C, text = K.C, K.text
+  local C, text, tex = K.C, K.text, K.tex
+  local W = R.W
   local f = CreateFrame("Frame", "LeonsAcademyRunTracker", UIParent)
-  f:SetSize(232, 120)
+  f:SetSize(W, 160)
   f:SetFrameStrata("MEDIUM")
-  f.bg = K.tex(f, "BACKGROUND", C.bg); f.bg:SetAllPoints(); f.bg:SetAlpha(0.88)
-  K.border(f, C.line, 0.5)
+  f:SetClampedToScreen(true)
+  f.bg = tex(f, "BACKGROUND", C.bg); f.bg:SetAllPoints(); f.bg:SetAlpha(0.92)
+  K.border(f, C.line, 0.6)
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart", function(self) self:StartMoving() end)
-  f:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-    local p, _, rp, x, y = self:GetPoint()
-    NS.DB().cfg.runPos = {p, rp, x, y}
-  end)
+  local function dragStart() if not NS.DB().cfg.runLocked then f:StartMoving() end end
+  local function dragStop() savePos(f) end
+  f:SetScript("OnDragStart", dragStart)
+  f:SetScript("OnDragStop", dragStop)
+  f.dragStart, f.dragStop = dragStart, dragStop
   local pos = NS.DB().cfg.runPos
   if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -240) end
-  f.title = text(f, 13, C.gold, "", K.TITLEFONT); f.title:SetPoint("TOPLEFT", 10, -8); f.title:SetWidth(150); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
-  f.time = text(f, 13, C.text); f.time:SetPoint("TOPRIGHT", -26, -8); f.time:SetJustifyH("RIGHT")
-  f.x = CreateFrame("Button", nil, f); f.x:SetSize(16, 16); f.x:SetPoint("TOPRIGHT", -6, -7)
-  f.x.t = text(f.x, 12, C.mute); f.x.t:SetPoint("CENTER"); f.x.t:SetText("x")
+  -- header
+  f.head = tex(f, "BORDER", C.head2 or C.card2); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(24)
+  f.hline = tex(f, "BORDER", C.line, 0.7); f.hline:SetPoint("TOPLEFT", 1, -25); f.hline:SetPoint("TOPRIGHT", -1, -25); f.hline:SetHeight(1)
+  f.title = text(f, 13, C.gold, "", K.TITLEFONT); f.title:SetPoint("TOPLEFT", 9, -6); f.title:SetWidth(W - 76); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
+  local function hbtn(x, tip, body)
+    local b = CreateFrame("Button", nil, f); b:SetSize(16, 16); b:SetPoint("TOPRIGHT", x, -5)
+    b.i = b:CreateTexture(nil, "ARTWORK"); b.i:SetAllPoints()
+    b.t = text(b, 12, C.mute); b.t:SetPoint("CENTER")
+    local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.12); hl:SetAllPoints()
+    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip(self)); GameTooltip:AddLine(body(self), 1, 1, 1, true); GameTooltip:Show() end)
+    b:SetScript("OnLeave", K.hideTip)
+    return b
+  end
+  f.x = hbtn(-5, function() return "Hide until you leave" end, function() return "/lab tracker shows it again." end)
+  f.x.t:SetText("x")
   f.x:SetScript("OnClick", function() R.hidden, R.hiddenFor = true, R.cur(); f:Hide() end)
-  f.x:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Hide until you leave"); GameTooltip:AddLine("/lab tracker shows it again.", 1, 1, 1, true); GameTooltip:Show() end)
-  f.x:SetScript("OnLeave", K.hideTip)
-  f.sub = text(f, 10, C.mute); f.sub:SetPoint("TOPLEFT", 10, -26)
+  f.lock = hbtn(-24, function() return NS.DB().cfg.runLocked and "Locked" or "Unlocked" end,
+    function() return NS.DB().cfg.runLocked and "Click to unlock and drag the window again." or "Drag to move. Click to lock it in place." end)
+  f.lock:SetScript("OnClick", function() local c = NS.DB().cfg; c.runLocked = not c.runLocked or nil; pcall(R.draw) end)
+  f.fold = hbtn(-43, function() return NS.DB().cfg.runOpen and "Show the next bosses" or "Show every boss" end,
+    function() return NS.DB().cfg.runOpen and "Only the next few bosses still up." or "Every boss in kill order, the ones down ticked with their time, then the optional ones." end)
+  f.fold:SetScript("OnClick", function() local c = NS.DB().cfg; c.runOpen = not c.runOpen or nil; pcall(R.draw) end)
+  -- progress
+  f.sub = text(f, 10, C.mute); f.sub:SetPoint("TOPLEFT", 9, -31); f.sub:SetWidth(W - 18); f.sub:SetJustifyH("LEFT"); f.sub:SetWordWrap(false)
+  f.barBg = tex(f, "ARTWORK", C.line, 0.25); f.barBg:SetPoint("TOPLEFT", 9, -45); f.barBg:SetSize(W - 18, 3)
+  f.bar = tex(f, "ARTWORK", C.green or {0.31, 0.88, 0.63}, 0.9); f.bar:SetPoint("TOPLEFT", f.barBg, "TOPLEFT"); f.bar:SetSize(1, 3)
   f.rows = {}
-  f.foot = text(f, 10, C.mute); f.foot:SetJustifyH("LEFT"); f.foot:SetWidth(212)
-  f.foot2 = text(f, 10, C.mute); f.foot2:SetJustifyH("LEFT"); f.foot2:SetWidth(212)
+  f.more = CreateFrame("Button", nil, f); f.more:SetSize(W - 12, 16)
+  f.more.t = text(f.more, 10, C.mute); f.more.t:SetPoint("LEFT", 4, 0)
+  f.more:SetScript("OnClick", function() local c = NS.DB().cfg; c.runOpen = not c.runOpen or nil; pcall(R.draw) end)
+  f.more:RegisterForDrag("LeftButton"); f.more:SetScript("OnDragStart", dragStart); f.more:SetScript("OnDragStop", dragStop)
+  -- footer: four cells, then a line
+  f.fline = tex(f, "BORDER", C.line, 0.5); f.fline:SetHeight(1)
+  f.cells = {}
+  for i, lab in ipairs({"Time", "XP", "Gold", "Loot"}) do
+    local c = CreateFrame("Frame", nil, f); c:SetSize((W - 16) / 4, 30)
+    c.l = text(c, 9, C.mute); c.l:SetPoint("TOPLEFT", 0, 0); c.l:SetText(lab)
+    c.v = text(c, 12, C.text); c.v:SetPoint("TOPLEFT", 0, -11); c.v:SetWidth((W - 16) / 4 - 2); c.v:SetJustifyH("LEFT"); c.v:SetWordWrap(false)
+    f.cells[i] = c
+  end
+  f.foot2 = text(f, 10, C.mute); f.foot2:SetJustifyH("LEFT"); f.foot2:SetWidth(W - 18); f.foot2:SetWordWrap(false)
   f:SetScript("OnMouseUp", function(_, b) if b == "RightButton" and NS.ui then NS.ui.open("druns") end end)
   local acc = 0
   f:SetScript("OnUpdate", function(_, e) acc = acc + (e or 0); if acc >= 1 then acc = 0; pcall(R.draw) end end)
   R.win = f
   return f
+end
+local function row(f, i)
+  local r = f.rows[i]
+  if r then return r end
+  local K = NS.kit
+  local C, text, tex = K.C, K.text, K.tex
+  r = CreateFrame("Button", nil, f); r:SetSize(R.W - 12, 22)
+  r.hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.06); r.hl:SetAllPoints()
+  r.pic = r:CreateTexture(nil, "ARTWORK"); r.pic:SetSize(20, 20); r.pic:SetPoint("LEFT", 2, 0)
+  r.tick = r:CreateTexture(nil, "OVERLAY"); r.tick:SetSize(13, 13); r.tick:SetPoint("BOTTOMRIGHT", r.pic, "BOTTOMRIGHT", 4, -3)
+  r.tick:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+  r.n = text(r, 11, C.text); r.n:SetPoint("LEFT", r.pic, "RIGHT", 7, 0); r.n:SetJustifyH("LEFT"); r.n:SetWordWrap(false)
+  r.t = text(r, 10, C.mute); r.t:SetPoint("RIGHT", -3, 0); r.t:SetJustifyH("RIGHT")
+  r.mk = text(r, 10, C.text); r.mk:SetPoint("RIGHT", r.t, "LEFT", -5, 0); r.mk:SetJustifyH("RIGHT")
+  r.loot = r:CreateTexture(nil, "ARTWORK"); r.loot:SetSize(14, 14)
+  r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  r:SetScript("OnClick", function(self, b)
+    if b == "RightButton" then if NS.ui then NS.ui.open("druns") end return end
+    R.openBoss(self.boss)
+  end)
+  r:RegisterForDrag("LeftButton"); r:SetScript("OnDragStart", f.dragStart); r:SetScript("OnDragStop", f.dragStop)
+  r:SetScript("OnEnter", function(self) R.tip(self) end)
+  r:SetScript("OnLeave", K.hideTip)
+  f.rows[i] = r
+  return r
+end
+-- a boss row's tooltip: level and rank, kill time, what it drops for you
+function R.tip(r)
+  local run = R.cur()
+  if not run or not r.boss then return end
+  GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+  GameTooltip:SetText(r.boss)
+  local w = R.wants(run, r.boss)
+  local line = w and w.at and DL.bossLine(w.at.dn, r.boss) or ""
+  if r.tag then line = (line ~= "" and (line .. "  ·  ") or "") .. r.tag end
+  if line ~= "" then GameTooltip:AddLine(line, 0.72, 0.68, 0.70) end
+  if r.kill then GameTooltip:AddLine("Defeated at " .. R.clock(r.kill.t), 0.31, 0.88, 0.63) end
+  if w and #w.list > 0 then
+    GameTooltip:AddLine(" ")
+    for k, x in ipairs(w.list) do
+      if k > 8 then GameTooltip:AddLine("|cffaaaaaa+" .. (#w.list - 8) .. " more on the Dungeons page|r") break end
+      local m = {}
+      if x.plan then table.insert(m, "|cfff48cbaPlan|r") end
+      if x.bis then table.insert(m, "|cffffd35aBiS|r") elseif x.rank then table.insert(m, "#" .. x.rank) end
+      if x.up then table.insert(m, "|cff4fe0a0upgrade|r") end
+      local icon = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(x.it.id)) or (GetItemIcon and GetItemIcon(x.it.id))
+      local pct = (x.p and x.p > 0) and string.format("|cffaaaaaa%d%%|r", math.floor(x.p * 100 + 0.5)) or ""
+      GameTooltip:AddDoubleLine((icon and ("|T" .. icon .. ":14:14|t ") or "") .. (x.base or x.it.n or "?"), table.concat(m, " ") .. (pct ~= "" and ("  " .. pct) or ""), 1, 1, 1, 1, 1, 1)
+    end
+  elseif w and w.at then
+    GameTooltip:AddLine("Nothing here you don't have for your goal.", 0.72, 0.68, 0.70, true)
+  end
+  if w and w.at then GameTooltip:AddLine("Click: its loot on the Dungeons page", 0.31, 0.88, 0.63) end
+  GameTooltip:Show()
 end
 function R.draw()
   if not R.wanted() then if R.win then R.win:Hide() end return end
@@ -1537,48 +1894,80 @@ function R.draw()
   if not f then return end
   local K, run = NS.kit, R.cur()
   local C = K.C
+  local cfg = NS.DB().cfg
+  local open = cfg.runOpen
   f.title:SetText(run.name or "")
-  f.time:SetText(run.clock and R.clock(R.elapsed(run)) or "|cffaaaaaa0:00|r")
-  local list, rares, unsure = R.bosses(run)
-  local killed = {}
+  f.lock.i:SetTexture(cfg.runLocked and "Interface\\Buttons\\LockButton-Locked-Up" or "Interface\\Buttons\\LockButton-Unlocked-Up")
+  f.fold.i:SetTexture(open and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
+  local list, opt, unsure = R.bosses(run)
+  local killed, inList = {}, {}
   for _, k in ipairs(run.kills) do killed[plainName(k.n)] = k end
-  local n = 0
+  for _, b in ipairs(list) do inList[plainName(b)] = true end
+  for _, b in ipairs(opt) do inList[plainName(b)] = true end
+  local n, nopt = 0, 0
   for _, b in ipairs(list) do if killed[plainName(b)] then n = n + 1 end end
-  f.sub:SetText(unsure and string.format("%d killed  ·  the wing shows at the first kill", #run.kills)
-    or (#list > 0 and string.format("%d / %d bosses", n, #list)) or string.format("%d killed", #run.kills))
-  -- rows: kills in order, then the bosses still up (with wings unknown: the kills only), 14 at most
+  for _, b in ipairs(opt) do if killed[plainName(b)] then nopt = nopt + 1 end end
+  local wing = R.wingLabel(run)
+  local subT
+  if unsure then subT = string.format("%d killed  ·  the wing shows at the first kill", #run.kills)
+  elseif #list > 0 then subT = string.format("%d / %d defeated", n, #list) .. (nopt > 0 and ("  ·  +" .. nopt .. " optional") or "") .. (wing and ("  ·  " .. wing) or "")
+  else subT = string.format("%d killed", #run.kills) end
+  f.sub:SetText(subT)
+  f.bar:SetWidth(math.max(1, (R.W - 18) * ((#list > 0 and n / #list) or 0)))
+  -- every row in order: bosses, optional ones, then kills that aren't in either (an encounter name the data lacks)
+  local all = {}
+  for _, b in ipairs(list) do table.insert(all, {b = b, k = killed[plainName(b)]}) end
+  for _, b in ipairs(opt) do table.insert(all, {b = b, k = killed[plainName(b)], opt = true}) end
+  for _, k in ipairs(run.kills) do if not inList[plainName(k.n)] then table.insert(all, {b = k.n, k = k, extra = true}) end end
   local show = {}
-  for _, k in ipairs(run.kills) do table.insert(show, {k.n, R.clock(k.t), true}) end
-  if not unsure then
-    for _, b in ipairs(list) do if not killed[plainName(b)] then table.insert(show, {b}) end end
-    for _, b in ipairs(rares) do if not killed[plainName(b)] then table.insert(show, {b, "rare"}) end end
+  if open then
+    for _, e in ipairs(all) do if #show < R.MAX then table.insert(show, e) end end
+  else
+    -- the next few still up, in order (optional ones only while the bosses are all down)
+    for _, e in ipairs(all) do if not e.k and not e.opt and not e.extra and #show < R.NEXT then table.insert(show, e) end end
+    if unsure then for _, e in ipairs(all) do if e.k and #show < R.NEXT then table.insert(show, e) end end end
   end
-  local y = -42
-  for i = 1, math.min(14, #show) do
-    local r = f.rows[i]
-    if not r then
-      r = CreateFrame("Frame", nil, f); r:SetSize(212, 16)
-      r.n = K.text(r, 11, C.text); r.n:SetPoint("LEFT"); r.n:SetWidth(160); r.n:SetJustifyH("LEFT"); r.n:SetWordWrap(false)
-      r.t = K.text(r, 10, C.mute); r.t:SetPoint("RIGHT"); r.t:SetJustifyH("RIGHT")
-      f.rows[i] = r
-    end
-    local e = show[i]
-    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 10, y); r:Show()
-    r.n:SetText(e[3] and ("|cff4fe0a0+|r " .. e[1]) or ("|cffaaaaaa  " .. e[1] .. "|r"))
-    r.t:SetText(e[2] or "")
-    y = y - 16
+  local y = -54
+  for i, e in ipairs(show) do
+    local r = row(f, i)
+    r.boss, r.kill = e.b, e.k
+    r.tag = e.opt and "optional: rare, summoned or one of several" or (e.extra and "not in the boss list" or nil)
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
+    setPortrait(r.pic, run, e.b)
+    r.pic:SetDesaturated(e.k and true or false)
+    r.pic:SetAlpha(e.k and 0.55 or 1)
+    r.tick:SetShown(e.k and true or false)
+    local w = R.wants(run, e.b)
+    r.mk:SetText(e.k and "" or R.marks(w))
+    r.t:SetText(e.k and R.clock(e.k.t) or (e.opt and "|cffc0c0ffopt.|r" or ""))
+    local nameW = R.W - 12 - 31 - 8 - (r.t:GetStringWidth() or 30) - (r.mk:GetStringWidth() or 0)
+    r.n:SetWidth(math.max(60, nameW))
+    r.n:SetText(e.k and ("|cff9a9a9a" .. e.b .. "|r") or e.b)
+    y = y - 22
   end
-  for i = math.min(14, #show) + 1, #f.rows do f.rows[i]:Hide() end
-  if #show > 14 then y = y - 2 end
-  local GT = NS.extras and NS.extras.gold
-  local coins = GT and GT.coins or function(c) return tostring(c) end
-  f.foot:ClearAllPoints(); f.foot:SetPoint("TOPLEFT", 10, y - 4)
-  f.foot:SetText(string.format("Gold %s  ·  Loot %s", coins(run.money), coins(R.lootValue(run))))
+  for i = #show + 1, #f.rows do f.rows[i]:Hide() end
+  local hidden = #all - #show
+  local done = not unsure and #list > 0 and n == #list
+  if open and #all > R.NEXT then f.more.t:SetText("-  show only the next bosses")
+  elseif not open and hidden > 0 then f.more.t:SetText(string.format("+  %d more%s", hidden, done and string.format("  ·  all %d bosses defeated", #list) or ""))
+  elseif done then f.more.t:SetText(string.format("All %d bosses defeated", #list))
+  else f.more.t:SetText("") end
+  local moreOn = f.more.t:GetText() ~= ""
+  f.more:SetShown(moreOn)
+  if moreOn then f.more:ClearAllPoints(); f.more:SetPoint("TOPLEFT", 6, y - 1); y = y - 18 end
+  -- footer
+  f.fline:ClearAllPoints(); f.fline:SetPoint("TOPLEFT", 1, y - 5); f.fline:SetPoint("TOPRIGHT", -1, y - 5)
+  local vals = {run.clock and R.clock(R.elapsed(run)) or "|cffaaaaaa0:00|r", BreakUpLargeNumbers and BreakUpLargeNumbers(run.xp or 0) or tostring(run.xp or 0),
+    R.coins(run.money), R.coins(R.lootValue(run))}
+  for i, c in ipairs(f.cells) do
+    c:ClearAllPoints(); c:SetPoint("TOPLEFT", 9 + (i - 1) * (R.W - 16) / 4, y - 11)
+    c.v:SetText(vals[i])
+  end
   local best = R.stats(run.name)
-  f.foot2:ClearAllPoints(); f.foot2:SetPoint("TOPLEFT", 10, y - 18)
-  f.foot2:SetText(string.format("%sDeaths %d  ·  %d instances this hour%s", run.xp > 0 and ("XP " .. (BreakUpLargeNumbers and BreakUpLargeNumbers(run.xp) or run.xp) .. "  ·  ") or "",
-    run.deaths, instancesThisHour(), best and ("  ·  best " .. R.clock(best)) or ""))
-  f:SetHeight(-y + 40)
+  local ih = instancesThisHour()
+  f.foot2:ClearAllPoints(); f.foot2:SetPoint("TOPLEFT", 9, y - 45)
+  f.foot2:SetText(string.format("Deaths %d  ·  %d instance%s this hour%s", run.deaths, ih, ih == 1 and "" or "s", best and ("  ·  best " .. R.clock(best)) or ""))
+  f:SetHeight(-y + 62)
   f:Show()
 end
 
@@ -1676,7 +2065,7 @@ function NS.makeRunsPage(K, P, W0, H0)
       end
       b.run = r
       b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -y); b:Show()
-      b.n:SetText((open[r] and "- " or "+ ") .. r.name .. (r.wing and r.wing ~= r.name and ("|cffaaaaaa  " .. r.wing:sub(#r.name + 2) .. "|r") or ""))
+      b.n:SetText((open[r] and "- " or "+ ") .. r.name .. (R.wingLabel(r) and ("|cffaaaaaa  " .. R.wingLabel(r) .. "|r") or ""))
       b.d:SetText(((date or os.date)("%b %d, %H:%M", r.enter)) .. "  ·  " .. #r.kills .. " bosses  ·  " .. r.deaths .. " deaths" .. (r.done == "reset" and "  ·  reset" or ""))
       b.v:SetText(r.clock and R.clock(R.elapsed(r)) or "|cffaaaaaa-|r")
       b.w:SetText("Gold " .. NS.extras.gold.coins(r.money) .. "  ·  Loot " .. NS.extras.gold.coins(R.lootValue(r)) .. (r.xp > 0 and ("  ·  XP " .. r.xp) or ""))

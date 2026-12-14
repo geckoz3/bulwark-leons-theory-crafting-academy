@@ -950,6 +950,21 @@ add("druns", "Dungeon runs: the run, the tracker window and the page", function(
   return "pass", string.format("%s; %d runs saved; %d instances this hour", name and ("in " .. name) or "not in an instance", #R.store().hist, R.instancesThisHour())
 end)
 
+-- (2.11.0) the tracker's bosses in kill order, with what the game's Encounter Journal gives for portraits
+add("druntrack", "Dungeon runs: the tracker's bosses in kill order", function()
+  local R = need(NS.runs, "no Dungeon runs in this build")
+  need(R.bossList and R.portraits, "no boss order in this build")
+  local name = need(R.where(), "not in a dungeon or raid")
+  local run = need(R.cur(), "no run yet")
+  local list, opt, unsure = R.bosses(run)
+  if unsure then return "pass", name .. ": the wing shows at the first kill" end
+  if #list == 0 then return "warn", name .. ": no bosses in the data for this instance" end
+  local ej = R.portraits(name)
+  local n = 0
+  if ej then for _, b in ipairs(list) do if ej[(b:lower())] then n = n + 1 end end end
+  return "pass", string.format("%s: %d bosses (%s first, %s last), %d optional; portraits for %d", name, #list, list[1], list[#list], #opt, n)
+end)
+
 add("learn", "Items learned from the game: corrections and new items", function()
   local Lr = need(NS.Live and NS.Live.learned, "no learning in this build")
   need(NS.DB().cfg.learn ~= false, "turned off in Settings")

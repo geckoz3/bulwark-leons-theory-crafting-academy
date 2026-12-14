@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.11.0 (2026-12-14)
+- **Dungeon tracker** (the small window in a dungeon or raid) is redone as a framed panel in Leon's Academy's style.
+  The Dungeons page upgrade in 2.9.97 to 2.9.100 didn't touch it.
+  - **Bosses in kill order**, each with a portrait where the game has one (a skull otherwise). A boss you've killed
+    gets a green tick and its kill time. The line under the name reads **3 / 13 defeated**, with a progress bar.
+  - **The right count**: Scholomance has 13 bosses (Lady Illucia Barov added); Kormok and Death Knight Darkreaver
+    are **optional**, like rares and summoned bosses elsewhere, so they show but don't count. 27 classic dungeons
+    and raids have their usual order; WoW: Forever's raids follow the Raids page, and the newer dungeons learn the
+    order from your fullest past run.
+  - **Loot marks** on each boss still up: a star when it drops something in your plan, **BiS** for your goal, and a
+    green arrow for an upgrade over what you wear. Hover a boss for its level, kill time and the items it drops for
+    you; click it to open its loot on the **Dungeons** page.
+  - **Collapsed** shows the next five bosses still up and **+ 10 more**; the **+** in the header (or that row) opens
+    every boss, optional ones last.
+  - **Wings that share a map** are picked at the first kill: Scarlet Monastery (Graveyard, Library, Armory,
+    Cathedral) and Blackrock Spire (Lower or Upper), as Dire Maul and Stratholme already were.
+  - **Footer**: **Time**, **XP**, **Gold** and **Loot** (vendor value), then deaths, instances this hour and your
+    best time there. Coins show in short (22g 44s).
+  - **Lock** in the header stops it moving; **x** still hides it until you leave (/lab tracker shows it again), and
+    right-click still opens **Dungeon runs**.
+- **Gold on the dungeon tracker** was too low (1g 65s where another tracker showed 4g 6s). It counted rises in your
+  balance, which dropped any money that came in while the game still counted a vendor window open, and missed money
+  that came in around a zone change. It now reads the loot money lines your chat shows: the coin you loot and **your
+  share of the group's** ("Your share of the loot is 1 Silver, 27 Copper."), plus quest rewards handed in inside.
+  Selling and repairs still don't count. A client with no such lines counts your balance as before.
 ## 2.10.0 (2026-12-14)
 - **Version 2.10.0** starts a new numbering. The first number goes up for something new, the second for new or updated
   features, the third for fixes. Before this, features went into the last number too (up to 2.9.100).
