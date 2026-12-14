@@ -1769,6 +1769,18 @@ do
     local rc = K.button(top, "Recalculate", 110, 22, true); rc:SetPoint("LEFT", x + 92, 0)
     rc:SetScript("OnClick", function() PROF.readSkills(); o.draw() end)
     W.recalc = rc
+    -- (2.17.0) the Skill-Up guide: this route as a checklist window with Craft buttons
+    local gb = K.button(top, "Open guide", 100, 22); gb:SetPoint("LEFT", x + 206, 0)
+    gb:SetScript("OnClick", function()
+      local G = SU.guide
+      if not (G and o.sel) then return end
+      local g = G.store()
+      local _, to = SU.span(o.sel)
+      if g.prof == o.sel and g.to == to then G.show(); return end
+      local ok, why = G.start(o.sel)
+      if ok then G.show() elseif NS.say then NS.say(why) end
+    end)
+    W.guide = gb
     -- the panel at the top of the list: skill, choices, progress and totals
     local pn = CreateFrame("Frame", nil, o.body)
     pn:SetSize(o.body:GetWidth() > 10 and o.body:GetWidth() or 560, 196)
@@ -1962,6 +1974,593 @@ do
   end
 
   PROF.addTab("skillup", "Skill-Up Helper", {draw = draw, hide = hideAll, after = "fav"})
+end
+
+-- ================================================================ Skill-Up guide (2.17.0)
+-- Leon's Academy: the Skill-Up guide window, opened from the Skill-Up Helper's route (Open guide) or with /lab skillup
+-- and a key binding. It keeps the route you started with (DB.skillGuide: the profession, the target and each step's
+-- recipe and skill range) and walks you through it: the step you're on with Craft and Craft all, what to buy (auction
+-- house, vendors, patterns, training), the materials still needed and every step. Lines tick off and counts shrink as
+-- you craft: crafts left come from your skill now (each point's chance, as the route works it out), materials from
+-- your bags and bank. Craft all asks for the step's crafts left (no more than you can make) and stops the queue when
+-- your skill reaches the end of the step. Recalculate makes a fresh route from your skill.
+do
+  local PROF = NS.prof
+  local SU = PROF.skillup
+  local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local COL = {optimal = "|cffff8040", medium = "|cffffff00", easy = "|cff40c040", trivial = "|cff808080"}
+  local G = {W = 420, H = 600, ROWH = 20}
+  SU.guide = G
+  NS.skillGuide = G
+
+  -- the guide you started, per character: {prof, to, steps = {{k = recipe key, a, b}}, made = {[key] = crafts}}
+  function G.store()
+    local DB = NS.DB and NS.DB()
+    if not DB then G.tmp = G.tmp or {}; return G.tmp end
+    DB.skillGuide = DB.skillGuide or {}
+    return DB.skillGuide
+  end
+  local function skillOf(prof)
+    local s = PROF.skill(prof)
+    return (s and s.r) or 1, s
+  end
+
+  -- start a guide for a profession: the Skill-Up Helper's route from your skill to its target. false and why when
+  -- there's nothing to walk through.
+  function G.start(prof)
+    if not prof then return false, "pick a profession first" end
+    local from, to = SU.span(prof)
+    if from >= to then return false, "you're at your target already: pick a higher one" end
+    local plan = SU.plan(prof, from, to)
+    if #plan.steps == 0 then return false, "no recipe you picked gives a point at skill " .. tostring(plan.gap or from) end
+    local g = G.store()
+    for k in pairs(g) do if k ~= "pos" then g[k] = nil end end
+    g.prof, g.from, g.to, g.gap, g.steps, g.made, g.learn = prof, from, to, plan.gap, {}, {}, {}
+    local seen = {}
+    for _, st in ipairs(plan.steps) do
+      table.insert(g.steps, {k = st.row.key, a = st.a, b = st.b})
+      if not st.row.k and not seen[st.row.key] then seen[st.row.key] = true; table.insert(g.learn, st.row.key) end
+    end
+    G.run, G.stopped = nil, nil
+    return true
+  end
+  -- Recalculate: a fresh route for the same profession and target, from your skill now (crafts made are kept)
+  function G.recalc()
+    local g = G.store()
+    if not g.prof then return false, "no guide yet" end
+    local made = g.made or {}
+    local keepTo = SU.cfg().targets[g.prof]
+    SU.cfg().targets[g.prof] = g.to
+    local ok, why = G.start(g.prof)
+    SU.cfg().targets[g.prof] = keepTo
+    if ok then G.store().made = made end
+    return ok, why
+  end
+
+  -- crafts left in a step at skill k: one point each, at its chance (a step you haven't reached counts in full)
+  function G.left(row, a, b, k)
+    if not row or k >= b then return 0 end
+    local e = 0
+    for x = math.max(k, a), b - 1 do
+      local p = SU.chance(row, x)
+      e = e + ((p > 0) and (1 / p) or 1)
+    end
+    return math.ceil(e - 0.001)
+  end
+
+  -- where the guide stands now: steps (done, current, crafts left), materials still needed, what to buy, training
+  function G.state()
+    local g = G.store()
+    if not (g.prof and g.steps) then return nil end
+    local prof = g.prof
+    local skill, s = skillOf(prof)
+    local byKey = {}
+    for _, rw in ipairs(PROF.recipes(prof)) do byKey[rw.key] = rw end
+    local st = {prof = prof, skill = skill, s = s, from = g.from or skill, to = g.to, gap = g.gap, steps = {}, crafts = 0, done = 0}
+    local need, order = {}, {}
+    for i, x in ipairs(g.steps) do
+      local row = byKey[x.k]
+      local e = {i = i, key = x.k, a = x.a, b = x.b, row = row, made = (g.made or {})[x.k] or 0}
+      e.left = G.left(row, x.a, x.b, skill)
+      e.done = skill >= x.b
+      if e.done then st.done = st.done + 1 elseif not st.cur then st.cur = e end
+      st.crafts = st.crafts + e.left
+      if row and e.left > 0 then
+        local rg = PROF.reagents(row)
+        for j = 1, #rg, 2 do
+          local id = rg[j]
+          if not need[id] then need[id] = 0; table.insert(order, id) end
+          need[id] = need[id] + e.left * (rg[j + 1] or 1)
+        end
+      end
+      table.insert(st.steps, e)
+    end
+    st.finished = skill >= (g.to or 0) or (not st.cur)
+    -- materials: have (bags and bank) against what the steps left need; what's short is to buy
+    st.mats, st.buy = {}, {ah = {}, vendor = {}, none = {}}
+    for _, id in ipairs(order) do
+      local bags, bank = PROF.haveSplit(id)
+      local p, how = SU.price(id)
+      local m = {id = id, need = need[id], bags = bags, bank = bank, have = bags + bank, each = p, how = how}
+      m.short = math.max(0, m.need - m.have)
+      m.ok = m.short == 0
+      table.insert(st.mats, m)
+      local where = (how == "vendor") and "vendor" or ((how == "ah" or how == "sell") and "ah" or "none")
+      table.insert(st.buy[where], m)
+    end
+    table.sort(st.mats, function(a, b) if a.ok ~= b.ok then return not a.ok end return a.id < b.id end)
+    -- recipes to learn on the way (patterns to buy, trainer recipes): the ones you didn't know when the guide
+    -- started, in route order, ticked once you know them
+    st.learn = {}
+    for _, key in ipairs(g.learn or {}) do
+      local row = byKey[key]
+      if row then
+        local l = row.r and row.r.l or {}
+        local how, cost = "other", nil
+        if l[1] == "trainer" then how, cost = "trainer", PROF.trainers and PROF.trainers.price(prof, row)
+        elseif l[1] == "vendor" then how, cost = "vendor", tonumber(l[3])
+        else
+          local pc, where = SU.patternCost(row)
+          if where == "ah" then how, cost = "ah", pc end
+        end
+        table.insert(st.learn, {row = row, how = how, cost = cost, ok = row.k ~= nil})
+      end
+    end
+    -- ranks to train: ticked once your cap is past them
+    st.train = {}
+    local max = (s and s.m and s.m > 0) and s.m or 75
+    for _, t in ipairs(SU.TRAIN) do
+      if t[1] < (g.to or 0) and t[1] >= (g.from or 1) then
+        local rp = PROF.trainers and PROF.trainers.rankPrice(prof, t[4])
+        table.insert(st.train, {t = t, ok = max > t[1], cost = rp})
+      end
+    end
+    return st
+  end
+
+  -- ---------------------------------------------------------------- the profession window and crafting
+  local function pass(ok, ...) if ok then return ... end return nil end
+  local function call(f, ...) if type(f) ~= "function" then return nil end return pass(pcall(f, ...)) end
+  -- which profession the open window is (the game's, or the classic ones), or nil
+  function G.windowProf()
+    if not PROF.windowOpen() then return nil end
+    local T = C_TradeSkillUI
+    if T and T.GetBaseProfessionInfo then
+      local info = call(T.GetBaseProfessionInfo)
+      if type(info) == "table" then
+        local p = PROF.profFor(info.professionName, info.professionID) or PROF.profFor(info.parentProfessionName, info.parentProfessionID)
+        if p then return p end
+      end
+    end
+    local n = call(_G.GetTradeSkillLine)
+    if n and PROF.profFor(n) then return PROF.profFor(n) end
+    n = call(_G.GetCraftDisplaySkillLine)
+    if n and PROF.profFor(n) then return PROF.profFor(n) end
+    return nil
+  end
+  -- where the open window lists a recipe: {kind = "modern" | "trade" | "craft", id or i, avail = how many you can make}
+  function G.find(row)
+    if not row then return nil end
+    local sp = (row.r and row.r.sp) or (row.k and row.k.s)
+    local T = C_TradeSkillUI
+    if T and T.GetAllRecipeIDs and T.GetRecipeInfo and T.CraftRecipe then
+      local ids = call(T.GetAllRecipeIDs)
+      for _, rid in ipairs(type(ids) == "table" and ids or {}) do
+        local info = call(T.GetRecipeInfo, rid)
+        if type(info) == "table" and info.learned then
+          local hit = (sp and rid == sp) or (info.name and row.n and info.name == row.n)
+          if not hit and row.i and T.GetRecipeSchematic then
+            local sc = call(T.GetRecipeSchematic, rid, false)
+            hit = type(sc) == "table" and sc.outputItemID == row.i
+          end
+          if hit then return {kind = "modern", id = rid, avail = tonumber(info.numAvailable)} end
+        end
+      end
+    end
+    if type(_G.GetNumTradeSkills) == "function" and type(_G.GetTradeSkillInfo) == "function" and type(_G.DoTradeSkill) == "function" then
+      for i = 1, tonumber(call(_G.GetNumTradeSkills)) or 0 do
+        local name, kind, avail = call(_G.GetTradeSkillInfo, i)
+        if name and kind ~= "header" and kind ~= "subheader" and name == row.n then return {kind = "trade", i = i, avail = tonumber(avail)} end
+      end
+    end
+    if type(_G.GetNumCrafts) == "function" and type(_G.GetCraftInfo) == "function" and type(_G.DoCraft) == "function" then
+      for i = 1, tonumber(call(_G.GetNumCrafts)) or 0 do
+        local name, _, kind, avail = call(_G.GetCraftInfo, i)
+        if name and kind ~= "header" and name == row.n then return {kind = "craft", i = i, avail = tonumber(avail)} end
+      end
+    end
+    return nil
+  end
+  -- can you craft the step you're on now? true, or false and why (in words for the window)
+  function G.ready(st)
+    st = st or G.state()
+    if not st then return false, "Start a guide from the Skill-Up Helper." end
+    local cur = st.cur
+    if st.finished or not cur then return false, "Done: you reached " .. tostring(st.to) .. "." end
+    if not cur.row then return false, "This step's recipe isn't in the data any more: press Recalculate." end
+    if not cur.row.k then return false, "Learn " .. (cur.row.n or "this recipe") .. " first (" .. PROF.learnText(cur.row) .. ")." end
+    local wp = G.windowProf()
+    if wp ~= st.prof then return false, "Open your " .. st.prof .. " window to craft." end
+    local w = G.find(cur.row)
+    if not w then return false, "Your " .. st.prof .. " window doesn't list " .. (cur.row.n or "this recipe") .. ": clear its search or filters." end
+    if w.avail and w.avail <= 0 then return false, "Not enough materials for " .. (cur.row.n or "this recipe") .. " in your bags." end
+    return true, w
+  end
+  -- Craft (n = 1) or Craft all (n = nil: the step's crafts left, no more than you can make). The queue stops when your
+  -- skill reaches the end of the step (G.update).
+  function G.craft(n)
+    local st = G.state()
+    local ok, w = G.ready(st)
+    if not ok then return false, w end
+    local cur = st.cur
+    local want = n or cur.left
+    if w.avail then want = math.min(want, w.avail) end
+    want = math.max(1, want)
+    local done, spell
+    if w.kind == "modern" then done = pcall(C_TradeSkillUI.CraftRecipe, w.id, want); spell = w.id
+    elseif w.kind == "trade" then
+      if type(_G.SelectTradeSkill) == "function" then pcall(_G.SelectTradeSkill, w.i) end
+      done = pcall(_G.DoTradeSkill, w.i, want)
+    else
+      want = 1 -- the classic Craft window makes one at a time
+      done = pcall(_G.DoCraft, w.i)
+    end
+    if not done then return false, "The game didn't take the craft." end
+    G.spell = spell or (cur.row.r and cur.row.r.sp) or (cur.row.k and cur.row.k.s)
+    G.run, G.stopped = {key = cur.key, b = cur.b, n = want, prof = st.prof}, nil
+    return true, want
+  end
+  -- stop the game's craft queue (Craft all) when a step ends
+  function G.stopQueue()
+    local T = C_TradeSkillUI
+    if T and T.StopRecipeRepeat then pcall(T.StopRecipeRepeat) end
+    if type(_G.StopTradeSkillRepeat) == "function" then pcall(_G.StopTradeSkillRepeat) end
+  end
+  -- after a skill-up or a bag change: end Craft all at the end of its step, then redraw
+  function G.update()
+    local run = G.run
+    if run then
+      local skill = skillOf(run.prof)
+      if skill >= run.b then G.stopQueue(); G.run = nil; G.stopped = run.b end
+    end
+    if G.frame and G.frame:IsShown() then G.draw() end
+  end
+  -- a craft finished: count it on the step it was for
+  function G.counted(spellID)
+    local g = G.store()
+    local st = g.prof and G.state()
+    local cur = st and st.cur
+    if not (cur and cur.row) then return false end
+    local sp = (cur.row.r and cur.row.r.sp) or (cur.row.k and cur.row.k.s)
+    if spellID and (spellID == sp or spellID == G.spell) then
+      g.made = g.made or {}
+      g.made[cur.key] = (g.made[cur.key] or 0) + 1
+      return true
+    end
+    return false
+  end
+
+  -- ---------------------------------------------------------------- the window
+  local function fs(K, parent, size, col, font)
+    return K.text(parent, size, col, "", font)
+  end
+  local function iconFor(K, row)
+    if not row then return 134400 end
+    if row.i then return K.iconOf(row.i) end
+    local sp = (row.r and row.r.sp) or (row.k and row.k.s)
+    if sp and GetSpellTexture then local ok, t = pcall(GetSpellTexture, sp); if ok and t then return t end end
+    if row.r and row.r.ri then return K.iconOf(row.r.ri) end
+    return "Interface\\Icons\\Trade_Engraving"
+  end
+  -- a spell that opens a profession's window (Mining's is Smelting)
+  local OPEN = {Mining = "Smelting"}
+  function G.build()
+    if G.frame then return G.frame end
+    local K = NS.kit
+    local C = K.C
+    local W, H = G.W, G.H
+    local f = CreateFrame("Frame", "LeonsAcademySkillUpGuide", UIParent)
+    f:SetSize(W, H); f:SetFrameStrata("HIGH"); f:EnableMouse(true); f:SetMovable(true); f:SetClampedToScreen(true)
+    local pos = G.store().pos
+    if pos and pos[1] then f:SetPoint(pos[1], UIParent, pos[1], pos[2] or 0, pos[3] or 0) else f:SetPoint("RIGHT", UIParent, "RIGHT", -80, 40) end
+    f:RegisterForDrag("LeftButton"); f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", function(self)
+      self:StopMovingOrSizing()
+      local p, _, _, x, y = self:GetPoint(1)
+      G.store().pos = {p, x, y}
+    end)
+    if UISpecialFrames then table.insert(UISpecialFrames, "LeonsAcademySkillUpGuide") end
+    local bg = K.tex(f, "BACKGROUND", C.bg); bg:SetAllPoints()
+    K.border(f, C.line, 0.7)
+    f.title = fs(K, f, 20, C.text, K.TITLEFONT); f.title:SetPoint("TOPLEFT", 14, -10); f.title:SetText("Skill-Up guide")
+    f.sub = fs(K, f, 11, C.mute); f.sub:SetPoint("TOPLEFT", 15, -36); f.sub:SetWidth(W - 60)
+    local x = K.button(f, "x", 22, 22); x:SetPoint("TOPRIGHT", -8, -8)
+    x:SetScript("OnClick", function() f:Hide() end)
+    f.x = x
+    -- progress from where the guide started to the target
+    f.bar = K.bar(f, W - 28, 16); f.bar:SetPoint("TOPLEFT", 14, -56)
+    f.barT = K.text(f.bar, 10, C.text, "OUTLINE"); f.barT:SetPoint("CENTER")
+    -- the step you're on: icon, recipe, range, crafts left, and the buttons
+    local cur = K.card(f, W - 28, 104, C.card2 or C.card); cur:SetPoint("TOPLEFT", 14, -80)
+    f.cur = cur
+    cur.label = K.label(cur, "Now"); cur.label:SetPoint("TOPLEFT", 10, -8)
+    cur.icon = K.itemIcon(cur, 36); cur.icon:SetPoint("TOPLEFT", 10, -24)
+    cur.name = fs(K, cur, 13, C.text); cur.name:SetPoint("TOPLEFT", 54, -24); cur.name:SetWidth(W - 92)
+    cur.l2 = fs(K, cur, 11, C.mute); cur.l2:SetPoint("TOPLEFT", 54, -42); cur.l2:SetWidth(W - 92)
+    cur.why = fs(K, cur, 10, C.mute); cur.why:SetPoint("BOTTOMLEFT", 10, 38); cur.why:SetWidth(W - 48)
+    cur.craft = K.button(cur, "Craft", 80, 24, true); cur.craft:SetPoint("BOTTOMLEFT", 10, 8)
+    cur.all = K.button(cur, "Craft all", 120, 24); cur.all:SetPoint("LEFT", cur.craft, "RIGHT", 6, 0)
+    cur.craft:SetScript("OnClick", function() local ok, why = G.craft(1); G.note = (not ok) and why or nil; G.draw() end)
+    cur.all:SetScript("OnClick", function() local ok, why = G.craft(nil); G.note = (not ok) and why or nil; G.draw() end)
+    -- a secure button that casts the profession's spell, so the window opens (set only out of combat)
+    local open = CreateFrame("Button", "LeonsAcademySkillUpGuideOpen", cur, "SecureActionButtonTemplate")
+    open:SetSize(150, 24); open:SetPoint("BOTTOMRIGHT", -10, 8)
+    if open.RegisterForClicks then open:RegisterForClicks("AnyUp", "AnyDown") end
+    open.bg = K.tex(open, "BACKGROUND", C.card); open.bg:SetAllPoints()
+    K.border(open, C.line, 0.45)
+    open.t = fs(K, open, 12, C.text); open.t:SetPoint("CENTER")
+    cur.open = open
+    -- the lists: Buy, Materials and Steps
+    local sc, body = K.scroller(f, W - 28, H - 236)
+    sc:SetPoint("TOPLEFT", 14, -192)
+    f.sc, f.body = sc, body
+    f.rows = {}
+    -- footer: Recalculate and Close
+    local rc = K.button(f, "Recalculate", 110, 24); rc:SetPoint("BOTTOMLEFT", 14, 10)
+    rc:SetScript("OnClick", function() PROF.readSkills(); local ok, why = G.recalc(); G.note = (not ok) and why or nil; G.draw() end)
+    f.recalc = rc
+    local cl = K.button(f, "Close", 90, 24); cl:SetPoint("BOTTOMRIGHT", -14, 10)
+    cl:SetScript("OnClick", function() f:Hide() end)
+    f.close = cl
+    f.foot = fs(K, f, 10, C.mute); f.foot:SetPoint("BOTTOMLEFT", 132, 16); f.foot:SetWidth(W - 250)
+    f:SetScript("OnHide", function() G.store().open = nil end)
+    f:Hide()
+    G.frame = f
+    return f
+  end
+  -- one line in the lists: a tick box (or none for a header), its text and a number on the right
+  local function line(i)
+    local f, K = G.frame, NS.kit
+    local C = K.C
+    local r = f.rows[i]
+    if not r then
+      r = CreateFrame("Button", nil, f.body)
+      r:SetSize(G.W - 40, G.ROWH)
+      r.hl = K.tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); r.hl:SetAllPoints()
+      r.box = CreateFrame("Frame", nil, r); r.box:SetSize(12, 12); r.box:SetPoint("LEFT", 2, 0)
+      r.boxbg = K.tex(r.box, "BACKGROUND", C.card2 or C.card); r.boxbg:SetAllPoints()
+      K.border(r.box, C.line, 0.6)
+      r.tick = r.box:CreateTexture(nil, "OVERLAY"); r.tick:SetSize(16, 16); r.tick:SetPoint("CENTER", 1, 1)
+      r.tick:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+      r.t = fs(K, r, 11, C.text); r.t:SetPoint("LEFT", 20, 0); r.t:SetPoint("RIGHT", -80, 0)
+      r.v = fs(K, r, 11, C.mute); r.v:SetPoint("RIGHT", -4, 0); r.v:SetJustifyH("RIGHT")
+      r:SetScript("OnEnter", function(self) if self.tip then self.tip(self) end end)
+      r:SetScript("OnLeave", K.hideTip)
+      f.rows[i] = r
+    end
+    r:ClearAllPoints()
+    r.tip, r.ticked = nil, nil
+    r:SetScript("OnClick", nil)
+    r.t:SetPoint("LEFT", 20, 0)
+    r.box:Show(); r.tick:Hide(); r.v:SetText("")
+    return r
+  end
+  G.line = line
+
+  local function money(v) return (v and v > 0) and NS.money(v) or nil end
+  function G.draw()
+    local f = G.build()
+    local K = NS.kit
+    local st = G.state()
+    local g = G.store()
+    local cur = f.cur
+    local rows = {}
+    local i, y = 0, 0
+    local function add(txt, val, ok, opts)
+      i = i + 1
+      local r = line(i)
+      r:SetPoint("TOPLEFT", 0, -y)
+      opts = opts or {}
+      if opts.head then
+        r.box:Hide(); r.t:SetPoint("LEFT", 2, 0)
+        r.t:SetText(GOLD2 .. txt .. "|r")
+        y = y + G.ROWH + 2
+      else
+        r.ticked = ok and true or false
+        r.tick:SetShown(r.ticked)
+        r.t:SetText(ok and (GREY2 .. txt .. "|r") or txt)
+        y = y + G.ROWH
+      end
+      r.v:SetText(val or "")
+      if opts.id then
+        local id = opts.id
+        r.tip = function(self) K.showItemTip(self, id) end
+        r:SetScript("OnClick", function()
+          if not (IsShiftKeyDown and IsShiftKeyDown()) then return end
+          local link
+          if GetItemInfo then local ok2, _, l = pcall(GetItemInfo, id); if ok2 then link = l end end
+          if ChatEdit_InsertLink then pcall(ChatEdit_InsertLink, link or ("item:" .. id)) end
+        end)
+      end
+      r:Show()
+      table.insert(rows, r)
+      return r
+    end
+    local function gap() y = y + 6 end
+    if not st then
+      f.title:SetText("Skill-Up guide")
+      f.sub:SetText("No guide yet: pick a profession on the Skill-Up Helper and press Open guide.")
+      f.bar:Set(0); f.barT:SetText("")
+      cur:Hide()
+    else
+      cur:Show()
+      f.title:SetText("Skill-Up guide: " .. st.prof)
+      local skill = st.skill
+      f.sub:SetText(string.format("Skill %s%d|r, target %s%d|r  ·  %d of %d steps done  ·  %s%d|r craft%s left",
+        GOLD2, skill, GOLD2, st.to, st.done, #st.steps, GOLD2, st.crafts, st.crafts == 1 and "" or "s"))
+      local span = math.max(1, st.to - st.from)
+      f.bar:Set((skill - st.from) / span, st.finished and K.C.green or {0.85, 0.62, 0.2})
+      f.barT:SetText(string.format("%d / %d", skill, st.to))
+      -- the step you're on
+      local e = st.cur
+      if e then
+        local col = e.row and SU.color(e.row, math.max(skill, e.a))
+        cur.icon:SetItem(iconFor(K, e.row), e.row and e.row.i and select(2, PROF.matName(e.row.i)) or nil)
+        cur.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, e.a, e.b, COL[col or "trivial"] or "", (e.row and e.row.n) or "?"))
+        local can = e.row and PROF.canMake(e.row)
+        cur.l2:SetText(string.format("%s%d|r craft%s left%s%s", GOLD2, e.left, e.left == 1 and "" or "s",
+          e.made > 0 and ("  ·  " .. e.made .. " made") or "",
+          can and ("  ·  " .. ((can >= e.left) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or ""))
+        cur.all:SetLabel("Craft all (" .. e.left .. ")")
+      else
+        cur.icon:SetItem("Interface\\RaidFrame\\ReadyCheck-Ready", nil)
+        cur.name:SetText(GREEN2 .. "Done: you reached " .. st.to .. "|r")
+        cur.l2:SetText(GREY2 .. "Pick a higher target on the Skill-Up Helper and open a new guide.|r")
+      end
+      local ok, why = G.ready(st)
+      cur.craft:SetShown(e ~= nil); cur.all:SetShown(e ~= nil)
+      local a = ok and 1 or 0.45
+      cur.craft:SetAlpha(a); cur.all:SetAlpha(a)
+      local stopped = (G.stopped and e and e.a == G.stopped) and (GREEN2 .. "Craft all stopped at " .. G.stopped .. ": on to the next step.|r") or nil
+      local msg = G.note or (stopped and (stopped .. ((not ok and why) and (" " .. why) or ""))) or (not ok and why)
+        or (GREEN2 .. "Ready: Craft makes one, Craft all makes the step's crafts left and stops at " .. (e and e.b or "") .. ".|r")
+      cur.why:SetText(msg)
+      G.note = nil
+      -- the window opener: only out of combat, only while the window isn't open
+      local open = cur.open
+      local free = not (InCombatLockdown and InCombatLockdown())
+      local wantOpen = e and G.windowProf() ~= st.prof
+      if free then
+        if wantOpen then
+          if open.SetAttribute then open:SetAttribute("type", "spell"); open:SetAttribute("spell", OPEN[st.prof] or st.prof) end
+          open.t:SetText("Open " .. st.prof)
+          open:Show()
+        else open:Hide() end
+      end
+      -- Buy: the auction house, vendors, patterns and training still to get
+      add("Buy", nil, nil, {head = true})
+      local any = false
+      local function buyRows(list, where)
+        for _, m in ipairs(list) do
+          if m.short > 0 or m.ok then
+            local n = PROF.matName(m.id)
+            if m.short > 0 then
+              any = true
+              add(string.format("%d %s  %s(%s)|r", m.short, n, GREY2, where), money(m.each * m.short) or "no price", false, {id = m.id})
+            end
+          end
+        end
+      end
+      buyRows(st.buy.ah, "auction house")
+      buyRows(st.buy.vendor, "vendor")
+      buyRows(st.buy.none, "no price")
+      for _, l in ipairs(st.learn) do
+        local how = ({trainer = "trainer", vendor = "vendor pattern", ah = "pattern, auction house", other = PROF.learnText(l.row)})[l.how] or l.how
+        if not l.ok then any = true end
+        add(string.format("Learn %s  %s(%s)|r", l.row.n or "?", GREY2, how), money(l.cost), l.ok)
+      end
+      for _, t in ipairs(st.train) do
+        if not t.ok then any = true end
+        add(string.format("Train %s  %s(skill %d, level %d)|r", t.t[4], GREY2, t.t[2], t.t[3]), money(t.cost), t.ok)
+      end
+      if not any then add("Nothing to buy: you have what the route needs.", nil, true) end
+      gap()
+      -- Materials: have / need for the crafts left
+      add("Materials", nil, nil, {head = true})
+      if #st.mats == 0 then add("No materials left to gather.", nil, true) end
+      for _, m in ipairs(st.mats) do
+        local n, q = PROF.matName(m.id)
+        local bank = (m.bank > 0 and m.bags < m.need) and (GREY2 .. "  (" .. m.bank .. " in bank)|r") or ""
+        add(K.qhex(q or 1) .. n .. "|r" .. bank, ((m.ok and GREEN2) or "") .. m.have .. " / " .. m.need .. "|r", m.ok, {id = m.id})
+      end
+      gap()
+      -- Steps: each one, ticked when done, the one you're on in gold
+      add("Steps", nil, nil, {head = true})
+      for _, s in ipairs(st.steps) do
+        local nm = (s.row and s.row.n) or "?"
+        local txt = string.format("%d - %d  %s", s.a, s.b, nm)
+        if s == st.cur then txt = GOLD2 .. txt .. "|r" end
+        add(txt, s.done and (GREEN2 .. "done|r") or (s.left .. " craft" .. (s.left == 1 and "" or "s")), s.done)
+      end
+      if st.gap then add(RED2 .. "No recipe you picked gives a point at skill " .. st.gap .. ".|r", nil, false) end
+    end
+    for j = i + 1, #f.rows do f.rows[j]:Hide() end
+    f.body:SetHeight(math.max(1, y))
+    if f.sc.SetContentHeight then f.sc:SetContentHeight(y) end
+    f.foot:SetText(st and "Shift-click a material to link it." or "")
+    G.shownRows = rows
+    return f
+  end
+
+  function G.show()
+    local f = G.build()
+    G.store().open = true
+    f:Show()
+    G.draw()
+    return f
+  end
+  -- open (or close) the last guide; with none, open the Skill-Up Helper to start one
+  function G.toggle()
+    local f = G.build()
+    if f:IsShown() then f:Hide(); return false end
+    if not G.store().prof then
+      if NS.ui and NS.ui.open then pcall(NS.ui.open, "professions") end
+      local pg = NS.profPage
+      if pg and pg.select then
+        local mine
+        for name in pairs(PROF.store().skills) do local p = PROF.info(name); if p and p.kind ~= "gather" then mine = mine or name end end
+        if mine then pcall(pg.select, mine) end
+        pg.tab = "skillup"; pcall(pg.draw)
+      end
+      NS.say("no Skill-Up guide yet: pick a profession and press Open guide on the Skill-Up Helper.")
+      return false
+    end
+    G.show()
+    return true
+  end
+  -- the guide's own events (its key binding, Skill-Up guide: show or hide, is in Bindings.xml and Extras.lua)
+
+  local ev = CreateFrame("Frame")
+  for _, e in ipairs({"SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "BAG_UPDATE_DELAYED", "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE",
+      "TRADE_SKILL_LIST_UPDATE", "CRAFT_SHOW", "CRAFT_CLOSE", "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_TAB",
+      "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_REGEN_ENABLED", "PLAYER_LOGIN"}) do
+    pcall(ev.RegisterEvent, ev, e)
+  end
+  G.ev = ev
+  local due = false
+  local function soon()
+    if due then return end
+    due = true
+    local function go() due = false; pcall(G.update) end
+    if C_Timer and C_Timer.After then C_Timer.After(0.25, go) else go() end
+  end
+  ev:SetScript("OnEvent", function(_, event, unit, guid, spellID)
+    if event == "PLAYER_LOGIN" then
+      -- open again if it was open when you logged out
+      if G.store().open and G.store().prof then
+        local function go() pcall(G.show) end
+        if C_Timer and C_Timer.After then C_Timer.After(1, go) else go() end
+      end
+      return
+    end
+    if event == "UNIT_SPELLCAST_SUCCEEDED" then
+      if unit ~= "player" or not G.store().prof then return end
+      if G.counted(spellID) then soon() end
+      return
+    end
+    if event == "SKILL_LINES_CHANGED" or event == "CHAT_MSG_SKILL" then PROF.readSkills() end
+    if event == "NEW_RECIPE_LEARNED" or event == "LEARNED_SPELL_IN_TAB" then PROF.forget() end
+    soon()
+  end)
+
+  -- /lab skillup opens or closes the guide
+  local base = SlashCmdList.BULWARK
+  SlashCmdList.BULWARK = function(msg)
+    local cmd = (msg or ""):lower():match("^%s*(%S*)")
+    if cmd == "skillup" or cmd == "skillguide" then G.toggle(); return end
+    if base then base(msg) end
+    if cmd == "help" and NS.say then NS.say("/lab skillup  open or close the Skill-Up guide (Key Bindings, Leon's Academy, sets a key)") end
+  end
 end
 
 -- ================================================================ Profit (2.9.91)

@@ -5874,7 +5874,7 @@ check("2.15.0 keys: Key Bindings names for every action", r["names"] == "Leon's 
 _bx = open(os.path.join(ADDON, "Bindings.xml")).read()
 _bn = re.findall(r'<Binding name="(\w+)"', _bx)
 _bc = re.findall(r'LeonsAcademy_Key\("(\w+)"\)', _bx)
-check("2.15.0 keys: Bindings.xml lists the five actions, each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER"] and _bc == ["toggle", "gold", "pause", "reset", "runs"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
+check("2.15.0 keys: Bindings.xml lists the six actions (2.17.0 adds the Skill-Up guide), each calling its own", _bn == ["LEONSACADEMY_TOGGLE", "LEONSACADEMY_GOLDTRACKER", "LEONSACADEMY_GOLDPAUSE", "LEONSACADEMY_GOLDRESET", "LEONSACADEMY_RUNTRACKER", "LEONSACADEMY_SKILLUPGUIDE"] and _bc == ["toggle", "gold", "pause", "reset", "runs", "skillup"] and 'header="LEONSACADEMY"' in _bx, str((_bn, _bc)))
 # 2.16.0: reagents cost the cheaper of a vendor and the auction house; limited-stock vendors only when there's no scan
 r = L.execute("""local NS = ...
 local PROF, PD = NS.prof, Bulwark_Data.professions
@@ -5991,6 +5991,175 @@ check("2.16.0 Vendor window: the older client's return order reads the same", r[
 check("2.16.0 Vendor window: a price a vendor showed you with no limit counts over the data's", r["seen"] == "20vendor", r["seen"])
 check("2.16.0 Prices: a craft's cost follows the same rule, and the Skill-Up Helper prices with it", r["cost"] == "true,true" and r["su"] == "true", str((r["cost"], r["su"])))
 check("2.16.0 Recipe tooltip: each reagent shows its price and where it comes from", "each, auction house; vendor" in r["tip"], r["tip"])
+
+# 2.17.0: the Skill-Up guide window (a checklist of the route, Craft and Craft all that stop at the end of a step)
+r = L.execute("""local NS = ...
+local PROF, SU = NS.prof, NS.prof.skillup
+local G = SU.guide
+local out = {}
+local S = PROF.store()
+local keep = {skills = S.skills, known = S.known, GNSL = GetNumSkillLines, GP = GetProfessions, T = C_TradeSkillUI, PF = ProfessionsFrame,
+  GNTS = GetNumTradeSkills, GTSI = GetTradeSkillInfo, DTS = DoTradeSkill, GTL = GetTradeSkillLine, tgt = SU.cfg().targets.Tailoring,
+  known2 = SU.cfg().known, have = PROF.haveSplit}
+GetNumSkillLines, GetProfessions = nil, nil
+S.skills = {Tailoring = {r = 1, m = 75, t = 0}}
+S.known = {}
+SU.cfg().known = false
+SU.cfg().targets.Tailoring = 150
+PROF.forget()
+-- start: the route from 1 to 150, saved with its steps
+local ok = G.start("Tailoring")
+local g = G.store()
+out.start = tostring(ok) .. "," .. g.prof .. "," .. g.from .. "," .. g.to .. "," .. tostring(#g.steps >= 2)
+local st = G.state()
+local first = st.cur
+out.cur = first.i .. "," .. first.a .. "," .. tostring(first.done) .. "," .. tostring(first.left > 0)
+out.crafts0 = st.crafts
+local mat0 = st.mats[1] and st.mats[1].need or 0
+-- the window draws its three lists, with Journeyman training ticked off once your cap is past 75
+G.show()
+local f = G.frame
+local heads, trainLine = {}, nil
+for _, r in ipairs(G.shownRows) do
+  local t = tostring(rawget(r.t, "text"))
+  if t:find("Buy") or t:find("Materials") or t:find("Steps") then if not r.box.shown or r.box.shown == false then table.insert(heads, (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))) end end
+  if t:find("Train Journeyman") then trainLine = tostring(r.ticked) end
+end
+out.heads = table.concat(heads, ",")
+out.train = tostring(trainLine)
+out.title = tostring(rawget(f.title, "text"))
+-- not known yet: Craft says to learn it
+local rd, why = G.ready()
+out.learn = tostring(rd) .. "|" .. tostring(why)
+-- known, window closed: open the window
+S.known.Tailoring = {[first.key] = {n = first.row.n, i = first.row.i}}
+PROF.forget()
+rd, why = G.ready()
+out.closed = tostring(rd) .. "|" .. tostring(why)
+-- the game's window open, listing the recipe with 6 you can make
+__crafted, __stops = nil, 0
+ProfessionsFrame = {IsShown = function() return true end}
+C_TradeSkillUI = {GetBaseProfessionInfo = function() return {professionName = "Tailoring", professionID = 197} end,
+  GetAllRecipeIDs = function() return {7001, 7002} end,
+  GetRecipeInfo = function(id) if id == 7002 then return {name = first.row.n, learned = true, numAvailable = 6} end return {name = "Something else", learned = true, numAvailable = 9} end,
+  CraftRecipe = function(id, n) __crafted = id .. "x" .. n end,
+  StopRecipeRepeat = function() __stops = __stops + 1 end}
+G.draw()
+rd = G.ready()
+out.ready = tostring(rd) .. "," .. tostring(f.cur.open:IsShown())
+-- Craft makes one; Craft all asks for the crafts left, no more than you can make
+f.cur.craft.scripts.OnClick(f.cur.craft)
+out.one = tostring(__crafted)
+f.cur.all.scripts.OnClick(f.cur.all)
+out.all = tostring(__crafted) .. "," .. math.min(first.left, 6)
+-- a skill-up partway: still the same step, fewer crafts left; the queue keeps going
+S.skills.Tailoring.r = first.a + 1
+G.ev.scripts.OnEvent(G.ev, "SKILL_LINES_CHANGED")
+local st2 = G.state()
+out.mid = tostring(st2.cur == nil and "none" or st2.cur.i) .. "," .. tostring(st2.crafts < out.crafts0) .. "," .. __stops
+-- the end of the step: Craft all stops, the step ticks and the next one is current, counts shrink
+S.skills.Tailoring.r = first.b
+G.ev.scripts.OnEvent(G.ev, "CHAT_MSG_SKILL")
+local st3 = G.state()
+local m3 = 0
+for _, m in ipairs(st3.mats) do if m.id == (st.mats[1] and st.mats[1].id) then m3 = m.need end end
+local tick
+for _, r in ipairs(G.shownRows) do if tostring(rawget(r.t, "text")):find(first.a .. " %- " .. first.b) then tick = tostring(r.ticked) end end
+out.stop = __stops .. "," .. tostring(st3.steps[1].done) .. "," .. tostring(st3.cur and st3.cur.i) .. "," .. tostring(tick) .. "," .. tostring(m3 <= mat0)
+out.stopNote = tostring(rawget(f.cur.why, "text"))
+-- a finished craft counts on the step it was for
+local cur3 = st3.cur
+S.known.Tailoring[cur3.key] = {n = cur3.row.n, i = cur3.row.i}
+PROF.forget()
+G.spell = 7002
+G.ev.scripts.OnEvent(G.ev, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 7002)
+G.ev.scripts.OnEvent(G.ev, "UNIT_SPELLCAST_SUCCEEDED", "target", "guid", 7002)
+out.made = tostring(G.store().made[cur3.key])
+-- materials: a line ticks once your bags and bank have enough
+PROF.haveSplit = function(id) return 999, 0 end
+local st4 = G.state()
+local allOk = true
+for _, m in ipairs(st4.mats) do if not m.ok then allOk = false end end
+out.mats = tostring(#st4.mats > 0 and allOk)
+PROF.haveSplit = keep.have
+-- the classic trade skill window: DoTradeSkill with the count
+C_TradeSkillUI, ProfessionsFrame = nil, nil
+TradeSkillFrame = {IsShown = function() return true end}
+GetTradeSkillLine = function() return "Tailoring", S.skills.Tailoring.r, 75 end
+GetNumTradeSkills = function() return 2 end
+GetTradeSkillInfo = function(i) if i == 1 then return "Cloth", "header" end return cur3.row.n, "optimal", 3 end
+__dts = nil
+DoTradeSkill = function(i, n) __dts = i .. "x" .. n end
+local okC, nC = G.craft(nil)
+out.classic = tostring(okC) .. "," .. tostring(__dts) .. "," .. math.min(cur3.left, 3)
+TradeSkillFrame = nil
+-- the target reached: done, no Craft buttons
+S.skills.Tailoring.r = 150
+G.draw()
+out.done = tostring(G.state().finished) .. "," .. tostring(f.cur.craft:IsShown()) .. "," .. tostring(rawget(f.cur.name, "text"))
+-- Recalculate starts again from your skill, same target; crafts made are kept
+S.skills.Tailoring.r = first.b
+local okR = G.recalc()
+out.recalc = tostring(okR) .. "," .. G.store().from .. "," .. G.store().to .. "," .. tostring(G.store().made[cur3.key])
+-- /lab skillup closes and opens it; the Skill-Up Helper has an Open guide button that fits its row
+f:Hide()
+SlashCmdList.BULWARK("skillup")
+local a = tostring(f:IsShown())
+SlashCmdList.BULWARK("skillup")
+out.slash = a .. "," .. tostring(f:IsShown())
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local gb
+for _, fr in ipairs(__frames) do local t = rawget(fr, "t"); if type(t) == "table" and rawget(t, "text") == "Open guide" then gb = fr end end
+out.button = tostring(gb ~= nil) .. "," .. (242 + 206 + 100)
+f:Hide()
+gb.scripts.OnClick(gb)
+out.fromTab = tostring(f:IsShown()) .. "," .. tostring(G.store().prof)
+-- the Craft buttons and the window opener fit the Now card
+out.fit = (10 + 80 + 6 + 120) .. "," .. (G.W - 28 - 10 - 150)
+-- the key binding's names and function
+f:Hide()
+LeonsAcademy_Key("skillup")
+out.bind = tostring(f:IsShown()) .. "," .. tostring(BINDING_NAME_LEONSACADEMY_SKILLUPGUIDE)
+f:Hide()
+pg.tab = "all"; pg.select("overview")
+-- the in-game self-check reads the saved guide and the craft call this client has
+for _, c in ipairs(NS.selfCheck.checks) do
+  if c.id == "skillguide" then local okc, a, b = pcall(c.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+S.skills, S.known = keep.skills, keep.known
+GetNumSkillLines, GetProfessions, C_TradeSkillUI, ProfessionsFrame = keep.GNSL, keep.GP, keep.T, keep.PF
+GetNumTradeSkills, GetTradeSkillInfo, DoTradeSkill, GetTradeSkillLine = keep.GNTS, keep.GTSI, keep.DTS, keep.GTL
+SU.cfg().targets.Tailoring, SU.cfg().known = keep.tgt, keep.known2
+PROF.forget()
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.17.0 Skill-Up guide: starts from the Skill-Up Helper's route, saved with its steps and target", r["start"].startswith("true,Tailoring,1,150,true"), r["start"])
+check("2.17.0 Skill-Up guide: the first step is current and has crafts left", r["cur"] == "1,1,false,true", r["cur"])
+check("2.17.0 Skill-Up guide: the window lists Buy, Materials and Steps", r["heads"] == "Buy,Materials,Steps", r["heads"])
+check("2.17.0 Skill-Up guide: Train Journeyman is on the Buy list, not ticked at a 75 cap", r["train"] == "false", r["train"])
+check("2.17.0 Skill-Up guide: its title names the profession", "Tailoring" in r["title"], r["title"])
+check("2.17.0 Skill-Up guide: a recipe you don't know yet says to learn it before crafting", r["learn"].startswith("false|Learn "), r["learn"])
+check("2.17.0 Skill-Up guide: with the profession window closed it says to open it", r["closed"] == "false|Open your Tailoring window to craft.", r["closed"])
+check("2.17.0 Skill-Up guide: with the window open the step is ready and the Open button hides", r["ready"] == "true,false", r["ready"])
+check("2.17.0 Skill-Up guide: Craft makes one of the step's recipe", r["one"] == "7002x1", r["one"])
+check("2.17.0 Skill-Up guide: Craft all asks for the step's crafts left, no more than you can make", r["all"].split(",")[0] == "7002x" + r["all"].split(",")[1], r["all"])
+check("2.17.0 Skill-Up guide: a skill-up partway keeps the step, with fewer crafts left, and doesn't stop the queue", r["mid"] == "1,true,0", r["mid"])
+check("2.17.0 Skill-Up guide: at the end of the step Craft all stops, the step ticks and the next one is current", r["stop"] == "1,true,2,true,true", r["stop"])
+check("2.17.0 Skill-Up guide: it says where Craft all stopped", "stopped at" in r["stopNote"], r["stopNote"])
+check("2.17.0 Skill-Up guide: a finished craft counts on its step (yours only)", r["made"] == "1", r["made"])
+check("2.17.0 Skill-Up guide: materials tick once your bags and bank have enough", r["mats"] == "true", r["mats"])
+check("2.17.0 Skill-Up guide: the classic window crafts with the count too", r["classic"].split(",")[0] == "true" and r["classic"].split(",")[1] == "2x" + r["classic"].split(",")[2], r["classic"])
+check("2.17.0 Skill-Up guide: at the target it says done and hides the Craft buttons", r["done"].startswith("true,false,") and "Done" in r["done"], r["done"])
+check("2.17.0 Skill-Up guide: Recalculate starts from your skill to the same target and keeps crafts made", r["recalc"].startswith("true,") and r["recalc"].endswith(",150,1"), r["recalc"])
+check("2.17.0 Skill-Up guide: /lab skillup opens and closes it", r["slash"] == "true,false", r["slash"])
+check("2.17.0 Skill-Up guide: Open guide sits on the Skill-Up Helper's row and fits it", r["button"].startswith("true,") and int(r["button"].split(",")[1]) <= 560, r["button"])
+check("2.17.0 Skill-Up guide: Open guide on the tab opens the window", r["fromTab"] == "true,Tailoring", r["fromTab"])
+check("2.17.0 Skill-Up guide: Craft, Craft all and the window opener don't overlap", int(r["fit"].split(",")[0]) < int(r["fit"].split(",")[1]), r["fit"])
+check("2.17.0 Skill-Up guide: a key binding opens it", r["bind"] == "true,Skill-Up guide: show or hide", r["bind"])
+check("2.17.0 Skill-Up guide: the self-check reads the saved guide and the craft call", str(r["sc"]).startswith("true|pass|craft with ") and "Tailoring " in str(r["sc"]) and "-150: " in str(r["sc"]), r["sc"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.17.0 (2026-12-14)
+- **Skill-Up guide**: a window that walks your Skill-Up Helper route step by step while you craft. Press **Open guide**
+  on the Skill-Up Helper tab to start it for the profession and target you picked.
+  - **Now**: the step you're on, with its recipe, how many crafts are left and the skill it takes you to.
+  - **Craft** makes one. **Craft all** makes the crafts left in the step (no more than your bags allow) and stops
+    when your skill reaches the end of the step, so you never overshoot into the next recipe. Open your profession
+    window first; the guide has a button that opens it for you.
+  - **Buy**: what you're still short of, split into auction house and vendor, plus recipes to learn and training
+    ranks to buy. Lines tick off as you get them.
+  - **Materials**: have and need for every reagent left in the route, counting your bags (and your bank when the
+    Skill-Up choices say so). Shift-click a material to link it.
+  - **Steps**: the whole route, with the current step in gold, done steps ticked and crafts left on the rest.
+  - Counts shrink and ticks appear as you skill up and your bags change. **Recalculate** rebuilds the route from your
+    skill now and keeps your target. The window remembers where you put it and reopens after a reload if it was open.
+- **/lab skillup** opens or closes the guide, and the game's **Key Bindings** menu has **Skill-Up guide: show or hide**
+  under **Leon's Academy** so you can give it a key.
+
 ## 2.16.0 (2026-12-14)
 - **Skill-Up Helper** prices each reagent at the cheaper of a vendor and your last auction house scan. Before, any
   reagent a vendor sells counted at the vendor's price, even when players sold it for less.

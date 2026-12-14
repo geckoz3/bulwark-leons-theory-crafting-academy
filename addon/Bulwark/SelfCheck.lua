@@ -622,6 +622,27 @@ add("skillup", "Professions: Skill-Up Helper colours and routes", function()
   return (total > 0 and same < total) and "warn" or "pass", msg
 end)
 
+add("skillguide", "Professions: Skill-Up guide window and Craft buttons", function()
+  local G = need(NS.skillGuide, "not in this build")
+  -- which craft calls this client has (Craft and Craft all use the first one found)
+  local api = (C_TradeSkillUI and C_TradeSkillUI.CraftRecipe) and "CraftRecipe" or (DoTradeSkill and "DoTradeSkill") or (DoCraft and "DoCraft") or nil
+  if not api then return "warn", "no craft call found (CraftRecipe, DoTradeSkill or DoCraft): Craft and Craft all can't work here" end
+  local stop = (C_TradeSkillUI and C_TradeSkillUI.StopRecipeRepeat) and "StopRecipeRepeat" or (StopTradeSkillRepeat and "StopTradeSkillRepeat") or "none"
+  local key = GetBindingKey and GetBindingKey("LEONSACADEMY_SKILLUPGUIDE")
+  local keyText = key and ("key " .. key) or "no key set"
+  local g = G.store()
+  if not (g.prof and g.steps) then
+    return "pass", string.format("craft with %s, stop with %s, %s; no guide started (Skill-Up Helper, Open guide)", api, stop, keyText)
+  end
+  local st = G.state()
+  if not st then return "fail", "a guide is saved for " .. tostring(g.prof) .. " but it can't be read" end
+  local ok, why = G.ready(st)
+  local cur = st.cur
+  return "pass", string.format("craft with %s, stop with %s, %s; %s %d-%d: %d steps, %d crafts left, %d materials, step now %s; %s",
+    api, stop, keyText, g.prof, g.from or 0, g.to or 0, #st.steps, st.crafts or 0, #(st.mats or {}),
+    cur and (cur.a .. "-" .. cur.b) or "none", ok and "ready to craft" or tostring(why))
+end)
+
 add("profit", "Professions: crafting costs and the Profit tab", function()
   local PROF = NS.prof
   need(PROF and PROF.profit and PROF.profitTab, "not in this build")

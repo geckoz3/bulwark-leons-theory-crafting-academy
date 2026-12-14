@@ -1808,9 +1808,11 @@ BINDING_NAME_LEONSACADEMY_GOLDTRACKER = "Gold tracker: show or hide"
 BINDING_NAME_LEONSACADEMY_GOLDPAUSE = "Gold tracker: pause or resume"
 BINDING_NAME_LEONSACADEMY_GOLDRESET = "Gold tracker: new session"
 BINDING_NAME_LEONSACADEMY_RUNTRACKER = "Dungeon tracker: show or hide"
+BINDING_NAME_LEONSACADEMY_SKILLUPGUIDE = "Skill-Up guide: show or hide"
 GK.ACTIONS = {toggle = function() if NS.ui then NS.ui.toggle() end end, gold = function() GK.toggle() end, pause = function() GK.pause() end,
-  reset = function() GK.reset(); if NS.say then NS.say("gold tracker: new session.") end end, runs = function() GK.toggleRun() end}
-GK.BIND = {toggle = "LEONSACADEMY_TOGGLE", gold = "LEONSACADEMY_GOLDTRACKER", pause = "LEONSACADEMY_GOLDPAUSE", reset = "LEONSACADEMY_GOLDRESET", runs = "LEONSACADEMY_RUNTRACKER"}
+  reset = function() GK.reset(); if NS.say then NS.say("gold tracker: new session.") end end, runs = function() GK.toggleRun() end,
+  skillup = function() if NS.skillGuide then NS.skillGuide.toggle() end end}
+GK.BIND = {toggle = "LEONSACADEMY_TOGGLE", gold = "LEONSACADEMY_GOLDTRACKER", pause = "LEONSACADEMY_GOLDPAUSE", reset = "LEONSACADEMY_GOLDRESET", runs = "LEONSACADEMY_RUNTRACKER", skillup = "LEONSACADEMY_SKILLUPGUIDE"}
 function LeonsAcademy_Key(what)
   local fn = GK.ACTIONS[what]
   if fn and NS.DB and NS.DB() then local ok, err = pcall(fn); if not ok and NS.report then NS.report("keys", err) end end
