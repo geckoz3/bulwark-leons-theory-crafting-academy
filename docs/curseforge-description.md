@@ -41,7 +41,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 - Every recipe you know and can learn, with favorites.
 - Skill-Up Helper: the cheapest path to your target skill, materials and training included.
 - Profit: what every craft costs and sells for.
-- Trainers and Merchant's Favor: where to train, what it costs, what your camp sells.
+- Trainers and Merchant's Favor: where to train, what it costs, what your camp sells, and the cheapest crates for Favor.
 
 **Know before you equip**
 - Hover any item for its upgrade %, BiS places, drop source and every stat it changes.

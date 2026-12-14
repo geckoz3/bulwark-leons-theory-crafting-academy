@@ -24,4 +24,9 @@ Everything below is compatible with it.
   and converts expertise to per 1%; no code is copied.
 - **Great Vibes** (https://github.com/googlefonts/great-vibes) by Robert Leuschke, SIL Open Font License 1.1: the window title's
   script font, `addon/Bulwark/Fonts/GreatVibes-Regular.ttf`, with its license in `addon/Bulwark/Fonts/GreatVibes-OFL.txt`.
+- **Merchant's Favor guide data** (`tools/trainers.json` "favor": recipe lists, crate contents, crate rewards): facts
+  gathered from wow-professions.com's Merchant's Favor guide
+  (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), Wowhead, Zockify, MetaMMO,
+  MetaForge and Timesaver, with thanks. Only facts (names, numbers) are kept, written into our own JSON; no text is
+  copied. Sources per fact are in `docs/research/professions-trainers.md`.
 - **Wowhead** loot data: drop chances and kill counts in `tools/drops.json`, shown with credit.

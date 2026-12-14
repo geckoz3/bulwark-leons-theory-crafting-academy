@@ -4591,10 +4591,18 @@ for _, rr in ipairs(pg.rows) do
     if nm:find("Merchant's Favor: ") then top = nm .. "|" .. tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.l3, "text")) end
     if nm == "Copper Bracers" then rec = tostring(rawget(rr.l2, "text")) .. "|" .. tostring(rawget(rr.l3, "text")) .. "|" .. tostring(rawget(rr.st, "text")) end
     if nm == "Cheap One" then cheap = tostring(rawget(rr.st, "text")) end
+  end
+end
+-- (2.9.95) the camp's other rewards and how to earn it are on the Overview
+MF.cfg().view = "overview"; pg.draw()
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local nm = tostring(rawget(rr.name, "text"))
     if nm == "Durotar Supply and Logistics Tabard" then tabard = tostring(rawget(rr.l2, "text")) end
     if nm:find("first hand%-in") then earn = true end
   end
 end
+MF.cfg().view = "recipes"; pg.draw()
 out.top, out.rec, out.cheap, out.tabard, out.earn = tostring(top), tostring(rec), tostring(cheap), tostring(tabard), tostring(earn)
 out.mfFilters = tostring(pg.box:IsShown()) .. "," .. tostring(pg.bShow:IsShown()) .. "," .. tostring(pg.bSort:IsShown())
 -- a camp profession with nothing read yet points at its vendor; a profession the camps don't serve says so
@@ -4839,6 +4847,158 @@ check("2.9.96 weights: changed built-in weights became your own copy, My EHP", r
 check("2.9.96 weights: your pick, favourite and custom sims follow the copy, so nothing ranks differently", r["moved"] == "true,true,true", r["moved"])
 check("2.9.96 weights: chat and Stat weights say which copies were made", "My EHP" in r["said"] and "My EHP" in r["page"], str((r["said"], r["page"])))
 check("2.9.96 weights: the move runs once", r["once"] == "true,true", r["once"])
+
+# 2.9.98: Merchant's Favor tab: Overview, Recipes (the guide's list by slot, with the vendor's own laid over it) and Calculator
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local MF = PROF.favor
+local pg = NS.profPage
+local out = {}
+local keep = {UnitFactionGroup = UnitFactionGroup, UnitLevel = UnitLevel, C_Item = C_Item, ah = NS.ahPrice, C_Map = C_Map,
+  C_Container = C_Container, rowFor = MF.rowFor, say = NS.say}
+UnitFactionGroup = function() return "Horde", "Horde" end
+UnitLevel = function() return 60 end
+local FD = MF.FD()
+local nT = 0
+for _ in pairs(FD.recipes or {}) do nT = nT + 1 end
+out.data = tostring(FD.counts and FD.counts.Leatherworking) .. "," .. #(FD.crates or {}) .. "," .. #(FD.ranks or {}) .. "," .. nT .. "," ..
+  #((FD.recipes or {}).Blacksmithing or {}) .. "," .. tostring(PROF.trainers.TD().camps.Horde.map) .. "," .. tostring(PROF.trainers.TD().camps.Alliance.map)
+-- the guide's list with the vendor's window (read in the 2.9.93 test) laid over it
+local list = MF.list("Blacksmithing")
+local gg, cb
+for _, e in ipairs(list) do
+  if e.n == "Guard's Gloves" then gg = e end
+  if e.n == "Copper Bracers" then cb = e end
+end
+out.list = #list .. "," .. tostring(gg and gg.s) .. "," .. tostring(gg and gg.a) .. "," .. tostring(gg and gg.sk) .. "," .. tostring(gg and gg.c) .. "," .. tostring(gg and gg.seen) .. "|" ..
+  tostring(cb and cb.s) .. "," .. tostring(cb and cb.c) .. "," .. tostring(cb and cb.rep) .. "," .. tostring(cb and cb.npc) .. "," .. tostring(cb and cb.seen)
+out.order = tostring(list[1] and list[1].s) .. "," .. tostring(list[#list] and list[#list].s)
+-- the Recipes view, grouped by slot
+local function shown()
+  local t = {}
+  for _, rr in ipairs(pg.rows) do if rr:IsShown() then t[tostring(rawget(rr.name, "text"))] = rr end end
+  return t
+end
+MF.cfg().view = "recipes"; MF.cfg().slot = nil; MF.cfg().hideKnown = false
+pg.q = ""
+pg.select("Blacksmithing"); pg.tab = "favor"; pg.draw()
+local S = shown()
+local hands
+for k in pairs(S) do if k:find("Hands") then hands = true end end
+local g = S["Guard's Gloves"]
+out.rec = tostring(hands) .. "|" .. tostring(g and rawget(g.l2, "text")) .. "|" .. tostring(g and rawget(g.st, "text"))
+out.recUI = tostring(MF.FW.rc:IsShown()) .. "," .. tostring(MF.FW.top:IsShown()) .. "," .. tostring(pg.box:IsShown()) .. "," .. tostring(MF.FW.cc:IsShown())
+-- the slot filter
+MF.cfg().slot = "Head"; pg.draw()
+S = shown()
+out.slot = tostring(S["Guard's Silvered Chain Helm"] ~= nil) .. "," .. tostring(S["Guard's Gloves"] ~= nil) .. "," .. tostring(rawget(MF.FW.slot.t, "text"))
+MF.cfg().slot = nil
+-- hide known
+MF.rowFor = function(p, n) if n == "Guard's Gloves" then return {n = n, k = {}} end return keep.rowFor(p, n) end
+pg.draw()
+S = shown()
+out.known = tostring(S["Guard's Gloves"] and rawget(S["Guard's Gloves"].l3, "text"))
+MF.cfg().hideKnown = true; pg.draw()
+S = shown()
+out.hidden = tostring(S["Guard's Gloves"] ~= nil) .. "," .. tostring(S["Guard's Boots"] ~= nil)
+MF.cfg().hideKnown = false; MF.rowFor = keep.rowFor
+-- search
+pg.q = "silvered"; pg.draw()
+S = shown()
+out.search = tostring(S["Guard's Silvered Chain Shirt"] ~= nil) .. "," .. tostring(S["Guard's Boots"] ~= nil)
+pg.q = ""
+-- the vendor on the map
+local wp = {}
+C_Map = setmetatable({SetUserWaypoint = function(pt) wp.pt = pt end}, {__index = keep.C_Map})
+UiMapPoint = {CreateFromCoordinates = function(m, x, y) return {m = m, x = x, y = y} end}
+C_SuperTrack = {SetSuperTrackedUserWaypoint = function(on) wp.on = on end}
+NS.say = function(msg) wp.msg = msg end
+local okw = MF.waypoint(49.8, 29.6, 1413, "Gor'mak")
+out.wp = tostring(okw) .. "," .. tostring(wp.pt and wp.pt.m) .. "," .. string.format("%.3f", wp.pt and wp.pt.x or -1) .. "," .. tostring(wp.on) .. "," .. tostring(wp.msg)
+C_Map, UiMapPoint, C_SuperTrack, NS.say = keep.C_Map, nil, nil, keep.say
+-- crates in your bags by kind; their item ids are saved
+C_Container = {GetContainerNumSlots = function(bag) return bag == 0 and 2 or 0 end,
+  GetContainerItemLink = function(bag, slot) if slot == 1 then return "|Hitem:777001|h[Waylaid Crate: Apprentice Herbs]|h" end end,
+  GetContainerItemInfo = function() return {stackCount = 1} end}
+local cbag = MF.crateBag()
+out.cbag = tostring(cbag["Apprentice Herbs"]) .. "," .. tostring(MF.store().crateIds["Apprentice Herbs"])
+C_Container = {GetContainerNumSlots = function() return 0 end, GetContainerItemLink = function() end}
+-- the calculator: Peacebloom is cheap, everything else dear; the crate seen in your bags has a price too
+NS.ahPrice = function(id) if id == 2447 then return 10 elseif id == 777001 then return 100 end return 1000000 end
+local bagN = 0
+C_Item = setmetatable({GetItemCount = function(id) return id == 2447 and bagN or 0 end}, {__index = keep.C_Item})
+local p1 = MF.plan(20, {own = false, bonus = 0, level = 60})
+local u1 = p1.use[1]
+out.plan = p1.crates .. "," .. p1.total .. "," .. p1.got .. "," .. tostring(u1 and u1.kd.k.n) .. "," .. tostring(p1.shop[1] and p1.shop[1].id) .. "," .. tostring(p1.shop[1] and p1.shop[1].buy) .. "," .. p1.per
+bagN = 40
+local p2 = MF.plan(20, {own = true, bonus = 0, level = 60})
+out.own = p2.total .. "," .. tostring(p2.shop[1] and p2.shop[1].took) .. "," .. tostring(p2.shop[1] and p2.shop[1].buy)
+bagN = 0
+local p3 = MF.plan(22, {own = false, bonus = 0, level = 60})
+local p4 = MF.plan(22, {own = false, bonus = 3, level = 60})
+out.bonus = p3.crates .. "," .. p4.crates .. "," .. p4.chance
+local p5 = MF.plan(20, {own = false, bonus = 0, level = 5})
+out.level = p5.crates .. "," .. p5.got .. "," .. p5.locked
+out.cmp = tostring(p1.cmp[1] and p1.cmp[1].kd.k.n) .. "," .. #p1.cmp .. "," .. tostring(p1.cmp[1] and p1.cmp[1].per)
+-- crafted crates pay double
+local rk = {}
+for _, e in ipairs(p1.cmp) do rk[e.kd.k.n] = e.kd.f end
+out.pay = tostring(rk["Apprentice Herbs"]) .. "," .. tostring(rk["Apprentice Ingots"]) .. "," .. tostring(rk["Artisan Parts"])
+-- the Calculator view
+MF.cfg().view = "calc"; MF.cfg().target = 20; MF.cfg().own = false; MF.cfg().bonus = 0
+pg.draw()
+S = shown()
+local sum, fill, shop, cmp
+for k, rr in pairs(S) do
+  if k:find("Merchant's Favor for") then sum = k .. "|" .. tostring(rawget(rr.l2, "text")) end
+  if k:find("Crates to fill") then fill = true end
+  if k:find("Shopping list") then shop = true end
+  if k:find("All crates compared") then cmp = true end
+end
+out.calc = tostring(sum) .. "|" .. tostring(fill) .. "," .. tostring(shop) .. "," .. tostring(cmp)
+out.calcUI = tostring(MF.FW.cc:IsShown()) .. "," .. tostring(pg.box:IsShown()) .. "," .. tostring(MF.FW.rc:IsShown()) .. "," .. tostring(rawget(MF.FW.target, "text"))
+-- the Overview: a tile per profession, crate rewards, quests, the bonus
+MF.cfg().view = "overview"; pg.draw()
+S = shown()
+local ranks, quest, bonus, camp
+for k, rr in pairs(S) do
+  if k:find("Apprentice crates") then ranks = tostring(rawget(rr.st, "text")) .. "|" .. tostring(rawget(rr.st2, "text")) end
+  if k:find("You're Hired!") then quest = true end
+  if k:find("Performance Bonus") then bonus = true end
+  if k:find("Your camp: Durotar") then camp = true end
+end
+local t1 = MF.FW.tiles[1]
+out.ov = tostring(t1.prof) .. "," .. tostring(rawget(t1.v, "text")) .. "," .. tostring(MF.FW.ov:IsShown()) .. "|" .. tostring(ranks) .. "|" .. tostring(quest) .. "," .. tostring(bonus) .. "," .. tostring(camp)
+-- other tabs hide this tab's controls
+MF.cfg().view = "recipes"
+pg.tab = "all"; pg.draw()
+out.away = tostring(MF.FW.top:IsShown()) .. "," .. tostring(MF.FW.rc:IsShown()) .. "," .. tostring(MF.FW.ov:IsShown()) .. "," .. tostring(pg.box:IsShown())
+UnitFactionGroup, UnitLevel, C_Item, NS.ahPrice, C_Container = keep.UnitFactionGroup, keep.UnitLevel, keep.C_Item, keep.ah, keep.C_Container
+pg.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.9.98 Merchant's Favor data: recipe counts, 30 crates, 4 ranks, 7 professions' lists, and each camp's map", r["data"] == "81,30,4,7,61,1413,1433", r["data"])
+check("2.9.98 Merchant's Favor: the guide's list with the vendor's price, standing and seller laid over it", r["list"] == "63,Hands,3,80,30,nil|Other,120,Honored,Gor'mak,true", r["list"])
+check("2.9.98 Merchant's Favor: recipes in slot order, the ones the guide doesn't place last", r["order"] == "Head,Other", r["order"])
+check("2.9.98 Recipes view: grouped by slot, with armor type, skill and that the vendor didn't list it", r["rec"].startswith("true|Mail") and "skill 80" in r["rec"] and "not seen at Gor'mak" in r["rec"] and r["rec"].endswith("|cffaaaaaa30|r"), r["rec"])
+check("2.9.98 Recipes view: its controls and the view buttons show beside the search", r["recUI"] == "true,true,true,false", r["recUI"])
+check("2.9.98 Recipes view: the slot filter", r["slot"] == "true,false,Slot: Head", r["slot"])
+check("2.9.98 Recipes view: Known, and Hide known", "Known" in r["known"] and r["hidden"] == "false,true", str((r["known"], r["hidden"])))
+check("2.9.98 Recipes view: search", r["search"] == "true,false", r["search"])
+check("2.9.98 Merchant's Favor: the vendor is marked on the map", r["wp"].startswith("true,1413,0.498,true,Gor'mak (49.8, 29.6)"), r["wp"])
+check("2.9.98 Merchant's Favor: crates in your bags by kind, their ids saved", r["cbag"] == "1,777001", r["cbag"])
+check("2.9.98 Calculator: the cheapest crates for the Favor you want (materials plus the crate), and what to buy", r["plan"] == "4,1200,20,Apprentice Herbs,2447,80,60", r["plan"])
+check("2.9.98 Calculator: bags and bank first", r["own"] == "800,40,40", r["own"])
+check("2.9.98 Calculator: the Performance Bonus counts as its chance of double Favor", r["bonus"] == "5,4,15", r["bonus"])
+check("2.9.98 Calculator: crates above your level are left out", r["level"] == "0,0,30", r["level"])
+check("2.9.98 Calculator: every crate compared, cheapest first", r["cmp"] == "Apprentice Herbs,30,60", r["cmp"])
+check("2.9.98 Calculator: crafted crates pay double", r["pay"] == "5,10,40", r["pay"])
+check("2.9.98 Calculator view: the answer, crates to fill, a shopping list and every crate", "20 Merchant's Favor for 12s" in r["calc"] and r["calc"].endswith("|true,true,true"), r["calc"])
+check("2.9.98 Calculator view: its controls show and the search hides", r["calcUI"] == "true,false,false,20", r["calcUI"])
+check("2.9.98 Overview: a tile per profession, crate rewards, quests, the bonus and your camp", r["ov"].startswith("Alchemy,28,true|") and "a5|r / " in r["ov"] and "gathered / crafted" in r["ov"] and r["ov"].endswith("|true,true,true"), r["ov"])
+check("2.9.98 Merchant's Favor: other tabs hide its controls and bring the search back", r["away"] == "false,false,false,true", r["away"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

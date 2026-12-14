@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.9.98 (2026-12-14)
+- **Merchant's Favor** on the Professions page now has three views, picked with the buttons beside the search box. Your
+  Favor, camp standing and crates stay across the top of each.
+  - **Recipes** (the first view): every recipe the camps sell for Merchant's Favor, grouped by slot (Head, Hands, Relic,
+    Potion and so on) with its armor type, skill, level, standing and cost, and **Known** for the ones you have. The
+    list comes from a guide until you open the camp vendor's window; then the game's own prices, standings and skills
+    win, and anything the guide misses is added. **Slot** filters the list (right-click goes back), **Hide known** drops
+    what you know, **How to earn Favor** opens the Overview and **Vendor (map)** marks the recipe vendor on your map.
+  - **Overview**: how many Favor recipes each profession has (click one to see its list), how to get Merchant's
+    Favor in five steps, what each crate rank pays (gathered and crafted), the quests that pay Favor, the **Performance
+    Bonus**, and your camp with its crate, rewards, mount and recipe NPCs. Click your camp or an NPC to mark it on your
+    map. The camp's other rewards and how to earn Favor moved here.
+  - **Calculator**: type the Favor you want and it finds the cheapest crates to fill, using your last auction house scan
+    and vendor prices. It shows the total, the cost per Favor, the **crates to fill**, a **shopping list** (click it to
+    search the auction house) and **every crate compared**, cheapest first. **Use crates and materials from my bags and
+    bank first** counts what you already have as free, and **Performance Bonus** (ranks 1 to 3) counts its chance of
+    double Favor. Crates above your level are left out.
 ## 2.9.97 (2026-12-14)
 - **Gear Hunter** now tells you what to farm, not only your plan. It looks through every dungeon's loot for what you
   still need and puts the best first.
