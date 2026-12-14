@@ -50,7 +50,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **Talents and weights**
 - Your trees from the game, so hotfixes show up on their own. Plan specs and export them.
-- See where every weight comes from. Edit, copy, share or restore them.
+- See where every weight comes from. The built-in weights are locked: copy them, start your own from nothing, or import and share yours.
 - Hit and expertise stop counting at the cap.
 
 **Track it all**

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.9.96 (2026-12-14)
+- **Built-in weights are locked** on the **Stat weights** page. Every goal that ships with the addon shows its weights,
+  but its boxes no longer take numbers, so the shared weights stay as they were simmed. A line under the buttons says
+  how to make your own.
+- **New weights**, a new button on Stat weights, makes a set of your own from nothing: name it and every weight starts
+  empty for you to fill in. It ranks items the way the goal on screen does and shows on Character's **Weights** row
+  for that spec, like any goal.
+- **Copy** still makes an editable copy of any goal. Your own sets are marked **(yours)** in the Goal list, and only they
+  take edits, **Rename**, **Delete** and **Reset this set** (the new name of Reset this goal).
+- **Import** on a built-in goal now makes a new set of your own, named after the string, and leaves the goal alone. On
+  one of your own sets it still replaces its weights.
+- **Your changed weights are kept.** If you had changed a built-in goal's weights, your first login on 2.9.95 turns
+  them into your own copy named **My** and the goal's name (My EHP, say), and your pick, favourite, custom sims and
+  profiles move to it, so nothing ranks differently. Chat and the Stat weights page say which copies were made.
+- **Restore all to defaults** now puts your own sets back where they started (copies to the goal they came from, New
+  weights sets to empty) and turns both switches on. Your sets stay.
+- The Stat weights buttons are in two new rows: **Your own weights** (New weights, Copy, Rename, Delete, Reset this
+  set), then **Share** and **Start over** (Export, Import, Start from EHP, Restore all to defaults).
+- **Fixed: copying Prot added a second Avoid button** to the Weights row. A copy took Prot's "Avoid comes after me" mark
+  with its weights (`Core.lua`, `W.forSpec`); now only the built-in Prot puts Avoid after it.
 ## 2.9.95 (2026-12-14)
 - **Fixed: 440 Defense was missing from the Weights row** on Character for Protection Paladins (and Feral druids) since
   2.9.92. The row had room for five buttons, and Forever gear made a sixth, so the last one was left off. The row now

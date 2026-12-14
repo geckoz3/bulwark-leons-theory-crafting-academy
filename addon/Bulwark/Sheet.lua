@@ -1471,7 +1471,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local unit = RP[e[1]] and string.format("per 1%%  ·  %s per rating", g2(e[2] / RP[e[1]])) or "per point"
         table.insert(spec, {"row", name, unit, g2(e[2])})
       end
-      table.insert(spec, {"note", NS.W.edited(goal) and "|cffffd35aYou've edited these weights|r (Stat weights page)." or "Default weights. Edit them on the Stat weights page."})
+      table.insert(spec, {"note", NS.W.isOwn(goal) and "|cffffd35aYour own weights|r: change them on the Stat weights page." or "Built-in weights, locked. Copy them on the Stat weights page to make your own."})
     end
     -- the Protection Paladin run backs the Paladin tank goals (and Avoid and Custom); other specs skip it
     if SM.prot and (not G or G.spec == "paladin_protection" or G.spec == "any") then
@@ -1593,7 +1593,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         if r[6] ~= "" and not seen[r[6]] then seen[r[6]] = true; table.insert(why, r[1] .. ": " .. r[6]) end
       end
       if #why > 0 then table.insert(spec, {"note", "|cffffd35aWhy some differ|r  " .. table.concat(why, ". ") .. "."}) end
-      table.insert(spec, {"note", NS.W.edited(m.goal) and "|cffffd35aYou've edited this goal's weights|r: the ones you use are on the Stat weights page; these are the defaults." or "These are the weights the goal ships; edit yours on the Stat weights page."})
+      table.insert(spec, {"note", "These are the weights the goal ships. Built-in weights are locked: copy the goal on the Stat weights page to make your own."})
     end
     -- the raw runs and shipped weights sit with the class and spec they feed, closed until you open them:
     -- the one behind the goal you picked first, then the class's others. Any no goal uses go at the bottom.
@@ -1799,10 +1799,11 @@ function NS.makeSheet(K, parent, W0, H0, opts)
 end
 
 -- ---------------------------------------------------------------- the stat weights page
--- Every goal's weights, editable. Edits re-rank every item at once (the planner, the tooltips).
+-- Every goal's weights. Built-in goals are locked (2.9.96); your own sets (Copy, New weights, Import) are editable, and
+-- edits re-rank every item at once (the planner, the tooltips).
 -- The page opens on the goal you picked on Character and follows it; picking one of your spec's goals here picks it there too.
 -- Avoid (with Protection) is built in: its weights show here but can't be edited.
--- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string.
+-- Export gives a string to share; Import takes a Leon's Academy string or a Pawn string (as your own set).
 -- rating per 1% at level 60, to show each weight per rating point too
 local RPER = {hi = 10, cr = 14, ex = 10, ex2 = 10, dg = 12, pa = 15, bl = 5, hs = 10, rhi = 10, scr = 14}
 function NS.makeWeightsPage(K, P, W0, H0)
@@ -1841,7 +1842,9 @@ function NS.makeWeightsPage(K, P, W0, H0)
     return name .. " · " .. tr
   end
   o.specLabel = specLabel
-  local function selectGoal(g)
+  -- keep: the status line says what an action just did (Copy, New weights, Import); otherwise picking a goal clears it
+  local function selectGoal(g, keep)
+    if not keep and o.status and g ~= o.sel then o.status:SetText("") end
     o.sel = g
     if inSpec(g) and g ~= W.current() then W.pick(g); o.goal = g; if NS.refreshAll then NS.refreshAll() end end
     o.draw()
@@ -1964,7 +1967,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
         local G = goalOf(e.g)
         r:SetHeight(22); r:EnableMouse(true)
         r.t:SetFont(K.FONT, 12, "")
-        r.t:SetText((G.name or e.g) .. (W.edited(e.g) and "  |cffffd35a(edited)|r" or ""))
+        r.t:SetText((G.name or e.g) .. (W.isOwn(e.g) and "  |cffffd35a(yours)|r" or ""))
         r.m:SetText(e.g == picked and "picked" or "")
         r.bg:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
         r.bg:SetAlpha(e.g == o.sel and 0.55 or 0)
@@ -2053,21 +2056,24 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local by = -114 - shown * 23 - 10
   local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
   note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%; weapon DPS per 1 damage per second. Only the ratios inside a goal matter. Pawn ratings turn into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block per 1%).")
-  -- (2.9.20) the buttons in two labelled rows: sharing and your copies of this goal, then starting over
+  -- (2.9.96) the buttons in two labelled rows: your own sets (New, Copy, Rename, Delete, Reset), then sharing and
+  -- starting over. Built-in goals are locked: Copy, New weights or Import make a set of your own to change.
   local btnY = by - 46
-  local l1 = K.text(right, 10, C.mute); l1:SetPoint("TOPLEFT", 16, btnY); l1:SetText("SHARE AND COPY THIS GOAL")
-  local bExp = K.button(right, "Export", 96, 26, true); bExp:SetPoint("TOPLEFT", 16, btnY - 14)
-  local bImp = K.button(right, "Import", 96, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 6, 0)
-  -- your own copies of a goal: Copy makes one (listed with the goal's spec, right after it), Rename and Delete for copies
-  local bDup = K.button(right, "Copy", 96, 26); bDup:SetPoint("LEFT", bImp, "RIGHT", 22, 0)
-  local bRen = K.button(right, "Rename", 96, 26); bRen:SetPoint("LEFT", bDup, "RIGHT", 6, 0)
-  local bDel = K.button(right, "Delete", 96, 26); bDel:SetPoint("LEFT", bRen, "RIGHT", 6, 0); bDel.armed = false
-  local l2 = K.text(right, 10, C.mute); l2:SetPoint("TOPLEFT", 16, btnY - 50); l2:SetText("START OVER")
-  local bRes = K.button(right, "Reset this goal", 130, 26); bRes:SetPoint("TOPLEFT", 16, btnY - 64)
-  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bRes, "RIGHT", 6, 0)
-  -- Restore all to defaults: every goal at once, so it asks twice, like Delete
-  local bAll = K.button(right, "Restore all to defaults", 180, 26); bAll:SetPoint("LEFT", bCopy, "RIGHT", 22, 0); bAll.armed = false
-  o.bDup, o.bRen, o.bDel, o.bAll, o.bRes = bDup, bRen, bDel, bAll, bRes
+  local l1 = K.text(right, 10, C.mute); l1:SetPoint("TOPLEFT", 16, btnY); l1:SetText("YOUR OWN WEIGHTS")
+  local bNew = K.button(right, "New weights", 104, 26, true); bNew:SetPoint("TOPLEFT", 16, btnY - 14)
+  -- your own copies of a goal: Copy makes one (listed with the goal's spec, right after it), Rename and Delete for yours
+  local bDup = K.button(right, "Copy", 80, 26); bDup:SetPoint("LEFT", bNew, "RIGHT", 6, 0)
+  local bRen = K.button(right, "Rename", 84, 26); bRen:SetPoint("LEFT", bDup, "RIGHT", 6, 0)
+  local bDel = K.button(right, "Delete", 80, 26); bDel:SetPoint("LEFT", bRen, "RIGHT", 6, 0); bDel.armed = false
+  local bRes = K.button(right, "Reset this set", 130, 26); bRes:SetPoint("LEFT", bDel, "RIGHT", 22, 0)
+  local l2 = K.text(right, 10, C.mute); l2:SetPoint("TOPLEFT", 16, btnY - 50); l2:SetText("SHARE")
+  local bExp = K.button(right, "Export", 88, 26); bExp:SetPoint("TOPLEFT", 16, btnY - 64)
+  local bImp = K.button(right, "Import", 88, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 6, 0)
+  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bImp, "RIGHT", 22, 0)
+  local l3 = K.text(right, 10, C.mute); l3:SetPoint("BOTTOMLEFT", bCopy, "TOPLEFT", 0, 4); l3:SetText("START OVER")
+  -- Restore all to defaults: every set at once, so it asks twice, like Delete
+  local bAll = K.button(right, "Restore all to defaults", 172, 26); bAll:SetPoint("LEFT", bCopy, "RIGHT", 6, 0); bAll.armed = false
+  o.bDup, o.bRen, o.bDel, o.bAll, o.bRes, o.bNew, o.bImp, o.bExp, o.bCopy = bDup, bRen, bDel, bAll, bRes, bNew, bImp, bExp, bCopy
   local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 98); status:SetWidth(RW - 32); status:SetWordWrap(true)
   o.status = status
   local function nameOf(g) return goalOf(g) and goalOf(g).name or g end
@@ -2077,25 +2083,51 @@ function NS.makeWeightsPage(K, P, W0, H0)
   bImp:SetScript("OnClick", function()
     local g = o.sel
     if g == "avoid" then return end
-    NS.openBox("paste", "Leon's Academy: import into " .. nameOf(g), "Paste a Leon's Academy weights string or a Pawn string (Ctrl+V). It replaces the " .. nameOf(g) .. " weights; Reset to default brings them back.", "",
-      function(str) local ok, msg = W.import(g, str); o.draw(); return ok, msg end)
+    local own = W.isOwn(g)
+    NS.openBox("paste", "Leon's Academy: import " .. (own and ("into " .. nameOf(g)) or "weights"),
+      "Paste a Leon's Academy weights string or a Pawn string (Ctrl+V). " .. (own and ("It replaces " .. nameOf(g) .. "'s weights.")
+        or ("It becomes your own set, named after the string, ranking like " .. nameOf(g) .. ". " .. nameOf(g) .. " stays as it is.")), "",
+      function(str)
+        local ok, msg, id = W.import(g, str)
+        if ok and id and id ~= g then status:SetText(msg .. ". It's listed with " .. specLabel(goalOf(id)) .. "'s goals."); selectGoal(id, true) else o.draw() end
+        return ok, msg
+      end)
   end)
-  bRes:SetScript("OnClick", function() if o.sel == "avoid" then return end; W.reset(o.sel); status:SetText(nameOf(o.sel) .. " is back to its default weights."); o.draw() end)
+  bNew:SetScript("OnClick", function()
+    local g = (o.sel ~= "avoid" and goalOf(o.sel)) and o.sel or W.current()
+    if g == "avoid" then g = "threat" end
+    local base = goalOf(g) and (goalOf(g).base or g) or g
+    NS.openBox("paste", "Leon's Academy: new weights", "Type a name for your new set, then Create. It starts with every weight empty for you to fill in, ranks items the way "
+      .. nameOf(base) .. " does (its role, hit and armor rules) and is listed with " .. specLabel(goalOf(base)) .. "'s goals.", "",
+      function(t)
+        local id = W.newGoal(g, t)
+        if not id then return false, "couldn't make a set from " .. nameOf(g) .. "." end
+        status:SetText(nameOf(id) .. " is your own set, every weight empty: type a number into a box and press Enter.")
+        selectGoal(id, true)
+        return true, "made " .. nameOf(id) .. "."
+      end, "Create")
+  end)
+  bRes:SetScript("OnClick", function()
+    if not W.isOwn(o.sel) then return end
+    W.reset(o.sel)
+    status:SetText(nameOf(o.sel) .. (goalOf(o.sel).blank and " is empty again." or (" is back to " .. nameOf(goalOf(o.sel).base) .. "'s weights.")))
+    o.draw()
+  end)
   bAll:SetScript("OnClick", function(self)
     local now = GetTime and GetTime() or 0
     if self.armed and now - self.armed < 4 then
       self.armed = false; self:SetLabel("Restore all to defaults")
       local n = W.resetAll()
-      status:SetText(string.format("Every goal is back to its default weights (%d had your own), and Drop weights at caps and best armor only are on again. Your copies stay.", n))
+      status:SetText(string.format("Your sets are back where they started (%d had weights of their own), and Drop weights at caps and best armor only are on again. Your sets stay.", n))
       o.draw()
     else
-      self.armed = now; self:SetLabel("Sure? Every goal")
-      status:SetText("Click again to put every goal's weights back to default. Your copies stay, with the weights of the goal they came from.")
+      self.armed = now; self:SetLabel("Sure? Every set")
+      status:SetText("Click again to put every set of yours back where it started: copies take the weights of the goal they came from, New weights sets go empty. Your sets stay.")
       if C_Timer then C_Timer.After(4, function() if self.armed and (GetTime and GetTime() or 0) - self.armed >= 4 then self.armed = false; self:SetLabel("Restore all to defaults") end end) end
     end
   end)
   bCopy:SetScript("OnClick", function()
-    if o.sel == "avoid" then return end
+    if not W.isOwn(o.sel) then return end
     local src = o.sel == "ehp" and "threat" or "ehp"
     W.setAll(o.sel, W.get(src)); status:SetText(nameOf(o.sel) .. " now starts from " .. nameOf(src) .. "'s weights."); o.draw()
   end)
@@ -2104,8 +2136,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
     if o.sel == "avoid" then return end
     local id = W.copyGoal(o.sel)
     if not id then return end
-    status:SetText("Copied " .. nameOf(o.sel) .. " to " .. nameOf(id) .. ". It's listed with " .. specLabel(goalOf(id)) .. "'s goals; change it here.")
-    selectGoal(id)
+    status:SetText("Copied " .. nameOf(o.sel) .. " to " .. nameOf(id) .. ", your own set. It's listed with " .. specLabel(goalOf(id)) .. "'s goals; change its weights here.")
+    selectGoal(id, true)
   end)
   bRen:SetScript("OnClick", function()
     local g = o.sel
@@ -2137,8 +2169,10 @@ function NS.makeWeightsPage(K, P, W0, H0)
     if cur ~= o.goal then o.goal = cur; o.sel = cur end
     if not goalOf(o.sel) then o.sel = W.EDITABLE[1] end
     local G = goalOf(o.sel)
-    local fixed = o.sel == "avoid"
-    pick:SetLabel((G.name or o.sel) .. (W.edited(o.sel) and "  |cffffd35a(edited)|r" or ""))
+    -- built-in goals (and Avoid) are locked: their weights show but can't be changed
+    local fixed = o.sel == "avoid" or W.locked(o.sel)
+    local own = W.isOwn(o.sel)
+    pick:SetLabel((G.name or o.sel) .. (own and "  |cffffd35a(yours)|r" or ""))
     pickSub:SetText(specLabel(G) .. (o.sel == cur and "  ·  your goal" or ""))
     if menu:IsShown() then buildMenu() end
     plate:SetLabel("Custom: best armor only " .. (DB.cfg.customPlate ~= false and "ON" or "OFF"))
@@ -2147,30 +2181,40 @@ function NS.makeWeightsPage(K, P, W0, H0)
     rt:SetText(G.name)
     -- whether this is the goal your gear is ranked by now, or another spec's
     local whose = o.sel == cur and "your goal" or inSpec(o.sel) and "not picked" or (G.spec and G.spec ~= "any" and (G.spec .. " spec")) or "not picked"
-    rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. whose .. "  ·  " .. (fixed and "fixed weights" or W.edited(o.sel) and "your weights" or "default weights")))
+    rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. whose .. "  ·  " .. (o.sel == "avoid" and "fixed weights" or own and "your own weights" or "built-in, locked")))
     rd:SetText(G.desc or "")
+    -- (2.9.96) the line under the buttons says why a built-in goal's boxes don't take numbers, and once after the
+    -- update which of your changed weights became your own copies
+    local LOCKHINT = "Built-in weights are locked. Copy this goal, or make New weights, for a set of your own to change."
+    if W.moved and P:IsShown() then
+      status:SetText("Built-in weights are locked now. Your changed weights became your own copies, so nothing ranks differently: " .. table.concat(W.moved, ", ") .. ".")
+      W.moved = nil
+    elseif fixed and o.sel ~= "avoid" and (status:GetText() or "") == "" then status:SetText(LOCKHINT)
+    elseif not fixed and status:GetText() == LOCKHINT then status:SetText("") end
     local w, def = W.get(o.sel), W.defaults(o.sel)
     for _, r in ipairs(rows) do
       local v, d = w[r.e.k], def[r.e.k]
       if fixed and r.e:HasFocus() then r.e:ClearFocus() end
       r.e:EnableMouse(not fixed)
+      local tc = fixed and C.mute or C.text
+      r.e:SetTextColor(tc[1], tc[2], tc[3])
       if not r.e:HasFocus() then r.e:SetText(v and tostring(math.floor(v * 1000 + 0.5) / 1000) or "") end
       local rp = RPER[r.e.k]
       r.l:SetText(r.st[2] .. "  |cff8a8a8a" .. (rp and ("/1%" .. (v and v ~= 0 and string.format(" · %s/rating", tostring(math.floor(v / rp * 1000 + 0.5) / 1000)) or "")) or (r.st[3] or "")) .. "|r")
-      local diff = (v or 0) ~= (d or 0)
+      local diff = own and (v or 0) ~= (d or 0)
       r.d:SetText(diff and (d and tostring(d) or "0") or "")
       r.bg:SetColorTexture(1, 1, 1, diff and 0.08 or 0.03)
     end
     bCopy:SetLabel(o.sel == "ehp" and "Start from Prot" or "Start from EHP")
     bRes:SetEnabled(W.edited(o.sel))
-    bImp:SetEnabled(not fixed); bCopy:SetEnabled(not fixed)
-    bDup:SetEnabled(not fixed)
+    bImp:SetEnabled(o.sel ~= "avoid"); bCopy:SetEnabled(own)
+    bDup:SetEnabled(o.sel ~= "avoid")
     bRen:SetEnabled(W.isCopy(o.sel)); bDel:SetEnabled(W.isCopy(o.sel))
     bAll:SetEnabled(W.anyChanged() or bAll.armed and true or false)
   end
   P.Refresh = function() o.draw() end
   -- opening the page shows the goal you picked, even after browsing another
-  P:HookScript("OnShow", function() o.goal = W.current(); o.sel = o.goal; o.draw() end)
+  P:HookScript("OnShow", function() o.goal = W.current(); o.sel = o.goal; o.status:SetText(""); o.draw() end)
   NS.weightsPage = o
   return o
 end

@@ -50,7 +50,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **Talents and weights**
 - Your trees from the game, so hotfixes show up on their own. Plan specs and export them.
-- See where every weight comes from. Edit, copy, share or restore them.
+- See where every weight comes from. The built-in weights are locked: copy them, start your own from nothing, or import and share yours.
 - Hit and expertise stop counting at the cap.
 
 **Track it all**
@@ -329,7 +329,8 @@ Every gear set you've made for your class, by spec, under **Theory Crafter**. `/
 
 ### Stat weights
 
-Edit, export and import the weights behind every goal, under **Theory Crafter** since 2.9.16. See
+The weights behind every goal, under **Theory Crafter** since 2.9.16. Built-in weights are locked (2.9.96): copy one,
+make **New weights** from nothing or import a string to get a set of your own to change. See
 [Stat weights](#stat-weights). `/lab weights` opens it.
 
 ### Farm
@@ -513,10 +514,20 @@ Leon's Academy's picks can differ from another tool's for four reasons, usually 
 
 The **Stat weights** page picks a goal from the **Goal** dropdown on the left: your spec's goals first (the one you
 picked is marked), then your class's other specs, then every other class. Each class is a heading you click to open or
-close; yours starts open, and its specs are subheadings under it. Goals for any spec come last. The weights show and
-can be edited on the right. It opens
+close; yours starts open, and its specs are subheadings under it. Goals for any spec come last. The weights show on
+the right. It opens
 on the goal you picked on Character and follows it when you pick another; picking one of your spec's goals here picks
-it on Character too. Avoid's weights show but are fixed.
+it on Character too.
+
+**Built-in weights are locked** (since 2.9.96): every goal that ships with the addon, and Avoid, shows its weights but
+its boxes don't take numbers. To change weights, make a set of your own: **Copy** a goal, start one from nothing with
+**New weights**, or **Import** a string. Your own sets are marked **(yours)** in the Goal list, sit right after the goal
+they came from and show on Character's **Weights** row for that spec like any goal.
+
+Weights you had changed on a built-in goal before 2.9.96 weren't lost: the first login on 2.9.96 turned each one into
+a copy named **My** and the goal's short name (My EHP, My Prot), with your numbers, and moved everything that used the
+goal (each spec's pick and favourite, custom sims, profiles) to the copy, so nothing ranks differently. Chat and the
+Stat weights page say which copies it made. Weights that matched the defaults were dropped.
 
 - **Units.** Hit, crit, expertise, dodge, parry and block are weighted **per 1%**, the way Forever's items and character
   sheet show them. Each row also shows the weight **per rating point** (10 hit, 14 crit, 10 expertise, 12 dodge,
@@ -528,23 +539,26 @@ it on Character too. Avoid's weights show but are fixed.
   Defense counts its "to the cap" weight up to the crit-immune target and its "past the cap" weight after. An item is
   judged against your stats **without** what you wear in its slot, so a hit item stops ranking high once your other
   gear caps you.
-- **Edit** a box and press Enter. Every ranking updates at once: top picks, tooltip ranks. Edited goals are marked, and
-  **WAS** shows the default beside any weight you changed.
-- The buttons sit in two rows. **Share and copy this goal**: Export, Import, Copy, Rename, Delete. **Start over**:
-  Reset this goal, Start from EHP (or Threat), Restore all to defaults.
-- **Copy**, **Rename** and **Delete**: Copy makes your own goal from the one shown, with its
-  weights, listed right after it for the same spec. Rename and Delete (click twice) work on your copies only; a spec
-  that used a deleted copy goes back to the goal it came from.
-- **Reset this goal** undoes your edits for the goal. **Start from EHP** (or Threat) copies another goal's weights in.
-- **Restore all to defaults** (click twice) puts every goal's weights back to default, your copies' too (they take
-  the weights of the goal they came from), and turns Drop weights at caps and Custom's best armor only back on. Your
-  copies stay.
+- **Edit** a box on one of your own sets and press Enter. Every ranking updates at once: top picks, tooltip ranks.
+  **WAS** shows where the set started beside any weight you changed.
+- The buttons sit in two rows. **Your own weights**: New weights, Copy, Rename, Delete, Reset this set. **Share** and
+  **Start over**: Export, Import, Start from EHP (or Threat), Restore all to defaults.
+- **New weights** asks for a name and makes an empty set of your own: every weight blank for you to fill in. It ranks
+  items the way the goal on screen does (its role, hit and armor rules) and is listed with that goal's spec.
+- **Copy**, **Rename** and **Delete**: Copy makes your own set from the goal shown, with its weights, listed right after
+  it for the same spec. Copy works on any goal, built-in or yours. Rename and Delete (click twice) work on your own sets
+  only; a spec that used a deleted set goes back to the goal it came from.
+- **Reset this set** puts one of your sets back where it started: a copy to the weights of the goal it came from, a
+  New weights set to empty. **Start from EHP** (or Threat) copies another goal's weights into your set.
+- **Restore all to defaults** (click twice) puts every set of yours back where it started and turns Drop weights at
+  caps and Custom's best armor only back on. Your sets stay.
 - **Export** gives a string to share:
   `LeonsAcademy:1:threat:Threat:st=0.15,hi=12,cr=8,ex=8,ex2=4,sp=1,hd=1,in=0.25,...`
 - **Import** takes that string, or a **Pawn** string: `( Pawn: v1: "Name": Stamina=1, HitRating=1.2, ... )`. Pawn's
   rating weights are converted to per 1%. `ExpertiseRating` is per rating, `Expertise` per 1%, `ExpertisePoint` per
-  0.25% point (the unit some addons use). Stats it doesn't know are listed as skipped. Import replaces the selected
-  goal's weights; Reset brings the defaults back.
+  0.25% point (the unit some addons use). Stats it doesn't know are listed as skipped. On a built-in goal, Import makes
+  a new set of your own named after the string (ranking like that goal) and leaves the goal as it is; on one of your
+  own sets it replaces that set's weights.
 
 Weight keys, for strings: `st` Stamina, `hp` health, `ar` armor, `ba` bonus armor, `df` Defense to the cap, `dfx` Defense
 past it, `dg` dodge, `pa` parry, `bl` block, `bv` block value, `sr` Strength, `ag` Agility, `ap` attack power, `hi` hit to

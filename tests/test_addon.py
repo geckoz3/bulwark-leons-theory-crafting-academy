@@ -536,19 +536,27 @@ for _, g in ipairs({"ehp", "threat", "ret", "holy", "avoid"}) do
   end
 end
 NS.DB().weights = {}
+-- (2.9.96) built-in goals are locked: edits go into your own copy
 local before = W.top("custom", "head")[1].key
-W.set("custom", "st", 0); W.set("custom", "sp", 50)
-local after = W.top("custom", "head")[1]
-local spTop = (I[after.key].st.sp or 0) > 0
-local s1 = W.export("custom")
-W.reset("custom")
-local ok1 = W.import("custom", s1)
-local roundtrip = W.export("custom") == s1
-local ok2, msg2 = W.import("custom", '( Pawn: v1: "Test": Stamina=1, HitRating=2, CritRating=1, Foo=3 )')
-local w = W.get("custom")
+local cp = W.copyGoal("custom")
+local lockedSet = W.set("custom", "st", 0)
+W.set(cp, "st", 0); W.set(cp, "sp", 50)
+local after = W.top(cp, "head")[1]
+local spTop = (I[after.key].st.sp or 0) > 0 and lockedSet == false and W.top("custom", "head")[1].key == before
+local s1 = W.export(cp)
+W.reset(cp)
+local ok1 = W.import(cp, s1)
+local roundtrip = W.export(cp) == s1
+local ok2, msg2 = W.import(cp, '( Pawn: v1: "Test": Stamina=1, HitRating=2, CritRating=1, Foo=3 )')
+local w = W.get(cp)
 local pawn = ok2 and w.st == 1 and w.hi == 20 and w.cr == 14 and msg2:find("Foo") ~= nil
-local bad = W.import("custom", "hello")
-W.reset("custom")
+local bad = W.import(cp, "hello")
+-- importing into a built-in goal makes your own set named after the string, and leaves the goal as it was
+local ok3, msg3, id3 = W.import("custom", '( Pawn: v1: "Tanky": Stamina=1, DefenseRating=1 )')
+local importOwn = ok3 and id3 ~= "custom" and W.isOwn(id3) and NS.D.goals[id3].name == "Tanky" and W.get(id3).st == 1
+  and not W.edited("custom") and NS.D.goals[id3].base == "custom"
+W.deleteGoal(id3)
+W.deleteGoal(cp)
 W.setCaps(true)
 -- caps: 1% hit is worth the hit weight below the cap and nothing at it; expertise halves past 6.5% for tanks
 local it = {st = {hi = 1, ex = 1, df = 10}}
@@ -561,9 +569,9 @@ local capsOk = math.abs(W.score(it, "threat", low) - W.score(it, "threat", high)
   and math.abs(W.score(it, "threat", low) - W.score(it, "threat", half) - (w.hi - (w.hi2 or 0)) / 2) < 1e-6
   and W.score({st = {hi = 1}}, "shock", {hit = 8, shit = 3, ex = 0, def = 300, hitCap = 8, target = 440}) > 0
 NS.__capsOk = capsOk
-return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad, W.edited("custom")
+return same, total, spTop, before ~= after.key, ok1 and roundtrip, pawn, not bad, W.edited("custom"), importOwn
 """, ns)
-same, total, spTop, moved, rt, pawn, rejects, still = r
+same, total, spTop, moved, rt, pawn, rejects, still, importOwn = r
 check("weights: defaults give the build's ranks", total > 0 and same / total > 0.9, f"{same}/{total}")
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
@@ -576,6 +584,7 @@ check("every item is in the data; green and low-level ones rank only with the se
 check("weights: an edit re-ranks items", spTop and moved, f"{spTop} {moved}")
 check("weights: export and import round-trip", rt, "")
 check("weights: Pawn strings scale ratings to percent", pawn, "")
+check("2.9.96 weights: importing into a built-in goal makes your own set, named after the string", importOwn is True, "")
 check("weights: junk strings are refused, reset clears edits", rejects and not still, "")
 check("weights: hit, expertise and Defense drop at their caps", L.execute("local NS = ...; return NS.__capsOk", ns), "")
 L.execute("local NS = ...; NS.ui.open('weights'); NS.weightsPage.sel = 'holy'; NS.weightsPage.draw()", ns)
@@ -2236,8 +2245,11 @@ local W, I, out = NS.W, NS.I, {}
 local function bis(cls, g, w)
   UnitClass = function() return cls, cls end
   NS.DB().weights = {}
-  if w then W.setAll(g, w) end
+  -- built-in goals are locked (2.9.96): other weights go into a copy
+  local cp
+  if w then cp = W.copyGoal(g); W.setAll(cp, w); g = cp end
   local b = W.bis(g)
+  if cp then W.deleteGoal(cp) end
   local mh, oh = b.mh and I[b.mh.key], b.oh and I[b.oh.key]
   if mh and mh.h == 4 and oh then table.insert(out, cls .. " " .. g .. ": two-hander with " .. oh.n) end
   if b.twoHand and oh then table.insert(out, cls .. " " .. g .. ": twoHand with an off hand") end
@@ -2586,10 +2598,11 @@ check("2.9.83 Profiles: Sim on a custom sim uses it; Delete asks twice", r[7] is
 r = L.execute("""local NS = ...
 local W, DB = NS.W, NS.DB()
 local function keys(sk) local t = {}; for _, e in ipairs(W.forSpec(sk)) do table.insert(t, e[1]) end; return table.concat(t, ",") end
-W.set("ehp", "st", 2.5)
-local id = W.copyGoal("ehp")
+local id0 = W.copyGoal("ehp"); W.set(id0, "st", 2.5)
+local id = W.copyGoal(id0)
+W.deleteGoal(id0)
 local listed = keys("paladin_protection")
-local wOk = W.get(id).st == 2.5 and W.isCopy(id) and not W.isCopy("ehp")
+local wOk = W.get(id).st == 2.5 and W.isCopy(id) and not W.isCopy("ehp") and NS.D.goals[id].base == "ehp"
 local okRen, msgRen = W.renameGoal(id, "My EHP")
 local name = NS.D.goals[id].name
 local noRen = W.renameGoal("ehp", "x")
@@ -2600,7 +2613,6 @@ local enR, enD = wp.bRen:IsEnabled() ~= false, wp.bDel:IsEnabled() ~= false
 W.deleteGoal(id)
 local after = keys("paladin_protection")
 local back = W.current()
-W.reset("ehp")
 return listed, tostring(wOk), name, tostring(noRen), after, back, tostring(enR and enD), tostring(DB.weights[id])""", ns)
 check("weights: Copy lists your goal right after the one it came from, with its weights", r[0].startswith("dungeon,ehp,copy") and r[1] == "true", str(r))
 check("weights: copies can be renamed, built-in goals can't", r[2] == "My EHP" and r[3] == "false", str(r))
@@ -2813,25 +2825,27 @@ check("saved sets: a click shows the whole set in Theory, the banked piece too, 
 check("saved sets: a piece you took out of the set (on you) leaves the saved copy", r[5] == "nil/0", str(r))
 check("saved sets: a re-saved set's new piece wins", r[6] == "7888", str(r))
 
-# 2.9.20: Stat weights' Restore all to defaults asks twice, then puts every goal back (copies stay), toggles back on
+# 2.9.20: Stat weights' Restore all to defaults asks twice, then puts your sets back where they started (they stay),
+# toggles back on (2.9.96: built-in goals are locked, so only your own sets had weights to put back)
 r = L.execute("""local NS = ...
 local W, DB = NS.W, NS.DB()
 NS.ui.open("weights")
 local wp = NS.weightsPage
-W.set("ehp", "st", 9); W.set("holy", "in", 3)
 local id = W.copyGoal("ehp"); W.set(id, "ag", 4)
+local id2 = W.copyGoal("holy"); W.set(id2, "in", 3)
+local id3 = W.newGoal("ehp", "Mine"); W.set(id3, "st", 9)
 W.setCaps(false); W.setPlate(false)
 wp.draw()
 local en = W.anyChanged()
 wp.bAll.scripts.OnClick(wp.bAll)
-local armed = wp.bAll.t:GetText() .. "/" .. tostring(W.edited("ehp"))
+local armed = wp.bAll.t:GetText() .. "/" .. tostring(W.edited(id))
 wp.bAll.scripts.OnClick(wp.bAll)
-local after = tostring(W.edited("ehp")) .. "/" .. tostring(W.edited("holy")) .. "/" .. tostring(W.edited(id)) .. "/" .. tostring(W.caps()) .. "/" .. tostring(DB.cfg.customPlate ~= false)
-local still = tostring(W.isCopy(id)) .. "/" .. tostring(W.get(id).st == W.get("ehp").st)
+local after = tostring(W.edited(id)) .. "/" .. tostring(W.edited(id2)) .. "/" .. tostring(W.edited(id3)) .. "/" .. tostring(W.caps()) .. "/" .. tostring(DB.cfg.customPlate ~= false)
+local still = tostring(W.isCopy(id) and W.isCopy(id3)) .. "/" .. tostring(W.get(id).st == W.get("ehp").st and next(W.get(id3)) == nil)
 wp.draw()
 local en2 = W.anyChanged()
 local msg = wp.status:GetText()
-W.deleteGoal(id)
+W.deleteGoal(id); W.deleteGoal(id2); W.deleteGoal(id3)
 -- the picked goal is marked in the list
 wp.pick.scripts.OnClick(wp.pick)
 local mark
@@ -2839,8 +2853,8 @@ for _, r in ipairs(wp.menuRows) do if r:IsShown() and rawget(r, "g") == W.curren
 wp.menu:Hide()
 return tostring(en), armed, after, still, tostring(en2), msg, tostring(mark), wp.bAll.t:GetText()
 """, ns)
-check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == "Sure? Every goal/true", str(r))
-check("weights: Restore all puts every goal and both toggles back", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had your own" in r[5] and r[7] == "Restore all to defaults", str(r))
+check("weights: Restore all to defaults asks first", r[0] == "true" and r[1] == "Sure? Every set/true", str(r))
+check("weights: Restore all puts your sets and both toggles back (they stay)", r[2] == "false/false/false/true/true" and r[3] == "true/true" and r[4] == "false" and "3 had weights of their own" in r[5] and r[7] == "Restore all to defaults", str(r))
 check("weights: the picked goal is marked in the goal list", r[6] == "picked", str(r))
 
 # 2.9.29: Sim keeps your own theory as a profile under your character; changes to Best reuse one unnamed custom sim;
@@ -4641,6 +4655,112 @@ check("2.9.95 Weights row: Feral druid's six goals fit, with Forever (Cat) and F
       r["feral"].startswith("6|6|") and "Forever (Cat)" in r["feral"] and "Forever (Bear)" in r["feral"] and r["feral"].endswith("||true|true"), r["feral"])
 check("2.9.95 Weights row: ten goals show six buttons and a +4 more button", r["many"] == "7|Goal 1,Goal 2,Goal 3,Goal 4,Goal 5,Goal 6,+4 more", r["many"])
 check("2.9.95 Weights row: a goal picked from the rest shows on the last button, lit", r["manyPick"] == "Goal 9 +|true|true", r["manyPick"])
+# 2.9.96: built-in weights are locked; Copy, New weights and Import make sets of your own, shown on the Weights row
+r = L.execute("""local NS = ...
+local W, D, DB = NS.W, NS.D, NS.DB()
+local out = {}
+NS.ui.open("weights")
+local wp = NS.weightsPage
+-- the mock's buttons are always enabled: these remember what the page asks for
+for _, b in ipairs({wp.bDup, wp.bNew, wp.bImp, wp.bRes, wp.bCopy, wp.bRen, wp.bDel}) do
+  b.SetEnabled = function(self, v) rawset(self, "__en", v and true or false) end
+  b.IsEnabled = function(self) return rawget(self, "__en") ~= false end
+end
+wp.select("threat"); wp.select("ehp")
+-- a built-in goal: its weights can't change, by the page or the engine
+local before = W.get("ehp").st
+out.locked = tostring(W.locked("ehp")) .. "," .. tostring(W.set("ehp", "st", 99)) .. "," .. tostring(W.setAll("ehp", {st = 1}))
+  .. "," .. tostring(W.reset("ehp")) .. "," .. tostring(W.get("ehp").st == before) .. "," .. tostring(DB.weights.ehp)
+out.buttons = table.concat({tostring(wp.bDup:IsEnabled() ~= false), tostring(wp.bNew:IsEnabled() ~= false), tostring(wp.bImp:IsEnabled() ~= false),
+  tostring(wp.bRes:IsEnabled() == false), tostring(wp.bCopy:IsEnabled() == false), tostring(wp.bRen:IsEnabled() == false), tostring(wp.bDel:IsEnabled() == false)}, ",")
+out.hint = wp.status:GetText() or ""
+-- New weights: a name box, then an empty set of your own, listed with the goal's spec, ranking like it
+local cb, help, label
+local orig = NS.openBox
+NS.openBox = function(_, _, h, _, f, l) cb, help, label = f, h, l end
+wp.bNew.scripts.OnClick(wp.bNew)
+NS.openBox = orig
+local ok, msg = cb("My tank set")
+local id = wp.sel
+local G = D.goals[id]
+out.new = table.concat({tostring(ok), tostring(label), tostring(W.isOwn(id)), tostring(G and G.name), tostring(G and G.base),
+  tostring(next(W.get(id)) == nil), tostring(G and G.role)}, ",")
+out.help = help or ""
+local row = {}
+for _, e in ipairs(W.forSpec("paladin_protection")) do table.insert(row, e[1]) end
+out.row = table.concat(row, ",")
+-- a copy of Prot (which Avoid follows) adds no second Avoid
+local cpT = W.copyGoal("threat")
+local nAvoid = 0
+for _, e in ipairs(W.forSpec("paladin_protection")) do if e[1] == "avoid" then nAvoid = nAvoid + 1 end end
+out.avoid = tostring(nAvoid)
+W.deleteGoal(cpT)
+-- yours to change: the engine takes numbers, the page's buttons wake up, Reset empties it again
+W.set(id, "st", 2); W.set(id, "df", 5)
+wp.draw()
+out.edit = tostring(W.get(id).st) .. "," .. tostring(W.edited(id)) .. "," .. tostring(wp.bRes:IsEnabled() ~= false) .. "," .. tostring(wp.bRen:IsEnabled() ~= false)
+  .. "," .. tostring(wp.status:GetText() ~= "Built-in weights are locked. Copy this goal, or make New weights, for a set of your own to change.")
+local top = W.top(id, "head")[1]
+out.ranks = tostring(top ~= nil and (NS.I[top.key].st.st or 0) > 0)
+wp.bRes.scripts.OnClick(wp.bRes)
+out.reset = tostring(next(W.get(id)) == nil) .. "|" .. (wp.status:GetText() or "")
+-- a copy of a New weights set is empty-based too
+local c2 = W.copyGoal(id)
+out.copyBlank = tostring(D.goals[c2].blank) .. "," .. tostring(next(W.defaults(c2)) == nil)
+W.deleteGoal(c2)
+-- Import on a built-in goal: a new set of your own; on yours: replaces its weights
+wp.select("threat")
+NS.openBox = function(_, _, h, _, f) cb, help = f, h end
+wp.bImp.scripts.OnClick(wp.bImp)
+local okI, msgI = cb('( Pawn: v1: "Imported set": Stamina=1, HitRating=1 )')
+local idI = wp.sel
+out.imp = tostring(okI) .. "," .. tostring(idI ~= "threat") .. "," .. tostring(W.isOwn(idI)) .. "," .. tostring(D.goals[idI].name) .. "," .. tostring(W.get(idI).st) .. "," .. tostring(W.edited("threat"))
+out.impHelp = help or ""
+wp.bImp.scripts.OnClick(wp.bImp)
+cb('( Pawn: v1: "Other": Stamina=3 )')
+out.impOwn = tostring(wp.sel == idI) .. "," .. tostring(W.get(idI).st)
+NS.openBox = orig
+W.deleteGoal(idI); W.deleteGoal(id)
+return out""", ns)
+check("2.9.96 weights: built-in goals are locked (no edit, set, reset or import changes them)", r["locked"] == "true,false,false,false,true,nil", r["locked"])
+check("2.9.96 weights: on a built-in goal Copy, New weights and Import work; Reset, Start from, Rename and Delete don't", r["buttons"] == "true,true,true,true,true,true,true", r["buttons"])
+check("2.9.96 weights: a locked goal says how to change it", "locked" in r["hint"] and "New weights" in r["hint"], r["hint"])
+check("2.9.96 weights: New weights makes an empty set of your own from the goal on screen", r["new"] == "true,Create,true,My tank set,ehp,true,tank", r["new"])
+check("2.9.96 weights: New weights' box says what the set ranks like and where it's listed", "EHP" in r["help"] and "Paladin" in r["help"], r["help"])
+check("2.9.96 weights: your own set shows on the Weights row, after the goal it's made from", ",ehp,copy" in r["row"], r["row"])
+check("2.9.96 Fixed: copying Prot doesn't add a second Avoid to the Weights row", r["avoid"] == "1", r["avoid"])
+check("2.9.96 weights: your own set takes numbers and ranks items by them", r["edit"] == "2,true,true,true,true" and r["ranks"] == "true", str((r["edit"], r["ranks"])))
+check("2.9.96 weights: Reset empties a New weights set again", r["reset"].startswith("true|") and "empty again" in r["reset"], r["reset"])
+check("2.9.96 weights: a copy of a New weights set starts from empty too", r["copyBlank"] == "true,true", r["copyBlank"])
+check("2.9.96 weights: Import on a built-in goal makes your own set and leaves the goal alone", r["imp"] == "true,true,true,Imported set,1,false" and "becomes your own set" in r["impHelp"], str((r["imp"], r["impHelp"])))
+check("2.9.96 weights: Import on your own set replaces its weights", r["impOwn"] == "true,3", r["impOwn"])
+
+# 2.9.96: weights changed on a built-in goal before the lock become your own copy, and what used the goal follows it
+L2, ns2 = boot("""{weights = {ehp = {st = 3, ag = 1}, gone = {st = 1}}, cfg = {goals = {paladin_protection = "ehp"},
+  goalPref = {paladin_protection = "ehp"}, lastSpecKey = "paladin_protection"},
+  sims = {{id = "sim1", name = "Mine", cls = "PALADIN", gear = {}, ench = {}, goal = "ehp"}}}""")
+r = L2.execute("""local NS = ...
+local W, D, DB = NS.W, NS.D, NS.DB()
+local out = {}
+local id
+for _, rec in ipairs(DB.goalCopies) do if rec.base == "ehp" then id = rec.id end end
+out.copy = tostring(id ~= nil) .. "," .. tostring(id and D.goals[id].name) .. "," .. tostring(id and W.get(id).st) .. "," .. tostring(DB.weights.ehp) .. "," .. tostring(DB.weights.gone)
+out.moved = tostring(W.current() == id) .. "," .. tostring(DB.cfg.goalPref.paladin_protection == id) .. "," .. tostring(DB.sims[1].goal == id)
+local said = ""
+for _, m in pairs(__msgs) do if m:find("locked now") then said = m end end
+out.said = said
+NS.ui.open("weights")
+NS.weightsPage.draw()
+out.page = NS.weightsPage.status:GetText() or ""
+-- once only: loading again changes nothing
+local n = #DB.goalCopies
+W.loadCopies()
+out.once = tostring(#DB.goalCopies == n) .. "," .. tostring(DB.cfg.weightsLocked)
+return out""", ns2)
+check("2.9.96 weights: changed built-in weights became your own copy, My EHP", r["copy"] == "true,My EHP,3,nil,nil", r["copy"])
+check("2.9.96 weights: your pick, favourite and custom sims follow the copy, so nothing ranks differently", r["moved"] == "true,true,true", r["moved"])
+check("2.9.96 weights: chat and Stat weights say which copies were made", "My EHP" in r["said"] and "My EHP" in r["page"], str((r["said"], r["page"])))
+check("2.9.96 weights: the move runs once", r["once"] == "true,true", r["once"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
