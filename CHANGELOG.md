@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.18.0 (2026-12-14)
+- **Extra crafts for misses** is a new choice on the Skill-Up Helper, on by default. Yellow and green recipes don't
+  always give a point, and a run of misses used to leave you short: each step now plans enough crafts, and the
+  materials for them, to cover a run of misses 9 times in 10. Steps that stay orange need no extra.
+  - Each route step shows both counts, like "32 crafts (31 expected, +1 for misses)". Turn the choice off to plan the
+    average count, as before. Hover the choice for how it works.
+  - **Materials**, the costs and the **Crafts** tile count the extra crafts; hover **Crafts** for the expected count
+    and the extra.
+  - The **Skill-Up guide** counts crafts left the same way and shows the expected count beside them, in its header
+    and on the step you're on. **Craft all** asks for the crafts left and still stops at the end of the step.
+- `/lab selftest`'s Skill-Up line says whether the extra crafts are on and checks the math on a known case.
+
 ## 2.17.0 (2026-12-14)
 - **Skill-Up guide**: a window that walks your Skill-Up Helper route step by step while you craft. Press **Open guide**
   on the Skill-Up Helper tab to start it for the profession and target you picked.

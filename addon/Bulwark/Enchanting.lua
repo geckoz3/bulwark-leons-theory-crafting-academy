@@ -1506,6 +1506,7 @@ do
     if s.known == nil then s.known = false end
     if s.own == nil then s.own = true end
     if s.ahpat == nil then s.ahpat = true end -- (2.9.91) patterns you can buy on the auction house
+    if s.buffer == nil then s.buffer = true end -- (2.18.0) plan extra crafts for a run of misses
     s.targets = s.targets or {}
     return s
   end
@@ -1532,6 +1533,55 @@ do
     if not o or k < o or k >= gr then return 0 end
     if k < y then return 1 end
     return math.min(1, (gr - k) / math.max(1, gr - y))
+  end
+
+  -- (2.18.0) the safety buffer. A step's crafts aren't a fixed number: each point at a yellow or green skill is a
+  -- string of misses and one hit (a geometric count with that skill's chance), so the step's crafts are the sum of
+  -- those counts. SU.covered works out that sum's spread exactly (one pass per uncertain point, P(t) = p * P'(t - 1)
+  -- + (1 - p) * P(t - 1)) and returns the fewest crafts that are enough SU.BUFFER of the time (9 times in 10).
+  -- Orange points are sure, so an all-orange step needs no extra.
+  SU.BUFFER = 0.9
+  local coverCache, coverN = {}, 0
+  function SU.covered(ps, q)
+    q = q or SU.BUFFER
+    local sure, live, mean, var = 0, {}, 0, 0
+    for _, p in ipairs(ps) do
+      if p >= 1 or p <= 0 then sure = sure + 1 -- a point with no chance counts as one craft, as the route does
+      else
+        table.insert(live, p)
+        mean, var = mean + 1 / p, var + (1 - p) / (p * p)
+      end
+    end
+    if #live == 0 then return sure end
+    local key = q .. ":" .. table.concat(live, ",")
+    local hit = coverCache[key]
+    if hit then return sure + hit end
+    -- far enough past the mean that the 9-in-10 mark is always inside (the spread's tail is thin)
+    local T = math.min(20000, math.ceil(mean + 10 * math.sqrt(var)) + #live + 5)
+    local d = {[0] = 1}
+    for t = 1, T do d[t] = 0 end
+    for _, p in ipairs(live) do
+      local nd = {[0] = 0}
+      for t = 1, T do nd[t] = p * d[t - 1] + (1 - p) * nd[t - 1] end
+      d = nd
+    end
+    local cum, n = 0, T
+    for t = 1, T do
+      cum = cum + d[t]
+      if cum >= q - 1e-9 then n = t; break end
+    end
+    if coverN > 500 then coverCache, coverN = {}, 0 end
+    coverCache[key], coverN = n, coverN + 1
+    return sure + n
+  end
+  -- a step's crafts: what you'd plan with the buffer as picked (on: 9 times in 10; off: the expected count), and the
+  -- expected count. ps = each point's chance.
+  function SU.stepCrafts(ps)
+    local e = 0
+    for _, p in ipairs(ps) do e = e + ((p > 0 and p < 1) and (1 / p) or 1) end
+    local exp = math.ceil(e - 0.001)
+    if not SU.cfg().buffer then return exp, exp end
+    return math.max(exp, SU.covered(ps)), exp
   end
 
   -- what a reagent costs (the cheaper of a vendor and your last auction house scan, then its vendor sell price): PROF.price
@@ -1618,10 +1668,14 @@ do
       local x = list[idx]
       local cr = 1 / SU.chance(x.rw, k)
       local last = steps[#steps]
-      if last and last.x == x and not SU.CAP[k] then last.b = k + 1; last.exp = last.exp + cr
-      else table.insert(steps, {a = k, b = k + 1, x = x, row = x.rw, exp = cr, each = x.cost - OVER}) end
+      if last and last.x == x and not SU.CAP[k] then last.b = k + 1; last.exp = last.exp + cr; table.insert(last.ps, 1 / cr)
+      else table.insert(steps, {a = k, b = k + 1, x = x, row = x.rw, exp = cr, ps = {1 / cr}, each = x.cost - OVER}) end
     end
-    for _, st in ipairs(steps) do st.crafts = math.ceil(st.exp - 0.001) end
+    -- (2.18.0) crafts = what the step plans (with the buffer when it's on), expected = the average, extra = the buffer
+    for _, st in ipairs(steps) do
+      st.crafts, st.expected = SU.stepCrafts(st.ps)
+      st.extra = st.crafts - st.expected
+    end
     return steps, gap, list
   end
 
@@ -1633,12 +1687,14 @@ do
     local steps, gap = SU.route(prof, from, to)
     local need, order = {}, {}
     local crafts, patterns, learn, seen = 0, 0, 0, {}
+    local expected = 0
     local pat = {vendor = 0, ah = 0}
     local trainer, resale, unsold = 0, 0, 0
     local TR = PROF.trainers
     local tcost, tseen = 0, 0 -- (2.9.93) training prices seen at a trainer
     for _, st in ipairs(steps) do
       crafts = crafts + st.crafts
+      expected = expected + st.expected
       if not seen[st.row.key] then
         seen[st.row.key] = true
         if not st.row.k then
@@ -1681,7 +1737,8 @@ do
       local rp = TR and TR.rankPrice(prof, t[4])
       if rp then tcost, tseen = tcost + rp, tseen + 1 end
     end
-    return {steps = steps, gap = gap, mats = mats, crafts = crafts, cost = cost, patterns = patterns, learn = learn, priced = priced,
+    return {steps = steps, gap = gap, mats = mats, crafts = crafts, expected = expected, extra = crafts - expected,
+      buffer = c.buffer and true or false, cost = cost, patterns = patterns, learn = learn, priced = priced,
       by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns + tcost,
       training = tcost, trainSeen = tseen, trainAll = trainer + #ranks}
   end
@@ -1729,6 +1786,11 @@ do
 
   -- ---------------------------------------------------------------- the tab
   local W = {} -- this tab's own widgets, made once
+  -- (2.18.0) hover text for a choice
+  SU.TIPS = {buffer = {
+    "Yellow and green recipes don't always give a point, and a run of misses can leave you short.",
+    "On: each step plans enough crafts, and the materials for them, to cover a run of misses 9 times in 10. Steps that are orange all the way need no extra.",
+    "Off: each step plans the average number of crafts, which runs short about half the time."}}
   local function hideAll() if W.top then W.top:Hide() end; if W.pn then W.pn:Hide() end end
   local function check(parent, txt, key, o)
     local K = NS.kit
@@ -1743,6 +1805,15 @@ do
     b.key = key
     function b.Update() b.fill:SetShown(SU.cfg()[key] and true or false) end
     b:SetScript("OnClick", function() local c = SU.cfg(); c[key] = not c[key]; b.Update(); o.draw() end)
+    if SU.TIPS[key] then
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(txt, 1, 0.83, 0.35)
+        for _, line in ipairs(SU.TIPS[key]) do GameTooltip:AddLine(line, 0.85, 0.85, 0.85, true) end
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", K.hideTip)
+    end
     return b
   end
   local function build(o)
@@ -1783,15 +1854,16 @@ do
     W.guide = gb
     -- the panel at the top of the list: skill, choices, progress and totals
     local pn = CreateFrame("Frame", nil, o.body)
-    pn:SetSize(o.body:GetWidth() > 10 and o.body:GetWidth() or 560, 196)
+    pn:SetSize(o.body:GetWidth() > 10 and o.body:GetWidth() or 560, 218)
     pn:SetPoint("TOPLEFT")
     W.pn = pn
-    local box = K.card(pn, nil, nil, C.card2 or C.card); box:SetPoint("TOPLEFT", 0, 0); box:SetPoint("TOPRIGHT", -10, 0); box:SetHeight(78)
+    local box = K.card(pn, nil, nil, C.card2 or C.card); box:SetPoint("TOPLEFT", 0, 0); box:SetPoint("TOPRIGHT", -10, 0); box:SetHeight(100) -- (2.18.0) a third row of choices
     W.skill = K.text(box, 13, C.text); W.skill:SetPoint("TOPLEFT", 10, -8)
     W.note = K.text(box, 10, C.mute); W.note:SetPoint("TOPRIGHT", -10, -10); W.note:SetJustifyH("RIGHT")
     W.checks = {}
     local opts = {{"trainer", "Trainer recipes"}, {"vendor", "Patterns from vendors"}, {"ahpat", "Patterns from the auction house"},
-      {"other", "Patterns from drops and quests"}, {"known", "Only recipes I know"}, {"own", "Count my bags and bank"}}
+      {"other", "Patterns from drops and quests"}, {"known", "Only recipes I know"}, {"own", "Count my bags and bank"},
+      {"buffer", "Extra crafts for misses (9 in 10)"}}
     for i, op in ipairs(opts) do
       local b = check(box, op[2], op[1], o)
       local col, rowi = (i - 1) % 3, math.floor((i - 1) / 3)
@@ -1800,7 +1872,7 @@ do
       W.checks[i] = b
     end
     -- progress
-    W.bar = K.bar(pn, 540, 18); W.bar:SetPoint("TOPLEFT", 0, -88)
+    W.bar = K.bar(pn, 540, 18); W.bar:SetPoint("TOPLEFT", 0, -110)
     W.barT = K.text(W.bar, 11, C.text, "OUTLINE"); W.barT:SetPoint("CENTER")
     W.ticks = {}
     for i = 1, 3 do
@@ -1812,7 +1884,7 @@ do
     local names = {"TOTAL", "AUCTION HOUSE", "VENDORS", "PATTERNS", "TRAINING", "CRAFTS", "RESALE VALUE"}
     for i, n in ipairs(names) do
       local t = K.card(pn, SU.TILEW, 44, C.card2 or C.card)
-      t:SetPoint("TOPLEFT", (i - 1) * (SU.TILEW + 4), -114)
+      t:SetPoint("TOPLEFT", (i - 1) * (SU.TILEW + 4), -136)
       t.l = K.text(t, 9, C.mute); t.l:SetPoint("TOP", 0, -6); t.l:SetText(n); t.l:SetJustifyH("CENTER")
       t.v = K.text(t, 13, C.text); t.v:SetPoint("TOP", 0, -22); t.v:SetJustifyH("CENTER")
       t:EnableMouse(true)
@@ -1826,7 +1898,7 @@ do
       t:SetScript("OnLeave", K.hideTip)
       W.tiles[i] = t
     end
-    W.prices = K.text(pn, 10, C.mute); W.prices:SetPoint("TOPLEFT", 0, -166); W.prices:SetWidth(540); W.prices:SetWordWrap(true)
+    W.prices = K.text(pn, 10, C.mute); W.prices:SetPoint("TOPLEFT", 0, -188); W.prices:SetWidth(540); W.prices:SetWordWrap(true)
   end
 
   local function draw(o, prof)
@@ -1852,7 +1924,7 @@ do
     local function tiles(v, tips)
       for k, t in ipairs(W.tiles) do t.v:SetText(v[k] or "-"); t.tipText = tips and tips[k] or nil end
     end
-    yy = 202
+    yy = 224
     if p.kind == "gather" and prof ~= "Mining" then
       tiles({})
       W.note:SetText("")
@@ -1898,7 +1970,11 @@ do
         "From vendors: " .. NS.money(plan.pat.vendor) .. ".  From the auction house: " .. NS.money(plan.pat.ah) .. "."},
       {plan.trainer .. " recipe" .. (plan.trainer == 1 and "" or "s") .. " to learn from your trainer" .. (ranks > 0 and (", and " .. ranks .. " rank" .. (ranks == 1 and "" or "s") .. " to train") or "") .. ".",
         plan.trainSeen > 0 and (NS.money(plan.training) .. " for the " .. plan.trainSeen .. " price" .. (plan.trainSeen == 1 and "" or "s") .. " a trainer has shown you" .. (plan.trainSeen < plan.trainAll and "; the rest show once you open your trainer's window." or ".")) or "Open your trainer's window once and Leon's Academy saves its prices; they go into the total."},
-      {plan.crafts .. " crafts expected over " .. #plan.steps .. " step" .. (#plan.steps == 1 and "" or "s") .. ". Yellow and green recipes don't always give a point, so this counts the misses."},
+      {plan.crafts .. " crafts planned over " .. #plan.steps .. " step" .. (#plan.steps == 1 and "" or "s") .. ": " .. plan.expected .. " expected"
+        .. (plan.extra > 0 and (", plus " .. plan.extra .. " for a run of misses.") or "."),
+        "Yellow and green recipes don't always give a point, so the expected count already includes the usual misses.",
+        plan.buffer and "Extra crafts for misses is on: each step's materials cover a run of misses 9 times in 10. The costs and materials count the extra crafts."
+          or "Extra crafts for misses is off: each step plans the average, which runs short about half the time."},
       {"What the crafted items sell for: the auction house after its 5% cut (your last scan), or a vendor, whichever pays more.",
         plan.unsold > 0 and (plan.unsold .. " craft" .. (plan.unsold == 1 and "" or "s") .. " make nothing to sell (enchants) or have no price.") or "Every craft on the route has a price.",
         plan.resale > 0 and ("Total less resale: " .. NS.money(math.max(0, plan.total - plan.resale)) .. (plan.resale > plan.total and " (the route pays for itself)" or "")) or nil},
@@ -1907,7 +1983,7 @@ do
     W.prices:SetText(string.format("Reagents at the cheaper source: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house).",
       pr.vendor, pr.ah, pr.sell + pr.none) .. (c.own and " What you already have counts as free." or ""))
     i = i + 1
-    local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts (expected)  ·  where to learn it|r", yy, 26)
+    local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts planned (expected)  ·  where to learn it|r", yy, 26)
     hdr.bg:SetAlpha(0)
     yy = yy + 28
     -- the training you need on the way, placed before the step that crosses each cap
@@ -1928,7 +2004,8 @@ do
       local col = SU.color(st.row, st.a)
       r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
       local pc, pwhere = patternCost(st.row)
-      r.l2:SetText(string.format("%d craft%s expected  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
+      r.l2:SetText(string.format("%d craft%s%s  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
+        st.extra > 0 and (" (" .. st.expected .. " expected, +" .. st.extra .. " for misses)") or " expected",
         st.each > 0 and (GOLD2 .. NS.money(st.each * st.crafts) .. "|r for the step (" .. NS.money(st.each) .. " each)") or "no price",
         st.row.k and (GREEN2 .. "Known|r") or ((pwhere == "ah") and "Pattern from the auction house" or PROF.learnText(st.row)),
         (not st.row.k and pc > 0) and ("  ·  pattern " .. NS.money(pc)) or "")
@@ -2037,15 +2114,13 @@ do
     return ok, why
   end
 
-  -- crafts left in a step at skill k: one point each, at its chance (a step you haven't reached counts in full)
+  -- crafts left in a step at skill k: one point each, at its chance (a step you haven't reached counts in full).
+  -- (2.18.0) returns the crafts to plan (with the safety buffer when it's on) and the expected count.
   function G.left(row, a, b, k)
-    if not row or k >= b then return 0 end
-    local e = 0
-    for x = math.max(k, a), b - 1 do
-      local p = SU.chance(row, x)
-      e = e + ((p > 0) and (1 / p) or 1)
-    end
-    return math.ceil(e - 0.001)
+    if not row or k >= b then return 0, 0 end
+    local ps = {}
+    for x = math.max(k, a), b - 1 do table.insert(ps, SU.chance(row, x)) end
+    return SU.stepCrafts(ps)
   end
 
   -- where the guide stands now: steps (done, current, crafts left), materials still needed, what to buy, training
@@ -2056,15 +2131,16 @@ do
     local skill, s = skillOf(prof)
     local byKey = {}
     for _, rw in ipairs(PROF.recipes(prof)) do byKey[rw.key] = rw end
-    local st = {prof = prof, skill = skill, s = s, from = g.from or skill, to = g.to, gap = g.gap, steps = {}, crafts = 0, done = 0}
+    local st = {prof = prof, skill = skill, s = s, from = g.from or skill, to = g.to, gap = g.gap, steps = {}, crafts = 0, done = 0, expected = 0}
     local need, order = {}, {}
     for i, x in ipairs(g.steps) do
       local row = byKey[x.k]
       local e = {i = i, key = x.k, a = x.a, b = x.b, row = row, made = (g.made or {})[x.k] or 0}
-      e.left = G.left(row, x.a, x.b, skill)
+      e.left, e.exp = G.left(row, x.a, x.b, skill)
       e.done = skill >= x.b
       if e.done then st.done = st.done + 1 elseif not st.cur then st.cur = e end
       st.crafts = st.crafts + e.left
+      st.expected = st.expected + e.exp
       if row and e.left > 0 then
         local rg = PROF.reagents(row)
         for j = 1, #rg, 2 do
@@ -2396,8 +2472,9 @@ do
       cur:Show()
       f.title:SetText("Skill-Up guide: " .. st.prof)
       local skill = st.skill
-      f.sub:SetText(string.format("Skill %s%d|r, target %s%d|r  ·  %d of %d steps done  ·  %s%d|r craft%s left",
-        GOLD2, skill, GOLD2, st.to, st.done, #st.steps, GOLD2, st.crafts, st.crafts == 1 and "" or "s"))
+      f.sub:SetText(string.format("Skill %s%d|r, target %s%d|r  ·  %d of %d steps done  ·  %s%d|r craft%s left%s",
+        GOLD2, skill, GOLD2, st.to, st.done, #st.steps, GOLD2, st.crafts, st.crafts == 1 and "" or "s",
+        st.crafts > st.expected and (" (" .. st.expected .. " expected)") or ""))
       local span = math.max(1, st.to - st.from)
       f.bar:Set((skill - st.from) / span, st.finished and K.C.green or {0.85, 0.62, 0.2})
       f.barT:SetText(string.format("%d / %d", skill, st.to))
@@ -2408,7 +2485,8 @@ do
         cur.icon:SetItem(iconFor(K, e.row), e.row and e.row.i and select(2, PROF.matName(e.row.i)) or nil)
         cur.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, e.a, e.b, COL[col or "trivial"] or "", (e.row and e.row.n) or "?"))
         local can = e.row and PROF.canMake(e.row)
-        cur.l2:SetText(string.format("%s%d|r craft%s left%s%s", GOLD2, e.left, e.left == 1 and "" or "s",
+        cur.l2:SetText(string.format("%s%d|r craft%s left%s%s%s", GOLD2, e.left, e.left == 1 and "" or "s",
+          e.left > e.exp and (" (" .. e.exp .. " expected)") or "",
           e.made > 0 and ("  ·  " .. e.made .. " made") or "",
           can and ("  ·  " .. ((can >= e.left) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or ""))
         cur.all:SetLabel("Craft all (" .. e.left .. ")")

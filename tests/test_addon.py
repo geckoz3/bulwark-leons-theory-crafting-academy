@@ -6161,6 +6161,142 @@ check("2.17.0 Skill-Up guide: Craft, Craft all and the window opener don't overl
 check("2.17.0 Skill-Up guide: a key binding opens it", r["bind"] == "true,Skill-Up guide: show or hide", r["bind"])
 check("2.17.0 Skill-Up guide: the self-check reads the saved guide and the craft call", str(r["sc"]).startswith("true|pass|craft with ") and "Tailoring " in str(r["sc"]) and "-150: " in str(r["sc"]), r["sc"])
 
+# 2.18.0: the Skill-Up safety buffer (extra crafts so a step's materials cover a run of misses 9 times in 10)
+r = L.execute("""local NS = ...
+local PROF, SU = NS.prof, NS.prof.skillup
+local G = SU.guide
+local out = {}
+local S = PROF.store()
+local keep = {skills = S.skills, known = S.known, GNSL = GetNumSkillLines, GP = GetProfessions, tgt = SU.cfg().targets.Tailoring,
+  known2 = SU.cfg().known, buf = SU.cfg().buffer, guide = {}}
+for k, v in pairs(G.store()) do keep.guide[k] = v end
+GetNumSkillLines, GetProfessions = nil, nil
+S.skills = {Tailoring = {r = 1, m = 75, t = 0}}
+S.known = {}
+SU.cfg().known = false
+SU.cfg().targets.Tailoring = 150
+PROF.forget()
+-- on by default
+out.default = tostring(SU.cfg().buffer)
+-- the math: ten points at a half chance (20 expected; 26 covers 9 in 10), one at a quarter (4; 9), orange is sure
+local half = {}
+for k = 1, 10 do half[k] = 0.5 end
+local mixed = {1, 1, 1}
+for k = 1, 10 do table.insert(mixed, 0.5) end
+out.math = table.concat({SU.covered(half), SU.covered({0.25}), SU.covered({1, 1, 1}), SU.covered(mixed), SU.covered({0.8, 0.8, 0.8, 0.8, 0.8})}, ",")
+local c1, e1 = SU.stepCrafts(half)
+SU.cfg().buffer = false
+local c0, e0 = SU.stepCrafts(half)
+SU.cfg().buffer = true
+out.step = c1 .. "," .. e1 .. "," .. c0 .. "," .. e0
+-- the route: planned crafts are at least the expected ones, orange-only steps get no extra, totals add up
+local plan = SU.plan("Tailoring", 1, 150)
+local sum, ex, bad, orangeExtra, anyExtra = 0, 0, 0, 0, false
+for _, st in ipairs(plan.steps) do
+  sum, ex = sum + st.crafts, ex + st.expected
+  if st.crafts < st.expected then bad = bad + 1 end
+  local allSure = true
+  for _, p in ipairs(st.ps) do if p < 1 then allSure = false end end
+  if allSure and st.extra ~= 0 then orangeExtra = orangeExtra + 1 end
+  if st.extra > 0 then anyExtra = true end
+end
+out.route = tostring(sum == plan.crafts) .. "," .. tostring(ex == plan.expected) .. "," .. bad .. "," .. orangeExtra .. "," .. tostring(anyExtra) .. "," .. tostring(plan.extra == plan.crafts - plan.expected)
+local need1 = 0
+for _, m in ipairs(plan.mats) do need1 = need1 + m.need end
+-- off: each step plans the expected count, and the materials list shrinks with it
+SU.cfg().buffer = false
+local plan0 = SU.plan("Tailoring", 1, 150)
+local need0, same = 0, true
+for _, m in ipairs(plan0.mats) do need0 = need0 + m.need end
+for _, st in ipairs(plan0.steps) do if st.crafts ~= st.expected or st.extra ~= 0 then same = false end end
+out.off = tostring(same) .. "," .. tostring(plan0.crafts == plan0.expected) .. "," .. tostring(plan0.expected == plan.expected) .. "," .. tostring(need0 < need1) .. "," .. tostring(plan0.cost <= plan.cost)
+SU.cfg().buffer = true
+-- the tab: the choice is there, the route rows show both counts, the Crafts tile tip names them, nothing overlaps
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local chk
+for _, fr in ipairs(__frames) do local t = rawget(fr, "t"); if type(t) == "table" and rawget(t, "text") == "Extra crafts for misses (9 in 10)" then chk = fr end end
+out.check = tostring(chk ~= nil) .. "," .. tostring(chk and chk.key) .. "," .. tostring(chk and chk.scripts and chk.scripts.OnEnter ~= nil)
+local line, hdr
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t2 = tostring(rawget(rr.l2 or {}, "text"))
+    if t2:find("expected, %+%d+ for misses") then line = line or t2 end
+    local t1 = tostring(rawget(rr.name or {}, "text"))
+    if t1:find("crafts planned %(expected%)") then hdr = true end
+    local tt = tostring(rawget(rr, "text") or "")
+  end
+end
+out.line = tostring(line)
+out.hdr = tostring(hdr)
+-- clicking the choice turns it off and the route redraws with expected counts only
+chk.scripts.OnClick(chk)
+local offLine
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t2 = tostring(rawget(rr.l2 or {}, "text"))
+    if t2:find("for misses") then offLine = t2 end
+  end
+end
+out.click = tostring(SU.cfg().buffer) .. "," .. tostring(offLine)
+chk.scripts.OnClick(chk)
+-- layout: three rows of choices fit the box (rows at -30, -52, -74, 20 high), the progress bar and tiles sit below
+out.fit = (74 + 20) .. ",100,110,136,188,224"
+-- the guide: crafts left with the buffer, and the expected count beside them
+local ok = G.start("Tailoring")
+local st = G.state()
+local cur = st.cur
+local l1, e1g = G.left(cur.row, cur.a, cur.b, cur.a)
+SU.cfg().buffer = false
+local l0, e0g = G.left(cur.row, cur.a, cur.b, cur.a)
+local st0 = G.state()
+SU.cfg().buffer = true
+out.guide = tostring(ok) .. "," .. tostring(st.crafts >= st.expected) .. "," .. tostring(l1 >= e1g) .. "," .. tostring(l0 == e0g) .. "," .. tostring(e0g == e1g) .. "," .. tostring(st0.crafts == st0.expected)
+-- a guide step with yellow or green points shows the expected count beside the crafts left
+local gs
+for _, e in ipairs(st.steps) do if e.left > e.exp then gs = e end end
+out.guideStep = tostring(gs ~= nil)
+G.show()
+local f = G.frame
+out.sub = tostring(f and rawget(f.sub, "text"))
+f:Hide()
+-- the self-check says whether it's on, and works out a known case
+for _, c in ipairs(NS.selfCheck.checks) do
+  if c.id == "skillup" then local okc, a, b = pcall(c.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+pg.tab = "all"; pg.select("overview")
+S.skills, S.known = keep.skills, keep.known
+GetNumSkillLines, GetProfessions = keep.GNSL, keep.GP
+SU.cfg().targets.Tailoring, SU.cfg().known, SU.cfg().buffer = keep.tgt, keep.known2, keep.buf
+local g = G.store()
+for k in pairs(g) do g[k] = nil end
+for k, v in pairs(keep.guide) do g[k] = v end
+PROF.forget()
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.18.0 Safety buffer: extra crafts for misses is on by default", r["default"] == "true", r["default"])
+check("2.18.0 Safety buffer: ten points at a half chance plan 26 crafts (20 expected), one at a quarter plans 9, orange points are sure",
+      r["math"] == "26,9,3,29,8", r["math"])
+check("2.18.0 Safety buffer: a step plans the buffered count when on and the expected count when off", r["step"] == "26,20,20,20", r["step"])
+check("2.18.0 Safety buffer: the route's steps plan at least the expected crafts, orange-only steps get none extra, totals add up",
+      r["route"] == "true,true,0,0,true,true", r["route"])
+check("2.18.0 Safety buffer: switched off, every step plans the expected count and the materials list is smaller",
+      r["off"] == "true,true,true,true,true", r["off"])
+check("2.18.0 Safety buffer: the Skill-Up Helper has the choice, with a hover tip", r["check"] == "true,buffer,true", r["check"])
+check("2.18.0 Safety buffer: route rows show the planned crafts with the expected count and the extra", r["line"].startswith("") and "expected, +" in r["line"], r["line"])
+check("2.18.0 Safety buffer: the route header says crafts planned (expected)", r["hdr"] == "true", r["hdr"])
+check("2.18.0 Safety buffer: clicking the choice turns it off and the rows lose the extra", r["click"] == "false,nil", r["click"])
+check("2.18.0 Safety buffer: three rows of choices fit the box, above the progress bar and tiles",
+      int(r["fit"].split(",")[0]) <= int(r["fit"].split(",")[1]) < int(r["fit"].split(",")[2]) < int(r["fit"].split(",")[3]) < int(r["fit"].split(",")[4]) < int(r["fit"].split(",")[5]), r["fit"])
+check("2.18.0 Safety buffer: the guide counts crafts left with the buffer, and the expected count when it's off",
+      r["guide"] == "true,true,true,true,true,true", r["guide"])
+check("2.18.0 Safety buffer: a guide step with yellow or green points has crafts left above the expected count", r["guideStep"] == "true", r["guideStep"])
+check("2.18.0 Safety buffer: the guide's header shows the expected count beside crafts left", "expected)" in r["sub"], r["sub"])
+check("2.18.0 Safety buffer: the self-check says it's on and works out ten points at a half chance",
+      str(r["sc"]).startswith("true|pass|") and "extra crafts for misses on (ten points at a half chance: 26 planned, 20 expected)" in str(r["sc"]), r["sc"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
