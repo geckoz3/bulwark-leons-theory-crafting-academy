@@ -1,4 +1,5 @@
 <!-- What the player sees first; code only under "Bug fix details". See .claude/skills/ship-addon/SKILL.md. -->
+<!-- Version: MAJOR for something new, MINOR for new or updated features, PATCH for fixes; doc-only PRs don't bump. -->
 ## Summary
 One or two sentences: what the player gets, and which request it answers.
 

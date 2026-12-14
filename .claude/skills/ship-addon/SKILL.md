@@ -8,13 +8,24 @@ description: Model- and user-invoked (/ship-addon). Every change ships this way 
 The player's rule: **every change is a pull request with a detailed description, merged right away, then installed**.
 Never push to main directly. `tools/ship.py` does the mechanics; you write the description.
 
+## Version numbers
+The player's rule (2026-12-14), from 2.10.0 on: **MAJOR.MINOR.PATCH**.
+- **MAJOR** (first number up by one, the other two back to 0): something new, a big change to what the addon is or does.
+- **MINOR** (second number, 2.10.0 -> 2.11.0): a new or updated feature, a page, a tab, a new option.
+- **PATCH** (third number, 2.10.0 -> 2.10.1): a minor fix or a bug fix, and small wording or layout fixes.
+- A doc-only pull request (README, docs, skills, guides, no addon or data change) doesn't bump the version.
+- A bump resets the numbers after it (2.11.2 -> 2.12.0). One pull request, one bump: when a change has
+  both a feature and fixes, the feature decides (minor).
+- Before 2.10.0 everything after 2.9.0 went into the last number (up to 2.9.100); don't follow that pattern.
+
 ## 1. Before shipping
 - Addon change: both suites must pass (`python tests/test_addon.py`, `python tests/test_selfcheck.py`); ship.py runs
   them again and stops on a failure. A new feature gets a `SelfCheck.lua` check guarded with `need()`, and a test in
   `tests/test_addon.py` for what it does (labels, layout that must not overlap, the numbers it shows).
 - Player-facing change: add it to `CHANGELOG.md` under the top section (it's also the in-game What's new box, built
   into Data.lua by `tools/build_addon_data.py`: rebuild after editing the changelog). A release bumps
-  `## Version` in `addon/Bulwark/Bulwark.toc` and renames the section `## X.Y.Z (date)`.
+  `## Version` in `addon/Bulwark/Bulwark.toc` (by the rules under **Version numbers** above) and renames the section
+  `## X.Y.Z (date)`.
 - Feature guide: a pull request that adds, renames, moves or removes a feature updates its entry in `NS.GUIDE`
   (`addon/Bulwark/Guide.lua`), the in-game guide that shows after updates. One entry per feature, under its page, in
   the same plain words as the changelog: a name and one or two short sentences. A new sidebar page gets its own area

@@ -578,8 +578,20 @@ add("professions", "Professions: recipe data, your skills and the game's profess
   if C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo then table.insert(api, "C_TradeSkillUI") end
   local known = 0
   for _, t in pairs(PROF.store().known) do for _ in pairs(t) do known = known + 1 end end
-  return "pass", string.format("%d recipes; yours: %s; %d recipes read from your windows; API: %s", n,
-    #mine > 0 and table.concat(mine, ", ") or "none read", known, #api > 0 and table.concat(api, ", ") or "none")
+  -- (2.10.0) known recipes per profession you have (from your windows and your spellbook), and why a window read nothing
+  local per = {}
+  for name in pairs(PROF.store().skills) do
+    local k, total, _, inf = PROF.counts(name)
+    if total > 0 then table.insert(per, string.format("%s %d of %d (%d from spellbook)", name, k, total, inf or 0)) end
+  end
+  table.sort(per)
+  if C_SpellBook and C_SpellBook.IsSpellKnown then table.insert(api, "spellbook") end
+  local extra = ""
+  if PROF.lastMiss then extra = extra .. "; a window named " .. PROF.lastMiss .. " matched no profession" end
+  if PROF.lastScanWhy then extra = extra .. "; last window skipped: " .. PROF.lastScanWhy end
+  return "pass", string.format("%d recipes; yours: %s; %d recipes read from your windows; known: %s; API: %s%s", n,
+    #mine > 0 and table.concat(mine, ", ") or "none read", known, #per > 0 and table.concat(per, ", ") or "none",
+    #api > 0 and table.concat(api, ", ") or "none", extra)
 end)
 
 add("skillup", "Professions: Skill-Up Helper colours and routes", function()

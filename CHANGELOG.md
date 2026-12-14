@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.10.0 (2026-12-14)
+- **Version 2.10.0** starts a new numbering. The first number goes up for something new, the second for new or updated
+  features, the third for fixes. Before this, features went into the last number too (up to 2.9.100).
+- **Professions** knows your recipes without opening the window. Many recipes you've learned now show **Known** as soon
+  as you open the page, read from your spellbook; opening a profession window once fills in the rest and their colours.
+- **Show** on the Professions page works again: **known**, **can learn now** and **not known** now go by what you
+  really know, so a 250 Blacksmith no longer reads "0 of 240 recipes known".
+- **Sort** has three choices: **skill** (low to high), **skill, high** (your best recipes first) and **name**.
+  Right-click **Show** or **Sort** to step back one. Changing either goes back to the top of the list.
+- **An empty list** now says why: no recipes read yet (with what to open), nothing left to learn at your skill, or you
+  know every recipe there. "Nothing matches" shows only when your search or Show really hid recipes.
+- **Merchant's Favor** recipes: each slot's count now matches what's listed under it after Slot, Hide known and search.
+- **Profit** sorted by margin keeps recipes without a margin last.
+- **Fixed:** a profession window could be read too early or not at all: when the game sent a skill-list update just
+  before the window opened, the read was skipped (`Enchanting.lua`, the profession event handler). Every window event
+  in a burst now counts, and an empty window is read again after 0.5, 1.5 and 3 seconds.
+- **Fixed:** a recipe list someone linked in chat (or a guild list) could be saved as yours (`PROF.scan`). Those
+  windows are now skipped.
 ## 2.9.100 (2026-12-14)
 - **Dungeons** now has each dungeon's **Quests** and **Key**, and the list shows your progress on both.
   - **The list** gains two columns: **Key** (**Have**, **Need** for a required key you don't have yet, **Optional**,

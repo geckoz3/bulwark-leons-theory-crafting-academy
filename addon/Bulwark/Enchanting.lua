@@ -561,10 +561,55 @@ do
     return n
   end
 
+  -- (2.10.0) a profession by the window's name or skill line. Forever's profession calls report their own ids (not
+  -- the classic skill lines), so the name decides; it's matched without case and without a "Classic " in front.
+  -- A name that matches nothing is kept in PROF.lastMiss for /lab selftest.
   local function profFor(name, line)
-    local p = (line and byLine(line)) or (name and PROF.info(name))
+    local p = name and PROF.info(name)
+    if not p and type(name) == "string" and name ~= "" then
+      local plain = name:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^[Cc]lassic%s+", ""):lower()
+      for _, x in ipairs(PROF.list()) do if x.n:lower() == plain then p = x end end
+    end
+    p = p or (line and byLine(line))
+    if not p and type(name) == "string" and name ~= "" and name ~= "UNKNOWN" then PROF.lastMiss = name end
     return p and p.n
   end
+  PROF.profFor = profFor
+  -- (2.10.0) a window that shows someone else's recipes (a link in chat, a guild list): never yours to keep
+  function PROF.othersWindow()
+    local T = C_TradeSkillUI
+    local function yes(f) if type(f) ~= "function" then return false end local ok, v = pcall(f); return ok and v == true end
+    return yes(T and T.IsTradeSkillLinked) or yes(T and T.IsTradeSkillGuild) or yes(_G.IsTradeSkillLinked)
+  end
+  -- (2.10.0) whether a profession window is open: the game's own or the classic ones
+  function PROF.windowOpen()
+    for _, n in ipairs({"ProfessionsFrame", "TradeSkillFrame", "CraftFrame"}) do
+      local f = _G[n]
+      if type(f) == "table" and f.IsShown then local ok, v = pcall(f.IsShown, f); if ok and v then return true end end
+    end
+    return false
+  end
+  -- (2.10.0) whether you know a recipe's craft spell, without opening the window: the spellbook knows every recipe
+  -- you've learned. Cached until a skill, spell or recipe event (PROF.forget).
+  PROF.spellCache = {}
+  local function askSpell(sp)
+    if C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(sp) then return true end
+    if type(IsPlayerSpell) == "function" and IsPlayerSpell(sp) then return true end
+    if type(IsSpellKnown) == "function" and IsSpellKnown(sp) then return true end
+    return false
+  end
+  function PROF.spellKnown(sp)
+    sp = tonumber(sp)
+    if not sp then return false end
+    local c = PROF.spellCache[sp]
+    if c == nil then
+      local ok, v = pcall(askSpell, sp)
+      c = (ok and v == true) and true or false
+      PROF.spellCache[sp] = c
+    end
+    return c
+  end
+  function PROF.forget() PROF.spellCache = {} end
   local function keep(prof, rec)
     local S = PROF.store()
     S.known[prof] = S.known[prof] or {}
@@ -580,6 +625,9 @@ do
   function PROF.scan()
     if not (NS.DB and NS.DB()) then return 0 end
     local got = 0
+    -- (2.10.0) a linked or guild window lists someone else's recipes: read nothing from it
+    if PROF.othersWindow() then PROF.lastScan, PROF.lastScanWhy = 0, "someone else's window"; return 0 end
+    PROF.lastScanWhy = nil
     -- classic trade skills
     if type(GetTradeSkillLine) == "function" and type(GetNumTradeSkills) == "function" then
       local ok, name, rank, max = pcall(GetTradeSkillLine)
@@ -641,9 +689,17 @@ do
       if T.GetBaseProfessionInfo then
         local ok, info = pcall(T.GetBaseProfessionInfo)
         if ok and type(info) == "table" then
-          prof = profFor(info.professionName, info.profession or info.professionID)
-          setSkill(prof, info.skillLevel, info.maxSkillLevel)
+          prof = profFor(info.professionName, info.professionID)
+            or profFor(info.parentProfessionName, info.parentProfessionID)
+          -- the base profession can read 0 skill on newer clients: keep the skill list's then
+          if prof and tonumber(info.skillLevel) and info.skillLevel > 0 then setSkill(prof, info.skillLevel, info.maxSkillLevel) end
         end
+      end
+      -- (2.10.0) older modern clients name the open profession through GetTradeSkillLine
+      if not prof and T.GetTradeSkillLine then
+        local ok, _, name, rank, max = pcall(T.GetTradeSkillLine)
+        prof = ok and profFor(name) or nil
+        if prof and tonumber(rank) and rank > 0 then setSkill(prof, rank, max) end
       end
       local ok, ids = pcall(T.GetAllRecipeIDs)
       if prof and ok and type(ids) == "table" then
@@ -669,6 +725,7 @@ do
       end
     end
     PROF.lastScan = got
+    if got > 0 then PROF.lastScanAt = stamp() end
     return got
   end
 
@@ -680,11 +737,16 @@ do
     local known = PROF.store().known[prof] or {}
     local byName, used = {}, {}
     for key, k in pairs(known) do if k.n then byName[k.n:lower()] = key end end
+    -- (2.10.0) a recipe the window hasn't shown yet still counts as known when your spellbook has its craft spell
+    -- (only for a profession you have). k.inf marks it: no difficulty or reagents read from the game yet.
+    local mine = PROF.skill(prof) ~= nil
     for _, r in ipairs(data) do
       local key = keyOf(r.i, r.sp, r.n)
       local kk = known[key] and key or byName[r.n:lower()]
       if kk then used[kk] = true end
-      table.insert(out, {r = r, k = kk and known[kk] or nil, key = key, n = r.n, sk = r.sk, i = r.i})
+      local k = kk and known[kk] or nil
+      if not k and mine and r.sp and PROF.spellKnown(r.sp) then k = {n = r.n, i = r.i, s = r.sp, inf = true} end
+      table.insert(out, {r = r, k = k, key = key, n = r.n, sk = r.sk, i = r.i})
     end
     for key, k in pairs(known) do
       if not used[key] then table.insert(out, {k = k, key = key, n = k.n, i = k.i, extra = true}) end
@@ -749,11 +811,11 @@ do
     return "short", RED2 .. "Needs " .. row.sk .. "|r"
   end
   function PROF.counts(prof)
-    local rows, known = PROF.recipes(prof), 0
-    for _, r in ipairs(rows) do if r.k then known = known + 1 end end
+    local rows, known, inf = PROF.recipes(prof), 0, 0
+    for _, r in ipairs(rows) do if r.k then known = known + 1; if r.k.inf then inf = inf + 1 end end end
     local fav = 0
     for _ in pairs(PROF.store().fav[prof] or {}) do fav = fav + 1 end
-    return known, #rows, fav
+    return known, #rows, fav, inf
   end
   function PROF.isFav(prof, key) local f = PROF.store().fav[prof]; return f and f[key] or false end
   function PROF.toggleFav(prof, key)
@@ -787,30 +849,73 @@ do
   local pev = CreateFrame("Frame")
   for _, e in ipairs({"PLAYER_LOGIN", "SKILL_LINES_CHANGED", "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE",
       "TRADE_SKILL_DATA_SOURCE_CHANGED", "CRAFT_SHOW", "CRAFT_UPDATE", "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_TAB",
-      "BAG_UPDATE_DELAYED"}) do
+      "SPELLS_CHANGED", "BAG_UPDATE_DELAYED"}) do
     pcall(pev.RegisterEvent, pev, e)
   end
   PROF.ev = pev
-  local due = false
+  -- (2.10.0) events come in bursts: one run 0.2s after the first, which reads the window if any event of the burst
+  -- asked for it (before, the burst's first event decided, so a skill-list change just before the window opened
+  -- skipped the read). A window that lists nothing yet (the game fills it a moment later) is read again after 0.5,
+  -- 1.5 and 3 seconds while it's open.
+  local EV = {due = false, scan = false, tries = 0, RETRY = {0.5, 1.5, 3}}
+  PROF.evState = EV
+  local NOSCAN = {PLAYER_LOGIN = true, SKILL_LINES_CHANGED = true, SPELLS_CHANGED = true}
   local function redraw()
     local o = PROF.page
     if o and o.P and o.P:IsShown() then o.draw() end
   end
+  local run
+  local function later(delay)
+    if EV.due then return end
+    EV.due = true
+    if C_Timer and C_Timer.After then C_Timer.After(delay, run) else run() end
+  end
+  run = function()
+    EV.due = false
+    local want = EV.scan
+    EV.scan = false
+    PROF.readSkills()
+    if want then
+      local n = PROF.scan()
+      if n > 0 or PROF.lastScanWhy then EV.tries = 0
+      elseif EV.tries < #EV.RETRY and PROF.windowOpen() then
+        EV.tries = EV.tries + 1
+        EV.scan = true
+        later(EV.RETRY[EV.tries])
+      end
+    end
+    redraw()
+  end
   pev:SetScript("OnEvent", function(_, event)
     if event == "BAG_UPDATE_DELAYED" then redraw(); return end
-    if due then return end
-    due = true
-    local function run()
-      due = false
-      PROF.readSkills()
-      if event ~= "PLAYER_LOGIN" and event ~= "SKILL_LINES_CHANGED" then PROF.scan() end
-      redraw()
-    end
-    if C_Timer and C_Timer.After then C_Timer.After(0.2, run) else run() end
+    PROF.forget()
+    if event == "TRADE_SKILL_SHOW" or event == "CRAFT_SHOW" then EV.tries = 0 end
+    if not NOSCAN[event] then EV.scan = true end
+    later(0.2)
   end)
 
   -- ---------------------------------------------------------------- the page
   local SHOWS = {{"all", "Show: all"}, {"learn", "Show: can learn now"}, {"known", "Show: known"}, {"unknown", "Show: not known"}}
+  -- (2.10.0) Sort: skill low to high, skill high to low, or name. Recipes with no skill in the data stay last.
+  local SORTS = {{"skill", "Sort: skill"}, {"skillhi", "Sort: skill, high"}, {"name", "Sort: name"}}
+  PROF.SHOWS, PROF.SORTS = SHOWS, SORTS
+  -- the order a recipe list is drawn in, for a Sort key
+  function PROF.sortRows(list, by)
+    local function nm(x) return (x.n or ""):lower() end
+    table.sort(list, function(a, b)
+      if by ~= "name" then
+        local sa, sb = a.sk, b.sk
+        if (sa == nil) ~= (sb == nil) then return sb == nil end
+        if sa and sa ~= sb then
+          if by == "skillhi" then return sa > sb end
+          return sa < sb
+        end
+      end
+      if nm(a) ~= nm(b) then return nm(a) < nm(b) end
+      return tostring(a.key) < tostring(b.key)
+    end)
+    return list
+  end
   local SHOWCAP = 150
   function NS.makeProfessionsPage(K, P, W0, H0)
     local C = K.C
@@ -896,8 +1001,14 @@ do
       o.show = SHOWS[at][1]; o.list:Top(); o.draw()
     end)
     o.bShow = bShow
-    local bSort = K.button(right, "Sort: skill", 120, 22); bSort:SetPoint("TOPLEFT", 420, -98)
-    bSort:SetScript("OnClick", function() o.sort = (o.sort == "skill") and "name" or "skill"; o.draw() end)
+    local bSort = K.button(right, "Sort: skill", 140, 22); bSort:SetPoint("TOPLEFT", 420, -98)
+    bSort:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    bSort:SetScript("OnClick", function(_, btn)
+      local at = 1
+      for i, s in ipairs(SORTS) do if s[1] == o.sort then at = i end end
+      at = btn == "RightButton" and (at - 2) % #SORTS + 1 or at % #SORTS + 1
+      o.sort = SORTS[at][1]; o.list:Top(); o.draw()
+    end)
     o.bSort = bSort
     o.filters = {box, bShow, bSort}
 
@@ -1031,12 +1142,36 @@ do
         end
         if keepIt then table.insert(out, rw) end
       end
-      table.sort(out, function(a, b)
-        if o.sort == "skill" and (a.sk or 999) ~= (b.sk or 999) then return (a.sk or 999) < (b.sk or 999) end
-        if (a.n or "") ~= (b.n or "") then return (a.n or "") < (b.n or "") end
-        return a.key < b.key
-      end)
-      return out
+      return PROF.sortRows(out, o.sort)
+    end
+
+    -- (2.10.0) why a recipe list is empty, in words that say what to do: "Nothing matches" only when the search or
+    -- Show really hid recipes that are there
+    function o.emptyWhy(prof, tab)
+      local s = PROF.skill(prof)
+      local known, total = PROF.counts(prof)
+      if total == 0 then return prof .. " has no recipes to craft." end
+      local q, sh = o.q, o.show
+      o.q, o.show = "", "all"
+      local everything = #o.find(prof, tab or {})
+      o.q, o.show = q, sh
+      if everything == 0 then
+        if tab and tab.key == "fav" then return "No favorites yet. Click a recipe's star (or right-click it) to keep it here." end
+        return "No recipes here."
+      end
+      if (o.q or "") == "" then
+        if o.show == "known" and known == 0 then
+          if not s then return "You don't have " .. prof .. " on this character, so you know none of its recipes." end
+          return "No " .. prof .. " recipes read yet. Open your " .. prof .. " window once and Leon's Academy reads every recipe you know."
+        end
+        if o.show == "learn" then
+          if not s then return "Can learn now goes by your " .. prof .. " skill, and you don't have " .. prof .. " on this character." end
+          return "Nothing here to learn at your skill (" .. s.r .. "). Set Show to not known to see what's ahead."
+        end
+        if o.show == "unknown" then return "You know every recipe here." end
+        if o.show == "known" then return "You know none of these yet. Set Show to all to see them." end
+      end
+      return "Nothing matches. Clear the search or set Show to all."
     end
 
     -- one recipe row
@@ -1174,7 +1309,7 @@ do
       for k, b in pairs(o.tabB) do b:SetOn(k == o.tab) end
       for _, f in ipairs(o.filters) do f:Show() end
       for _, sh in ipairs(SHOWS) do if sh[1] == o.show then bShow:SetLabel(sh[2]) end end
-      bSort:SetLabel(o.sort == "skill" and "Sort: skill" or "Sort: name")
+      for _, so in ipairs(SORTS) do if so[1] == o.sort then bSort:SetLabel(so[2]) end end
       sf:ClearAllPoints(); sf:SetPoint("TOPLEFT", 12, -LT)
       local tab
       for _, t in ipairs(PROF.tabs) do if t.key == o.tab then tab = t end end
@@ -1201,8 +1336,7 @@ do
       end
       if #list == 0 then
         i = i + 1
-        local why = (o.tab == "fav" and o.q == "" and o.show == "all") and "No favorites yet. Click a recipe's star (or right-click it) to keep it here."
-          or (total == 0 and (prof .. " has no recipes to craft.")) or "Nothing matches. Clear the search or set Show to all."
+        local why = o.emptyWhy(prof, tab)
         o.noteRow(i, GREY2 .. why .. "|r", yy)
         yy = yy + 33
       end
@@ -1770,7 +1904,7 @@ do
       if ga ~= gb then return ga < gb end
       if a.pf and b.pf then
         local ka, kb = a.pf, b.pf
-        if by == "margin" then ka, kb = a.margin or math.huge, b.margin or math.huge end
+        if by == "margin" then ka, kb = a.margin or -math.huge, b.margin or -math.huge end
         if ka ~= kb then return ka > kb end
       end
       if (a.rw.n or "") ~= (b.rw.n or "") then return (a.rw.n or "") < (b.rw.n or "") end
@@ -1812,7 +1946,7 @@ do
     if n.n == 0 then
       i = i + 1
       local why = (p.kind == "gather" and (prof .. " makes nothing to sell here. All recipes lists what it brings in."))
-        or ((o.q ~= "" or o.show ~= "all") and "Nothing matches. Clear the search or set Show to all.")
+        or ((o.q ~= "" or o.show ~= "all") and o.emptyWhy(prof, {filter = function(rw) return rw.i ~= nil end}))
         or (prof .. " has no recipes that make an item.")
       o.noteRow(i, GREY2 .. why .. "|r", yy)
       o.used = i
@@ -2125,7 +2259,7 @@ do
       yy = yy + 33
     elseif #list == 0 then
       i = i + 1
-      o.noteRow(i, GREY2 .. ((o.q ~= "" or o.show ~= "all") and "Nothing matches. Clear the search or set Show to all."
+      o.noteRow(i, GREY2 .. ((o.q ~= "" or o.show ~= "all") and o.emptyWhy(prof, {filter = function(rw) return rw.r and rw.r.l and rw.r.l[1] == "trainer" end})
         or (prof .. " has no recipes from a trainer in the data: you learn it at the trainer and level it by " .. (p.kind == "gather" and "gathering." or "doing it."))) .. "|r", yy, 34)
       yy = yy + 37
     end
@@ -2392,6 +2526,7 @@ do
     table.sort(out, function(a, b)
       local sa, sb = SLOTAT[a.s] or 99, SLOTAT[b.s] or 99
       if sa ~= sb then return sa < sb end
+      if a.s ~= b.s then return tostring(a.s) < tostring(b.s) end -- (2.10.0) two slots the order doesn't name stay apart
       if (a.sk or 0) ~= (b.sk or 0) then return (a.sk or 0) < (b.sk or 0) end
       return a.n < b.n
     end)
@@ -2706,16 +2841,23 @@ do
     local q = (o.q or ""):lower()
     local sk = PROF.skill(prof)
     local shown, group = 0, nil
-    for _, e in ipairs(list) do
+    -- (2.10.0) which rows the slot, Hide known and the search keep; a slot's header counts only those
+    local keepRow, inSlot = {}, {}
+    for k, e in ipairs(list) do
       local ok = (not c.slot or e.s == c.slot) and not (c.hideKnown and e.known)
       if ok and q ~= "" then
         ok = e.n:lower():find(q, 1, true) or (e.full and e.full:lower():find(q, 1, true)) or e.s:lower():find(q, 1, true)
       end
+      keepRow[k] = ok and true or false
+      if ok then inSlot[e.s] = (inSlot[e.s] or 0) + 1 end
+    end
+    MF.lastCounts = inSlot
+    for k, e in ipairs(list) do
+      local ok = keepRow[k]
       if ok and shown < 200 then
         if e.s ~= group then
           group = e.s
-          local cnt = 0
-          for _, x in ipairs(list) do if x.s == group then cnt = cnt + 1 end end
+          local cnt = inSlot[group] or 0
           i = i + 1
           header(o, i, group .. GREY2 .. "   " .. cnt .. " recipe" .. (cnt == 1 and "" or "s") .. "|r", nil, yy)
           yy = yy + 28
