@@ -154,6 +154,11 @@ NS.GUIDE = {
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot."},
   }},
+  {"Theme art", "A test page for 3.0: each theme with a loading screen from the game behind it. /lab art", {
+    {"Themes", "Step through all 15 themes with < and > or the mouse wheel, then five theme ideas for 3.0."},
+    {"Pictures", "Next picture, or the strip at the bottom, tries each loading screen that fits. Green dot: in this client."},
+    {"Fill or Whole", "Fill crops the picture to the page; Whole shows all of it."},
+  }},
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},
     {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C."},

@@ -1417,7 +1417,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
+check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data,Theme art", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -2621,6 +2621,68 @@ return top .. "|" .. best .. "|" .. shown .. "|" .. offTop .. "|" .. stars .. "|
 top, best, shown, offTop, stars, errs = res.split("|", 5)
 check("2.9.97 Gear Hunter page: top 10, best run, rows by dungeon; Hunt, + more and Goal picks all draw (%s rows)" % shown,
       top == "10" and best != "" and int(shown) > 10 and int(offTop) < 10 and errs == "", res)
+
+# 2.14.0 Theme art: every theme (15 and the five 3.0 ideas) with the game's loading screens behind a Soft Slate header
+L, ns = boot()
+r = L.execute("""local NS = ...
+local A = NS.themeArt
+local errs, noPics, badKey, names = {}, {}, {}, {}
+local ids, dupIds = {}, 0
+for k, s in pairs(A.screens) do if ids[s[1]] then dupIds = dupIds + 1 end; ids[s[1]] = k end
+for key, list in pairs(A.pick) do for _, k in ipairs(list) do if not (k:find("^ej:") or A.screens[k]) then table.insert(badKey, key .. ":" .. k) end end end
+local themes = A.themes()
+for _, t in ipairs(themes) do
+  table.insert(names, t.name)
+  if #A.pictures(t.key) == 0 then table.insert(noPics, t.key) end
+  if #A.pictures(t.key) > 5 then table.insert(badKey, t.key .. " has more than 5 pictures") end
+end
+SlashCmdList.BULWARK("art")
+local P = NS.ui.page("themeart")
+local o = P.o
+local tab = NS.DB().cfg.tab
+local start = o.list[o.at].key
+-- every theme draws, with every picture, in Fill and Whole
+for i = 1, #o.list do
+  local n = #A.pictures(o.list[o.at].key)
+  for j = 1, n do
+    local ok, e = pcall(o.bPic.scripts.OnClick, o.bPic); if not ok then table.insert(errs, o.list[o.at].key .. " pic: " .. tostring(e)) end
+    ok, e = pcall(o.bFit.scripts.OnClick, o.bFit); if not ok then table.insert(errs, o.list[o.at].key .. " fit: " .. tostring(e)) end
+  end
+  local ok, e = pcall(o.bNext.scripts.OnClick, o.bNext); if not ok then table.insert(errs, "next: " .. tostring(e)) end
+end
+local back = o.list[o.at].key
+o.bPrev.scripts.OnClick(o.bPrev)
+local prev = o.list[o.at].key
+P.scripts.OnMouseWheel(P, -1)
+local wheel = o.list[o.at].key
+-- a picture the game says it doesn't have: the plain backdrop, said in words
+GetFileIDFromPath = function(p) return nil end
+for i, t in ipairs(o.list) do if t.key == "naxxramas" then o.at = i end end
+o.pic = 1; o.draw()
+local missing, missingText = o.status, rawget(o.picT, "text") or ""
+local artHidden = o.art.shown == false
+GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
+o.draw()
+local found, foundText = o.status, rawget(o.picT, "text") or ""
+GetFileIDFromPath = nil
+-- an idea is marked as one; your own theme doesn't change
+for i, t in ipairs(o.list) do if t.key == "darkmoon" then o.at = i end end
+o.draw()
+local ideaText = rawget(o.eyebrow, "text") or ""
+local rep = A.report()
+return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, table.concat(errs, "; "), tab,
+  start .. ">" .. back .. ">" .. prev .. ">" .. wheel, missing, missingText, artHidden and 1 or 0, found, foundText, ideaText,
+  NS.DB().cfg.theme or "paladin", #rep, #o.chips
+""", ns)
+names = r[0].split(",")
+check("2.14.0 theme art: the 15 themes in order, then the five 3.0 ideas", len(names) == 20 and names[0] == "Paladin" and names[14] == "Undermine" and names[15:] == ["Ahn'Qiraj", "Zul'Gurub", "Emerald Dream", "Winterspring", "Darkmoon Faire"], r[0])
+check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no file listed twice", r[1] == "" and r[2] == "" and r[3] == 0, str(r[1:4]))
+check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
+check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>darkmoon>paladin", r[6])
+check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
+check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
+check("2.14.0 theme art: an idea says it isn't a theme yet; your theme is left alone", "IDEA" in r[12] and r[13] == "paladin", str(r[12:14]))
+check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
