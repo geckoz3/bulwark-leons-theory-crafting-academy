@@ -65,6 +65,8 @@ Pull request descriptions and changelog entries are written for the player: what
 tests and open questions, in plain words. File and function names only in a bug fix's details. Each feature change
 also updates its entry in the in-game feature guide (`NS.GUIDE` in `addon/Bulwark/Guide.lua`). The skill has the
 headings and the changelog rules; each separate request gets its own branch, version and pull request.
+Version numbers (the player's rule, from 2.10.0): MAJOR for something new, MINOR for new or updated features, PATCH for
+minor fixes and bugs; doc-only pull requests don't bump. Details under **Version numbers** in the `ship-addon` skill.
 
 ## Feedback loop
 

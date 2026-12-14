@@ -5142,6 +5142,166 @@ check("2.9.98 Calculator view: its controls show and the search hides", r["calcU
 check("2.9.98 Overview: a tile per profession, crate rewards, quests, the bonus and your camp", r["ov"].startswith("Alchemy,28,true|") and "a5|r / " in r["ov"] and "gathered / crafted" in r["ov"] and r["ov"].endswith("|true,true,true"), r["ov"])
 check("2.9.98 Merchant's Favor: other tabs hide its controls and bring the search back", r["away"] == "false,false,false,true", r["away"])
 
+# 2.10.0: Professions: known recipes (window events in a burst, a late-filling window, linked windows, Forever's own
+# profession ids, the spellbook), every Show and Sort, what an empty list says, Merchant's Favor slot counts
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local out = {}
+local S = PROF.store()
+local keep = {GTL = GetTradeSkillLine, GNTS = GetNumTradeSkills, GTSI = GetTradeSkillInfo, GTSIL = GetTradeSkillItemLink,
+  GCDSL = GetCraftDisplaySkillLine, T = C_TradeSkillUI, SB = C_SpellBook, After = C_Timer.After, PF = ProfessionsFrame,
+  GNSL = GetNumSkillLines, GSLI = GetSkillLineInfo}
+S.known, S.skills, S.fav = {}, {}, {}
+PROF.forget()
+_G.GetCraftDisplaySkillLine = nil
+_G.GetNumSkillLines = function() return 3 end
+local SL = {{"Professions", true}, {"Blacksmithing", false, false, 250, 0, 0, 300}, {"Mining", false, false, 234, 0, 0, 300}}
+_G.GetSkillLineInfo = function(i) return unpack(SL[i]) end
+PROF.readSkills()
+-- a burst: the skill list changes just before the window opens; the window is still read
+local timers = {}
+C_Timer.After = function(d, fn) table.insert(timers, {d, fn}) end
+_G.GetTradeSkillLine = function() return "Blacksmithing", 250, 300 end
+_G.GetNumTradeSkills = function() return 2 end
+local TS = {{"Armor", "header"}, {"Copper Bracers", "trivial"}}
+_G.GetTradeSkillInfo = function(i) return TS[i][1], TS[i][2] end
+_G.GetTradeSkillItemLink = function(i) return "|Hitem:2853|h" end
+local ev = PROF.ev:GetScript("OnEvent")
+ev(PROF.ev, "SKILL_LINES_CHANGED")
+ev(PROF.ev, "TRADE_SKILL_SHOW")
+ev(PROF.ev, "TRADE_SKILL_LIST_UPDATE")
+local n1 = #timers
+local t = table.remove(timers, 1); t[2]()
+out.burst = n1 .. "," .. tostring(PROF.lastScan) .. "," .. tostring(S.known.Blacksmithing and S.known.Blacksmithing.i2853 ~= nil)
+-- a window that lists nothing yet is read again while it's open, and only three more times
+S.known = {}
+local open, fill = true, 0
+_G.ProfessionsFrame = {IsShown = function() return open end}
+_G.GetNumTradeSkills = function() return fill end
+ev(PROF.ev, "TRADE_SKILL_SHOW")
+local delays = {}
+for k = 1, 2 do local x = table.remove(timers, 1); if x then table.insert(delays, x[1]); x[2]() end end
+fill = 2
+local x = table.remove(timers, 1); if x then table.insert(delays, x[1]); x[2]() end
+out.retry = table.concat(delays, ",") .. "," .. tostring(PROF.lastScan) .. "," .. #timers
+fill = 0
+ev(PROF.ev, "TRADE_SKILL_SHOW")
+local runs = 0
+while #timers > 0 and runs < 10 do runs = runs + 1; table.remove(timers, 1)[2]() end
+out.retryStop = runs
+open = false
+C_Timer.After = keep.After
+-- a recipe list someone linked: nothing is kept
+S.known = {}
+_G.C_TradeSkillUI = {IsTradeSkillLinked = function() return true end}
+_G.GetNumTradeSkills = function() return 2 end
+out.linked = PROF.scan() .. "," .. tostring(PROF.lastScanWhy) .. "," .. tostring(S.known.Blacksmithing)
+-- Forever's window: the modern calls, its own profession id, a base skill of 0 leaves the skill list's
+_G.GetTradeSkillLine, _G.GetNumTradeSkills, _G.GetTradeSkillInfo = nil, nil, nil
+local RI = {[9001] = {name = "Copper Bracers", learned = true, relativeDifficulty = 3}, [9002] = {name = "Frost Tiger Blade", learned = false},
+  [9003] = {name = "Shining Silver Breastplate", learned = true, relativeDifficulty = 1}}
+_G.C_TradeSkillUI = {
+  GetBaseProfessionInfo = function() return {professionName = "Blacksmithing", professionID = 8167, profession = 1, skillLevel = 0, maxSkillLevel = 0} end,
+  GetAllRecipeIDs = function() return {9001, 9002, 9003} end,
+  GetRecipeInfo = function(id) return RI[id] end,
+  GetRecipeSchematic = function(id) return {outputItemID = ({[9001] = 2853, [9003] = 2870})[id], quantityMin = 1, reagentSlotSchematics = {{quantityRequired = 2, reagents = {{itemID = 2840}}}}} end,
+}
+out.modern = PROF.scan() .. "," .. tostring(S.skills.Blacksmithing.r) .. "," .. tostring(S.known.Blacksmithing.i2870 and S.known.Blacksmithing.i2870.d)
+_G.C_TradeSkillUI.GetBaseProfessionInfo = function() return {professionName = "Classic Blacksmithing", professionID = 8167} end
+S.known = {}
+out.classicName = tostring(PROF.scan())
+_G.C_TradeSkillUI.GetBaseProfessionInfo = function() return {professionName = "Underwater Basket Weaving", professionID = 8999} end
+out.miss = PROF.scan() .. "," .. tostring(PROF.lastMiss)
+_G.C_TradeSkillUI = keep.T
+-- the spellbook: a recipe with a craft spell counts as known before any window, only for a profession you have
+S.known = {}
+local spells = {[3497] = true, [2675] = true}
+_G.C_SpellBook = {IsSpellKnown = function(sp) return spells[sp] == true end}
+PROF.forget()
+local k, total, _, inf = PROF.counts("Blacksmithing")
+local frost
+for _, rw in ipairs(PROF.recipes("Blacksmithing")) do if rw.n == "Frost Tiger Blade" then frost = rw end end
+out.spell = k .. "," .. total .. "," .. inf .. "," .. tostring(frost and PROF.status("Blacksmithing", frost))
+local ka = PROF.counts("Alchemy")
+out.spellNotMine = ka
+-- the page: Show and Sort on All recipes
+SlashCmdList.BULWARK("professions")
+local o = NS.profPage
+o.q = ""; o.tab = "all"; o.show = "all"; o.sort = "skill"
+o.select("Blacksmithing")
+local all = #o.found
+local function shown(show) o.show = show; o.draw(); return o.found end
+local kn, un, ln = shown("known"), shown("unknown"), shown("learn")
+local okKnown, okUn, okLearn = true, true, true
+for _, rw in ipairs(kn) do if not rw.k then okKnown = false end end
+for _, rw in ipairs(un) do if rw.k then okUn = false end end
+for _, rw in ipairs(ln) do if rw.k or not rw.sk or rw.sk > 250 then okLearn = false end end
+out.show = all .. "," .. #kn .. "," .. #un .. "," .. tostring(#kn + #un == all) .. "," .. tostring(okKnown) .. "," .. tostring(okUn) .. "," .. tostring(okLearn) .. "," .. tostring(#ln > 0)
+out.knownTitle = tostring(rawget(o.sub, "text"))
+o.show = "all"
+local function inOrder(list, by)
+  for k2 = 2, #list do
+    local a, b = list[k2 - 1], list[k2]
+    if by == "name" then if (a.n or ""):lower() > (b.n or ""):lower() then return false end
+    else
+      if a.sk == nil and b.sk ~= nil then return false end
+      if a.sk and b.sk and ((by == "skill" and a.sk > b.sk) or (by == "skillhi" and a.sk < b.sk)) then return false end
+    end
+  end
+  return true
+end
+local labels, orders = {}, {}
+for k2 = 1, 3 do
+  o.bSort.scripts.OnClick(o.bSort, "LeftButton")
+  table.insert(labels, o.sort .. "=" .. tostring(rawget(o.bSort.t, "text") or (o.bSort.GetLabel and o.bSort:GetLabel())))
+  table.insert(orders, tostring(inOrder(o.found, o.sort)))
+end
+o.bSort.scripts.OnClick(o.bSort, "RightButton")
+out.sort = table.concat(labels, ";") .. "|" .. table.concat(orders, ",") .. "|" .. o.sort
+out.hiFirst = tostring(o.found and #o.found > 0)
+o.sort = "skillhi"; o.draw(); out.top = tostring(o.found[1].sk)
+o.sort = "skill"; o.draw(); out.bottom = tostring(o.found[1].sk)
+-- what an empty list says
+local function note() for _, rr in ipairs(o.rows) do if rr:IsShown() and not rawget(rr, "rec") then return tostring(rawget(rr.name, "text")) end end return "" end
+_G.C_SpellBook = {IsSpellKnown = function() return false end}; PROF.forget(); S.known = {}
+o.show = "known"; o.draw(); out.emptyKnown = #o.found .. "|" .. note()
+o.select("Alchemy"); out.notMine = #o.found .. "|" .. note()
+o.show = "learn"; o.draw(); out.notMineLearn = note()
+o.select("Blacksmithing"); o.show = "unknown"; o.search("zzzz"); out.noMatch = #o.found .. "|" .. note()
+o.search(""); o.show = "all"; o.draw()
+out.full = #o.found
+-- Profit sorted by margin keeps rows without a margin last
+local rows = PROF.profitTab.rows(o, "Blacksmithing", "margin")
+local seenNil, okM = {}, true
+for _, e in ipairs(rows) do if e.pf then local g = e.est and 2 or 1; if e.margin == nil then seenNil[g] = true elseif seenNil[g] then okM = false end end end
+out.margin = tostring(okM)
+C_SpellBook = keep.SB
+ProfessionsFrame = keep.PF
+GetTradeSkillLine, GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillItemLink = keep.GTL, keep.GNTS, keep.GTSI, keep.GTSIL
+GetCraftDisplaySkillLine, GetNumSkillLines, GetSkillLineInfo = keep.GCDSL, keep.GNSL, keep.GSLI
+PROF.forget()
+o.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.10.0 Professions: a skill-list change just before the window opens no longer skips reading it", r["burst"] == "1,1,true", r["burst"])
+check("2.10.0 Professions: a window that lists nothing yet is read again after 0.5 and 1.5 seconds", r["retry"].startswith("0.2,0.5,1.5,1,") , r["retry"])
+check("2.10.0 Professions: an empty window is read at most three more times", r["retryStop"] == 4, r["retryStop"])
+check("2.10.0 Professions: a linked recipe list is never kept as yours", r["linked"] == "0,someone else's window,nil", r["linked"])
+check("2.10.0 Professions: Forever's window (its own profession id) is read; a base skill of 0 leaves the skill list's", r["modern"] == "2,250,medium", r["modern"])
+check("2.10.0 Professions: a window named with Classic in front still matches", r["classicName"] == "2", r["classicName"])
+check("2.10.0 Professions: a window that matches no profession reads nothing and is reported", r["miss"] == "0,Underwater Basket Weaving", r["miss"])
+check("2.10.0 Professions: recipes in your spellbook count as known without the window, only for a profession you have", r["spell"] == "2,240,2,known" and r["spellNotMine"] == 0, str((r["spell"], r["spellNotMine"])))
+check("2.10.0 Professions: Show known, not known and can learn now split the list right", r["show"].endswith(",true,true,true,true,true") and r["show"].split(",")[1] == "2", r["show"])
+check("2.10.0 Professions: the title counts what you know", "2 of 240 recipes known" in r["knownTitle"], r["knownTitle"])
+check("2.10.0 Professions: Sort cycles skill, skill high, name, each in order; right-click goes back", r["sort"].split("|")[1] == "true,true,true" and r["sort"].split("|")[0].startswith("skillhi=Sort: skill, high;name=Sort: name;skill=Sort: skill") and r["sort"].endswith("|name"), r["sort"])
+check("2.10.0 Professions: skill high puts the top recipes first, skill the first ones", int(r["top"]) >= 290 and r["bottom"] == "1", str((r["top"], r["bottom"])))
+check("2.10.0 Professions: Show known with nothing read says to open the window", r["emptyKnown"].startswith("0|") and "Open your Blacksmithing window" in r["emptyKnown"], r["emptyKnown"])
+check("2.10.0 Professions: a profession you don't have says so", r["notMine"].startswith("0|") and "don't have Alchemy" in r["notMine"] and "don't have Alchemy" in r["notMineLearn"], str((r["notMine"], r["notMineLearn"])))
+check("2.10.0 Professions: Nothing matches only when the search hid recipes", r["noMatch"].startswith("0|") and "Nothing matches" in r["noMatch"] and r["full"] == 240, str((r["noMatch"], r["full"])))
+check("2.10.0 Profit: sorted by margin, rows without a margin come last", r["margin"] == "true", r["margin"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
