@@ -266,13 +266,12 @@ def news():
     return {"version": ver, "title": head.strip(), "items": [clean(i) for i in items]}
 lines.append("Bulwark_Data.news = " + lua_val(news()))
 lines.append("Bulwark_Data.preset = {" + ",".join(f"{s}={lua_str(byname[n])}" for s, n in zip(SLOTS, PRESET)) + "}")
-# last bosses that mark a dungeon (or wing) cleared, by name as the game reports them
+# last bosses of a dungeon (or wing), by name as the game reports them: they sort last on the Dungeons page
 FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living", "Darkmaster Gandling": "Scholomance",
          "General Drakkisath": "Upper Blackrock Spire", "Overlord Wyrmthalak": "Lower Blackrock Spire",
          "Emperor Dagran Thaurissan": "Blackrock Depths", "King Gordok": "Dire Maul North", "Alzzin the Wildshaper": "Dire Maul East",
          "Prince Tortheldrin": "Dire Maul West", "Immol'thar": "Dire Maul West", "Princess Theradras": "Maraudon",
          "Withermaw": "Blackmaw Hold", "Edwin VanCleef": "The Deadmines", "Tidemistress Ca'zass": "Alcaz Island Prison", "Venomridge": "The Shaper's Terrace"}
-lines.append("Bulwark_Data.final = " + lua_val(FINAL))
 # Dungeons page: every dungeon and raid with the loot its bosses drop, from each item's drop sources (all of them,
 # not only the first). {n = name, raid = 1, b = {{n = boss, k = kills in the loot data, i = {{id, drop %}, ...}}}};
 # drop % is -1 when the loot data has none; a random-suffix item is listed once, by id, with its base name third.

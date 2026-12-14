@@ -59,7 +59,21 @@ local function context()
   for _, key in pairs(DB.plan or {}) do plan[key] = true end
   for key in pairs(DB.owned or {}) do have[key] = true end
   for _, key in pairs(NS.equippedKeys and NS.equippedKeys() or {}) do have[key] = true end
-  return {goal = goal, gname = gname, bis = bis, plan = plan, have = have, stars = DB.stars or {}}
+  -- (2.13.0) and what the game says you carry right now: bags, worn and the bank (the game keeps the bank's count once
+  -- it knows it), so an item counts as yours even before the addon has seen it in a bag or the open bank
+  local counted = {}
+  local f = (C_Item and C_Item.GetItemCount) or GetItemCount
+  local function owns(id)
+    local c = counted[id]
+    if c == nil then
+      local ok, n = false, nil
+      if f then ok, n = pcall(f, id, true) end
+      c = ok and type(n) == "number" and n > 0 or false
+      counted[id] = c
+    end
+    return c
+  end
+  return {goal = goal, gname = gname, bis = bis, plan = plan, have = have, owns = owns, stars = DB.stars or {}}
 end
 
 -- one dropped item, by id: its record, its best key for your goal (the suffix that ranks highest), and its marks
@@ -76,6 +90,7 @@ function NS.dungeonItem(id, cx)
     if cx.have[key] then out.have = true end
     if cx.stars[key] then out.star = true; best = best or key end
   end
+  if not out.have and cx.owns and cx.owns(id) then out.have = true end
   out.key = best or keys[1]
   out.it = NS.I[out.key]
   out.rank = rank
@@ -147,7 +162,8 @@ local function reason(x, cx, w, DB)
   if x.use and x.rank and H.rankScore(x.rank) > score then score, why = H.rankScore(x.rank), "#" .. x.rank .. " " .. cx.gname end
   return score, why
 end
--- every item worth farming, by dungeon: {{n, inst, d, items = {...}, ev, exp, need, high, cleared}, ...}, best first.
+-- every item worth farming, by dungeon: {{n, inst, d, items = {...}, ev, exp, need, high}, ...}, best first. Items you
+-- have (worn, in your bags or bank, or collected before) are left out, so each count is only what you still need.
 -- picks = false leaves out the goal's picks (your plan, hunted and other specs only)
 function H.groups(picks)
   local DB = NS.DB()
@@ -199,7 +215,6 @@ function H.groups(picks)
       end
     end
   end
-  local lr = NS.lastReset and NS.lastReset() or 0
   for _, g in pairs(groups) do
     for _, e in ipairs(g.items) do
       local c = e.chance and math.max(e.chance, 0.05) / 100 or nil
@@ -213,24 +228,22 @@ function H.groups(picks)
       if (a.chance or -1) ~= (b.chance or -1) then return (a.chance or -1) > (b.chance or -1) end
       return a.it.n < b.it.n
     end)
-    g.cleared = g.inst and ((DB.cleared or {})[g.n] or 0) >= lr
     -- the old farm list's fields: each item's priority key (h, l, d)
     for _, e in ipairs(g.items) do e.p = e.score >= 2.5 and "h" or (e.score >= 1 and "l" or "d") end
     if #g.items > 0 then table.insert(list, g) end
   end
   table.sort(list, function(a, b)
     if a.inst ~= b.inst then return a.inst end
-    if a.cleared ~= b.cleared then return not a.cleared end
     if a.ev ~= b.ev then return a.ev > b.ev end
     return a.n < b.n
   end)
   return list, cx
 end
--- the top items to farm across every dungeon you haven't cleared today: highest score, then best drop chance
+-- the top items to farm across every dungeon: highest score, then best drop chance
 function H.top(list, n)
   local all, seen = {}, {}
   for _, g in ipairs(list) do
-    if g.inst and not g.cleared then
+    if g.inst then
       for _, e in ipairs(g.items) do
         local s = seen[e.it.id]
         if not s then seen[e.it.id] = #all + 1; table.insert(all, e)
@@ -247,14 +260,14 @@ function H.top(list, n)
   for i = 1, math.min(n or 10, #all) do out[i] = all[i] end
   return out
 end
--- the launcher's Best run and /lab cleared go by the same list
+-- the launcher's Best run goes by the same list
 NS.farmGroups = function() return (H.groups(NS.DB().cfg.huntPicks ~= false)) end
 
 function NS.makeHunterPage(K, P, W0, H0)
   local C, text, card, label, button, tex, border = K.C, K.text, K.card, K.label, K.button, K.tex, K.border
   local PINK = K.PINK
   local open = {}
-  -- the best run: its name, what it holds for you, Mark cleared and its top items
+  -- the best run: its name, what it holds for you and its top items
   local hero = card(P, W0, 96, C.card2)
   hero:SetPoint("TOPLEFT")
   local glow = tex(hero, "ARTWORK", C.gold, 0.9)
@@ -265,12 +278,10 @@ function NS.makeHunterPage(K, P, W0, H0)
   heroN:SetPoint("TOPLEFT", 18, -28)
   local heroI = text(hero, 12, C.text)
   heroI:SetPoint("TOPLEFT", 18, -66)
-  local heroB = button(hero, "Mark cleared", 116, 26, true)
-  heroB:SetPoint("RIGHT", -18, 0)
   local heroIcons = {}
   for i = 1, 6 do
     local ic = K.itemIcon(hero, 34)
-    ic:SetPoint("RIGHT", heroB, "LEFT", -16 - (i - 1) * 38, 0)
+    ic:SetPoint("RIGHT", hero, "RIGHT", -18 - (i - 1) * 38, 0)
     ic:EnableMouse(true)
     ic:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
     ic:SetScript("OnLeave", K.hideTip)
@@ -315,8 +326,7 @@ function NS.makeHunterPage(K, P, W0, H0)
     border(r, C.line, 0.2)
     r.n = text(r, 14, C.text); r.n:SetPoint("LEFT", 12, 0)
     r.info = text(r, 11, C.mute); r.info:SetPoint("LEFT", r.n, "RIGHT", 12, 0)
-    r.clr = button(r, "Mark cleared", 92, 20); r.clr.t:SetFont(K.FONT, 10, ""); r.clr:SetPoint("RIGHT", -8, 0)
-    r.go = button(r, "Dungeon", 64, 20); r.go.t:SetFont(K.FONT, 10, ""); r.go:SetPoint("RIGHT", r.clr, "LEFT", -6, 0)
+    r.go = button(r, "Dungeon", 64, 20); r.go.t:SetFont(K.FONT, 10, ""); r.go:SetPoint("RIGHT", -8, 0)
     r.go:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Open on the Dungeons page"); GameTooltip:AddLine("Every boss, its loot and drop chances.", 1, 1, 1, true); GameTooltip:Show() end)
     r.go:SetScript("OnLeave", K.hideTip)
     gPool[i] = r
@@ -365,21 +375,18 @@ function NS.makeHunterPage(K, P, W0, H0)
     P.groups = groups
     heroL:SetText(string.upper(NS.sim and NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
     local best
-    for _, g in ipairs(groups) do if g.inst and not g.cleared and g.need > 0 then best = g break end end
+    for _, g in ipairs(groups) do if g.inst and g.need > 0 then best = g break end end
     P.best = best
     if best then
       heroN:SetText(best.n)
       heroI:SetText(string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
-      heroB:Show()
-      heroB:SetScript("OnClick", function() DB.cleared[best.n] = NS.now(); NS.refreshAll() end)
       for i = 1, 6 do
         local e = best.items[i]
         if e then heroIcons[i]:Show(); heroIcons[i]:SetItem(K.iconOf(e.it.id), e.it.q); heroIcons[i].id = e.it.id else heroIcons[i]:Hide() end
       end
     else
       heroN:SetText("Nothing left to hunt")
-      heroI:SetText("You have everything your plan and goal want from dungeons, or every dungeon is cleared for today.")
-      heroB:Hide()
+      heroI:SetText("You have everything your plan and goal want from dungeons.")
       for i = 1, 6 do heroIcons[i]:Hide() end
     end
 
@@ -412,7 +419,7 @@ function NS.makeHunterPage(K, P, W0, H0)
       end)
       y = y + 24
     end
-    -- the top 10 across every dungeon you can still run today
+    -- the top 10 across every dungeon
     local top = H.top(groups, 10)
     P.top = top
     if #top > 0 then
@@ -425,19 +432,15 @@ function NS.makeHunterPage(K, P, W0, H0)
       ng = ng + 1
       local h = gHead(ng)
       h:ClearAllPoints(); h:SetPoint("TOPLEFT", 0, -y)
-      h.n:SetText((g.cleared and GREY or (g == best and GOLD or "|cffffffff")) .. g.n .. "|r")
+      h.n:SetText((g == best and GOLD or "|cffffffff") .. g.n .. "|r")
       local bits = {string.format("%d to get", g.need)}
       if g.high > 0 then table.insert(bits, GREEN .. g.high .. " high|r") end
       if g.inst and g.exp > 0 then table.insert(bits, "~" .. NS.f1(g.exp) .. " wanted drops a clear") end
       h.info:SetText(table.concat(bits, GREY .. "  ·  |r"))
-      h.clr:SetShown(g.inst)
-      h.clr:SetLabel(g.cleared and "Cleared today" or "Mark cleared")
-      h.clr:SetOn(g.cleared)
-      h.clr:SetScript("OnClick", function() if g.cleared then DB.cleared[g.n] = nil else DB.cleared[g.n] = NS.now() end; NS.refreshAll() end)
       h.go:SetShown(g.d ~= nil)
       h.go:SetScript("OnClick", function() if NS.ui then NS.ui.open("dungeons"); local pd = NS.ui.page("dungeons"); if pd and pd.select then pd.select(g.n) end end end)
       y = y + 32
-      if not g.cleared or open[g.n] then
+      do
         local cap = open[g.n] and #g.items or math.min(5, #g.items)
         for i = 1, cap do
           local e = g.items[i]

@@ -878,6 +878,28 @@ add("hunter", "Gear Hunter: what to farm, by priority, and the page draws", func
   return "pass", string.format("%d items in %d places; top: %s", n, #list, top[1] and (top[1].it.n .. " (" .. top[1].why .. ")") or "nothing to hunt")
 end)
 
+-- (2.13.0) Mark cleared is gone: nothing you carry, wear or keep in the bank is hunted
+add("hunter-owned", "Gear Hunter: nothing you wear or carry (bags or bank) is on the list, and no Mark cleared", function()
+  local H = need(NS.hunt, "no Gear Hunter ranking in this build")
+  local cx = need(NS.dungeonContext, "no dungeon context in this build")()
+  need(cx.owns, "Gear Hunter doesn't read the game's item counts in this build")
+  local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+  need(count, "no GetItemCount on this client")
+  local ok, list = pcall(H.groups, NS.DB().cfg.huntPicks ~= false)
+  if not ok then return "fail", tostring(list) end
+  local n = 0
+  for _, g in ipairs(list) do
+    if g.cleared ~= nil then return "fail", g.n .. " still has a cleared mark" end
+    for _, e in ipairs(g.items) do
+      n = n + 1
+      local okC, c = pcall(count, e.it.id, true)
+      if okC and type(c) == "number" and c > 0 then return "fail", e.it.n .. " is hunted but you have " .. c end
+    end
+  end
+  if NS.DB().cleared ~= nil then return "fail", "the old daily clears are still saved" end
+  return "pass", string.format("%d items to hunt, none of them in your bags, bank or gear", n)
+end)
+
 add("dungeons", "Dungeons: every dungeon has levels and a zone, and the list and a dungeon draw", function()
   local DL = need(NS.dlist, "no dungeon list in this build")
   need(NS.ui and NS.ui.has and NS.ui.has("dungeons"), "no Dungeons page")

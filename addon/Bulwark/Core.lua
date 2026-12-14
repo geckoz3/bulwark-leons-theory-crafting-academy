@@ -84,7 +84,8 @@ local function initDB()
   DB.stars = DB.stars or {}
   DB.pri = DB.pri or {}
   DB.owned = DB.owned or {}
-  DB.cleared = DB.cleared or {}
+  -- (2.13.0) Mark cleared is gone: Gear Hunter follows what you own instead, so the old daily clears go too
+  DB.cleared = nil
   DB.weights = DB.weights or {}
   DB.cfg = DB.cfg or {}
   if not DB.cfg.ui2 then DB.cfg.ui2 = 1; DB.cfg.panel = false; DB.cfg.firstOpen = true end
@@ -451,46 +452,6 @@ local function hookTooltips()
       end
     end
   end
-end
-
--- ---------------------------------------------------------------- farm list and best run
-local function lastReset()
-  if GetQuestResetTime then
-    local left = GetQuestResetTime()
-    if left and left > 0 then return now() + left - 86400 end
-  end
-  local t = now()
-  return t - ((t - 15 * 3600) % 86400)
-end
-
-local NONDUNGEON = {["World drops"] = true, Quests = true, Crafting = true, Vendors = true, Reputation = true, PvP = true}
-local function farmGroups()
-  local w, groups = wanted(), {}
-  for key, p in pairs(w) do
-    local it = I[key]
-    local g = groups[it.g]
-    if not g then g = {n = it.g, inst = not NONDUNGEON[it.g], items = {}, ev = 0, exp = 0, high = 0, need = 0}; groups[it.g] = g end
-    table.insert(g.items, {key = key, it = it, p = p})
-    if not DB.owned[key] then
-      local chance = it.p and math.max(it.p, 0.05) / 100 or nil
-      g.ev = g.ev + PRI[p][2] * (chance or 0.15)
-      g.exp = g.exp + (chance or 0)
-      g.need = g.need + 1
-      if p == "h" then g.high = g.high + 1 end
-    end
-  end
-  local lr, list = lastReset(), {}
-  for _, g in pairs(groups) do
-    g.cleared = g.inst and (DB.cleared[g.n] or 0) >= lr
-    table.insert(list, g)
-  end
-  table.sort(list, function(a, b)
-    if a.inst ~= b.inst then return a.inst end
-    if a.cleared ~= b.cleared then return not a.cleared end
-    if a.ev ~= b.ev then return a.ev > b.ev end
-    return a.n < b.n
-  end)
-  return list
 end
 
 local function refreshFarm() if NS.ui then NS.ui.refresh() end end
@@ -1261,9 +1222,9 @@ function NS.enchantsFor(k, ik)
   end
   return out
 end
-NS.statDiff, NS.farmGroups, NS.equipPlan, NS.openBox = statDiff, farmGroups, equipPlan, openBox
--- (2.9.97) Gear Hunter (Dungeons.lua) builds its list from what you want and the daily reset
-NS.wanted, NS.lastReset = wanted, lastReset
+NS.statDiff, NS.equipPlan, NS.openBox = statDiff, equipPlan, openBox
+-- (2.9.97) Gear Hunter (Dungeons.lua) builds its list from what you want
+NS.wanted = wanted
 NS.findInBags = findInBags
 
 -- ---------------------------------------------------------------- sim mode (Character's Sim toggle)
@@ -1613,7 +1574,7 @@ NS.refreshPanel, NS.refreshAll, NS.issecret = refreshPanel, refreshAll, issecret
 local ev = CreateFrame("Frame")
 -- pcall: some clients don't have every event, and an unknown one is an error
 for _, e in ipairs({"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "UNIT_STATS",
-    "UNIT_MAXHEALTH", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "ENCOUNTER_END", "BOSS_KILL",
+    "UNIT_MAXHEALTH", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
     "UNIT_AURA", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE", "CHARACTER_POINTS_CHANGED",
     "EQUIPMENT_SETS_CHANGED", "EQUIPMENT_SWAP_FINISHED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED"}) do
   pcall(ev.RegisterEvent, ev, e)
@@ -1623,13 +1584,6 @@ local function soon()
   if pending then return end
   pending = true
   C_Timer.After(0.3, function() pending = false; refreshAll() end)
-end
-local function bossDown(name)
-  local wing = name and D.final[name]
-  if not wing then return end
-  DB.cleared[wing] = now()
-  say(string.format("%s marked cleared for today.", wing))
-  refreshFarm()
 end
 ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   if event == "ADDON_LOADED" and a1 == ADDON then
@@ -1669,10 +1623,6 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     end
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = false
-  elseif event == "ENCOUNTER_END" then
-    if a5 == 1 then bossDown(a2) end
-  elseif event == "BOSS_KILL" then
-    bossDown(a2)
   elseif event == "UNIT_INVENTORY_CHANGED" or event == "UNIT_STATS" or event == "UNIT_MAXHEALTH" or event == "UNIT_AURA" then
     if a1 == "player" then soon() end
   elseif event == "TRAIT_CONFIG_UPDATED" or event == "PLAYER_TALENT_UPDATE" or event == "CHARACTER_POINTS_CHANGED"
@@ -1751,16 +1701,6 @@ slash = function(msg)
     say("no set of yours called \"" .. arg .. "\". Make one on the Gear page (/lab gear).")
   elseif cmd == "equip" then
     equipPlan()
-  elseif cmd == "cleared" then
-    local zone = arg ~= "" and arg or (GetInstanceInfo and GetInstanceInfo()) or ""
-    for _, g in ipairs(farmGroups()) do
-      if g.inst and g.n:lower():find(zone:lower(), 1, true) then
-        if (DB.cleared[g.n] or 0) >= lastReset() then DB.cleared[g.n] = nil; say(g.n .. " unmarked.") else DB.cleared[g.n] = now(); say(g.n .. " marked cleared for today.") end
-        refreshFarm()
-        return
-      end
-    end
-    say("no dungeon in Gear Hunter matches \"" .. zone .. "\".")
   elseif cmd == "boss" and (arg == "62" or arg == "63") then
     DB.cfg.boss = tonumber(arg)
     say("Defense target set for level " .. arg .. " bosses (" .. (arg == "63" and "440" or "435") .. ").")
@@ -1795,7 +1735,6 @@ slash = function(msg)
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")
     say("/lab guide  the feature guide; /lab news  what's new")
     say("/lab gold  your gold; /lab history  dungeon runs; /lab tracker  show the dungeon tracker")
-    say("/lab cleared [dungeon]  toggle today's clear (default: where you are)")
     say("/lab boss 62 or 63, /lab precision 0-3, /lab tips")
     say("/blw and /bulwark still work.")
   end

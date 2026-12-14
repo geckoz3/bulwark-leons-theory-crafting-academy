@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.13.0 (2026-12-14)
+- **Gear Hunter** works out by itself what you already have: an item you wear, carry in your bags or keep in your bank
+  leaves the **Top 10**, every dungeon's list, its counts ("5 to get", wanted drops a clear) and the **Best run** pick.
+- **Mark cleared** is gone, from the **Best run** card and from each dungeon in **By dungeon**, along with
+  `/lab cleared` and the automatic clear when a last boss died. Every dungeon now stays in the list and the Top 10 all
+  day, ranked by what you still need from it. Your old daily clears are forgotten.
+
 ## 2.12.0 (2026-12-14)
 - **Dungeon tracker** looks and works more like a full tracker panel:
   - **Header** with the instance's picture behind its name (where the game's Encounter Journal has one) and four framed
