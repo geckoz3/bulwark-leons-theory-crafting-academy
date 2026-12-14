@@ -866,6 +866,27 @@ add("hunter", "Gear Hunter: what to farm, by priority, and the page draws", func
   return "pass", string.format("%d items in %d places; top: %s", n, #list, top[1] and (top[1].it.n .. " (" .. top[1].why .. ")") or "nothing to hunt")
 end)
 
+add("dungeons", "Dungeons: every dungeon has levels and a zone, and the list and a dungeon draw", function()
+  local DL = need(NS.dlist, "no dungeon list in this build")
+  need(NS.ui and NS.ui.has and NS.ui.has("dungeons"), "no Dungeons page")
+  local miss = {}
+  for _, d in ipairs(NS.D.dungeons or {}) do local i = DL.info(d.n); if not (i.lo and i.z) then table.insert(miss, d.n) end end
+  if #miss > 0 then return "fail", "no levels or zone: " .. table.concat(miss, ", ") end
+  local P = NS.ui.page("dungeons")
+  local st = P.state or {}
+  local mode, sel, boss = st.mode, st.sel, st.boss
+  local c = NS.DB().cfg
+  local c1, c2, c3 = c.dungeon, c.dgView, c.dgBoss
+  local list = DL.list("")
+  local ok, e = pcall(P.select, list[1].n)
+  st.mode, st.sel, st.boss = mode, sel, boss
+  c.dungeon, c.dgView, c.dgBoss = c1, c2, c3
+  if not ok then return "fail", "a dungeon: " .. tostring(e) end
+  local ok2, e2 = pcall(P.Refresh, P)
+  if not ok2 then return "fail", "the list: " .. tostring(e2) end
+  return "pass", string.format("%d dungeons and raids, first %s (%s)", #list, list[1].n, DL.levels(DL.info(list[1].n)))
+end)
+
 add("gold", "Gold: your gold is read and saved, and the page draws", function()
   local GT = need(NS.extras and NS.extras.gold, "no Gold in this build")
   need(NS.ui and NS.ui.has and NS.ui.has("gold"), "no Gold page")

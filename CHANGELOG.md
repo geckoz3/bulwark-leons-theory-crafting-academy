@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.9.99 (2026-12-14)
+- **Dungeons** is now a list first, then one dungeon at a time. What's worth farming moved to **Gear Hunter** in 2.9.97,
+  so this page is the reference.
+  - **The list**: every dungeon by level band (10-19 up to 50-60), raids last. Each row shows its **levels**, its
+    **zone** and entrance, **NEW** for WoW: Forever's own dungeons, how many items **Gear Hunter** would hunt there,
+    and a **Map** button.
+  - **Search** by a dungeon's name, its zone or a boss (try "Gandling" or "Feralas").
+  - **A dungeon**: click a row. Its bosses are numbered on the left with their level and **Elite**, **Rare** or **Boss**.
+    Trash, chests and kinds of mob that drop loot are listed after them under **Other drops**.
+  - **A boss's loot** on the right: every drop with its drop chance and the kills it comes from. Items are marked
+    **Have**, **Plan** or **upgrade** (beats what you wear for your goal), with **Hunt** to add it to Gear Hunter.
+  - **< Dungeons** goes back to the list, and **<** and **>** step to the dungeon before or after. **Map** opens the
+    world map on its zone, and **Gear Hunter** opens what to farm.
+  - **Usable by me** stays. Goal picks and the BiS and rank marks are gone from this page; Gear Hunter ranks those.
+  - Opened inside a dungeon, the page shows that dungeon.
 ## 2.9.98 (2026-12-14)
 - **Merchant's Favor** on the Professions page now has three views, picked with the buttons beside the search box. Your
   Favor, camp standing and crates stay across the top of each.

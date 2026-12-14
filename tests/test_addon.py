@@ -2357,25 +2357,89 @@ check("Usable by me: a mage sees no plate; with every class's items, plate is ma
 check("Goal picks: only BiS, ranked or planned items", r[7] == 1 and r[8] > 0, str(r))
 check("a random-suffix item is one row under its base name", r[9] != "" and " of " not in r[9].split("|")[0][-12:], str(r))
 res = L.execute("""local NS = ...
-local out, n = {}, 0
+local out, n, bosses = {}, 0, 0
 NS.ui.open("dungeons")
+local P = NS.ui.page("dungeons")
 for _, all in ipairs({false, true}) do
-  for _, picks in ipairs({false, true}) do
-    NS.DB().cfg.dgAll, NS.DB().cfg.dgPicks = all or nil, picks or nil
-    for _, f in ipairs(__frames) do
-      local sc = rawget(f, "scripts")
-      if rawget(f, "d") and sc and sc.OnClick then
-        n = n + 1
-        local ok, e = pcall(sc.OnClick, f, "LeftButton"); if not ok then table.insert(out, f.d.n .. ": " .. tostring(e)) end
-      end
+  NS.DB().cfg.dgAll = all or nil
+  for _, d in ipairs(Bulwark_Data.dungeons) do
+    local ok, e = pcall(P.select, d.n); if not ok then table.insert(out, d.n .. ": " .. tostring(e)) end
+    n = n + 1
+    for _, b in ipairs(d.b) do
+      bosses = bosses + 1
+      local ok2, e2 = pcall(P.boss, b.n); if not ok2 then table.insert(out, d.n .. " / " .. b.n .. ": " .. tostring(e2)) end
     end
   end
 end
-NS.DB().cfg.dgAll, NS.DB().cfg.dgPicks = nil, nil
+NS.DB().cfg.dgAll = nil
+P.back()
 SlashCmdList.BULWARK("dungeons")
-return n .. "|" .. table.concat(out, "; ")""", ns)
-n, errs = res.split("|", 1)
-check("Dungeons page: every dungeon with every filter draws (%s)" % n, errs == "" and int(n) >= 4 * 17, errs)
+return n .. "|" .. bosses .. "|" .. table.concat(out, "; ")""", ns)
+n, nbosses, errs = res.split("|", 2)
+check("Dungeons page: every dungeon and every boss draws, with and without Usable by me (%s, %s bosses)" % (n, nbosses),
+      errs == "" and int(n) >= 2 * 40 and int(nbosses) > 400, errs)
+# 2.9.99 Dungeons page: the list by level band (levels, zone, NEW, to get), search, and one dungeon's numbered bosses
+r = L.execute("""local NS = ...
+local DL = NS.dlist
+local P = NS.ui.page("dungeons")
+P.back()
+local list = DL.list("")
+local bands, order, lastBand = {}, true, 0
+for _, d in ipairs(list) do
+  local b, k = DL.band(d)
+  if k < lastBand then order = false end
+  lastBand = k
+  if not bands[#bands] or bands[#bands] ~= b then table.insert(bands, b) end
+end
+local rfc = DL.info("Ragefire Chasm")
+local hall = DL.info("The Hall of Thanes")
+-- search: by name, zone or boss
+local q1 = DL.list("gandling"); local q2 = DL.list("feralas"); local q3 = DL.list("zzzz")
+P.box:SetText("plaguelands")
+local shownN = #P.shown
+local rows = 0; for _, r in ipairs(P.rows) do if r:IsShown() then rows = rows + 1 end end
+P.box:SetText("")
+-- Scholomance: bosses numbered, Gandling last, levels and ranks; Trash under other drops
+local bossN, otherN = 0, 0
+for _, b in ipairs(Bulwark_Data.dungeons) do
+  if b.n == "Scholomance" then for _, x in ipairs(b.b) do if DL.isBoss(b.n, x.n) then bossN = bossN + 1 else otherN = otherN + 1 end end end
+end
+P.select("Scholomance", "Darkmaster Gandling")
+local line = DL.bossLine("Scholomance", "Darkmaster Gandling")
+local items = 0; for _, r in ipairs(P.items) do if r:IsShown() then items = items + 1 end end
+local miner = DL.bossLine("The Deadmines", "Miner Johnson")
+local pirate = DL.isBoss("The Deadmines", "Defias Pirate")
+-- next and previous go through the list
+local first = list[1].n
+P.select(list[#list].n)
+local nxt = NS.dlist and P.state
+return table.concat(bands, ","), order and 1 or 0, DL.levels(rfc), rfc.z, hall.new or 0, hall.z,
+  #q1, q2[1] and q2[1].n or "", #q3, shownN, rows, bossN, otherN, line, items, miner, pirate and 1 or 0, DL.levels(DL.info("Molten Core"))
+""", ns)
+check("2.9.99 Dungeons list: five level bands, then raids, in order",
+      r[0] == "Levels 10-19,Levels 20-29,Levels 30-39,Levels 40-49,Levels 50-60,Raids" and r[1] == 1, str(r))
+check("2.9.99 Dungeons list: levels and zones; WoW: Forever's dungeons are NEW",
+      r[2] == "Levels 13-18" and r[3] == "Orgrimmar" and r[4] == 1 and r[5] == "Dun Morogh" and r[17] == "Level 60", str(r))
+check("2.9.99 Dungeons list: search by boss, zone or name; the list draws the matches",
+      r[6] == 1 and r[7].startswith("Dire Maul") and r[8] == 0 and r[9] >= 4 and r[10] == r[9], str(r))
+check("2.9.99 dungeon view: Scholomance's bosses numbered, Trash under other drops, Gandling's level and loot",
+      r[11] >= 13 and r[12] >= 1 and r[13].startswith("Level 61") and "Elite" in r[13] and r[14] > 0, str(r))
+check("2.9.99 dungeon view: a rare is marked Rare; a kind of mob (Defias Pirate) isn't a boss",
+      "Rare" in r[15] and r[16] == 0, str(r))
+r = L.execute("""local NS = ...
+local got
+OpenWorldMap = function(id) got = id end
+local ok1 = NS.dlist.openMap("Scholomance")
+local a = got
+C_Map = C_Map or {}
+local old = C_Map.GetMapChildrenInfo
+C_Map.GetMapChildrenInfo = function() return {{mapID = 9001, name = "Riverglades"}} end
+local ok2 = NS.dlist.openMap("Krol'dok Stronghold")
+C_Map.GetMapChildrenInfo = old
+OpenWorldMap = nil
+return ok1 and 1 or 0, a or 0, ok2 and 1 or 0, got or 0""", ns)
+check("2.9.99 Map: opens the world map on the dungeon's zone (by name from the game, or the known zone ids)",
+      r[0] == 1 and r[1] == 1422 and r[2] == 1 and r[3] == 9001, str(r))
 # 2.9.97 Gear Hunter: your plan, your goal's BiS and ranks from every dungeon, what you hunt and other specs' gear,
 # each with a priority; the top 10 across every dungeon, then each dungeon best first
 L, ns = boot()

@@ -271,7 +271,7 @@ FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living",
          "General Drakkisath": "Upper Blackrock Spire", "Overlord Wyrmthalak": "Lower Blackrock Spire",
          "Emperor Dagran Thaurissan": "Blackrock Depths", "King Gordok": "Dire Maul North", "Alzzin the Wildshaper": "Dire Maul East",
          "Prince Tortheldrin": "Dire Maul West", "Immol'thar": "Dire Maul West", "Princess Theradras": "Maraudon",
-         "Withermaw": "Blackmaw Hold", "Tidemistress Ca'zass": "Alcaz Island Prison", "Venomridge": "The Shaper's Terrace"}
+         "Withermaw": "Blackmaw Hold", "Edwin VanCleef": "The Deadmines", "Tidemistress Ca'zass": "Alcaz Island Prison", "Venomridge": "The Shaper's Terrace"}
 lines.append("Bulwark_Data.final = " + lua_val(FINAL))
 # Dungeons page: every dungeon and raid with the loot its bosses drop, from each item's drop sources (all of them,
 # not only the first). {n = name, raid = 1, b = {{n = boss, k = kills in the loot data, i = {{id, drop %}, ...}}}};
@@ -324,6 +324,47 @@ lines.append("local DG = {}")
 lines.append("Bulwark_Data.dungeons = DG")
 for n, d in enumerate(dungeons, 1):
     lines.append(f"DG[{n}]={lua_val(d)}")
+# Dungeons page (2.9.99): each dungeon's levels, zone and entrance from tools/dungeon_info.json, and each boss's level
+# and rank (QuestieDB, written there by tools/build_dungeon_info.py). A boss whose level is a range is a kind of mob
+# (Defias Pirate), listed after the bosses; a final boss is never called rare.
+DI = json.load(open(os.path.join(HERE, "dungeon_info.json")))
+dinfo = {}
+for d in dungeons:
+    src = DI["dungeons"][d["n"]]
+    o = {"lo": src["lo"], "hi": src["hi"], "z": src["zone"]}
+    for a, b in (("where", "w"), ("note", "note")):
+        if src.get(a):
+            o[b] = src[a]
+    for a, b in (("new", "new"), ("outdoor", "out"), ("whole", "whole")):
+        if src.get(a):
+            o[b] = 1
+    bi = DI["bosses"].get(d["n"], {})
+    bo = {}
+    for b in d["b"]:
+        for part in b["n"].split(" / "):
+            e = bi.get(part)
+            if not e:
+                continue
+            x = {}
+            lv = e["l"]
+            if isinstance(lv, list):
+                x["l"], x["m"] = lv, 1
+            else:
+                x["l"] = lv
+            r = e.get("r")
+            if r in ("rare", "rare elite") and FINAL.get(part) != d["n"]:
+                x["r"] = "rare"
+            elif r == "boss":
+                x["r"] = "boss"
+            elif r:
+                x["r"] = "elite"
+            bo[part] = x
+    for m in DI.get("mobs", {}).get(d["n"], []):
+        bo.setdefault(m, {})["m"] = 1
+    if bo:
+        o["b"] = bo
+    dinfo[d["n"]] = o
+lines.append("Bulwark_Data.dinfo = " + lua_val(dinfo))
 # Raids page: the new WoW: Forever raids from tools/raids.json, each boss's loot as item ids from the drop sources
 # above ({id, drop %}), the loot names with no item record kept as names (class tokens), the Watchers' reputation rings
 # for The Barrow Deeps, and every unlock step, note, open question and source.
