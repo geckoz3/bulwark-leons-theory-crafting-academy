@@ -13709,5 +13709,441 @@
     ]
    }
   ]
+ },
+ "order": {
+  "about": "The run tracker's boss order (2.11.0): each instance's bosses in the usual kill order (bosses), the ones that are rare, summoned or one of several (optional: shown but not counted), and instances whose wings share one map (wings: picked at the first kill). Written by hand from the classic dungeon routes; WoW: Forever's own dungeons and raids aren't here (the tracker uses Raids page order for raids, then the order of your fullest past run, then the loot data's). Rebuild Data.lua after editing.",
+  "Ragefire Chasm": {
+   "bosses": [
+    "Oggleflint",
+    "Taragaman the Hungerer",
+    "Jergosh the Invoker",
+    "Bazzalan"
+   ]
+  },
+  "Wailing Caverns": {
+   "bosses": [
+    "Lady Anacondra",
+    "Lord Cobrahn",
+    "Kresh",
+    "Lord Pythas",
+    "Skum",
+    "Lord Serpentis",
+    "Verdan the Everliving",
+    "Mutanus the Devourer"
+   ],
+   "optional": [
+    "Deviate Faerie Dragon"
+   ]
+  },
+  "The Deadmines": {
+   "bosses": [
+    "Rhahk'Zor",
+    "Sneed's Shredder",
+    "Sneed",
+    "Gilnid",
+    "Mr. Smite",
+    "Captain Greenskin",
+    "Edwin VanCleef",
+    "Cookie"
+   ],
+   "optional": [
+    "Miner Johnson"
+   ]
+  },
+  "Shadowfang Keep": {
+   "bosses": [
+    "Rethilgore",
+    "Razorclaw the Butcher",
+    "Baron Silverlaine",
+    "Commander Springvale",
+    "Odo the Blindwatcher",
+    "Fenrus the Devourer",
+    "Wolf Master Nandos",
+    "Archmage Arugal"
+   ],
+   "optional": [
+    "Deathsworn Captain"
+   ]
+  },
+  "The Stockade": {
+   "bosses": [
+    "Targorr the Dread",
+    "Kam Deepfury",
+    "Hamhock",
+    "Bazil Thredd",
+    "Dextren Ward"
+   ],
+   "optional": [
+    "Bruegal Ironknuckle"
+   ]
+  },
+  "Gnomeregan": {
+   "bosses": [
+    "Grubbis",
+    "Viscous Fallout",
+    "Electrocutioner 6000",
+    "Crowd Pummeler 9-60",
+    "Mekgineer Thermaplugg"
+   ],
+   "optional": [
+    "Dark Iron Ambassador"
+   ]
+  },
+  "Razorfen Kraul": {
+   "bosses": [
+    "Roogug",
+    "Aggem Thorncurse",
+    "Death Speaker Jargba",
+    "Overlord Ramtusk",
+    "Agathelos the Raging",
+    "Charlga Razorflank"
+   ],
+   "optional": [
+    "Blind Hunter",
+    "Earthcaller Halmgar"
+   ]
+  },
+  "Scarlet Monastery": {
+   "wings": {
+    "Graveyard": {
+     "bosses": [
+      "Interrogator Vishas",
+      "Bloodmage Thalnos"
+     ],
+     "optional": [
+      "Azshir the Sleepless",
+      "Fallen Champion",
+      "Ironspine",
+      "Scorn"
+     ]
+    },
+    "Library": [
+     "Houndmaster Loksey",
+     "Arcanist Doan"
+    ],
+    "Armory": [
+     "Herod"
+    ],
+    "Cathedral": [
+     "High Inquisitor Fairbanks",
+     "Scarlet Commander Mograine",
+     "High Inquisitor Whitemane"
+    ]
+   }
+  },
+  "Razorfen Downs": {
+   "bosses": [
+    "Tuten'kash",
+    "Mordresh Fire Eye",
+    "Glutton",
+    "Amnennar the Coldbringer"
+   ],
+   "optional": [
+    "Plaguemaw the Rotting",
+    "Ragglesnout"
+   ]
+  },
+  "Uldaman": {
+   "bosses": [
+    "Revelosh",
+    "Baelog",
+    "Olaf",
+    "Ironaya",
+    "Obsidian Sentinel",
+    "Ancient Stone Keeper",
+    "Galgann Firehammer",
+    "Grimlok",
+    "Archaedas"
+   ]
+  },
+  "Zul'Farrak": {
+   "bosses": [
+    "Antu'sul",
+    "Theka the Martyr",
+    "Witch Doctor Zum'rah",
+    "Sergeant Bly",
+    "Nekrum Gutchewer",
+    "Shadowpriest Sezz'ziz",
+    "Hydromancer Velratha",
+    "Gahz'rilla",
+    "Chief Ukorz Sandscalp",
+    "Ruuzlu"
+   ],
+   "optional": [
+    "Zerillis",
+    "Dustwraith",
+    "Sandarr Dunereaver"
+   ]
+  },
+  "Maraudon": {
+   "bosses": [
+    "Noxxion",
+    "Razorlash",
+    "Lord Vyletongue",
+    "Celebras the Cursed",
+    "Landslide",
+    "Tinkerer Gizlock",
+    "Rotgrip",
+    "Princess Theradras"
+   ],
+   "optional": [
+    "Meshlok the Harvester"
+   ]
+  },
+  "The Temple of Atal'Hakkar": {
+   "bosses": [
+    "Atal'alarion",
+    "Dreamscythe",
+    "Weaver",
+    "Avatar of Hakkar",
+    "Jammal'an the Prophet",
+    "Ogom the Wretched",
+    "Morphaz",
+    "Hazzas",
+    "Shade of Eranikus"
+   ]
+  },
+  "Blackrock Depths": {
+   "bosses": [
+    "High Interrogator Gerstahn",
+    "Lord Roccor",
+    "Houndmaster Grebmar",
+    "Pyromancer Loregrain",
+    "Lord Incendius",
+    "Warder Stilgiss",
+    "Fineous Darkvire",
+    "Bael'Gar",
+    "General Angerforge",
+    "Golem Lord Argelmach",
+    "Plugger Spazzring",
+    "Phalanx",
+    "Ambassador Flamelash",
+    "Magmus",
+    "Princess Moira Bronzebeard",
+    "Emperor Dagran Thaurissan"
+   ],
+   "optional": [
+    "Anub'shiah",
+    "Eviscerator",
+    "Gorosh the Dervish",
+    "Grizzle",
+    "Hedrum the Creeper",
+    "Ok'thor the Breaker",
+    "Theldren",
+    "Verek",
+    "Watchman Doomgrip",
+    "Panzor the Invincible",
+    "Guzzler"
+   ]
+  },
+  "Blackrock Spire": {
+   "wings": {
+    "Lower Blackrock Spire": [
+     "Highlord Omokk",
+     "Shadow Hunter Vosh'gajin",
+     "War Master Voone",
+     "Mother Smolderweb",
+     "Urok Doomhowl",
+     "Quartermaster Zigris",
+     "Halycon",
+     "Gizrul the Slavener",
+     "Overlord Wyrmthalak"
+    ],
+    "Upper Blackrock Spire": [
+     "Pyroguard Emberseer",
+     "Solakar Flamewreath",
+     "Goraluk Anvilcrack",
+     "Gyth",
+     "Warchief Rend Blackhand",
+     "The Beast",
+     "General Drakkisath"
+    ]
+   },
+   "optional": [
+    "Bannok Grimaxe",
+    "Burning Felguard",
+    "Crystal Fang",
+    "Ghok Bashguud",
+    "Jed Runewatcher",
+    "Spirestone Battle Lord",
+    "Spirestone Butcher",
+    "Spirestone Lord Magus",
+    "Lord Valthalak",
+    "Mor Grayhoof"
+   ]
+  },
+  "Lower Blackrock Spire": {
+   "bosses": [
+    "Highlord Omokk",
+    "Shadow Hunter Vosh'gajin",
+    "War Master Voone",
+    "Mother Smolderweb",
+    "Urok Doomhowl",
+    "Quartermaster Zigris",
+    "Halycon",
+    "Gizrul the Slavener",
+    "Overlord Wyrmthalak"
+   ],
+   "optional": [
+    "Bannok Grimaxe",
+    "Burning Felguard",
+    "Crystal Fang",
+    "Ghok Bashguud",
+    "Jed Runewatcher",
+    "Spirestone Battle Lord",
+    "Spirestone Butcher",
+    "Spirestone Lord Magus"
+   ]
+  },
+  "Upper Blackrock Spire": {
+   "bosses": [
+    "Pyroguard Emberseer",
+    "Solakar Flamewreath",
+    "Goraluk Anvilcrack",
+    "Gyth",
+    "Warchief Rend Blackhand",
+    "The Beast",
+    "General Drakkisath"
+   ],
+   "optional": [
+    "Lord Valthalak",
+    "Mor Grayhoof"
+   ]
+  },
+  "Dire Maul East": {
+   "bosses": [
+    "Zevrim Thornhoof",
+    "Hydrospawn",
+    "Lethtendris",
+    "Alzzin the Wildshaper"
+   ],
+   "optional": [
+    "Isalien"
+   ]
+  },
+  "Dire Maul West": {
+   "bosses": [
+    "Tendris Warpwood",
+    "Illyanna Ravenoak",
+    "Magister Kalendris",
+    "Immol'thar",
+    "Prince Tortheldrin"
+   ],
+   "optional": [
+    "Tsu'zee",
+    "Lord Hel'nurath"
+   ]
+  },
+  "Dire Maul North": {
+   "bosses": [
+    "Guard Mol'dar",
+    "Stomper Kreeg",
+    "Guard Fengus",
+    "Guard Slip'kik",
+    "Captain Kromcrush",
+    "King Gordok"
+   ]
+  },
+  "Stratholme Living": {
+   "bosses": [
+    "The Unforgiven",
+    "Timmy the Cruel",
+    "Malor the Zealous",
+    "Cannon Master Willey",
+    "Archivist Galford",
+    "Balnazzar"
+   ],
+   "optional": [
+    "Hearthsinger Forresten",
+    "Skul",
+    "Postmaster Malown",
+    "Crimson Hammersmith"
+   ]
+  },
+  "Stratholme Dead": {
+   "bosses": [
+    "Magistrate Barthilas",
+    "Baroness Anastari",
+    "Nerub'enkan",
+    "Maleki the Pallid",
+    "Ramstein the Gorger",
+    "Baron Rivendare"
+   ],
+   "optional": [
+    "Stonespine",
+    "Black Guard Swordsmith"
+   ]
+  },
+  "Scholomance": {
+   "bosses": [
+    "Kirtonos the Herald",
+    "Jandice Barov",
+    "Rattlegore",
+    "Marduk Blackpool",
+    "Vectus",
+    "Ras Frostwhisper",
+    "Instructor Malicia",
+    "Doctor Theolen Krastinov",
+    "Lorekeeper Polkelt",
+    "The Ravenian",
+    "Lord Alexei Barov",
+    "Lady Illucia Barov",
+    "Darkmaster Gandling"
+   ],
+   "optional": [
+    "Kormok",
+    "Death Knight Darkreaver"
+   ]
+  },
+  "Molten Core": {
+   "bosses": [
+    "Lucifron",
+    "Magmadar",
+    "Gehennas",
+    "Garr",
+    "Shazzrah",
+    "Baron Geddon",
+    "Sulfuron Harbinger",
+    "Golemagg the Incinerator",
+    "Majordomo Executus",
+    "Ragnaros"
+   ]
+  },
+  "Onyxia's Lair": {
+   "bosses": [
+    "Onyxia"
+   ]
+  },
+  "Blackwing Lair": {
+   "bosses": [
+    "Razorgore the Untamed",
+    "Vaelastrasz the Corrupt",
+    "Broodlord Lashlayer",
+    "Firemaw",
+    "Ebonroc",
+    "Flamegor",
+    "Chromaggus",
+    "Nefarian"
+   ]
+  },
+  "Naxxramas": {
+   "bosses": [
+    "Anub'Rekhan",
+    "Grand Widow Faerlina",
+    "Maexxna",
+    "Noth the Plaguebringer",
+    "Heigan the Unclean",
+    "Loatheb",
+    "Instructor Razuvious",
+    "Gothik the Harvester",
+    "The Four Horsemen",
+    "Patchwerk",
+    "Grobbulus",
+    "Gluth",
+    "Thaddius",
+    "Sapphiron",
+    "Kel'Thuzad"
+   ]
+  }
  }
 }

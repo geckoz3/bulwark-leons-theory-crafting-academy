@@ -368,6 +368,21 @@ for d in dungeons:
         bo.setdefault(m, {})["m"] = 1
     if bo:
         o["b"] = bo
+    # (2.11.0) the run tracker's boss order: ko (kill order), kx (optional: rares, summons, one of several), kw (wings
+    # that share one map, each with its order; the first kill picks one)
+    od = DI.get("order", {}).get(d["n"])
+    if od:
+        if od.get("bosses"):
+            o["ko"] = od["bosses"]
+        if od.get("optional"):
+            o["kx"] = od["optional"]
+        if od.get("wings"):
+            o["kw"] = []
+            for w, b in od["wings"].items():
+                e = {"n": w, "b": b["bosses"] if isinstance(b, dict) else b}
+                if isinstance(b, dict) and b.get("optional"):
+                    e["x"] = b["optional"]
+                o["kw"].append(e)
     dinfo[d["n"]] = o
 lines.append("local DI = {}")
 lines.append("Bulwark_Data.dinfo = DI")

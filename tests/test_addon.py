@@ -3854,11 +3854,125 @@ local ih = R.instancesThisHour()
 IsInInstance, GetInstanceInfo, time, GetMoney, CombatLogGetCurrentEventInfo, GetItemInfo = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
 return shown, sub, wing, #run.kills, #run.loot, run.money, run.deaths, R.lootValue(run), hidden, same,
   R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725), cleu""", ns)
-check("2.9.78 dungeon runs: the tracker shows the wing's bosses after the first kill", r[0] and r[1] == "2 / 8 bosses" and r[2] == "Stratholme Dead", str(r))
+check("2.9.78 dungeon runs (2.11.0 kill order): the tracker shows the wing's bosses after the first kill; Stonespine is optional", r[0] and r[1] == "1 / 6 defeated  ·  +1 optional  ·  Dead" and r[2] == "Stratholme Dead", str(r))
 check("2.9.82 dungeon runs: never registers the combat log (Blizzard UI only in Forever)", r[15] == False, str(r))
 check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot only, gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
+
+# 2.11.0 the run tracker: bosses in kill order (Scholomance's 13, two optional), collapsed to the next five with a
+# "+ N more" row, every boss when open (ticked with its time), marks for a boss whose loot is in your plan, a click
+# opens that boss on the Dungeons page, lock stops dragging, footer cells; wings that share a map (Blackrock Spire)
+# picked at the first kill; raids in Raids page order; the loot data's order learned from your fullest run
+r = L.execute("""local NS = ...
+local R = NS.runs
+local keep = {IsInInstance, GetInstanceInfo, time, GetMoney}
+local T, inst = 200000, "Scholomance"
+time = function() return T end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return inst, "party", 1, "Normal", 5, 0, false, 289 end
+GetMoney = function() return 1000000 end
+local cfg = NS.DB().cfg
+NS.DB().druns = nil; cfg.runTracker = nil; cfg.runOpen = nil; cfg.runLocked = nil; R.hidden = nil; R.bossMemo = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+ev("PLAYER_ENTERING_WORLD")
+local run = R.cur()
+local list, opt, unsure = R.bosses(run)
+local o = {}
+o.order = #list .. "," .. list[1] .. "," .. list[12] .. "," .. list[13] .. "," .. table.concat(opt, "+") .. "," .. tostring(unsure)
+T = T + 30; ev("PLAYER_REGEN_DISABLED")
+T = T + 95; ev("ENCOUNTER_END", 1, "Kirtonos the Herald", 1, 5, 1)
+run.money = 224412
+local win = R.win
+o.sub = rawget(win.sub, "text")
+local function shownRows()
+  local l = {}
+  for _, r in ipairs(win.rows) do if r:IsShown() then table.insert(l, r) end end
+  return l
+end
+local rows = shownRows()
+o.collapsed = #rows .. "," .. rows[1].boss .. "," .. rawget(win.more.t, "text")
+-- a plan item from Jandice Barov: her row gets the plan star
+local e = R.lootOf(run, "Jandice Barov")
+local cx = NS.dungeonContext()
+local pick
+for _, it in ipairs(e.b.i) do local x = NS.dungeonItem(it[1], cx); if x and x.use and not x.have then pick = x break end end
+NS.DB().plan = NS.DB().plan or {}
+local keepPlan = NS.DB().plan.__runtest
+NS.DB().plan.__runtest = pick and pick.key
+R.cxAt = nil; R.draw()
+rows = shownRows()
+o.star = pick ~= nil and rows[1].boss == "Jandice Barov" and (rawget(rows[1].mk, "text") or ""):find("RaidTargetingIcon_1", 1, true) ~= nil
+local w = R.wants(run, "Jandice Barov")
+o.wants = w and w.plan or -1
+NS.DB().plan.__runtest = keepPlan; R.cxAt = nil
+-- open: every boss, the kill ticked with its time, optional ones last
+cfg.runOpen = true; R.draw()
+rows = shownRows()
+o.open = #rows .. "," .. rows[1].boss .. "," .. tostring(rows[1].tick.shown) .. "," .. rawget(rows[1].t, "text") .. "," .. rows[14].boss .. "," .. tostring(rows[14].tag ~= nil) .. "," .. tostring(rows[2].tick.shown)
+cfg.runOpen = nil; R.draw()
+-- footer
+local cells = {}
+for _, c in ipairs(win.cells) do table.insert(cells, rawget(c.l, "text") .. "=" .. rawget(c.v, "text")) end
+o.cells = table.concat(cells, ";")
+o.foot = rawget(win.foot2, "text")
+-- a click on Jandice Barov opens her on the Dungeons page
+rows = shownRows()
+rows[1].scripts.OnClick(rows[1], "LeftButton")
+local DP = NS.ui.page("dungeons")
+o.click = tostring(DP.state.sel) .. "," .. tostring(DP.state.boss) .. "," .. tostring(DP.state.mode)
+-- locked: no drag
+local moved = 0
+rawset(win, "StartMoving", function() moved = moved + 1 end)
+win.dragStart(); cfg.runLocked = true; win.dragStart(); cfg.runLocked = nil
+o.lock = moved
+-- Blackrock Spire: the wing at the first kill
+T = T + 4000; inst = "Blackrock Spire"; ev("PLAYER_ENTERING_WORLD")
+local brs = R.cur()
+local _, _, u1 = R.bosses(brs)
+o.brs1 = tostring(u1) .. "," .. rawget(win.sub, "text")
+ev("ENCOUNTER_END", 1, "Highlord Omokk", 1, 5, 1)
+local l2 = R.bosses(brs)
+o.brs2 = tostring(brs.wing) .. "," .. #l2 .. "," .. rawget(win.sub, "text")
+-- raids: the Raids page order; the loot data's order learned from your fullest run
+local hl, _, hsrc = R.orderFor("Hyjal Summit")
+o.raid = hl[1] .. "," .. hsrc
+local al0 = R.orderFor("Alcaz Prison")
+table.insert(R.store().hist, 1, {name = "Alcaz Prison", kills = {{n = "Overseer Wrex", t = 10}, {n = "Blazeroar", t = 50}}, loot = {}, xp = 0, money = 0, deaths = 0})
+local al = R.orderFor("Alcaz Prison")
+o.learn = al0[1] .. "," .. al[1] .. "," .. al[2] .. "," .. #al
+table.remove(R.store().hist, 1)
+o.coins = R.coins(224412) .. "|" .. R.coins(1270) .. "|" .. R.coins(9)
+o.wing = tostring(R.wingLabel({name = "Stratholme", wing = "Stratholme Dead"})) .. "," .. tostring(R.wingLabel({name = "Blackrock Spire", wing = "Upper Blackrock Spire"})) .. "," .. tostring(R.wingLabel({name = "Scholomance", wing = "Scholomance"}))
+-- every boss in the order data has loot in the data, but Lady Illucia Barov (no loot recorded)
+local missing = {}
+for dn, i in pairs(NS.D.dinfo) do
+  local names = {}
+  for _, n in ipairs(i.ko or {}) do table.insert(names, n) end
+  for _, n in ipairs(i.kx or {}) do table.insert(names, n) end
+  for _, w in ipairs(i.kw or {}) do for _, n in ipairs(w.b) do table.insert(names, n) end for _, n in ipairs(w.x or {}) do table.insert(names, n) end end
+  for _, n in ipairs(names) do
+    if n ~= "Lady Illucia Barov" and not R.lootOf({name = dn}, n) then table.insert(missing, dn .. ": " .. n) end
+  end
+end
+o.missing = table.concat(missing, "; ")
+inst = "x"; IsInInstance = function() return false, "none" end; ev("PLAYER_ENTERING_WORLD")
+IsInInstance, GetInstanceInfo, time, GetMoney = keep[1], keep[2], keep[3], keep[4]
+NS.DB().druns = nil
+return o""", ns)
+check("2.11.0 run tracker: Scholomance's 13 bosses in kill order, Kirtonos first, Lady Illucia Barov and Gandling last; Kormok and Darkreaver optional", r["order"] == "13,Kirtonos the Herald,Lady Illucia Barov,Darkmaster Gandling,Kormok+Death Knight Darkreaver,false", r["order"])
+check("2.11.0 run tracker: \"1 / 13 defeated\" after Kirtonos", r["sub"] == "1 / 13 defeated", r["sub"])
+check("2.11.0 run tracker: collapsed shows the next five, Jandice Barov first, and \"+ 10 more\"", r["collapsed"] == "5,Jandice Barov,+  10 more", r["collapsed"])
+check("2.11.0 run tracker: a boss whose loot is in your plan gets the plan star", r["star"] and r["wants"] == 1, str((r["star"], r["wants"])))
+check("2.11.0 run tracker: open shows every boss, Kirtonos ticked at 1:35, the optional ones last", r["open"] == "15,Kirtonos the Herald,true,1:35,Kormok,true,false", r["open"])
+check("2.11.0 run tracker: footer cells Time, XP, Gold (short coins) and Loot; deaths and instances this hour", r["cells"].startswith("Time=1:35;XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r;Loot=") and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
+check("2.11.0 run tracker: clicking a boss opens it on the Dungeons page", r["click"] == "Scholomance,Jandice Barov,view", r["click"])
+check("2.11.0 run tracker: locked, dragging doesn't move it", r["lock"] == 1, str(r["lock"]))
+check("2.11.0 run tracker: Blackrock Spire waits for the first kill, then lists Lower Blackrock Spire's 9", r["brs1"] == "true,0 killed  ·  the wing shows at the first kill" and r["brs2"] == "Lower Blackrock Spire,9,1 / 9 defeated  ·  Lower Blackrock Spire", r["brs1"] + " / " + r["brs2"])
+check("2.11.0 run tracker: raids follow the Raids page; other dungeons learn your fullest run's order", r["raid"] == "Bandalar, Summit Guardian,raid" and r["learn"].split(",")[1:3] == ["Overseer Wrex", "Blazeroar"], r["raid"] + " / " + r["learn"])
+check("2.11.0 run tracker: short coins and wing labels", r["coins"] == "22|cffffd35ag|r 44|cffc7c7cfs|r|12|cffc7c7cfs|r 70|cffeda55fc|r|9|cffeda55fc|r" and r["wing"] == "Dead,Upper Blackrock Spire,nil", r["coins"] + " / " + r["wing"])
+check("2.11.0 run tracker: every boss in the order data drops loot in the data (Lady Illucia Barov aside)", r["missing"] == "", r["missing"])
 
 # 2.9.84 items learned from the game: a hotfixed number is scored with the game's and dropped once Data.lua changes;
 # an item Data.lua doesn't have is added and ranks; the background look finds one by its number; off means off

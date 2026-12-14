@@ -149,7 +149,7 @@ NS.GUIDE = {
     {"Your characters", "By realm, richest first. Forget removes a deleted one (click twice)."},
   }},
   {"Dungeon runs", "Every dungeon and raid run: time, bosses, gold and loot. /lab history", {
-    {"Tracker window", "Live in a dungeon or raid: the clock, each boss's kill time, gold, loot value and deaths."},
+    {"Tracker window", "Bosses in kill order, ticked when down, marked for your plan, BiS and upgrades. Click one for its loot."},
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot."},
