@@ -645,6 +645,31 @@ add("profit", "Professions: crafting costs and the Profit tab", function()
     best and (", best " .. best .. " " .. NS.money(bestPf)) or "", scan and "found" or "not found (scan the auction house)")
 end)
 
+-- (2.16.0) reagents cost the cheaper of a vendor and your scan; a vendor with limited stock only when there's no scan
+add("prices", "Professions: reagent prices, the cheaper source", function()
+  local PROF = NS.prof
+  need(PROF and PROF.priceSource and PROF.stock and PROF.vendorBuy, "not in this build")
+  local mats = (Bulwark_Data and Bulwark_Data.professions and Bulwark_Data.professions.mats) or {}
+  local both, ahWins, limited, wrong = 0, 0, 0, {}
+  for id in pairs(mats) do
+    id = tonumber(id) or id
+    local vp, lim = PROF.vendorBuy(id)
+    local ah = NS.ahPrice and NS.ahPrice(id)
+    if vp and type(ah) == "number" and ah > 0 then
+      both = both + 1
+      local p, how = PROF.price(id)
+      local want = lim and ah or math.min(vp, ah)
+      if p ~= want then table.insert(wrong, tostring(id)) end
+      if how == "ah" then ahWins = ahWins + 1 end
+    end
+    if vp and lim then limited = limited + 1 end
+  end
+  local seen = count(PROF.stock())
+  if #wrong > 0 then return "fail", "price isn't the cheaper source for item " .. table.concat(wrong, ", ", 1, math.min(5, #wrong)) end
+  return "pass", string.format("%d reagents have a vendor and a scan: %d cheaper at the auction house; %d vendor items seen in vendor windows, %d in limited stock",
+    both, ahWins, seen, limited)
+end)
+
 add("trainers", "Professions: Trainers and Merchant's Favor", function()
   local PROF = NS.prof
   local TR, MF = need(PROF and PROF.trainers, "not in this build"), need(PROF and PROF.favor, "not in this build")
