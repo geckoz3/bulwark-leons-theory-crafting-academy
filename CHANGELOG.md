@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.94 (2026-12-13)
+- **The feature guide** (`/lab guide`) is rewritten: every entry is shorter and plainer, checked against every page.
+  - **Character screen** is a new entry under Everywhere else: the stats in your character screen and the button
+    under it. The window's note names every way to open it, Ctrl+C included.
+  - **Bank pieces** is the new, shorter name of "Sets keep their pieces" on Character.
+  - **Settings** no longer mentions Precision, which left Settings in 2.9.34; Numbers is just the boss level now.
 ## 2.9.93 (2026-12-13)
 - **Merchant's Favor**, a new tab on the Professions page, after Profit.
   - Across the top: your **Merchant's Favor**, your standing with your camp (Azeroth Commerce Authority in Redridge or
