@@ -57,6 +57,19 @@ Warcraft Tavern's Classic profession trainer guide:
   camp with one of the listed material options; the first hand-in starts a Shipping Label quest worth 50 (Method,
   wow-professions.com).
 
+- The 2.9.98 views (tools/trainers.json "favor"):
+  - Recipe lists by profession with slot, skill, level, standing and cost: wow-professions.com's Merchant's Favor guide
+    (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), checked December 2026.
+    Its Tailoring list was cut off where it could be read: 44 of its 67 Tailoring recipes are in the data. The game's
+    own vendor window wins over all of this once you open it.
+  - Crate kinds and the materials that fill them: Wowhead's Azeroth Commerce Authority guide and Zockify's crate list.
+  - Crate rank levels and Favor (gathered 5/10/15/20, crafted 10/20/30/40): MetaMMO's guide. The Artisan values come
+    from that one source only.
+  - The quests that pay Favor (Shipping Label 50, You're Hired! 25, Special Deliveries 30) and their standing: the
+    December 8 hotfix notes as reported by Timesaver.
+  - Performance Bonus (Professions legacy tree, 3 ranks, a 5/10/15% chance of double Favor per hand-in): MetaForge.
+  - Map ids for waypoints: Redridge Mountains 1433, The Barrens 1413 (the game's UiMap ids).
+
 ## Open questions
 
 - The Horde camp's position: Method puts it at about (49.4, 28.9) near the Crossroads, the wiki at (42, 34) west of
@@ -65,3 +78,9 @@ Warcraft Tavern's Classic profession trainer guide:
   you actually visit beside them.
 - A trainer window lists only the services its filters show, so a price can be missing until the filter shows it.
 - Rank services are matched by name ("Journeyman Blacksmith"); a client that names them differently won't price a rank.
+- Merchant's Favor crate counts that look odd and need a check in game: Journeyman Parts' 45 Gold Power Cores and
+  Artisan Ingots' 2 Dark Iron Bars.
+- Skill points for a filled crate aren't in any source found, so the Overview leaves them out.
+- The December 8 hotfix raised some recipes' required skill; the guide's skills may be older than the game's. The
+  vendor's window corrects them.
+- A crate's own price needs its item id, which the addon learns the first time one is in your bags.

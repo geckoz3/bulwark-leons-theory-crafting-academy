@@ -489,6 +489,37 @@ if os.path.exists(prof_p):
 # camps (tools/trainers.json; sources in docs/research/professions-trainers.md)
 TJ = json.load(open(os.path.join(HERE, "trainers.json")))
 TJ.pop("_about", None)
+# (2.9.95) Merchant's Favor: each recipe the camps sell as {n, l, s, sk, c, rep}, plus what it makes (i) and its armor
+# type (a) where the item data knows the product; each crate as {n, t, k, o = {{id, count, name}, ...}}
+FV = TJ.get("favor")
+if FV:
+    FV.pop("_about", None)
+    made = {}
+    for r in R:
+        if any(x[0] == "craft" for x in (r.get("src") or [])):
+            made.setdefault(r["n"], r)
+    for pname, lst in PJ["recipes"].items():
+        for rc in lst:
+            if rc.get("i") and rc.get("n"):
+                made.setdefault(rc["n"], {"i": rc["i"]})
+    recs = {}
+    for pname, lst in FV["recipes"].items():
+        out_l = []
+        for n, lv, slot, sk, cost, rep in lst:
+            e = {"n": n, "s": slot, "sk": sk, "c": cost}
+            if lv:
+                e["l"] = lv
+            if rep:
+                e["rep"] = rep
+            it = made.get(n)
+            if it:
+                e["i"] = it["i"]
+                if it.get("a"):
+                    e["a"] = it["a"]
+            out_l.append(e)
+        recs[pname] = out_l
+    FV["recipes"] = recs
+    FV["crates"] = [{"n": n, "t": t, "k": k, "o": o} for n, t, k, o in FV["crates"]]
 lines.append("Bulwark_Data.trainers = " + lua_val(TJ))
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

@@ -658,6 +658,29 @@ add("trainers", "Professions: Trainers and Merchant's Favor", function()
     profs, prices, items, tostring(MF.balance() or "not read"), st and st.label or "not read", #api > 0 and table.concat(api, ", ") or "none")
 end)
 
+-- (2.9.98) the Merchant's Favor tab's guide data, its calculator and the map waypoint it sets
+add("favor", "Professions: Merchant's Favor recipes, crates and calculator", function()
+  local PROF = NS.prof
+  local MF = need(PROF and PROF.favor, "not in this build")
+  need(MF.FD and MF.plan and MF.list, "the 2.9.98 Merchant's Favor views aren't in this build")
+  local FD = MF.FD()
+  local nr, np = 0, 0
+  for _, l in pairs(FD.recipes or {}) do np = np + 1; nr = nr + #l end
+  if np < 7 or #(FD.crates or {}) < 20 or #(FD.ranks or {}) ~= 4 then return "fail", "no Merchant's Favor guide data in this build" end
+  local lv = (UnitLevel and UnitLevel("player")) or 60
+  local plan = MF.plan(100, {own = true, level = lv})
+  local priced = 0
+  for _, e in ipairs(plan.cmp) do if e.per then priced = priced + 1 end end
+  local map = C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates
+  local bag = 0
+  for _, n in pairs(MF.crateBag()) do bag = bag + n end
+  local msg = string.format("%d recipes for %d professions, %d crate kinds (%d priced now); 100 Favor: %s; %d crates in your bags; map marks %s",
+    nr, np, #FD.crates, priced, plan.crates > 0 and (plan.crates .. " crates, " .. NS.money(plan.total)) or "no prices yet",
+    bag, map and "work" or "not on this client")
+  if not map then return "warn", msg end
+  return "pass", msg
+end)
+
 add("statmult", "Talent and Kings stat bonuses", function()
   need(NS.statMult, "not in this build")
   local M = NS.statMult()

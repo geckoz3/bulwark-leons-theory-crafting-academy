@@ -110,6 +110,7 @@ r = L.eval("BulwarkCheckDB.runs[1]")
 check("run records addon, client, character, class, spec", r.addon == "9.9.9" and r.client == "1.16.0 (60001)" and r.char == "Armageddon Leon-Forever"
       and r["class"] == "PALADIN" and r.spec == "Protection" and r.counts is not None, "%s %s %s %s" % (r.addon, r.client, r.char, r.spec))
 check("every check gives pass, warn, fail or skip", all(s in ("pass", "warn", "fail", "skip") for s, _ in st.values()) and len(st) >= 20, str(st))
+check("2.9.98 the Merchant's Favor check runs: guide data, calculator, map marks", st.get("favor", ("",))[0] in ("pass", "warn") and "recipes for 7 professions" in str(st.get("favor")), str(st.get("favor")))
 check("no check fails in the mock", not [k for k, (s, _) in st.items() if s == "fail"], str({k: v for k, v in st.items() if v[0] == "fail"}))
 for k in ("load", "data", "window", "pages", "sheet", "live", "talents", "spec", "goals", "weightsrow", "ownweights", "errors", "polish", "sim"):
     check("check %s passes" % k, st.get(k, ("missing",))[0] == "pass", str(st.get(k)))

@@ -2182,6 +2182,7 @@ do
     local S = PROF.store()
     S.favor = S.favor or {}
     S.favor.items, S.favor.vendors = S.favor.items or {}, S.favor.vendors or {}
+    S.favor.crateIds = S.favor.crateIds or {}
     return S.favor
   end
   -- your faction's camp (nil when the faction isn't known)
@@ -2312,30 +2313,222 @@ do
     local pn = MF.product(name):lower()
     for _, rw in ipairs(PROF.recipes(prof)) do if (rw.n or ""):lower() == pn then return rw end end
   end
-  -- Waylaid Crates in your bags: count and how many kinds
-  function MF.crates()
+  -- ---------------------------------------------------------------- the guide's data (2.9.98)
+  -- tools/trainers.json "favor": each camp profession's recipes, the crate kinds and what fills them, what each crate
+  -- rank pays, the quests that pay Merchant's Favor and the Performance Bonus. What the game shows wins: once you open a
+  -- camp vendor's window, its own prices, standings and skills replace the guide's.
+  function MF.FD() return TD().favor or {} end
+  function MF.cfg()
+    local DB = NS.DB and NS.DB()
+    local c = DB and DB.cfg or (MF.tmp or {})
+    if not DB then MF.tmp = c end
+    c.favor = c.favor or {}
+    local f = c.favor
+    if f.view ~= "overview" and f.view ~= "calc" then f.view = "recipes" end
+    f.target = math.max(1, math.min(20000, math.floor(tonumber(f.target) or 300)))
+    if f.own == nil then f.own = true end
+    f.bonus = math.max(0, math.min(3, math.floor(tonumber(f.bonus) or 0)))
+    return f
+  end
+  MF.SLOTS = {"Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "One-Hand", "Two-Hand",
+    "Off-Hand", "Ranged", "Relic", "Trinket", "Weapon", "Potion", "Elixir", "Drink", "Explosive", "Device", "Part", "Armor kit", "Other"}
+  local SLOTAT = {}
+  for k, s in ipairs(MF.SLOTS) do SLOTAT[s] = k end
+  MF.ARMOR = {"Cloth", "Leather", "Mail", "Plate"}
+
+  -- Waylaid Crates in your bags by kind ("Expert Ore" = 2). Each crate's item id is saved so the auction house can price it.
+  function MF.crateBag()
     local CC = C_Container
     local nSlots = (CC and CC.GetContainerNumSlots) or GetContainerNumSlots
     local getLink = (CC and CC.GetContainerItemLink) or GetContainerItemLink
     local getInfo = CC and CC.GetContainerItemInfo
     local want = TD().crate or "Waylaid Crate"
-    local n, kinds, seen = 0, 0, {}
-    if type(nSlots) ~= "function" or type(getLink) ~= "function" then return 0, 0 end
+    local out = {}
+    if type(nSlots) ~= "function" or type(getLink) ~= "function" then return out end
+    local S = MF.store()
     for bag = 0, 4 do
       for slot = 1, tonumber((call(nSlots, bag))) or 0 do
         local l = call(getLink, bag, slot)
         local nm = l and tostring(l):match("%[(.-)%]")
         if nm and nm:sub(1, #want) == want then
           local info = getInfo and call(getInfo, bag, slot)
-          n = n + ((type(info) == "table" and info.stackCount) or 1)
-          if not seen[nm] then seen[nm] = true; kinds = kinds + 1 end
+          local kind = nm:match("^.-:%s*(.+)$") or nm
+          out[kind] = (out[kind] or 0) + ((type(info) == "table" and info.stackCount) or 1)
+          local id = tonumber(tostring(l):match("item:(%d+)"))
+          if id then S.crateIds[kind] = id end
         end
       end
     end
+    return out
+  end
+  -- Waylaid Crates in your bags: count and how many kinds
+  function MF.crates()
+    local n, kinds = 0, 0
+    for _, c in pairs(MF.crateBag()) do n, kinds = n + c, kinds + 1 end
     return n, kinds
   end
 
+  -- a camp profession's Merchant's Favor recipes: the guide's list, with what the vendor showed you laid over it, and
+  -- anything the vendor sells that the guide doesn't list. Each: {n (what it makes), s (slot), sk, c, l, rep, a (armor 1-4),
+  -- made (the crafted item), id (the recipe item, once seen), full (the recipe item's name), npc, seen, guide, row, known}
+  function MF.list(prof)
+    local out, by = {}, {}
+    for _, g in ipairs((MF.FD().recipes or {})[prof] or {}) do
+      local e = {n = g.n, s = g.s or "Other", sk = g.sk, c = g.c, l = g.l, rep = g.rep, a = g.a, made = g.i, guide = true}
+      table.insert(out, e); by[g.n:lower()] = e
+    end
+    for _, v in ipairs(MF.items(prof)) do
+      local pn = MF.product(v.it.n)
+      local e = by[pn:lower()]
+      if not e then e = {n = pn, s = "Other"}; table.insert(out, e); by[pn:lower()] = e end
+      e.id, e.full, e.c, e.npc, e.seen = v.id, v.it.n, v.it.c, v.it.npc, true
+      if v.it.rep then e.rep = v.it.rep end
+      if v.it.sk then e.sk = v.it.sk end
+    end
+    for _, e in ipairs(out) do
+      e.row = MF.rowFor(prof, e.n)
+      e.known = (e.row and e.row.k) and true or false
+    end
+    table.sort(out, function(a, b)
+      local sa, sb = SLOTAT[a.s] or 99, SLOTAT[b.s] or 99
+      if sa ~= sb then return sa < sb end
+      if (a.sk or 0) ~= (b.sk or 0) then return (a.sk or 0) < (b.sk or 0) end
+      return a.n < b.n
+    end)
+    return out
+  end
+
+  -- what Merchant's Favor costs: the cheapest crates to fill for `target` Favor at your auction house and vendor prices.
+  -- opt: own (use crates and materials in your bags and bank first), bonus (Performance Bonus rank 0-3), level.
+  -- Each step picks the crate with the lowest cost per Favor right now, so what you have is used before you buy.
+  function MF.plan(target, opt)
+    opt = opt or {}
+    local FD = MF.FD()
+    local ranks, crafted = {}, {}
+    for _, r in ipairs(FD.ranks or {}) do ranks[r[1]] = {lv = r[2], g = r[3], c = r[4]} end
+    for _, k in ipairs(FD.crafted or {}) do crafted[k] = true end
+    local chance = ((FD.bonus and FD.bonus.chance) or {})[opt.bonus or 0] or 0
+    local mult = 1 + chance / 100 -- the bonus doubles a hand-in now and then: its chance is the Favor it adds on average
+    local level = tonumber(opt.level) or 60
+    local P = {price = {}, how = {}, stock = {}, crates = opt.own and MF.crateBag() or {}}
+    local function pr(id)
+      if P.price[id] == nil then
+        local p, h = PROF.price(id)
+        P.price[id], P.how[id] = tonumber(p) or 0, h or "none"
+      end
+      return P.price[id]
+    end
+    local function have(id)
+      if P.stock[id] == nil then P.stock[id] = opt.own and PROF.have(id) or 0 end
+      return P.stock[id]
+    end
+    local ids = MF.store().crateIds
+    local function crateCost(kd, market)
+      if not market and (P.crates[kd.k.n] or 0) > 0 then return 0, "bags" end
+      local id = ids[kd.k.n]
+      local p = id and NS.ahPrice and NS.ahPrice(id)
+      if p and p > 0 then return p, "ah" end
+      return 0, "none"
+    end
+    -- the cheapest way to fill one crate of a kind: option index and what the materials you'd buy cost
+    local function best(kd, market)
+      local bi, bc
+      for j, op in ipairs(kd.k.o or {}) do
+        local n = op[2] or 1
+        local from = market and 0 or math.min(n, have(op[1]))
+        local p = pr(op[1])
+        if from >= n or p > 0 then
+          local c = (n - from) * p
+          if not bc or c < bc then bi, bc = j, c end
+        end
+      end
+      return bi, bc
+    end
+    local kinds = {}
+    for _, k in ipairs(FD.crates or {}) do
+      local rk = ranks[k.t] or {}
+      local f = (crafted[k.k] and rk.c or rk.g) or 0
+      table.insert(kinds, {k = k, f = f, ef = f * mult, lv = rk.lv or 0, ok = level >= (rk.lv or 0), crafted = crafted[k.k] and true or false})
+    end
+    -- every crate side by side at market prices (nothing from your bags)
+    local cmp = {}
+    for _, kd in ipairs(kinds) do
+      local j, c = best(kd, true)
+      local cc = crateCost(kd, true)
+      table.insert(cmp, {kd = kd, j = j, cost = j and (c + cc) or nil, per = (j and kd.ef > 0) and ((c + cc) / kd.ef) or nil})
+    end
+    table.sort(cmp, function(a, b)
+      if (a.per ~= nil) ~= (b.per ~= nil) then return a.per ~= nil end
+      if a.per and b.per and a.per ~= b.per then return a.per < b.per end
+      return a.kd.k.n < b.kd.k.n
+    end)
+    -- fill crates until the target is met
+    local got, total, steps, cratesBought, crateUnpriced = 0, 0, 0, 0, 0
+    local use, useAt, buy, took = {}, {}, {}, {}
+    target = math.max(0, tonumber(target) or 0)
+    while got < target and steps < 400 do
+      local pick, pj, pc, pcr, pcw, pper
+      for _, kd in ipairs(kinds) do
+        if kd.ok and kd.ef > 0 then
+          local j, c = best(kd)
+          if j then
+            local cr, crw = crateCost(kd)
+            local per = (c + cr) / kd.ef
+            if not pick or per < pper or (per == pper and kd.ef > pick.ef) then pick, pj, pc, pcr, pcw, pper = kd, j, c, cr, crw, per end
+          end
+        end
+      end
+      if not pick then break end
+      local op = pick.k.o[pj]
+      local n = op[2] or 1
+      local from = math.min(n, have(op[1]))
+      P.stock[op[1]] = have(op[1]) - from
+      if from > 0 then took[op[1]] = (took[op[1]] or 0) + from end
+      if n - from > 0 then buy[op[1]] = (buy[op[1]] or 0) + (n - from) end
+      if pcw == "bags" then P.crates[pick.k.n] = P.crates[pick.k.n] - 1
+      else cratesBought = cratesBought + 1; if pcw == "none" then crateUnpriced = crateUnpriced + 1 end end
+      local u = useAt[pick.k.n]
+      if not u then u = {kd = pick, n = 0, cost = 0, f = 0, by = {}, byAt = {}}; useAt[pick.k.n] = u; table.insert(use, u) end
+      u.n, u.cost, u.f = u.n + 1, u.cost + pc + pcr, u.f + pick.ef
+      if not u.byAt[pj] then u.byAt[pj] = {op = op, n = 0}; table.insert(u.by, u.byAt[pj]) end
+      u.byAt[pj].n = u.byAt[pj].n + 1
+      got, total, steps = got + pick.ef, total + pc + pcr, steps + 1
+    end
+    local shop = {}
+    local seen = {}
+    for id, n in pairs(buy) do seen[id] = true; table.insert(shop, {id = id, buy = n, took = took[id] or 0, each = P.price[id], how = P.how[id]}) end
+    for id, n in pairs(took) do if not seen[id] then table.insert(shop, {id = id, buy = 0, took = n, each = P.price[id], how = P.how[id]}) end end
+    table.sort(shop, function(a, b)
+      if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end
+      return a.id < b.id
+    end)
+    local priced = {vendor = 0, ah = 0, sell = 0, none = 0}
+    for _, s in ipairs(shop) do if s.buy > 0 then priced[s.how] = (priced[s.how] or 0) + 1 end end
+    local locked = 0
+    for _, kd in ipairs(kinds) do if not kd.ok then locked = locked + 1 end end
+    return {target = target, got = got, total = total, crates = steps, per = got > 0 and total / got or 0, use = use, shop = shop,
+      cmp = cmp, cratesBought = cratesBought, crateUnpriced = crateUnpriced, priced = priced, locked = locked, mult = mult,
+      chance = chance, short = got < target}
+  end
+
+  -- mark a spot on the world map and say where it is in chat
+  function MF.waypoint(x, y, map, who)
+    local ok = false
+    if map and x and y and C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates then
+      local pt = call(UiMapPoint.CreateFromCoordinates, map, x / 100, y / 100)
+      if pt and pcall(C_Map.SetUserWaypoint, pt) then
+        ok = true
+        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+      end
+    end
+    if NS.say then pcall(NS.say, (who or "Your camp") .. TR.coords(x, y) .. (ok and ": marked on your map." or ".")) end
+    return ok
+  end
+
   -- ---------------------------------------------------------------- the tab
+  local FW = {} -- this tab's own widgets, made once
+  MF.FW = FW
+  local function hideAll() for _, k in ipairs({"top", "rc", "cc", "ov"}) do if FW[k] then FW[k]:Hide() end end end
   local function header(o, i, txt, sub, yy)
     local r = o.noteRow(i, GOLD2 .. txt .. "|r", yy, sub and 40 or 26)
     r.bg:SetAlpha(0)
@@ -2343,16 +2536,124 @@ do
     return r
   end
   local function npc(t) return t and (t[1] .. TR.coords(t[2], t[3])) or "?" end
-  local function draw(o, prof)
-    o.bShow:Hide(); o.bSort:Hide()
-    local yy, i = 0, 0
-    local camp, fac = MF.camp()
-    local bal = MF.balance()
-    local st = MF.standing()
-    -- your Merchant's Favor and standing
-    i = i + 1
-    local top = o.row(i)
-    top:SetPoint("TOPLEFT", 0, -yy); top:SetHeight(58)
+  local function check(parent, txt, key, o, w)
+    local K = NS.kit
+    local C = K.C
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(w or 250, 20)
+    b.box = CreateFrame("Frame", nil, b); b.box:SetSize(14, 14); b.box:SetPoint("LEFT")
+    local bg = K.tex(b.box, "BACKGROUND", C.card2 or C.card); bg:SetAllPoints()
+    K.border(b.box, C.line, 0.6)
+    b.fill = K.tex(b.box, "ARTWORK", C.line); b.fill:SetPoint("TOPLEFT", 3, -3); b.fill:SetPoint("BOTTOMRIGHT", -3, 3)
+    b.t = K.text(b, 11, C.text); b.t:SetPoint("LEFT", 20, 0); b.t:SetText(txt)
+    function b.Update() b.fill:SetShown(MF.cfg()[key] and true or false) end
+    b:SetScript("OnClick", function() local c = MF.cfg(); c[key] = not c[key]; b.Update(); o.draw() end)
+    return b
+  end
+  local function setView(o, v) MF.cfg().view = v; if o.list and o.list.Top then o.list:Top() end; o.draw() end
+  local function build(o)
+    local K = NS.kit
+    local C = K.C
+    local right = o.box:GetParent()
+    -- the three views, beside the search box
+    local top = CreateFrame("Frame", nil, right)
+    top:SetSize(340, 22); top:SetPoint("TOPLEFT", 244, -98)
+    FW.top, FW.view = top, {}
+    local x = 0
+    for _, v in ipairs({{"overview", "Overview", 84}, {"recipes", "Recipes", 76}, {"calc", "Calculator", 90}}) do
+      local b = K.button(top, v[2], v[3], 22)
+      b:SetPoint("LEFT", x, 0); x = x + v[3] + 4
+      b:SetScript("OnClick", function() setView(o, v[1]) end)
+      FW.view[v[1]] = b
+    end
+    -- Recipes: slot, hide known, how to earn it, the vendor on the map
+    local rc = CreateFrame("Frame", nil, o.body)
+    rc:SetSize(560, 24)
+    FW.rc = rc
+    local slot = K.button(rc, "Slot: all", 140, 22); slot:SetPoint("LEFT", 0, 0)
+    slot:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    slot:SetScript("OnClick", function(_, btn)
+      local have = FW.slots or {}
+      local at = 0
+      for k, s in ipairs(have) do if s == MF.cfg().slot then at = k end end
+      at = (btn == "RightButton") and (at - 1) or (at + 1)
+      if at > #have then at = 0 elseif at < 0 then at = #have end
+      MF.cfg().slot = have[at]
+      o.draw()
+    end)
+    FW.slot = slot
+    FW.hide = check(rc, "Hide known", "hideKnown", o, 110); FW.hide:SetPoint("LEFT", 148, 0)
+    local how = K.button(rc, "How to earn Favor", 140, 22); how:SetPoint("LEFT", 262, 0)
+    how:SetScript("OnClick", function() setView(o, "overview") end)
+    local vb = K.button(rc, "Vendor (map)", 110, 22); vb:SetPoint("LEFT", 406, 0)
+    vb:SetScript("OnClick", function()
+      local camp = MF.camp()
+      local v = camp and camp.vendors and camp.vendors[o.sel]
+      if v then MF.waypoint(v[2], v[3], camp.map, v[1]) end
+    end)
+    FW.vendor = vb
+    -- Calculator: how much Favor, bags and bank first, the Performance Bonus
+    local cc = CreateFrame("Frame", nil, o.body)
+    cc:SetSize(560, 52)
+    FW.cc = cc
+    local tl = K.text(cc, 12, C.text); tl:SetPoint("TOPLEFT", 0, -4); tl:SetText("Favor to earn")
+    local eb = CreateFrame("EditBox", nil, cc)
+    eb:SetSize(70, 22); eb:SetPoint("TOPLEFT", 90, 0)
+    eb:SetFont(K.FONT, 12, ""); eb:SetAutoFocus(false); eb:SetTextInsets(8, 6, 0, 0)
+    eb:SetTextColor(C.text[1], C.text[2], C.text[3])
+    local ebg = K.tex(eb, "BACKGROUND", C.card2 or C.card); ebg:SetAllPoints(); K.border(eb, C.line, 0.4)
+    local function take()
+      local v = tonumber(eb:GetText())
+      if v then MF.cfg().target = v end
+      eb:ClearFocus()
+      o.draw()
+    end
+    eb:SetScript("OnEnterPressed", take)
+    eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    FW.target = eb
+    local calc = K.button(cc, "Calculate", 100, 22, true); calc:SetPoint("TOPLEFT", 168, 0)
+    calc:SetScript("OnClick", take)
+    FW.calc = calc
+    FW.bal = K.text(cc, 11, C.mute); FW.bal:SetPoint("TOPLEFT", 280, -5)
+    FW.own = check(cc, "Use crates and materials from my bags and bank first", "own", o, 340); FW.own:SetPoint("TOPLEFT", 0, -28)
+    local bonus = K.button(cc, "Performance Bonus: off", 196, 22); bonus:SetPoint("TOPLEFT", 350, -27)
+    bonus:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    bonus:SetScript("OnClick", function(_, btn)
+      local c = MF.cfg()
+      c.bonus = (btn == "RightButton") and ((c.bonus - 1) % 4) or ((c.bonus + 1) % 4)
+      o.draw()
+    end)
+    bonus:SetScript("OnEnter", function(self)
+      if not GameTooltip then return end
+      GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+      GameTooltip:AddLine("Performance Bonus")
+      GameTooltip:AddLine("A Professions legacy talent with three ranks: a 5, 10 or 15% chance that a hand-in pays double. The plan counts it as that much more Merchant's Favor on average.", 0.8, 0.8, 0.8, true)
+      GameTooltip:AddLine("Click for the next rank, right-click for the one before.", 0.6, 0.6, 0.6)
+      GameTooltip:Show()
+    end)
+    bonus:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    FW.bonus = bonus
+    -- Overview: a tile for each profession's recipe count
+    local ov = CreateFrame("Frame", nil, o.body)
+    ov:SetSize(560, 54)
+    FW.ov, FW.tiles = ov, {}
+    for k = 1, 7 do
+      local t = CreateFrame("Button", nil, ov)
+      t:SetSize(76, 50); t:SetPoint("TOPLEFT", (k - 1) * 80, 0)
+      local tb = K.tex(t, "BACKGROUND", C.card2 or C.card); tb:SetAllPoints()
+      K.border(t, C.line, 0.45)
+      local hl = K.tex(t, "HIGHLIGHT", {1, 1, 1}, 0.07); hl:SetAllPoints()
+      t.v = K.text(t, 15, C.text); t.v:SetPoint("TOP", 0, -8); t.v:SetJustifyH("CENTER")
+      t.l = K.text(t, 9, C.mute); t.l:SetPoint("BOTTOM", 0, 7); t.l:SetJustifyH("CENTER")
+      t:SetScript("OnClick", function(self) if self.prof then MF.cfg().view = "recipes"; o.select(self.prof) end end)
+      FW.tiles[k] = t
+    end
+  end
+
+  -- your Merchant's Favor, your camp and your crates: the first row on every view
+  local function topRow(o, camp, bal, st)
+    local top = o.row(1)
+    top:SetPoint("TOPLEFT", 0, 0); top:SetHeight(58)
     top.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_17", nil)
     top.name:SetText(GOLD2 .. "Merchant's Favor: " .. (bal and tostring(bal) or "?") .. "|r" ..
       (camp and ("   " .. camp.n .. ": " .. (st and (st.label .. ((st.max and st.max > 0) and string.format(" %d/%d", st.cur, st.max) or "")) or "standing not read")) or ""))
@@ -2365,66 +2666,185 @@ do
       top.l2:SetText("Your faction isn't known yet, so neither is your camp.")
     end
     top:Show()
-    yy = yy + 61
-    -- this profession's recipes
+    return 61, 1
+  end
+
+  -- Recipes: this profession's Merchant's Favor recipes, grouped by slot
+  local function drawRecipes(o, prof, i, yy, camp, bal, st)
+    local c = MF.cfg()
     local vend = camp and camp.vendors and camp.vendors[prof]
-    local items = MF.items(prof)
-    local q = (o.q or ""):lower()
-    local shown = {}
-    for _, e in ipairs(items) do
-      if q == "" or (e.it.n or ""):lower():find(q, 1, true) then table.insert(shown, e) end
-    end
-    local afford, known = 0, 0
-    for _, e in ipairs(items) do
-      if bal and bal >= e.it.c then afford = afford + 1 end
-      local rw = MF.rowFor(prof, e.it.n)
-      if rw and rw.k then known = known + 1 end
+    local list = MF.list(prof)
+    local seen, known, afford = 0, 0, 0
+    for _, e in ipairs(list) do
+      if e.seen then seen = seen + 1 end
+      if e.known then known = known + 1 end
+      if bal and e.c and bal >= e.c and not e.known then afford = afford + 1 end
     end
     i = i + 1
     header(o, i, prof .. " recipes for Merchant's Favor",
-      vend and ((#items > 0 and (#items .. " seen  ·  " .. known .. " known  ·  " .. afford .. " you can afford  ·  ") or "") .. "Sold by " .. npc(vend) .. " at your camp")
+      vend and ((#list > 0 and (#list .. " recipes  ·  " .. known .. " known  ·  " .. afford .. " you can afford  ·  ") or "") .. "Sold by " .. npc(vend) .. " at your camp")
       or ("The camps sell recipes for Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, Leatherworking and Tailoring, not " .. prof .. "."), yy)
     yy = yy + 43
-    if vend and #items == 0 then
+    if not vend and #list == 0 then return yy, i end
+    -- the slots this list has, for the Slot button
+    local slots, has = {}, {}
+    for _, e in ipairs(list) do if not has[e.s] then has[e.s] = true; table.insert(slots, e.s) end end
+    FW.slots = slots
+    if c.slot and not has[c.slot] then c.slot = nil end
+    FW.slot:SetLabel("Slot: " .. (c.slot or "all"))
+    FW.slot:SetOn(c.slot ~= nil)
+    FW.hide.Update()
+    FW.vendor:SetShown(vend ~= nil)
+    FW.rc:ClearAllPoints(); FW.rc:SetPoint("TOPLEFT", 0, -yy); FW.rc:Show()
+    yy = yy + 30
+    if vend and seen == 0 then
       i = i + 1
-      local r = o.noteRow(i, GREY2 .. "Open " .. vend[1] .. "'s window at your camp and Leon's Academy lists every recipe it sells for Merchant's Favor, its price and the standing it needs.|r", yy, 46)
-      r.l3:SetText(GREY2 .. "Guides put them at 30 to 360 Merchant's Favor: the cheapest need no standing, most of the middle ones Friendly and the top ones Honored.|r")
+      local r = o.noteRow(i, GREY2 .. "These come from a guide. Open " .. vend[1] .. "'s window at your camp and Leon's Academy reads the game's own prices, standings and skills.|r", yy, 46)
+      r.l3:SetText(GREY2 .. "The cheapest need no standing, most of the middle ones Friendly and the top ones Honored.|r")
       yy = yy + 49
     end
-    for k = 1, math.min(#shown, 150) do
-      local e = shown[k]
-      i = i + 1
-      local r = o.row(i)
-      r:SetPoint("TOPLEFT", 0, -yy)
-      local rw = MF.rowFor(prof, e.it.n)
-      r.icon:SetItem(NS.kit.iconOf(e.id), nil)
-      r.name:SetText(MF.product(e.it.n))
-      local bits = {e.it.n or "?"}
-      if e.it.sk then table.insert(bits, "skill " .. e.it.sk) end
-      table.insert(bits, e.it.rep and ("needs " .. e.it.rep) or "no standing needed")
-      if e.it.npc then table.insert(bits, "from " .. e.it.npc) end
-      r.l2:SetText(table.concat(bits, "  ·  "))
-      local repOk = (not e.it.rep) or (st and st.id >= (standingId(e.it.rep) or 0))
-      local status
-      if rw and rw.k then status = GREEN2 .. "Known|r"
-      elseif not repOk then status = RED2 .. "Needs " .. e.it.rep .. "|r"
-      elseif e.it.sk and not (PROF.skill(prof) and PROF.skill(prof).r >= e.it.sk) then status = RED2 .. "Needs " .. e.it.sk .. "|r"
-      else status = (rw and select(2, PROF.status(prof, rw))) or "" end
-      r.l3:SetText(status)
-      r.st:SetText(((bal and bal >= e.it.c) and GOLD2 or GREY2) .. e.it.c .. "|r")
-      r.st2:SetText("Merchant's Favor")
-      r.tip = function(self) NS.kit.showItemTip(self, e.id) end
-      r:SetScript("OnClick", function() o.linkIt(e.id) end)
-      r:Show()
-      yy = yy + 49
+    local q = (o.q or ""):lower()
+    local sk = PROF.skill(prof)
+    local shown, group = 0, nil
+    for _, e in ipairs(list) do
+      local ok = (not c.slot or e.s == c.slot) and not (c.hideKnown and e.known)
+      if ok and q ~= "" then
+        ok = e.n:lower():find(q, 1, true) or (e.full and e.full:lower():find(q, 1, true)) or e.s:lower():find(q, 1, true)
+      end
+      if ok and shown < 200 then
+        if e.s ~= group then
+          group = e.s
+          local cnt = 0
+          for _, x in ipairs(list) do if x.s == group then cnt = cnt + 1 end end
+          i = i + 1
+          header(o, i, group .. GREY2 .. "   " .. cnt .. " recipe" .. (cnt == 1 and "" or "s") .. "|r", nil, yy)
+          yy = yy + 28
+        end
+        shown = shown + 1
+        i = i + 1
+        local r = o.row(i)
+        r:SetPoint("TOPLEFT", 0, -yy)
+        local icon = e.id or e.made
+        r.icon:SetItem(icon and NS.kit.iconOf(icon) or "Interface\\Icons\\INV_Scroll_03", nil)
+        r.name:SetText(e.n)
+        local bits = {}
+        if e.a then table.insert(bits, MF.ARMOR[e.a]) end
+        if e.full then table.insert(bits, e.full) end
+        if e.sk then table.insert(bits, "skill " .. e.sk) end
+        if e.l then table.insert(bits, "level " .. e.l) end
+        table.insert(bits, e.rep and ("needs " .. e.rep) or "no standing needed")
+        if e.npc then table.insert(bits, "from " .. e.npc)
+        elseif seen > 0 then table.insert(bits, GREY2 .. "not seen at " .. vend[1] .. "|r")
+        else table.insert(bits, "from the guide") end
+        r.l2:SetText(table.concat(bits, "  ·  "))
+        local repOk = (not e.rep) or (st and st.id >= (standingId(e.rep) or 0))
+        local status
+        if e.known then status = GREEN2 .. "Known|r"
+        elseif not repOk then status = RED2 .. "Needs " .. e.rep .. "|r"
+        elseif e.sk and not (sk and sk.r >= e.sk) then status = RED2 .. "Needs " .. e.sk .. "|r"
+        else status = (e.row and select(2, PROF.status(prof, e.row))) or "" end
+        r.l3:SetText(status)
+        if e.c then
+          r.st:SetText(((bal and bal >= e.c) and GOLD2 or GREY2) .. e.c .. "|r")
+          r.st2:SetText(e.known and (GREEN2 .. "Known|r") or "Merchant's Favor")
+        end
+        r.tip = icon and function(self) NS.kit.showItemTip(self, icon) end or false
+        if icon then r:SetScript("OnClick", function() o.linkIt(icon) end) end
+        r:Show()
+        yy = yy + 49
+      end
     end
-    if #items > 0 and #shown == 0 then
+    if shown == 0 and #list > 0 then
       i = i + 1
-      o.noteRow(i, GREY2 .. "Nothing matches. Clear the search.|r", yy)
+      o.noteRow(i, GREY2 .. "Nothing matches. Clear the search, set Slot to all or turn off Hide known.|r", yy)
       yy = yy + 33
     end
-    -- the camp's other rewards
+    return yy, i
+  end
+
+  -- Overview: recipe counts, how it works, what crates pay, your camp and its rewards
+  local function drawOverview(o, prof, i, yy, camp, bal, st)
+    local FD = MF.FD()
+    i = i + 1
+    header(o, i, "Merchant's Favor recipes by profession", "Click one to see its list. Counts from the guide; a vendor you've opened adds what it sells.", yy)
+    yy = yy + 43
+    local profs = {}
+    for p in pairs(FD.counts or {}) do table.insert(profs, p) end
+    table.sort(profs)
+    for k, t in ipairs(FW.tiles) do
+      local p = profs[k]
+      t.prof = p
+      if p then
+        local n = math.max(FD.counts[p] or 0, #MF.items(p))
+        t.v:SetText(((p == prof) and GOLD2 or "") .. n .. ((p == prof) and "|r" or ""))
+        t.l:SetText(p == "Leatherworking" and "Leatherwork." or (p == "Blacksmithing" and "Blacksmith." or p))
+        t:Show()
+      else t:Hide() end
+    end
+    FW.ov:ClearAllPoints(); FW.ov:SetPoint("TOPLEFT", 0, -yy); FW.ov:Show()
+    yy = yy + 58
+    -- how it works
+    i = i + 1
+    header(o, i, "How to get Merchant's Favor", nil, yy)
+    yy = yy + 28
+    local q1 = (FD.quests or {})[1]
+    local steps = {
+      "Pick up Waylaid Crates. They turn up while you gather, craft and adventure, and sell on the auction house.",
+      "Each crate names a kind (Herbs, Ore, Textiles, Curiosities, Fabrics, Ingots or Parts) and a rank. Fill it with one of the materials it lists.",
+      "Hand the filled crate to " .. ((camp and camp.crates and camp.crates[1]) or "the crate taker at your camp") .. " for Merchant's Favor and standing with " .. ((camp and camp.n) or "your camp") .. ".",
+      "Spend it at the camp: recipes for seven professions, a title, a toy, a pet, a tabard and a mount.",
+      "Your first hand-in also gives a Shipping Label: its quest gives " .. ((q1 and q1[2]) or 50) .. " Merchant's Favor.",
+    }
+    for k, line in ipairs(steps) do
+      i = i + 1
+      o.noteRow(i, GOLD2 .. k .. ".|r  " .. line, yy, 26)
+      yy = yy + 28
+    end
+    -- what crates pay
+    i = i + 1
+    header(o, i, "Crate rewards", "Merchant's Favor for one filled crate. Crafted crates (" .. table.concat(FD.crafted or {}, ", ") .. ") pay double.", yy)
+    yy = yy + 43
+    local lv = (UnitLevel and call(UnitLevel, "player")) or 60
+    for _, rk in ipairs(FD.ranks or {}) do
+      i = i + 1
+      local r = o.noteRow(i, GOLD2 .. rk[1] .. " crates|r" .. GREY2 .. "   from level " .. rk[2] .. "|r" .. ((lv < rk[2]) and (RED2 .. "  ·  you're level " .. lv .. "|r") or ""), yy, 26)
+      r.st:SetText(GOLD2 .. rk[3] .. "|r / " .. GOLD2 .. rk[4] .. "|r")
+      r.st2:SetText("gathered / crafted")
+      yy = yy + 28
+    end
+    for _, qq in ipairs(FD.quests or {}) do
+      i = i + 1
+      local r = o.noteRow(i, "Quest: " .. qq[1] .. GREY2 .. "   after " .. qq[4] .. "|r", yy, 26)
+      r.st:SetText(GOLD2 .. qq[2] .. "|r")
+      r.st2:SetText("+" .. qq[3] .. " standing")
+      yy = yy + 28
+    end
+    if FD.bonus then
+      i = i + 1
+      local ch = FD.bonus.chance or {}
+      o.noteRow(i, GREY2 .. FD.bonus.n .. ", a Professions legacy talent with " .. #ch .. " ranks: a " .. table.concat(ch, ", ", 1, math.max(1, #ch - 1)) .. " or " .. (ch[#ch] or "?") .. "% chance that a hand-in pays double.|r", yy, 26)
+      yy = yy + 28
+    end
+    i = i + 1
+    o.noteRow(i, GREY2 .. "From guides; the Artisan values aren't confirmed yet. What the game gives you at the hand-in is what counts.|r", yy, 26)
+    yy = yy + 28
+    -- your camp
     if camp then
+      i = i + 1
+      local r = header(o, i, "Your camp: " .. camp.n, camp.where .. TR.coords(camp.x, camp.y) .. "  ·  click to mark it on your map", yy)
+      r:SetScript("OnClick", function() MF.waypoint(camp.x, camp.y, camp.map, camp.n) end)
+      yy = yy + 43
+      for _, ln in ipairs({{"Turn in crates", camp.crates}, {"Rewards", camp.rewards}, {"Mount", camp.mount},
+          {prof .. " recipes", camp.vendors and camp.vendors[prof]}}) do
+        if ln[2] then
+          i = i + 1
+          local rr = o.noteRow(i, ln[1] .. ": " .. npc(ln[2]), yy, 26)
+          local t = ln[2]
+          rr:SetScript("OnClick", function() MF.waypoint(t[2], t[3], camp.map, t[1]) end)
+          yy = yy + 28
+        end
+      end
+      -- the camp's other rewards
       i = i + 1
       header(o, i, "Other rewards at your camp", "From " .. npc(camp.rewards) .. ", and the mount from " .. npc(camp.mount), yy)
       yy = yy + 43
@@ -2432,44 +2852,170 @@ do
       if #others > 0 then
         for _, e in ipairs(others) do
           i = i + 1
-          local r = o.row(i)
-          r:SetPoint("TOPLEFT", 0, -yy)
-          r.icon:SetItem(NS.kit.iconOf(e.id), nil)
-          r.name:SetText(e.it.n or "?")
-          r.l2:SetText((e.it.rep and ("Needs " .. e.it.rep) or "No standing needed") .. (e.it.npc and ("  ·  from " .. e.it.npc) or ""))
-          r.st:SetText(((bal and bal >= e.it.c) and GOLD2 or GREY2) .. e.it.c .. "|r")
-          r.st2:SetText("Merchant's Favor")
-          r.tip = function(self) NS.kit.showItemTip(self, e.id) end
-          r:Show()
+          local r2 = o.row(i)
+          r2:SetPoint("TOPLEFT", 0, -yy)
+          r2.icon:SetItem(NS.kit.iconOf(e.id), nil)
+          r2.name:SetText(e.it.n or "?")
+          r2.l2:SetText((e.it.rep and ("Needs " .. e.it.rep) or "No standing needed") .. (e.it.npc and ("  ·  from " .. e.it.npc) or ""))
+          r2.st:SetText(((bal and bal >= e.it.c) and GOLD2 or GREY2) .. e.it.c .. "|r")
+          r2.st2:SetText("Merchant's Favor")
+          r2.tip = function(self) NS.kit.showItemTip(self, e.id) end
+          r2:Show()
           yy = yy + 49
         end
       else
         for _, rwd in ipairs(TD().rewards or {}) do
           i = i + 1
-          local r = o.noteRow(i, rwd[1] .. GREY2 .. "   " .. (rwd[3] and ("needs " .. rwd[3]) or "no standing needed") .. "|r", yy, 26)
-          r.st:SetText(((bal and bal >= rwd[2]) and GOLD2 or GREY2) .. rwd[2] .. "|r")
+          local r2 = o.noteRow(i, rwd[1] .. GREY2 .. "   " .. (rwd[3] and ("needs " .. rwd[3]) or "no standing needed") .. "|r", yy, 26)
+          r2.st:SetText(((bal and bal >= rwd[2]) and GOLD2 or GREY2) .. rwd[2] .. "|r")
           yy = yy + 28
         end
         i = i + 1
         o.noteRow(i, GREY2 .. "Prices from guides. Open the rewards vendor's window for the game's own list.|r", yy, 26)
         yy = yy + 28
       end
+    end
+    return yy, i
+  end
+
+  -- Calculator: what the Favor you want costs, which crates to fill and what to buy
+  local function drawCalc(o, prof, i, yy, camp, bal, st)
+    local c = MF.cfg()
+    if not (FW.target.HasFocus and FW.target:HasFocus()) then FW.target:SetText(tostring(c.target)) end
+    FW.bal:SetText("You have " .. (bal and tostring(bal) or "?") .. " Merchant's Favor")
+    FW.own.Update()
+    local ch = ((MF.FD().bonus or {}).chance or {})[c.bonus]
+    FW.bonus:SetLabel("Performance Bonus: " .. (ch and ("rank " .. c.bonus .. ", +" .. ch .. "%") or "off"))
+    FW.bonus:SetOn(ch ~= nil)
+    FW.cc:ClearAllPoints(); FW.cc:SetPoint("TOPLEFT", 0, -yy); FW.cc:Show()
+    yy = yy + 58
+    local lv = (UnitLevel and call(UnitLevel, "player")) or 60
+    local plan = MF.plan(c.target, {own = c.own, bonus = c.bonus, level = lv})
+    MF.last = plan
+    -- the answer
+    i = i + 1
+    local r = o.row(i)
+    r:SetPoint("TOPLEFT", 0, -yy); r:SetHeight(58)
+    r.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_02", nil)
+    if plan.crates == 0 then
+      r.name:SetText(GREY2 .. "No crate can be priced yet|r")
+      r.l2:SetText(plan.locked > 0 and ("Crates open from level 10; you're level " .. lv .. ".") or "Scan the auction house so the materials have prices, then calculate again.")
+    else
+      r.name:SetText(GOLD2 .. math.floor(plan.got + 0.5) .. " Merchant's Favor for " .. NS.money(plan.total) .. "|r")
+      r.l2:SetText(NS.money(plan.per) .. " per Merchant's Favor  ·  " .. plan.crates .. " crate" .. (plan.crates == 1 and "" or "s") ..
+        (plan.mult > 1 and ("  ·  counts the Performance Bonus as +" .. plan.chance .. "%") or "") ..
+        (plan.short and (RED2 .. "  ·  short of " .. plan.target .. ": no more crates have prices|r") or ""))
+      local pr = plan.priced
+      local notes = {}
+      if pr.sell + pr.none > 0 then table.insert(notes, (pr.sell + pr.none) .. " material" .. ((pr.sell + pr.none) == 1 and "" or "s") .. " at what they sell to a vendor for (scan the auction house for real prices)") end
+      if plan.crateUnpriced > 0 then table.insert(notes, "plus " .. plan.crateUnpriced .. " crate" .. (plan.crateUnpriced == 1 and "" or "s") .. " to find or buy, not in the total") end
+      if plan.locked > 0 then table.insert(notes, plan.locked .. " crate kinds need a higher level") end
+      r.l3:SetText(GREY2 .. (#notes > 0 and table.concat(notes, "  ·  ") or "Prices from vendors and your last auction house scan.") .. "|r")
+      r.st:SetText(GOLD2 .. NS.money(plan.total) .. "|r")
+      r.st2:SetText("to buy")
+    end
+    r:Show()
+    yy = yy + 61
+    local function nm(id) return (PROF.matName(id)) end
+    -- crates to fill
+    if #plan.use > 0 then
       i = i + 1
-      header(o, i, "Earning it", nil, yy)
+      header(o, i, "Crates to fill", nil, yy)
       yy = yy + 28
-      for _, line in ipairs({"Hand a filled Waylaid Crate to " .. camp.crates[1] .. " for Merchant's Favor and standing.",
-          "Higher-rank crates give a little more. Each needs just one of the materials it lists.",
-          "Your first hand-in also gives a Shipping Label: its quest gives 50 Merchant's Favor."}) do
+      for _, u in ipairs(plan.use) do
         i = i + 1
-        o.noteRow(i, GREY2 .. line .. "|r", yy, 24)
-        yy = yy + 26
+        local rr = o.row(i)
+        rr:SetPoint("TOPLEFT", 0, -yy)
+        rr.icon:SetItem(NS.kit.iconOf(u.by[1].op[1]), nil)
+        rr.name:SetText(u.n .. " x " .. u.kd.k.n .. GREY2 .. "   " .. (u.kd.crafted and "crafted" or "gathered") .. "|r")
+        local parts = {}
+        for _, b in ipairs(u.by) do table.insert(parts, b.n .. " with " .. b.op[2] .. " " .. nm(b.op[1])) end
+        rr.l2:SetText(table.concat(parts, "  ·  "))
+        rr.l3:SetText(GREY2 .. math.floor(u.f + 0.5) .. " Merchant's Favor|r")
+        rr.st:SetText(NS.money(u.cost))
+        rr.st2:SetText(NS.money(u.f > 0 and u.cost / u.f or 0) .. " each")
+        rr:Show()
+        yy = yy + 49
       end
     end
+    -- shopping list
+    if #plan.shop > 0 then
+      i = i + 1
+      local names, nBuy = {}, 0
+      for _, s in ipairs(plan.shop) do if s.buy > 0 then nBuy = nBuy + 1; table.insert(names, nm(s.id)) end end
+      local h = header(o, i, "Shopping list", nBuy > 0 and ("Click here to search the auction house for the " .. nBuy .. " material" .. (nBuy == 1 and "" or "s") .. " to buy.") or "Everything is in your bags and bank.", yy)
+      if nBuy > 0 then
+        h:SetScript("OnClick", function()
+          local ok = NS.ahSearch and NS.ahSearch(names)
+          if not ok and NS.say then pcall(NS.say, "Open the auction house first, then click the shopping list again.") end
+        end)
+      end
+      yy = yy + 43
+      for _, s in ipairs(plan.shop) do
+        i = i + 1
+        local rr = o.row(i)
+        rr:SetPoint("TOPLEFT", 0, -yy)
+        local n, q = PROF.matName(s.id)
+        rr.icon:SetItem(NS.kit.iconOf(s.id), q)
+        rr.name:SetText(NS.kit.qhex(q or 1) .. n .. "|r")
+        local bits = {}
+        if s.buy > 0 then table.insert(bits, "Buy " .. s.buy .. " at " .. NS.money(s.each) .. " each" .. ((s.how == "vendor") and " from a vendor" or ((s.how == "ah") and " (auction house)" or " (vendor sell price)"))) end
+        if s.took > 0 then table.insert(bits, GREEN2 .. s.took .. " from your bags and bank|r") end
+        rr.l2:SetText(table.concat(bits, "  ·  "))
+        rr.st:SetText(s.buy > 0 and NS.money(s.buy * s.each) or (GREEN2 .. "have|r"))
+        rr.tip = function(self) NS.kit.showItemTip(self, s.id) end
+        rr:SetScript("OnClick", function() o.linkIt(s.id) end)
+        rr:Show()
+        yy = yy + 49
+      end
+    end
+    -- every crate compared
+    i = i + 1
+    header(o, i, "All crates compared", "Cheapest Merchant's Favor first, at market prices: the cheapest material each crate takes.", yy)
+    yy = yy + 43
+    for _, e in ipairs(plan.cmp) do
+      local kd = e.kd
+      i = i + 1
+      local rr = o.row(i)
+      rr:SetPoint("TOPLEFT", 0, -yy)
+      local first = kd.k.o and kd.k.o[e.j or 1]
+      rr.icon:SetItem(first and NS.kit.iconOf(first[1]) or "Interface\\Icons\\INV_Crate_01", nil)
+      rr.name:SetText(kd.k.n .. GREY2 .. "   " .. math.floor(kd.ef * 100 + 0.5) / 100 .. " Merchant's Favor|r")
+      local parts = {}
+      for j, op in ipairs(kd.k.o or {}) do
+        local p = PROF.price(op[1])
+        local s = op[2] .. " " .. nm(op[1]) .. " " .. ((p and p > 0) and NS.money(p * op[2]) or "no price")
+        table.insert(parts, (j == e.j) and (GOLD2 .. s .. "|r") or s)
+      end
+      rr.l2:SetText(table.concat(parts, "  ·  "))
+      rr.l3:SetText(kd.ok and (GREY2 .. kd.k.t .. ", from level " .. kd.lv .. "|r") or (RED2 .. "Needs level " .. kd.lv .. "|r"))
+      rr.st:SetText(e.per and NS.money(e.per) or (GREY2 .. "no price|r"))
+      rr.st2:SetText(e.per and "per Favor" or "")
+      rr:Show()
+      yy = yy + 49
+    end
+    return yy, i
+  end
+
+  local function draw(o, prof)
+    if not FW.top then build(o) end
+    o.bShow:Hide(); o.bSort:Hide()
+    local c = MF.cfg()
+    if c.view ~= "recipes" then o.box:Hide() end
+    FW.top:ClearAllPoints(); FW.top:SetPoint("TOPLEFT", (c.view == "recipes") and 244 or 16, -98); FW.top:Show()
+    for k, b in pairs(FW.view) do b:SetOn(k == c.view) end
+    local camp = MF.camp()
+    local bal = MF.balance()
+    local st = MF.standing()
+    local yy, i = topRow(o, camp, bal, st)
+    if c.view == "overview" then yy, i = drawOverview(o, prof, i, yy, camp, bal, st)
+    elseif c.view == "calc" then yy, i = drawCalc(o, prof, i, yy, camp, bal, st)
+    else yy, i = drawRecipes(o, prof, i, yy, camp, bal, st) end
     o.used = i
     return yy
   end
 
-  PROF.addTab("favor", "Merchant's Favor", {draw = draw, after = "profit"})
+  PROF.addTab("favor", "Merchant's Favor", {draw = draw, hide = hideAll, after = "profit"})
 
   -- read a vendor's window when it opens, and redraw when your balance or standing changes
   local ev = CreateFrame("Frame")

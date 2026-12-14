@@ -41,7 +41,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 - Every recipe you know and can learn, with favorites.
 - Skill-Up Helper: the cheapest path to your target skill, materials and training included.
 - Profit: what every craft costs and sells for.
-- Trainers and Merchant's Favor: where to train, what it costs, what your camp sells.
+- Trainers and Merchant's Favor: where to train, what it costs, what your camp sells, and the cheapest crates for Favor.
 
 **Know before you equip**
 - Hover any item for its upgrade %, BiS places, drop source and every stat it changes.
@@ -279,9 +279,11 @@ A page under My Character (`/lab professions`): every profession and its recipes
   what the crafts sell for.
 - **Profit**: every recipe that makes an item, with what it costs to craft, what it sells for and the profit, best
   first (sort by profit or margin). Prices come from vendors and your last auction house scan.
-- **Merchant's Favor**: your currency, your standing with your camp and crates in your bags; every recipe your camp's
-  vendor sells for it (read when you open the vendor) with price, standing and skill; the other rewards and how to earn
-  more.
+- **Merchant's Favor**: your currency, your standing with your camp and crates in your bags, in three views.
+  **Recipes**: every Favor recipe by slot with cost, skill, standing and Known, from a guide until you open the vendor
+  (then the game's own list wins), with a slot filter, Hide known and the vendor on your map. **Overview**: recipe
+  counts per profession, how to earn Favor, what each crate rank pays, the quests, the Performance Bonus and your camp.
+  **Calculator**: the cheapest crates for the Favor you want, your bags and bank first, with a shopping list.
 - **Trainers**: each rank with what it needs and where it's trained (Artisan by name), the trainers you've visited and
   the recipes they teach, with the prices you saw. Those prices go into the Skill-Up Helper's Training total.
 - Your skills come from the game's skill list; open a profession window and every recipe you know there is read, so
