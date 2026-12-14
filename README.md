@@ -764,6 +764,7 @@ Releases and, once set up, CurseForge:
 The packager uploads files only: the CurseForge project description is edited on CurseForge's site. Its text lives in
 [`docs/curseforge-description.md`](docs/curseforge-description.md) (the same as the top of this README, up to "I'm a wizard."):
 update both together, then paste it into CurseForge.
+The one-line project summary is in [`docs/curseforge-summary.txt`](docs/curseforge-summary.txt).
 
 ## Credits
 
