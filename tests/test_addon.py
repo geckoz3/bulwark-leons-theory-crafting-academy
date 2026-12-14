@@ -2440,6 +2440,84 @@ OpenWorldMap = nil
 return ok1 and 1 or 0, a or 0, ok2 and 1 or 0, got or 0""", ns)
 check("2.9.99 Map: opens the world map on the dungeon's zone (by name from the game, or the known zone ids)",
       r[0] == 1 and r[1] == 1422 and r[2] == 1 and r[3] == 9001, str(r))
+# 2.9.100 Dungeons: each dungeon's Quests and Key tabs, and key and quest progress in the list
+r = L.execute("""local NS = ...
+local DL = NS.dlist
+local P = NS.ui.page("dungeons")
+local keep = {UnitFactionGroup = UnitFactionGroup, UnitLevel = UnitLevel, C_QuestLog = C_QuestLog, C_Item = C_Item,
+  n = GetNumQuestLogEntries, t = GetQuestLogTitle}
+local done = {[7494] = true}                       -- Feathermoon Stronghold done: Lethtendris's Web is next
+UnitFactionGroup = function() return "Alliance", "Alliance" end
+UnitLevel = function() return 56 end
+C_QuestLog = setmetatable({IsQuestFlaggedCompleted = function(id) return done[id] == true end}, {__index = keep.C_QuestLog})
+local qlog = {{"Pusillin and the Elder Azj'Tordin", 58, nil, false, false, 1, nil, 7441}}
+GetNumQuestLogEntries = function() return #qlog end
+GetQuestLogTitle = function(i) return unpack(qlog[i]) end
+local own = {}
+C_Item = setmetatable({GetItemCount = function(id) return own[id] or 0 end}, {__index = keep.C_Item})
+-- Dire Maul East uses the whole Dire Maul's quests; states from the game
+local dm = DL.quests("Dire Maul East")
+local st = {}
+for _, q in ipairs(dm) do st[q.id] = DL.questState(q) end
+local web = st[7488]; local pus = st[7441]; local feather = st[7494]
+-- a chain's later step before its first one is done
+done[7494] = nil
+local chainSt, chainChip = DL.questState(DL.quests("Dire Maul")[2]); local web2
+for _, q in ipairs(dm) do if q.id == 7488 then web2 = {DL.questState(q)} end end
+done[7494] = true
+-- level: a 58 quest needing 60 at 56; the Horde side shows Horde quests
+local lvlSt = DL.questState({id = 1, n = "x", req = 60, side = "both"})
+local horde = 0; for _, q in ipairs(dm) do if DL.forSide(q, "H") then horde = horde + 1 end end
+local hordeOnlyA = true; for _, q in ipairs(dm) do if DL.forSide(q, "H") and q.side == "A" then hordeOnlyA = false end end
+-- keys: Scholomance's Skeleton Key needed, then held; UBRS's seal from the quest; raids point at the Raids page
+local need = DL.keyCell("Scholomance")
+own[13704] = 1
+local have = DL.keyCell("Scholomance")
+done[4743] = true
+local seal = DL.keyState(DL.keys("Upper Blackrock Spire")[1])
+local none = DL.keyCell("Ragefire Chasm")
+local qd, qt = DL.questCount("Dire Maul", "A")
+-- the page: tabs draw, the quests tab lists your side's quests, the detail shows the chain and rewards
+P.back()
+local listKey, listQ = "", ""
+for _, r in ipairs(P.rows) do if r:IsShown() and r.d.n == "Scholomance" then listKey, listQ = r.key:GetText(), r.qs:GetText() end end
+P.select("Dire Maul East"); P.tab("quests")
+local qp = P.panes.QP:IsShown() and 1 or 0
+local listed = #P.panes.list
+local allA = true; for _, q in ipairs(P.panes.list) do if q.side == "H" then allA = false end end
+P.panes.side = "H"; P:Refresh()
+local hlisted = #P.panes.list
+P.panes.side = nil
+P.tab("key")
+local kp = P.panes.KP:IsShown() and P.panes.QP:IsShown() == false and 1 or 0
+-- every dungeon's Quests and Key tabs draw
+local bad = {}
+for _, d in ipairs(Bulwark_Data.dungeons) do
+  for _, t in ipairs({"quests", "key", "loot"}) do
+    local ok, err = pcall(function() P.select(d.n); P.tab(t) end)
+    if not ok then table.insert(bad, d.n .. " " .. t .. ": " .. tostring(err)) end
+  end
+end
+P.tab("loot"); P.back()
+NS.DB().cfg.dungeon, NS.DB().cfg.dgView, NS.DB().cfg.dgBoss, NS.DB().cfg.dgTab = nil, nil, nil, nil
+UnitFactionGroup, UnitLevel, C_QuestLog, C_Item = keep.UnitFactionGroup, keep.UnitLevel, keep.C_QuestLog, keep.C_Item
+GetNumQuestLogEntries, GetQuestLogTitle = keep.n, keep.t
+return #dm, web, pus, feather, web2[1], web2[2], lvlSt, horde, hordeOnlyA and 1 or 0, need, have, seal, none, qd, qt,
+  listKey, listQ, qp, listed, allA and 1 or 0, hlisted, kp, table.concat(bad, " | ")
+""", ns)
+check("2.9.100 quests: Dire Maul's wings use its quests; done, ready, in your log and available from the game",
+      r[0] >= 10 and r[1] == "avail" and r[2] == "ready" and r[3] == "done", str(r))
+check("2.9.100 quests: a chain's next step shows Chain 2/2 until the step before is done; too low shows its level",
+      r[4] == "chain" and "Chain 2/2" in r[5] and r[6] == "level", str(r))
+check("2.9.100 quests: each side sees its own and the shared ones",
+      r[7] > 0 and r[8] == 1, str(r))
+check("2.9.100 keys: Need, then Have once it's in your bags or its quest is done; nothing for a dungeon without one",
+      "Need" in r[9] and "Have" in r[10] and r[11] == "have" and r[12] == "", str(r))
+check("2.9.100 list: Key and Quests columns (done of your side's total)",
+      "Have" in r[15] and "/" in r[16] and r[13] >= 1 and r[14] > r[13], str(r))
+check("2.9.100 view: the Quests tab lists your side, the toggle switches to Horde, the Key tab replaces it",
+      r[17] == 1 and r[18] > 0 and r[19] == 1 and r[20] > 0 and r[21] == 1, str(r))
+check("2.9.100 view: every dungeon's Quests, Key and Loot tabs draw", r[22] == "", str(r))
 # 2.9.97 Gear Hunter: your plan, your goal's BiS and ranks from every dungeon, what you hunt and other specs' gear,
 # each with a priority; the top 10 across every dungeon, then each dungeon best first
 L, ns = boot()

@@ -561,6 +561,283 @@ function DL.openMap(name)
   else return false end
   return true
 end
+-- (2.9.100) a dungeon's quests and its key. Quests: QuestieDB's classic quests filed under the dungeon, and WoW:
+-- Forever's dungeon quests that reward gear (WoWSims); an instance with wings keeps them on its whole entry (Dire Maul).
+-- Their state is the game's: done (the server's completed list), ready to turn in or in your log (the quest log),
+-- a later step of a chain you've started, available at your level, or not yet (level).
+local function whole(name)
+  for n, i in pairs(NS.D.dinfo or {}) do
+    if i.whole and n ~= name and name:find(n, 1, true) then return i end
+  end
+end
+function DL.quests(name)
+  local i = DL.info(name)
+  return i.q or (whole(name) or {}).q or {}
+end
+function DL.keys(name)
+  local i = DL.info(name)
+  return i.k or (whole(name) or {}).k or {}
+end
+function DL.item(id) local k = keysOf(id)[1]; return k and NS.I[k] or nil end
+function DL.mySide()
+  local f = UnitFactionGroup and UnitFactionGroup("player")
+  return f == "Horde" and "H" or "A"
+end
+function DL.forSide(q, side) return q.side == "both" or q.side == side end
+local function completed(id)
+  if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+    local ok, v = pcall(C_QuestLog.IsQuestFlaggedCompleted, id)
+    if ok then return v and true or false end
+  end
+  if IsQuestFlaggedCompleted then return IsQuestFlaggedCompleted(id) and true or false end
+  return false
+end
+DL.completed = completed
+-- your quest log: {[id] = {complete = true/false}, names = {[title] = entry}}
+function DL.questLog()
+  local log = {names = {}}
+  local n = GetNumQuestLogEntries and GetNumQuestLogEntries() or 0
+  for i = 1, n do
+    local title, _, _, isHeader, _, isComplete, _, qid = GetQuestLogTitle(i)
+    if title and not isHeader then
+      local e = {complete = isComplete == 1 or isComplete == true}
+      if qid then log[qid] = e end
+      log.names[title] = e
+    end
+  end
+  return log
+end
+DL.STATES = {
+  done = {"Completed", "|cff4fe0a0"}, ready = {"Ready to turn in", "|cffffd35a"}, log = {"In log", "|cff6fb8ff"},
+  chain = {"Chain", "|cffc89bff"}, avail = {"Available", "|cffffffff"}, level = {"Level", "|cffaaaaaa"},
+}
+-- a quest's state: "done", "ready", "log", "chain", "avail" or "level", and its chip ("Chain 2/3", "Level 55")
+function DL.questState(q, log, lvl)
+  log = log or DL.questLog()
+  lvl = lvl or (UnitLevel and UnitLevel("player")) or 60
+  local e = log[q.id] or (not q.c and log.names[q.n]) or nil
+  local step, steps = nil, q.c and #q.c or 0
+  if q.c then for k, s in ipairs(q.c) do if s[1] == q.id then step = k end end end
+  local chip = function(st) return DL.STATES[st][2] .. DL.STATES[st][1] .. "|r" end
+  if completed(q.id) then return "done", chip("done") end
+  if e then return e.complete and "ready" or "log", chip(e.complete and "ready" or "log") end
+  -- a later step of a chain whose step before isn't done yet
+  if step and step > 1 and not completed(q.c[step - 1][1]) then
+    return "chain", DL.STATES.chain[2] .. "Chain " .. step .. "/" .. steps .. "|r"
+  end
+  if (q.req or 0) > lvl then return "level", DL.STATES.level[2] .. "Level " .. q.req .. "|r" end
+  if q.c and steps > 1 then return "avail", chip("avail") .. DL.STATES.chain[2] .. "  ·  Chain " .. (step or 1) .. "/" .. steps .. "|r" end
+  return "avail", chip("avail")
+end
+-- done and total for your side: "3/12"
+function DL.questCount(name, side)
+  local log, done, total = DL.questLog(), 0, 0
+  for _, q in ipairs(DL.quests(name)) do
+    if DL.forSide(q, side or DL.mySide()) then
+      total = total + 1
+      if DL.questState(q, log) == "done" then done = done + 1 end
+    end
+  end
+  return done, total
+end
+-- a key's state: "have" (the item, in bags or bank, or the quest done), "need" or "raids" (on the Raids page)
+function DL.keyState(k)
+  if k.raids then return "raids" end
+  local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+  if k.item and count and (count(k.item, true) or 0) > 0 then return "have" end
+  for _, id in ipairs(k.quest or {}) do if completed(id) then return "have" end end
+  return "need"
+end
+-- the list's Key column: Have, Need or Optional; "" with no key
+function DL.keyCell(name)
+  local ks = DL.keys(name)
+  if #ks == 0 then return "" end
+  local need, have = false, true
+  for _, k in ipairs(ks) do
+    local st = DL.keyState(k)
+    if st == "raids" then return GREY .. "Raids page|r" end
+    if st ~= "have" then have = false; if k.need == "required" then need = true end end
+  end
+  if have then return GREEN .. "Have|r" end
+  return need and "|cffff6b6bNeed|r" or (GREY .. "Optional|r")
+end
+
+-- the Quests and Key panes of a dungeon: o.draw(cur, tab)
+function DL.buildPanes(K, parent, W0, H0, y0)
+  local C, text, button, tex, label = K.C, K.text, K.button, K.tex, K.label
+  local o = {side = nil}
+  local QP = CreateFrame("Frame", nil, parent); QP:SetSize(W0, H0 - y0); QP:SetPoint("TOPLEFT", 0, -y0)
+  local KP = CreateFrame("Frame", nil, parent); KP:SetSize(W0, H0 - y0); KP:SetPoint("TOPLEFT", 0, -y0)
+  o.QP, o.KP = QP, KP
+  local bA = button(QP, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 0, 0)
+  local bH = button(QP, "Horde", 60, 20); bH.t:SetFont(K.FONT, 10, ""); bH:SetPoint("LEFT", bA, "RIGHT", 4, 0)
+  bA:SetScript("OnClick", function() o.side = "A"; o.redraw() end)
+  bH:SetScript("OnClick", function() o.side = "H"; o.redraw() end)
+  local legend = text(QP, 10, C.mute); legend:SetPoint("LEFT", bH, "RIGHT", 12, 0)
+  local parts = {}
+  for _, k in ipairs({"done", "ready", "log", "chain", "avail"}) do table.insert(parts, DL.STATES[k][2] .. DL.STATES[k][1] .. "|r") end
+  legend:SetText(table.concat(parts, "   "))
+  local QW = 330
+  local ql = K.scroller(QP, QW, H0 - y0 - 28); ql:SetPoint("TOPLEFT", 0, -26)
+  local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 28); qd:SetPoint("TOPLEFT", QW + 12, -26)
+  local qPool, dPool, rPool = {}, {}, {}
+  local qempty = text(ql.child, 12, C.mute); qempty:SetPoint("TOPLEFT", 8, -10); qempty:SetWidth(QW - 30); qempty:SetWordWrap(true)
+  local function qrow(i)
+    local r = qPool[i]
+    if r then r:Show() return r end
+    r = CreateFrame("Button", nil, ql.child); r:SetSize(QW - 14, 34)
+    r.sel = tex(r, "BACKGROUND", C.line, 0.14); r.sel:SetAllPoints(); r.sel:Hide()
+    local hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+    r.n = text(r, 12, C.text); r.n:SetPoint("TOPLEFT", 8, -4); r.n:SetWidth(QW - 30); r.n:SetWordWrap(false)
+    r.sub = text(r, 10, C.mute); r.sub:SetPoint("TOPLEFT", 8, -19); r.sub:SetWidth(QW - 30); r.sub:SetWordWrap(false)
+    r:SetScript("OnClick", function(self) o.sel = self.q.id; o.redraw() end)
+    qPool[i] = r
+    return r
+  end
+  local function dline(i)
+    local t = dPool[i]
+    if t then t:Show() return t end
+    t = text(qd.child, 12, C.text); t:SetWidth(W0 - QW - 40); t:SetWordWrap(true); t:SetJustifyH("LEFT")
+    dPool[i] = t
+    return t
+  end
+  local function reward(i)
+    local r = rPool[i]
+    if r then r:Show() return r end
+    r = CreateFrame("Frame", nil, qd.child); r:SetSize(W0 - QW - 40, 24)
+    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 4, 0); r.icon:EnableMouse(true)
+    r.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
+    r.icon:SetScript("OnLeave", K.hideTip)
+    r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
+    rPool[i] = r
+    return r
+  end
+  local SIDE = {A = "Alliance", H = "Horde", both = "Both"}
+  local function where(w) return w and (w[1] .. (w[2] and w[2] ~= "" and (GREY .. "  ·  " .. w[2] .. "|r") or "")) or nil end
+  function o.drawQuests(cur)
+    o.side = o.side or DL.mySide()
+    bA:SetOn(o.side == "A"); bH:SetOn(o.side == "H")
+    local log = DL.questLog()
+    local lvl = (UnitLevel and UnitLevel("player")) or 60
+    local list = {}
+    for _, q in ipairs(DL.quests(cur.n)) do if DL.forSide(q, o.side) then table.insert(list, q) end end
+    o.list = list
+    local y, sel = 0, nil
+    for k, q in ipairs(list) do
+      local r = qrow(k)
+      r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+      r.q = q
+      local st, chip = DL.questState(q, log, lvl)
+      if o.sel == q.id then sel = q end
+      r.sel:SetShown(o.sel == q.id)
+      r.n:SetText((st == "done" and GREY or "") .. q.n .. (st == "done" and "|r" or ""))
+      local bits = {}
+      if q.lvl and q.lvl > 0 then table.insert(bits, "Level " .. q.lvl) end
+      if q.req and q.req > 0 then table.insert(bits, "Req. " .. q.req) end
+      table.insert(bits, chip)
+      r.sub:SetText(table.concat(bits, GREY .. "  ·  |r"))
+      y = y + 36
+    end
+    for k = #list + 1, #qPool do qPool[k]:Hide() end
+    qempty:SetText(#list == 0 and (#DL.quests(cur.n) == 0 and "No quests known for this one." or ("No " .. SIDE[o.side] .. " quests here.")) or "")
+    ql:SetContentHeight(math.max(y, 40))
+    sel = sel or list[1]
+    o.sel = sel and sel.id or nil
+    for _, r in ipairs(qPool) do if r:IsShown() then r.sel:SetShown(sel and r.q == sel) end end
+    -- the quest's detail
+    local dy, nd, nr = 0, 0, 0
+    local function line(s, size, col)
+      nd = nd + 1
+      local t = dline(nd)
+      t:SetFont(K.FONT, size or 12, ""); local c = col or C.text; t:SetTextColor(c[1], c[2], c[3])
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -dy); t:SetText(s)
+      dy = dy + math.max(16, t:GetStringHeight() or 16) + 6
+    end
+    if sel then
+      local st, chip = DL.questState(sel, log, lvl)
+      line(sel.n, 16, C.gold)
+      local bits = {}
+      if sel.req and sel.req > 0 then table.insert(bits, "Req. " .. sel.req) end
+      if sel.lvl and sel.lvl > 0 then table.insert(bits, "Level " .. sel.lvl) end
+      table.insert(bits, SIDE[sel.side] or "")
+      table.insert(bits, chip)
+      line(table.concat(bits, GREY .. "  ·  |r"), 11, C.mute)
+      if sel.s then line(GREY .. "Starts at|r   " .. where(sel.s)) end
+      if sel.e then line(GREY .. "Turn in|r   " .. where(sel.e)) end
+      if sel.o then line(GREY .. "Objective|r   " .. sel.o) end
+      if sel.c then
+        line("QUEST CHAIN  ·  " .. #sel.c .. " STEPS", 10, C.mute)
+        for k, s in ipairs(sel.c) do
+          local mark = completed(s[1]) and (GREEN .. "done|r") or (log[s[1]] and ("|cff6fb8ff" .. "in log|r") or "")
+          line(k .. ".  " .. (s[1] == sel.id and ("|cffffd35a" .. s[2] .. "|r") or s[2]) .. (mark ~= "" and ("   " .. mark) or ""), 11)
+        end
+      end
+      if sel.r then
+        line("REWARDS", 10, C.mute)
+        for _, id in ipairs(sel.r) do
+          local it = DL.item(id)
+          nr = nr + 1
+          local r = reward(nr)
+          r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -dy)
+          r.icon:SetItem(K.iconOf(id), it and it.q or 1); r.icon.id = id
+          r.n:SetText(it and (K.qhex(it.q) .. it.n .. "|r" .. GREY .. "   " .. NS.itemKind(it) .. "|r") or ((GetItemInfo and GetItemInfo(id)) or ("Item " .. id)))
+          dy = dy + 26
+        end
+      end
+      if not sel.lvl then line("Known from its gear rewards; WoW: Forever's quest details aren't in the data yet.", 10, C.mute) end
+    end
+    for k = nd + 1, #dPool do dPool[k]:Hide() end
+    for k = nr + 1, #rPool do rPool[k]:Hide() end
+    qd:SetContentHeight(math.max(dy, 40))
+  end
+  -- the key: each key, required or optional, yours or not, what it opens and how to get it
+  local kl = K.scroller(KP, W0, H0 - y0); kl:SetPoint("TOPLEFT", 0, 0)
+  local kPool = {}
+  local kempty = text(kl.child, 12, C.mute); kempty:SetPoint("TOPLEFT", 8, -10)
+  local function kcard(i)
+    local c = kPool[i]
+    if c then c:Show() return c end
+    c = K.card(kl.child, W0 - 10, 110, C.card2)
+    c.icon = K.itemIcon(c, 36); c.icon:SetPoint("TOPLEFT", 12, -12); c.icon:EnableMouse(true)
+    c.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
+    c.icon:SetScript("OnLeave", K.hideTip)
+    c.n = text(c, 15, C.text); c.n:SetPoint("TOPLEFT", 60, -12)
+    c.st = text(c, 11, C.mute); c.st:SetPoint("TOPLEFT", 60, -32)
+    c.op = text(c, 12, C.text); c.op:SetPoint("TOPLEFT", 60, -52); c.op:SetWidth(W0 - 200); c.op:SetWordWrap(true); c.op:SetJustifyH("LEFT")
+    c.how = text(c, 12, C.text); c.how:SetPoint("TOPLEFT", 60, -72); c.how:SetWidth(W0 - 200); c.how:SetWordWrap(true); c.how:SetJustifyH("LEFT")
+    c.go = button(c, "Raids page", 90, 22); c.go.t:SetFont(K.FONT, 10, ""); c.go:SetPoint("TOPRIGHT", -12, -12)
+    c.go:SetScript("OnClick", function() if NS.ui then NS.ui.open("raids") end end)
+    kPool[i] = c
+    return c
+  end
+  function o.drawKey(cur)
+    local ks = DL.keys(cur.n)
+    local y = 0
+    for k, key in ipairs(ks) do
+      local c = kcard(k)
+      c:ClearAllPoints(); c:SetPoint("TOPLEFT", 0, -y)
+      local it = key.item and DL.item(key.item)
+      c.icon:SetShown(key.item ~= nil)
+      if key.item then c.icon:SetItem(K.iconOf(key.item), it and it.q or 1); c.icon.id = key.item end
+      c.n:SetText(key.n)
+      local st = DL.keyState(key)
+      local need = key.need == "required" and "Required" or "Optional"
+      c.st:SetText(need .. GREY .. "  ·  |r" .. (st == "have" and (GREEN .. (key.item and "You have it|r" or "Done|r"))
+        or (st == "raids" and (GREY .. "How it unlocks is on the Raids page|r") or (key.need == "required" and "|cffff6b6bYou don't have it yet|r" or (GREY .. "You don't have it|r")))))
+      c.op:SetText(GREY .. "Opens|r   " .. (key.opens or ""))
+      c.how:SetText(GREY .. "How|r   " .. (key.how or ""))
+      c.go:SetShown(key.raids and NS.ui and NS.ui.has and NS.ui.has("raids") or false)
+      local h = 76 + (c.how:GetStringHeight() or 16) + 14
+      c:SetHeight(math.max(110, h))
+      y = y + math.max(110, h) + 8
+    end
+    for k = #ks + 1, #kPool do kPool[k]:Hide() end
+    kempty:SetText(#ks == 0 and "No key or attunement needed. Walk in." or "")
+    kl:SetContentHeight(math.max(y, 40))
+  end
+  return o
+end
+
 -- an item that beats what you wear for your goal (the upgrade arrow in bags)
 local function upgrade(x)
   if not (NS.extras and NS.extras.markFor) or #x.keys > 1 then return false end
@@ -592,7 +869,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", 0, -1)
   gh:SetScript("OnClick", function() if NS.ui then NS.ui.open("runs") end end)
   -- columns
-  local COL = {{"DUNGEON", 12}, {"LEVELS", 330}, {"ZONE", 420}, {"TO GET", 640}, {"", 0}}
+  local COL = {{"DUNGEON", 12}, {"LEVELS", 282}, {"ZONE", 350}, {"KEY", 548}, {"QUESTS", 622}, {"TO GET", 690}, {"", 0}}
   local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -34)
   for _, c in ipairs(COL) do if c[1] ~= "" then local t = text(hdr, 10, C.mute); t:SetPoint("LEFT", c[2], 0); t:SetText(c[1]) end end
   local ls = K.scroller(LV, W0, H0 - 56)
@@ -612,10 +889,12 @@ function NS.makeDungeonsPage(K, P, W0, H0)
     if r then r:Show() return r end
     r = CreateFrame("Button", nil, ls.child); r:SetSize(W0 - 10, 26)
     local hl = tex(r, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
-    r.n = text(r, 13, C.text); r.n:SetPoint("LEFT", 12, 0); r.n:SetWidth(310); r.n:SetWordWrap(false)
-    r.l = text(r, 12, C.text); r.l:SetPoint("LEFT", 330, 0)
-    r.z = text(r, 11, C.mute); r.z:SetPoint("LEFT", 420, 0); r.z:SetWidth(210); r.z:SetWordWrap(false)
-    r.g = text(r, 11, C.gold); r.g:SetPoint("LEFT", 640, 0); r.g:SetWidth(100); r.g:SetWordWrap(false)
+    r.n = text(r, 13, C.text); r.n:SetPoint("LEFT", 12, 0); r.n:SetWidth(264); r.n:SetWordWrap(false)
+    r.l = text(r, 12, C.text); r.l:SetPoint("LEFT", 282, 0)
+    r.z = text(r, 11, C.mute); r.z:SetPoint("LEFT", 350, 0); r.z:SetWidth(192); r.z:SetWordWrap(false)
+    r.key = text(r, 11, C.text); r.key:SetPoint("LEFT", 548, 0); r.key:SetWidth(70); r.key:SetWordWrap(false)
+    r.qs = text(r, 11, C.text); r.qs:SetPoint("LEFT", 622, 0); r.qs:SetWidth(64); r.qs:SetWordWrap(false)
+    r.g = text(r, 11, C.gold); r.g:SetPoint("LEFT", 690, 0); r.g:SetWidth(78); r.g:SetWordWrap(false)
     r.map = button(r, "Map", 44, 20); r.map.t:SetFont(K.FONT, 10, ""); r.map:SetPoint("RIGHT", -8, 0)
     r.map:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Open the world map on " .. (self.z or "its zone")); GameTooltip:Show() end)
     r.map:SetScript("OnLeave", K.hideTip)
@@ -642,6 +921,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
     local list = DL.list(S.q)
     P.shown = list
     local need = needs()
+    local side = DL.mySide()
     count:SetText(#list .. " of " .. #(NS.D.dungeons or {}))
     local y, nb, nr, band = 0, 0, 0, nil
     local per = {}
@@ -667,6 +947,9 @@ function NS.makeDungeonsPage(K, P, W0, H0)
       r.n:SetText(d.n .. tags)
       r.l:SetText(i.lo and (i.lo == i.hi and tostring(i.lo) or (i.lo .. "-" .. i.hi)) or "")
       r.z:SetText((i.z or "") .. (i.w and (GREY .. "  ·  " .. i.w .. "|r") or ""))
+      r.key:SetText(DL.keyCell(d.n))
+      local qd, qt = DL.questCount(d.n, side)
+      r.qs:SetText(qt > 0 and ((qd == qt and GREEN or "") .. qd .. "/" .. qt .. (qd == qt and "|r" or "")) or "")
       local g = need[d.n]
       r.g:SetText(g and g.need > 0 and (g.need .. (g.high > 0 and (GREEN .. "  " .. g.high .. " high|r") or "")) or "")
       r.tip = (i.note and (i.note .. ". ") or "") .. (g and g.need > 0 and string.format("%d item%s Gear Hunter would hunt here.", g.need, g.need == 1 and "" or "s") or "")
@@ -707,16 +990,33 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   prev:SetScript("OnClick", function() step(-1) end)
   nxt:SetScript("OnClick", function() step(1) end)
 
+  -- tabs: Bosses & Loot, Quests, Key
+  local TY = 100
+  local tabs = {}
+  local LT = CreateFrame("Frame", nil, VV); LT:SetAllPoints()
+  local function tab(key, label0, w, prevB)
+    local b = button(VV, label0, w, 22); b.t:SetFont(K.FONT, 11, "")
+    if prevB then b:SetPoint("LEFT", prevB, "RIGHT", 4, 0) else b:SetPoint("TOPLEFT", 0, -70) end
+    b:SetScript("OnClick", function() S.tab = key; NS.DB().cfg.dgTab = key ~= "loot" and key or nil; P:Refresh() end)
+    tabs[key] = b
+    return b
+  end
+  local tL = tab("loot", "Bosses & Loot", 110)
+  local tQ = tab("quests", "Quests", 96, tL)
+  tab("key", "Key", 70, tQ)
+  local panes = DL.buildPanes(K, VV, W0, H0, TY)
+  P.panes = panes
+  panes.redraw = function() P:Refresh() end
   local BW = 268
-  local bl = card(VV, BW, H0 - 70, C.card)
-  bl:SetPoint("TOPLEFT", 0, -70)
-  local bs = K.scroller(bl, BW - 8, H0 - 82); bs:SetPoint("TOPLEFT", 4, -6)
+  local bl = card(LT, BW, H0 - TY, C.card)
+  bl:SetPoint("TOPLEFT", 0, -TY)
+  local bs = K.scroller(bl, BW - 8, H0 - TY - 12); bs:SetPoint("TOPLEFT", 4, -6)
   local RX = BW + 12
   local RW = W0 - RX
-  local ph = CreateFrame("Frame", nil, VV); ph:SetSize(RW, 52); ph:SetPoint("TOPLEFT", RX, -70)
+  local ph = CreateFrame("Frame", nil, LT); ph:SetSize(RW, 52); ph:SetPoint("TOPLEFT", RX, -TY)
   local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 4, -2)
   local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 4, -28); pi:SetWidth(RW - 8); pi:SetWordWrap(false)
-  local il = K.scroller(VV, RW, H0 - 126); il:SetPoint("TOPLEFT", RX, -124)
+  local il = K.scroller(LT, RW, H0 - TY - 56); il:SetPoint("TOPLEFT", RX, -TY - 54)
   local bPool, sPool, iPool = {}, {}, {}
   local function bossBtn(i)
     local b = bPool[i]
@@ -786,6 +1086,19 @@ function NS.makeDungeonsPage(K, P, W0, H0)
     hi:SetText(table.concat(bits, "  ·  "))
     vmap:SetShown(i.z ~= nil)
     vmap:SetScript("OnClick", function() DL.openMap(cur.n) end)
+    -- the tabs
+    S.tab = S.tab or "loot"
+    local side = panes.side or DL.mySide()
+    local qd, qt = DL.questCount(cur.n, side)
+    tabs.quests:SetLabel(qt > 0 and ("Quests  " .. qd .. "/" .. qt) or "Quests")
+    local nk = #DL.keys(cur.n)
+    tabs.key:SetLabel(nk > 0 and "Key" or (GREY .. "Key|r"))
+    for k, b in pairs(tabs) do b:SetOn(S.tab == k) end
+    LT:SetShown(S.tab == "loot")
+    panes.QP:SetShown(S.tab == "quests")
+    panes.KP:SetShown(S.tab == "key")
+    if S.tab == "quests" then panes.drawQuests(cur) return end
+    if S.tab == "key" then panes.drawKey(cur) return end
     -- the boss list: bosses numbered, then other drops
     local cx = context()
     local loot = NS.dungeonLoot(cur, cx, true)
@@ -884,6 +1197,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
       if h then S.sel, S.mode = h, "view"
       else S.sel = DB.cfg.dungeon; S.mode = (DB.cfg.dgView and S.sel) and "view" or "list" end
       S.boss = DB.cfg.dgBoss
+      S.tab = DB.cfg.dgTab
     end
     LV:SetShown(S.mode == "list"); VV:SetShown(S.mode == "view")
     if S.mode == "view" then drawView() else drawList() end
@@ -896,6 +1210,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
     P:Refresh()
   end
   P.boss = function(bn) S.boss = bn; NS.DB().cfg.dgBoss = bn; P:Refresh() end
+  P.tab = function(t) S.tab = t; NS.DB().cfg.dgTab = t ~= "loot" and t or nil; P:Refresh() end
   P.back = function() S.mode = "list"; NS.DB().cfg.dgView = nil; P:Refresh() end
   P.rows, P.items = rowPool, iPool
   return P

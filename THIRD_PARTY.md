@@ -31,7 +31,13 @@ Everything below is compatible with it.
   copied. Sources per fact are in `docs/research/professions-trainers.md`.
 - **QuestieDB** (https://github.com/Questie/QuestieDB, from the Questie project, GPL-3.0): the level and rank (elite,
   rare, boss) of each classic dungeon boss on the Dungeons page, read from its classic NPC data file by
-  `tools/build_dungeon_info.py` into `tools/dungeon_info.json`. Only the numbers are taken; no code is copied.
+  `tools/build_dungeon_info.py` into `tools/dungeon_info.json`; and, from its classic quest data file, each classic
+  dungeon's quests (level, side, where they start and are turned in, objective text and chain). Only that data is taken;
+  no code is copied.
+- **WoWSims Forever** item sources (above) also give WoW: Forever's own dungeon quests that reward gear, with their
+  rewards, on the Dungeons page's Quests tab.
+- **Dungeon keys** in `tools/dungeon_info.json` are written in our own words from the game's quests and warcraft.wiki.gg
+  (the City of Dalaran's Dalaran Sewer Key). The sources are listed in the file.
 - **Dungeon levels and zones** in `tools/dungeon_info.json`: Blizzard's recommended level ranges for the classic dungeons,
   and WoW: Forever's own dungeons from Icy Veins' list of all nine (with the corrected Krol'dok Stronghold range),
   warcraft.wiki.gg (Riverglades) and metammo.com (locations). The sources are listed in the file.

@@ -874,17 +874,41 @@ add("dungeons", "Dungeons: every dungeon has levels and a zone, and the list and
   if #miss > 0 then return "fail", "no levels or zone: " .. table.concat(miss, ", ") end
   local P = NS.ui.page("dungeons")
   local st = P.state or {}
-  local mode, sel, boss = st.mode, st.sel, st.boss
+  local mode, sel, boss, tab = st.mode, st.sel, st.boss, st.tab
   local c = NS.DB().cfg
-  local c1, c2, c3 = c.dungeon, c.dgView, c.dgBoss
+  local c1, c2, c3, c4 = c.dungeon, c.dgView, c.dgBoss, c.dgTab
   local list = DL.list("")
   local ok, e = pcall(P.select, list[1].n)
-  st.mode, st.sel, st.boss = mode, sel, boss
-  c.dungeon, c.dgView, c.dgBoss = c1, c2, c3
+  st.mode, st.sel, st.boss, st.tab = mode, sel, boss, tab
+  c.dungeon, c.dgView, c.dgBoss, c.dgTab = c1, c2, c3, c4
   if not ok then return "fail", "a dungeon: " .. tostring(e) end
   local ok2, e2 = pcall(P.Refresh, P)
   if not ok2 then return "fail", "the list: " .. tostring(e2) end
   return "pass", string.format("%d dungeons and raids, first %s (%s)", #list, list[1].n, DL.levels(DL.info(list[1].n)))
+end)
+
+add("dungeonquests", "Dungeons: quests and keys are read from the game, and a dungeon's Quests and Key tabs draw", function()
+  need(NS.dlist and NS.dlist.quests, "no dungeon quests in this build")
+  local DL = NS.dlist
+  need(NS.ui and NS.ui.has and NS.ui.has("dungeons"), "no Dungeons page")
+  local nq, nk, done = 0, 0, 0
+  local log = DL.questLog()
+  for _, d in ipairs(NS.D.dungeons or {}) do
+    for _, q in ipairs(DL.quests(d.n)) do nq = nq + 1; if DL.questState(q, log) == "done" then done = done + 1 end end
+    nk = nk + #DL.keys(d.n)
+  end
+  if nq == 0 then return "fail", "no dungeon quests in the data" end
+  local P = NS.ui.page("dungeons")
+  local st = P.state or {}
+  local mode, sel, boss, tab = st.mode, st.sel, st.boss, st.tab
+  local c = NS.DB().cfg
+  local c1, c2, c3, c4 = c.dungeon, c.dgView, c.dgBoss, c.dgTab
+  local ok, e = pcall(function() P.select("Scholomance"); P.tab("quests"); P.tab("key") end)
+  st.mode, st.sel, st.boss, st.tab = mode, sel, boss, tab
+  c.dungeon, c.dgView, c.dgBoss, c.dgTab = c1, c2, c3, c4
+  pcall(P.Refresh, P)
+  if not ok then return "fail", "tabs: " .. tostring(e) end
+  return "pass", string.format("%d quests (%d done), %d keys, Scholomance's key: %s", nq, done, nk, DL.keyState(DL.keys("Scholomance")[1] or {}))
 end)
 
 add("gold", "Gold: your gold is read and saved, and the page draws", function()

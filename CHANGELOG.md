@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.9.100 (2026-12-14)
+- **Dungeons** now has each dungeon's **Quests** and **Key**, and the list shows your progress on both.
+  - **The list** gains two columns: **Key** (**Have**, **Need** for a required key you don't have yet, **Optional**,
+    or **Raids page** for a raid unlock) and **Quests** (how many of your side's quests there you've finished, of all of
+    them, green when you've done every one).
+  - **A dungeon** now has three tabs under its name: **Bosses & Loot** (as before), **Quests** with your count done,
+    and **Key**.
+  - **Quests**: every quest for the dungeon, for **Alliance** or **Horde** (your own side first), in level order. Each
+    is marked from the game: **Completed**, **Ready to turn in**, **In log**, **Chain 2/3** (a later step whose step
+    before isn't done yet), **Available**, or the **Level** it needs. Click one for where it starts, where it's turned
+    in, its objective, every step of its chain marked done or in your log, and its gear rewards.
+  - **Key**: the key or attunement the dungeon needs, required or optional, whether you have it (in your bags or bank,
+    or its quest done), what it opens and how to get it. The **Skeleton Key**, **Seal of Ascension**, **Crescent Key**,
+    **Key to the City**, **Shadowforge Key**, **Workshop Key**, **Scarlet Key**, **Mallet of Zul'Farrak**, **Scepter
+    of Celebras**, **Dalaran Sewer Key**, and the raid attunements are in. Hyjal Summit and the Barrow Deeps point to
+    the **Raids** page.
+  - Dire Maul's and Stratholme's wings show the whole dungeon's quests.
 ## 2.9.99 (2026-12-14)
 - **Dungeons** is now a list first, then one dungeon at a time. What's worth farming moved to **Gear Hunter** in 2.9.97,
   so this page is the reference.

@@ -359,12 +359,20 @@ for d in dungeons:
             elif r:
                 x["r"] = "elite"
             bo[part] = x
+    # (2.9.100) the dungeon's quests and its key
+    if DI.get("quests", {}).get(d["n"]):
+        o["q"] = [{k: v for k, v in q.items()} for q in DI["quests"][d["n"]]]
+    if DI.get("keys", {}).get(d["n"]):
+        o["k"] = DI["keys"][d["n"]]
     for m in DI.get("mobs", {}).get(d["n"], []):
         bo.setdefault(m, {})["m"] = 1
     if bo:
         o["b"] = bo
     dinfo[d["n"]] = o
-lines.append("Bulwark_Data.dinfo = " + lua_val(dinfo))
+lines.append("local DI = {}")
+lines.append("Bulwark_Data.dinfo = DI")
+for n, o in dinfo.items():
+    lines.append(f"DI[{lua_str(n)}]={lua_val(o)}")
 # Raids page: the new WoW: Forever raids from tools/raids.json, each boss's loot as item ids from the drop sources
 # above ({id, drop %}), the loot names with no item record kept as names (class tokens), the Watchers' reputation rings
 # for The Barrow Deeps, and every unlock step, note, open question and source.

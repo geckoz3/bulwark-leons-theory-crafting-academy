@@ -97,11 +97,13 @@ NS.GUIDE = {
     {"Sort", "By your goal's score, item level or name."},
     {"Sim", "Puts the item in your theory. Hover a row for its tooltip."},
   }},
-  {"Dungeons", "Every dungeon and raid: levels, zone, bosses and loot.", {
-    {"List", "By level band, raids last: levels, zone, NEW for WoW: Forever's own, and what Gear Hunter would hunt there."},
+  {"Dungeons", "Every dungeon and raid: levels, zone, bosses and loot, quests and keys.", {
+    {"List", "By level band, raids last: levels, zone, NEW for WoW: Forever's own, your key, quests done of the total, and what Gear Hunter would hunt there."},
     {"Search", "A dungeon's name, its zone or a boss."},
     {"Dungeon", "Click one: its bosses numbered, with level and Elite or Rare, then other drops. < and > step through the list."},
     {"Loot", "A boss's drops with drop chance, marked Have, Plan or upgrade. Usable by me hides what you can't use."},
+    {"Quests", "Its quests for Alliance or Horde, marked Completed, Ready to turn in, In log, Chain or Available. Click one for where it starts and ends, its chain and rewards."},
+    {"Key", "The key or attunement a dungeon needs, if any: whether you have it, what it opens and how to get it."},
     {"Map", "Opens the world map on the dungeon's zone."},
     {"Hunt", "Adds an item to Gear Hunter, which ranks what's worth farming."},
   }},
