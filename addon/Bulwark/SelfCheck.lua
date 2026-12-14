@@ -610,15 +610,25 @@ add("skillup", "Professions: Skill-Up Helper colours and routes", function()
       local from, to = SU.span(name)
       if from < to then
         local plan = SU.plan(name, from, to)
-        table.insert(routes, string.format("%s %d-%d: %d steps, %d crafts%s", name, from, to, #plan.steps, plan.crafts, plan.gap and (", stops at " .. plan.gap) or ""))
+        table.insert(routes, string.format("%s %d-%d: %d steps, %d crafts%s%s", name, from, to, #plan.steps, plan.crafts,
+          (plan.expected and plan.crafts > plan.expected) and (" (" .. plan.expected .. " expected)") or "", plan.gap and (", stops at " .. plan.gap) or ""))
       end
     end
   end
   table.sort(routes)
   -- the game's colours for recipes you know against the data's (open a profession window first)
   local same, total, off = SU.compare()
-  local msg = string.format("%d of %d recipes have colours; routes: %s; colours match the game for %d of %d known recipes%s", with, n,
-    #routes > 0 and table.concat(routes, "; ") or "none (no crafting skill read)", same, total, #off > 0 and (" (" .. table.concat(off, "; ") .. ")") or "")
+  -- (2.18.0) the safety buffer: on or off, and a known case worked out (ten points at a half chance: 20 expected)
+  local buf = ""
+  if SU.covered then
+    local half = {}
+    for k = 1, 10 do half[k] = 0.5 end
+    local n90 = SU.covered(half)
+    if n90 < 20 or n90 > 30 then return "fail", "the safety buffer for ten points at a half chance plans " .. n90 .. " crafts (expected 20, about 26 for 9 in 10)" end
+    buf = string.format("; extra crafts for misses %s (ten points at a half chance: %d planned, 20 expected)", SU.cfg().buffer and "on" or "off", n90)
+  end
+  local msg = string.format("%d of %d recipes have colours; routes: %s; colours match the game for %d of %d known recipes%s%s", with, n,
+    #routes > 0 and table.concat(routes, "; ") or "none (no crafting skill read)", same, total, #off > 0 and (" (" .. table.concat(off, "; ") .. ")") or "", buf)
   return (total > 0 and same < total) and "warn" or "pass", msg
 end)
 
