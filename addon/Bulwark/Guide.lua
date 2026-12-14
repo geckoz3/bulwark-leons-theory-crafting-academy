@@ -24,7 +24,7 @@ NS.GUIDE = {
     {"Bank pieces", "Set pieces in your bank stay in the set. Hover a set to see where each piece is."},
     {"Sim", "The Sim button under Reload UI. Best fills every slot with your goal's top item."},
     {"Custom sims", "Change a slot while simming and it's kept as a custom sim. Rename it to keep it for good."},
-    {"Class, Spec, Weights", "Weights is the goal that ranks your gear. Right-click one to star it as the spec's favourite."},
+    {"Class, Spec, Weights", "Weights is the goal that ranks your gear, with a button for each of your spec's goals. Right-click one to star it as the spec's favourite."},
     {"Role(Spec)", "Tick Auto for the tree with the most points, or pick one. Custom Spec holds your saved specs."},
     {"Top 10 and BiS list", "Top 10: the ten best for a slot or every slot. BiS list: your goal's best for each slot."},
     {"Slots", "Click a slot for what you wear, what you planned and its Top 10, with drop sources. Click again for all."},

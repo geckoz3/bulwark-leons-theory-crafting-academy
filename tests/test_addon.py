@@ -4554,6 +4554,94 @@ check("2.9.93 Merchant's Favor tab: search stays, Show and Sort hide, and come b
 check("2.9.93 Merchant's Favor tab: before the vendor is read it names the vendor; professions the camps don't serve say so", "Jim'bek" in r["tail"] and r["mine"] == "true", str((r["tail"], r["mine"])))
 check("2.9.93 Professions: six tabs fit in the card", int(r["fit"].split(",")[0]) <= 602 and int(r["fit"].split(",")[1]) >= 90, r["fit"])
 
+# 2.9.95: the Weights row shows every goal of the spec: Protection has six (440 Defense after Forever gear, which a
+# five-button row left off); the buttons share the row by label width, don't overlap and stay inside it
+r = L.execute("""local NS = ...
+local W, DB = NS.W, NS.DB()
+local say = NS.say; NS.say = function() end
+NS.sim.stop(); NS.setPlanClass(NS.realClass())
+NS.setSpec(2); NS.ui.open("char"); NS.ui.refresh()
+local out = {}
+local function row()
+  local shown, labs, gs, x, bad, fit = 0, {}, {}, nil, {}, true
+  local left, right = 1e9, -1e9
+  for i, b in ipairs(NS.__goalBtns) do
+    if b.shown then
+      shown = shown + 1
+      local bx = b.points and b.points[1] and b.points[1][4] or 0
+      local w = b:GetWidth()
+      if x and bx < x - 0.01 then table.insert(bad, "overlap at " .. i) end
+      x = bx + w
+      left, right = math.min(left, bx), math.max(right, x)
+      local lab = tostring(rawget(b.t, "text"))
+      table.insert(labs, lab); table.insert(gs, tostring(b.g))
+      -- the label (estimated at the row's font size) fits its button
+      if #(lab:gsub("|T.-|t ?", "")) * NS.__goalFontSize() * 0.55 + 6 > w then fit = false end
+    end
+  end
+  return shown, table.concat(labs, ","), table.concat(gs, ","), table.concat(bad, ";"), left, right, fit
+end
+local list = select(2, W.current())
+local keys = {}
+for _, e in ipairs(list) do table.insert(keys, e[1]) end
+out.n = #list
+local shown, labs, gs, bad, left, right, fit = row()
+out.prot = shown .. "|" .. labs .. "|" .. bad .. "|" .. tostring(fit)
+out.protKeys = gs == table.concat(keys, ",")
+out.inside = left >= 14 - 0.01 and right <= NS.__goalRow() + 14 + 0.01
+-- 440 Defense can be picked from the row
+local def
+for _, b in ipairs(NS.__goalBtns) do if b.g == "custom" then def = b end end
+if def then def:GetScript("OnClick")(def, "LeftButton") end
+out.pick440 = W.current() == "custom" and def and def.on and true or false
+W.pick(keys[1]); NS.refreshAll()
+-- Feral druid: six goals with the two long Forever gear names: all fit on the row
+local feral = W.forSpec("druid_feralcombat")
+NS.__goalLayout(feral, feral[1][1])
+local fs, flabs, _, fbad, fl, fr, ffit = row()
+out.feral = fs .. "|" .. #feral .. "|" .. flabs .. "|" .. fbad .. "|" .. tostring(ffit) .. "|" .. tostring(fl >= 13.99 and fr <= NS.__goalRow() + 14.01)
+-- more goals than the row holds (your copies): the last button opens a menu of the rest
+local many = {}
+for i = 1, 10 do table.insert(many, {"g" .. i, "Goal " .. i}) end
+NS.__goalLayout(many, "g1")
+local ms, mlabs, mgs = row()
+out.many = ms .. "|" .. mlabs
+-- picking one of the rest: the last button shows it, lit
+NS.__goalLayout(many, "g9")
+local last = NS.__goalBtns[7]
+out.manyPick = tostring(rawget(last.t, "text")) .. "|" .. tostring(last.on) .. "|" .. tostring(last.more)
+-- with your copies Protection has eight: the last button opens a menu of the two past the row
+local c1, c2 = W.copyGoal("dungeon", "DPS mine"), W.copyGoal("ehp", "EHP mine")
+NS.refreshAll()
+local cs, clabs = row()
+local moreBtn = NS.__goalBtns[7]
+moreBtn:GetScript("OnClick")(moreBtn, "LeftButton")
+local M, n, names = NS.__menu, 0, {}
+for _, b in pairs(M.rows) do if b.shown and b.row and b.row.rfn then n = n + 1; table.insert(names, tostring(rawget(b.t, "text"))) end end
+out.copies = cs .. "|" .. tostring(moreBtn.more) .. "|" .. rawget(moreBtn.t, "text") .. "|" .. n .. "|" .. table.concat(names, ",")
+-- click the last one in the menu: it's picked and the last button shows it
+for _, b in ipairs(M.rows) do if b.shown and b.row and b.row.label and b.row.label:find("440", 1, true) then b:GetScript("OnClick")(b, "LeftButton") end end
+out.copiesPick = tostring(W.current()) .. "|" .. tostring(rawget(moreBtn.t, "text")) .. "|" .. tostring(moreBtn.on)
+M:Hide(); W.deleteGoal(c1); W.deleteGoal(c2); W.pick(keys[1])
+out.fonts = NS.__goalFontSize()
+NS.refreshAll()
+NS.say = say
+return out
+""", ns)
+r = dict(r.items())
+check("2.9.95 Weights row: with two copies, eight goals: the last button opens a menu of the two past the row",
+      r["copies"].startswith("7|true|+2 more|2|") and "440 Def" in r["copies"], r["copies"])
+check("2.9.95 Weights row: picking one in that menu picks it, and the last button shows it lit", r["copiesPick"] == "custom|440 Def +|true", r["copiesPick"])
+check("2.9.95 Weights row: Protection's six goals all show, 440 Def included, in order",
+      r["prot"].startswith("6|") and "440 Def" in r["prot"] and "Forever gear" in r["prot"] and r["protKeys"] and r["n"] == 6, r["prot"])
+check("2.9.95 Weights row: the buttons don't overlap, stay inside the row and every label fits its button",
+      r["prot"].split("|")[2] == "" and r["prot"].endswith("|true") and r["inside"], str((r["prot"], r["inside"])))
+check("2.9.95 Weights row: 440 Defense can be picked from the row", r["pick440"], str(r["pick440"]))
+check("2.9.95 Weights row: Feral druid's six goals fit, with Forever (Cat) and Forever (Bear)",
+      r["feral"].startswith("6|6|") and "Forever (Cat)" in r["feral"] and "Forever (Bear)" in r["feral"] and r["feral"].endswith("||true|true"), r["feral"])
+check("2.9.95 Weights row: ten goals show six buttons and a +4 more button", r["many"] == "7|Goal 1,Goal 2,Goal 3,Goal 4,Goal 5,Goal 6,+4 more", r["many"])
+check("2.9.95 Weights row: a goal picked from the rest shows on the last button, lit", r["manyPick"] == "Goal 9 +|true|true", r["manyPick"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -326,6 +326,31 @@ add("goals", "Goals switch weights and gear", function()
     follow and ", Stat weights page follows" or "")
 end)
 
+-- (2.9.95) the Weights row on Character has a button for every goal of your spec (440 Defense was left off at six)
+add("weightsrow", "Weights row shows every goal of your spec", function()
+  local W = need(NS.W, "no weights engine")
+  need(NS.__goalLayout and NS.__goalBtns, "this build's Weights row has five buttons")
+  local goal, list = W.current()
+  NS.__goalLayout(list, goal)
+  local on, more, bad, x = {}, nil, {}, nil
+  for i, b in ipairs(NS.__goalBtns) do
+    if b:IsShown() then
+      if b.more then more = b elseif b.g then on[b.g] = true end
+      -- the buttons don't overlap and every label fits its button
+      local p = select(4, b:GetPoint(1)) or 0
+      if x and p < x - 0.5 then table.insert(bad, "button " .. i .. " overlaps the one before") end
+      x = p + (b:GetWidth() or 0)
+      local tw = b.t.GetStringWidth and b.t:GetStringWidth()
+      if type(tw) == "number" and tw > (b:GetWidth() or 0) then table.insert(bad, tostring(b.t:GetText()) .. " is cut short") end
+    end
+  end
+  local missing = {}
+  for i, e in ipairs(list) do if not on[e[1]] and not (more and i >= #NS.__goalBtns) then table.insert(missing, e[2]) end end
+  if #missing > 0 then table.insert(bad, "not on the row: " .. table.concat(missing, ", ")) end
+  if #bad > 0 then return "fail", table.concat(bad, "; ") end
+  return "pass", string.format("%d goals on the row%s", #list, more and " (the last button lists the rest)" or "")
+end)
+
 add("classgear", "Picks fit your class", function()
   need(NS.canUse and NS.W, "item data for one class only in this build")
   local W, I, c = NS.W, NS.I, cls()

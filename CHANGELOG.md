@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.95 (2026-12-14)
+- **Fixed: 440 Defense was missing from the Weights row** on Character for Protection Paladins (and Feral druids) since
+  2.9.92. The row had room for five buttons, and Forever gear made a sixth, so the last one was left off. The row now
+  has a button for every goal your spec has (`UI.lua`, the Weights row built in `CH.layoutGoals`, was a fixed five).
+  - Each button is as wide as its name needs, so **Forever gear** no longer runs past its button's edges.
+  - Feral druids' two sets read **Forever (Cat)** and **Forever (Bear)** on the row; hover for the full name.
+  - With more than seven (your own copies from Stat weights), the last button lists the rest; a goal picked from that
+    list shows on it.
 ## 2.9.94 (2026-12-13)
 - **The feature guide** (`/lab guide`) is rewritten: every entry is shorter and plainer, checked against every page.
   - **Character screen** is a new entry under Everywhere else: the stats in your character screen and the button

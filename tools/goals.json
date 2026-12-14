@@ -1913,6 +1913,7 @@
     "fgdruidferalcombatcat": {
       "name": "Forever gear (Cat)",
       "short": "Forever gear (Cat)",
+      "tab": "Forever (Cat)",
       "role": "dps",
       "keepDef": false,
       "hit": 23.48,
@@ -1974,6 +1975,7 @@
     "fgdruidferalcombatbear": {
       "name": "Forever gear (Bear)",
       "short": "Forever gear (Bear)",
+      "tab": "Forever (Bear)",
       "role": "tank",
       "keepDef": false,
       "hit": 8.2,
