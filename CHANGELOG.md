@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.14.4 (2026-12-17)
+Checked against another gold tracker over 1h 44m in Mount Hyjal. Cash and quest gold matched to the copper; the
+8g 40s gap was all in item prices, mostly 8 greens. The other tracker counted them at the vendor price (98s each on
+average); ours counted your auction scan's price, which was lower.
+
+**Fixed:**
+- **Vendor price first, auction price when it's higher.** An item never counts for less than a vendor pays. Your auction
+  scan's price counts only when it's above the vendor price; soulbound and Poor items, items with no scan and items
+  whose scan is under the vendor price count at the vendor price. Both the gold tracker and the dungeon run tracker.
+  - Why a scan can sit under the vendor price: the auction addon keeps one price per item, the cheapest listing of any
+    version of it. A green's price can be a cheap listing of the same item with another "of the ..." ending, or a
+    scan from days ago.
+  - Code: `LG.each` (Dungeons.lua) uses the scan only when `e.a >= e.v`.
+- **Each Best loot item's tooltip shows how it was counted:** its auction scan price and how old it is, its vendor
+  price, and which one counted and why. Code: `GK.priceLines` (Extras.lua).
+
 ## 3.14.3 (2026-12-17)
 **Fixed:**
 - **Every item a quest gives you counts, at its real price.** 3.14.2 counted quest rewards but skipped items a quest

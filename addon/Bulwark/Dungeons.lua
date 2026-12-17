@@ -1693,7 +1693,7 @@ function LG.fresh() return {coin = 0, bal = 0, quest = 0, n = 0, pn = 0, items =
 LG.HOW = {ah = "auction", bound = "vendor, soulbound", vendor = "vendor"}
 function LG.howText(mode)
   if mode == "vendor" then return "Loot is valued at a vendor (click Loot, estimated on the gold tracker for auction prices). It isn't sold yet." end
-  return "Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet."
+  return "Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items, items with no scan and items whose scan is under the vendor price. It isn't sold yet."
 end
 function LG.mode()
   local DB = NS.DB and NS.DB()
@@ -1787,11 +1787,14 @@ function LG.prices(c, force)
   LG.ahAt[c] = t
   for id, e in pairs(c.items or {}) do e.a = LG.ahPrice(tonumber(id)) end
 end
--- one item's worth, and how it was priced: "ah" (your last auction scan), "bound" (soulbound: vendor), "vendor"
+-- one item's worth, and how it was priced: "ah" (your last auction scan), "bound" (soulbound: vendor), "vendor".
+-- (3.14.4) an item never counts under what a vendor pays: a scan price under the vendor price counts the vendor price.
+-- The auction addon keeps one price per item id, the cheapest listing of any version of it, so a green's price can be
+-- a cheap listing of the same item with another "of the ..." ending, or an old scan.
 function LG.each(e, mode)
   local v = e.v or 0
   if e.b then return v, "bound" end
-  if mode ~= "vendor" and e.a and (e.q or 1) >= 1 then return e.a, "ah" end
+  if mode ~= "vendor" and e.a and (e.q or 1) >= 1 and e.a >= v then return e.a, "ah" end
   return v, "vendor"
 end
 -- coin from a loot money line

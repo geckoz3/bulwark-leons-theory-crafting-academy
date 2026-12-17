@@ -4934,7 +4934,7 @@ check("2.12.0 run tracker: Mobs XP reads the kill lines (rested bonus inside the
 check("2.12.0 run tracker: Gold is your coin plus what your loot sells for (3 items at 12s 50c = 37s 50c, plus a 3s 66c share)", r["gold"] == 3750 + 366 and r["cells"] == "Time=1:02;Mobs XP=312;Gold=41s 16c", str(r["gold"]) + " / " + r["cells"])
 check("2.21.0 run tracker: one clock, from the first kill: a pull or a pet dying doesn't start it, and the count line has no clock of its own", r["fight"] == "" and r["pull"] == "nil" and r["pet"] == "nil", str((r["fight"], r["pull"], r["pet"])))
 check("2.12.0 run tracker: hovering Gold shows where it came from (3.1.0: cash, then loot estimated with each item's price and how it was priced)",
-      r["tip"] == "Gold this run|Cash=3s 66c|   Coin you looted, and your shares=3s 66c|Loot, estimated=37s 50c|   Your loot (3 items)=37s 50c|      |cff0070ddRunecloth|r|cffaaaaaa x2|r=25s 0c vendor|      |cff0070ddIchor of Undeath|r=12s 50c vendor|Total=41s 16c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
+      r["tip"] == "Gold this run|Cash=3s 66c|   Coin you looted, and your shares=3s 66c|Loot, estimated=37s 50c|   Your loot (3 items)=37s 50c|      |cff0070ddRunecloth|r|cffaaaaaa x2|r=25s 0c vendor|      |cff0070ddIchor of Undeath|r=12s 50c vendor|Total=41s 16c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items, items with no scan and items whose scan is under the vendor price. It isn't sold yet. Selling and repairs don't count.", r["tip"])
 check("2.12.0 run tracker: every boss row has a loot icon (its best item for you, or a bag)", r["icons"].split("/")[0] == r["icons"].split("/")[1] and r["icons"] != "0/0", r["icons"])
 check("2.12.0 run tracker: ctrl-click links the boss's best item for you in chat", r["link"] == "none" or r["link"].startswith("true:"), r["link"])
 
@@ -7566,7 +7566,7 @@ check("2.21.0 run tracker: Time from the first kill; Gold from the shared counte
       r["cells"] == "Time=5:22;Mobs XP=0;Gold=41s 88c" and r["run"] == 2388 + 1800, r["cells"] + " / " + str(r["run"]))
 check("2.21.0 shared counter: the dungeon tracker and the pop-out gold tracker count the same total, at auction and at vendor prices",
       r["run"] == r["gk"] and r["vendor"] == "3188,3188", str((r["run"], r["gk"], r["vendor"])))
-check("2.21.0 run tracker: hovering Gold lists coin and your loot (3.1.0: under Cash and Loot, estimated; 3.10.1: no party loot)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=18s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|Total=41s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
+check("2.21.0 run tracker: hovering Gold lists coin and your loot (3.1.0: under Cash and Loot, estimated; 3.10.1: no party loot)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=18s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|Total=41s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items, items with no scan and items whose scan is under the vendor price. It isn't sold yet. Selling and repairs don't count.", r["tip"])
 check("3.10.1 gold tracker: no Party loot line (other players' items aren't yours)", r.get("gkParty") is None, str(r.get("gkParty")))
 check("2.21.0 run history: gold plus loot is the run's total", r["money"] == 2388 and r["hist"] == r["run"], str((r["money"], r["hist"])))
 check("2.21.0 portraits: a look from the journal by encounter, a journal icon, a look learned from the target, the skull otherwise; trash isn't learned",
@@ -8253,10 +8253,10 @@ time, GetServerTime, GetTime, GetItemInfo, NS.ahPrice, GetRealZoneText, GetMoney
 NS.DB().gtrack = nil; cfg.goldTab = nil; cfg.goldTracker = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("3.1.0 prices: your auction scan where it has one, even under the vendor price; soulbound and Poor at a vendor; no scan at a vendor",
-      r["each"] == "300:ah,25000:bound,125:vendor,1500:vendor", r["each"])
+check("3.1.0 prices: your auction scan where it has one; soulbound and Poor at a vendor; no scan at a vendor (3.14.4: a scan under the vendor price counts the vendor price)",
+      r["each"] == "400:vendor,25000:bound,125:vendor,1500:vendor", r["each"])
 check("3.1.0 totals: cash and loot, estimated, apart, and how many items each way was priced (3.10.1: Hito's Essence isn't counted)",
-      r["totals"] == "1000,25725,0,25725,26725,2,1,1", r["totals"])
+      r["totals"] == "1000,25925,0,25925,26925,0,1,3", r["totals"])
 check("3.1.0 vendor prices only: the switch still values everything at a vendor", r["vendor"] == "25925,400", r["vendor"])
 check("3.1.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "starts on first kill,true,false,Start", r["wait"])
 check("3.1.0 gold tracker: a player dying doesn't start the clock; a mob your group killed does, and Start goes",
@@ -8270,10 +8270,10 @@ check("3.1.0 gold tracker: the history keeps sessions that counted something, up
 check("3.1.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])
 _h = r["hist"].split("|")
 check("3.1.0 History: the running session first, then the last ones, each with where, how long, when, total, cash, loot and gold an hour",
-      len(_h) == 2 and _h[0].startswith("Winterspring  ·  0:00  ·  now=2s 0c/cash 2s 0c  ·  loot 0c") and _h[1] == "Winterspring  ·  30:00  ·  30 min ago=1g 6s 0c/cash 1g 0s  ·  loot 6s 0c/2g 12s an hour", r["hist"])
+      len(_h) == 2 and _h[0].startswith("Winterspring  ·  0:00  ·  now=2s 0c/cash 2s 0c  ·  loot 0c") and _h[1] == "Winterspring  ·  30:00  ·  30 min ago=1g 8s 0c/cash 1g 0s  ·  loot 8s 0c/2g 16s an hour", r["hist"])
 check("3.1.0 History tab: remembered, with Clear history", r["histTab"] == "hist,true,true,Clear history", r["histTab"])
 check("3.1.0 History: hovering a session shows its cash, loot estimate and best loot",
-      "Cash: coin and shares=1g 0s 0c" in r["tip"] and "Loot, estimated (2)=6s 0c" in r["tip"] and "Best loot: " in r["tip"] and "Gold an hour=2g 12s 0c" in r["tip"], r["tip"])
+      "Cash: coin and shares=1g 0s 0c" in r["tip"] and "Loot, estimated (2)=8s 0c" in r["tip"] and "Best loot: " in r["tip"] and "Gold an hour=2g 16s 0c" in r["tip"], r["tip"])
 check("3.1.0 Clear history: two clicks; the running session stays", r["armed"] == "Sure?,1" and r["cleared"] == "0,1,false,200", str((r["armed"], r["cleared"])))
 check("3.1.0 Gold page: back to Characters hides the sessions", r["back"] == "nil,0", r["back"])
 
@@ -8621,6 +8621,42 @@ check("3.14.3 gold tracker: items a quest gives you as you accept it count at th
 check("3.14.2 gold tracker: a quest reward item counts, soulbound at its vendor price (1g 53s 59c, as the other tracker had it)",
       r["hand"] == "3,17859,3", r["hand"])
 check("3.14.2 gold tracker: once the reward window has been shut for a while, a vendor buy doesn't count", r["later"] == 3, str(r["later"]))
+
+# 3.14.4 vendor first, auction when it's higher: a green whose auction scan (the cheapest listing of any version of it)
+# is under the vendor price counts the vendor price; one whose scan is above counts the scan. Its tooltip on the gold
+# tracker shows both prices and which counted.
+r = L.execute("""local NS = ...
+local LG, GK = NS.ledger, NS.extras.gtrack
+local cfg = NS.DB().cfg
+local keep = {GetItemInfo, NS.ahPrice, C_Item}
+C_Item = nil
+local II = {["999301"] = {2, 9800, 2}, ["999302"] = {2, 5000, 2}}
+GetItemInfo = function(l) local id = tostring(l):match("item:(%d+)"); local x = II[id]; if not x then return nil end
+  return "x", l, x[1], 58, 55, "Armor", "Mail", 1, "", 134400, x[2], 4, 0, x[3] end
+NS.ahPrice = function(id) if id == 999301 then return 3000, 4 end if id == 999302 then return 20000, 1 end return nil end
+cfg.gtValue = nil
+local c = LG.fresh()
+LG.add(c, "|cff1eff00|Hitem:999301::::::::60:::::|h[Bonelink Armor of the Monkey]|h|r", 1)
+LG.add(c, "|cff1eff00|Hitem:999302::::::::60:::::|h[Ember Wand of the Owl]|h|r", 1)
+local o = {}
+local a, ha = LG.each(c.items[999301], nil)
+local b, hb = LG.each(c.items[999302], nil)
+o.each = table.concat({a, ha, b, hb}, ",")
+local t = LG.totals(c, nil)
+o.totals = table.concat({t.items, t.mineAH, t.mineAHn, t.mineV, t.mineVn}, ",")
+o.q2 = t.q[2] and (t.q[2].n .. "," .. t.q[2].v) or "nil"
+local function flat(lines) local out = {} for _, x in ipairs(lines or {}) do out[#out + 1] = (tostring(x[1]):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) .. "=" .. (tostring(x[2]):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end return table.concat(out, "|") end
+o.tipUnder = flat(GK.priceLines(c.items[999301]))
+o.tipOver = flat(GK.priceLines(c.items[999302]))
+GetItemInfo, NS.ahPrice, C_Item = unpack(keep, 1, 3)
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.14.4 prices: vendor first; a green's auction scan under the vendor price counts the vendor price, one above it counts the scan",
+      r["each"] == "9800,vendor,20000,ah", r["each"])
+check("3.14.4 totals: both greens counted, at 98s and 2g; Your items' two parts still add up", r["totals"] == "29800,20000,1,9800,1" and r["q2"] == "2,29800", str((r["totals"], r["q2"])))
+check("3.14.4 gold tracker: an item's tooltip shows its auction scan (and age), its vendor price and which counted",
+      r["tipUnder"] == " = |Auction scan=30s 0c (4 days old)|Vendor=98s 0c|Counted at=98s 0c (vendor, scan is under it)"
+      and r["tipOver"] == " = |Auction scan=2g 0s 0c (1 day old)|Vendor=50s 0c|Counted at=2g 0s 0c (auction)", str((r["tipUnder"], r["tipOver"])))
 
 # 3.13.0 item tooltip ranks go to #15, like Character's Top 15 and Gear Hunter: the Leon's Academy line names a rank
 # from 11 to 15, the BiS section lists your spec's 11th to 15th BiS, and an unranked item says "not in your goals' top 15"
