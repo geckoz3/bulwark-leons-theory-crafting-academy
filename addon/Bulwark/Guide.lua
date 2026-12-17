@@ -157,7 +157,7 @@ NS.GUIDE = {
     {"Characters tab", "Your characters by realm, richest first. Forget removes a deleted one (click twice)."},
     {"History tab", "Every gold tracker session: where, how long, total, cash, loot and gold an hour. Clear history (click twice)."},
     {"Gold tracker", "Pop out tracker, Alt+Shift+G or /lab gt: cash, loot estimated (yours and your party's), gold an hour, XP and best loot. Same count as the dungeon tracker."},
-    {"Loot prices", "Loot counts at your last auction scan where it has a price, soulbound items at a vendor. It's an estimate: not sold yet."},
+    {"Loot prices", "Loot counts at your last auction scan where it has a price, soulbound items and the rest at a vendor. It's an estimate: not sold yet."},
     {"Start", "The clock starts at your group's first kill, or press Start (/lab gt start). Pause, new session (click twice), lock and fold."},
     {"Tracker controls", "Click Loot, estimated for vendor or auction prices. /lab gt alert 2 for loot worth 2g."},
     {"Keys", "Alt+Shift+G gold tracker, Alt+Shift+D dungeon tracker. Change them in Key Bindings, under Leon's Academy. /lab keys"},

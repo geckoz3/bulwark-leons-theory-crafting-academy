@@ -609,5 +609,12 @@ if FV:
     FV["recipes"] = recs
     FV["crates"] = [{"n": n, "t": t, "k": k, "o": o} for n, t, k, o in FV["crates"]]
 lines.append("Bulwark_Data.trainers = " + lua_val(TJ))
+# (3.1.2) what items sell to a vendor for (data/sellprices.json, tools/build_sell_prices.py): the trackers' fallback when
+# the game hasn't given an item's vendor price. Built inside a function so its numbers don't count toward the main
+# chunk's limit on constants.
+sell_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "sellprices.json")
+if os.path.exists(sell_p):
+    SP = json.load(open(sell_p))
+    lines.append("Bulwark_Data.sell = (function() return {" + ",".join(f"[{k}]={v}" for k, v in SP.items()) + "} end)()")
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

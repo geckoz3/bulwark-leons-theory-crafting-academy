@@ -1963,7 +1963,7 @@ function GK.draw()
         local r = GK.itemRow(f, ii)
         r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
         r.link = x.e.l
-        r.pic:SetTexture(x.e.i or (GetItemIcon and GetItemIcon(x.e.l)) or 134400)
+        r.pic:SetTexture(x.e.i or NS.ledger.icon(type(x.e.l) == "string" and tonumber(x.e.l:match("item:(%d+)"))) or 134400)
         local nm = type(x.e.l) == "string" and x.e.l:match("%[(.-)%]") or "?"
         r.n:SetText("|cff" .. (GK.QHEX[x.e.q or 1] or "ffffff") .. nm .. "|r" .. ((x.e.c or 1) > 1 and ("|cffaaaaaa x" .. x.e.c .. "|r") or ""))
         r.v:SetText(short(x.v))
