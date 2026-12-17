@@ -23,6 +23,12 @@ Everything below is compatible with it.
   from the public copy of the game's tables at https://github.com/Hoizame/WoW_ClassicUIResources (commit
   c6624578368b6b0748a353df4d46a87151067f37). `tools/build_recipe_tools.py` reads only the item ids into
   `tools/recipe_tools.json`; no code is copied.
+- **Recipe needs** (which recipes need a reputation, a specialization or a campsite station, and which the camps sell for
+  Merchant's Favor): the WoW: Forever client's own tables (ItemSparse, SpellCastingRequirements and the camps' vendor
+  lists) as the OneForAll - Forever addon carries them (GPL-3.0), read from the public copy at
+  https://github.com/szkane/oneforall_forever_zhcn (commit d665c40b3f601d1837d4dd3e4912fac922342c51,
+  `Data/ProfessionFees.lua`, `Data/ProfessionTools.lua`, `Data/Professions/*.lua`). `tools/build_recipe_needs.py`
+  reads only the numbers and station names into `tools/recipe_needs.json`; no code is copied.
 - **Forever gear weights** (the 28 "Forever gear" sets in `tools/goals.json`): the level 60 stat weights of Geared Forever 1.4
   by fistedwaffles05 (https://www.curseforge.com/wow/addons/gearedforever, GPL-3.0), taken from the copy that the
   OneForAll - Forever addon carries (`Data/GearWeights.lua`, GPL-3.0). `tools/forever_gear.py` reads only the numbers

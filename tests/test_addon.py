@@ -7134,6 +7134,192 @@ for _f in ["CHANGELOG.md", "README.md", "GLOSSARY.md", os.path.join("addon", "Bu
     _hits += [_f + ": " + m.group(0) for m in OTHER.finditer(_txt)]
 check("2.23.1 No other addon named: changelog, README (outside the credits), glossary and help text", not _hits, ", ".join(_hits[:6]))
 
+# 2.24.0: the Skill-Up route uses only recipes you can learn and craft: a reputation, a specialization, the camp's
+# Merchant's Favor standing and level, and a campsite station (Iron Oven, Sewing Machine) keep a recipe out, each with
+# why on hover and an Include anyway per kind, per profession
+_rn = json.load(open(os.path.join(ROOT, "tools", "recipe_needs.json")))
+check("2.24.0 Needs: the data has stations, specializations, reputations and Merchant's Favor recipes",
+      _rn["recipes"]["Cooking"].get("Grilled Squid") == {"st": "Iron Oven"}
+      and _rn["recipes"]["Blacksmithing"].get("Truesilver Breastplate") == {"spec": 9788}
+      and _rn["recipes"]["Engineering"].get("Goblin Rocket Boots") == {"spec": 20222}
+      and _rn["recipes"]["Leatherworking"].get("Lava Belt") == {"rep": [59, 6], "st": "Sewing Machine"}
+      and _rn["recipes"]["Enchanting"].get("Enchant Necklace - Agility") == {"fav": 1}
+      and _rn["specs"]["9788"] == ["Blacksmithing", "Armorsmith"] and _rn["factions"]["59"] == "Thorium Brotherhood",
+      str({k: len(v) for k, v in _rn["recipes"].items()}))
+check("2.24.0 Needs: no Cooking or Tailoring recipe is called a specialization's (their special trainers aren't one)",
+      not any("spec" in v for p in ("Cooking", "Tailoring") for v in _rn["recipes"].get(p, {}).values()), "")
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local SU = PROF.skillup
+local out = {}
+local scan = {}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
+local cf = SU.cfg()
+local keep = {own = cf.own, known = cf.known, buffer = cf.buffer, skills = PROF.store().skills, kept = cf.kept, skip = cf.skip,
+  needs = cf.needs, trainer = cf.trainer, vendor = cf.vendor, other = cf.other, ahpat = cf.ahpat, known2 = PROF.store().known}
+cf.buffer, cf.known, cf.own, cf.kept, cf.skip, cf.needs, cf.trainer, cf.vendor, cf.other = false, false, false, {}, {}, {}, true, true, false
+PROF.store().skills = {Testcraft = {r = 1, m = 75}}
+-- the data in the addon: a recipe's needs, and the names the addon shows
+local sq, tb
+for _, r in ipairs(PD.recipes.Cooking) do if r.n == "Grilled Squid" then sq = r end end
+for _, r in ipairs(PD.recipes.Blacksmithing) do if r.n == "Truesilver Breastplate" then tb = r end end
+out.data = tostring(sq and sq.st) .. "," .. tostring(tb and tb.spec) .. "," .. tostring(PD.needs.factions[59]) .. "," .. tostring(PD.needs.specs[9788] and PD.needs.specs[9788][2])
+-- the game: Friendly with the Thorium Brotherhood, no specialization, Neutral with your camp, level 20
+local stand = {[59] = 5, [2586] = 4, [2587] = 4}
+local names = {[59] = "Thorium Brotherhood", [2586] = "Azeroth Commerce Authority", [2587] = "Durotar Supply and Logistics"}
+GetFactionInfoByID = function(id) if stand[id] then return names[id], "", stand[id], 0, 3000, 1500 end end
+local lvl = 20
+local oldLevel, oldFac = UnitLevel, UnitFactionGroup
+UnitLevel = function() return lvl end
+UnitFactionGroup = function() return "Alliance", "Alliance" end
+PROF.spellCache[9788] = false
+local FD = Bulwark_Data.trainers.favor
+FD.recipes.Testcraft = {{n = "T Fav", s = "Other", sk = 1, c = 30, l = 25, rep = "Friendly"}}
+-- a test profession: the plain recipe costs more, so the route would take any of the others
+table.insert(PD.list, {n = "Testcraft", kind = "craft", icon = "INV_Misc_QuestionMark"})
+PD.recipes.Testcraft = {
+  {n = "T Plain", sk = 1, su = {30, 35, 40}, r = {2592, 1}, l = {"trainer"}},
+  {n = "T Rep", sk = 1, su = {30, 35, 40}, r = {2589, 1}, l = {"vendor", "Lokhtos", 0, "Both"}, rep = {59, 6}},
+  {n = "T Spec", sk = 1, su = {30, 35, 40}, r = {2589, 1}, l = {"trainer"}, spec = 9788},
+  {n = "T Station", sk = 1, su = {30, 35, 40}, r = {2589, 1}, l = {"trainer"}, st = "Iron Oven"},
+  {n = "T Fav", sk = 1, su = {30, 35, 40}, r = {2589, 1}, l = {"vendor", "Camp", 0, "Both"}, fav = 1},
+}
+scan[2589], scan[2592] = 100, 400
+PROF.forget()
+local function steps(pl) local t = {} for _, st in ipairs(pl.steps) do table.insert(t, st.row.n) end return table.concat(t, "+") end
+local function row(n) for _, rw in ipairs(PROF.recipes("Testcraft")) do if rw.n == n then return rw end end end
+local function why(n) local t = {} for _, x in ipairs(SU.needs("Testcraft", row(n))) do table.insert(t, x.kind .. ":" .. x.text) end return table.concat(t, " / ") end
+out.route = steps(SU.plan("Testcraft", 1, 10))
+out.why = why("T Rep") .. " || " .. why("T Spec") .. " || " .. why("T Station") .. " || " .. why("T Fav") .. " || " .. why("T Plain")
+-- what you have lets them back in: Honored, the specialization, the camp's standing and level
+stand[59] = 6; PROF.spellCache[9788] = true; stand[2586], stand[2587] = 5, 5; lvl = 30
+out.met = #SU.needs("Testcraft", row("T Rep")) .. "," .. #SU.needs("Testcraft", row("T Spec")) .. "," .. #SU.needs("Testcraft", row("T Fav")) .. "," .. #SU.needs("Testcraft", row("T Station"))
+stand[59] = 5; PROF.spellCache[9788] = false; stand[2586], stand[2587] = 4, 4; lvl = 20
+-- a faction you haven't met
+stand[59] = nil
+out.unmet = why("T Rep")
+stand[59] = 5
+-- a recipe you know needs only its station
+local S = PROF.store()
+S.known = S.known or {}
+S.known.Testcraft = {["T Spec"] = {n = "T Spec"}, ["T Station"] = {n = "T Station"}}
+PROF.forget()
+local ks, kst = row("T Spec"), row("T Station")
+out.known = tostring(ks.k ~= nil) .. "," .. #SU.needs("Testcraft", ks) .. "," .. #SU.needs("Testcraft", kst)
+S.known.Testcraft = nil
+PROF.forget()
+-- Include anyway, per kind and per profession
+SU.include("Testcraft", "spec", true)
+out.incl = steps(SU.plan("Testcraft", 1, 10)) .. "," .. tostring(SU.included("Testcraft", "spec")) .. "," .. tostring(SU.included("Blacksmithing", "spec"))
+  .. "," .. tostring(SU.choiceSig("Testcraft"):find("inc=spec", 1, true) ~= nil) .. "," .. tostring(SU.choiceSig("Blacksmithing"):find("inc=", 1, true) == nil)
+SU.include("Testcraft", "spec", false)
+out.inclOff = tostring(cf.needs.Testcraft) .. "," .. steps(SU.plan("Testcraft", 1, 10))
+-- a trainer recipe only a specialization learns can't make an in-between material
+PD.recipes.Testcraft[6] = {n = "T Part", i = 2996, sk = 1, su = {30, 35, 40}, r = {2589, 2}, l = {"trainer"}, spec = 9788}
+PROF.forget()
+local mk = SU.makers(SU.ctx("Testcraft"), 2996)
+local can
+for _, m in ipairs(mk) do if m.row.n == "T Part" then can = m.can end end
+out.maker = tostring(can)
+PD.recipes.Testcraft[6] = nil
+PROF.forget()
+-- the tab: a kept route that uses a recipe you can't learn any more says so, on the step and in the Kept route line
+cf.targets.Testcraft = 10
+local pg = NS.profPage
+local function shown(pat)
+  for _, rr in ipairs(pg.rows) do
+    if rr:IsShown() then
+      for _, f in ipairs({"name", "l2", "l3", "st"}) do
+        if tostring(rawget(rr[f] or {}, "text")):find(pat) then return rr end
+      end
+    end
+  end
+end
+SU.include("Testcraft", "spec", true)
+SU.recalc("Testcraft", 1, 10)
+SU.include("Testcraft", "spec", false)
+pg.select("Testcraft"); pg.tab = "skillup"; pg.draw()
+local step = shown("^|cffffa040Can't learn yet|r  ")
+out.step = tostring(step ~= nil and step.rec and step.rec.n) .. "," .. tostring(shown("use a recipe you can't learn or craft yet") ~= nil or shown("uses a recipe you can't learn or craft yet") ~= nil)
+  .. "," .. tostring(step and tostring(rawget(step.l3, "text")):find("Armorsmith") ~= nil)
+-- hover the step: the recipe's tooltip, then why
+GameTooltip.lines = {}
+if step and step.tip then step.tip(step) end
+out.stepTip = table.concat(GameTooltip.lines or {}, "|")
+-- the Can't learn yet list: a header, a row per kind with Include anyway, the recipes under it
+local hdr = shown("^|cffffd35aCan't learn yet|r")
+local kinds, btn = {}, nil
+for _, rr in ipairs(pg.rows) do
+  local nm = rr:IsShown() and rr.sw:IsShown() and tostring(rawget(rr.name, "text")):match("^|cffffd35a(.-)|r")
+  if nm and SU.NEEDWHY[({["Reputation"] = "rep", ["Specialization"] = "spec", ["Merchant's Favor"] = "fav", ["Campsite station"] = "st"})[nm] or ""] then
+    table.insert(kinds, nm .. "=" .. tostring(rawget(rr.sw.t, "text")))
+    if nm == "Campsite station" then btn = rr.sw end
+  end
+end
+out.list = tostring(hdr ~= nil) .. "|" .. table.concat(kinds, ",")
+local recRow = shown("^|cffffa040Can't learn yet|r$")
+GameTooltip.lines = {}
+if recRow and recRow.tip then recRow.tip(recRow) end
+out.recTip = tostring(recRow and recRow.rec and recRow.rec.n) .. "|" .. table.concat(GameTooltip.lines or {}, "|")
+-- Include anyway on the station row: remembered for this profession; the route stays until Recalculate
+btn.scripts.OnClick(btn)
+out.click = tostring(SU.included("Testcraft", "st")) .. "," .. tostring(shown("your choices changed") ~= nil) .. "," .. tostring(shown("Included anyway for Testcraft") ~= nil)
+SU.tabW.recalc.scripts.OnClick(SU.tabW.recalc)
+out.recalc = steps(pg.plan) .. "," .. tostring(shown("Kept route") == nil)
+-- the All recipes hover says why too
+pg.tab = "all"; pg.draw()
+local allRow
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and rawget(rr, "rec") and rr.rec.n == "T Rep" then allRow = rr end end
+GameTooltip.lines = {}
+if allRow and allRow.tip then allRow.tip(allRow) end
+out.allTip = table.concat(GameTooltip.lines or {}, "|")
+-- the self-check line
+for _, c in ipairs(NS.selfCheck.checks) do
+  if c.id == "needs" then local okc, a, b = pcall(c.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+-- put things back
+PD.recipes.Testcraft = nil
+table.remove(PD.list)
+FD.recipes.Testcraft = nil
+cf.targets.Testcraft = nil
+GetFactionInfoByID, UnitLevel, UnitFactionGroup = nil, oldLevel, oldFac
+PROF.spellCache[9788] = nil
+cf.own, cf.known, cf.buffer, cf.kept, cf.skip, cf.needs = keep.own, keep.known, keep.buffer, keep.kept, keep.skip, keep.needs
+cf.trainer, cf.vendor, cf.other, cf.ahpat = keep.trainer, keep.vendor, keep.other, keep.ahpat
+PROF.store().skills = keep.skills
+PROF.forget()
+pg.tab = "all"; pg.select("overview")
+Auctionator = nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.24.0 Needs: Data.lua carries a recipe's station and specialization, and the faction and specialization names",
+      r["data"] == "Iron Oven,9788,Thorium Brotherhood,Armorsmith", r["data"])
+check("2.24.0 Needs: the route takes only the recipe you can learn and craft", r["route"] == "T Plain", r["route"])
+_w = r["why"].split(" || ")
+check("2.24.0 Needs: a reputation recipe says the standing it needs and yours", _w[0] == "rep:Needs Honored with Thorium Brotherhood (you're Friendly) to buy the recipe.", _w[0])
+check("2.24.0 Needs: a specialization recipe names the specialization", _w[1] == "spec:Only Armorsmith, a Blacksmithing specialization, can learn it.", _w[1])
+check("2.24.0 Needs: a station recipe names the station and skill 300", _w[2] == "st:Needs an Iron Oven next to you: a campsite station you can put down only at skill 300.", _w[2])
+check("2.24.0 Needs: a Merchant's Favor recipe says the camp's standing and level", _w[3] == "fav:Sold for Merchant's Favor at your camp, which asks Friendly with "
+      + "Azeroth Commerce Authority (you're Neutral) and level 25 (you're 20).", _w[3])
+check("2.24.0 Needs: a plain trainer recipe needs nothing", _w[4] == "", _w[4])
+check("2.24.0 Needs: what you have lets them in (the station still needs one)", r["met"] == "0,0,0,1", r["met"])
+check("2.24.0 Needs: a faction you haven't met", r["unmet"] == "rep:Needs Honored with Thorium Brotherhood (you haven't met them yet) to buy the recipe.", r["unmet"])
+check("2.24.0 Needs: a recipe you know needs only its station", r["known"] == "true,0,1", r["known"])
+check("2.24.0 Include anyway: per kind and per profession, and it's one of the route's choices", r["incl"] == "T Spec,true,false,true,true", r["incl"])
+check("2.24.0 Include anyway: off again leaves nothing saved and the route goes back", r["inclOff"] == "nil,T Plain", r["inclOff"])
+check("2.24.0 Needs: a specialization's trainer recipe doesn't count as one you can craft a material with", r["maker"] == "false", r["maker"])
+check("2.24.0 Kept route: a step you can't learn any more is marked, says why and the Kept route line counts it", r["step"] == "T Spec,true,true", r["step"])
+check("2.24.0 Hover: the step's tooltip says why it's out", "Can't learn or craft yet" in r["stepTip"] and "Only Armorsmith" in r["stepTip"] and "leaves it out of the route" in r["stepTip"], r["stepTip"])
+check("2.24.0 Can't learn yet: a header and a row per kind with Include anyway",
+      r["list"] == "true|Reputation=Include anyway,Specialization=Include anyway,Merchant's Favor=Include anyway,Campsite station=Include anyway", r["list"])
+check("2.24.0 Hover: a listed recipe says why", r["recTip"].startswith("T ") and "Can't learn or craft yet" in r["recTip"], r["recTip"])
+check("2.24.0 Include anyway: the button keeps the kind for this profession; the route waits for Recalculate", r["click"] == "true,true,true", r["click"])
+check("2.24.0 Include anyway: Recalculate uses it", r["recalc"] == "T Station,true", r["recalc"])
+check("2.24.0 Hover: All recipes says why too", "Needs Honored with Thorium Brotherhood (you're Friendly)" in r["allTip"], r["allTip"])
+check("2.24.0 Needs: the self-check reads the data and your standings", str(r.get("sc")).startswith("true|pass|") and "Iron Oven" not in str(r.get("sc")) and "recipes" in str(r.get("sc")), str(r.get("sc")))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

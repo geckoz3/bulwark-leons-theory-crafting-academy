@@ -826,6 +826,49 @@ add("tools", "Professions: tools in the Skill-Up route", function()
     #routes > 0 and table.concat(routes, "; ") or "no step needs a tool")
 end)
 
+add("needs", "Professions: recipes you can't learn or craft yet", function()
+  local PROF = NS.prof
+  local SU = need(PROF and PROF.skillup, "not in this build")
+  need(SU.needs and SU.blocked, "not in this build")
+  local PD = Bulwark_Data and Bulwark_Data.professions
+  local n = {rep = 0, spec = 0, st = 0, fav = 0}
+  for _, list in pairs(PD.recipes or {}) do
+    for _, r in ipairs(list) do
+      if r.rep then n.rep = n.rep + 1 end
+      if r.spec then n.spec = n.spec + 1 end
+      if r.st then n.st = n.st + 1 end
+      if r.fav then n.fav = n.fav + 1 end
+    end
+  end
+  if n.rep < 50 or n.spec < 50 or n.st < 10 then
+    return "fail", string.format("%d reputation, %d specialization, %d station recipes in the data", n.rep, n.spec, n.st)
+  end
+  -- which of the game's reputation functions this client has, and your standing with the Thorium Brotherhood
+  local api = (C_Reputation and C_Reputation.GetFactionDataByID and "C_Reputation")
+    or (type(GetFactionInfoByID) == "function" and "GetFactionInfoByID") or "none (every reputation recipe stays out)"
+  local tb = SU.standing(59)
+  -- per profession you have: how many recipes on the way to your target the route leaves out, by kind
+  local routes = {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local by = SU.blockedList(name, from, to)
+        local parts = {}
+        for _, kind in ipairs(SU.NEEDS) do
+          if by[kind] then table.insert(parts, #by[kind] .. " " .. kind .. (SU.included(name, kind) and " (included)" or "")) end
+        end
+        table.insert(routes, name .. ": " .. (#parts > 0 and table.concat(parts, ", ") or "none"))
+      end
+    end
+  end
+  table.sort(routes)
+  return "pass", string.format("%d reputation, %d specialization, %d station, %d Merchant's Favor recipes; reputation from %s"
+    .. " (Thorium Brotherhood: %s); left out on your routes: %s", n.rep, n.spec, n.st, n.fav, api,
+    tb and SU.standingName(tb) or "not met", #routes > 0 and table.concat(routes, "; ") or "no route to plan")
+end)
+
 add("trainers", "Professions: Trainers and Merchant's Favor", function()
   local PROF = NS.prof
   local TR, MF = need(PROF and PROF.trainers, "not in this build"), need(PROF and PROF.favor, "not in this build")
