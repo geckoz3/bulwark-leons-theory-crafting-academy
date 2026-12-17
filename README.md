@@ -196,8 +196,9 @@ character.
 The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over the sidebar's headers in their order,
 **Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match. Beside the title sits the
 **search** box; right of it the **theme** dropdown (the nine classes, then places from the world, each A to Z with
-its colour and a small copy of its picture; the mouse wheel steps through them; it applies after a reload) and
-**Reload UI**, which reads **Reload to apply** once you pick a new theme.
+its colour and a small copy of its picture; the mouse wheel steps through them; it applies after a reload), the
+**art** dropdown under it (the picture behind the window for that theme, with a small copy of each; a new pick shows
+at once, and the mouse wheel steps through them) and **Reload UI**, which reads **Reload to apply** once you pick a new theme.
 Since 3.0 the window has the **Soft Slate** look: solid slate cards and buttons with rounded corners, the Inter font,
 and your theme's colour as the accent. Your theme's loading screen from the game sits behind the window, brightest
 behind the header. Settings > **Look** picks the picture for your theme and how strongly the art shows (**Off**,

@@ -231,6 +231,44 @@ function SK.openPicMenu(anchor, key, after)
   return SK.menuOpen(anchor, {{title = "Pictures for " .. NS.themeOf(key)[2], rows = rows}}), pick
 end
 
+-- (3.5.0) step through a theme's pictures (the header's art dropdown takes the mouse wheel)
+function SK.stepPic(key, d)
+  local list = NS.themeArt.usable(key)
+  if #list == 0 then return end
+  local cur, i = SK.picFor(key), 1
+  for j, q in ipairs(list) do if cur and q.key == cur.key then i = j end end
+  i = (i - 1 + d) % #list + 1
+  local c = cfg(); c.artPick = c.artPick or {}
+  c.artPick[key] = list[i].key
+  if key == SK.theme and SK.drawArt then SK.drawArt() end
+end
+
+-- (3.5.0) the header's art dropdown, under the theme dropdown: the picture behind the window for the theme you picked
+function SK.headArt(HB, head)
+  local a = SK.dropBtn(head, 150, 22)
+  a:SetPoint("TOPLEFT", HB.name, "BOTTOMLEFT", 0, -6)
+  local function key() return NS.themeOf(cfg().theme)[1] end
+  function HB.showArt()
+    a:PickArt(key())
+    local tw = a.t.GetStringWidth and a.t:GetStringWidth()
+    a:SetWidth(math.max(140, math.min(230, (type(tw) == "number" and tw or #(a.t:GetText() or "") * 6) + 62)))
+    a:SetAlpha(SK.level() > 0 and 1 or 0.6)
+  end
+  a:SetScript("OnClick", function(self) SK.openPicMenu(self, key(), HB.show) end)
+  a:EnableMouseWheel(true)
+  a:SetScript("OnMouseWheel", function(_, d) SK.stepPic(key(), d > 0 and -1 or 1); HB.show() end)
+  a:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText("Art")
+    local why = SK.level() == 0 and " Game art is Off, so pick Soft, Medium or Strong in Settings > Look to see it."
+      or (key() ~= SK.theme and " It shows once you reload into this theme." or " It changes right away.")
+    GameTooltip:AddLine("Click to pick the picture behind the window. The mouse wheel steps through them." .. why, 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
+  end)
+  a:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  HB.art = a
+  return a
+end
+
 -- Settings > Look: Theme, its picture, and how strongly the art shows
 function SK.lookCard(c, CW)
   local C = SK.C

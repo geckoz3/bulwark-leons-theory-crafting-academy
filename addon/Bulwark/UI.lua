@@ -359,6 +359,7 @@ function NS.makeThemeArtPage(K, P, W0, H0)
     cfg.artPick = cfg.artPick or {}
     cfg.artPick[t.key] = q.key
     if NS.skin.theme == t.key and NS.skin.drawArt then NS.skin.drawArt() end
+    if NS.__headBar and NS.__headBar.show then NS.__headBar.show() end
     o.draw()
   end)
   local function step(d) o.at = (o.at - 1 + d) % #o.list + 1; onBg(); o.draw() end
@@ -1020,6 +1021,7 @@ do
     HB.reload:SetOn(HB.changed)
     HB.reload:SetLabel(HB.changed and "Reload to apply" or "Reload UI")
     HB.reload:SetWidth(HB.changed and 104 or 80)
+    if HB.showArt then HB.showArt() end
     if NS.__themeShow then NS.__themeShow() end
   end
   function HB.step(d)
@@ -1028,6 +1030,7 @@ do
     NS.DB().cfg.theme = order[i][1][1]
     HB.show()
   end
+  SK.headArt(HB, head) -- (3.5.0) the art dropdown, under the theme dropdown (Themes.lua)
   HB.name:SetScript("OnClick", function(self) SK.openThemeMenu(self, HB.show) end)
   HB.name:EnableMouseWheel(true)
   HB.name:SetScript("OnMouseWheel", function(_, d) HB.step(d > 0 and -1 or 1) end)

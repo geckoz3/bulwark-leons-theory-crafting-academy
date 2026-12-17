@@ -2918,6 +2918,58 @@ for theme in ("ahnqiraj", "zulgurub", "emerald", "winterspring", "darkmoon"):
     L2, ns2 = boot("{cfg = {theme = '%s', artLevel = 3}}" % theme)
     check("3.3.0 theme %s builds" % theme, ns2.uiError is None, str(ns2.uiError))
 
+# 3.5.0: the header's art dropdown, under the theme dropdown: the picture behind the window, picked or stepped with the wheel
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, HB = NS.skin, NS.__headBar
+local cfg = NS.DB().cfg
+local out = {}
+GetFileIDFromPath = function(p) return (p:find("Strathome") or p:find("Scholomance") or p:find("LightHopes")) and 131871 or nil end
+cfg.theme = "paladin"; cfg.artPick = nil; cfg.artLevel = nil; cfg.art = nil
+NS.ui.open("char")
+SK.drawArt(); HB.show()
+local a = HB.art
+local p, rel = a:GetPoint()
+out.where = tostring(p) .. "/" .. tostring(rel == HB.name)
+out.name0 = tostring(a.t:GetText())
+a.scripts.OnClick(a)
+local M = SK.menu
+local pics, row = {}, nil
+for _, b in ipairs(M.rows) do if b:IsShown() then table.insert(pics, b.row.label); if b.row.pic and b.row.pic.key == "scholo" then row = b end end end
+out.pics = table.concat(pics, ",")
+row.scripts.OnClick(row)
+out.chose = (cfg.artPick and cfg.artPick.paladin or "none") .. "/" .. (SK.pic and SK.pic.key or "none") .. "/" .. tostring(a.t:GetText()) .. "/" .. tostring(M:IsShown())
+-- the wheel steps on through the theme's pictures and wraps round, redrawing at once
+local seen = {}
+for i = 1, #NS.themeArt.usable("paladin") do a.scripts.OnMouseWheel(a, -1); table.insert(seen, SK.pic and SK.pic.key or "none") end
+out.wheel = table.concat(seen, ">")
+-- Settings > Look and the header agree
+NS.ui.open("settings")
+local L0 = SK.look
+L0.pic.scripts.OnClick(L0.pic)
+for _, b in ipairs(SK.menu.rows) do if b:IsShown() and b.row.pic and b.row.pic.key == "strat" then b.scripts.OnClick(b) end end
+out.sync = tostring(a.t:GetText()) .. "=" .. tostring(L0.pic.t:GetText())
+-- with the art Off the dropdown dims; another theme (not yet reloaded) lists its own pictures and leaves the window alone
+cfg.artLevel = 0; HB.show(); out.dim = a:GetAlpha()
+cfg.artLevel = nil; HB.show(); out.lit = a:GetAlpha()
+cfg.theme = "scourge"; HB.show()
+local before = SK.pic and SK.pic.key or "none"
+a.scripts.OnMouseWheel(a, -1)
+out.other = tostring(cfg.artPick.scourge ~= nil) .. "/" .. tostring((SK.pic and SK.pic.key or "none") == before)
+cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+check("3.5.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
+      r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
+check("3.5.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.5.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
+check("3.5.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
+check("3.5.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
+check("3.5.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
+check("3.5.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
+check("3.5.0 header: no errors", r["err"] == "nil", r["err"])
+
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
 r = L.execute("""local NS = ...
