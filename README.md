@@ -411,7 +411,7 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
 - **Every item**: all items in WoWSims Forever's database, every level and quality, and every enchant. Rankings leave
   out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
 - **Upgrade marks**: a gold star on items in your plan, a green arrow on upgrades for your goal, in your bags (the game's
-  and bag addons built on its item buttons, EllesmereUIBags included), the loot roll window and quest rewards.
+  and bag addons built on its item buttons), the loot roll window and quest rewards.
 - **Search** beside the title: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
   link it in chat.
 - **What's new**: after each update a box shows the newest changelog section, once; `/lab news` shows it again.
@@ -556,8 +556,8 @@ Stat weights page say which copies it made. Weights that matched the defaults we
   caps and Custom's best armor only back on. Your sets stay.
 - **Export** gives a string to share:
   `LeonsAcademy:1:threat:Threat:st=0.15,hi=12,cr=8,ex=8,ex2=4,sp=1,hd=1,in=0.25,...`
-- **Import** takes that string, or a **Pawn** string: `( Pawn: v1: "Name": Stamina=1, HitRating=1.2, ... )`. Pawn's
-  rating weights are converted to per 1%. `ExpertiseRating` is per rating, `Expertise` per 1%, `ExpertisePoint` per
+- **Import** takes that string, or a stat weights addon's string (the `v1: "Name": Stamina=1, HitRating=1.2, ...`
+  format). Its rating weights are converted to per 1%. `ExpertiseRating` is per rating, `Expertise` per 1%, `ExpertisePoint` per
   0.25% point (the unit some addons use). Stats it doesn't know are listed as skipped. On a built-in goal, Import makes
   a new set of your own named after the string (ranking like that goal) and leaves the goal as it is; on one of your
   own sets it replaces that set's weights.
@@ -568,7 +568,7 @@ the cap, `cr` crit, `ex` expertise to 6.5%, `ex2` expertise 6.5-14%, `sp` spell 
 `in` Intellect, `sv` Spirit, `mp` mana per 5, `h5` health per 5, `hs` haste, `rap` ranged attack power, `fap` feral
 attack power, `rhi` ranged hit, `scr` spell crit, `fsk` feral combat skill, `dps` main hand weapon DPS, `odps` off hand
 weapon DPS, `rdps` ranged weapon DPS, `ad` `fd` `frd` `nd` `shd` arcane, fire, frost, nature and shadow damage, `spn`
-spell penetration. Pawn's `HasteRating`, `MainHandDps`, `OffHandDps`, `RangedDps`, school damage and
+spell penetration. Those strings' `HasteRating`, `MainHandDps`, `OffHandDps`, `RangedDps`, school damage and
 `SpellPenetration` import too.
 
 ## Item tooltips
@@ -646,7 +646,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 
 ## Settings
 
-On the **Settings** page (and in OneForAll's settings, if you use it):
+On the **Settings** page (and in an addon suite's settings, if you use one that takes plugins):
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -665,10 +665,11 @@ On the **Settings** page (and in OneForAll's settings, if you use it):
 
 ## Other addons
 
-- **OneForAll**: Leon's Academy adds its own page and a settings page to OneForAll's window through its public API.
-- **EllesmereUI and any LibDataBroker display**: a "Bulwark" launcher shows Defense / target; click it to open the
-  window. EllesmereUI's minimap collects the minimap button.
-- **StatSheet**: works side by side. Numbers can differ where the two count things differently (see
+- **Addon suites with a plugin page**: Leon's Academy adds its own page and a settings page to the suite's window
+  through its public API.
+- **Top bars and info bars that show data broker launchers**: a "Bulwark" launcher shows Defense / target; click it to
+  open the window. Minimap skins that gather addon buttons collect the minimap button.
+- **Other stat sheets**: work side by side. Numbers can differ where the two count things differently (see
   [Troubleshooting](#troubleshooting)).
 
 Leon's Academy never writes to another addon's frames or saved data.
@@ -697,9 +698,9 @@ Leon's Academy never writes to another addon's frames or saved data.
   added `Talents.lua`) and it still fails, restart the game. If it fails after that, the chat shows the error: send it
   with a screenshot.
 - **Defense shows 300 or "+0 from talents".** You're on a very old version: update and restart.
-- **Slot labels like "+14 Str / +20 Stam" beside your character's items** come from EllesmereUI (its character sheet's
-  "show item stats" option), not from Leon's Academy.
-- **Avoidance differs from StatSheet.** StatSheet's "avoid" is miss + dodge + parry against an enemy your own level.
+- **Slot labels like "+14 Str / +20 Stam" beside your character's items** come from another UI addon's character sheet
+  option (often called "show item stats"), not from Leon's Academy.
+- **Avoidance differs from another stat sheet.** Some sheets' "avoid" is miss + dodge + parry against an enemy your own level.
   Leon's Academy shows it against your boss (0.2% less of each per level), and shows "with block" separately.
 - **An item comparison looks wrong.** Check the "Instead of" name: a ring or trinket compares with whichever of your
   two it would best replace; a two-hander with both hands. Run `/lab check` to see if the item data matches the game.
@@ -736,14 +737,14 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 - [`docs/research/`](docs/research/): the stat weight research in our own words (summary, every reference, sources
   and their licences, corrections log) and the last snapshot of WoWSims Forever's weights and constants.
 - `python tools/research_check.py` rechecks it all against WoWSims Forever and lists guides to reread; `--write` saves
-  the new snapshot; `--compare --addons "<AddOns folder>"` lines our weights up with WoWSims', OneForAll's and any
-  other tool's, read on your machine. What to do with each kind of change is in [`docs/research/README.md`](docs/research/README.md).
+  the new snapshot; `--compare --addons "<AddOns folder>"` lines our weights up with WoWSims' and any
+  installed addon's or other tool's, read on your machine. What to do with each kind of change is in [`docs/research/README.md`](docs/research/README.md).
 
 ## Development
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap, LibDataBroker, OneForAll); `Fonts/` (the title's script font and its license) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap button, data broker launcher, addon suite plugin pages, auction house prices); `Fonts/` (the title's script font and its license) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `trainers.json` (profession ranks, Artisan trainers, Merchant's Favor camps), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |

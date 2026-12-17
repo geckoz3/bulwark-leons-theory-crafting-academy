@@ -38,7 +38,7 @@ end
 -- whether a search can run now: Auctionator is there and the auction house is open
 function NS.ahCanSearch()
   local api = ahAPI()
-  if not api or type(api.MultiSearchExact) ~= "function" then return false, "Auctionator isn't loaded" end
+  if not api or type(api.MultiSearchExact) ~= "function" then return false, "no auction house scanning addon with a shopping search is loaded" end
   local f1, f2 = rawget(_G, "AuctionHouseFrame"), rawget(_G, "AuctionFrame")
   if not ((f1 and f1:IsShown()) or (f2 and f2:IsShown())) then return false, "open the auction house first" end
   return true

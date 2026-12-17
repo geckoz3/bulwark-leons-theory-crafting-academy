@@ -33,7 +33,7 @@
 | **Top, Crit top** | A spell's or swing's biggest roll without a crit, and with one (150% spells and heals, 200% melee and ranged). |
 | **Show as** | The stat sheet's role (Auto, Tank, DPS, Healer): picks its three headline tiles. DPS shows melee, ranged or caster (`NS.sheetDpsKind`). Only the roles your class plays show (`NS.canPlay`). |
 | **Weights** | Points per stat for a goal (`NS.W`): per 1% for hit, crit, expertise, dodge, parry and block, per point otherwise. Defaults from `goals.json`. Built-in goals are locked (2.9.96, `W.locked`); **your own sets** (Copy, New weights, Import: `DB.goalCopies`, `W.isOwn`) keep their numbers in `DB.weights`. A New weights set is `blank`: its defaults are empty. |
-| **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (Pawn strings too). |
+| **Weights string** | `LeonsAcademy:1:<goal>:<name>:st=1,hi=12,...`, what Export gives and Import takes (stat weights addon strings too). |
 | **Dungeons page** | Every dungeon and raid with its bosses' loot (`Bulwark_Data.dungeons`), marked BiS, ranked, Plan and Have. |
 | **Best run** | The dungeon (or wing) with the most expected wanted drops per clear. |
 | **Self-check** | `/lab selftest`: the addon's own checks run in the game (`SelfCheck.lua`); pass, warn, fail or skip, saved to `BulwarkCheckDB` for `tools/read_selfcheck.py`. |

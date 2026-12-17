@@ -572,7 +572,7 @@ function NS.makeChainPage(K, P, W0, H0)
             if #toBuy > 0 and NS.ahSearch then
               local can, why = NS.ahCanSearch()
               L.action("Search the auction house for " .. #toBuy .. (#toBuy == 1 and " item" or " items") .. " you still need",
-                can and "Opens Auctionator's shopping tab with them." or ("Auctionator search: " .. tostring(why) .. "."),
+                can and "Opens your auction house addon's shopping search with them." or ("Auction house search: " .. tostring(why) .. "."),
                 function() NS.ahSearch(toBuy) end, 1)
             end
           end
@@ -643,7 +643,7 @@ local function setListPage(K, P, W0, H0, opt)
     bSets:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open(opt.back[1]) end end)
   end
   local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 16, 12); foot:SetWidth(LW - 32); foot:SetWordWrap(true)
-  foot:SetText(opt.foot or "Items: WoWSims Forever. Set bonuses: the game's tooltips. Prices: Auctionator.")
+  foot:SetText(opt.foot or "Items: WoWSims Forever. Set bonuses: the game's tooltips. Prices: your auction house addon's last scan.")
 
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)

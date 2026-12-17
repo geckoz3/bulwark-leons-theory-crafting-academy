@@ -52,8 +52,8 @@ Then `python tools/research_check.py --write` and commit.
 python tools/research_check.py --compare --addons "F:\World of Warcraft\_forever_\Interface\AddOns"
 ```
 
-Prints each goal next to the same spec in WoWSims Forever (the default), OneForAll / Geared Forever (read from your
-installed OneForAll), and any tool in `local/crossref.json`, all per 1% and scaled to the goal's reference stat.
+Prints each goal next to the same spec in WoWSims Forever (the default), Geared Forever (read from an installed addon
+that carries it), and any tool in `local/crossref.json`, all per 1% and scaled to the goal's reference stat.
 `local/crossref.json` looks like `{"timesaver (2026-12-01)": {"PALADIN/Protection": {"hi": 21, "st": 2, ...}}}` with
 Leon's Academy's weight keys (see the main README). Forever Leveling BiS doesn't publish its weights, so it can't be
 compared by number.

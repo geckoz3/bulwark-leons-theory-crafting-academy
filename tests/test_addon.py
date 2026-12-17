@@ -7099,6 +7099,40 @@ check("2.23.0 Tools: the game's window lists a recipe's tools (an anvil isn't on
 check("2.23.0 Tools: Enchanting's trainer recipes 1 to 300 make each rod before the first step that needs it, none missing", r["ench"] == "true|0|0", r["ench"] + " " + str(r["enchDbg"]))
 check("2.23.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
 check("2.23.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
+# 2.23.1: no other addon is named in Leon's Academy's own text
+r = L.execute("""local NS = ...
+local out = {}
+local keep = Auctionator
+Auctionator = nil
+local ok, why = NS.ahCanSearch()
+out.ah = tostring(ok) .. "|" .. tostring(why)
+Auctionator = keep
+local w, msg = NS.W.parse("hello")
+out.parse = tostring(msg)
+local w2, msg2 = NS.W.parse('( Pawn: v1: "T": Foo=1 )')
+out.parse2 = tostring(msg2)
+local w3 = NS.W.parse('( Pawn: v1: "T": Stamina=1, HitRating=1 )')
+out.still = tostring(w3 ~= nil)
+local news = {}
+for _, i in ipairs(Bulwark_Data.news.items or {}) do table.insert(news, i) end
+out.news = table.concat(news, " ")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+import re as _re
+OTHER = _re.compile(r"oneforall|\bpawn\b|libdatabroker|auctionator|ellesmere|statsheet|devtanks|kiwi ?farmer|\btsm\b|tradeskillmaster", _re.I)
+check("2.23.1 No other addon named: the auction house search's reason when none is loaded", r["ah"].startswith("false|") and not OTHER.search(r["ah"]), r["ah"])
+check("2.23.1 No other addon named: the weights import's error messages", not OTHER.search(r["parse"]) and not OTHER.search(r["parse2"]), r["parse"] + " / " + r["parse2"])
+check("2.23.1 No other addon named: stat weights addon strings still import", r["still"] == "true", r["still"])
+check("2.23.1 No other addon named: What's new", not OTHER.search(r["news"]), r["news"][:200])
+_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_hits = []
+for _f in ["CHANGELOG.md", "README.md", "GLOSSARY.md", os.path.join("addon", "Bulwark", "README.txt")]:
+    _txt = open(os.path.join(_root, _f), encoding="utf-8").read()
+    if _f == "README.md":
+        _txt = _txt.split("## Credits")[0]
+    _hits += [_f + ": " + m.group(0) for m in OTHER.finditer(_txt)]
+check("2.23.1 No other addon named: changelog, README (outside the credits), glossary and help text", not _hits, ", ".join(_hits[:6]))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

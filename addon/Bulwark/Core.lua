@@ -1162,10 +1162,10 @@ function W.parse(str)
       local m = PAWN[k:lower()]
       if m then w[m[1]] = (w[m[1]] or 0) + tonumber(v) * (m[2] or 1); n = n + 1 else table.insert(skipped, k) end
     end
-    if n == 0 then return nil, "no stats Leon's Academy knows in that Pawn string" end
+    if n == 0 then return nil, "no stats Leon's Academy knows in that weights string" end
     return w, pname, skipped
   end
-  return nil, "that isn't a Leon's Academy or Pawn weights string"
+  return nil, "that isn't a weights string Leon's Academy can read"
 end
 -- (2.9.96) importing into a built-in goal (locked) makes your own copy of it with the string's weights, named after the
 -- string; importing into one of your own sets replaces its weights. Returns ok, message and the goal it went into.
