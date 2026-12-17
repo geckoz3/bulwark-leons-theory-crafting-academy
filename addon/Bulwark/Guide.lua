@@ -106,7 +106,7 @@ NS.GUIDE = {
     {"Best dungeon", "The dungeon or wing with the most of what you need per clear, by Wowhead drop chances."},
     {"Top 10", "The ten items most worth farming across every dungeon, with boss and drop chance."},
     {"Priority", "High: your plan and your goal's BiS. Medium: its ranks #1 to #8. Low: the rest, Hunt and other specs."},
-    {"Goal picks", "On: your goal's BiS and ranked items count. Off: your plan, Hunt and other specs only."},
+    {"Goal picks", "The button says on or off. On: your goal's BiS and its ranks #1 to #15 count. Off: your plan, Hunt and other specs only."},
     {"By dungeon", "Best first, the top 5 each. + more shows the rest, Dungeon opens its loot."},
     {"Owned items", "Gear you wear or carry, in your bags or bank, leaves every list and count by itself."},
   }},
