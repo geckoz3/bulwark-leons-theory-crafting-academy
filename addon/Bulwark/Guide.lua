@@ -10,7 +10,8 @@ NS.GUIDE = {
   {"The window", "Open it with /lab, the minimap button, Ctrl+C or the button under your character screen.", {
     {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. Settings is the cog by Reload UI."},
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
-    {"Theme", "Step through accent colours with < and >. Reload to apply."},
+    {"Theme", "Step through accent colours with < and >. Reload to apply. Each theme brings its own art from the game."},
+    {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
     {"What's new", "The newest changes, once after each update. /lab news shows them again."},
@@ -170,12 +171,12 @@ NS.GUIDE = {
   }},
   {"Theme art", "A test page for 3.0: each theme with a loading screen from the game behind it. /lab art", {
     {"Themes", "Step through all 15 themes with < and > or the mouse wheel, then five theme ideas for 3.0."},
-    {"Pictures", "Next picture, or the strip at the bottom, tries each loading screen that fits. Green dot: in this client."},
+    {"Pictures", "Next picture, or the strip at the bottom, tries each loading screen that fits. Green dot: in this client. Ones your client doesn't have are left out."},
     {"Fill or Whole", "Fill crops the picture to the page; Whole shows all of it."},
   }},
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},
-    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C."},
+    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C, the game art behind the window."},
     {"Items", "Rank greens, raid loot and PvP gear (all off by default), upgrade arrows and upgrade %."},
     {"Theme", "The accent colour, same as the header's switcher. Reload to apply."},
     {"Feature guide", "Opens this guide, and turns it back on after updates."},

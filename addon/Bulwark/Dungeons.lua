@@ -1614,9 +1614,9 @@ end
 --    client shows no money lines (coinSeen stays nil). quest: quest rewards.
 --  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...").
 --    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
---  * an item's worth (2.26.0): your last auction scan's price when it has one, for anything above Poor that isn't
+--  * an item's worth (3.1.0): your last auction scan's price when it has one, for anything above Poor that isn't
 --    soulbound; the vendor price for soulbound items, Poor items and items with no scan. cfg.gtValue "vendor" values
---    everything at a vendor (the gold tracker's Items line flips it, for both trackers). Before 2.26.0 it was the
+--    everything at a vendor (the gold tracker's Items line flips it, for both trackers). Before 3.1.0 it was the
 --    higher of the two.
 --  * cash (coin and quest gold) is money in your bags; the items are an estimate of what the loot would bring.
 -- The dungeon tracker keeps one per run (run.g); the gold tracker one per session (Extras.lua, DB.gtrack.cur).
@@ -1627,7 +1627,7 @@ LG.QHEX = {[0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"}
 local QBYHEX = {}
 for q, h in pairs(LG.QHEX) do QBYHEX[h] = q end
 function LG.fresh() return {coin = 0, bal = 0, quest = 0, n = 0, pn = 0, items = {}} end
--- (2.26.0) how an item was priced, in short, and the rule in a sentence
+-- (3.1.0) how an item was priced, in short, and the rule in a sentence
 LG.HOW = {ah = "auction", bound = "vendor, soulbound", vendor = "vendor"}
 function LG.howText(mode)
   if mode == "vendor" then return "Loot is valued at a vendor (click Items on the gold tracker for auction prices)." end
@@ -1741,7 +1741,7 @@ function LG.totals(c, mode)
   local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
   table.sort(t.list, best)
   table.sort(t.plist, best)
-  -- (2.26.0) cash is money in your bags; est is what the loot would bring (not sold yet)
+  -- (3.1.0) cash is money in your bags; est is what the loot would bring (not sold yet)
   t.cash = t.coin + t.quest
   t.est = t.items + t.party
   t.total = t.cash + t.est
@@ -2498,7 +2498,7 @@ function R.goldTip(owner)
   local LGx = NS.ledger
   local mode = LGx.mode()
   local t = LGx.totals(run.g, mode)
-  -- (2.26.0) cash first (in your bags), then the loot's estimate (what it would bring), with each item's price
+  -- (3.1.0) cash first (in your bags), then the loot's estimate (what it would bring), with each item's price
   GameTooltip:AddDoubleLine("Cash", NS.extras.gold.coins(t.cash), 1, 0.82, 0.2, 1, 1, 1)
   line("   " .. (run.g.coinSeen and "Coin you looted, and your shares" or "Money from loot"), t.coin)
   if t.quest > 0 then line("   Quest rewards", t.quest) end
@@ -2540,11 +2540,22 @@ function R.paintRow(r, run, e)
   r.loot:SetAlpha(e.k and 0.4 or (icon and 1 or 0.6))
   r.loot:SetDesaturated(e.k and true or false)
 end
--- the instance's picture for the header (the game's Encounter Journal), or nil
+-- the instance's picture for the header (the game's Encounter Journal), or nil.
+-- (3.0.0) The best match wins: the same name, then one that starts with it, then one that has it anywhere, case and a
+-- leading "The" aside. Before, only the first two counted, so "Blackrock Spire" missed the journal's "Lower
+-- Blackrock Spire" and "Upper Blackrock Spire" and the Theme art page showed a plain backdrop.
+function R.artMatch(want, iname)
+  if type(iname) ~= "string" or iname == "" then return 0 end
+  local function norm(x) return (x:lower():gsub("^the ", "")) end
+  local w, n = norm(want), norm(iname)
+  if n == w then return 3 end
+  local at = n:find(w, 1, true)
+  return at == 1 and 2 or at and 1 or 0
+end
 function R.art(name)
   R.ejArt = R.ejArt or {}
   if R.ejArt[name] ~= nil then return R.ejArt[name] or nil end
-  local out = false
+  local out, best = false, 0
   if EJ_GetNumTiers and EJ_SelectTier and EJ_GetInstanceByIndex then
     local keep = EJ_GetCurrentTier and EJ_GetCurrentTier()
     pcall(function()
@@ -2554,7 +2565,9 @@ function R.art(name)
           for i = 1, 100 do
             local jid, iname, _, bg, btn, lore = EJ_GetInstanceByIndex(i, raid)
             if not jid then break end
-            if iname == name or (type(iname) == "string" and iname:find(name, 1, true) == 1) then out = lore or btn or bg or false; return end
+            local sc = R.artMatch(name, iname)
+            local pic = lore or btn or bg
+            if sc > best and pic then out, best = pic, sc; if sc == 3 then return end end
           end
         end
       end

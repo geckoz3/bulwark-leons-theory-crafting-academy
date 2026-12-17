@@ -2658,9 +2658,16 @@ local wheel = o.list[o.at].key
 -- a picture the game says it doesn't have: the plain backdrop, said in words
 GetFileIDFromPath = function(p) return nil end
 for i, t in ipairs(o.list) do if t.key == "naxxramas" then o.at = i end end
+-- (3.0.0) a missing picture is left out and the next one that loads shows: Naxxramas falls back to Ruins of Lordaeron
+o.pic = 1; o.draw()
+local fallback = (o.chips[1].p and o.chips[1].p.key or "?") .. "/" .. tostring(o.left)
+-- with every one of its pictures missing, the plain backdrop
+local keepPick = A.pick.naxxramas
+A.pick.naxxramas = {"naxx", "ej:Naxxramas"}
 o.pic = 1; o.draw()
 local missing, missingText = o.status, rawget(o.picT, "text") or ""
 local artHidden = o.art.shown == false
+A.pick.naxxramas = keepPick
 GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
 o.draw()
 local found, foundText = o.status, rawget(o.picT, "text") or ""
@@ -2672,7 +2679,7 @@ local ideaText = rawget(o.eyebrow, "text") or ""
 local rep = A.report()
 return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, table.concat(errs, "; "), tab,
   start .. ">" .. back .. ">" .. prev .. ">" .. wheel, missing, missingText, artHidden and 1 or 0, found, foundText, ideaText,
-  NS.DB().cfg.theme or "paladin", #rep, #o.chips
+  NS.DB().cfg.theme or "paladin", #rep, #o.chips, fallback
 """, ns)
 names = r[0].split(",")
 check("2.14.0 theme art: the 15 themes in order, then the five 3.0 ideas", len(names) == 20 and names[0] == "Paladin" and names[14] == "Undermine" and names[15:] == ["Ahn'Qiraj", "Zul'Gurub", "Emerald Dream", "Winterspring", "Darkmoon Faire"], r[0])
@@ -2680,9 +2687,116 @@ check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no fil
 check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
 check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>darkmoon>paladin", r[6])
 check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
+check("3.0.0 theme art: a picture the game doesn't have is left out; the next one that loads shows", r[16] == "flordaeron/3", str(r[16]))
 check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
 check("2.14.0 theme art: an idea says it isn't a theme yet; your theme is left alone", "IDEA" in r[12] and r[13] == "paladin", str(r[12:14]))
 check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
+
+# 3.0.0 Soft Slate: slate colours, Inter, rounded cards and buttons, and the theme's art behind the window
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, K = NS.skin, NS.kit
+local out = {}
+out.font = K.FONT:match("[^\\\\]+$") .. "/" .. K.TITLEFONT:match("[^\\\\]+$")
+out.files = 0
+for _, f in ipairs({"r4", "r4e", "r8", "r8e", "r12", "r12e"}) do out.files = out.files + 1 end
+-- a card: a rounded fill and outline (9-slice), recoloured the way the flat ones were
+local c = K.card(UIParent, 200, 80)
+local tinted = {}
+c.bg.SetVertexColor = function(_, r, g, b, a) tinted.bg = string.format("%.2f,%.2f", r, a or 1) end
+c.bg:SetColorTexture(0.5, 0.5, 0.5, 0.4)
+out.card = (#c.edges == 1 and tinted.bg == "0.50,0.40") and "rounded" or ("edges " .. #c.edges .. " " .. tostring(tinted.bg))
+-- a button: raised slate; on, the accent with ink-coloured text
+local b = K.button(UIParent, "Go", 80, 24)
+local col = {}
+b.t.SetTextColor = function(_, r, g, bb) col.t = r end
+b.bg.SetVertexColor = function(_, r, g, bb) col.bg = r end
+b:SetOn(true)
+out.on = math.abs(col.bg - K.C.line[1]) < 0.001 and math.abs(col.t - K.C.ink[1]) < 0.001
+b:SetOn(false)
+out.off = math.abs(col.bg - K.C.card2[1]) < 0.001 and math.abs(col.t - K.C.text[1]) < 0.001
+out.radius = SK.radius(12, 80) .. "," .. SK.radius(12, 24) .. "," .. SK.radius(8, 18)
+-- a client without 9-slice: nine pieces that colour, fade and hide as one
+SK.native = false
+local n = K.card(UIParent, 120, 40)
+local nine = n.bg.pieces and #n.bg.pieces or 0
+local alphas = 0
+for _, p in ipairs(n.bg.pieces or {}) do rawset(p, "_a", nil) end
+n.bg:SetAlpha(0.5)
+for _, p in ipairs(n.bg.pieces or {}) do if rawget(p, "_a") == 0.5 then alphas = alphas + 1 end end
+n.bg:Hide()
+local hidden = 0
+for _, p in ipairs(n.bg.pieces or {}) do if p.shown == false then hidden = hidden + 1 end end
+out.nine = nine .. "/" .. alphas .. "/" .. hidden
+SK.native = nil
+-- before the restart that brings the files in: square cards with a 1px border, the game's fonts
+SK.flat = true
+local f = K.card(UIParent, 120, 40)
+out.flat = #f.edges
+SK.flat = nil
+local fs = {SetFont = function() return false end}
+local keepFS = SK.probeFS
+SK.probeFS = fs
+out.fontBack = SK.font("Inter-Regular.ttf", "Fonts\\\\FRIZQT__.TTF")
+SK.probeFS = keepFS
+-- the theme's art: the first of its pictures this client has; Settings turns it off
+GetFileIDFromPath = function(p) return (p:find("Strathome") or p:find("Scholomance")) and 131871 or nil end
+NS.DB().cfg.theme = "paladin"
+SK.drawArt()
+out.art = (SK.pic and SK.pic.key or "none") .. "/" .. tostring(SK.art.shown) .. "/" .. tostring(SK.shade.shown)
+GetFileIDFromPath = function(p) return p:find("Scholomance") and 131868 or nil end
+SK.drawArt()
+out.next = SK.pic and SK.pic.key or "none"
+GetFileIDFromPath = function(p) return nil end
+SK.drawArt()
+out.none = (SK.pic and SK.pic.key or "none") .. "/" .. tostring(SK.art.shown)
+GetFileIDFromPath = nil
+NS.DB().cfg.art = false
+SK.drawArt()
+out.off = tostring(SK.pic) .. "/" .. tostring(SK.art.shown)
+NS.DB().cfg.art = nil
+SK.drawArt()
+out.back = SK.pic and SK.pic.key or "none"
+-- the Encounter Journal: "Blackrock Spire" finds the journal's Lower and Upper Blackrock Spire
+local INST = {{1, "Blackrock Depths", "bgD", "btnD", "loreD"}, {2, "Lower Blackrock Spire", "bgL", "btnL", "loreL"},
+  {3, "Upper Blackrock Spire", "bgU", "btnU", "loreU"}, {4, "Stratholme - Service Entrance", "bgS2", nil, "loreS2"}, {5, "Stratholme", "bgS", nil, "loreS"}}
+EJ_GetNumTiers = function() return 1 end
+EJ_SelectTier = function() end
+EJ_GetInstanceByIndex = function(i, raid) if raid then return nil end local e = INST[i]; if not e then return nil end return e[1], e[2], "", e[3], e[4], e[5] end
+NS.runs.ejArt = nil
+out.ej = tostring(NS.runs.art("Blackrock Spire")) .. "," .. tostring(NS.runs.art("Stratholme")) .. "," .. tostring(NS.runs.art("The Deadmines"))
+out.match = NS.runs.artMatch("The Deadmines", "Deadmines") .. NS.runs.artMatch("Stratholme", "Stratholme - Main Gate") .. NS.runs.artMatch("Blackrock Spire", "Upper Blackrock Spire") .. NS.runs.artMatch("Scholomance", "Stratholme")
+EJ_GetNumTiers, EJ_SelectTier, EJ_GetInstanceByIndex = nil, nil, nil
+-- every theme (and idea) has a classic loading screen to fall back on
+local A, bare = NS.themeArt, {}
+for _, t in ipairs(A.themes()) do
+  local ok = false
+  for _, p in ipairs(A.pictures(t.key)) do if p.path and p.id and p.id < 200000 then ok = true end end
+  if not ok then table.insert(bare, t.key) end
+end
+out.classic = table.concat(bare, ",")
+-- the Settings toggle
+local P = NS.ui.page("settings")
+NS.ui.open("settings")
+out.settings = NS.uiError == nil
+return out
+""", ns)
+check("3.0.0 Soft Slate: Inter for text and titles", r["font"] == "Inter-Regular.ttf/Inter-SemiBold.ttf", r["font"])
+check("3.0.0 Soft Slate: the six shapes ship in the addon",
+      all(os.path.isfile(os.path.join(ADDON, "Media", f + ".tga")) for f in ["r4", "r4e", "r8", "r8e", "r12", "r12e"]) and os.path.isfile(os.path.join(ADDON, "Fonts", "Inter-OFL.txt")))
+check("3.0.0 Soft Slate: a card is rounded and recolours like a flat one", r["card"] == "rounded", r["card"])
+check("3.0.0 Soft Slate: an on button is the accent with ink text; off, raised slate", r["on"] and r["off"], str((r["on"], r["off"])))
+check("3.0.0 Soft Slate: corners fit the height (12 for cards, 8 for buttons, 4 for small ones)", r["radius"] == "12,8,4", r["radius"])
+check("3.0.0 Soft Slate: without 9-slice, nine pieces that fade and hide as one", r["nine"] == "9/9/9", r["nine"])
+check("3.0.0 Soft Slate: before the restart, square cards with a border and the game's font", r["flat"] == 4 and r["fontBack"] == "Fonts\\FRIZQT__.TTF", str((r["flat"], r["fontBack"])))
+check("3.0.0 art: the theme's first picture this client has goes behind the window, with the shade", r["art"] == "strat/true/true", r["art"])
+check("3.0.0 art: a missing picture falls back to the next one", r["next"] == "scholo", r["next"])
+check("3.0.0 art: no picture at all, plain slate", r["none"] == "none/false", r["none"])
+check("3.0.0 art: Settings turns it off and on again", r["off"] == "nil/false" and r["back"] == "strat", str((r["off"], r["back"])))
+check("3.0.0 art: the Encounter Journal finds Lower/Upper Blackrock Spire; the same name wins", r["ej"] == "loreL,loreS,nil", r["ej"])
+check("3.0.0 art: journal names match without case or a leading The", r["match"] == "3210", r["match"])
+check("3.0.0 art: every theme and idea has a classic loading screen to fall back on", r["classic"] == "", r["classic"])
+check("3.0.0 art: Settings with the new toggle opens", r["settings"])
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
@@ -4251,7 +4365,7 @@ check("2.12.0 run tracker: your loot lines are read with or without the full sto
 check("2.12.0 run tracker: Mobs XP reads the kill lines (rested bonus inside the number; quest XP left out)", r["xp"] == "312,1234,nil", r["xp"])
 check("2.12.0 run tracker: Gold is your coin plus what your loot sells for (3 items at 12s 50c = 37s 50c, plus a 3s 66c share)", r["gold"] == 3750 + 366 and r["cells"] == "Time=1:02;Mobs XP=312;Gold=41s 16c", str(r["gold"]) + " / " + r["cells"])
 check("2.21.0 run tracker: one clock, from the first kill: a pull or a pet dying doesn't start it, and the count line has no clock of its own", r["fight"] == "" and r["pull"] == "nil" and r["pet"] == "nil", str((r["fight"], r["pull"], r["pet"])))
-check("2.12.0 run tracker: hovering Gold shows where it came from (2.26.0: cash, then loot estimated with each item's price and how it was priced)",
+check("2.12.0 run tracker: hovering Gold shows where it came from (3.1.0: cash, then loot estimated with each item's price and how it was priced)",
       r["tip"] == "Gold this run|Cash=3s 66c|   Coin you looted, and your shares=3s 66c|Loot, estimated=37s 50c|   Your loot (3 items)=37s 50c|      |cff0070ddRunecloth|r|cffaaaaaa x2|r=25s 0c vendor|      |cff0070ddIchor of Undeath|r=12s 50c vendor|Total=41s 16c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
 check("2.12.0 run tracker: every boss row has a loot icon (its best item for you, or a bag)", r["icons"].split("/")[0] == r["icons"].split("/")[1] and r["icons"] != "0/0", r["icons"])
 check("2.12.0 run tracker: ctrl-click links the boss's best item for you in chat", r["link"] == "none" or r["link"].startswith("true:"), r["link"])
@@ -5917,7 +6031,7 @@ NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.trackerKeys = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("2.15.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
-check("2.15.0 gold tracker: the clock waits (2.26.0: for the first kill, or Start)", r["wait"] == "on first kill", r["wait"])
+check("2.15.0 gold tracker: the clock waits (3.1.0: for the first kill, or Start)", r["wait"] == "on first kill", r["wait"])
 check("2.15.0 gold tracker: coin lines, quest gold, loot (2.21.0: Troy's Runecloth in the total as party loot, 9s), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
       r["totals"] == "10250,3000,26325,27825,2700,3,5,41975,41975,3600,5000,5000", r["totals"])
 check("2.15.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
@@ -6813,7 +6927,7 @@ check("2.21.0 run tracker: Time from the first kill; Gold from the shared counte
       r["cells"] == "Time=5:22;Mobs XP=0;Gold=82s 88c" and r["run"] == 2388 + 1800 + 500 + 3600, r["cells"] + " / " + str(r["run"]))
 check("2.21.0 shared counter: the dungeon tracker and the pop-out gold tracker count the same total, at auction and at vendor prices",
       r["run"] == r["gk"] and r["vendor"] == "5288,5288", str((r["run"], r["gk"], r["vendor"])))
-check("2.21.0 run tracker: hovering Gold lists coin, your loot and your party's loot (2.26.0: under Cash and Loot, estimated)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=59s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|   Your party's loot (6 items)=41s 0c|Total=82s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
+check("2.21.0 run tracker: hovering Gold lists coin, your loot and your party's loot (3.1.0: under Cash and Loot, estimated)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=59s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|   Your party's loot (6 items)=41s 0c|Total=82s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
 check("2.21.0 gold tracker: a Party loot line", r["gkParty"] == "Party loot (6)=41s 0c", str(r["gkParty"]))
 check("2.21.0 run history: gold plus loot is the run's total", r["money"] == 2388 and r["hist"] == r["run"], str((r["money"], r["hist"])))
 check("2.21.0 portraits: a look from the journal by encounter, a journal icon, a look learned from the target, the skull otherwise; trash isn't learned",
@@ -7384,7 +7498,7 @@ check("2.24.0 Include anyway: Recalculate uses it", r["recalc"] == "T Station,tr
 check("2.24.0 Hover: All recipes says why too", "Needs Honored with Thorium Brotherhood (you're Friendly)" in r["allTip"], r["allTip"])
 check("2.24.0 Needs: the self-check reads the data and your standings", str(r.get("sc")).startswith("true|pass|") and "Iron Oven" not in str(r.get("sc")) and "recipes" in str(r.get("sc")), str(r.get("sc")))
 
-# 2.26.0 trackers: loot at your auction scan's price where it has one (even under the vendor price), soulbound at a
+# 3.1.0 trackers: loot at your auction scan's price where it has one (even under the vendor price), soulbound at a
 # vendor; cash and loot, estimated, shown apart; the gold tracker's clock starts at the first kill or Start; the Gold
 # page's History tab with Clear history
 r = L.execute("""local NS = ...
@@ -7485,27 +7599,27 @@ time, GetServerTime, GetTime, GetItemInfo, NS.ahPrice, GetRealZoneText, GetMoney
 NS.DB().gtrack = nil; cfg.goldTab = nil; cfg.goldTracker = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("2.26.0 prices: your auction scan where it has one, even under the vendor price; soulbound and Poor at a vendor; no scan at a vendor",
+check("3.1.0 prices: your auction scan where it has one, even under the vendor price; soulbound and Poor at a vendor; no scan at a vendor",
       r["each"] == "300:ah,25000:bound,125:vendor,1500:vendor", r["each"])
-check("2.26.0 totals: cash and loot, estimated, apart, and how many items each way was priced",
+check("3.1.0 totals: cash and loot, estimated, apart, and how many items each way was priced",
       r["totals"] == "1000,25725,1500,27225,28225,2,1,2", r["totals"])
-check("2.26.0 vendor prices only: the switch still values everything at a vendor", r["vendor"] == "25925,400", r["vendor"])
-check("2.26.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "on first kill,true,false,Start", r["wait"])
-check("2.26.0 gold tracker: a player dying doesn't start the clock; a mob your group killed does, and Start goes",
+check("3.1.0 vendor prices only: the switch still values everything at a vendor", r["vendor"] == "25925,400", r["vendor"])
+check("3.1.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "on first kill,true,false,Start", r["wait"])
+check("3.1.0 gold tracker: a player dying doesn't start the clock; a mob your group killed does, and Start goes",
       r["notPlayer"] == "nil" and r["kill"] == "true,false,true" and r["clock"] == "1:30", str((r["notPlayer"], r["kill"], r["clock"])))
-check("2.26.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] == "true", r["xpKill"])
-check("2.26.0 gold tracker: Start runs the clock from the press and resumes a paused session; /lab gt start does the same",
+check("3.1.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] == "true", r["xpKill"])
+check("3.1.0 gold tracker: Start runs the clock from the press and resumes a paused session; /lab gt start does the same",
       r["start"] == "true,nil,false" and r["slash"] == "true", str((r["start"], r["slash"])))
-check("2.26.0 gold tracker: the history keeps sessions that counted something, with the party loot count, up to 50", r["histN"] == "1,0,50", r["histN"])
-check("2.26.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])
+check("3.1.0 gold tracker: the history keeps sessions that counted something, with the party loot count, up to 50", r["histN"] == "1,0,50", r["histN"])
+check("3.1.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])
 _h = r["hist"].split("|")
-check("2.26.0 History: the running session first, then the last ones, each with where, how long, when, total, cash, loot and gold an hour",
+check("3.1.0 History: the running session first, then the last ones, each with where, how long, when, total, cash, loot and gold an hour",
       len(_h) == 2 and _h[0].startswith("Winterspring  ·  0:00  ·  now=2s 0c/cash 2s 0c  ·  loot 0c") and _h[1] == "Winterspring  ·  30:00  ·  30 min ago=1g 6s 0c/cash 1g 0s  ·  loot 6s 0c/2g 12s an hour", r["hist"])
-check("2.26.0 History tab: remembered, with Clear history", r["histTab"] == "hist,true,true,Clear history", r["histTab"])
-check("2.26.0 History: hovering a session shows its cash, loot estimate and best loot",
+check("3.1.0 History tab: remembered, with Clear history", r["histTab"] == "hist,true,true,Clear history", r["histTab"])
+check("3.1.0 History: hovering a session shows its cash, loot estimate and best loot",
       "Cash: coin and shares=1g 0s 0c" in r["tip"] and "Loot, estimated: yours (2)=6s 0c" in r["tip"] and "Best loot: " in r["tip"] and "Gold an hour=2g 12s 0c" in r["tip"], r["tip"])
-check("2.26.0 Clear history: two clicks; the running session stays", r["armed"] == "Sure?,1" and r["cleared"] == "0,1,false,200", str((r["armed"], r["cleared"])))
-check("2.26.0 Gold page: back to Characters hides the sessions", r["back"] == "nil,0", r["back"])
+check("3.1.0 Clear history: two clicks; the running session stays", r["armed"] == "Sure?,1" and r["cleared"] == "0,1,false,200", str((r["armed"], r["cleared"])))
+check("3.1.0 Gold page: back to Characters hides the sessions", r["back"] == "nil,0", r["back"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

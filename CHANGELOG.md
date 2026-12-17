@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.26.0 (2026-12-17)
+## 3.1.0 (2026-12-17)
 - **Loot prices** in the gold tracker and the dungeon tracker now use your last auction scan where it has a price for
   the item, and the vendor price for soulbound items, Poor items and items with no scan. Before, each item counted at
   the higher of the two, so a cheap auction item could count at its vendor price.
@@ -19,6 +19,35 @@
   - **Clear history** empties it (click twice).
 - `/lab selftest` has a line for it: sample prices, this session's cash and loot, which first-kill events your client
   has, and how many sessions are on the History tab.
+
+## 3.0.0 (2026-12-17)
+- **A new look: Soft Slate.** The window is built from solid slate cards and buttons with rounded corners, the way the
+  3.0 design canvas has it. **Restart the game once** (not /reload) so it can load the new font and shapes.
+  - **Inter** is the font for all text and page titles. The window title stays in its script font.
+  - **Your theme's colour is the accent:** sidebar headers, the open page, buttons that are on, bars and lines.
+    Buttons that are on fill with the accent, with dark or white text so it reads on any theme.
+  - **Sidebar:** a rounded slate card. The open page is a soft pill in the accent with a short accent mark, and each
+    group's header is small and bold in the accent. The summary at the bottom sits in a darker well.
+  - Cards and buttons have a neutral slate outline instead of a tinted one.
+- **Your theme's art from the game sits behind the window.** Each theme has its own loading screens (Stratholme for
+  Paladin, Ruins of Lordaeron for Forsaken, Blackrock Spire for Blackrock and so on). The first one your client has
+  goes behind the window: brightest behind the header, like a banner, and under a slate shade behind the sidebar
+  and pages so the cards stay easy to read.
+  - **Settings > General > Game art behind the window** turns it off, and on again, right away.
+  - A new theme's art shows after the reload that applies the theme.
+- **Theme art page: pictures that didn't load are fixed.**
+  - **Blackrock Spire** from the Encounter Journal now loads. The game's journal calls it Lower and Upper Blackrock
+    Spire, and the lookup only matched names that started with the one asked for.
+  - A picture your client doesn't have is left out of the strip, and the next one that loads shows instead of a
+    plain backdrop. The footer says how many were left out, and `/lab selftest` still lists them.
+  - **Naxxramas** and **Darkmoon Faire** got more pictures to fall back on, so every theme and idea now has at least
+    one of the game's classic loading screens.
+- `/lab selftest` has a **3.0 look and theme art** line: your theme, whether Inter and the rounded shapes loaded, and
+  which picture is behind the window. It fails, and says to restart the game, until the new files are loaded.
+- **Fixed:** the Encounter Journal lookup (`R.art` in `Dungeons.lua`) took the first instance whose name started with
+  the one asked for, so "Blackrock Spire" never matched "Lower Blackrock Spire". It now scores each instance (same
+  name, then starts with it, then has it anywhere, ignoring case and a leading "The") and keeps the best one with a
+  picture. The dungeon run tracker's header picture uses the same lookup, so it benefits too.
 
 ## 2.25.0 (2026-12-17)
 - **All time** is a new row in the Gold page's **Earned and spent** table: every coin you gained and lost, for this

@@ -114,14 +114,14 @@ ART.pick = {
   lightshope = {"lighthope", "fek", "ek", "strat"},
   scourge = {"flordaeron", "sfk", "strat", "rfd"},
   blackrock = {"brs", "brd", "mc", "bwl", "ej:Blackrock Spire"},
-  naxxramas = {"naxx", "ej:Naxxramas"},
+  naxxramas = {"naxx", "ej:Naxxramas", "flordaeron", "ek"},
   scarlet = {"sm", "scarletraid", "ej:Scarlet Monastery"},
   undermine = {"undermine", "casino", "gnomer", "fexcavation"},
   ahnqiraj = {"aq40", "aq20", "uld", "ej:Ahn'Qiraj"},
   zulgurub = {"zg", "zf", "st", "ej:Zul'Gurub"},
   emerald = {"greendragon", "hyjal", "barrow", "maraudon"},
   winterspring = {"blackmaw", "barrow", "kalimdor"},
-  darkmoon = {"dmf", "dmf2"},
+  darkmoon = {"dmf", "dmf2", "ek", "kalimdor"},
 }
 -- every theme in order: the 15 you can pick, then the ideas
 function ART.themes()
@@ -268,24 +268,15 @@ function NS.makeThemeArtPage(K, P, W0, H0)
   end
 
   -- fit the picture: Fill crops it to the page, Whole shows all of it with bars
-  local function place(p)
-    art:ClearAllPoints(); art:SetPoint("CENTER")
-    local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
-    local pa = W0 / H0
-    if o.fill then
-      art:SetSize(W0, H0)
-      if sa > pa then local f = pa / sa; art:SetTexCoord((1 - f) / 2, 1 - (1 - f) / 2, 0, 1)
-      else local f = sa / pa; art:SetTexCoord(0, 1, (1 - f) / 2, 1 - (1 - f) / 2) end
-    else
-      art:SetTexCoord(0, 1, 0, 1)
-      if sa > pa then art:SetSize(W0, W0 / sa) else art:SetSize(H0 * sa, H0) end
-    end
-  end
+  local function place(p) ART.fit(art, p, W0, H0, o.fill) end
 
   function o.draw()
     local t = o.list[o.at]
     local A, T0 = t.accent, t.tint
-    local pics = ART.pictures(t.key)
+    -- (3.0.0) only the pictures this client has: one it doesn't is left out of the strip (the self-check lists it)
+    local all = ART.pictures(t.key)
+    local pics = ART.usable(t.key, probeT)
+    o.left = #all - #pics
     if o.pic > #pics then o.pic = 1 end
     -- the plain backdrop: the theme's tint, a little lighter at the top
     base:SetColorTexture(T0[1] * 1.6, T0[2] * 1.6, T0[3] * 1.6, 1)
@@ -322,7 +313,8 @@ function NS.makeThemeArtPage(K, P, W0, H0)
       or "No loading screen fits this theme yet: plain backdrop")
     local yes = 0
     for _, q in ipairs(pics) do if ART.seen[q.key] == "yes" then yes = yes + 1 end end
-    sum:SetText(string.format("%d of %d confirmed in this client  ·  scroll to change theme", yes, #pics))
+    sum:SetText(string.format("%d of %d confirmed in this client%s  ·  scroll to change theme", yes, #pics,
+      o.left > 0 and string.format("  ·  %d left out (not in this client)", o.left) or ""))
     bPic:Accent(A, true)
     bPic:SetEnabled(#pics > 1)
     bFit.t:SetText(o.fill and "Fill" or "Whole")
@@ -331,7 +323,7 @@ function NS.makeThemeArtPage(K, P, W0, H0)
   o.step = step
   bPrev:SetScript("OnClick", function() step(-1) end)
   bNext:SetScript("OnClick", function() step(1) end)
-  bPic:SetScript("OnClick", function() local n = #ART.pictures(o.list[o.at].key); if n > 0 then o.pic = o.pic % n + 1 end; o.draw() end)
+  bPic:SetScript("OnClick", function() local n = #ART.usable(o.list[o.at].key, probeT); if n > 0 then o.pic = o.pic % n + 1 end; o.draw() end)
   bFit:SetScript("OnClick", function() o.fill = not o.fill; o.draw() end)
   P:EnableMouseWheel(true)
   P:SetScript("OnMouseWheel", function(_, d) step(d > 0 and -1 or 1) end)
@@ -348,20 +340,135 @@ function NS.makeThemeArtPage(K, P, W0, H0)
   return o
 end
 
+-- (3.0.0) the pictures a theme can use: the ones this client has (or may have), in order; "no" ones are left out
+function ART.usable(key, tex)
+  local out = {}
+  for _, p in ipairs(ART.pictures(key)) do
+    local st, val = ART.probe(p, tex)
+    if st ~= "no" and val then table.insert(out, p) end
+  end
+  return out
+end
+-- (3.0.0) fit a picture to a w x h box: fill crops it, otherwise all of it shows with bars at the sides
+function ART.fit(t, p, w, h, fill)
+  t:ClearAllPoints(); t:SetPoint("CENTER")
+  local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
+  local pa = w / h
+  if fill then
+    t:SetSize(w, h)
+    if sa > pa then local f = pa / sa; t:SetTexCoord((1 - f) / 2, 1 - (1 - f) / 2, 0, 1)
+    else local f = sa / pa; t:SetTexCoord(0, 1, (1 - f) / 2, 1 - (1 - f) / 2) end
+  else
+    t:SetTexCoord(0, 1, 0, 1)
+    if sa > pa then t:SetSize(w, w / sa) else t:SetSize(h * sa, h) end
+  end
+end
+
+-- (3.0.0) Soft Slate, the look from the 3.0 design canvas: solid slate cards with rounded corners, the Inter font,
+-- and the theme's colour as the accent. One white rounded rectangle per corner size (Media\r4, r8, r12, and r4e, r8e,
+-- r12e, its 1px outline) is tinted per use and stretched by 9-slice, so six small files cover every card and button.
+-- New files in the addon folder need a full game restart: until then SetTexture and SetFont say false, and the window
+-- falls back to square cards and the game's own font.
+local SK = {media = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Media\\", fonts = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Fonts\\"}
+NS.skin = SK
+SK.slate = {bg = {0.055, 0.075, 0.090}, card = {0.090, 0.125, 0.153}, raised = {0.114, 0.157, 0.192}, inset = {0.043, 0.063, 0.078},
+  edge = {0.149, 0.196, 0.235}, text = {0.914, 0.933, 0.949}, mute = {0.620, 0.671, 0.714}}
+-- a font from the addon's Fonts folder, or the fallback when the file isn't there yet
+function SK.font(file, fallback)
+  if SK.probeFS == nil then SK.probeFS = (UIParent and UIParent.CreateFontString) and UIParent:CreateFontString(nil, "OVERLAY") or false end
+  local path = SK.fonts .. file
+  if SK.probeFS and SK.probeFS:SetFont(path, 12, "") == false then SK.fontMissing = true; return fallback end
+  return path
+end
+-- the corner size for a height: r12 for cards, r8 for buttons and short cards, r4 under 20 high
+function SK.radius(r, h)
+  if h and h < 20 then return 4 end
+  if h and h < 32 and r > 8 then return 8 end
+  return r
+end
+-- anchors: the whole parent, or pad = {left, top, right, bottom} offsets from its corners
+function SK.place(t, pad)
+  if pad then t:SetPoint("TOPLEFT", pad[1], pad[2]); t:SetPoint("BOTTOMRIGHT", pad[3], pad[4]) else t:SetAllPoints() end
+end
+function SK.tint(t, r, g, b, a) t:SetVertexColor(r, g, b, a or 1) end
+-- a rounded shape on parent, tinted c at alpha a; edge: the outline only. Returns the texture (its SetColorTexture
+-- tints it, as callers recolour flat ones), or for a flat fallback a plain colour, or nil for an outline then
+function SK.shape(parent, layer, c, a, r, edge, sub, pad)
+  r = r or 12
+  local t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
+  local file = SK.media .. "r" .. r .. (edge and "e" or "")
+  if SK.flat or t:SetTexture(file) == false then
+    SK.flat = true
+    if edge then t:Hide(); return nil end
+    t:SetColorTexture(c[1], c[2], c[3], a or c[4] or 1)
+    SK.place(t, pad)
+    return t, true
+  end
+  local m = r + 2
+  if SK.native == nil then SK.native = t.SetTextureSliceMargins and true or false end
+  if not SK.native then return SK.nine(parent, layer, file, m, c, a, sub, t, pad) end
+  t:SetTextureSliceMargins(m, m, m, m)
+  if t.SetTextureSliceMode then t:SetTextureSliceMode(0) end
+  SK.place(t, pad)
+  t.SetColorTexture = SK.tint
+  t:SetColorTexture(c[1], c[2], c[3], a or c[4] or 1)
+  return t
+end
+-- clients without 9-slice: nine pieces of the same file. The middle one stands for all nine (colour, alpha, shown)
+function SK.nine(parent, layer, file, m, c, a, sub, mid, pad)
+  local o = SK.o
+  if not o then o = {vc = mid.SetVertexColor, al = mid.SetAlpha, sh = mid.Show, hi = mid.Hide}; SK.o = o end
+  local u = m / 64
+  local cut = {{0, u}, {u, 1 - u}, {1 - u, 1}}
+  local P = {}
+  for row = 1, 3 do
+    for col = 1, 3 do
+      local t = mid
+      if not (row == 2 and col == 2) then t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub); t:SetTexture(file) end
+      t:SetTexCoord(cut[col][1], cut[col][2], cut[row][1], cut[row][2])
+      P[(row - 1) * 3 + col] = t
+    end
+  end
+  local x1, y1, x2, y2 = 0, 0, 0, 0
+  if pad then x1, y1, x2, y2 = pad[1], pad[2], pad[3], pad[4] end
+  P[1]:SetPoint("TOPLEFT", x1, y1); P[3]:SetPoint("TOPRIGHT", x2, y1)
+  P[7]:SetPoint("BOTTOMLEFT", x1, y2); P[9]:SetPoint("BOTTOMRIGHT", x2, y2)
+  for _, i in ipairs({1, 3, 7, 9}) do P[i]:SetSize(m, m) end
+  for _, s in ipairs({{2, 1, "TOPRIGHT", 3, "BOTTOMLEFT"}, {4, 1, "BOTTOMLEFT", 7, "TOPRIGHT"}, {5, 1, "BOTTOMRIGHT", 9, "TOPLEFT"},
+    {6, 3, "BOTTOMLEFT", 9, "TOPRIGHT"}, {8, 7, "TOPRIGHT", 9, "BOTTOMLEFT"}}) do
+    P[s[1]]:SetPoint("TOPLEFT", P[s[2]], s[3]); P[s[1]]:SetPoint("BOTTOMRIGHT", P[s[4]], s[5])
+  end
+  mid.pieces = P
+  mid.SetColorTexture = function(self, r, g, b, al) for _, p in ipairs(self.pieces) do o.vc(p, r, g, b, al or 1) end end
+  mid.SetVertexColor = mid.SetColorTexture
+  mid.SetAlpha = function(self, al) for _, p in ipairs(self.pieces) do o.al(p, al) end end
+  mid.Show = function(self) for _, p in ipairs(self.pieces) do o.sh(p) end end
+  mid.Hide = function(self) for _, p in ipairs(self.pieces) do o.hi(p) end end
+  mid.SetShown = function(self, on) if on then self:Show() else self:Hide() end end
+  mid.SetAllPoints = function() end
+  mid:SetColorTexture(c[1], c[2], c[3], a or c[4] or 1)
+  return mid
+end
+
 local function build()
 local D, I = NS.D, NS.I
 local PINK, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
-local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
-local TITLEFONT = "Fonts\\MORPHEUS.TTF"
+-- (3.0.0) Inter for text and titles (Fonts\Inter-*.ttf, SIL Open Font License); the game's fonts until it's there
+local FONT = SK.font("Inter-Regular.ttf", STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF")
+local TITLEFONT = SK.font("Inter-SemiBold.ttf", "Fonts\\MORPHEUS.TTF")
 
 -- palette, from the theme
 local TH = NS.themeOf(NS.DB() and NS.DB().cfg.theme)
 local A, T0 = TH[3], TH[4]
 local function mul(c, f, a) return {math.min(1, c[1] * f), math.min(1, c[2] * f), math.min(1, c[3] * f), a or 1} end
+-- (3.0.0) Soft Slate: slate surfaces for every theme; the theme gives the accent (line) and the art behind the window.
+-- edge is the cards' neutral outline, deep the inset wells, ink the text on an accent fill (dark on a light accent)
+local S = SK.slate
 local C = {
-  bg = mul(T0, 0.45, 0.97), head = mul(T0, 1), head2 = mul(T0, 0.55),
-  card = mul(T0, 0.8, 0.96), card2 = mul(T0, 1.08), line = {A[1], A[2], A[3]},
-  gold = {1, 0.83, 0.35}, text = {0.95, 0.93, 0.94}, mute = {0.72, 0.68, 0.70}, red = {1, 0.42, 0.5}, green = {0.31, 0.88, 0.63},
+  bg = mul(S.bg, 1), head = mul(S.card, 1), head2 = mul(S.card, 1),
+  card = mul(S.card, 1), card2 = mul(S.raised, 1), deep = mul(S.inset, 1), edge = mul(S.edge, 1), line = {A[1], A[2], A[3]},
+  ink = (A[1] * 0.299 + A[2] * 0.587 + A[3] * 0.114) > 0.5 and {0.063, 0.086, 0.102} or {1, 1, 1},
+  gold = {1, 0.83, 0.35}, text = mul(S.text, 1), mute = mul(S.mute, 1), red = {1, 0.42, 0.5}, green = {0.31, 0.88, 0.63},
 }
 PINK = string.format("|cff%02x%02x%02x", A[1] * 255, A[2] * 255, A[3] * 255)
 local QCOL = {[0] = {0.62, 0.62, 0.62}, {1, 1, 1}, {0.12, 1, 0}, {0, 0.44, 0.87}, {0.64, 0.21, 0.93}, {1, 0.5, 0}}
@@ -398,28 +505,32 @@ local function text(parent, size, c, flags, font, layer)
   s:SetWordWrap(false)
   return s
 end
+-- (3.0.0) a rounded slate fill and its outline on f, as f.bg and f.edges like the flat ones (callers recolour them
+-- the same way); square ones with a 1px border before the restart that brings the shapes in
+local function dress(f, c, a, ec, ea, r)
+  f.bg = SK.shape(f, "BACKGROUND", c, a, r)
+  local e = SK.shape(f, "BORDER", ec, ea, r, true)
+  if e then f.edges = {e} else border(f, ec, ea) end
+  return f
+end
 local function card(parent, w, h, c)
   local f = CreateFrame("Frame", nil, parent)
   if w then f:SetSize(w, h) end
-  f.bg = tex(f, "BACKGROUND", c or C.card)
-  f.bg:SetAllPoints()
-  border(f, C.line, 0.22)
-  return f
+  return dress(f, c or C.card, nil, C.edge, 1, SK.radius(12, h))
 end
 local function label(parent, s)
   local t = text(parent, 10, C.mute, "", nil)
   t:SetText(string.upper(s))
   return t
 end
+-- a button: raised slate, or (primary, or on) the accent with ink-coloured text
 local function button(parent, txt, w, h, primary)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(w, h or 24)
-  b.bg = tex(b, "BACKGROUND", primary and {0.62, 0.25, 0.45} or C.card2)
-  b.bg:SetAllPoints()
-  border(b, C.line, primary and 0.9 or 0.45)
-  b.hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.07)
-  b.hl:SetAllPoints()
-  b.t = text(b, 12, C.text, "")
+  local r = SK.radius(8, h or 24)
+  dress(b, primary and C.line or C.card2, nil, primary and C.line or C.edge, 1, r)
+  b.hl = SK.shape(b, "HIGHLIGHT", {1, 1, 1}, 0.07, r)
+  b.t = text(b, 12, primary and C.ink or C.text, "")
   b.t:SetPoint("CENTER")
   b.t:SetText(txt)
   b:SetScript("OnMouseDown", function(self) if self:IsEnabled() then self.t:SetPoint("CENTER", 1, -1) end end)
@@ -427,8 +538,11 @@ local function button(parent, txt, w, h, primary)
   function b:SetLabel(s) self.t:SetText(s) end
   function b:SetOn(on)
     self.on = on
-    self.bg:SetColorTexture(unpack(on and {0.62, 0.25, 0.45, 1} or C.card2))
-    setBorder(self, C.line, on and 0.95 or 0.45)
+    local c = on and C.line or C.card2
+    self.bg:SetColorTexture(c[1], c[2], c[3], 1)
+    setBorder(self, on and C.line or C.edge, 1)
+    local tc = on and C.ink or C.text
+    self.t:SetTextColor(tc[1], tc[2], tc[3])
   end
   return b
 end
@@ -533,7 +647,13 @@ local shadow = tex(win, "BACKGROUND", {0, 0, 0}, 0.55)
 shadow:SetPoint("TOPLEFT", -4, 4); shadow:SetPoint("BOTTOMRIGHT", 4, -4)
 local winbg = tex(win, "BACKGROUND", C.bg)
 winbg:SetAllPoints()
-border(win, C.line, 0.55, "OVERLAY")
+border(win, C.edge, 1, "OVERLAY")
+-- (3.0.0) the theme's art behind the window (SK.drawArt, below): the picture, and a slate shade over the body so the
+-- cards stay easy to read; the header shows it brightest, like a banner
+SK.art = win:CreateTexture(nil, "BACKGROUND", nil, 1)
+SK.shade = tex(win, "BACKGROUND", C.bg, 0.55)
+SK.shade:SetDrawLayer("BACKGROUND", 2)
+SK.shade:SetPoint("TOPLEFT", 0, -HEAD); SK.shade:SetPoint("BOTTOMRIGHT")
 
 -- header
 local head = CreateFrame("Frame", nil, win)
@@ -541,10 +661,8 @@ head:SetPoint("TOPLEFT"); head:SetPoint("TOPRIGHT")
 head:SetHeight(HEAD)
 local hbg = tex(head, "BACKGROUND", C.head)
 hbg:SetAllPoints()
-if hbg.SetGradient and CreateColor then
-  pcall(hbg.SetGradient, hbg, "HORIZONTAL", CreateColor(T0[1] * 2, T0[2] * 2, T0[3] * 2, 1), CreateColor(T0[1] * 0.55, T0[2] * 0.55, T0[3] * 0.55, 1))
-end
-local hline = tex(head, "ARTWORK", C.line, 0.7)
+SK.hbg = hbg
+local hline = tex(head, "ARTWORK", C.line, 0.6)
 hline:SetPoint("BOTTOMLEFT"); hline:SetPoint("BOTTOMRIGHT"); hline:SetHeight(1)
 head:EnableMouse(true)
 head:RegisterForDrag("LeftButton")
@@ -568,8 +686,7 @@ NS.__titleSub = sub
 local close = CreateFrame("Button", nil, head)
 close:SetSize(28, 28)
 close:SetPoint("TOPRIGHT", -10, -10)
-close.bg = tex(close, "BACKGROUND", C.card2); close.bg:SetAllPoints()
-border(close, C.line, 0.45)
+dress(close, C.card2, nil, C.edge, 1, 8)
 close.t = text(close, 14, C.mute)
 close.t:SetPoint("CENTER", 0, 1)
 close.t:SetText("x")
@@ -582,17 +699,44 @@ hwho:SetJustifyH("RIGHT")
 local hwho2 = text(head, 10, C.mute)
 hwho2:SetPoint("TOPRIGHT", hwho, "BOTTOMRIGHT", 0, -3)
 hwho2:SetJustifyH("RIGHT")
+-- (3.0.0) the theme's art: the first of its loading screens this client has (the Theme art page lists them all),
+-- brightest behind the header, under a slate shade behind the sidebar and pages. Settings > General turns it off;
+-- then the window is plain slate
+function SK.drawArt()
+  local A0, p = NS.themeArt, nil
+  if A0 and NS.DB().cfg.art ~= false then
+    for _, q in ipairs(A0.pictures(TH[1])) do
+      local st, val = A0.probe(q, SK.art)
+      if st ~= "no" and val then p = q; break end
+    end
+  end
+  SK.pic = p
+  local c, grad = C.head, CreateColor and hbg.SetGradient
+  if p then A0.fit(SK.art, p, W, H, true); c = C.bg end
+  SK.art:SetShown(p and true or false); SK.shade:SetShown(p and true or false)
+  if grad then
+    hbg:SetColorTexture(1, 1, 1, 1)
+    pcall(hbg.SetGradient, hbg, "HORIZONTAL", CreateColor(c[1], c[2], c[3], p and 0.92 or 1), CreateColor(c[1], c[2], c[3], p and 0.25 or 1))
+  else hbg:SetColorTexture(c[1], c[2], c[3], p and 0.7 or 1) end
+end
+SK.drawArt()
 
 -- sidebar
 local side = CreateFrame("Frame", nil, win)
 side:SetPoint("TOPLEFT", 0, -HEAD)
 side:SetPoint("BOTTOMLEFT")
 side:SetWidth(SBW)
-local sbg = tex(side, "BACKGROUND", C.head2)
-sbg:SetAllPoints()
-local sline = tex(side, "ARTWORK", C.line, 0.25)
-sline:SetPoint("TOPRIGHT"); sline:SetPoint("BOTTOMRIGHT"); sline:SetWidth(1)
+-- (3.0.0) a slate card down the left, inset from the window's edges so the art shows round it
+SK.sbg = SK.shape(side, "BACKGROUND", C.head2, 1, 12, nil, nil, {10, -10, -2, 12})
+SK.sline = SK.shape(side, "BORDER", C.edge, 1, 12, true, nil, {10, -10, -2, 12})
 
+-- (3.0.0) a sidebar entry's look: a rounded pill in the accent (14%) when it's the open page, a short accent mark
+-- at its left, and a faint pill under the mouse
+function SK.navItem(b)
+  b.sel = SK.shape(b, "BACKGROUND", C.line, 0.14, 8, nil, nil, {14, -2, -10, 2}); b.sel:Hide()
+  b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("LEFT", 14, 0); b.mark:SetSize(3, 16); b.mark:Hide()
+  SK.shape(b, "HIGHLIGHT", {1, 1, 1}, 0.05, 8, nil, nil, {14, -2, -10, 2})
+end
 -- the sidebar's headers, pages and specs scroll inside it (mouse wheel) when they don't fit the window
 local navSF, navC = scroller(side, SBW, H - HEAD)
 navSF:SetPoint("TOPLEFT")
@@ -604,7 +748,7 @@ local function showPage(key)
   for k, b in pairs(navs) do
     local on = k == key or (k == "sets" and NS.SETPAGE and NS.SETPAGE[key] ~= nil)
     b.mark:SetShown(on); b.sel:SetShown(on)
-    local c = on and C.gold or C.text
+    local c = on and C.line or C.text
     b.t:SetTextColor(c[1], c[2], c[3])
   end
   NS.DB().cfg.tab = key
@@ -617,12 +761,12 @@ end
 -- the sidebar stacks its headers, pages and sub-entries (Talents' specs) in order; navLayout places them again
 -- when a sub-list grows or shrinks
 local navOrder = {}
--- a sidebar header: the title font in gold, with a thin gold line running to the sidebar's edge
+-- a sidebar header: (3.0.0) small and bold in the theme's accent, with a faint line running to the card's edge
 local function navHeader(s)
-  local l = text(navC, 15, C.gold, "", TITLEFONT)
+  local l = text(navC, 11, C.line, "", TITLEFONT)
   l:SetText(s)
-  local ln = tex(navC, "ARTWORK", C.gold, 0.35); ln:SetHeight(1)
-  ln:SetPoint("LEFT", l, "RIGHT", 8, -1); ln:SetPoint("RIGHT", side, "RIGHT", -14, 0)
+  local ln = tex(navC, "ARTWORK", C.edge, 1); ln:SetHeight(1)
+  ln:SetPoint("LEFT", l, "RIGHT", 8, 0); ln:SetPoint("RIGHT", side, "RIGHT", -16, 0)
   l.line = ln
   table.insert(navOrder, {"header", l})
 end
@@ -649,11 +793,9 @@ local function addPage(key, name, icon, opts)
   local b = CreateFrame("Button", nil, navC)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
-  b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
-  b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3); b.mark:Hide()
-  local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
+  SK.navItem(b)
   b.icon = itemIcon(b, 24)
-  b.icon:SetPoint("LEFT", 16, 0)
+  b.icon:SetPoint("LEFT", 24, 0)
   b.icon:SetItem(icon, 0)
   b.icon:EnableMouse(false)
   b.t = text(b, 13, C.text)
@@ -679,21 +821,21 @@ local function addSub(key)
   return f
 end
 -- sidebar summary: now and with your plan, for your goal (Defense, hit or healing)
-local sum = card(side, SBW - 24, 176, C.card)
-sum:SetPoint("BOTTOMLEFT", 12, 14)
+local sum = card(side, SBW - 36, 176, C.deep)
+sum:SetPoint("BOTTOMLEFT", 18, 20)
 local function navLayout()
   local y = -14
   for _, e in ipairs(navOrder) do
     local f = e[2]
     f:ClearAllPoints()
-    if e[1] == "header" then f:SetPoint("TOPLEFT", 16, y - 6); y = y - 28
+    if e[1] == "header" then f:SetPoint("TOPLEFT", 26, y - 8); y = y - 28
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
   local room = H - HEAD
   NS.__navBottom, NS.__navRoom = -y, room
   -- the summary steps aside when a long list of specs needs its room; past the window's bottom, the list scrolls
-  sum:SetShown(-y + 176 + 22 <= room)
+  sum:SetShown(-y + 176 + 28 <= room)
   navSF:SetContentHeight(-y + 10)
   navSF.over = -y + 10 > room
 end
@@ -704,7 +846,7 @@ for i, s in ipairs({"Equipped", "Your plan"}) do
   local l = label(sum, s); l:SetPoint("TOPLEFT", 12, y)
   local v = text(sum, 24, C.text, "OUTLINE"); v:SetPoint("TOPLEFT", 10, y - 14)
   local cap = text(sum, 11, C.mute); cap:SetPoint("BOTTOMLEFT", v, "BOTTOMRIGHT", 4, 3)
-  local b = bar(sum, SBW - 48, 5); b:SetPoint("TOPLEFT", 12, y - 46)
+  local b = bar(sum, SBW - 60, 5); b:SetPoint("TOPLEFT", 12, y - 46)
   local vd = text(sum, 10, C.mute); vd:SetPoint("TOPLEFT", 12, y - 56)
   sumRows[i] = {v = v, cap = cap, b = b, vd = vd, l = l}
 end
@@ -783,6 +925,7 @@ local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers
 
 -- ---------------------------------------------------------------- toolkit for the pages Sheet.lua and Talents.lua build
 local kit = {tex = tex, border = border, setBorder = setBorder, text = text, card = card, label = label, button = button,
+  dress = dress, shape = SK.shape, radius = SK.radius,
   bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
   showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}
 NS.kit = kit
@@ -1725,7 +1868,8 @@ do
           b.ic:SetTexture("Interface\\Icons\\INV_Misc_Note_02")
           b:SetLabel(e.name)
           b:SetOn(act == e)
-          b.t:SetTextColor(C.line[1], C.line[2], C.line[3])
+          local c = act == e and C.ink or C.line
+          b.t:SetTextColor(c[1], c[2], c[3])
         else
           b.ic:SetTexture(e.icon or 134400)
           b:SetLabel(e.name)
@@ -1733,6 +1877,7 @@ do
           -- the set that goes with what's on screen reads gold; one with pieces missing, red
           local spec = R.link(e)
           local c = (e.lost > 0 and C.red) or (mine and spec and spec == S.index and C.gold) or C.text
+          if e.on then c = C.ink end
           b.t:SetTextColor(c[1], c[2], c[3])
         end
         b:Show()
@@ -2471,7 +2616,7 @@ local function drawRight()
     -- short labels that fit; the tree Auto found shows in gold
     if tr then
       b:SetLabel(tr[1]); b:SetOn(not S.auto and S.index == i); b:Show()
-      local c = (S.auto and S.index == i) and C.gold or C.text
+      local c = (S.auto and S.index == i) and C.gold or (not S.auto and S.index == i) and C.ink or C.text
       b.t:SetTextColor(c[1], c[2], c[3])
     else b:Hide() end
   end
@@ -2753,10 +2898,8 @@ P4:SetPoint("TOPLEFT", MX, MY); P4:SetSize(MW, MH); P4:Hide()
 do
   local b = CreateFrame("Button", nil, navC)
   b:SetSize(SBW - 1, 34)
-  b.sel = tex(b, "BACKGROUND", C.line, 0.12); b.sel:SetAllPoints(); b.sel:Hide()
-  b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3); b.mark:Hide()
-  local hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); hl:SetAllPoints()
-  b.icon = itemIcon(b, 24); b.icon:SetPoint("LEFT", 16, 0); b.icon:SetItem("Interface\\Icons\\INV_Shoulder_10", 0); b.icon:EnableMouse(false)
+  SK.navItem(b)
+  b.icon = itemIcon(b, 24); b.icon:SetPoint("LEFT", 24, 0); b.icon:SetItem("Interface\\Icons\\INV_Shoulder_10", 0); b.icon:EnableMouse(false)
   b.t = text(b, 13, C.text); b.t:SetPoint("LEFT", b.icon, "RIGHT", 10, 0); b.t:SetText("Sets")
   b:SetScript("OnClick", function()
     local k = NS.DB().cfg.setsTab
@@ -2894,6 +3037,8 @@ local tg = {
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
   -- (2.9.85) Ctrl+C opens Leon's Academy on Character (only when Ctrl+C isn't bound to anything else)
   toggle(c3, -308, "Ctrl+C opens Leon's Academy", function() return cfg().ctrlC ~= false end, function(v) cfg().ctrlC = v; NS.ui.bindKey(true) end),
+  -- (3.0.0) the theme's loading-screen art behind the window
+  toggle(c3, -336, "Game art behind the window", function() return cfg().art ~= false end, function(v) cfg().art = v; SK.drawArt() end),
 }
 -- a second Settings card: what the rankings and marks consider
 local c4 = section(CW + 14, "Items", "What gets ranked and marked.", P5)
@@ -2921,12 +3066,12 @@ bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end 
 local tGuide = toggle(c4, -424, "Show the guide after updates",
   function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
 table.insert(tg, tGuide)
-local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -350); thL:SetText("Theme")
-local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -368)
+local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -378); thL:SetText("Theme")
+local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -396)
 local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
-local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -368)
-local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -396); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
-local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -418); thReload:Hide()
+local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -396)
+local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -424); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
+local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -446); thReload:Hide()
 thReload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
 local function themeIndex() local k = cfg().theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
 local function showTheme()

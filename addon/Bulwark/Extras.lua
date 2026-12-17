@@ -1274,7 +1274,7 @@ function NS.makeGoldPage(K, P, W0, H0)
   local RX = CW + 12
   local right = card(P, W0 - RX, H0, C.card)
   right:SetPoint("TOPLEFT", RX, 0)
-  -- (2.26.0) two tabs: Characters and History (the gold tracker's sessions, with Clear history)
+  -- (3.1.0) two tabs: Characters and History (the gold tracker's sessions, with Clear history)
   local st = {}
   P.goldState = st
   local tabs = {}
@@ -1437,7 +1437,7 @@ function NS.makeGoldPage(K, P, W0, H0)
     list.child:SetHeight(math.max(1, y))
     P:History()
   end
-  -- (2.26.0) the History tab: the session running now, then the last sessions, newest first
+  -- (3.1.0) the History tab: the session running now, then the last sessions, newest first
   function P:History()
     local tab = cfg().goldTab == "hist" and "hist" or "chars"
     for _, b in ipairs(tabs) do b:SetOn(b.key == tab) end
@@ -1494,13 +1494,13 @@ function X.ago(t)
 end
 
 -- ---------------------------------------------------------------- Gold tracker (2.15.0)
--- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (2.26.0:
+-- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (3.1.0:
 -- from Start, or your first kill, loot or coin after a new session; it stops while paused or logged out), the coin you
 -- looted and your shares,
 -- quest gold, your loot at a vendor and at your last auction house scan, each quality's count and value, gold an hour,
 -- XP an hour and time to level below max level, instances this hour and your best loot. A chat alert for loot worth
--- more than a set amount (1 gold by default). A new session keeps the last one in the history (2.26.0: 50, on the Gold
--- page's History tab, which can clear it). Cash (coin and quest gold) and loot, estimated, are shown apart (2.26.0).
+-- more than a set amount (1 gold by default). A new session keeps the last one in the history (3.1.0: 50, on the Gold
+-- page's History tab, which can clear it). Cash (coin and quest gold) and loot, estimated, are shown apart (3.1.0).
 -- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.partyLoot,
 -- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which also counts your party's
 -- loot; quest gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
@@ -1566,7 +1566,7 @@ function GK.begin(c)
   GK.since = now()
 end
 function GK.counting() local c = GK.cur(); return c and not c.paused and c or nil end
--- (2.26.0) Start: the clock runs from now (and a paused session resumes)
+-- (3.1.0) Start: the clock runs from now (and a paused session resumes)
 function GK.start()
   local c = GK.cur()
   if not c then return nil end
@@ -1575,7 +1575,7 @@ function GK.start()
   GK.draw()
   return c
 end
--- (2.26.0) your group killed a mob: its GUID (PARTY_KILL), or the kill XP line. Starts the clock.
+-- (3.1.0) your group killed a mob: its GUID (PARTY_KILL), or the kill XP line. Starts the clock.
 function GK.kill(guid)
   local c = GK.counting()
   if not c or c.started then return false end
@@ -1689,7 +1689,7 @@ function GK.reset()
   if GT.page and GT.page:IsShown() then pcall(GT.page.Refresh, GT.page) end
   return s.cur
 end
--- (2.26.0) clear the last sessions (the Gold page's History tab; the session running now stays)
+-- (3.1.0) clear the last sessions (the Gold page's History tab; the session running now stays)
 function GK.clearHist()
   local s = GK.store()
   if not s then return 0 end
@@ -1793,7 +1793,7 @@ function GK.build()
   f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
   f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
   f.phL = text(f, 9, C.gold); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
-  -- (2.26.0) Start: shown until the session's clock runs, in gold an hour's place
+  -- (3.1.0) Start: shown until the session's clock runs, in gold an hour's place
   f.start = K.button(f, "Start", 72, 22, true)
   f.start.t:SetFont(K.FONT, 11, "")
   f.start:SetPoint("TOPRIGHT", -9, top - 18)
@@ -1875,7 +1875,7 @@ function GK.lines(c, t)
   local mode = cfg().gtValue
   local flip = function() cfg().gtValue = (cfg().gtValue ~= "vendor") and "vendor" or nil; GK.draw() end
   local G = "|cffffd35a"
-  -- (2.26.0) cash (in your bags) and loot, estimated (what it would bring), apart
+  -- (3.1.0) cash (in your bags) and loot, estimated (what it would bring), apart
   table.insert(out, {G .. "Cash|r", coins(t.cash), {"Cash", "Money in your bags: the coin you looted, your shares of the group's and quest gold."}})
   table.insert(out, {"   Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
   table.insert(out, {"   Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
@@ -2118,7 +2118,7 @@ function GK.event(event, a1, a2)
   if not (NS.DB and NS.DB()) then return end
   if event == "CHAT_MSG_MONEY" then GK.money(a1)
   elseif event == "CHAT_MSG_LOOT" then GK.loot(a1)
-  -- (2.26.0) the first kill starts the clock
+  -- (3.1.0) the first kill starts the clock
   elseif event == "PARTY_KILL" then GK.kill(a2)
   elseif event == "CHAT_MSG_COMBAT_XP_GAIN" then if NS.runs and NS.runs.killXP and NS.runs.killXP(a1) then GK.kill() end
   elseif event == "PLAYER_XP_UPDATE" then GK.xpUpdate()
