@@ -561,6 +561,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   f:Hide()
   o.frame = f
   local bg = K.tex(f, "BACKGROUND", C.bg); bg:SetAllPoints()
+  f.solid = true -- a solid panel: the art never shows through it
   K.border(f, C.line, 0.55, "OVERLAY")
   local top = K.tex(f, "BACKGROUND", C.head, 1)
   top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(58)

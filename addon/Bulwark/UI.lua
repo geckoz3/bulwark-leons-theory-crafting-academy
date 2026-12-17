@@ -664,7 +664,7 @@ local function scroller(parent, w, h)
     self:SetVerticalScroll(math.max(0, math.min(max, (self:GetVerticalScroll() or 0) - delta * 48)))
     update()
   end)
-  function sf:SetContentHeight(v) child:SetHeight(math.max(1, v)); local max = math.max(0, v - h); if (self:GetVerticalScroll() or 0) > max then self:SetVerticalScroll(max) end; update() end
+  function sf:SetContentHeight(v) child:SetHeight(math.max(1, v)); local max = math.max(0, v - (self:GetHeight() or h)); if (self:GetVerticalScroll() or 0) > max then self:SetVerticalScroll(max) end; update() end
   function sf:Top() self:SetVerticalScroll(0); update() end
   sf.child = child
   return sf, child
@@ -704,7 +704,7 @@ SK.shade = tex(win, "BACKGROUND", C.bg, 0.55)
 SK.shade:SetDrawLayer("BACKGROUND", 2)
 SK.shade:SetPoint("TOPLEFT", 0, -HEAD); SK.shade:SetPoint("BOTTOMRIGHT")
 -- (3.3.0) what Themes.lua's dropdowns and the art strength need from the window
-SK.C, SK.btn, SK.tex, SK.text, SK.win, SK.FONT, SK.theme = C, button, tex, text, win, FONT, TH[1]
+SK.C, SK.btn, SK.tex, SK.text, SK.win, SK.FONT, SK.theme, SK.dress = C, button, tex, text, win, FONT, TH[1], dress
 
 -- header
 local head = CreateFrame("Frame", nil, win)
@@ -983,6 +983,7 @@ local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers
 
 -- ---------------------------------------------------------------- toolkit for the pages Sheet.lua and Talents.lua build
 local kit = {tex = tex, border = border, setBorder = setBorder, text = text, card = card, label = label, button = button,
+  backdrop = function(...) return SK.backdrop(...) end,
   dress = dress, shape = SK.shape, radius = SK.radius,
   bar = bar, itemIcon = itemIcon, scroller = scroller, iconOf = iconOf, qhex = qhex, num = num, hideTip = hideTip,
   showItemTip = showItemTip, C = C, FONT = FONT, TITLEFONT = TITLEFONT, SWING = SWING, QCOL = QCOL, PINK = PINK}

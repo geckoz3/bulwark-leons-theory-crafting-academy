@@ -289,8 +289,8 @@ function NS.makeHunterPage(K, P, W0, H0)
   end
   -- the bar: what counts, and the score key
   local bar = CreateFrame("Frame", nil, P)
-  bar:SetSize(W0, 26)
-  bar:SetPoint("TOPLEFT", 0, -102)
+  bar:SetSize(W0 - 16, 26)
+  bar:SetPoint("TOPLEFT", 8, -112)
   local fPicks = button(bar, "Goal picks", 96, 22)
   fPicks.t:SetFont(K.FONT, 10, "")
   fPicks:SetPoint("LEFT", 0, 0)
@@ -303,12 +303,14 @@ function NS.makeHunterPage(K, P, W0, H0)
   fPicks:SetScript("OnLeave", K.hideTip)
   local key = text(bar, 10, C.mute)
   key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
-  key:SetWidth(W0 - 120)
+  key:SetWidth(W0 - 136)
   key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
   key:SetWordWrap(false)
 
-  local list = K.scroller(P, W0, H0 - 134)
-  list:SetPoint("TOPLEFT", 0, -134)
+  -- (3.8.0) the bar and the list sit in a card, like every other page's lists, so they read over the art
+  local list = K.scroller(P, W0, H0 - 142)
+  list:SetPoint("TOPLEFT", 0, -142)
+  bar:SetParent(K.backdrop(list, 36))
   local hPool, gPool, iPool, mPool = {}, {}, {}, {}
   local function sect(i)
     local t = hPool[i]
@@ -394,7 +396,7 @@ function NS.makeHunterPage(K, P, W0, H0)
     local function head(s)
       ns = ns + 1
       local t = sect(ns)
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6); t:SetText(string.upper(s))
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -y - 6); t:SetText(string.upper(s))
       y = y + 24
     end
     local function item(e, where)
@@ -460,7 +462,7 @@ function NS.makeHunterPage(K, P, W0, H0)
     if #groups == 0 then
       ns = ns + 1
       local t = sect(ns)
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -y - 6)
       t:SetText(picks and "NOTHING TO HUNT: YOU HAVE YOUR PLAN AND YOUR GOAL'S PICKS." or "NOTHING TO HUNT: TURN ON GOAL PICKS, OR PLAN GEAR ON CHARACTER.")
       y = y + 24
     end
@@ -672,17 +674,21 @@ function DL.buildPanes(K, parent, W0, H0, y0)
   local QP = CreateFrame("Frame", nil, parent); QP:SetSize(W0, H0 - y0); QP:SetPoint("TOPLEFT", 0, -y0)
   local KP = CreateFrame("Frame", nil, parent); KP:SetSize(W0, H0 - y0); KP:SetPoint("TOPLEFT", 0, -y0)
   o.QP, o.KP = QP, KP
-  local bA = button(QP, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 0, 0)
-  local bH = button(QP, "Horde", 60, 20); bH.t:SetFont(K.FONT, 10, ""); bH:SetPoint("LEFT", bA, "RIGHT", 4, 0)
+  -- (3.8.0) a strip card for the side and the legend, then the list and the detail each in a card
+  local strip = K.card(QP, W0, 32, C.card)
+  strip:SetPoint("TOPLEFT", 0, 0)
+  local bA = button(strip, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 8, -6)
+  local bH = button(strip, "Horde", 60, 20); bH.t:SetFont(K.FONT, 10, ""); bH:SetPoint("LEFT", bA, "RIGHT", 4, 0)
   bA:SetScript("OnClick", function() o.side = "A"; o.redraw() end)
   bH:SetScript("OnClick", function() o.side = "H"; o.redraw() end)
-  local legend = text(QP, 10, C.mute); legend:SetPoint("LEFT", bH, "RIGHT", 12, 0)
+  local legend = text(strip, 10, C.mute); legend:SetPoint("LEFT", bH, "RIGHT", 12, 0)
   local parts = {}
   for _, k in ipairs({"done", "ready", "log", "chain", "avail"}) do table.insert(parts, DL.STATES[k][2] .. DL.STATES[k][1] .. "|r") end
   legend:SetText(table.concat(parts, "   "))
   local QW = 330
-  local ql = K.scroller(QP, QW, H0 - y0 - 28); ql:SetPoint("TOPLEFT", 0, -26)
-  local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 28); qd:SetPoint("TOPLEFT", QW + 12, -26)
+  local ql = K.scroller(QP, QW, H0 - y0 - 42); ql:SetPoint("TOPLEFT", 0, -42)
+  local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 42); qd:SetPoint("TOPLEFT", QW + 12, -42)
+  K.backdrop(ql); K.backdrop(qd) -- (3.8.0) each in a card
   local qPool, dPool, rPool = {}, {}, {}
   local qempty = text(ql.child, 12, C.mute); qempty:SetPoint("TOPLEFT", 8, -10); qempty:SetWidth(QW - 30); qempty:SetWordWrap(true)
   local function qrow(i)
@@ -708,7 +714,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
     local r = rPool[i]
     if r then r:Show() return r end
     r = CreateFrame("Frame", nil, qd.child); r:SetSize(W0 - QW - 40, 24)
-    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 4, 0); r.icon:EnableMouse(true)
+    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 12, 0); r.icon:EnableMouse(true)
     r.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
     r.icon:SetScript("OnLeave", K.hideTip)
     r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
@@ -753,7 +759,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
       nd = nd + 1
       local t = dline(nd)
       t:SetFont(K.FONT, size or 12, ""); local c = col or C.text; t:SetTextColor(c[1], c[2], c[3])
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -dy); t:SetText(s)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -dy); t:SetText(s)
       dy = dy + math.max(16, t:GetStringHeight() or 16) + 6
     end
     if sel then
@@ -858,7 +864,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
 
   -- ---------------- the list
   local box = CreateFrame("EditBox", nil, LV)
-  box:SetSize(300, 26); box:SetPoint("TOPLEFT", 0, 0)
+  box:SetSize(300, 26); box:SetPoint("TOPLEFT", 12, -10)
   box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(8, 6, 0, 0)
   box:SetTextColor(C.text[1], C.text[2], C.text[3])
   local bbg = tex(box, "BACKGROUND", C.card2 or C.card); bbg:SetAllPoints(); border(box, C.line, 0.4)
@@ -869,14 +875,18 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   P.box = box
   local count = text(LV, 11, C.mute); count:SetPoint("LEFT", box, "RIGHT", 12, 0)
   local gh = button(LV, "What to farm: Gear Hunter", 190, 24)
-  gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", 0, -1)
+  gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", -12, -11)
   gh:SetScript("OnClick", function() if NS.ui then NS.ui.open("runs") end end)
   -- columns
   local COL = {{"DUNGEON", 12}, {"LEVELS", 282}, {"ZONE", 350}, {"KEY", 548}, {"QUESTS", 622}, {"TO GET", 690}, {"", 0}}
-  local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -34)
+  local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -44)
   for _, c in ipairs(COL) do if c[1] ~= "" then local t = text(hdr, 10, C.mute); t:SetPoint("LEFT", c[2], 0); t:SetText(c[1]) end end
-  local ls = K.scroller(LV, W0, H0 - 56)
-  ls:SetPoint("TOPLEFT", 0, -54)
+  local ls = K.scroller(LV, W0, H0 - 64)
+  ls:SetPoint("TOPLEFT", 0, -64)
+  -- (3.8.0) the search, the column names and the list in one card
+  local lcard = K.backdrop(ls, 64)
+  for _, f in ipairs({box, gh, hdr}) do f:SetParent(lcard) end
+  count:SetParent(lcard)
   local bandPool, rowPool = {}, {}
   local function bandHead(i)
     local h = bandPool[i]
@@ -1017,9 +1027,10 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   local RX = BW + 12
   local RW = W0 - RX
   local ph = CreateFrame("Frame", nil, LT); ph:SetSize(RW, 52); ph:SetPoint("TOPLEFT", RX, -TY)
-  local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 4, -2)
-  local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 4, -28); pi:SetWidth(RW - 8); pi:SetWordWrap(false)
-  local il = K.scroller(LT, RW, H0 - TY - 56); il:SetPoint("TOPLEFT", RX, -TY - 54)
+  local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 12, -8)
+  local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 12, -32); pi:SetWidth(RW - 24); pi:SetWordWrap(false)
+  local il = K.scroller(LT, RW, H0 - TY - 54); il:SetPoint("TOPLEFT", RX, -TY - 54)
+  ph:SetParent(K.backdrop(il, 54)) -- (3.8.0) the boss's name and its loot in a card, beside the bosses' card
   local bPool, sPool, iPool = {}, {}, {}
   local function bossBtn(i)
     local b = bPool[i]

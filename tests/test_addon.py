@@ -3011,6 +3011,91 @@ check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 
 check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
 check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
 
+# 3.8.0: every page's text sits on a card (or a solid panel), never straight on the theme art. Gear Hunter, Dungeons
+# (list, loot, quests) and Raids had lists with no card behind them; a card now sits behind each, like the other pages.
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK = NS.skin
+local out = {bare = {}, pages = 0}
+local function backed(f, cards)
+  if cards[f] or rawget(f, "bg") or rawget(f, "backdrop") or rawget(f, "solid") == true then return true end
+  return f.kind == "EditBox"
+end
+-- text on the page with no card, panel or row background anywhere between it and the page
+local function audit(key, label)
+  local cards = {}
+  for _, c in ipairs(SK.cards) do cards[c[1]] = true end
+  local P, n, first = NS.ui.page(key), 0, nil
+  for _, fs in ipairs(__fonts) do
+    local t = rawget(fs, "text")
+    if t and t ~= "" and rawget(fs, "shown") ~= false then
+      local f, onPage, ok, depth = rawget(fs, "_p"), false, false, 0
+      while f and depth < 40 do
+        if rawget(f, "shown") == false then break end
+        if f == P then onPage = true break end
+        if backed(f, cards) then ok = true end
+        f = rawget(f, "_p"); depth = depth + 1
+      end
+      if onPage and not ok then n = n + 1; first = first or t end
+    end
+  end
+  out.pages = out.pages + 1
+  if n > 0 then table.insert(out.bare, label .. " " .. n .. " (" .. tostring(first):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("[\\128-\\255]", "") .. ")") end
+end
+for _, key in ipairs({"char", "talents", "enchanting", "arcanums", "professions", "weights", "simclasses", "profiles", "runs",
+    "itemdb", "dungeons", "raids", "sets", "dsets", "chain", "raidsets", "pvpsets", "craftsets", "worldsets", "druns", "gold",
+    "sims", "themeart", "settings"}) do
+  if NS.ui.has(key) then NS.ui.open(key); audit(key, key) end
+end
+-- the Dungeons page's other views: the list, a dungeon's loot, its quests and its key
+NS.ui.open("dungeons")
+local P = NS.ui.page("dungeons")
+P.state.mode = "list"; P:Refresh(); audit("dungeons", "dungeons list")
+for _, tab in ipairs({"loot", "quests", "key"}) do
+  P.state.mode = "view"; P.state.sel = "Scholomance"; P.state.tab = tab; P:Refresh(); audit("dungeons", "dungeons " .. tab)
+end
+out.bare = table.concat(out.bare, "; ")
+-- the cards: where they sit, that they're below their lists and that the art strength reaches them
+local function rect(f) local _, _, _, x, y = f:GetPoint(1); return x, y, f:GetWidth(), f:GetHeight() end
+local function cardOf(sf)
+  local b = sf.backdrop
+  local inSet = false
+  for _, c in ipairs(SK.cards) do if c[1] == b then inSet = true end end
+  return b, inSet and b:GetFrameLevel() < sf:GetFrameLevel()
+end
+local hunt = NS.ui.page("runs")
+local function findList(page)
+  for _, f in ipairs(__frames) do if f.kind == "ScrollFrame" and rawget(f, "backdrop") then
+    local p = rawget(f, "_p"); local d = 0
+    while p and d < 10 do if p == page then return f end; p = rawget(p, "_p"); d = d + 1 end
+  end end
+end
+local gl = findList(hunt)
+local gb, gok = cardOf(gl)
+local bx, by, bw, bh = rect(gb)
+local lx, ly, lw, lh = rect(gl)
+out.hunt = string.format("%d/%d/%d/%d/%s", by, by - bh, ly, ly - lh, tostring(gok))
+local rl = findList(NS.ui.page("raids"))
+local rb, rok = cardOf(rl)
+local rx, ry, rw, rh = rect(rb)
+local qx, qy, qw, qh = rect(rl)
+out.raid = string.format("%d/%d/%d/%d/%s", ry, ry - rh, qy, qy - qh, tostring(rok))
+-- a list made shorter for its card still scrolls to its last row
+gl:SetContentHeight(lh + 100); gl.scripts.OnMouseWheel(gl, -50)
+out.scroll = gl:GetVerticalScroll()
+out.H = NS.ui.page("runs") and select(2, pcall(function() return NS.ui.page("runs"):GetHeight() end))
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+check("3.8.0 cards: every page's text sits on a card, never straight on the art (all pages, the Dungeons page's four views)",
+      r["bare"] == "" and r["pages"] >= 20, "%s pages; bare: %s" % (r["pages"], r["bare"]))
+check("3.8.0 Gear Hunter: the bar and the list in one card under the hero, the list inside it and drawn over it",
+      r["hunt"].endswith("/true") and r["hunt"].split("/")[0] == "-106" and int(r["hunt"].split("/")[2]) == -142, r["hunt"])
+check("3.8.0 Raids: the list in a card under the raid's name; the list inside it by 8 at top and bottom",
+      r["raid"] == "-70/%s/-78/%s/true" % (r["raid"].split("/")[1], str(int(r["raid"].split("/")[1]) + 8)), r["raid"])
+check("3.8.0 cards: a list made shorter for its card still scrolls all the way to its last row", r["scroll"] == 100, str(r["scroll"]))
+check("3.8.0 cards: no errors", r["err"] == "nil", r["err"])
+
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
 r = L.execute("""local NS = ...

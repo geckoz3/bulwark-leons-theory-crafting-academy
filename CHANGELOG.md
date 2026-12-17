@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.8.0 (2026-12-17)
+- **Cards behind every list:** Gear Hunter, Dungeons and Raids now have the same see-through cards as the other
+  pages, so their rows read clearly over the theme art. Before, their lists sat straight on the art.
+  - **Gear Hunter:** the Goal picks bar and the list share one card under the Best run card.
+  - **Dungeons:** the search, the column names and the list share one card. In a dungeon, its name and loot sit in a
+    card beside the bosses' card. On the Quests tab, the Alliance and Horde buttons and the legend have a strip card,
+    and the quest list and its details each have a card.
+  - **Raids:** the loot list sits in a card under the raid's name.
+  - The cards follow Settings > Look > Game art, like every other card.
+- Every page was checked for the same gap. These were the only pages with text straight on the art.
+
 ## 3.7.0 (2026-12-17)
 - **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
   shows a small copy of it. Click it for the theme's loading screens that your client has, each with a small copy; the
