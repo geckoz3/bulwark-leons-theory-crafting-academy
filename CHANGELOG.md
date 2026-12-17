@@ -11,6 +11,20 @@
   - The cards follow Settings > Look > Game art, like every other card.
 - Every page was checked for the same gap. These were the only pages with text straight on the art.
 
+## 3.8.2 (2026-12-17)
+Two fixes to the stat sheet's headline tiles from 3.5.0.
+- **Defense tile colour:** the number turns gold only once you reach your crit-immunity target. It was gold all the
+  time, even when the line under it said you were short. `Sheet.lua`, `T.def`: the colour was
+  `short > 0 and nil or C.gold`, which in Lua always gives `C.gold` (`and nil` is false, so `or` takes the gold).
+  It's now `short <= 0 and C.gold or nil`.
+- **Ranged haste and Ranged attack power in Sim mode:** both tiles now show the gear you sim, with its change in green or
+  red beside the number, like the other tiles. Before, they showed only what you wear and no change.
+  - `UI.lua`, `projected`: the sim's numbers now carry ranged attack power (ranged and plain attack power on items, plus
+    1 per Agility for Hunters, Rogues and Warriors) and ranged haste (haste and attack speed on items).
+  - `Sheet.lua`, `T.rhaste` and `T.rap`: each adds the sim's change to the live number and shows it.
+- Tests cover both: the Defense colour short of, at and past the target, and a Hunter's sim with more ranged attack
+  power, Agility and haste.
+
 ## 3.8.1 (2026-12-17)
 - **Fixed:** your own weight sets didn't show in the **Goal** dropdown on Stat weights. A set made with **New weights**,
   **Copy** or **Import** was picked and shown on the button, marked (yours), but the open list only had the built-in

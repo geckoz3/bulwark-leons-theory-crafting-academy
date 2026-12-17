@@ -3074,15 +3074,15 @@ cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
 out.err = tostring(NS.uiError)
 return out""", ns)
 r = dict(r.items())
-check("3.8.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
+check("3.7.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
       r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
-check("3.8.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
-check("3.8.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
-check("3.8.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
-check("3.8.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
-check("3.8.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
-check("3.8.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
-check("3.8.0 header: no errors", r["err"] == "nil", r["err"])
+check("3.7.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.7.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
+check("3.7.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
+check("3.7.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
+check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
+check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
+check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
 
 # 3.9.0: every page's text sits on a card (or a solid panel), never straight on the theme art. Gear Hunter, Dungeons
 # (list, loot, quests) and Raids had lists with no card behind them; a card now sits behind each, like the other pages.
@@ -8325,6 +8325,54 @@ check("3.4.0 six tiles: a Holy paladin gets Intellect in place of haste", r["hol
 check("3.4.0 six tiles: a Holy priest keeps Spell haste and Spirit", r["holyPri"] == "heal,hcrit,shaste,mana,mp5,spi", r["holyPri"])
 check("3.4.0 six tiles: every Show as choice draws six tiles without an error", r["errs"] == "" and r["drawn"].count("=6:") == 4, r["drawn"] + " | " + r["errs"])
 check("3.4.0 six tiles: a Mage on Auto sees the caster six", r["mage"].startswith("SPELL POWER/SPELL HIT/SPELL CRIT"), r["mage"])
+# 3.8.2 stat sheet tiles: the Defense tile is gold only at the crit-immunity target; ranged haste and ranged AP show
+# the sim's change like the other tiles
+r = L.execute("""local NS = ...
+local o = {}
+local Obj = getmetatable(CreateFrame("Frame"))
+local keepColor = rawget(Obj, "SetTextColor")
+rawset(Obj, "SetTextColor", function(self, r, g, b) rawset(self, "_rgb", {r, g, b}) end)
+local C = NS.kit.C
+local function same(a, b) return a and b and a[1] == b[1] and a[2] == b[2] and a[3] == b[3] end
+local cfg = NS.DB().cfg
+local keepLive = NS.liveStats
+local liveDef
+NS.liveStats = function() local t = keepLive(); if liveDef then t.def = t.target + liveDef end return t end
+NS.ui.open("char"); NS.ui.setMode("wear"); if NS.sim.on() then NS.sim.stop() end
+NS.ui.sheet()
+o.mode = NS.ui.mode() .. "," .. tostring(NS.sim.on())
+local function defense(gap)
+  liveDef = gap; cfg.sheetRole = "tank"; cfg.sheetTab = "over"; NS.ui.refresh()
+  for _, c in ipairs(NS.ui.sheetTileFrames()) do
+    if c.l:GetText() == "DEFENSE" then return c.v:GetText() .. "=" .. tostring(same(rawget(c.v, "_rgb"), C.gold)) end
+  end
+  return "no Defense tile"
+end
+o.short, o.capped, o.spare = defense(-10), defense(0), defense(5)
+liveDef = nil
+NS.liveStats = keepLive
+-- a Hunter sims gear with +30 ranged attack power, +10 Agility and +2% haste over what they wear
+local uc, keepOn, keepTot = UnitClass, NS.sim.on, NS.itemTotals
+UnitClass = function() return "Hunter", "HUNTER" end
+NS.itemTotals = function(keys) if keys == NS.DB().plan then return {rap = 30, ag = 10, hs = 2} end return {} end
+local plan, wear = NS.planStats(), NS.wearStats()
+o.proj = string.format("%d,%.1f", plan.rap - wear.rap, plan.rhaste - wear.rhaste)
+NS.sim.on = function() return true end
+NS.talentsDirty = true; cfg.sheetRole = "dps"; NS.ui.refresh()
+local got = {}
+for _, txt in ipairs(NS.ui.sheetTiles()) do
+  if txt:find("^RANGED HASTE") or txt:find("^RANGED AP") then got[#got + 1] = txt end
+end
+o.ranged = table.concat(got, " | ")
+UnitClass, NS.sim.on, NS.itemTotals = uc, keepOn, keepTot
+rawset(Obj, "SetTextColor", keepColor)
+NS.talentsDirty = true; cfg.sheetRole = "auto"; NS.ui.refresh()
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.8.2 Defense tile: not gold while short of the crit-immunity target", r["short"].endswith("=false"), r["short"] + " " + r["mode"])
+check("3.8.2 Defense tile: gold at the target and past it", r["capped"].endswith("=true") and r["spare"].endswith("=true"), str((r["capped"], r["spare"])))
+check("3.8.2 Sim: the plan counts ranged attack power (items, and Agility for a Hunter) and haste", r["proj"] == "40,2.0", r["proj"])
+check("3.8.2 Sim: Ranged haste and Ranged AP show the sim's change", r["ranged"].count("|cff4fd16a+") == 2 and "+40" in r["ranged"] and "+2.0%" in r["ranged"], r["ranged"])
 # 3.4.0 Dungeon runs page: Clear history, as on the Gold page (two clicks; the run going on now stays)
 r = L.execute("""local NS = ...
 local R = NS.runs
@@ -8366,7 +8414,9 @@ o.labels = HB.comment.t:GetText() .. "," .. HB.issue.t:GetText()
 local p1, rel1, rp1, x1, y1 = HB.issue:GetPoint()
 local p2, rel2, rp2, x2, y2 = HB.comment:GetPoint()
 o.place = table.concat({p1, rp1, tostring(rel1 and rel1.t and rel1.t:GetText()), tostring(y1 < 0), tostring(rel2 == HB.issue), p2, rp2, tostring(x2 < 0)}, ",")
-o.parent = tostring(HB.issue:GetFrameLevel() > 1 and HB.comment:GetFrameLevel() > 1)
+-- both sit above the header's own controls (the close button they hang from, Reload UI beside the theme)
+local top = math.max(rel1:GetFrameLevel(), HB.reload:GetFrameLevel())
+o.parent = tostring(HB.issue:GetFrameLevel() > top and HB.comment:GetFrameLevel() > top)
 HB.comment.scripts.OnClick(HB.comment)
 local f = HB.box
 o.comment = f.title:GetText() .. "|" .. f.edit:GetText() .. "|" .. tostring(f:IsShown())
@@ -8383,7 +8433,7 @@ HB.issue.scripts.OnEnter(HB.issue); o.tip = GameTooltip:GetText()
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("3.8.0 header: Comment and Report issue buttons", r["labels"] == "Comment,Report issue", r["labels"])
-check("3.8.0 header: Report issue sits under the close button at the right, Comment to its left, above the header",
+check("3.8.0 header: Report issue sits under the close button at the right, Comment to its left, both drawn above the close button and Reload UI",
       r["place"] == "TOPRIGHT,BOTTOMRIGHT,x,true,true,RIGHT,LEFT,true" and r["parent"] == "true", r["place"] + " " + r["parent"])
 check("3.8.0 Comment opens the copy box with the CurseForge page",
       r["comment"] == "Comment on CurseForge|https://www.curseforge.com/projects/1866211|true", r["comment"])
