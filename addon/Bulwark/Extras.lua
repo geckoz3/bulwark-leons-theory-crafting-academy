@@ -786,11 +786,20 @@ function NS.mySetsRefresh() if X.mySetsDraw then X.mySetsDraw() end end
 -- ---------------------------------------------------------------- What's new
 -- After an update, once per account: the newest CHANGELOG.md section (Data.lua's news, from build_addon_data.py), in a
 -- box with a Got it button. /lab news shows it again. Seen versions are kept account-wide (BulwarkCheckDB.newsSeen).
+-- (3.6.0) It follows the feature guide (Guide.lua) and has its own Don't show again (BulwarkCheckDB.newsNever): ticked,
+-- it stops opening by itself after updates; /lab news, the guide's What's new button and Settings still open it.
+function X.newsNever() return type(BulwarkCheckDB) == "table" and BulwarkCheckDB.newsNever and true or false end
+function X.setNewsNever(v)
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  BulwarkCheckDB.newsNever = v and true or nil
+  if X.newsFrame and X.newsFrame.never then X.newsFrame.never.Update() end
+  if NS.ui and NS.ui.newsSetting then NS.ui.newsSetting() end
+end
 function X.showNews(force)
   local N = Bulwark_Data and Bulwark_Data.news
   if not (N and N.items and #N.items > 0) then return false end
   if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
-  if not force and BulwarkCheckDB.newsSeen == N.version then return false end
+  if not force and (BulwarkCheckDB.newsNever or BulwarkCheckDB.newsSeen == N.version) then return false end
   local K = NS.kit
   local f = X.newsFrame
   if not f then
@@ -821,17 +830,30 @@ function X.showNews(force)
     local gd = K and K.button(f, "Feature guide", 120, 26) or CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     if not K then gd:SetSize(120, 26); gd:SetText("Feature guide") end
     gd:SetPoint("RIGHT", ok, "LEFT", -8, 0)
-    gd:SetScript("OnClick", function() f.thenGuide = nil; f:Hide(); if NS.guide then NS.guide.show(true) end end)
+    gd:SetScript("OnClick", function() f:Hide(); if NS.guide then NS.guide.show(true) end end)
     f.guideBtn = gd
+    -- (3.6.0) Don't show again: What's new stops opening by itself after updates (account-wide)
+    local cb = CreateFrame("Button", nil, f)
+    cb:SetSize(200, 22); cb:SetPoint("BOTTOMLEFT", 18, 16)
+    cb.box = CreateFrame("Frame", nil, cb); cb.box:SetSize(16, 16); cb.box:SetPoint("LEFT")
+    local c2 = C.card2 or C.card or C.bg
+    local cbg = cb.box:CreateTexture(nil, "BACKGROUND"); cbg:SetAllPoints(); cbg:SetColorTexture(c2[1], c2[2], c2[3], 1)
+    if K then K.border(cb.box, C.line, 0.6) end
+    cb.fill = cb.box:CreateTexture(nil, "ARTWORK"); cb.fill:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
+    cb.fill:SetPoint("TOPLEFT", 3, -3); cb.fill:SetPoint("BOTTOMRIGHT", -3, 3)
+    cb.t = cb:CreateFontString(nil, "OVERLAY"); cb.t:SetFont((K and K.FONT) or STANDARD_TEXT_FONT, 12, ""); cb.t:SetPoint("LEFT", 24, 0)
+    cb.t:SetTextColor(C.text[1], C.text[2], C.text[3]); cb.t:SetText("Don't show again")
+    cb.Update = function() cb.fill:SetShown(X.newsNever()) end
+    cb:SetScript("OnClick", function() X.setNewsNever(not X.newsNever()) end)
+    f.never = cb
     f:SetScript("OnHide", function()
       if type(BulwarkCheckDB) == "table" and Bulwark_Data.news then BulwarkCheckDB.newsSeen = Bulwark_Data.news.version end
-      -- after an update the guide follows What's new (unless you ticked Don't show this after updates)
-      if f.thenGuide then f.thenGuide = nil; if NS.guide then NS.guide.show(false) end end
     end)
     X.newsFrame = f
   end
   f.title:SetText("What's new in Leon's Academy " .. N.version)
-  f.sub:SetText("Shown once after an update. /lab news shows it again.")
+  f.sub:SetText("Opens after an update, after the feature guide. /lab news shows it again.")
+  f.never.Update()
   local parts = {}
   for _, it in ipairs(N.items) do table.insert(parts, "|cfff48cba•|r  " .. it) end
   f.text:SetText(table.concat(parts, "\n\n"))
@@ -844,7 +866,7 @@ end
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
-  -- What's new, then the feature guide (Guide.lua), once after an update
+  -- (3.6.0) the feature guide (Guide.lua) first, then What's new, once after an update
   if C_Timer and C_Timer.After then C_Timer.After(6, function() pcall(NS.guide and NS.guide.afterUpdate or X.showNews, false) end) end
 end)
 

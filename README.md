@@ -431,10 +431,12 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
   and bag addons built on its item buttons), the loot roll window and quest rewards.
 - **Search** beside the title: items, pages, goals, dungeons and bosses. Enter or a click goes there; Shift-click an item to
   link it in chat.
-- **What's new**: after each update a box shows the newest changelog section, once; `/lab news` shows it again.
-- **Feature guide**: every feature, page by page, a line or two each. It shows after an update, once, after What's
-  new. Tick **Don't show this after updates** to stop that (saved for your whole account; Settings turns it back on).
-  `/lab guide`, What's new's **Feature guide** button and Settings' **Open the feature guide** open it any time.
+- **Feature guide**: every feature, page by page, a line or two each. It's the first window after an update, once.
+  Tick its **Don't show again** to stop that (saved for your whole account; Settings turns it back on). `/lab guide`,
+  What's new's **Feature guide** button and Settings' **Open the feature guide** open it any time.
+- **What's new**: the newest changelog section, once after each update, right after the feature guide closes (or on
+  its own if the guide's box is ticked). It has its own **Don't show again**; `/lab news` and the guide's **What's new**
+  button show it again.
 
 ### Settings
 
@@ -678,7 +680,8 @@ On the **Settings** page (and in an addon suite's settings, if you use one that 
 | Theme | Paladin | Settings > Look. Every class colour, plus places: Ahn'Qiraj, Blackrock, Darkmoon Faire, Emerald Dream, Forsaken, Light's Hope, Naxxramas, Scarlet Crusade, Undermine, Winterspring, Zul'Gurub. Reload to apply |
 | Picture behind the window | the theme's first | Settings > Look: any loading screen that fits the theme and is in your client |
 | Game art | Medium | Off, Soft (the 3.0.0 look), Medium or Strong |
-| Show the feature guide after updates | on | The feature guide after What's new, once per update (saved for your whole account) |
+| Show the guide after updates | on | The feature guide first after an update, once per update (saved for your whole account). Its own **Don't show again** box is the same switch |
+| Show What's new after updates | on | What's new after the feature guide, once per update (saved for your whole account). Its own **Don't show again** box is the same switch |
 | Drop weights at caps | on | On the Stat weights page; see [Stat weights](#stat-weights) |
 | Custom: best armor only | on | On the Stat weights page |
 

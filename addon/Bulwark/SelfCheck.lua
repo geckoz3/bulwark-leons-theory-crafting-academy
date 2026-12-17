@@ -993,7 +993,13 @@ add("guide", "Feature guide", function()
   if #missing > 0 then return "fail", "no guide entries for " .. table.concat(missing, ", ") end
   local ok, err = pcall(NS.guide.build)
   if not ok then return "fail", "the guide window: " .. tostring(err) end
-  return "pass", string.format("%d areas, %d entries; %s after updates", #NS.GUIDE, n, NS.guide.never() and "hidden" or "shown")
+  -- (3.6.0) the guide opens first after an update, then What's new; each has its own Don't show again
+  local first = "guide first"
+  if NS.extras and NS.extras.newsNever then
+    local gOn, nOn = not NS.guide.never(), not NS.extras.newsNever()
+    first = gOn and (nOn and "guide, then What's new" or "guide only") or (nOn and "What's new only" or "neither")
+  end
+  return "pass", string.format("%d areas, %d entries; after updates: %s", #NS.GUIDE, n, first)
 end)
 
 add("raids", "Raids page", function()
