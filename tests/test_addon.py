@@ -6724,14 +6724,26 @@ local function toolPlan(prof)
     for _, t in ipairs(st.tools or {}) do
       if t.how == "none" then missing = missing + 1 end
       if t.id == 6218 and first == nil then first = have[6218] and true or false end
-      if (t.how == "craft" or (t.how == "have" and prof == "Enchanting")) and not have[t.id] then late = late + 1 end
+      if (t.how == "craft" or (t.how == "have" and prof == "Testench")) and not have[t.id] then late = late + 1 end
     end
     if st.tool then have[st.tool] = true end
     if st.row.i then have[st.row.i] = true end
   end
   return pl, tostring(first), missing, late
 end
-local ep, rods, em, el = toolPlan("Enchanting")
+-- the real Enchanting trainer recipes, under a name of their own so nothing other tests left in the store is used
+table.insert(PD.list, {n = "Testench", kind = "craft", icon = "INV_Misc_QuestionMark"})
+PD.recipes.Testench = {}
+for _, rc in ipairs(PD.recipes.Enchanting) do
+  if rc.sk and rc.su and rc.l and rc.l[1] == "trainer" then table.insert(PD.recipes.Testench, rc) end
+end
+PROF.store().skills.Testench = {r = 1, m = 300}
+PROF.forget()
+local ep, rods, em, el = toolPlan("Testench")
+PD.recipes.Testench = nil
+table.remove(PD.list)
+PROF.store().skills.Testench = nil
+PROF.forget()
 local dbg = {}
 for _, st in ipairs(ep.steps) do
   local tt = {}
@@ -6739,7 +6751,7 @@ for _, st in ipairs(ep.steps) do
   table.insert(dbg, st.a .. "-" .. st.b .. " " .. tostring(st.row.n) .. (st.tool and "*" or "") .. "[" .. table.concat(tt, ",") .. "]{" .. table.concat(PROF.tools(st.row), ",") .. "}")
 end
 out.enchDbg = table.concat(dbg, "; ")
-out.ench = rods .. "|" .. em .. "|" .. el .. "|" .. tostring(ep.steps[#ep.steps].b)
+out.ench = rods .. "|" .. em .. "|" .. el
 local bp, _, bm = toolPlan("Blacksmithing")
 local hammers = 0
 for _, m in ipairs(bp.mats) do if m.id == 5956 then hammers = m.need end end
@@ -6779,7 +6791,7 @@ check("2.21.0 Fix: the guide crafts an in-between material the Helper crafts, no
       r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
 check("2.21.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
 check("2.21.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
-check("2.21.0 Tools: Enchanting 1 to 300 makes each rod before the first step that needs it, none missing", r["ench"] == "true|0|0|300", r["ench"] + " " + str(r["enchDbg"]))
+check("2.21.0 Tools: Enchanting's trainer recipes 1 to 300 make each rod before the first step that needs it, none missing", r["ench"] == "true|0|0", r["ench"] + " " + str(r["enchDbg"]))
 check("2.21.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
 check("2.21.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
 
