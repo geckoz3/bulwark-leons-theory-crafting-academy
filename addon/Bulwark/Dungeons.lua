@@ -1246,7 +1246,7 @@ end
 -- clock starts at the group's first kill (2.21.0; it was the first fight). Bosses come from the game's encounter events,
 -- and from targets seen dead that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that
 -- data's, narrowed to a wing at the first kill (Dire Maul, Stratholme). Gold (coin and your shares, quest rewards and your
--- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.8.1), mob XP and deaths are counted.
+-- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.8.2), mob XP and deaths are counted.
 -- Saved per character (DB.druns: cur, hist); instances entered in the last hour, account-wide (BulwarkCheckDB.inst).
 -- The small tracker window shows the run in the instance; Tools, Dungeon runs (/lab runs) has the history.
 local R = {}
@@ -1543,7 +1543,7 @@ function R.moneyMsg(msg)
   return nil
 end
 -- (2.12.0) the run's gold for the tracker: the money you got plus what the items you looted sell for
--- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.8.1: not your
+-- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.8.2: not your
 -- party's items), valued the same way as the pop-out gold tracker. A run saved before 2.21.0 has no counter and keeps the old sum.
 function R.runGold(run)
   if run.g then return NS.ledger.totals(run.g).total end
@@ -1606,7 +1606,7 @@ function R.lootMsg(msg)
     R.started(run)
     return
   end
-  -- (3.8.1) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
+  -- (3.8.2) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
   -- in its own line ("Your share of the loot is ...") and counts once, as cash.
 end
 -- (2.12.0) XP from kills: "Rattlegore dies, you gain 1,234 experience." (a level 60 gets none, so it reads 0)
@@ -1622,7 +1622,7 @@ function R.killXP(msg)
   return num
 end
 -- what the loot is worth (items the game hasn't loaded yet count when it has): (2.21.0) yours from the run's gold
--- counter (3.8.1: your party's items left out); a run saved before 2.21.0, yours at a vendor
+-- counter (3.8.2: your party's items left out); a run saved before 2.21.0, yours at a vendor
 function R.lootValue(run)
   if run.g then return NS.ledger.totals(run.g).items end
   local v = 0
@@ -1641,7 +1641,7 @@ end
 --    of what the group looted counts. bal: the balance going up from loot or an unknown source, used only when the
 --    client shows no money lines (coinSeen stays nil). quest: quest rewards.
 --  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...");
---    p is kept for the record but isn't counted in any sum (3.8.1: their items aren't yours).
+--    p is kept for the record but isn't counted in any sum (3.8.2: their items aren't yours).
 --    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
 --  * an item's worth (3.1.0): your last auction scan's price when it has one, for anything above Poor that isn't
 --    soulbound; the vendor price for soulbound items, Poor items and items with no scan. cfg.gtValue "vendor" values
@@ -1790,7 +1790,7 @@ function LG.moved(c, d, src)
   elseif src == "loot" or src == "other" then c.bal = (c.bal or 0) + d end
 end
 -- the counter's sums: coin (the lines, or the balance without them), quest, your items (items, n, by quality q, list
--- best first), the vendor and auction values of your items, and the total. (3.8.1) party and pn stay 0: other players'
+-- best first), the vendor and auction values of your items, and the total. (3.8.2) party and pn stay 0: other players'
 -- items aren't yours; your share of their coin is already in coin
 function LG.totals(c, mode)
   if mode == nil then mode = LG.mode() end
@@ -1808,7 +1808,7 @@ function LG.totals(c, mode)
       t.vendor = t.vendor + (e.v or 0) * n
       if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
       t.items = t.items + each * n
-      -- (3.8.1) your items split by how each was priced; the two add up to t.items
+      -- (3.8.2) your items split by how each was priced; the two add up to t.items
       if how == "ah" then t.mineAH, t.mineAHn = t.mineAH + each * n, t.mineAHn + n
       else t.mineV, t.mineVn = t.mineV + each * n, t.mineVn + n end
       local x = t.q[e.q or 1] or {n = 0, v = 0}
@@ -1816,7 +1816,7 @@ function LG.totals(c, mode)
       x.n, x.v = x.n + n, x.v + each * n
       table.insert(t.list, {e = e, v = each * n, how = how})
     end
-    -- (3.8.1) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
+    -- (3.8.2) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
   end
   local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
   table.sort(t.list, best)
@@ -2556,7 +2556,7 @@ function R.linkBest(boss)
   return false
 end
 -- (2.12.0) hover the Gold cell: where the gold came from. (2.21.0) the shared counter's lines, the same as the gold
--- tracker's: coin and shares, quest rewards and your loot (3.8.1: not your party's), at a vendor or your last auction scan
+-- tracker's: coin and shares, quest rewards and your loot (3.8.2: not your party's), at a vendor or your last auction scan
 function R.goldTip(owner)
   local run = R.cur()
   if not run then return end

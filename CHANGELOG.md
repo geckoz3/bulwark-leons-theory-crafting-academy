@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.8.1 (2026-12-17)
+## 3.8.2 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
 
@@ -20,9 +20,26 @@ Checked against another gold counter on the same session: cash matched to the co
 - **Best loot leaves out items worth 0c,** such as quest items with no sell price.
 - **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
   font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
-- **History totals saved before 3.8.1** are shown without the party's items they counted (`GK.histTotal`).
+- **History totals saved before 3.8.2** are shown without the party's items they counted (`GK.histTotal`).
 - `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
   auction and vendor parts.
+
+## 3.8.1 (2026-12-17)
+- **Fixed:** your own weight sets didn't show in the **Goal** dropdown on Stat weights. A set made with **New weights**,
+  **Copy** or **Import** was picked and shown on the button, marked (yours), but the open list only had the built-in
+  goals, so once you picked another goal you couldn't get back to your set from there. Your sets now show the moment you
+  make them, under your spec (or under the class of the goal they rank like), and a deleted set leaves the list.
+  - Cause: the page made its list of goals once, when the window was built at login, and never again. Sets made later
+    were added to the weights engine's list (`W.EDITABLE`), but not to the page's copy (`LIST` in
+    `NS.makeWeightsPage`, Sheet.lua). The dropdown now builds its list from `W.EDITABLE` each time it opens.
+  - The header's search box had the same problem: it built its index of goals the first time you searched
+    (`X.searchIndex`, Extras.lua), so a set made after that wasn't found, and a deleted or renamed one stayed. Goals
+    are now read fresh on each search; pages, dungeons and items are still built once.
+  - Every other place you pick a goal already read the live list and needed no change: the Weights row on Character
+    (and its +more menu), the BiS list, Gear Hunter, Sim and the Talents page's spec tooltips.
+- **Start from EHP** is gone from Stat weights. It copied EHP's weights (Prot's, on EHP) into one of your sets, which
+  was too narrow to be worth a button: **Copy** makes a set from any goal, EHP included. **Start over** keeps
+  **Restore all to defaults**, which now sits right after Import.
 
 ## 3.8.0 (2026-12-17)
 - **Comment** and **Report issue:** two new buttons at the top right of the window, under the close button. The game

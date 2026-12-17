@@ -99,7 +99,7 @@ NS.GUIDE = {
     {"Share", "Export a weight string, or Import one: on a built-in goal it becomes a new set of yours."},
     {"Relics", "Librams, idols and totems rank by their effect: simmed by WoWSims Forever, healers' from the text."},
     {"Your copies", "Copy any goal to make your own, listed right after it and marked (yours). Rename or delete them."},
-    {"Goal list", "Your spec's goals first, then every class under a heading you click. Your pick is marked."},
+    {"Goal list", "Your spec's goals first, then every class under a heading you click. Your own sets show the moment you make them, marked (yours). Your pick is marked."},
     {"Restore all to defaults", "Puts your sets back where they started and both switches on. It asks twice; your sets stay."},
     {"Forever gear", "The community's hand-built level 60 weights, for every spec. Pick it on the Weights row."},
   }},
