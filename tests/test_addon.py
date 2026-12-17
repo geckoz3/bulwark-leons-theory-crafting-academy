@@ -3884,6 +3884,69 @@ check("2.9.77 gold: the session counts earned and spent", r[3] == 12650 and r[4]
 check("2.9.77 gold page: your other characters listed; Forget needs two clicks", r[5] >= 1 and r[6] and r[7], str(r))
 check("2.9.77 gold: coins in gold, silver and copper; your own gold kept", "12|cffffd35ag|r 34|cffc7c7cfs|r 56|cffeda55fc|r" == r[8] and r[9] == 1008650, str(r))
 
+# 2.25.0 Gold, All time: starts from the daily log as it was (nothing earlier), keeps what the 60-day log drops, and
+# counts mail from the Auction House (a sale, an outbid refund) as Auction house when the money arrives, a friend's as Mail
+r = L.execute("""local NS = ...
+local GT = NS.extras.gold
+local keep = {GetMoney, GetTime, GetInboxHeaderInfo, GetInboxInvoiceInfo, date}
+date = os.date                                                  -- the mock's date is one fixed day; days apart need a clock
+local m, t = 2000000, 5000
+GetMoney = function() return m end
+GetTime = function() return t end
+local MAIL = {{"Auction House", 50000, "seller"}, {"Bob", 3000}, {"Auction House", 7000}, {"Cod Guy", 0, nil, 900}}
+GetInboxHeaderInfo = function(i) local e = MAIL[i]; return nil, nil, e[1], "subject", e[2], e[4] or 0 end
+GetInboxInvoiceInfo = function(i) return MAIL[i][3] end
+local me = GT.me()
+local old, mid = GT.day(os.time() - 90 * 86400), GT.day(os.time() - 5 * 86400)
+BulwarkCheckDB = BulwarkCheckDB or {}
+BulwarkCheckDB.gold = {chars = {}, days = {[me] = {
+  [old] = {i = 40000, o = 10000, s = {loot = {40000, 0}, vendor = {0, 10000}}},
+  [mid] = {i = 1000, o = 0, s = {quest = {1000, 0}}}}}}
+GT.sess = {i = 0, o = 0}; GT.t0 = 0; GT.open = {}; GT.shut = {}; GT.mailq = {}
+local ev = GT.frame.scripts.OnEvent
+ev(GT.frame, "PLAYER_ENTERING_WORLD")
+local seeded = GT.period("all", me)
+local s1 = {seeded.i, seeded.o, seeded.from == old}
+-- the mailbox: an auction sale, a friend's gold and an outbid refund arrive together; a COD mail adds nothing
+ev(GT.frame, "MAIL_SHOW")
+GT.mailTook(1); GT.mailTook(1); GT.mailTook(2); GT.mailTook(3); GT.mailTook(4)
+m = m + 60000; ev(GT.frame, "PLAYER_MONEY")
+ev(GT.frame, "MAIL_CLOSED")
+t = t + 20; m = m + 500; ev(GT.frame, "PLAYER_MONEY")         -- later coin, nothing open: other
+local all, d30 = GT.period("all", me), GT.period(30, me)
+local oldGone = BulwarkCheckDB.gold.days[me][old] == nil
+-- a second load doesn't count the log again
+BulwarkCheckDB.gold.allv = 1
+local again = GT.period("all", me).i
+-- the page: the All time row and its sources
+NS.ui.open("gold")
+local P = NS.ui.page("gold")
+local row, other, hdr
+for _, f in ipairs(__frames) do
+  local fn = rawget(f, "n")
+  if type(fn) == "table" and fn.text == "All time" then row = f end
+  if type(fn) == "table" and fn.text == "Other" then other = f end
+end
+row.scripts.OnClick(row)
+hdr = P.goldHdr and P.goldHdr.text
+row.scripts.OnEnter(row)
+local tip = table.concat(GameTooltip.lines or {}, " ")
+local _, _, _, _, oy = other:GetPoint(1)
+local _, _, _, _, ry = row:GetPoint(1)
+GetMoney, GetTime, GetInboxHeaderInfo, GetInboxInvoiceInfo, date = keep[1], keep[2], keep[3], keep[4], keep[5]
+NS.DB().cfg.goldPer = nil
+return s1[1], s1[2], s1[3], all.s.ah and all.s.ah[1] or 0, all.s.mail and all.s.mail[1] or 0, all.s.other and all.s.other[1] or 0,
+  all.i, all.o, d30.i, oldGone, again, row.v.text, hdr, tip, oy, ry, #GT.mailq""", ns)
+check("2.25.0 all time: starts from the whole daily log, its oldest day first", r[0] == 41000 and r[1] == 10000 and r[2], str(r))
+check("2.25.0 all time: auction sale and outbid refund from the mail count as Auction house, a friend's as Mail, COD nothing",
+      r[3] == 57000 and r[4] == 3000 and r[5] == 500 and r[16] == 0, str(r))
+check("2.25.0 all time keeps what the 60-day log drops", r[6] == 101500 and r[7] == 10000 and r[8] == 61500 and r[9], str(r))
+check("2.25.0 all time: the log is counted once", r[10] == 101500, str(r))
+check("2.25.0 gold page: All time row with its sum, its sources and the day it starts",
+      "in" in str(r[11]) and r[12] is not None and "ALL TIME" in r[12] and "SINCE" in r[12] and "since" in r[13]
+      and "mail" in r[13], str(r))
+check("2.25.0 gold page: the sources list sits below the All time row (no overlap)", r[15] - 22 > -166 and r[14] < r[15] - 22, str(r))
+
 # 2.9.82 no addon file asks for the combat log: Forever keeps it to Blizzard's UI ("blocked from an action")
 import glob as _glob
 _cl = [os.path.basename(f) for f in _glob.glob(os.path.join(ADDON, "*.lua")) if "COMBAT_LOG_EVENT" in open(f).read()]

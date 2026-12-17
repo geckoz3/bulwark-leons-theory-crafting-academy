@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.25.0 (2026-12-17)
+- **All time** is a new row in the Gold page's **Earned and spent** table: every coin you gained and lost, for this
+  character or all of them. Click it for where the money came from and went, all time.
+  - It starts from the oldest day in your gold log and keeps adding up from there. Nothing from before the log is
+    guessed. The day it starts shows in the sources header and when you hover the row.
+  - The other rows keep only the last 60 days, as before; All time keeps everything.
+- **Auction house** in the sources now counts your sales when their money arrives in the mail and you take it, at the
+  amount you actually get. Your bid coming back after being outbid counts there too. Before, that money counted as
+  **Mail**. Listing prices are never counted.
+- Earned and spent, All time included, counts only coin that actually entered or left your bags, never what your loot
+  might sell for.
+- `/lab selftest`'s Gold line also checks All time.
 ## 2.24.0 (2026-12-17)
 - **Skill-Up Helper** plans only recipes you can learn and craft. Before, a route could send you to a recipe you
   couldn't get. Four kinds now stay out of the route:
