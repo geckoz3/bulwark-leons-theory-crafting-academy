@@ -2663,6 +2663,79 @@ top, best, shown, offTop, stars, errs = res.split("|", 5)
 check("2.9.97 Gear Hunter page: top 10, best run, rows by dungeon; Hunt, + more and Goal picks all draw (%s rows)" % shown,
       top == "10" and best != "" and int(shown) > 10 and int(offTop) < 10 and errs == "", res)
 
+# 3.7.1 regression: Gear Hunter with Goal picks off and another spec's gear that is also your goal's BiS (as Sim's Best
+# leaves a gear set). Before, the goal's BiS won the item's reason even with Goal picks off, so the dungeon items were
+# dropped as goal picks while quests, crafting and vendors kept them as "BiS": only BiS rows, no dungeon, and
+# "Nothing left to hunt" over them. Now they stay Other spec in every group, the dungeons come back, and the card says
+# Goal picks is off. Goal picks is also turned on again once (DB.cfg.huntPicks2), and Goal picks on still ranks them.
+L, ns = boot()
+r = L.execute("""local NS = ...
+local W, DB, H = NS.W, NS.DB(), NS.hunt
+for k in pairs(DB.plan) do DB.plan[k] = nil end
+local set = {}
+for sk, e in pairs(W.bis(W.current())) do if type(e) == "table" then set[sk] = e.key end end
+DB.specGear = {prot = set}
+local out = {}
+out.migrated = DB.cfg.huntPicks2 == true and DB.cfg.huntPicks == nil
+local function tally(list)
+  local inst, outside, bisOff = 0, 0, 0
+  for _, g in ipairs(list) do
+    for _, e in ipairs(g.items) do
+      if g.inst then inst = inst + 1 else outside = outside + 1 end
+      if e.why ~= "Plan" and e.why ~= "Hunted" and e.why ~= "Other spec" then bisOff = bisOff + 1 end
+    end
+  end
+  return inst, outside, bisOff
+end
+out.offInst, out.offOutside, out.offGoal = tally(H.groups(false))
+local onInst, _, onGoal = tally(H.groups(true))
+out.onInst, out.onGoal = onInst, onGoal
+local ranked = 0
+for _, g in ipairs(H.groups(true)) do for _, e in ipairs(g.items) do if e.why:sub(1, 1) == "#" then ranked = ranked + 1 end end end
+out.ranked = ranked
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+DB.cfg.huntPicks = false; P:Refresh()
+out.offTitle, out.offInfo, out.offLabel, out.offBest = P.heroTitle or "", P.heroInfo or "", P.picksLabel or "", type(rawget(P, "best")) == "table" and P.best.n or ""
+DB.cfg.huntPicks = nil; P:Refresh()
+out.onTitle, out.onLabel = P.heroTitle or "", P.picksLabel or ""
+-- the Dungeons list's Gear column follows Gear Hunter
+NS.ui.open("dungeons")
+local D = NS.ui.page("dungeons")
+if D.back then D.back() end
+local gear = 0
+for _, row in ipairs(D.rows or {}) do
+  local t = rawget(row, "g") and rawget(row.g, "text")
+  if type(t) == "string" and t ~= "" then gear = gear + 1 end
+end
+out.gearCol = gear
+return out
+""", ns)
+check("3.7.1 Goal picks is on again once after the update (it was off without showing it)", r["migrated"], str(r["migrated"]))
+check("3.7.1 Gear Hunter, Goal picks off: other specs' gear that is also BiS stays Other spec, dungeons included",
+      r["offGoal"] == 0 and r["offInst"] > 0 and r["offOutside"] > 0, "inst %s outside %s goal %s" % (r["offInst"], r["offOutside"], r["offGoal"]))
+check("3.7.1 Gear Hunter, Goal picks off: a dungeon is the best run, and the button and card say it's off",
+      r["offBest"] != "" and r["offLabel"] == "Goal picks: off" and r["offTitle"] == r["offBest"], "%s | %s | %s" % (r["offBest"], r["offLabel"], r["offTitle"]))
+check("3.7.1 Gear Hunter, Goal picks on: the goal's BiS and ranks #1 to #15 from dungeons again",
+      r["onInst"] > 0 and r["onGoal"] > 0 and r["ranked"] > 0 and r["onLabel"] == "Goal picks: on", str((r["onInst"], r["onGoal"], r["ranked"], r["onLabel"])))
+check("3.7.1 Dungeons list: the Gear column counts what Gear Hunter hunts", r["gearCol"] > 0, str(r["gearCol"]))
+r = L.execute("""local NS = ...
+local DB = NS.DB()
+-- only gear outside dungeons left (every dungeon drop owned): the card says so instead of "Nothing left to hunt"
+for _, d in ipairs(NS.D.dungeons) do for _, b in ipairs(d.b) do for _, e in ipairs(b.i) do
+  for _, k in ipairs(NS.dungeonKeys(e[1])) do DB.owned[k] = true end
+end end end
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+DB.cfg.huntPicks = false; P:Refresh()
+local offT, offI = P.heroTitle or "", P.heroInfo or ""
+DB.cfg.huntPicks = nil; P:Refresh()
+return offT, offI, P.heroTitle or "", P.heroInfo or ""
+""", ns)
+check("3.7.1 Gear Hunter: no dungeon left but items elsewhere reads No dungeon to run, with the count and why",
+      r[0] == "No dungeon to run" and "Goal picks is off" in r[1] and "outside dungeons" in r[1]
+      and r[2] == "No dungeon to run" and "outside dungeons" in r[3], str(r))
+
 # 2.14.0 Theme art: every theme (15 and the five 3.0 ideas) with the game's loading screens behind a Soft Slate header
 L, ns = boot()
 r = L.execute("""local NS = ...

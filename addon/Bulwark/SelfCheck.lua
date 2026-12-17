@@ -1438,6 +1438,26 @@ add("ctrlc", "Ctrl+C opens Leon's Academy", function()
   return "pass", "bound"
 end)
 
+-- (3.7.1) Gear Hunter lists your goal's BiS and ranks from dungeons (Goal picks off, with another spec's gear that is
+-- also BiS, left only BiS rows outside dungeons)
+add("hunter", "Gear Hunter hunts dungeons and your goal's picks", function()
+  need(NS.hunt and NS.hunt.groups, "no Gear Hunter in this build")
+  local picks = NS.DB().cfg.huntPicks ~= false
+  local list = NS.hunt.groups(picks)
+  local inst, outside, ranked, offGoal = 0, 0, 0, 0
+  for _, g in ipairs(list) do
+    for _, e in ipairs(g.items) do
+      if g.inst then inst = inst + 1 else outside = outside + 1 end
+      if (e.why or ""):sub(1, 1) == "#" then ranked = ranked + 1 end
+      if not picks and e.why ~= "Plan" and e.why ~= "Hunted" and e.why ~= "Other spec" then offGoal = offGoal + 1 end
+    end
+  end
+  if offGoal > 0 then return "fail", offGoal .. " goal picks listed with Goal picks off" end
+  local txt = string.format("%d from dungeons (%d ranked by your goal), %d elsewhere", inst, ranked, outside)
+  if not picks then return "warn", "Goal picks is off: " .. txt end
+  return "pass", txt
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end
