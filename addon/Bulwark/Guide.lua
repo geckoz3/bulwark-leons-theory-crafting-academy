@@ -205,7 +205,7 @@ NS.GUIDE = {
     {"Rings and trinkets", "Compared against both of yours, in two columns."},
     {"Upgrade marks", "A gold star on planned items and a green arrow on upgrades: bags, loot rolls, quest rewards."},
     {"Learned from the game", "Hotfixed items score as the game has them; items missing from the data are added."},
-    {"Ctrl+C", "Opens or closes Leon's Academy on Character, unless Ctrl+C is bound to something else."},
+    {"Ctrl+C", "Opens or closes Leon's Academy on the page you last had open, unless Ctrl+C is bound to something else."},
     {"Character screen", "Leon's Academy stats in your character screen, and a button under it that opens the window."},
     {"Defense panel", "Your Defense and boss crit chance on screen. /lab mini."},
     {"Self-check", "/lab selftest checks the addon in game and saves the results."},
