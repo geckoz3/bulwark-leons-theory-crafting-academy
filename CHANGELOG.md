@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.19.0 (2026-12-17)
+- **Skill-Up Helper** uses what you already have when it picks the route. With **Count my bags and bank** on, your
+  materials count as free while the route is chosen, so it leans toward recipes you have the reagents for. Before,
+  the route was picked at full prices and your materials only came off the total afterwards.
+  - Each step says what's left to buy for it, with "you have the rest" when your bags and bank cover part of it.
+  - What a step makes is there for later steps (bolts made early count for recipes that need them), and the
+    **Resale value** leaves those out.
+- **Buy or craft**: bolts, bars, cured hides and other in-between materials that one of your professions makes show
+  both prices on their **Materials** row, crafting from their own reagents against buying them ready-made, and what
+  the cheaper one saves. The route uses the cheaper one by itself.
+  - **Craft it** or **Buy it** on the row switches; picking the cheaper one again goes back to automatic.
+  - A crafted material lists its own reagents (like Linen Cloth "for Bolt of Linen Cloth") and counts what you have
+    of them too.
+  - A material only a profession you don't have makes (bars without Mining) shows what crafting would cost as a note.
+  - The **Materials** header counts how many you can buy or craft and what crafting saves; so does the **Total** tile.
+- `/lab selftest` has a buy-or-craft line: for each crafting profession, how many of your materials the route uses
+  and which in-between materials it crafts or buys.
+
 ## 2.18.0 (2026-12-14)
 - **Extra crafts for misses** is a new choice on the Skill-Up Helper, on by default. Yellow and green recipes don't
   always give a point, and a run of misses used to leave you short: each step now plans enough crafts, and the

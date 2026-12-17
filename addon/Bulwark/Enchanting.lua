@@ -1127,6 +1127,8 @@ do
         r.l3 = K.text(r, 10, C.mute); r.l3:SetPoint("TOPLEFT", 64, -31); r.l3:SetPoint("RIGHT", -8, 0)
         r.st = K.text(r, 12, C.text); r.st:SetPoint("TOPRIGHT", -8, -5); r.st:SetJustifyH("RIGHT")
         r.st2 = K.text(r, 10, C.mute); r.st2:SetPoint("TOPRIGHT", -8, -19); r.st2:SetJustifyH("RIGHT")
+        -- (2.19.0) the Skill-Up Helper's buy-or-craft switch on a Materials row
+        r.sw = K.button(r, "Craft it", 62, 18); r.sw:SetPoint("BOTTOMRIGHT", -8, 5); r.sw:Hide()
         r:SetScript("OnEnter", function(self) if self.tip then self.tip(self) end end)
         r:SetScript("OnLeave", K.hideTip)
         rows[i] = r
@@ -1135,6 +1137,8 @@ do
       r.tip, r.rec = false, false
       r:SetScript("OnClick", nil)
       r.star:Hide(); r.icon:Show(); r.l3:SetText(""); r.st2:SetText(""); r.st:SetText("")
+      r.sw:Hide()
+      r.l3:SetPoint("RIGHT", -8, 0)
       r.bg:SetAlpha(1); r:SetHeight(46)
       return r
     end
@@ -1508,6 +1512,7 @@ do
     if s.ahpat == nil then s.ahpat = true end -- (2.9.91) patterns you can buy on the auction house
     if s.buffer == nil then s.buffer = true end -- (2.18.0) plan extra crafts for a run of misses
     s.targets = s.targets or {}
+    s.make = s.make or {} -- (2.19.0) buy or craft, per in-between material (nil = whichever is cheaper)
     return s
   end
 
@@ -1586,9 +1591,104 @@ do
 
   -- what a reagent costs (the cheaper of a vendor and your last auction house scan, then its vendor sell price): PROF.price
   SU.price = PROF.price
-  function SU.craftCost(row)
+
+  -- (2.19.0) buy or craft. A route works in a context: what you picked, the recipes that make each reagent, each
+  -- reagent's price for this route and what you have. An in-between material (bolts, bars, cured hides, blasting
+  -- powder) that one of your professions makes costs the cheaper of buying it and crafting it from its own reagents,
+  -- unless you picked one (cfg.make). Crafting goes at most three materials deep.
+  SU.DEPTH = 3
+  function SU.ctx(prof)
+    return {prof = prof, c = SU.cfg(), units = {}, stock = {}}
+  end
+  -- the recipes that make an item, in any profession: {prof, row, can}. can = you could craft it: the profession you
+  -- are levelling or one you have, a recipe you know or a trainer's (in another profession, one your skill reaches),
+  -- and not a cooldown craft
+  function SU.makers(ctx, id)
+    if not ctx.makers then
+      local idx = {}
+      for _, p in ipairs(PROF.list()) do
+        local s = PROF.skill(p.n)
+        local mine = (p.n == ctx.prof) or s ~= nil
+        for _, rw in ipairs(PROF.recipes(p.n)) do
+          local r = rw.r
+          if rw.i and not (r and r.cd) and #PROF.reagents(rw) > 0 then
+            local can = false
+            if mine then
+              if rw.k then can = true
+              elseif r and r.l and r.l[1] == "trainer" then can = (p.n == ctx.prof) or ((s and s.r or 0) >= (r.sk or 0)) end
+            end
+            idx[rw.i] = idx[rw.i] or {}
+            table.insert(idx[rw.i], {prof = p.n, row = rw, can = can})
+          end
+        end
+      end
+      ctx.makers = idx
+    end
+    return ctx.makers[id] or {}
+  end
+  -- one of a reagent for this route: {buy, how (as PROF.price), craft (each, when you can craft it), maker, other
+  -- (a maker in a profession you don't have) and otherEach, cheaper (crafting is), mode ("buy" or "craft"), each}
+  function SU.unit(ctx, id, seen, depth)
+    local top = not seen
+    if top and ctx.units[id] then return ctx.units[id] end
+    seen, depth = seen or {}, depth or 0
+    local buy, how = SU.price(id)
+    local u = {id = id, buy = buy, how = how, mode = "buy", each = buy}
+    if not seen[id] and depth < SU.DEPTH then
+      seen[id] = true
+      for _, m in ipairs(SU.makers(ctx, id)) do
+        local rg, mk = PROF.reagents(m.row), math.max(0.01, PROF.made(m.row))
+        local c, ok = 0, true
+        for j = 1, #rg, 2 do
+          local ru = SU.unit(ctx, rg[j], seen, depth + 1)
+          if ru.each <= 0 then ok = false end
+          c = c + ru.each * (rg[j + 1] or 1)
+        end
+        local each = c / mk
+        if ok and m.can then
+          if not u.craft or each < u.craft then u.craft, u.maker = each, m end
+        elseif ok and (not u.otherEach or each < u.otherEach) then u.other, u.otherEach = m, each end
+      end
+      seen[id] = nil
+    end
+    if u.maker then
+      u.cheaper = (u.buy <= 0) or (u.craft < u.buy)
+      local pick = ctx.c.make and ctx.c.make[id]
+      if how == "none" or pick == "craft" or (pick == nil and u.cheaper) then u.mode, u.each = "craft", u.craft end
+    end
+    if top then ctx.units[id] = u end
+    return u
+  end
+  -- switch an in-between material to buying or crafting; picking the cheaper one goes back to automatic
+  function SU.setMake(id, want, cheaper)
+    local m = SU.cfg().make
+    if (want == "craft") == (cheaper and true or false) then m[id] = nil else m[id] = want end
+  end
+  -- what getting n of a reagent costs, taking what's in `left` first (and writing back what's used). A crafted
+  -- material takes its own reagents the same way.
+  function SU.spend(ctx, left, id, n, depth)
+    depth = depth or 0
+    local have = left[id]
+    if have and have > 0 then
+      local use = math.min(have, n)
+      left[id] = have - use
+      n = n - use
+    end
+    if n <= 1e-9 then return 0 end
+    local u = SU.unit(ctx, id)
+    if u.mode == "craft" and depth < SU.DEPTH then
+      local rg, mk = PROF.reagents(u.maker.row), math.max(0.01, PROF.made(u.maker.row))
+      local c = 0
+      for j = 1, #rg, 2 do c = c + SU.spend(ctx, left, rg[j], n * (rg[j + 1] or 1) / mk, depth + 1) end
+      return c
+    end
+    return u.each * n
+  end
+  -- one craft's reagents at this route's prices (buying or crafting each, whichever counts)
+  function SU.craftCost(row, ctx)
+    ctx = ctx or SU.ctx()
     local rg, c = PROF.reagents(row), 0
-    for j = 1, #rg, 2 do c = c + SU.price(rg[j]) * (rg[j + 1] or 1) end
+    for j = 1, #rg, 2 do c = c + SU.unit(ctx, rg[j]).each * (rg[j + 1] or 1) end
     return c
   end
   -- what a pattern costs and where you'd buy it: a vendor's price, or (2.9.91) the auction house's for a pattern
@@ -1627,35 +1727,97 @@ do
   end
 
   -- the route from skill `from` to `to`: steps {a, b, row, crafts, each}, and what stopped it (a skill no recipe
-  -- gives a point at), or nil
-  function SU.route(prof, from, to)
-    local c = SU.cfg()
+  -- gives a point at), or nil. (2.19.0) With "Count my bags and bank" on, what you have counts as free while the route
+  -- is picked: each path through the recipes carries what it hasn't used yet, so a recipe that uses your own
+  -- materials costs only what's left to get.
+  function SU.route(prof, from, to, ctx)
+    ctx = ctx or SU.ctx(prof)
+    local c = ctx.c
     local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
     local list = {}
     for _, rw in ipairs(PROF.recipes(prof)) do
       if SU.allowed(rw, c, fac) then
-        table.insert(list, {rw = rw, cost = SU.craftCost(rw) + OVER, pat = patternCost(rw)})
+        local unit = SU.craftCost(rw, ctx)
+        table.insert(list, {rw = rw, unit = unit, cost = unit + OVER, pat = patternCost(rw)})
       end
     end
+    -- what you have of every reagent the route could use (crafted materials' own reagents too)
+    ctx.stock = {}
+    if c.own then
+      local walked = {}
+      local function walk(id, d)
+        if walked[id] then return end
+        walked[id] = true
+        local h = PROF.have(id)
+        if h > 0 then ctx.stock[id] = h end
+        local u = SU.unit(ctx, id)
+        if u.mode == "craft" and d < SU.DEPTH then
+          local rg = PROF.reagents(u.maker.row)
+          for j = 1, #rg, 2 do walk(rg[j], d + 1) end
+        end
+      end
+      for _, x in ipairs(list) do
+        local rg = PROF.reagents(x.rw)
+        for j = 1, #rg, 2 do walk(rg[j], 0) end
+      end
+    end
+    local function touches(id, d)
+      if (ctx.stock[id] or 0) > 0 then return true end
+      local u = SU.unit(ctx, id)
+      if u.mode == "craft" and d < SU.DEPTH then
+        local rg = PROF.reagents(u.maker.row)
+        for j = 1, #rg, 2 do if touches(rg[j], d + 1) then return true end end
+      end
+      return false
+    end
+    if next(ctx.stock) then
+      for _, x in ipairs(list) do
+        local rg = PROF.reagents(x.rw)
+        for j = 1, #rg, 2 do if touches(rg[j], 0) then x.touch = true end end
+      end
+    end
+    -- what one point costs with recipe x at chance p, from the stock `tbl`: the cost, and what it used (a table that
+    -- reads through to tbl), or nil when it used nothing
+    local function pointCost(x, tbl, p)
+      if not (x.touch and next(tbl)) then return x.cost / p, nil end
+      local ov = setmetatable({}, {__index = tbl})
+      local rg, cc = PROF.reagents(x.rw), 0
+      for j = 1, #rg, 2 do cc = cc + SU.spend(ctx, ov, rg[j], (rg[j + 1] or 1) / p, 0) end
+      return cc + OVER / p, ov
+    end
     local best, hist, gap = {}, {}, nil
+    local stk = {} -- the stock left on the best path into each recipe
     local hadPrev = false
     for k = from, to - 1 do
       local bi, bv = nil, 0
       for i, v in pairs(best) do if not bi or v < bv then bi, bv = i, v end end
-      local nb, back = {}, {}
+      local base = bi and stk[bi] or ctx.stock
+      local nb, back, nst = {}, {}, {}
       for i, x in ipairs(list) do
         local p = SU.chance(x.rw, k)
         if p > 0 then
-          local step = x.cost / p
           local stay = best[i]
           local enter = bv + x.pat + (hadPrev and (2 * x.cost + 100) or 0)
-          if stay and stay <= enter then nb[i] = stay + step; back[i] = i
-          else nb[i] = enter + step; back[i] = bi or 0 end
+          local es, eov = pointCost(x, base, p)
+          local ss, sov
+          if stay then ss, sov = pointCost(x, stk[i], p) end
+          if stay and stay + ss <= enter + es then nb[i] = stay + ss; back[i] = i; nst[i] = {stk[i], sov}
+          else nb[i] = enter + es; back[i] = bi or 0; nst[i] = {base, eov} end
         end
       end
       if not next(nb) then gap = k; break end
       table.insert(hist, back)
-      best, hadPrev = nb, true
+      local ns = {}
+      for i, pr in pairs(nst) do
+        local b0, ov = pr[1], pr[2]
+        if ov then
+          local t = {}
+          for id, v in pairs(b0) do t[id] = v end
+          for id, v in pairs(ov) do t[id] = v end
+          ns[i] = t
+        else ns[i] = b0 end
+      end
+      best, stk, hadPrev = nb, ns, true
     end
     local steps = {}
     if #hist == 0 then return steps, gap, list end
@@ -1669,7 +1831,7 @@ do
       local cr = 1 / SU.chance(x.rw, k)
       local last = steps[#steps]
       if last and last.x == x and not SU.CAP[k] then last.b = k + 1; last.exp = last.exp + cr; table.insert(last.ps, 1 / cr)
-      else table.insert(steps, {a = k, b = k + 1, x = x, row = x.rw, exp = cr, ps = {1 / cr}, each = x.cost - OVER}) end
+      else table.insert(steps, {a = k, b = k + 1, x = x, row = x.rw, exp = cr, ps = {1 / cr}, each = x.unit}) end
     end
     -- (2.18.0) crafts = what the step plans (with the buffer when it's on), expected = the average, extra = the buffer
     for _, st in ipairs(steps) do
@@ -1679,19 +1841,58 @@ do
     return steps, gap, list
   end
 
-  -- what the route needs: materials {id, need, have, bags, bank, each, how, buy} and totals: cost (what's left to
-  -- buy), split by where you'd buy it (ah, vendor; sell = no scan, at its vendor sell price), patterns (vendor and
-  -- auction house), trainer recipes to learn, and what the crafts are worth (resale)
+  -- what the route needs: materials {id, need, have, bags, bank, each, how, buy, craft, crafts, used, u, via} and
+  -- totals: cost (what's left to buy), split by where you'd buy it (ah, vendor; sell = no scan, at its vendor sell
+  -- price), patterns (vendor and auction house), trainer recipes to learn, and what the crafts are worth (resale).
+  -- (2.19.0) The route is walked in order: what a step makes is there for later steps, then what you have (with
+  -- "Count my bags and bank" on), then a crafted material is made from its own reagents, and the rest is bought.
   function SU.plan(prof, from, to)
     local c = SU.cfg()
-    local steps, gap = SU.route(prof, from, to)
-    local need, order = {}, {}
+    local ctx = SU.ctx(prof)
+    local steps, gap = SU.route(prof, from, to, ctx)
     local crafts, patterns, learn, seen = 0, 0, 0, {}
     local expected = 0
     local pat = {vendor = 0, ah = 0}
     local trainer, resale, unsold = 0, 0, 0
     local TR = PROF.trainers
     local tcost, tseen = 0, 0 -- (2.9.93) training prices seen at a trainer
+    local acc, order = {}, {}
+    local left, spare, made, madeUsed = {}, {}, {}, {}
+    for id, v in pairs(ctx.stock) do left[id] = v end
+    local by = {vendor = 0, ah = 0, sell = 0, none = 0}
+    local function take(pool, id, n)
+      local h = pool[id]
+      if not (h and h > 0 and n > 0) then return 0 end
+      local use = math.min(h, n)
+      pool[id] = h - use
+      return use
+    end
+    local function get(id, n, depth, via)
+      local a = acc[id]
+      if not a then a = {need = 0, used = 0, buy = 0, craft = 0, crafts = 0, made = 0}; acc[id] = a; table.insert(order, id) end
+      a.need = a.need + n
+      if depth == 0 then a.direct = true elseif not a.via then a.via = via end
+      n = n - take(spare, id, n)
+      local m = take(made, id, n)
+      madeUsed[id] = (madeUsed[id] or 0) + m
+      a.made, n = a.made + m, n - m
+      local o = take(left, id, n)
+      a.used, n = a.used + o, n - o
+      if n <= 1e-9 then return 0 end
+      local u = SU.unit(ctx, id)
+      if u.mode == "craft" and depth < SU.DEPTH then
+        local rg, mk = PROF.reagents(u.maker.row), math.max(0.01, PROF.made(u.maker.row))
+        local cc = math.ceil(n / mk - 1e-9)
+        a.craft, a.crafts = a.craft + n, a.crafts + cc
+        spare[id] = (spare[id] or 0) + cc * mk - n
+        local cost = 0
+        for j = 1, #rg, 2 do cost = cost + get(rg[j], cc * (rg[j + 1] or 1), depth + 1, id) end
+        return cost
+      end
+      a.buy = a.buy + n
+      by[u.how] = by[u.how] + u.buy * n
+      return u.buy * n
+    end
     for _, st in ipairs(steps) do
       crafts = crafts + st.crafts
       expected = expected + st.expected
@@ -1712,25 +1913,36 @@ do
       local v = PROF.value(st.row)
       if v > 0 then resale = resale + v * st.crafts else unsold = unsold + st.crafts end
       local rg = PROF.reagents(st.row)
-      for j = 1, #rg, 2 do
-        local id = rg[j]
-        if not need[id] then need[id] = 0; table.insert(order, id) end
-        need[id] = need[id] + st.crafts * (rg[j + 1] or 1)
-      end
+      local sc = 0
+      for j = 1, #rg, 2 do sc = sc + get(rg[j], st.crafts * (rg[j + 1] or 1), 0) end
+      st.spend = math.max(0, math.floor(sc + 0.5)) -- whole coppers, never below zero
+      if st.row.i then made[st.row.i] = (made[st.row.i] or 0) + st.crafts * PROF.made(st.row) end
     end
-    local mats, cost, priced = {}, 0, {vendor = 0, ah = 0, sell = 0, none = 0}
-    local by = {vendor = 0, ah = 0, sell = 0, none = 0}
+    -- what the route makes and then uses itself isn't there to sell
+    for id, n in pairs(madeUsed) do if n > 0 then resale = resale - PROF.worth(id) * n end end
+    resale = math.max(0, math.floor(resale + 0.5))
+    local mats, priced = {}, {vendor = 0, ah = 0, sell = 0, none = 0}
+    for k, v in pairs(by) do by[k] = math.floor(v + 0.5) end
+    local cost = by.vendor + by.ah + by.sell + by.none
+    local save, choices = 0, 0
     for _, id in ipairs(order) do
+      local a = acc[id]
       local bags, bank = PROF.haveSplit(id)
-      local have = bags + bank
-      local p, how = SU.price(id)
-      local buy = c.own and math.max(0, need[id] - have) or need[id]
-      cost = cost + p * buy
-      by[how] = by[how] + p * buy
-      priced[how] = priced[how] + 1
-      table.insert(mats, {id = id, need = need[id], have = have, bags = bags, bank = bank, each = p, how = how, buy = buy, src = PROF.priceSource(id)})
+      local u = SU.unit(ctx, id)
+      if a.buy > 0 then priced[u.how] = priced[u.how] + 1 end
+      if u.maker and u.how ~= "none" then choices = choices + 1 end
+      if u.maker and u.mode == "craft" and u.buy > 0 then save = save + (u.buy - u.craft) * a.craft end
+      table.insert(mats, {id = id, need = math.ceil(a.need - 1e-9), have = bags + bank, bags = bags, bank = bank, each = u.buy, how = u.how,
+        buy = math.max(0, math.ceil(a.buy - 1e-9)), craft = math.max(0, math.ceil(a.craft - 1e-9)), crafts = a.crafts, used = a.used, made = a.made, u = u,
+        direct = a.direct, via = a.via, src = PROF.priceSource(id)})
     end
-    table.sort(mats, function(a, b) if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end return a.id < b.id end)
+    -- in-between materials you can buy or craft first, then by what's left to spend
+    table.sort(mats, function(a, b)
+      local ca, cb = (a.u.maker and a.how ~= "none") and 1 or 0, (b.u.maker and b.how ~= "none") and 1 or 0
+      if ca ~= cb then return ca > cb end
+      if a.buy * a.each ~= b.buy * b.each then return a.buy * a.each > b.buy * b.each end
+      return a.id < b.id
+    end)
     -- (2.9.93) the ranks to train on the way, at the price a trainer showed you
     local ranks = SU.training(from, to, PROF.skill(prof))
     for _, t in ipairs(ranks) do
@@ -1740,7 +1952,7 @@ do
     return {steps = steps, gap = gap, mats = mats, crafts = crafts, expected = expected, extra = crafts - expected,
       buffer = c.buffer and true or false, cost = cost, patterns = patterns, learn = learn, priced = priced,
       by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns + tcost,
-      training = tcost, trainSeen = tseen, trainAll = trainer + #ranks}
+      training = tcost, trainSeen = tseen, trainAll = trainer + #ranks, save = math.floor(save + 0.5), choices = choices}
   end
 
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
@@ -1961,7 +2173,8 @@ do
     tiles({mon(plan.total), mon(ahAll), mon(plan.by.vendor), mon(plan.patterns), trainTxt, plan.crafts .. " (" .. #plan.steps .. ")", mon(plan.resale)}, {
       {"Everything the route costs that has a price: reagents still to get, patterns to buy, and training at the prices a trainer showed you.",
         plan.trainSeen < plan.trainAll and ((plan.trainAll - plan.trainSeen) .. " training price" .. ((plan.trainAll - plan.trainSeen) == 1 and "" or "s") .. " not seen yet, so not counted: open your trainer's window once.") or "Every training price on the route is counted.",
-        c.own and "What's in your bags and bank counts as free." or "Your own materials are priced as if you bought them."},
+        c.own and "What's in your bags and bank counts as free, and the route leans toward recipes that use it." or "Your own materials are priced as if you bought them.",
+        plan.save > 0 and ("Crafting in-between materials yourself saves " .. NS.money(plan.save) .. " over buying them.") or nil},
       {"Reagents you'd buy from other players, at your last auction house scan: where it's cheaper than a vendor, or no vendor sells them in full stock.",
         plan.by.sell > 0 and ("Of that, " .. NS.money(plan.by.sell) .. " is for reagents with no scan, at what they sell to a vendor for: scan the auction house for real prices.") or "Every reagent here has a scanned price."},
       {"Reagents you'd buy from a vendor (thread, vials, flux and the like), where the vendor is cheaper than your last auction house scan.",
@@ -2006,7 +2219,9 @@ do
       local pc, pwhere = patternCost(st.row)
       r.l2:SetText(string.format("%d craft%s%s  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
         st.extra > 0 and (" (" .. st.expected .. " expected, +" .. st.extra .. " for misses)") or " expected",
-        st.each > 0 and (GOLD2 .. NS.money(st.each * st.crafts) .. "|r for the step (" .. NS.money(st.each) .. " each)") or "no price",
+        st.each > 0 and ((st.spend and st.spend < st.each * st.crafts - 0.5)
+          and (GOLD2 .. NS.money(math.floor(st.spend + 0.5)) .. "|r for the step (" .. NS.money(math.floor(st.each + 0.5)) .. " each; you have the rest)")
+          or (GOLD2 .. NS.money(math.floor(st.each * st.crafts + 0.5)) .. "|r for the step (" .. NS.money(math.floor(st.each + 0.5)) .. " each)")) or "no price",
         st.row.k and (GREEN2 .. "Known|r") or ((pwhere == "ah") and "Pattern from the auction house" or PROF.learnText(st.row)),
         (not st.row.k and pc > 0) and ("  ·  pattern " .. NS.money(pc)) or "")
         .. ((not st.row.k and PROF.trainers and PROF.trainers.price(prof, st.row)) and ("  ·  training " .. NS.money(PROF.trainers.price(prof, st.row))) or ""))
@@ -2023,13 +2238,15 @@ do
     end
     if #plan.mats > 0 then
       i = i + 1
-      local h2 = o.noteRow(i, GOLD2 .. "Materials|r" .. GREY2 .. "   have / need  ·  cost of what's left to get|r", yy, 26)
+      local h2 = o.noteRow(i, GOLD2 .. "Materials|r" .. GREY2 .. "   have / need  ·  cost of what's left to get"
+        .. ((plan.choices > 0) and ("  ·  " .. plan.choices .. " to buy or craft" .. (plan.save > 0 and (", crafting saves " .. NS.money(plan.save)) or "")) or "") .. "|r", yy, 26)
       h2.bg:SetAlpha(0)
       yy = yy + 28
       for _, m in ipairs(plan.mats) do
         i = i + 1
         local r = o.row(i)
-        r:SetPoint("TOPLEFT", 0, -yy); r:SetHeight(34)
+        local u = m.u
+        local choice = u.maker and m.how ~= "none"
         local n, q = PROF.matName(m.id)
         r.icon:SetItem(NS.kit.iconOf(m.id), q)
         r.name:SetText(NS.kit.qhex(q or 1) .. n .. "|r")
@@ -2037,13 +2254,46 @@ do
         local where = {}
         if m.bags > 0 then table.insert(where, m.bags .. " in bags") end
         if m.bank > 0 then table.insert(where, m.bank .. " in bank") end
-        r.l2:SetText((m.each > 0 and (NS.money(m.each) .. " each (" .. how .. ")") or "no price") .. (#where > 0 and ("  ·  " .. GREEN2 .. table.concat(where, ", ") .. "|r") or ""))
+        if m.made > 0 then table.insert(where, math.floor(m.made + 0.5) .. " made on the way") end
+        local price
+        if u.mode == "craft" and u.maker then
+          price = GREEN2 .. "crafted|r for " .. NS.money(u.craft) .. " each (" .. u.maker.prof .. ")"
+        else
+          price = m.each > 0 and (NS.money(m.each) .. " each (" .. how .. ")") or "no price"
+        end
+        local extra = (#where > 0 and ("  ·  " .. GREEN2 .. table.concat(where, ", ") .. "|r") or "")
+        if not m.direct and m.via then extra = extra .. "  ·  for " .. (PROF.matName(m.via)) end
+        r.l2:SetText(price .. extra)
+        -- (2.19.0) buy or craft: both prices, what the cheaper one saves, and a button to switch
+        local h = 34
+        if choice then
+          local rg, parts = PROF.reagents(u.maker.row), {}
+          local mk = PROF.made(u.maker.row)
+          for j = 1, #rg, 2 do table.insert(parts, (rg[j + 1] or 1) .. " " .. (PROF.matName(rg[j]))) end
+          local diff = math.abs(u.buy - u.craft)
+          local verdict = (diff < 0.5) and "the same either way"
+            or ((u.craft < u.buy) and (GREEN2 .. "crafting saves " .. NS.money(diff) .. " each|r") or (GOLD2 .. "buying saves " .. NS.money(diff) .. " each|r"))
+          r.l3:SetText(string.format("Buy %s  ·  craft %s from %s%s  ·  %s", NS.money(u.buy), NS.money(u.craft), table.concat(parts, ", "),
+            mk ~= 1 and (" (makes " .. mk .. ")") or "", verdict))
+          r.l3:SetPoint("RIGHT", -76, 0)
+          r.sw:SetLabel(u.mode == "craft" and "Buy it" or "Craft it")
+          local want = (u.mode == "craft") and "buy" or "craft"
+          local id, cheaper = m.id, u.cheaper
+          r.sw:SetScript("OnClick", function() SU.setMake(id, want, cheaper); o.draw() end)
+          r.sw:Show()
+          h = 46
+        elseif u.other then
+          r.l3:SetText(string.format("%s makes it for %s each (you don't have %s)", u.other.prof, NS.money(u.otherEach), u.other.prof))
+          h = 46
+        end
+        r:SetPoint("TOPLEFT", 0, -yy); r:SetHeight(h)
         r.st:SetText(((m.have >= m.need) and GREEN2 or "") .. m.have .. " / " .. m.need .. "|r")
-        r.st2:SetText(m.buy > 0 and m.each > 0 and NS.money(m.buy * m.each) or "")
+        if m.buy > 0 and m.each > 0 then r.st2:SetText(NS.money(m.buy * m.each))
+        elseif m.craft > 0 then r.st2:SetText(GREEN2 .. "craft " .. m.craft .. "|r") end
         r.tip = function(self) NS.kit.showItemTip(self, m.id) end
         r:SetScript("OnClick", function() o.linkIt(m.id) end)
         r:Show()
-        yy = yy + 37
+        yy = yy + h + 3
       end
     end
     o.used = i
