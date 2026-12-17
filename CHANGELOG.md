@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.7.0 (2026-12-17)
+- **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
+  shows a small copy of it. Click it for the theme's loading screens that your client has, each with a small copy; the
+  one you pick shows at once. The mouse wheel over it steps through them.
+  - It follows the theme you picked. For a theme you haven't reloaded into yet, it saves the picture for when you do.
+  - It's the same choice as Settings > Look and the Theme art page's **Use as background**, so all three agree.
+  - It dims while Game art is Off; its tooltip says where to turn the art back on.
+
 ## 3.6.0 (2026-12-17)
 - **The feature guide now opens first after an update, then What's new.** Close the guide (Close, or Escape) and
   What's new follows it. Before, What's new came first and the guide after it.

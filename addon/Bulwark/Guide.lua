@@ -12,6 +12,7 @@ NS.GUIDE = {
     {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. The list scrolls inside its card. Settings is the cog by Reload UI."},
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
     {"Theme", "A dropdown of all 20 themes: the nine classes, then 11 places, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
+    {"Art", "Under the theme: the picture behind the window, from the loading screens your client has for that theme. A new pick shows at once; the mouse wheel steps through them."},
     {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window; Settings > Look picks it."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
