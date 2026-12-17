@@ -1282,6 +1282,8 @@ add("druns", "Dungeon runs: the run, the tracker window and the page", function(
   local P = NS.ui.page("druns")
   local ok, e = pcall(P.Refresh, P)
   if not ok then return "fail", "page: " .. tostring(e) end
+  -- (3.4.0) Clear history on the page
+  if not (R.clearHist and P.clearBtn) then return "fail", "no Clear history on the Dungeon runs page" end
   local name = R.where()
   local run = R.cur()
   if name and not (run and run.name == name) then return "fail", "in " .. name .. " but the run is " .. tostring(run and run.name) end

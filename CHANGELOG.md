@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.4.0 (2026-12-17)
+## 3.5.0 (2026-12-17)
 - **Stat sheet, Show as:** the three headline tiles are now six, in two rows of three. Each shows one of the six stats
   the role you pick leans on most, with its number and one line on what it means for you.
   - **Tank:** Defense, Avoidance, Effective HP, Block (Dodge for a Druid, who has no shield), Hit and Expertise.
@@ -13,6 +13,13 @@
   - Auto still picks the role from your spec, stance and gear, and Sim mode still shows each tile's change in green
     or red.
 - `/lab selftest` has a new line that checks each Show as choice shows six tiles.
+
+## 3.4.0 (2026-12-17)
+- **Clear history** on the Dungeon runs page (Tools, `/lab history`): a button at the top of **Every run**, like the
+  one on the Gold page's History tab. Click it, then click **Sure?** within 4 seconds. It removes every finished run of
+  this character, and with them each dungeon's runs, best and average under **By dungeon**. The run going on now
+  stays.
+- `/lab selftest` checks that the button is there.
 
 ## 3.3.0 (2026-12-17)
 - **Theme dropdown:** the header's < and > arrows are now one dropdown. It lists the nine classes, then places from
