@@ -379,10 +379,10 @@ local function onTooltip(tt)
     for _, e in ipairs(NS.W.forSpec(NS.W.specKey())) do table.insert(mine, e[1]) end
     for _, g in ipairs(mine) do
       local n = NS.W.rank(key, g)
-      if n and n <= 10 then table.insert(ranked, {n, g}) end
+      if n and n <= NS.W.TIPN then table.insert(ranked, {n, g}) end
     end
     table.sort(ranked, function(a, b) return a[1] < b[1] end)
-    -- ranks: gold for a top 3, white for the rest of the top 10
+    -- ranks: gold for a top 3, white for the rest of the top 15
     local rk = {}
     for i = 1, math.min(3, #ranked) do
       local n = ranked[i][1]
@@ -393,7 +393,7 @@ local function onTooltip(tt)
       local gk = NS.W.current()
       tt:AddDoubleLine(PINK .. "Leon's Academy|r", GREY .. "for " .. (GOALNAME[gk] or gk) .. "|r")
     else
-      tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top 10|r")
+      tt:AddDoubleLine(PINK .. "Leon's Academy|r", #rk > 0 and table.concat(rk, GREY .. "  ·  |r") or GREY .. "not in your goals' top " .. NS.W.TIPN .. "|r")
     end
     -- (2.9.31) the verdict: better or worse for your goal, every stat gained or lost, and your other specs
     if NS.extras then NS.extras.cmpUsed = false end
@@ -1122,6 +1122,8 @@ function W.twoHand(g)
   W.twoCache[g] = {sig = sig, v = v, at = now}
   return v
 end
+-- (3.13.0) how deep the item tooltip names ranks: 15, like Character's Top 15 and Gear Hunter
+W.TIPN = 15
 function W.rank(key, g)
   local it = I[key]
   if not it then return nil end

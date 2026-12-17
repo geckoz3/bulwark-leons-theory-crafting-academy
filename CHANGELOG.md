@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.13.0 (2026-12-17)
+- **Item tooltips** name ranks down to #15 now, not #10, the same ranks as Character's **Top 15** and Gear Hunter.
+  The Leon's Academy line shows an item's best three ranks among your goals (for example "#13 Forever gear"), and an
+  item ranked for none of them says "not in your goals' top 15".
+- The tooltip's **BiS** section lists every spec the item is 15th BiS or better for, where it stopped at 10th.
+
 ## 3.12.0 (2026-12-17)
 - **Wording pass:** tooltips, hints, help lines, empty-page text, goal descriptions and the feature guide now match
   what the addon does after the recent changes. Menu labels and page names didn't change.

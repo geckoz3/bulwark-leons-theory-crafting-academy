@@ -202,7 +202,7 @@ NS.GUIDE = {
     {"Talents", "Procs and what they add, and every talent you have at your rank."},
   }},
   {"Everywhere else", "Outside the window.", {
-    {"Item tooltips", "BiS places, then UPGRADE or DOWNGRADE: what it adds to your gear for your goal, then your other specs."},
+    {"Item tooltips", "BiS places down to 15th and your goals' ranks down to #15, then UPGRADE or DOWNGRADE: what it adds to your gear for your goal, then your other specs."},
     {"Rings and trinkets", "Compared against both of yours, in two columns."},
     {"Upgrade marks", "A gold star on planned items and a green arrow on upgrades: bags, loot rolls, quest rewards."},
     {"Learned from the game", "Hotfixed items score as the game has them; items missing from the data are added."},
