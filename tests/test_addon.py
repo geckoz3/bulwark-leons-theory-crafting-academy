@@ -6604,7 +6604,7 @@ local out = {}
 local scan = {}
 Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
 local cf = SU.cfg()
-local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, skills = PROF.store().skills, kept = cf.kept, skip = cf.skip}
+local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, skills = PROF.store().skills, kept = cf.kept, skip = cf.skip, trainer = cf.trainer, vendor = cf.vendor}
 cf.buffer, cf.known, cf.make, cf.own, cf.kept, cf.skip = false, false, {}, false, {}, {}
 PROF.store().skills = {Testcraft = {r = 1, m = 75}}
 -- the data: tools for each recipe, the tool items in the materials list, rods soulbound
@@ -6711,6 +6711,29 @@ GetTradeSkillLine, GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillItemLink =
 GetTradeSkillTools, GetTradeSkillNumReagents, GetCraftDisplaySkillLine, C_TradeSkillUI = kp.GTST, kp.GNR, kp.GCD, kp.T
 PROF.store().known.Blacksmithing = nil
 PROF.store().known.Testcraft = nil
+-- the real data: Enchanting from 1 to 300 makes each rod as a step before the first step that needs it, and
+-- Blacksmithing buys one hammer; no step is left with a tool it can't get
+PROF.store().skills = {Enchanting = {r = 1, m = 300}, Blacksmithing = {r = 1, m = 300}}
+cf.trainer, cf.vendor = true, true
+local function toolPlan(prof)
+  local pl = SU.plan(prof, 1, 300)
+  local rods, missing, late = {}, 0, 0
+  local have = {}
+  for _, st in ipairs(pl.steps) do
+    if st.tool then table.insert(rods, st.tool); have[st.tool] = true end
+    for _, t in ipairs(st.tools or {}) do
+      if t.how == "none" then missing = missing + 1 end
+      if t.how == "craft" and not have[t.id] then late = late + 1 end
+    end
+  end
+  return pl, rods, missing, late
+end
+local ep, rods, em, el = toolPlan("Enchanting")
+out.ench = table.concat(rods, "+") .. "|" .. em .. "|" .. el .. "|" .. tostring(ep.steps[#ep.steps].b)
+local bp, _, bm = toolPlan("Blacksmithing")
+local hammers = 0
+for _, m in ipairs(bp.mats) do if m.id == 5956 then hammers = m.need end end
+out.bs = hammers .. "|" .. bm .. "|" .. tostring(bp.tools[1] and bp.tools[1].id)
 -- the self-check
 for _, c in ipairs(NS.selfCheck.checks) do
   if c.id == "tools" then local okc, a, b = pcall(c.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
@@ -6720,6 +6743,7 @@ table.remove(PD.list)
 cf.targets.Testcraft = nil
 G.store().prof, G.store().steps = nil, nil
 cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = keep.own, keep.known, keep.make, keep.buffer, keep.kept, keep.skip
+cf.trainer, cf.vendor = keep.trainer, keep.vendor
 PROF.store().skills = keep.skills
 PROF.forget()
 pg.tab = "all"; pg.select("overview")
@@ -6745,6 +6769,9 @@ check("2.21.0 Fix: the guide crafts an in-between material the Helper crafts, no
       r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
 check("2.21.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
 check("2.21.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
+check("2.21.0 Tools: Enchanting 1 to 300 makes its rods as steps, each before the step that needs it, none missing",
+      r["ench"].split("|")[0].startswith("6218") and r["ench"].split("|")[1:] == ["0", "0", "300"], r["ench"])
+check("2.21.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
 check("2.21.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
 
 print()
