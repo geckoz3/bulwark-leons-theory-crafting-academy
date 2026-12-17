@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.26.0 (2026-12-17)
+- **Loot prices** in the gold tracker and the dungeon tracker now use your last auction scan where it has a price for
+  the item, and the vendor price for soulbound items, Poor items and items with no scan. Before, each item counted at
+  the higher of the two, so a cheap auction item could count at its vendor price.
+  - Click **Loot, estimated** on the gold tracker to count everything at a vendor instead, as before.
+- **Cash and loot apart:** both trackers now show **Cash** (coin you looted, your shares and quest gold) and **Loot,
+  estimated** (your items and your party's, not sold yet), then the total.
+  - The gold tracker splits your items into what counts at a vendor and what counts at auction.
+  - Hover the dungeon tracker's gold for your five best items with each one's price and where it came from.
+- **Party loot** still counts in both trackers, as since 2.21.0.
+- **Start button** on the gold tracker. A new session waits for your group's first kill and starts the clock then, so
+  time spent walking in doesn't count. Press **Start** (or `/lab gt start`) to start it yourself; looting or picking
+  up coin first starts it too, for gathering.
+- **History tab** on the Gold page, next to **Characters**: every gold tracker session you closed with New session,
+  newest first, with where, how long, the total, cash, loot (and your party's) and gold an hour. The session that's
+  running shows on top. Hover a row for its XP and best loot. It keeps the last 50 sessions (it was 20).
+  - **Clear history** empties it (click twice).
+- `/lab selftest` has a line for it: sample prices, this session's cash and loot, which first-kill events your client
+  has, and how many sessions are on the History tab.
+
 ## 2.25.0 (2026-12-17)
 - **All time** is a new row in the Gold page's **Earned and spent** table: every coin you gained and lost, for this
   character or all of them. Click it for where the money came from and went, all time.
