@@ -269,7 +269,7 @@ function SK.headArt(HB, head)
   return a
 end
 
--- (3.8.0) a card behind a list that sat straight on the art (Gear Hunter, Dungeons, Raids), like every other page's.
+-- (3.9.0) a card behind a list that sat straight on the art (Gear Hunter, Dungeons, Raids), like every other page's.
 -- sf is a scroller placed by one TOPLEFT point. The card takes its place and size, plus `above` pixels over it for a
 -- header strip that sits inside the card; the list moves in by `pad` at the top (when there's no strip) and bottom.
 function SK.backdrop(sf, above, pad)

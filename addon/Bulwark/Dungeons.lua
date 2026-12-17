@@ -312,7 +312,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
   key:SetWordWrap(false)
 
-  -- (3.8.0) the bar and the list sit in a card, like every other page's lists, so they read over the art
+  -- (3.9.0) the bar and the list sit in a card, like every other page's lists, so they read over the art
   local list = K.scroller(P, W0, H0 - 142)
   list:SetPoint("TOPLEFT", 0, -142)
   bar:SetParent(K.backdrop(list, 36))
@@ -695,7 +695,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
   local QP = CreateFrame("Frame", nil, parent); QP:SetSize(W0, H0 - y0); QP:SetPoint("TOPLEFT", 0, -y0)
   local KP = CreateFrame("Frame", nil, parent); KP:SetSize(W0, H0 - y0); KP:SetPoint("TOPLEFT", 0, -y0)
   o.QP, o.KP = QP, KP
-  -- (3.8.0) a strip card for the side and the legend, then the list and the detail each in a card
+  -- (3.9.0) a strip card for the side and the legend, then the list and the detail each in a card
   local strip = K.card(QP, W0, 32, C.card)
   strip:SetPoint("TOPLEFT", 0, 0)
   local bA = button(strip, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 8, -6)
@@ -709,7 +709,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
   local QW = 330
   local ql = K.scroller(QP, QW, H0 - y0 - 42); ql:SetPoint("TOPLEFT", 0, -42)
   local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 42); qd:SetPoint("TOPLEFT", QW + 12, -42)
-  K.backdrop(ql); K.backdrop(qd) -- (3.8.0) each in a card
+  K.backdrop(ql); K.backdrop(qd) -- (3.9.0) each in a card
   local qPool, dPool, rPool = {}, {}, {}
   local qempty = text(ql.child, 12, C.mute); qempty:SetPoint("TOPLEFT", 8, -10); qempty:SetWidth(QW - 30); qempty:SetWordWrap(true)
   local function qrow(i)
@@ -904,7 +904,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   for _, c in ipairs(COL) do if c[1] ~= "" then local t = text(hdr, 10, C.mute); t:SetPoint("LEFT", c[2], 0); t:SetText(c[1]) end end
   local ls = K.scroller(LV, W0, H0 - 64)
   ls:SetPoint("TOPLEFT", 0, -64)
-  -- (3.8.0) the search, the column names and the list in one card
+  -- (3.9.0) the search, the column names and the list in one card
   local lcard = K.backdrop(ls, 64)
   for _, f in ipairs({box, gh, hdr}) do f:SetParent(lcard) end
   count:SetParent(lcard)
@@ -1051,7 +1051,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 12, -8)
   local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 12, -32); pi:SetWidth(RW - 24); pi:SetWordWrap(false)
   local il = K.scroller(LT, RW, H0 - TY - 54); il:SetPoint("TOPLEFT", RX, -TY - 54)
-  ph:SetParent(K.backdrop(il, 54)) -- (3.8.0) the boss's name and its loot in a card, beside the bosses' card
+  ph:SetParent(K.backdrop(il, 54)) -- (3.9.0) the boss's name and its loot in a card, beside the bosses' card
   local bPool, sPool, iPool = {}, {}, {}
   local function bossBtn(i)
     local b = bPool[i]

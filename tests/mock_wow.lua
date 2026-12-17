@@ -18,7 +18,7 @@ function Obj:Show() self.shown = true; if self.scripts and self.scripts.OnShow t
 function Obj:Hide() self.shown = false end
 function Obj:IsShown() return self.shown end
 function Obj:RegisterEvent(e) self.events = self.events or {}; self.events[e] = true end
--- (3.8.0) parents are kept, so a test can tell which card (if any) sits behind a line of text
+-- (3.9.0) parents are kept, so a test can tell which card (if any) sits behind a line of text
 local fonts = {}
 _G.__fonts = fonts
 function Obj:CreateFontString() local t = setmetatable({}, Obj); rawset(t, "_p", self); table.insert(fonts, t); return t end
