@@ -139,6 +139,22 @@ add("pages", "Every page opens", function()
   return "pass", n .. " pages opened"
 end)
 
+-- (3.8.0) the header's Comment and Report issue buttons each open the copy box with their address
+add("links", "Comment and Report issue", function()
+  local HB = NS.__headBar
+  need(HB and HB.linkBox and HB.issue and HB.comment, "no Comment or Report issue button in this build")
+  local got = {}
+  for _, k in ipairs({"comment", "issue"}) do
+    local f = HB.linkBox(k)
+    if not f then return "fail", k .. ": the box didn't open" end
+    local u = f.edit:GetText()
+    f:Hide()
+    if u ~= NS.LINKS[HB.LINK[k][3]] or not u:find("^https://") then return "fail", k .. ": the box shows " .. tostring(u) end
+    got[#got + 1] = u:match("^https://([^/]+)")
+  end
+  return "pass", table.concat(got, ", ")
+end)
+
 add("sheet", "Stat sheet, every tab", function()
   need(NS.ui and NS.ui.sheet, "no stat sheet in this build")
   NS.ui.sheet()
@@ -1331,7 +1347,7 @@ add("rungold", "Dungeon runs: shared gold counter, party loot, kill clock and po
   LG.add(c, link, 2)
   local who, plink, pn = R.partyLoot(string.format(LOOT_ITEM_MULTIPLE or "%s receives loot: %sx%d.", "Hito Hitos", link, 4))
   if who ~= "Hito Hitos" or pn ~= 4 then return "fail", "a party member's loot line wasn't read: " .. tostring(who) .. " x" .. tostring(pn) end
-  -- (3.7.2) a party member's items are read but count nothing: only your share of their coin counts, as cash
+  -- (3.8.1) a party member's items are read but count nothing: only your share of their coin counts, as cash
   local t = LG.totals(c, "vendor")
   if t.coin ~= 558 or t.n ~= 2 or t.total ~= t.coin + t.items or t.items ~= t.mineV + t.mineAH then
     return "fail", string.format("sample counted wrong: coin %s, yours %s, total %s", tostring(t.coin), tostring(t.n), tostring(t.total))
