@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.20.0 (2026-12-17)
+- **Leave out a recipe** on the Skill-Up Helper: each route step has an **x** button at the right, and right-clicking
+  the step does the same. The recipe is kept out of every route for that profession until you bring it back, and the
+  choice is saved per character.
+  - **Left out** is a new list under the route with every recipe you took out. Its **+** button, or a right-click,
+    brings one back.
+  - A step whose recipe you left out stays on the route, marked **Left out** in red, until you press **Recalculate**.
+- **The route stays put**: the Skill-Up Helper keeps the route it planned and no longer redraws a different one when
+  prices, your bags or a choice change. **Recalculate** plans a new one with your choices and the recipes you left
+  out; picking another target, or reaching it, plans a new one too.
+  - Counts and costs still follow your skill and bags: done steps drop off and the step you're on counts from your
+    skill now.
+  - When you've changed a choice (a tick box, or buy or craft on a material) or left a recipe out since the route was
+    planned, a **Kept route** line under the route's header says what changed and that Recalculate will use it.
+- The **Skill-Up guide** walks the same kept route, and follows it when you press Recalculate on either one; crafts
+  you've made are kept. Its step list marks a recipe you left out.
+- `/lab selftest` has a new line for the kept route: each profession's route, what's left out and whether a
+  Recalculate is waiting.
+
 ## 2.19.0 (2026-12-17)
 - **Skill-Up Helper** uses what you already have when it picks the route. With **Count my bags and bank** on, your
   materials count as free while the route is chosen, so it leans toward recipes you have the reagents for. Before,
