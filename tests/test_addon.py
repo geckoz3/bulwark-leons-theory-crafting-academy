@@ -7956,6 +7956,40 @@ check("3.2.1 trackers: an item in neither still gets its icon and counts 0; tota
 check("3.2.1 trackers: a 0 from the game is asked again two seconds later", r["retry"] == "0,0,1500", r["retry"])
 check("3.2.1 dungeon runs: a run from before 2.21.0 counts its loot at the vendor price", r["oldRun"] == "800", r["oldRun"])
 
+# 3.4.0 Dungeon runs page: Clear history, as on the Gold page (two clicks; the run going on now stays)
+r = L.execute("""local NS = ...
+local R = NS.runs
+local keepT = GetTime
+local T = 5000
+GetTime = function() return T end
+local function run(name, enter) return {name = name, kills = {{n = "Boss", t = 60}}, loot = {}, deaths = 0, money = 100, xp = 0, enter = enter, clock = enter, stop = enter + 900, done = "ended"} end
+NS.DB().druns = {cur = run("Scholomance", 1798003000), hist = {run("Stratholme", 1798001000), run("Dire Maul", 1798000000)}}
+NS.DB().druns.cur.done = nil; NS.DB().druns.cur.stop = nil
+NS.ui.open("druns")
+local P = NS.ui.page("druns"); P:Refresh()
+local o = {}
+local B = P.clearBtn
+o.shown = tostring(B:IsShown()) .. "," .. rawget(B.t, "text")
+-- a first click only asks; one 5 seconds later asks again
+B.scripts.OnClick(B)
+o.armed = rawget(B.t, "text") .. "," .. #R.store().hist
+T = T + 5; B.scripts.OnClick(B)
+o.late = rawget(B.t, "text") .. "," .. #R.store().hist
+-- the second click within 4 seconds clears; this run stays and the button goes
+T = T + 2; B.scripts.OnClick(B)
+local _, _, cnt = R.stats("Stratholme")
+o.cleared = #R.store().hist .. "," .. tostring(R.cur() and R.cur().name) .. "," .. tostring(B:IsShown()) .. "," .. cnt .. "," .. rawget(B.t, "text")
+o.n = R.clearHist()
+GetTime = keepT
+NS.DB().druns = nil; R.bossMemo = nil
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.4.0 Dungeon runs: Clear history shows over Every run when there are finished runs", r["shown"] == "true,Clear history", r["shown"])
+check("3.4.0 Dungeon runs: the first click asks (Sure?) and clears nothing; too slow a second click asks again",
+      r["armed"] == "Sure?,2" and r["late"] == "Sure?,2", str((r["armed"], r["late"])))
+check("3.4.0 Dungeon runs: the second click clears every finished run and their stats; the run going on now stays",
+      r["cleared"] == "0,Scholomance,false,0,Clear history" and r["n"] == 0, str((r["cleared"], r["n"])))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

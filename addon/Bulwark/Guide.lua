@@ -175,7 +175,7 @@ NS.GUIDE = {
     {"Run gold and time", "Gold counts cash and loot estimated (yours and your party's), the same as the gold tracker. Hover it for each item's price. The clock starts at the first kill."},
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
-    {"Every run", "Newest first. Click one for its kills, times and your loot."},
+    {"Every run", "Newest first. Click one for its kills, times and your loot. Clear history (click twice)."},
   }},
   {"Theme art", "Every theme with the loading screens from the game that fit it. /lab art", {
     {"Themes", "Step through all 20 themes with < and > or the mouse wheel: the classes, then places, each A to Z."},
