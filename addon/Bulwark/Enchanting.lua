@@ -35,7 +35,9 @@ local function slotState(k, mode, goal, eq, en)
   local DB = NS.DB()
   -- (2.9.58) the plan fits your theory's item, or what you wear where the theory has none
   local ik = (mode == "wear") and eq[k] or (DB.plan[k] or eq[k])
-  local have = (mode == "wear") and en[k] or DB.ench[k]
+  -- (3.2.0) On you reads only what's on you: a bare slot no longer shows the planned enchant
+  local have
+  if mode == "wear" then have = en and en[k] else have = DB.ench[k] end
   local list = choices(k, ik, goal)
   local best = list[1]
   local st = "na"
@@ -67,6 +69,67 @@ local function toGet(eq, en)
   return groups, order
 end
 NS.enchToGet = toGet
+
+-- (3.2.0) the plan always carries the best enchant for your goal: every slot follows it on its own (no button), on the
+-- planned item, or what you wear where the plan has none. A slot you set by hand (another enchant, or No enchant) keeps
+-- your pick until you go back to best; picks are per class (DB.enchPick[class][slot] = enchant id or "none") and a
+-- pick that no longer fits the slot's item is dropped.
+function NS.enchPicks()
+  local DB = NS.DB()
+  DB.enchPick = DB.enchPick or {}
+  local cls = (NS.playerClass and NS.playerClass()) or "any"
+  DB.enchPick[cls] = DB.enchPick[cls] or {}
+  return DB.enchPick[cls]
+end
+-- the best enchant for slot k on item ik for the goal: its id, or nil when nothing that fits adds to the goal
+function NS.enchBestId(k, ik, goal)
+  local best = choices(k, ik, goal or NS.W.current())[1]
+  return (best and best.v > 0) and best.id or nil
+end
+-- plan enchant id (or nil for No enchant) by hand on slot k: the best clears the pick, anything else keeps it
+function NS.enchPick(k, id)
+  local DB, picks = NS.DB(), NS.enchPicks()
+  local eq = NS.equippedKeys()
+  DB.ench[k] = id
+  if id and id == NS.enchBestId(k, DB.plan[k] or eq[k]) then picks[k] = nil else picks[k] = id or "none" end
+end
+-- every slot back to the best for your goal: picks cleared
+function NS.enchBackToBest()
+  local picks = NS.enchPicks()
+  for k in pairs(picks) do picks[k] = nil end
+  return NS.autoEnchants()
+end
+function NS.enchPickCount()
+  local n = 0
+  for _ in pairs(NS.enchPicks()) do n = n + 1 end
+  return n
+end
+-- apply the best to every slot without a pick; returns how many changed (the custom sim you're on follows)
+function NS.autoEnchants()
+  if not (NS.DB and NS.W and NS.W.current and NS.SLOTS) then return 0 end
+  local DB, goal, picks = NS.DB(), NS.W.current(), NS.enchPicks()
+  local eq = NS.equippedKeys()
+  local n = 0
+  for _, s in ipairs(NS.SLOTS) do
+    local k = s.k
+    local ik = DB.plan[k] or eq[k]
+    local p = picks[k]
+    if p and p ~= "none" then
+      local fits = false
+      for _, id in ipairs(NS.enchantsFor(k, ik)) do if id == p then fits = true end end
+      if not fits then picks[k] = nil; p = nil end
+    end
+    if not p and ik then
+      local b = NS.enchBestId(k, ik, goal)
+      if b and DB.ench[k] ~= b then DB.ench[k] = b; n = n + 1 end
+    end
+  end
+  if n > 0 then
+    local S = NS.sim
+    if S and S.active and S.active() and S.touch then S.touch() end
+  end
+  return n
+end
 
 local STATECOL = {best = {0.31, 0.88, 0.63}, ok = {1, 0.83, 0.35}, none = {1, 0.42, 0.5}}
 local SLOTTEX = {head = "HeadSlot", neck = "NeckSlot", shoulder = "ShoulderSlot", back = "BackSlot", chest = "ChestSlot",
@@ -167,28 +230,29 @@ function NS.makeEnchantPage(K, P, W0, H0)
   o.legend:SetText(sq(GREEN) .. " best   " .. sq(GOLD) .. " a better one fits   " .. sq(RED) .. " none")
   o.legendSq = sq
   o.total = K.text(stage, 10, C.text); o.total:SetPoint("BOTTOMLEFT", o.legend, "TOPLEFT", 0, 3); o.total:SetWidth(200); o.total:SetJustifyH("LEFT"); o.total:SetWordWrap(true)
-  o.bBest = K.button(doll, "Best for every slot", 140, 22, true); o.bBest:SetPoint("BOTTOMLEFT", 14, 12)
+  -- (3.2.0) the plan follows the best for your goal by itself; Back to best (shown once you've set a slot by hand)
+  -- puts every slot back on it. Only enchants change: the view, the gear and the sims stay.
+  o.bBest = K.button(doll, "Back to best", 140, 22, true); o.bBest:SetPoint("BOTTOMLEFT", 14, 12)
   o.bBest:SetScript("OnClick", function()
-    -- (2.9.39) only enchants: the view stays where it is, and on Equipped they fit what you wear
-    local items = o.mode == "wear" and (NS.equippedKeys()) or nil
-    -- (2.9.58) your theory's items, and what you wear where it has none
-    if not items then
-      local eqk = NS.equippedKeys()
-      items = {}
-      for _, sl in ipairs(NS.SLOTS) do items[sl.k] = NS.DB().plan[sl.k] or eqk[sl.k] end
-    end
-    local n = NS.ui and NS.ui.planBestEnchants and NS.ui.planBestEnchants(items) or 0
-    o.keepSim()
-    NS.say(string.format("planned the best enchant for your goal on %d slots.", n))
+    local n = NS.enchPickCount()
+    NS.enchBackToBest()
+    NS.say(string.format("back to the best enchant for your goal on every slot (%d set by hand before).", n))
     NS.refreshAll()
   end)
+  o.bBest:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Back to best")
+    GameTooltip:AddLine("Your plan always carries the best enchant for your goal. Slots you set by hand keep your pick: this puts them back on the best.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  o.bBest:SetScript("OnLeave", K.hideTip)
   o.bCopy = K.button(doll, "Plan what I have on", 140, 22); o.bCopy:SetPoint("LEFT", o.bBest, "RIGHT", 6, 0)
   o.bCopy:Hide()  -- (2.9.58) gone from the page: the plan is what you want, not what you wear
   o.bCopy:SetScript("OnClick", function()
     local DB = NS.DB()
     local _, en = NS.equippedKeys()
     local n = 0
-    for _, s in ipairs(NS.SLOTS) do if en[s.k] and E()[en[s.k]] then DB.ench[s.k] = en[s.k]; n = n + 1 end end
+    for _, s in ipairs(NS.SLOTS) do if en[s.k] and E()[en[s.k]] then NS.enchPick(s.k, en[s.k]); n = n + 1 end end
     o.keepSim()
     NS.say(string.format("planned the %d enchants you have on now.", n))
     NS.refreshAll()
@@ -203,7 +267,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
   o.bNone = K.button(right, "No enchant", 90, 20); o.bNone:SetPoint("TOPRIGHT", -14, -12)
   o.bNone:SetScript("OnClick", function()
     if not o.sel then return end
-    NS.DB().ench[o.sel] = nil
+    NS.enchPick(o.sel, nil)
     o.keepSim()
     NS.refreshAll()
   end)
@@ -238,7 +302,12 @@ function NS.makeEnchantPage(K, P, W0, H0)
   local function slotLabel(k) return NS.SLOTBYKEY[k] and NS.SLOTBYKEY[k].n or k end
   function o.draw()
     if not (NS.DB and NS.W) then return end
+    pcall(NS.autoEnchants)
     local DB, goal = NS.DB(), NS.W.current()
+    local picks = NS.enchPicks()
+    local np = NS.enchPickCount()
+    o.bBest:SetShown(np > 0)
+    o.bBest:SetLabel(np == 1 and "Back to best (1 slot)" or ("Back to best (" .. np .. " slots)"))
     local eq, en = NS.equippedKeys()
     o.bWear:SetOn(o.mode == "wear"); o.bTheory:SetOn(o.mode ~= "wear")
     local gname = (NS.sim and NS.sim.goalName) and NS.sim.goalName(goal) or tostring(goal)
@@ -330,19 +399,19 @@ function NS.makeEnchantPage(K, P, W0, H0)
       local pname = pk and I[pk] and I[pk].n or "nothing planned"
       o.note:SetText("On now: " .. wname .. "  ·  " .. (we and (GREEN .. we.n .. "|r") or (en[k] and "an enchant" or (GREY .. "no enchant|r")))
         .. "\nPlanned: " .. pname .. "  ·  " .. (pe and (GREEN .. pe.n .. "|r") or (GREY .. "none|r"))
-        .. "\n" .. GREY .. "Every enchant that fits " .. (pk and "the planned item" or "it") .. ", best for your goal first. Click one to plan it.|r")
+        .. "\n" .. GREY .. "Every enchant that fits " .. (pk and "the planned item" or "it") .. ", best for your goal first. Your plan takes the best by itself; click another to keep it instead.|r")
       -- the enchants for the planned item (or what you wear when nothing is planned)
       local cl = choices(k, pk or wk, goal)
       if #cl == 0 then H("Nothing to enchant on this slot") end
       for i, c in ipairs(cl) do
         local tags = {}
         if en[k] == c.id then table.insert(tags, GREEN .. "on now|r") end
-        if DB.ench[k] == c.id then table.insert(tags, "|cfff48cbaplanned|r") end
+        if DB.ench[k] == c.id then table.insert(tags, picks[k] and "|cfff48cbayour pick|r" or "|cfff48cbaplanned|r") end
         R((i == 1 and (GOLD .. "Best  |r") or "") .. K.qhex(c.e.q or 1) .. c.e.n .. "|r",
           statText(c.e) .. (c.e.src and (GREY .. "  ·  " .. c.e.src .. "|r") or ""),
           string.format("%.1f", c.v), table.concat(tags, " "), DB.ench[k] == c.id,
           function()
-            DB.ench[k] = c.id
+            NS.enchPick(k, c.id)
             o.keepSim()
             NS.say("planned " .. c.e.n .. " for " .. slotLabel(k) .. ".")
             NS.refreshAll()
@@ -380,7 +449,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
         end
       else
         H("To get")
-        R(GREY .. "Nothing: every planned enchant is on you|r", "Plan enchants here or with Best for every slot.", "", "", false, nil)
+        R(GREY .. "Nothing: every planned enchant is on you|r", "Your plan takes the best enchant for your goal by itself.", "", "", false, nil)
       end
     end
     for i = ri + 1, #rows do rows[i]:Hide() end
@@ -389,6 +458,193 @@ function NS.makeEnchantPage(K, P, W0, H0)
   end
   P.Refresh = function() o.draw() end
   return o
+end
+
+-- ================================================================ Librams and Arcanums (3.2.0)
+-- Leon's Academy: Librams and Arcanums, under Enchanting in the sidebar. The head and legs arcanums Lorekeeper Lydros
+-- makes in Dire Maul from a libram and its materials, the lesser ones from Mathredis Firestar, the two glove enchants
+-- that share their reagents, and what each is worth for your goal. Facts from tools/librams.json (Data.lua's librams;
+-- sources in THIRD_PARTY.md). Clicking an arcanum opens Enchanting on the head slot.
+do
+  local function LD() return (Bulwark_Data and Bulwark_Data.librams) or {} end
+  NS.librams = LD
+  -- how many of an item you have, bags and bank (nil when the data has no id for it)
+  local function have(id)
+    if not id then return nil end
+    local n
+    if C_Item and C_Item.GetItemCount then local ok, v = pcall(C_Item.GetItemCount, id, true); if ok then n = v end end
+    if n == nil and GetItemCount then local ok, v = pcall(GetItemCount, id, true); if ok then n = v end end
+    return tonumber(n) or 0
+  end
+  -- a material list: "1 Pristine Black Diamond, 2 Large Brilliant Shard (you have 3)", green once you have enough
+  local function matText(mats)
+    local parts = {}
+    for _, m in ipairs(mats or {}) do
+      local h = have(m[3])
+      local s = m[2] .. " " .. m[1]
+      if h then s = ((h >= m[2]) and GREEN or GREY) .. s .. " (" .. h .. ")|r" end
+      table.insert(parts, s)
+    end
+    return table.concat(parts, ", ")
+  end
+  NS.libramMats = matText
+  -- an arcanum's worth for your goal on the head, and whether it's the best there (or on the legs)
+  local function worth(id, goal)
+    local e = E()[id]
+    if not (e and NS.W) then return 0, false end
+    local DB, eq = NS.DB(), NS.equippedKeys()
+    local v = NS.W.score({st = e.st, s = "head"}, goal)
+    local bestHere = false
+    for _, k in ipairs({"head", "legs"}) do
+      if NS.enchBestId(k, DB.plan[k] or eq[k], goal) == id then bestHere = true end
+    end
+    return v, bestHere
+  end
+  NS.arcanumWorth = worth
+
+  function NS.makeArcanumsPage(K, P, W0, H0)
+    local C = K.C
+    local o = {rows = {}, heads = {}}
+    NS.arcanumsPage = o
+    local card = K.card(P, W0, H0, C.card)
+    card:SetPoint("TOPLEFT")
+    local tt = K.text(card, 16, C.line, "", K.TITLEFONT); tt:SetPoint("TOPLEFT", 16, -12); tt:SetText("Librams and Arcanums")
+    o.sub = K.text(card, 11, C.mute); o.sub:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 0, -3); o.sub:SetWidth(W0 - 32)
+    o.sub:SetJustifyH("LEFT"); o.sub:SetWordWrap(true)
+    o.src = K.text(card, 10, C.mute); o.src:SetPoint("BOTTOMLEFT", 16, 10); o.src:SetWidth(W0 - 32); o.src:SetJustifyH("LEFT")
+    local LW = W0 - 32
+    local list = K.scroller(card, W0 - 16, H0 - 96)
+    list:SetPoint("TOPLEFT", 8, -64)
+    o.list = list
+    -- a block: a name line with a value on the right, then wrapped lines under it
+    local function block(i)
+      local b = o.rows[i]
+      if b then return b end
+      b = CreateFrame("Button", nil, list.child)
+      b:SetWidth(LW)
+      b.bg = K.tex(b, "BACKGROUND", C.card2, 0.55); b.bg:SetAllPoints()
+      b.mark = K.tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3)
+      b.hl = K.tex(b, "HIGHLIGHT", {1, 1, 1}, 0.05); b.hl:SetAllPoints()
+      b.n = K.text(b, 12, C.text); b.n:SetPoint("TOPLEFT", 10, -6); b.n:SetWidth(LW - 190); b.n:SetJustifyH("LEFT"); b.n:SetWordWrap(false)
+      b.v = K.text(b, 11, C.text); b.v:SetPoint("TOPRIGHT", -10, -6); b.v:SetWidth(170); b.v:SetJustifyH("RIGHT"); b.v:SetWordWrap(false)
+      b.d = K.text(b, 10, C.text); b.d:SetPoint("TOPLEFT", 10, -24); b.d:SetWidth(LW - 20); b.d:SetJustifyH("LEFT"); b.d:SetWordWrap(true)
+      o.rows[i] = b
+      return b
+    end
+    local function headRow(i)
+      local h = o.heads[i]
+      if h then return h end
+      h = K.text(list.child, 10, C.gold); h:SetWidth(LW); h:SetJustifyH("LEFT")
+      o.heads[i] = h
+      return h
+    end
+    -- a wrapped text's height: the game's when it knows it, else from its lines and length
+    local function textH(fs, s, size, width)
+      local h = fs.GetStringHeight and fs:GetStringHeight()
+      if type(h) == "number" and h > 0 then return h end
+      local n = 0
+      for line in (tostring(s) .. "\n"):gmatch("(.-)\n") do
+        local plain = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        n = n + math.max(1, math.ceil(#plain * size * 0.5 / width))
+      end
+      return n * (size + 3)
+    end
+    o.textH = textH
+    function o.draw()
+      local D = LD()
+      local goal = NS.W and NS.W.current() or nil
+      local gname = (NS.sim and NS.sim.goalName and goal) and NS.sim.goalName(goal) or tostring(goal)
+      local DB = NS.DB()
+      o.sub:SetText("The best head and legs enchants come from Dire Maul's library, not an enchanter: one arcanum on your head, one on your legs. "
+        .. "Worth shown for " .. tostring(gname) .. "; your Enchanting plan takes the best by itself.")
+      o.src:SetText("Source: " .. tostring(D.source or "ConquestCapped") .. ", in our own words. Numbers in brackets: how many you have, bags and bank.")
+      local y, ri, hi = 0, 0, 0
+      o.blocks = {}
+      local function H(s)
+        hi = hi + 1
+        local h = headRow(hi)
+        h:ClearAllPoints(); h:SetPoint("TOPLEFT", 4, -y - 6); h:SetText(string.upper(s)); h:Show()
+        y = y + 24
+      end
+      local function B(key, name, value, lines, marked, click)
+        ri = ri + 1
+        local b = block(ri)
+        local body = table.concat(lines, "\n")
+        b.n:SetText(name); b.v:SetText(value or ""); b.d:SetText(body)
+        local h = 30 + textH(b.d, body, 10, LW - 20) + 6
+        b:SetHeight(h)
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -y); y = y + h + 4
+        b.mark:SetShown(marked and true or false)
+        b:SetScript("OnClick", click)
+        b:Show()
+        o.blocks[key] = {b = b, h = h, top = y - h - 4}
+        return b
+      end
+      local npc, un = D.npc or {}, D.unlock or {}
+      H("Dire Maul arcanums: " .. tostring(npc.n or "Lorekeeper Lydros"))
+      B("lydros", (npc.n or "Lorekeeper Lydros"), "",
+        {tostring(npc.where or ""),
+         GOLD .. "First: " .. tostring(un.quest or "Elven Legends") .. ".|r " .. tostring(un.how or ""),
+         "Horde: " .. tostring(un.horde or "") .. ".  Alliance: " .. tostring(un.alliance or "") .. "."}, false, nil)
+      for _, a in ipairs(D.arcanums or {}) do
+        local e = E()[a.e]
+        local v, isBest = 0, false
+        if goal and e then v, isBest = worth(a.e, goal) end
+        local tags = {}
+        for _, k in ipairs({"head", "legs"}) do
+          if DB.ench[k] == a.e then table.insert(tags, "planned on " .. (k == "head" and "head" or "legs")) end
+        end
+        local val = (isBest and (GREEN .. "best for your goal|r  ") or "") .. (v > 0 and string.format("%.1f", v) or (GREY .. "0|r"))
+        local lines = {
+          GREEN .. tostring(a.effect) .. "|r  ·  " .. GREY .. "head or legs  ·  for " .. tostring(a["for"] or "") .. "|r",
+          "Turn in: 1 " .. tostring(a.libram) .. ", " .. matText(a.mats),
+          "Libram: " .. tostring(a.drops or ""),
+        }
+        if a.reagent then table.insert(lines, "Soulbound " .. a.reagent .. ": " .. tostring(a.farm or "")) end
+        if #tags > 0 then table.insert(lines, "|cfff48cba" .. table.concat(tags, ", ") .. "|r") end
+        B(a.e, K.qhex((e and e.q) or 2) .. tostring(a.n) .. "|r" .. (a.new and (GOLD .. "  new in Forever|r") or ""), val, lines, isBest,
+          function()
+            local p = NS.enchantPage
+            if p then p.sel = "head"; p.mode = "plan" end
+            if NS.ui then NS.ui.open("enchanting") end
+          end)
+      end
+      H("Good to know")
+      B("rules", "Arcanums and librams", "", (function() local t = {} for _, r in ipairs(D.rules or {}) do table.insert(t, "- " .. r) end return t end)(), false, nil)
+      local L = D.lesser or {}
+      H("Lesser arcanums: " .. tostring(L.npc and L.npc.n or "Mathredis Firestar"))
+      B("mathredis", tostring(L.npc and L.npc.n or "Mathredis Firestar"), "", {tostring(L.npc and L.npc.where or ""), tostring(L.how or "")}, false, nil)
+      for i, l in ipairs(L.list or {}) do
+        -- its worth: the best of its versions (Voracity's five) for your goal
+        local v, best = 0, false
+        for _, id in ipairs(l.e or {}) do
+          if goal and E()[id] then local x, b = worth(id, goal); if x > v then v = x end; best = best or b end
+        end
+        B("lesser" .. i, K.qhex(2) .. tostring(l.n) .. "|r", (best and (GREEN .. "best for your goal|r  ") or "") .. (v > 0 and string.format("%.1f", v) or (GREY .. "0|r")),
+          {GREEN .. tostring(l.effect) .. "|r  ·  " .. GREY .. "head or legs|r",
+           "Turn in: 1 " .. tostring(l.libram) .. ", 30 gold, " .. matText(l.mats)}, best, nil)
+      end
+      local G = D.gloves or {}
+      H("Glove enchants from the same reagents")
+      B("gloves", "For enchanters", "", {tostring(G.how or "")}, false, nil)
+      for _, g in ipairs(G.list or {}) do
+        local e = E()[g.e]
+        local v = (goal and e and NS.W) and NS.W.score({st = e.st, s = "hands"}, goal) or 0
+        B(g.e, K.qhex((e and e.q) or 2) .. tostring(g.n) .. "|r", v > 0 and string.format("%.1f", v) or (GREY .. "0|r"),
+          {GREEN .. tostring(g.effect) .. "|r", "Materials: " .. matText(g.mats)}, false, nil)
+      end
+      if D.zanza then
+        H("Zul'Gurub")
+        B("zanza", "Savage Guard", "", {tostring(D.zanza)}, false, nil)
+      end
+      for i = ri + 1, #o.rows do o.rows[i]:Hide() end
+      for i = hi + 1, #o.heads do o.heads[i]:Hide() end
+      o.height = y
+      list:SetContentHeight(y + 8)
+    end
+    P.Refresh = function() o.draw() end
+    return o
+  end
 end
 
 -- ================================================================ Professions (2.9.89)

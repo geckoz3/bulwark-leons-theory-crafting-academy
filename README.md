@@ -266,8 +266,18 @@ enchanted and has none. The weapons' enchants sit under the doll, with how many 
   the slot's plan.
 - **Every slot**: with no slot picked, each slot's enchant now and the one planned, and **To get**: the planned
   enchants you don't have on yet, grouped by where they come from (Enchanting, a quest, a profession).
-- **Best for every slot** plans the best enchant for your goal everywhere; **Plan what I have on** copies the enchants
-  you wear into your plan. With Sim on, both go into the sim like any other change.
+- **Always the best**: your plan carries the best enchant for your goal on every slot by itself, and follows when your
+  goal or planned gear changes. A slot you set by hand (another enchant, or **No enchant**) keeps your pick;
+  **Back to best** (shown once you've set one) puts every slot back on the best. With Sim on, changes go into the sim
+  like any other change.
+
+### Librams and Arcanums
+
+A page under Enchanting (`/lab arcanums`): the head and legs arcanums Lorekeeper Lydros makes in Dire Maul (Rapidity,
+Focus, Protection and Forever's new Binding), each with its effect, its worth for your goal, its libram and which wing
+drops it, the turn-in materials and where to farm the soulbound reagent; Mathredis Firestar's five lesser arcanums; and
+the two glove enchants that use the same reagents. Materials show how many you have, bags and bank. Facts from
+ConquestCapped's guide, in our own words (see THIRD_PARTY.md).
 
 ### Professions
 
@@ -409,8 +419,8 @@ icons, and **Equip** (or `/lab set name`) or **Plan this set**. Up to 8 sets.
   rankings, BiS list and enchants. Save keeps it as a character on the Characters row. Each class keeps its own plan; the stat sheet and talent trees stay your character's (the game
   only gives an addon your own class's tree).
 - **Enchants**: pick a slot on Character, then **Plan an enchant** for every enchant that fits it (your class's arcanum,
-  shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. **Best for every slot**
-  plans them all. Planned enchants count in your plan's numbers and the strip under the doll. The **Enchanting** page
+  shield enchants on a shield, two-hand enchants on a two-hander), best for your goal first. Your plan takes
+  the best by itself; **Back to best** undoes the slots you set by hand. Planned enchants count in your plan's numbers and the strip under the doll. The **Enchanting** page
   shows every slot's enchant at once.
 - **Every item**: all items in WoWSims Forever's database, every level and quality, and every enchant. Rankings leave
   out green and below-50 gear unless Settings, Items, **Rank green and low-level items** is on.
