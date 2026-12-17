@@ -102,6 +102,9 @@ local function initDB()
   if not c.charSheet3 then c.charSheet3 = true; c.charSheet = true end
   -- the character screen's Show/Hide stats button is gone (our stats always replace the game's there): on once more
   if not c.charSheet4 then c.charSheet4 = true; c.charSheet = true end
+  -- (3.7.1) Gear Hunter's Goal picks was easy to turn off without seeing it in the new look, which left only your plan,
+  -- Hunt and other specs (and the Dungeons list's Gear column empty): on again once
+  if not c.huntPicks2 then c.huntPicks2 = true; c.huntPicks = nil end
 end
 
 local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PINK .. "Leon's Academy|r " .. msg) end
