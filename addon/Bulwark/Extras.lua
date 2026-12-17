@@ -1299,8 +1299,9 @@ end
 -- quest gold, your loot at a vendor and at your last auction house scan, each quality's count and value, gold an hour,
 -- XP an hour and time to level below max level, instances this hour and your best loot. A chat alert for loot worth
 -- more than a set amount (1 gold by default). A new session keeps the last one in the history (20).
--- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.moneyMsg); quest
--- gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
+-- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.partyLoot,
+-- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which also counts your party's
+-- loot; quest gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
 -- (shown), gtPos, gtLocked, gtMini (folded), gtValue ("vendor" or auction where known), gtAlert (copper, 0 = off).
 -- Keys: the Key Bindings menu (Bindings.xml, under Leon's Academy) and two default keys, Alt+Shift+G (gold tracker) and
 -- Alt+Shift+D (dungeon tracker), set as override bindings only while the key is free (cfg.trackerKeys = false: off).
@@ -1323,7 +1324,7 @@ local function clock(s)
 end
 GK.clock = clock
 local function num(n) n = math.floor((n or 0) + 0.5); return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
-function GK.fresh() return {coin = 0, bal = 0, quest = 0, xp = 0, n = 0, secs = 0, items = {}} end
+function GK.fresh() local c = NS.ledger.fresh(); c.xp, c.secs = 0, 0; return c end
 function GK.store()
   local DB = NS.DB and NS.DB()
   if not DB then return nil end
@@ -1361,59 +1362,14 @@ function GK.begin(c)
   GK.since = now()
 end
 function GK.counting() local c = GK.cur(); return c and not c.paused and c or nil end
--- an item's quality, vendor price, auction price (from your last scan, every 30 s) and whether it's bound
-local QBYHEX = {}
-for q, h in pairs(GK.QHEX) do QBYHEX[h] = q end
-function GK.fill(e)
-  if (e.v == nil or e.q == nil) and GetItemInfo then
-    local ok, _, _, q, _, _, _, _, _, _, icon, price, _, _, bind = pcall(GetItemInfo, e.l)
-    if ok then
-      if q then e.q = q end
-      if price then e.v = price end
-      if icon then e.i = icon end
-      if bind then e.b = (bind == 1 or bind == 4) or nil end
-    end
-  end
-  if e.q == nil then local h = type(e.l) == "string" and e.l:match("^|cff(%x%x%x%x%x%x)"); e.q = h and QBYHEX[h:lower()] end
-  return e
-end
-function GK.ahPrice(id)
-  if not NS.ahPrice then return nil end
-  local ok, p = pcall(NS.ahPrice, id)
-  return ok and type(p) == "number" and p > 0 and p or nil
-end
-function GK.prices(c, force)
-  local t = now()
-  if not force and GK.ahAt and t - GK.ahAt < 30 and t >= GK.ahAt then return end
-  GK.ahAt = t
-  for id, e in pairs(c.items) do e.a = GK.ahPrice(tonumber(id)) end
-end
--- one item's worth: the vendor price, or with auction prices on (the default) the higher of the vendor and your last
--- scan for anything above Poor that isn't bound
-function GK.each(e, mode)
-  local v = e.v or 0
-  if mode ~= "vendor" and e.a and not e.b and (e.q or 1) >= 1 then return math.max(v, e.a), e.a > v end
-  return v, false
-end
+-- (2.21.0) the counting is the dungeon tracker's shared gold counter (Dungeons.lua, NS.ledger), so both trackers count
+-- coin, quest gold, your loot and your party's loot the same way; the session adds its clock, XP and alerts
+local LG = NS.ledger
+GK.fill, GK.ahPrice, GK.each = LG.fill, LG.ahPrice, LG.each
+function GK.prices(c, force) LG.prices(c, force) end
 function GK.totals(c)
   c = c or GK.cur()
-  local mode = cfg().gtValue
-  local t = {coin = (c.coinSeen and c.coin or c.bal) or 0, quest = c.quest or 0, vendor = 0, ah = 0, ahN = 0, items = 0, n = 0, q = {}, list = {}}
-  for _, e in pairs(c.items) do
-    GK.fill(e)
-    local n = e.c or 0
-    t.n = t.n + n
-    t.vendor = t.vendor + (e.v or 0) * n
-    if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
-    local each = GK.each(e, mode)
-    t.items = t.items + each * n
-    local x = t.q[e.q or 1] or {n = 0, v = 0}
-    t.q[e.q or 1] = x
-    x.n, x.v = x.n + n, x.v + each * n
-    table.insert(t.list, {e = e, v = each * n})
-  end
-  table.sort(t.list, function(a, b) if a.v ~= b.v then return a.v > b.v end return (a.e.c or 0) > (b.e.c or 0) end)
-  t.total = t.coin + t.quest + t.items
+  local t = LG.totals(c, cfg().gtValue)
   t.secs = GK.elapsed(c)
   t.ph = t.secs >= 60 and t.total / t.secs * 3600 or nil
   t.xph = (t.secs >= 60 and (c.xp or 0) > 0) and c.xp / t.secs * 3600 or nil
@@ -1425,30 +1381,31 @@ function GK.money(msg)
   local v = c and NS.runs and NS.runs.moneyMsg and NS.runs.moneyMsg(msg)
   if not v then return nil end
   GK.begin(c)
-  c.coin, c.coinSeen = (c.coin or 0) + v, true
+  LG.money(c, v)
   return v
 end
+-- your loot (with the alert) and, from 2.21.0, your party's loot ("Hito Hitos receives loot: ...")
 function GK.loot(msg)
   local c = GK.counting()
   if not (c and NS.runs and NS.runs.lootItem) then return nil end
   local link, n = NS.runs.lootItem(msg)
-  local id = link and tonumber(link:match("item:(%d+)"))
-  if not id then return nil end
-  GK.begin(c)
-  local e = c.items[id]
-  if not e then e = {l = link, c = 0}; c.items[id] = e end
-  e.c, e.t = (e.c or 0) + n, now()
-  c.n = (c.n or 0) + n
-  GK.fill(e)
-  if e.a == nil then e.a = GK.ahPrice(id) end
-  GK.alert(e, n)
+  if link then
+    local e = LG.add(c, link, n)
+    if not e then return nil end
+    GK.begin(c)
+    GK.alert(e, n)
+    return e
+  end
+  local who, plink, pn = NS.runs.partyLoot(msg)
+  local e = who and LG.add(c, plink, pn, who)
+  if e then GK.begin(c) end
   return e
 end
 function GK.moved(d, src)
   local c = GK.counting()
   if not c or d <= 0 then return end
-  if src == "loot" then GK.begin(c); c.bal = (c.bal or 0) + d
-  elseif src == "quest" then GK.begin(c); c.quest = (c.quest or 0) + d end
+  if src == "loot" or src == "quest" then GK.begin(c) end
+  LG.moved(c, d, src)
 end
 local prevMoved = GT.onMoved
 GT.onMoved = function(d, src)
@@ -1494,10 +1451,10 @@ function GK.reset()
   GK.bank()
   local c = s.cur
   local t = GK.totals(c)
-  if c.started and (t.total > 0 or t.n > 0 or (c.xp or 0) > 0) then
+  if c.started and (t.total > 0 or t.n > 0 or t.pn > 0 or (c.xp or 0) > 0) then
     local best = t.list[1]
     table.insert(s.hist, 1, {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items,
-      n = t.n, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v})
+      n = t.n, party = t.party, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v})
     while #s.hist > 20 do table.remove(s.hist) end
   end
   s.cur = GK.fresh()
@@ -1671,6 +1628,8 @@ function GK.lines(c, t)
   table.insert(out, {"   at a vendor", "|cffaaaaaa" .. coins(t.vendor) .. "|r", itemsTip, out[#out][4]})
   table.insert(out, {"   at auction" .. (t.ahN > 0 and string.format(" |cffaaaaaa(%d priced)|r", t.ahN) or ""), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.ah) .. "|r") or "|cffaaaaaano scan|r",
     {"At auction", t.ahN > 0 and "Your last auction house scan, for the items it has a price for." or "Scan the auction house with your auction addon and prices show here."}, out[#out][4]})
+  -- (2.21.0) what your party or raid looted, valued the same way
+  table.insert(out, {string.format("Party loot |cffaaaaaa(%d)|r", t.pn), coins(t.party), {"Your party's loot", "What the others in your group looted while you were with them, at the same prices as yours. Your share of their coin is in Coin looted."}})
   local any = false
   for q = 0, 5 do
     local x = t.q[q]
@@ -1767,6 +1726,7 @@ function GK.histTip(owner)
   local function line(l, v) GameTooltip:AddDoubleLine(l, v, 1, 1, 1, 1, 1, 1) end
   line("Coin and quests", coins(t.coin + t.quest))
   line("Items (" .. t.n .. ")", coins(t.items))
+  if t.pn > 0 then line("Party loot (" .. t.pn .. ")", coins(t.party)) end
   line("Total", coins(t.total))
   if t.ph then line("Gold an hour", coins(t.ph)) end
   GameTooltip:AddLine(" ")
