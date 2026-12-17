@@ -10,7 +10,7 @@ NS.GUIDE = {
   {"The window", "Open it with /lab, the minimap button, Ctrl+C or the button under your character screen.", {
     {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. Settings is the cog by Reload UI."},
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
-    {"Theme", "Step through accent colours with < and >. Reload to apply. Each theme brings its own art from the game."},
+    {"Theme", "Click it for every theme: the classes, then places from the world, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
     {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
@@ -177,16 +177,17 @@ NS.GUIDE = {
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot."},
   }},
-  {"Theme art", "A test page for 3.0: each theme with a loading screen from the game behind it. /lab art", {
-    {"Themes", "Step through all 15 themes with < and > or the mouse wheel, then five theme ideas for 3.0."},
+  {"Theme art", "Every theme with the loading screens from the game that fit it. /lab art", {
+    {"Themes", "Step through all 20 themes with < and > or the mouse wheel: the classes, then places, each A to Z."},
+    {"Use as background", "Puts the picture on show behind the window for that theme."},
     {"Pictures", "Next picture, or the strip at the bottom, tries each loading screen that fits. Green dot: in this client. Ones your client doesn't have are left out."},
     {"Fill or Whole", "Fill crops the picture to the page; Whole shows all of it."},
   }},
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},
-    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C, the game art behind the window."},
+    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C."},
     {"Items", "Rank greens, raid loot and PvP gear (all off by default), upgrade arrows and upgrade %."},
-    {"Theme", "The accent colour, same as the header's switcher. Reload to apply."},
+    {"Look", "Your theme (reload to apply), the picture behind the window, and how strongly the art shows: Off, Soft, Medium or Strong."},
     {"Feature guide", "Opens this guide, and turns it back on after updates."},
   }},
   {"Stat sheet", "Every number, live from the game. With Sim or Theory on, it shows your plan. STATS tab, /lab stats or your character screen.", {

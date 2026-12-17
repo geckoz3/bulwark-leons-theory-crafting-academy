@@ -48,7 +48,7 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   (Protection's dodge, Rapidity's attack speed as `mhs`, the lesser arcanums' names). Written as `librams`.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `DungeonSetsData.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`,
-  `GearSets.lua`, `Dungeons.lua`, `DungeonSets.lua`, `Raids.lua`, `ItemDB.lua`, `Enchanting.lua`, `UI.lua`, `Extras.lua`,
+  `GearSets.lua`, `Dungeons.lua`, `DungeonSets.lua`, `Raids.lua`, `ItemDB.lua`, `Enchanting.lua`, `UI.lua`, `Themes.lua`, `Extras.lua`,
   `Guide.lua`, `Integrations.lua`, `SelfCheck.lua`. Files share one namespace table (`NS`, the TOC's second vararg).
   `Core.lua` owns saved data, events, the weights engine (`NS.W`) and Sim (`NS.sim`); `Talents.lua` reads the talent
   tree and your spec (`NS.spec`) and builds the Talents page; `Sheet.lua` the stat sheet, Stat weights and WoWSims data;

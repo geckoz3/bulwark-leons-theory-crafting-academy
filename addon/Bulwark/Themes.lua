@@ -1,0 +1,284 @@
+-- Leon's Academy (3.3.0): themes. The theme dropdown (classes, then places, each with its colour and game art), the
+-- picture behind the window for each theme, and how strongly that art shows (Off, Soft, Medium, Strong).
+-- UI.lua builds the window and calls these; they live here because UI.lua's build() is near Lua's 200-local limit.
+local ADDON, NS = ...
+local SK = NS.skin
+if not SK then return end
+
+local function cfg() return NS.DB().cfg end
+
+-- how strongly the art shows: 0 Off, 1 Soft (the 3.0.0 look), 2 Medium (the default), 3 Strong. The slate over the
+-- art thins and the cards let a little of it through. Before 3.3.0 there was only on or off (cfg.art).
+SK.LEVEL = {
+  name = {"Soft", "Medium", "Strong"},
+  shade = {0.55, 0.34, 0.16},
+  card = {1, 0.9, 0.8},
+  note = {
+    [0] = "Plain slate, no picture.",
+    "A thick slate over the picture, as in 3.0.0.",
+    "The picture shows through the slate, and a little through the cards.",
+    "The picture at its brightest; the cards let more of it through.",
+  },
+}
+function SK.level()
+  local c = NS.DB() and NS.DB().cfg or {}
+  local v = tonumber(c.artLevel)
+  if v then return math.max(0, math.min(3, math.floor(v))) end
+  return c.art == false and 0 or 2
+end
+-- the slate over the art, and every card's fill, for the level (only while a picture is on show). A card keeps its
+-- colour (pages recolour some); only how much it lets through changes. Menus and dialogs stay solid.
+function SK.applyLevel()
+  local lv = SK.level()
+  local on = SK.pic and lv > 0
+  SK.cardA = on and SK.LEVEL.card[lv] or 1
+  local C = SK.C
+  if SK.shade and C then SK.shade:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], on and SK.LEVEL.shade[lv] or 0.55) end
+  for _, e in ipairs(SK.cards) do
+    local f, t, c = e[1], e[2], e[3]
+    local st = f.GetFrameStrata and f:GetFrameStrata()
+    local a = (f.solid == true or st == "DIALOG" or st == "FULLSCREEN_DIALOG" or st == "TOOLTIP") and 1 or SK.cardA
+    local r, g, b = c[1], c[2], c[3]
+    if not SK.flat and t.GetVertexColor then
+      local r2, g2, b2 = t:GetVertexColor()
+      if type(r2) == "number" then r, g, b = r2, g2, b2 end
+    end
+    t:SetColorTexture(r, g, b, a)
+  end
+end
+
+-- a theme's picture: the one you chose (Settings or the Theme art page) when this client has it, else the first it has.
+-- tex, when given, ends up showing it. Returns the picture and the texture value, or nil.
+function SK.picFor(key, tex)
+  local A = NS.themeArt
+  if not A then return nil end
+  local want = (cfg().artPick or {})[key]
+  local first, fval, got, gval
+  for _, q in ipairs(A.pictures(key)) do
+    local st, val = A.probe(q, tex)
+    if st ~= "no" and val then
+      if not first then first, fval = q, val end
+      if q.key == want then got, gval = q, val end
+    end
+  end
+  local p, v = got or first, got and gval or fval
+  if p and tex then A.probe(p, tex) end
+  return p, v
+end
+
+-- a sidebar name that fits its width: one size smaller when it runs over, then trimmed by the game
+function SK.fitNav(fs, w, size)
+  local sw = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()) or (fs.GetStringWidth and fs:GetStringWidth())
+  if type(sw) == "number" and sw > w then
+    local f, _, fl = fs:GetFont()
+    if f then fs:SetFont(f, size - 1, fl or "") end
+  end
+  fs:SetWidth(w); fs:SetWordWrap(false)
+end
+
+-- a small picture in a box (cropped to fill it), or the theme's tint when it has none
+local function thumb(t, key, p, w, h, tint)
+  t:SetSize(w, h)
+  if p then
+    NS.themeArt.probe(p, t)
+    NS.themeArt.fit(t, p, w, h, true)
+    t:SetSize(w, h)
+  else
+    t:SetTexCoord(0, 1, 0, 1)
+    local c = tint or {0.1, 0.1, 0.1}
+    t:SetColorTexture(math.min(1, c[1] * 2.5), math.min(1, c[2] * 2.5), math.min(1, c[3] * 2.5), 1)
+  end
+end
+
+-- a dropdown button: a colour swatch (or the picture), the name, and an arrow
+function SK.dropBtn(parent, w, h)
+  local b = SK.btn(parent, "", w, h or 22)
+  b:SetScript("OnMouseDown", nil); b:SetScript("OnMouseUp", nil)
+  b.t:SetFont(SK.FONT, 11, "")
+  b.sw = b:CreateTexture(nil, "ARTWORK"); b.sw:SetSize(10, 10); b.sw:SetPoint("LEFT", 8, 0); b.sw:SetColorTexture(1, 1, 1, 1)
+  b.thumb = b:CreateTexture(nil, "ARTWORK"); b.thumb:Hide()
+  b.arrow = b:CreateTexture(nil, "OVERLAY"); b.arrow:SetSize(14, 14); b.arrow:SetPoint("RIGHT", -4, 0)
+  b.arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"); b.arrow:SetTexCoord(0.2, 0.8, 0.25, 0.75)
+  local function at(self, x)
+    self.t:ClearAllPoints(); self.t:SetPoint("LEFT", x, 0); self.t:SetPoint("RIGHT", -20, 0)
+    self.t:SetJustifyH("LEFT"); self.t:SetWordWrap(false)
+  end
+  -- a theme: its colour and name
+  function b:Pick(t)
+    self.thumb:Hide(); self.sw:Show()
+    self.sw:SetColorTexture(t[3][1], t[3][2], t[3][3], 1)
+    at(self, 24)
+    self:SetLabel(t[2])
+    self.t:SetTextColor(t[3][1], t[3][2], t[3][3])
+    self.key = t[1]
+  end
+  -- a theme's picture: a small copy of it and its name
+  function b:PickArt(key)
+    local p = SK.picFor(key, self.thumb)
+    self.sw:Hide()
+    self.thumb:Show(); self.thumb:ClearAllPoints()
+    thumb(self.thumb, key, p, 30, 17, NS.themeOf(key)[4])
+    self.thumb:ClearAllPoints(); self.thumb:SetPoint("LEFT", 5, 0)
+    at(self, 42)
+    self:SetLabel(p and p.name or "No picture in this client")
+    local C = SK.C
+    self.t:SetTextColor(C.text[1], C.text[2], C.text[3])
+    self.pic = p
+  end
+  at(b, 24)
+  return b
+end
+
+-- the menu: columns of rows, each with a small picture, a name and (for themes) the theme's colour. One menu, shared;
+-- a click anywhere else in the window closes it. cols: {{title, rows = {{label, on, fn, key, pic, accent, tint}}}}
+local RW, RH = 236, 34
+function SK.menuOpen(anchor, cols)
+  local K, C = NS.kit, SK.C
+  local M = SK.menu
+  if not M then
+    M = K.card(SK.win, RW, 100, C.card)
+    M.solid = true
+    M:SetFrameStrata("DIALOG"); M:EnableMouse(true); M:SetClampedToScreen(true)
+    M.rows, M.heads = {}, {}
+    M.catch = CreateFrame("Button", nil, SK.win)
+    M.catch:SetAllPoints(SK.win); M.catch:SetFrameStrata("DIALOG"); M.catch:Hide()
+    M.catch:SetScript("OnClick", function() M:Hide() end)
+    M:SetScript("OnHide", function() M.catch:Hide() end)
+    SK.win:HookScript("OnHide", function() M:Hide() end)
+    SK.menu = M
+  end
+  if M:IsShown() and M.anchor == anchor then M:Hide(); return end
+  M.anchor = anchor
+  for _, b in ipairs(M.rows) do b:Hide() end
+  for _, h in ipairs(M.heads) do h:Hide() end
+  local n, tall = 0, 0
+  for ci, col in ipairs(cols) do
+    local x, y = 8 + (ci - 1) * (RW + 6), -10
+    local h = M.heads[ci]
+    if not h then h = SK.text(M, 10, C.mute); M.heads[ci] = h end
+    h:ClearAllPoints(); h:SetPoint("TOPLEFT", x + 4, y); h:SetText(string.upper(col.title or "")); h:Show()
+    y = y - 18
+    for _, r in ipairs(col.rows) do
+      n = n + 1
+      local b = M.rows[n]
+      if not b then
+        b = SK.btn(M, "", RW, RH - 2)
+        b:SetScript("OnMouseDown", nil); b:SetScript("OnMouseUp", nil)
+        b.t:SetFont(SK.FONT, 12, ""); b.t:ClearAllPoints(); b.t:SetPoint("LEFT", 66, 0); b.t:SetPoint("RIGHT", -24, 0)
+        b.t:SetJustifyH("LEFT"); b.t:SetWordWrap(false)
+        b.thumb = b:CreateTexture(nil, "ARTWORK")
+        b.sw = b:CreateTexture(nil, "ARTWORK"); b.sw:SetSize(10, 10); b.sw:SetPoint("RIGHT", -10, 0)
+        b:SetScript("OnClick", function(self) M:Hide(); if self.row.fn then self.row.fn() end end)
+        M.rows[n] = b
+      end
+      b.row = r
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, y)
+      b:SetLabel(r.label)
+      b:SetOn(r.on and true or false)
+      local p = r.pic
+      if r.key and not p then p = SK.picFor(r.key) end
+      thumb(b.thumb, r.key, p, 52, 26, r.tint)
+      b.thumb:ClearAllPoints(); b.thumb:SetPoint("LEFT", 5, 0)
+      if r.accent then
+        b.sw:Show(); b.sw:SetColorTexture(r.accent[1], r.accent[2], r.accent[3], 1)
+        if not r.on then b.t:SetTextColor(r.accent[1], r.accent[2], r.accent[3]) end
+      else b.sw:Hide() end
+      b:Show()
+      y = y - RH
+    end
+    tall = math.max(tall, -y)
+  end
+  M:SetSize(#cols * (RW + 6) + 10, tall + 8)
+  M:ClearAllPoints(); M:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -4)
+  M:SetFrameLevel((anchor:GetFrameLevel() or 1) + 30)
+  M.catch:SetFrameLevel(M:GetFrameLevel() - 1)
+  M.catch:Show(); M:Show()
+  return M
+end
+
+-- the themes: Classes and Places side by side, each A to Z. Picking one saves it; after(), then a reload applies it
+function SK.openThemeMenu(anchor, after)
+  local cur, cols = cfg().theme or "paladin", {}
+  for _, g in ipairs(NS.themeGroups()) do
+    local rows = {}
+    for _, t in ipairs(g.list) do
+      local k = t[1]
+      table.insert(rows, {label = t[2], key = k, accent = t[3], tint = t[4], on = k == cur,
+        fn = function() cfg().theme = k; if after then after() end end})
+    end
+    table.insert(cols, {title = g.name, rows = rows})
+  end
+  return SK.menuOpen(anchor, cols)
+end
+
+-- a theme's pictures (the ones this client has): the one picked goes behind the window for that theme at once
+function SK.openPicMenu(anchor, key, after)
+  local A = NS.themeArt
+  local pick = (cfg().artPick or {})[key]
+  local bg = SK.picFor(key)
+  local rows = {}
+  for _, q in ipairs(A.usable(key)) do
+    local k = q.key
+    table.insert(rows, {label = q.name, pic = q, tint = NS.themeOf(key)[4], on = bg and bg.key == k,
+      fn = function()
+        local c = cfg(); c.artPick = c.artPick or {}
+        c.artPick[key] = k
+        if key == SK.theme and SK.drawArt then SK.drawArt() end
+        if after then after() end
+      end})
+  end
+  if #rows == 0 then rows[1] = {label = "No picture in this client", tint = NS.themeOf(key)[4]} end
+  return SK.menuOpen(anchor, {{title = "Pictures for " .. NS.themeOf(key)[2], rows = rows}}), pick
+end
+
+-- Settings > Look: Theme, its picture, and how strongly the art shows
+function SK.lookCard(c, CW)
+  local C = SK.C
+  local L = {}
+  SK.look = L
+  local W2 = CW - 32
+  local function lab(y, s) local t = SK.text(c, 12, C.text); t:SetPoint("TOPLEFT", 16, y); t:SetText(s); return t end
+  lab(-96, "Theme")
+  L.theme = SK.dropBtn(c, W2, 26); L.theme:SetPoint("TOPLEFT", 16, -114)
+  lab(-152, "Picture behind the window")
+  L.pic = SK.dropBtn(c, W2, 26); L.pic:SetPoint("TOPLEFT", 16, -170)
+  lab(-208, "Game art")
+  L.lv = {}
+  local bw = (W2 - 12) / 4
+  for i, n in ipairs({"Off", "Soft", "Medium", "Strong"}) do
+    local b = SK.btn(c, n, bw, 24)
+    b:SetPoint("TOPLEFT", 16 + (i - 1) * (bw + 4), -226)
+    b.v = i - 1
+    b:SetScript("OnClick", function(self)
+      local cf = cfg(); cf.artLevel = self.v; cf.art = nil
+      SK.drawArt(); SK.lookShow()
+    end)
+    L.lv[i] = b
+  end
+  L.lvNote = SK.text(c, 10, C.mute); L.lvNote:SetPoint("TOPLEFT", 16, -258); L.lvNote:SetWidth(W2); L.lvNote:SetWordWrap(true)
+  L.note = SK.text(c, 10, C.mute); L.note:SetPoint("TOPLEFT", 16, -300); L.note:SetWidth(W2); L.note:SetWordWrap(true)
+  L.reload = SK.btn(c, "Reload to apply", 120, 22, true); L.reload:SetPoint("TOPLEFT", 16, -336); L.reload:Hide()
+  L.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
+  L.all = SK.btn(c, "See every theme's art", W2, 26); L.all:SetPoint("TOPLEFT", 16, -376)
+  L.all:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("themeart") end end)
+  function SK.lookShow()
+    local t = NS.themeOf(cfg().theme)
+    L.theme:Pick(t)
+    L.pic:PickArt(t[1])
+    local lv = SK.level()
+    for _, b in ipairs(L.lv) do b:SetOn(b.v == lv) end
+    L.lvNote:SetText(lv > 0 and not SK.pic and "Your theme has no picture in this client, so the window is plain slate." or SK.LEVEL.note[lv])
+    local changed = t[1] ~= SK.theme
+    L.note:SetText(changed and "The theme applies after a reload, with its picture." or
+      "A class colour, or a place from Forever's world. A new picture or strength shows at once.")
+    L.reload:SetShown(changed)
+    local HB = NS.__headBar
+    if HB and not HB.busy then HB.busy = true; HB.show(); HB.busy = nil end
+  end
+  NS.__themeShow = function() if not (NS.__headBar and NS.__headBar.busy) then SK.lookShow() end end
+  L.theme:SetScript("OnClick", function(self) SK.openThemeMenu(self, SK.lookShow) end)
+  L.pic:SetScript("OnClick", function(self) SK.openPicMenu(self, NS.themeOf(cfg().theme)[1], SK.lookShow) end)
+  -- cards built after the art was drawn take its strength; menus made solid after they were built are put right
+  SK.win:HookScript("OnShow", SK.applyLevel)
+  return L
+end

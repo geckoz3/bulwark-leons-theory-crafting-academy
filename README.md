@@ -195,12 +195,15 @@ character.
 
 The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over the sidebar's headers in their order,
 **Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match. Beside the title sits the
-**search** box; right of it the **theme** switcher (< and >, or click the theme's name; it applies after a reload) and
+**search** box; right of it the **theme** dropdown (the nine classes, then places from the world, each A to Z with
+its colour and a small copy of its picture; the mouse wheel steps through them; it applies after a reload) and
 **Reload UI**, which reads **Reload to apply** once you pick a new theme.
 Since 3.0 the window has the **Soft Slate** look: solid slate cards and buttons with rounded corners, the Inter font,
 and your theme's colour as the accent. Your theme's loading screen from the game sits behind the window, brightest
-behind the header (Settings > General > **Game art behind the window** turns it off). The **Theme art** page shows
-every theme's pictures; one your client doesn't have is left out, and the next one that loads is used.
+behind the header. Settings > **Look** picks the picture for your theme and how strongly the art shows (**Off**,
+**Soft**, **Medium**, the default, or **Strong**, where the cards let some of it through). The **Theme art** page
+shows every theme's pictures, and **Use as background** makes the one on show that theme's background; one your client
+doesn't have is left out, and the next one that loads is used.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Item database, Dungeons, Tiered sets, Pre-Raid .5, Dungeon sets, Raids) and
 **Tools** (WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
@@ -672,7 +675,9 @@ On the **Settings** page (and in an addon suite's settings, if you use one that 
 | Minimap button | on | Left-click opens the window, right-click the stat sheet |
 | Stat sheet in the character screen | on | The stat sheet shows with your character screen |
 | ...in place of the game's stats | on | It covers the game's own stats pane (off: beside the window). Turning it off brings the game's stats back |
-| Theme | Paladin | Accent colour: every class colour, plus Light's Hope, Forsaken, Blackrock, Naxxramas, Scarlet Crusade, Undermine. Reload to apply |
+| Theme | Paladin | Settings > Look. Every class colour, plus places: Ahn'Qiraj, Blackrock, Darkmoon Faire, Emerald Dream, Forsaken, Light's Hope, Naxxramas, Scarlet Crusade, Undermine, Winterspring, Zul'Gurub. Reload to apply |
+| Picture behind the window | the theme's first | Settings > Look: any loading screen that fits the theme and is in your client |
+| Game art | Medium | Off, Soft (the 3.0.0 look), Medium or Strong |
 | Show the feature guide after updates | on | The feature guide after What's new, once per update (saved for your whole account) |
 | Drop weights at caps | on | On the Stat weights page; see [Stat weights](#stat-weights) |
 | Custom: best armor only | on | On the Stat weights page |
@@ -758,7 +763,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap button, data broker launcher, addon suite plugin pages, auction house prices); `Fonts/` (the title's script font, Inter and their licenses); `Media/` (the rounded shapes, from `tools/build_media.py`) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Themes.lua` (theme dropdown, picture choice, art strength), `Integrations.lua` (minimap button, data broker launcher, addon suite plugin pages, auction house prices); `Fonts/` (the title's script font, Inter and their licenses); `Media/` (the rounded shapes, from `tools/build_media.py`) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `trainers.json` (profession ranks, Artisan trainers, Merchant's Favor camps), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |

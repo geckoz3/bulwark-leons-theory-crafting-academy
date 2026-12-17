@@ -20,7 +20,29 @@ NS.THEMES = {
   {"naxxramas", "Naxxramas", {0.55, 0.80, 1.00}, {0.04, 0.07, 0.10}},
   {"scarlet", "Scarlet Crusade", {0.90, 0.15, 0.20}, {0.11, 0.03, 0.04}},
   {"undermine", "Undermine", {0.35, 0.90, 0.55}, {0.05, 0.09, 0.06}},
+  -- (3.3.0) the five theme ideas from the 3.0 design canvas, now themes you can pick
+  {"ahnqiraj", "Ahn'Qiraj", {0.95, 0.76, 0.36}, {0.12, 0.09, 0.04}},
+  {"zulgurub", "Zul'Gurub", {0.35, 0.85, 0.55}, {0.05, 0.10, 0.07}},
+  {"emerald", "Emerald Dream", {0.45, 0.95, 0.65}, {0.04, 0.10, 0.08}},
+  {"winterspring", "Winterspring", {0.70, 0.88, 1.00}, {0.06, 0.08, 0.12}},
+  {"darkmoon", "Darkmoon Faire", {0.82, 0.48, 0.96}, {0.09, 0.05, 0.12}},
 }
+-- (3.3.0) the themes in two groups, each A to Z: the nine classes, then places from the world (dungeons, raids,
+-- zones). The theme dropdown, the Theme art page and the mouse wheel all go in this order.
+NS.THEME_CLASS = {druid = true, hunter = true, mage = true, paladin = true, priest = true, rogue = true, shaman = true,
+  warlock = true, warrior = true}
+function NS.themeGroups()
+  local g = {{name = "Classes", list = {}}, {name = "Places", list = {}}}
+  for _, t in ipairs(NS.THEMES) do table.insert(g[NS.THEME_CLASS[t[1]] and 1 or 2].list, t) end
+  for _, x in ipairs(g) do table.sort(x.list, function(a, b) return a[2] < b[2] end) end
+  return g
+end
+-- every theme in that order: {theme, group name}
+function NS.themeOrder()
+  local out = {}
+  for _, g in ipairs(NS.themeGroups()) do for _, t in ipairs(g.list) do table.insert(out, {t, g.name}) end end
+  return out
+end
 NS.themeOf = function(key)
   for _, t in ipairs(NS.THEMES) do if t[1] == key then return t end end
   return NS.THEMES[1]
@@ -92,14 +114,8 @@ ART.screens = {
   undermine = {6392587, LSP .. "Expansion10\\Main\\LoadScreen_Zone_Undermine", "Undermine", true},
   casino = {6404488, LSP .. "Expansion10\\Main\\LoadScreen_Raid_Casino", "Liberation of Undermine", true},
 }
--- the five theme ideas on the 3.0 design canvas: shown here to try, not themes you can pick yet
-ART.ideas = {
-  {"ahnqiraj", "Ahn'Qiraj", {0.95, 0.76, 0.36}, {0.12, 0.09, 0.04}},
-  {"zulgurub", "Zul'Gurub", {0.35, 0.85, 0.55}, {0.05, 0.10, 0.07}},
-  {"emerald", "Emerald Dream", {0.45, 0.95, 0.65}, {0.04, 0.10, 0.08}},
-  {"winterspring", "Winterspring", {0.70, 0.88, 1.00}, {0.06, 0.08, 0.12}},
-  {"darkmoon", "Darkmoon Faire", {0.82, 0.48, 0.96}, {0.09, 0.05, 0.12}},
-}
+-- (3.3.0) the five 3.0 ideas are themes now (NS.THEMES); nothing is left here only to try
+ART.ideas = {}
 -- each theme's pictures, best fit first; "ej:<instance>" is that instance's picture in the Encounter Journal
 ART.pick = {
   paladin = {"strat", "lighthope", "scholo", "ej:Stratholme"},
@@ -123,11 +139,10 @@ ART.pick = {
   winterspring = {"blackmaw", "barrow", "kalimdor"},
   darkmoon = {"dmf", "dmf2", "ek", "kalimdor"},
 }
--- every theme in order: the 15 you can pick, then the ideas
+-- every theme in order (3.3.0: classes, then places, each A to Z)
 function ART.themes()
   local out = {}
-  for _, t in ipairs(NS.THEMES) do table.insert(out, {key = t[1], name = t[2], accent = t[3], tint = t[4]}) end
-  for _, t in ipairs(ART.ideas) do table.insert(out, {key = t[1], name = t[2], accent = t[3], tint = t[4], idea = true}) end
+  for _, e in ipairs(NS.themeOrder()) do local t = e[1]; table.insert(out, {key = t[1], name = t[2], accent = t[3], tint = t[4], group = e[2]}) end
   return out
 end
 -- a theme's pictures: {key, name, id or art, path, wide, ej}
@@ -187,7 +202,7 @@ function NS.makeThemeArtPage(K, P, W0, H0)
   local STC = {yes = {0.31, 0.88, 0.63}, no = {1, 0.42, 0.5}, maybe = {1, 0.83, 0.35}}
   local STW = {yes = "in this client", no = "not in this client: plain backdrop", maybe = "shown by file ID; couldn't confirm it's there"}
   local o = {list = ART.themes(), at = 1, pic = 1, fill = true}
-  local cur = NS.DB() and NS.DB().cfg.theme
+  local cur = NS.DB() and NS.DB().cfg.theme or "paladin"
   for i, t in ipairs(o.list) do if t.key == cur then o.at = i end end
   P.o = o
 
@@ -238,6 +253,8 @@ function NS.makeThemeArtPage(K, P, W0, H0)
   local bPic = sbtn(head, "Next picture", 120, 30); local bFit = sbtn(head, "Fill", 84, 30)
   bNext:SetPoint("TOPRIGHT", -16, -16); bPrev:SetPoint("RIGHT", bNext, "LEFT", -6, 0)
   bPic:SetPoint("RIGHT", bPrev, "LEFT", -12, 0); bFit:SetPoint("TOPRIGHT", -16, -54)
+  -- (3.3.0) the picture on show becomes this theme's background (Settings > General has the same choice)
+  o.bUse = sbtn(head, "Use as background", 150, 30); o.bUse:SetPoint("RIGHT", bFit, "LEFT", -6, 0)
   o.head, o.nameT, o.picT, o.eyebrow, o.bPrev, o.bNext, o.bPic, o.bFit = head, nameT, picT, eyebrow, bPrev, bNext, bPic, bFit
 
   -- the theme's pictures, at the bottom
@@ -257,6 +274,7 @@ function NS.makeThemeArtPage(K, P, W0, H0)
       if not self.p then return end
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
       GameTooltip:AddLine(self.p.name, 1, 1, 1)
+      if self.bgMark then GameTooltip:AddLine("This theme's background", 0.31, 0.88, 0.63) end
       local st = ART.seen[self.p.key] or "maybe"
       GameTooltip:AddLine(STW[st], STC[st][1], STC[st][2], STC[st][3], true)
       GameTooltip:AddLine(self.p.ej and "From the game's Encounter Journal." or ("File " .. self.p.id .. (self.p.path and ("  ·  " .. self.p.path) or "")), 0.7, 0.7, 0.7, true)
@@ -285,7 +303,7 @@ function NS.makeThemeArtPage(K, P, W0, H0)
     end
     bar:SetColorTexture(A[1], A[2], A[3], 1)
     swA:SetColorTexture(A[1], A[2], A[3], 1); swT:SetColorTexture(T0[1] * 2, T0[2] * 2, T0[3] * 2, 1)
-    eyebrow:SetText(string.format("THEME %d OF %d%s", o.at, #o.list, t.idea and "  ·  A 3.0 IDEA, NOT A THEME YET" or ""))
+    eyebrow:SetText(string.format("THEME %d OF %d  ·  %s", o.at, #o.list, string.upper(t.group or "")))
     eyebrow:SetTextColor(A[1], A[2], A[3])
     nameT:SetText(t.name)
     -- every picture of this theme is checked as it's listed, so the dots show which are there
@@ -318,8 +336,33 @@ function NS.makeThemeArtPage(K, P, W0, H0)
     bPic:Accent(A, true)
     bPic:SetEnabled(#pics > 1)
     bFit.t:SetText(o.fill and "Fill" or "Whole")
+    -- (3.3.0) Use as background: lit when the picture on show is already this theme's background
+    local bg = NS.skin.picFor and NS.skin.picFor(t.key, probeT)
+    o.inUse = p and bg and bg.key == p.key or false
+    o.bUse.t:SetText(o.inUse and "Background" or "Use as background")
+    o.bUse:Accent(A, o.inUse)
+    o.bUse:SetShown(p and true or false)
+    for i, c in ipairs(o.chips) do local q = pics[i]; c.bgMark = (q and bg and q.key == bg.key) and true or false end
   end
-  local function step(d) o.at = (o.at - 1 + d) % #o.list + 1; o.pic = 1; o.draw() end
+  -- a theme opens on its background picture
+  local function onBg()
+    local t, bg = o.list[o.at], nil
+    bg = NS.skin.picFor and NS.skin.picFor(t.key, probeT)
+    o.pic = 1
+    if bg then for i, q in ipairs(ART.usable(t.key, probeT)) do if q.key == bg.key then o.pic = i end end end
+  end
+  o.bUse:SetScript("OnClick", function()
+    local t = o.list[o.at]
+    local q = ART.usable(t.key, probeT)[o.pic]
+    if not q then return end
+    local cfg = NS.DB().cfg
+    cfg.artPick = cfg.artPick or {}
+    cfg.artPick[t.key] = q.key
+    if NS.skin.theme == t.key and NS.skin.drawArt then NS.skin.drawArt() end
+    o.draw()
+  end)
+  local function step(d) o.at = (o.at - 1 + d) % #o.list + 1; onBg(); o.draw() end
+  onBg()
   o.step = step
   bPrev:SetScript("OnClick", function() step(-1) end)
   bNext:SetScript("OnClick", function() step(1) end)
@@ -333,7 +376,8 @@ function NS.makeThemeArtPage(K, P, W0, H0)
     b:SetScript("OnLeave", K.hideTip)
   end
   tip(bPrev, "Theme", "The theme before this one. Your own theme doesn't change; this page only shows the art.")
-  tip(bNext, "Theme", "The next theme. The last five are ideas for 3.0. The mouse wheel steps through them too.")
+  tip(bNext, "Theme", "The next theme: the classes, then places, each A to Z. The mouse wheel steps through them too.")
+  tip(o.bUse, "Use as background", "Puts this picture behind the window for this theme. Settings > General has the same choice.")
   tip(bPic, "Next picture", "The next loading screen that could fit this theme. The strip below has them all.")
   tip(bFit, "Fill or Whole", "Fill crops the picture to the page. Whole shows all of it, with bars at the sides.")
   function P:Refresh() o.draw() end
@@ -371,6 +415,7 @@ end
 -- falls back to square cards and the game's own font.
 local SK = {media = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Media\\", fonts = "Interface\\AddOns\\" .. (ADDON or "Bulwark") .. "\\Fonts\\"}
 NS.skin = SK
+SK.cards, SK.cardA = {}, 1
 SK.slate = {bg = {0.055, 0.075, 0.090}, card = {0.090, 0.125, 0.153}, raised = {0.114, 0.157, 0.192}, inset = {0.043, 0.063, 0.078},
   edge = {0.149, 0.196, 0.235}, text = {0.914, 0.933, 0.949}, mute = {0.620, 0.671, 0.714}}
 -- a font from the addon's Fonts folder, or the fallback when the file isn't there yet
@@ -516,7 +561,10 @@ end
 local function card(parent, w, h, c)
   local f = CreateFrame("Frame", nil, parent)
   if w then f:SetSize(w, h) end
-  return dress(f, c or C.card, nil, C.edge, 1, SK.radius(12, h))
+  -- (3.3.0) cards let the art through a little (Settings > General > Game art); SK.applyLevel keeps them in step
+  dress(f, c or C.card, SK.cardA, C.edge, 1, SK.radius(12, h))
+  if f.bg then SK.cards[#SK.cards + 1] = {f, f.bg, c or C.card} end
+  return f
 end
 local function label(parent, s)
   local t = text(parent, 10, C.mute, "", nil)
@@ -607,7 +655,7 @@ local function scroller(parent, w, h)
     local th = math.max(24, vh * vh / ch)
     thumb:SetHeight(th)
     thumb:ClearAllPoints()
-    thumb:SetPoint("TOPRIGHT", sf, "TOPRIGHT", -1, -((sf:GetVerticalScroll() or 0) / (ch - vh)) * (vh - th))
+    thumb:SetPoint("TOPRIGHT", sf, "TOPRIGHT", sf.tx or -1, -((sf:GetVerticalScroll() or 0) / (ch - vh)) * (vh - th))
   end
   sf:EnableMouseWheel(true)
   sf:SetScript("OnMouseWheel", function(self, delta)
@@ -654,6 +702,8 @@ SK.art = win:CreateTexture(nil, "BACKGROUND", nil, 1)
 SK.shade = tex(win, "BACKGROUND", C.bg, 0.55)
 SK.shade:SetDrawLayer("BACKGROUND", 2)
 SK.shade:SetPoint("TOPLEFT", 0, -HEAD); SK.shade:SetPoint("BOTTOMRIGHT")
+-- (3.3.0) what Themes.lua's dropdowns and the art strength need from the window
+SK.C, SK.btn, SK.tex, SK.text, SK.win, SK.FONT, SK.theme = C, button, tex, text, win, FONT, TH[1]
 
 -- header
 local head = CreateFrame("Frame", nil, win)
@@ -702,13 +752,13 @@ hwho2:SetJustifyH("RIGHT")
 -- (3.0.0) the theme's art: the first of its loading screens this client has (the Theme art page lists them all),
 -- brightest behind the header, under a slate shade behind the sidebar and pages. Settings > General turns it off;
 -- then the window is plain slate
+-- (3.3.0) the picture you chose for the theme (Settings or the Theme art page) comes first; how strongly it shows is
+-- Settings > General > Game art (Off, Soft, Medium, Strong)
 function SK.drawArt()
   local A0, p = NS.themeArt, nil
-  if A0 and NS.DB().cfg.art ~= false then
-    for _, q in ipairs(A0.pictures(TH[1])) do
-      local st, val = A0.probe(q, SK.art)
-      if st ~= "no" and val then p = q; break end
-    end
+  if A0 and SK.level() > 0 then
+    p = SK.picFor(TH[1], SK.art)
+    if p then A0.probe(p, SK.art) end
   end
   SK.pic = p
   local c, grad = C.head, CreateColor and hbg.SetGradient
@@ -718,6 +768,7 @@ function SK.drawArt()
     hbg:SetColorTexture(1, 1, 1, 1)
     pcall(hbg.SetGradient, hbg, "HORIZONTAL", CreateColor(c[1], c[2], c[3], p and 0.92 or 1), CreateColor(c[1], c[2], c[3], p and 0.25 or 1))
   else hbg:SetColorTexture(c[1], c[2], c[3], p and 0.7 or 1) end
+  SK.applyLevel()
 end
 SK.drawArt()
 
@@ -729,6 +780,7 @@ side:SetWidth(SBW)
 -- (3.0.0) a slate card down the left, inset from the window's edges so the art shows round it
 SK.sbg = SK.shape(side, "BACKGROUND", C.head2, 1, 12, nil, nil, {10, -10, -2, 12})
 SK.sline = SK.shape(side, "BORDER", C.edge, 1, 12, true, nil, {10, -10, -2, 12})
+SK.cards[#SK.cards + 1] = {side, SK.sbg, C.head2}
 
 -- (3.0.0) a sidebar entry's look: a rounded pill in the accent (14%) when it's the open page, a short accent mark
 -- at its left, and a faint pill under the mouse
@@ -737,9 +789,11 @@ function SK.navItem(b)
   b.mark = tex(b, "ARTWORK", C.line); b.mark:SetPoint("LEFT", 14, 0); b.mark:SetSize(3, 16); b.mark:Hide()
   SK.shape(b, "HIGHLIGHT", {1, 1, 1}, 0.05, 8, nil, nil, {14, -2, -10, 2})
 end
--- the sidebar's headers, pages and specs scroll inside it (mouse wheel) when they don't fit the window
-local navSF, navC = scroller(side, SBW, H - HEAD)
-navSF:SetPoint("TOPLEFT")
+-- the sidebar's headers, pages and specs scroll inside it (mouse wheel) when they don't fit the window. (3.3.0) The
+-- list sits inside the sidebar card, so entries scroll out of sight at its edges, not past them; its thumb too
+local navSF, navC = scroller(side, SBW, H - HEAD - 26)
+navSF:SetPoint("TOPLEFT", 0, -12)
+navSF.tx = -6
 local pages, navs = {}, {}
 local current
 local function showPage(key)
@@ -802,6 +856,8 @@ local function addPage(key, name, icon, opts)
   b.t = text(b, opts.sub and 12 or 13, C.text)
   b.t:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
   b.t:SetText(name)
+  -- (3.3.0) a name stays inside the sidebar card: a long one ("Librams and Arcanums") steps down a size, then trims
+  SK.fitNav(b.t, SBW - 16 - (opts.sub and 66 or 58), opts.sub and 12 or 13)
   b:SetScript("OnClick", function() showPage(key) end)
   navs[key] = b
   navEntry[key] = navOrder[#navOrder]
@@ -825,7 +881,7 @@ end
 local sum = card(side, SBW - 36, 176, C.deep)
 sum:SetPoint("BOTTOMLEFT", 18, 20)
 local function navLayout()
-  local y = -14
+  local y = -2
   for _, e in ipairs(navOrder) do
     local f = e[2]
     f:ClearAllPoints()
@@ -833,12 +889,12 @@ local function navLayout()
     elseif e[1] == "page" then f:SetPoint("TOPLEFT", 0, y); y = y - 36
     else f:SetPoint("TOPLEFT", 0, y); f:SetShown((f.h or 0) > 0); y = y - (f.h or 0) end
   end
-  local room = H - HEAD
+  local room = H - HEAD - 26
   NS.__navBottom, NS.__navRoom = -y, room
-  -- the summary steps aside when a long list of specs needs its room; past the window's bottom, the list scrolls
-  sum:SetShown(-y + 176 + 28 <= room)
-  navSF:SetContentHeight(-y + 10)
-  navSF.over = -y + 10 > room
+  -- the summary steps aside when a long list of specs needs its room; past the card's bottom, the list scrolls
+  sum:SetShown(-y + 190 <= room)
+  navSF:SetContentHeight(-y + 4)
+  navSF.over = -y + 4 > room
 end
 NS.__navScroll = function() return navSF end
 local sumRows = {}
@@ -941,22 +997,25 @@ do
     b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText(head1); GameTooltip:AddLine(line(), 0.8, 0.8, 0.8, true); GameTooltip:Show() end)
     b:SetScript("OnLeave", hideTip)
   end
-  local function idx() local k = NS.DB().cfg.theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
-  HB.prev = button(head, "<", 20, 22)
-  if type(sbox) == "table" then HB.prev:SetPoint("LEFT", sbox, "RIGHT", 16, 0) else HB.prev:SetPoint("LEFT", title, "RIGHT", 28, 0) end
-  HB.name = button(head, "", 100, 22); HB.name:SetPoint("LEFT", HB.prev, "RIGHT", 3, 0)
-  HB.name.t:SetFont(FONT, 11, "")
-  HB.next = button(head, ">", 20, 22); HB.next:SetPoint("LEFT", HB.name, "RIGHT", 3, 0)
-  HB.reload = button(head, "Reload UI", 80, 22); HB.reload:SetPoint("LEFT", HB.next, "RIGHT", 10, 0)
+  -- (3.3.0) the theme: a dropdown (classes, then places, each with its colour and picture), not < and > arrows
+  local function idx()
+    local k, order = NS.DB().cfg.theme or "paladin", NS.themeOrder()
+    for i, e in ipairs(order) do if e[1][1] == k then return i, order end end
+    for i, e in ipairs(order) do if e[1][1] == "paladin" then return i, order end end
+    return 1, order
+  end
+  HB.name = SK.dropBtn(head, 150, 22)
+  if type(sbox) == "table" then HB.name:SetPoint("LEFT", sbox, "RIGHT", 16, 0) else HB.name:SetPoint("LEFT", title, "RIGHT", 28, 0) end
+  HB.reload = button(head, "Reload UI", 80, 22); HB.reload:SetPoint("LEFT", HB.name, "RIGHT", 10, 0)
   HB.reload.t:SetFont(FONT, 11, "")
   -- the theme you picked, in its own colour; Reload UI lights up when it differs from the one the window was built in
   function HB.show()
-    local t = NS.THEMES[idx()]
-    HB.name:SetLabel(t[2])
-    HB.name.t:SetTextColor(t[3][1], t[3][2], t[3][3])
+    local i, order = idx()
+    local t = order[i][1]
+    HB.name:Pick(t)
     -- the button fits the theme's name ("Forsaken (Undead paladin)" ran over the arrows at a fixed 100)
     local tw = HB.name.t.GetStringWidth and HB.name.t:GetStringWidth()
-    HB.name:SetWidth(math.max(100, math.min(200, (type(tw) == "number" and tw or #t[2] * 6) + 16)))
+    HB.name:SetWidth(math.max(120, math.min(230, (type(tw) == "number" and tw or #t[2] * 6) + 46)))
     HB.changed = t[1] ~= TH[1]
     HB.reload:SetOn(HB.changed)
     HB.reload:SetLabel(HB.changed and "Reload to apply" or "Reload UI")
@@ -964,15 +1023,14 @@ do
     if NS.__themeShow then NS.__themeShow() end
   end
   function HB.step(d)
-    local i = idx() + d
-    if i < 1 then i = #NS.THEMES elseif i > #NS.THEMES then i = 1 end
-    NS.DB().cfg.theme = NS.THEMES[i][1]
+    local i, order = idx()
+    i = (i - 1 + d) % #order + 1
+    NS.DB().cfg.theme = order[i][1][1]
     HB.show()
   end
-  HB.prev:SetScript("OnClick", function() HB.step(-1) end)
-  HB.next:SetScript("OnClick", function() HB.step(1) end)
-  HB.name:SetScript("OnClick", function(_, btn) HB.step(btn == "RightButton" and -1 or 1) end)
-  HB.name:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  HB.name:SetScript("OnClick", function(self) SK.openThemeMenu(self, HB.show) end)
+  HB.name:EnableMouseWheel(true)
+  HB.name:SetScript("OnMouseWheel", function(_, d) HB.step(d > 0 and -1 or 1) end)
   HB.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
   -- (2.9.88) Settings: a cog right of Reload UI (Settings left the sidebar)
   HB.cog = button(head, "", 24, 22); HB.cog:SetPoint("LEFT", HB.reload, "RIGHT", 4, 0)
@@ -980,9 +1038,7 @@ do
   HB.cog.ic:SetTexture("Interface\\Icons\\INV_Misc_Gear_01"); HB.cog.ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   HB.cog:SetScript("OnClick", function() if NS.ui then NS.ui.open("settings") end end)
   tip(HB.cog, "Settings", function() return "What Leon's Academy shows, ranks and counts. /lab settings opens it too." end)
-  tip(HB.prev, "Theme", function() return "The theme before this one. It applies after a reload." end)
-  tip(HB.next, "Theme", function() return "The next theme. It applies after a reload." end)
-  tip(HB.name, "Theme", function() return "Click for the next theme, right-click for the one before. Class colours, or a theme from Forever's world. It applies after a reload." end)
+  tip(HB.name, "Theme", function() return "Click to pick a theme: a class colour, or a place from Forever's world, each with its game art. The mouse wheel steps through them. It applies after a reload." end)
   tip(HB.reload, "Reload UI", function() return HB.changed and "Reloads the interface so the window is built in your new theme." or "Reloads the interface, the same as /reload." end)
   HB.show()
 end
@@ -3023,9 +3079,9 @@ local function seg(parent, y, txt, opts, get, set)
   local x = 0
   for i = #opts, 1, -1 do
     local o = opts[i]
-    local b = button(parent, o[2], 34, 22)
+    local b = button(parent, o[2], o[3] or 34, 22)
     b:SetPoint("TOPRIGHT", -16 - x, y)
-    x = x + 35
+    x = x + (o[3] or 34) + 1
     b.v = o[1]
     b:SetScript("OnClick", function() set(o[1]); for _, z in ipairs(bs) do z:SetOn(get() == z.v) end; NS.refreshAll() end)
     table.insert(bs, b)
@@ -3045,9 +3101,8 @@ local tg = {
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
   -- (2.9.85) Ctrl+C opens Leon's Academy on Character (only when Ctrl+C isn't bound to anything else)
   toggle(c3, -308, "Ctrl+C opens Leon's Academy", function() return cfg().ctrlC ~= false end, function(v) cfg().ctrlC = v; NS.ui.bindKey(true) end),
-  -- (3.0.0) the theme's loading-screen art behind the window
-  toggle(c3, -336, "Game art behind the window", function() return cfg().art ~= false end, function(v) cfg().art = v; SK.drawArt() end),
 }
+-- (3.0.0) the "Game art behind the window" toggle moved to the Look card (3.3.0), as Off, Soft, Medium or Strong
 -- a second Settings card: what the rankings and marks consider
 local c4 = section(CW + 14, "Items", "What gets ranked and marked.", P5)
 NS.settingsCard2 = c4
@@ -3074,31 +3129,13 @@ bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end 
 local tGuide = toggle(c4, -424, "Show the guide after updates",
   function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
 table.insert(tg, tGuide)
-local thL = text(c3, 12, C.text); thL:SetPoint("TOPLEFT", 16, -378); thL:SetText("Theme")
-local thPrev = button(c3, "<", 24, 22); thPrev:SetPoint("TOPLEFT", 16, -396)
-local thName = text(c3, 12, C.line); thName:SetPoint("LEFT", thPrev, "RIGHT", 8, 0); thName:SetWidth(CW - 32 - 24 - 24 - 16); thName:SetJustifyH("CENTER")
-local thNext = button(c3, ">", 24, 22); thNext:SetPoint("TOPRIGHT", -16, -396)
-local thNote = text(c3, 10, C.mute); thNote:SetPoint("TOPLEFT", 16, -424); thNote:SetWidth(CW - 32); thNote:SetWordWrap(true)
-local thReload = button(c3, "Reload to apply", 120, 22, true); thReload:SetPoint("TOPLEFT", 16, -446); thReload:Hide()
-thReload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
-local function themeIndex() local k = cfg().theme or "paladin"; for i, t in ipairs(NS.THEMES) do if t[1] == k then return i end end return 1 end
-local function showTheme()
-  local t = NS.THEMES[themeIndex()]
-  thName:SetText(t[2])
-  thName:SetTextColor(t[3][1], t[3][2], t[3][3])
-  local changed = t[1] ~= TH[1]
-  thNote:SetText(changed and "Applies after a reload." or "Class colours, or a theme from Forever's world.")
-  thReload:SetShown(changed)
-  if NS.__headBar and not NS.__headBar.busy then NS.__headBar.busy = true; NS.__headBar.show(); NS.__headBar.busy = nil end
-end
-NS.__themeShow = function() if not (NS.__headBar and NS.__headBar.busy) then showTheme() end end
-thPrev:SetScript("OnClick", function() local i = themeIndex() - 1; if i < 1 then i = #NS.THEMES end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
-thNext:SetScript("OnClick", function() local i = themeIndex() + 1; if i > #NS.THEMES then i = 1 end; cfg().theme = NS.THEMES[i][1]; showTheme() end)
+-- (3.3.0) the look: your theme, its picture and how strongly the art shows, in a card of their own (Themes.lua)
+SK.lookCard(section(2 * (CW + 14), "Look", "Your theme, its game art behind the window, and how strongly it shows.", P5), CW)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
 help:SetText("/lab or Ctrl+C opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
-  showTheme()
+  if SK.lookShow then SK.lookShow() end
   for _, f in ipairs(upd) do f() end
   for _, b in ipairs(tg) do b.Update() end
   local DB = NS.DB()

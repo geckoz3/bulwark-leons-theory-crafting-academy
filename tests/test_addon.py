@@ -16,7 +16,7 @@ from lupa import lua51
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "addon", "Bulwark")
 TESTS = os.path.join(ROOT, "tests")
-FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "ItemDB.lua", "Enchanting.lua", "UI.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
+FILES = ["Live.lua", "Core.lua", "Talents.lua", "Sheet.lua", "GearSets.lua", "Dungeons.lua", "DungeonSets.lua", "Raids.lua", "ItemDB.lua", "Enchanting.lua", "UI.lua", "Themes.lua", "Extras.lua", "Guide.lua", "Integrations.lua", "SelfCheck.lua"]  # Data.lua and DungeonSetsData.lua load first, as the TOC does
 
 
 def boot(saved="nil"):
@@ -2672,7 +2672,7 @@ GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
 o.draw()
 local found, foundText = o.status, rawget(o.picT, "text") or ""
 GetFileIDFromPath = nil
--- an idea is marked as one; your own theme doesn't change
+-- (3.3.0) a theme says its group; your own theme doesn't change
 for i, t in ipairs(o.list) do if t.key == "darkmoon" then o.at = i end end
 o.draw()
 local ideaText = rawget(o.eyebrow, "text") or ""
@@ -2682,14 +2682,17 @@ return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey,
   NS.DB().cfg.theme or "paladin", #rep, #o.chips, fallback
 """, ns)
 names = r[0].split(",")
-check("2.14.0 theme art: the 15 themes in order, then the five 3.0 ideas", len(names) == 20 and names[0] == "Paladin" and names[14] == "Undermine" and names[15:] == ["Ahn'Qiraj", "Zul'Gurub", "Emerald Dream", "Winterspring", "Darkmoon Faire"], r[0])
+check("3.3.0 theme art: all 20 themes, the nine classes then the places, each A to Z",
+      names == ["Druid", "Hunter", "Mage", "Paladin", "Priest", "Rogue", "Shaman", "Warlock", "Warrior", "Ahn'Qiraj", "Blackrock",
+                "Darkmoon Faire", "Emerald Dream", "Forsaken (Undead paladin)", "Light's Hope", "Naxxramas", "Scarlet Crusade",
+                "Undermine", "Winterspring", "Zul'Gurub"], r[0])
 check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no file listed twice", r[1] == "" and r[2] == "" and r[3] == 0, str(r[1:4]))
 check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
-check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>darkmoon>paladin", r[6])
+check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>mage>paladin", r[6])
 check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
 check("3.0.0 theme art: a picture the game doesn't have is left out; the next one that loads shows", r[16] == "flordaeron/3", str(r[16]))
 check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
-check("2.14.0 theme art: an idea says it isn't a theme yet; your theme is left alone", "IDEA" in r[12] and r[13] == "paladin", str(r[12:14]))
+check("3.3.0 theme art: a theme says its group (Darkmoon Faire is a place); your theme is left alone", "PLACES" in r[12] and "IDEA" not in r[12] and r[13] == "paladin", str(r[12:14]))
 check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
 
 # 3.0.0 Soft Slate: slate colours, Inter, rounded cards and buttons, and the theme's art behind the window
@@ -2797,6 +2800,123 @@ check("3.0.0 art: the Encounter Journal finds Lower/Upper Blackrock Spire; the s
 check("3.0.0 art: journal names match without case or a leading The", r["match"] == "3210", r["match"])
 check("3.0.0 art: every theme and idea has a classic loading screen to fall back on", r["classic"] == "", r["classic"])
 check("3.0.0 art: Settings with the new toggle opens", r["settings"])
+
+# 3.3.0: themes. A grouped dropdown, the picture behind the window for each theme, how strongly the art shows, the
+# five 3.0 ideas as themes, and the sidebar's list kept inside its card
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, K = NS.skin, NS.kit
+local cfg = NS.DB().cfg
+local out = {}
+-- the five ideas are themes now: 20 in all, nine classes and eleven places
+local g = NS.themeGroups()
+out.groups = g[1].name .. #g[1].list .. "," .. g[2].name .. #g[2].list .. "," .. #NS.THEMES .. "," .. NS.themeOf("darkmoon")[2]
+-- every theme builds
+-- the strength of the art: Medium by default; the old off switch still means Off
+GetFileIDFromPath = function(p) return (p:find("Strathome") or p:find("Scholomance") or p:find("LightHopes")) and 131871 or nil end
+cfg.theme = "paladin"; cfg.art = nil; cfg.artLevel = nil
+local sh = {}
+SK.shade.SetColorTexture = function(_, r, g, b, a) sh.a = a end
+local c = K.card(UIParent, 200, 80)
+local m = K.card(UIParent, 200, 80); m:SetFrameStrata("DIALOG"); m.GetFrameStrata = function() return "DIALOG" end
+local ca, ma = {}, {}
+c.bg.SetColorTexture = function(_, r, g, b, a) ca.a = a end
+m.bg.SetColorTexture = function(_, r, g, b, a) ma.a = a end
+SK.drawArt()
+out.medium = SK.level() .. "/" .. tostring(sh.a) .. "/" .. tostring(ca.a) .. "/" .. tostring(ma.a)
+cfg.artLevel = 3; SK.drawArt()
+out.strong = tostring(sh.a) .. "/" .. tostring(ca.a)
+cfg.artLevel = 1; SK.drawArt()
+out.soft = tostring(sh.a) .. "/" .. tostring(ca.a)
+cfg.artLevel = 0; SK.drawArt()
+out.off = tostring(SK.pic) .. "/" .. tostring(ca.a)
+cfg.artLevel = nil; cfg.art = false
+out.legacy = SK.level()
+cfg.art = nil
+-- your picture for the theme goes behind the window; one this client lacks falls back to the first it has
+SK.drawArt()
+out.first = SK.pic and SK.pic.key or "none"
+cfg.artPick = {paladin = "scholo"}
+SK.drawArt()
+out.picked = SK.pic and SK.pic.key or "none"
+cfg.artPick = {paladin = "naxx"}
+SK.drawArt()
+out.missing = SK.pic and SK.pic.key or "none"
+cfg.artPick = nil
+-- Settings > Look: the theme dropdown, the picture dropdown and the four strengths
+NS.ui.open("settings")
+local L0 = SK.look
+L0.pic.scripts.OnClick(L0.pic)
+local M = SK.menu
+local pics, pickRow = {}, nil
+for _, b in ipairs(M.rows) do if b:IsShown() then table.insert(pics, b.row.label); if b.row.pic and b.row.pic.key == "scholo" then pickRow = b end end end
+out.pics = table.concat(pics, ",")
+pickRow.scripts.OnClick(pickRow)
+out.chose = (cfg.artPick and cfg.artPick.paladin or "none") .. "/" .. (SK.pic and SK.pic.key or "none") .. "/" .. tostring(L0.pic.t:GetText())
+cfg.artPick = nil; SK.drawArt()
+L0.lv[4].scripts.OnClick(L0.lv[4])
+out.lvBtn = tostring(cfg.artLevel) .. "/" .. tostring(L0.lvNote:GetText():find("brightest") ~= nil)
+L0.lv[3].scripts.OnClick(L0.lv[3])
+L0.theme.scripts.OnClick(L0.theme)
+local rows = 0
+for _, b in ipairs(M.rows) do if b:IsShown() then rows = rows + 1 end end
+out.themeRows = rows
+M:Hide()
+-- the Theme art page: Use as background makes the picture on show this theme's background
+SlashCmdList.BULWARK("art")
+local o = NS.ui.page("themeart").o
+for i, t in ipairs(o.list) do if t.key == "paladin" then o.at = i end end
+o.pic = 1; o.draw()
+local before = o.bUse.t:GetText()
+o.bPic.scripts.OnClick(o.bPic)
+local mid = o.bUse.t:GetText()
+o.bUse.scripts.OnClick(o.bUse)
+out.use = before .. "/" .. mid .. "/" .. o.bUse.t:GetText() .. "/" .. tostring(cfg.artPick and cfg.artPick.paladin) .. "/" .. (SK.pic and SK.pic.key or "none")
+-- stepping away and back opens the theme on its background picture
+o.bNext.scripts.OnClick(o.bNext); o.bPrev.scripts.OnClick(o.bPrev)
+out.reopen = o.pic .. "/" .. o.bUse.t:GetText()
+cfg.artPick = nil
+GetFileIDFromPath = nil
+-- the sidebar: the list scrolls inside the card, its thumb too, and a long name steps down a size
+local sf = NS.__navScroll()
+local _, _, _, x, y = sf:GetPoint(1)
+out.nav = tostring(y) .. "/" .. tostring(sf.tx)
+local fs = UIParent:CreateFontString()
+fs.GetUnboundedStringWidth = function() return 140 end
+local size
+fs.GetFont = function() return "F", 12, "" end
+fs.SetFont = function(_, f, s) size = s end
+SK.fitNav(fs, 120, 12)
+out.fit = tostring(size) .. "/" .. tostring(fs:GetWidth())
+local fs2 = UIParent:CreateFontString()
+fs2.GetUnboundedStringWidth = function() return 80 end
+local size2
+fs2.SetFont = function(_, f, s) size2 = s end
+SK.fitNav(fs2, 120, 13)
+out.fit2 = tostring(size2)
+out.err = tostring(NS.uiError)
+return out
+""", ns)
+check("3.3.0 themes: the five ideas are themes now, 20 in two groups (9 classes, 11 places)", r["groups"] == "Classes9,Places11,20,Darkmoon Faire", r["groups"])
+check("3.3.0 art strength: Medium by default, slate thinner and cards let a little through; menus stay solid", r["medium"] == "2/0.34/0.9/1", r["medium"])
+check("3.3.0 art strength: Strong thins both more, Soft is the 3.0.0 look, Off is plain slate with solid cards",
+      r["strong"] == "0.16/0.8" and r["soft"] == "0.55/1" and r["off"] == "nil/1", str((r["strong"], r["soft"], r["off"])))
+check("3.3.0 art strength: the 3.0.0 off switch still means Off", r["legacy"] == 0, str(r["legacy"]))
+check("3.3.0 background: your picture goes behind the window; one this client lacks falls back to the first",
+      r["first"] == "strat" and r["picked"] == "scholo" and r["missing"] == "strat", str((r["first"], r["picked"], r["missing"])))
+check("3.3.0 Settings > Look: the picture dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.3.0 Settings > Look: picking a picture saves it, draws it and names it", r["chose"] == "scholo/scholo/Scholomance", r["chose"])
+check("3.3.0 Settings > Look: Strong saves the level and says so; the theme dropdown lists all 20", r["lvBtn"] == "3/true" and r["themeRows"] == 20, str((r["lvBtn"], r["themeRows"])))
+check("3.3.0 Theme art: Use as background makes the picture on show the theme's background, at once",
+      r["use"].split("/")[0] == "Background" and r["use"].split("/")[1] == "Use as background" and r["use"].split("/")[2] == "Background"
+      and r["use"].split("/")[3] != "None" and r["use"].split("/")[3] == r["use"].split("/")[4], r["use"])
+check("3.3.0 Theme art: a theme opens on its background picture", r["reopen"] == "2/Background", r["reopen"])
+check("3.3.0 sidebar: the list sits inside the card, its scroll thumb too", r["nav"] == "-12/-6", r["nav"])
+check("3.3.0 sidebar: a name too long for the card steps down a size; one that fits stays", r["fit"] == "11/120" and r["fit2"] == "nil", str((r["fit"], r["fit2"])))
+check("3.3.0 themes: no errors building or opening the pages", r["err"] == "nil", r["err"])
+for theme in ("ahnqiraj", "zulgurub", "emerald", "winterspring", "darkmoon"):
+    L2, ns2 = boot("{cfg = {theme = '%s', artLevel = 3}}" % theme)
+    check("3.3.0 theme %s builds" % theme, ns2.uiError is None, str(ns2.uiError))
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
@@ -2934,28 +3054,47 @@ check("title: script font, Morpheus when the file is missing",
 check("title: the font and its license ship in the addon folder",
       os.path.isfile(os.path.join(ADDON, "Fonts", fontfile)) and os.path.isfile(os.path.join(ADDON, "Fonts", "GreatVibes-OFL.txt")), fontfile)
 
-# 2.9.15: the header: search at the left beside the title; a theme switcher and Reload UI right of it
+# 2.9.15: the header: search at the left beside the title; a theme switcher and Reload UI right of it.
+# (3.3.0) the switcher is a dropdown: Classes and Places side by side, each A to Z, each row with its picture and colour
 r = L.execute("""local NS = ...
 NS.ui.open("char")
-local HB = NS.__headBar
+local HB, SK = NS.__headBar, NS.skin
 local cfg = NS.DB().cfg
 local was = cfg.theme
-local p1 = HB.prev.pt or {}
 local name0 = HB.name.t:GetText()
-HB.next.scripts.OnClick(HB.next)
-local after = cfg.theme
+HB.name.scripts.OnClick(HB.name)
+local M = SK.menu
+local shown = M and M:IsShown() and true or false
+local rows, heads, pick, onRow = 0, {}, nil, nil
+for _, b in ipairs(M.rows) do if b:IsShown() then rows = rows + 1; if b.row.key == "naxxramas" then pick = b end; if b.row.on then onRow = b.row.key end end end
+for _, h in ipairs(M.heads) do if h:IsShown() then table.insert(heads, h:GetText()) end end
+pick.scripts.OnClick(pick)
+local after, hidden = cfg.theme, not M:IsShown()
 local name1, rl1 = HB.name.t:GetText(), HB.reload.t:GetText()
-HB.prev.scripts.OnClick(HB.prev)
+-- the mouse wheel steps on through the list (Naxxramas, then Scarlet Crusade) and back
+HB.name.scripts.OnMouseWheel(HB.name, -1)
+local wheel = cfg.theme
+HB.name.scripts.OnMouseWheel(HB.name, 1)
+local back0 = cfg.theme
+cfg.theme = nil; HB.show()
 local back, rl2 = cfg.theme, HB.reload.t:GetText()
 local reloaded = false
 local keep = ReloadUI
 ReloadUI = function() reloaded = true end
 HB.reload.scripts.OnClick(HB.reload)
 ReloadUI = keep
+-- a click anywhere else in the window closes the menu
+HB.name.scripts.OnClick(HB.name)
+M.catch.scripts.OnClick(M.catch)
+local closed = not M:IsShown()
 cfg.theme = was
-return tostring(was), tostring(after), name0, name1, rl1, tostring(back), rl2, reloaded""", ns)
-check("header: the theme switcher steps through the themes and names each", r[1] != r[0] and r[2] != r[3] and r[5] == (r[0] if r[0] != "nil" else "paladin"), str(r))
+return tostring(was), tostring(after), name0, name1, rl1, tostring(back), rl2, reloaded, shown, rows, table.concat(heads, ","),
+  tostring(onRow), wheel .. ">" .. back0, hidden, closed""", ns)
+check("header: the theme dropdown opens with Classes and Places, all 20 themes, yours marked", r[8] and r[9] == 20 and r[10] == "CLASSES,PLACES" and r[11] == "paladin", str(r[8:12]))
+check("header: picking a theme saves it, names it and closes the menu; the mouse wheel steps on and back",
+      r[1] == "naxxramas" and r[3] == "Naxxramas" and r[2] != r[3] and r[13] and r[12] == "scarlet>naxxramas", str(r))
 check("header: Reload UI asks to reload once the theme changes, and reloads", r[4] == "Reload to apply" and r[6] == "Reload UI" and r[7] is True, str(r))
+check("header: a click anywhere else closes the theme menu", r[14], str(r[14]))
 _ex = open(os.path.join(ADDON, "Extras.lua")).read()
 _ui = open(os.path.join(ADDON, "UI.lua")).read()
 check("header: search sits at the left, beside the title", 'box:SetPoint("LEFT", anchor, "RIGHT", 28, 0)' in _ex
