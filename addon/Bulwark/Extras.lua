@@ -996,11 +996,32 @@ local SRCEV = {LOOT_OPENED = {"loot", true}, LOOT_CLOSED = {"loot"}, QUEST_COMPL
   MERCHANT_SHOW = {"vendor", true}, MERCHANT_CLOSED = {"vendor"}, AUCTION_HOUSE_SHOW = {"ah", true}, AUCTION_HOUSE_CLOSED = {"ah"},
   MAIL_SHOW = {"mail", true}, MAIL_CLOSED = {"mail"}, TRAINER_SHOW = {"trainer", true}, TRAINER_CLOSED = {"trainer"},
   TAXIMAP_OPENED = {"taxi", true}, TAXIMAP_CLOSED = {"taxi"}, TRADE_SHOW = {"trade", true}, TRADE_CLOSED = {"trade"}}
+-- (2.25.0) all time: per character, every coin in and out by source since the log began (g.all[id] = {i, o, s, from}).
+-- The daily log keeps 60 days; all time keeps adding up. The first time it runs, it starts from the daily log as it
+-- stands (its oldest day is `from`), so nothing before the log is made up.
+local function seedAll(g)
+  for id, days in pairs(g.days) do
+    if not g.all[id] then
+      local a = {i = 0, o = 0, s = {}}
+      for dk, e in pairs(days) do
+        a.i, a.o = a.i + (e.i or 0), a.o + (e.o or 0)
+        for src, x in pairs(e.s or {}) do
+          local y = a.s[src] or {0, 0}; a.s[src] = y
+          y[1], y[2] = y[1] + (x[1] or 0), y[2] + (x[2] or 0)
+        end
+        if not a.from or dk < a.from then a.from = dk end
+      end
+      g.all[id] = a
+    end
+  end
+  g.allv = 1
+end
 local function acct()
   if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
   local g = BulwarkCheckDB.gold
   if type(g) ~= "table" then g = {chars = {}, days = {}}; BulwarkCheckDB.gold = g end
-  g.chars, g.days = g.chars or {}, g.days or {}
+  g.chars, g.days, g.all = g.chars or {}, g.days or {}, g.all or {}
+  if g.allv ~= 1 then seedAll(g) end
   return g
 end
 GT.acct = acct
@@ -1049,14 +1070,33 @@ function GT.moved(d, src)
   local x = e.s[src] or {0, 0}
   e.s[src] = x
   if d > 0 then e.i = e.i + d; x[1] = x[1] + d else e.o = e.o - d; x[2] = x[2] - d end
+  local a = g.all[id] or {i = 0, o = 0, s = {}, from = k}
+  g.all[id] = a
+  local y = a.s[src] or {0, 0}
+  a.s[src] = y
+  if d > 0 then a.i = a.i + d; y[1] = y[1] + d else a.o = a.o - d; y[2] = y[2] - d end
   local cut = day(now() - 60 * 86400)
   for dk in pairs(mine) do if dk < cut then mine[dk] = nil end end
   if GT.onMoved then pcall(GT.onMoved, d, src) end
 end
--- totals over the last n days (1 = today; "y" = yesterday only) for one character id or all (nil)
+-- totals over the last n days (1 = today; "y" = yesterday only; "all" = all time, with `from` its first day) for one
+-- character id or all (nil)
 function GT.period(n, id)
   local g = acct()
   local out = {i = 0, o = 0, s = {}}
+  if n == "all" then
+    for cid, a in pairs(g.all) do
+      if not id or cid == id then
+        out.i, out.o = out.i + (a.i or 0), out.o + (a.o or 0)
+        for src, x in pairs(a.s or {}) do
+          local y = out.s[src] or {0, 0}; out.s[src] = y
+          y[1], y[2] = y[1] + x[1], y[2] + x[2]
+        end
+        if a.from and (not out.from or a.from < out.from) then out.from = a.from end
+      end
+    end
+    return out
+  end
   local first, last
   if n == "y" then first = day(now() - 86400); last = first else first = day(now() - (n - 1) * 86400); last = day() end
   for cid, days in pairs(g.days) do
@@ -1096,7 +1136,38 @@ function GT.perHour()
 end
 function GT.forget(id)
   local g = acct()
-  g.chars[id], g.days[id] = nil, nil
+  g.chars[id], g.days[id], g.all[id] = nil, nil, nil
+end
+-- (2.25.0) mail money you take: the money in the mail (read as you take it) and whether the Auction House sent it (a
+-- sale, or your bid back when outbid). When that money reaches your bags it counts as Auction house, not Mail: auction
+-- income counts the day it arrives, never at its listing price.
+GT.mailq = {}
+function GT.mailIsAH(i)
+  if GetInboxInvoiceInfo and GetInboxInvoiceInfo(i) then return true end
+  local sender = GetInboxHeaderInfo and select(3, GetInboxHeaderInfo(i))
+  if type(sender) ~= "string" then return false end
+  local ah = BUTTON_LAG_AUCTIONHOUSE
+  return (type(ah) == "string" and sender == ah) or sender:lower():find("auction", 1, true) ~= nil
+end
+function GT.mailTook(i)
+  if not GetInboxHeaderInfo or not i then return end
+  local _, _, _, _, money, cod = GetInboxHeaderInfo(i)
+  if type(money) ~= "number" or money <= 0 or (cod or 0) > 0 then return end
+  local t = GetTime and GetTime() or 0
+  for _, e in ipairs(GT.mailq) do if e.i == i and e.m == money and t - e.t < 2 then return end end
+  table.insert(GT.mailq, {i = i, m = money, ah = GT.mailIsAH(i), t = t})
+end
+-- money in with mail waiting to arrive: each taken mail's money by its sender, the rest by the usual source
+function GT.fromMail(d)
+  local q, t = GT.mailq, GetTime and GetTime() or 0
+  for j = #q, 1, -1 do if t - q[j].t > 10 then table.remove(q, j) end end
+  local rest = d
+  while q[1] and q[1].m <= rest do
+    local e = table.remove(q, 1)
+    GT.moved(e.m, e.ah and "ah" or "mail")
+    rest = rest - e.m
+  end
+  if rest > 0 then GT.moved(rest) end
 end
 function GT.event(event)
   local e = SRCEV[event]
@@ -1106,7 +1177,10 @@ function GT.event(event)
   end
   if event == "PLAYER_MONEY" then
     local m = GT.money()
-    if GT.last then GT.moved(m - GT.last) end
+    if GT.last then
+      local d = m - GT.last
+      if d > 0 and GT.mailq[1] then GT.fromMail(d) else GT.moved(d) end
+    end
     GT.last = m
     GT.touch()
     if GT.page and GT.page:IsShown() then pcall(GT.page.Refresh, GT.page) end
@@ -1124,6 +1198,11 @@ do
   for _, e in ipairs({"PLAYER_MONEY", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT"}) do pcall(gev.RegisterEvent, gev, e) end
   gev:SetScript("OnEvent", function(_, event) local ok, err = pcall(GT.event, event); if not ok and NS.report then NS.report("gold", err) end end)
   GT.frame = gev
+  if hooksecurefunc then
+    for _, fn in ipairs({"TakeInboxMoney", "AutoLootMailItem"}) do
+      if type(_G[fn]) == "function" then hooksecurefunc(fn, function(i) pcall(GT.mailTook, i) end) end
+    end
+  end
 end
 
 -- the Gold page (Tools): your characters, this session, the last days and where the money went
@@ -1161,7 +1240,7 @@ function NS.makeGoldPage(K, P, W0, H0)
   bAll.t:SetFont(K.FONT, 10, "")
   bAll:SetPoint("TOPRIGHT", -12, -8)
   bAll:SetScript("OnClick", function() cfg().goldAll = not cfg().goldAll or nil; P:Refresh() end)
-  local PER = {{1, "Today"}, {"y", "Yesterday"}, {7, "Last 7 days"}, {30, "Last 30 days"}}
+  local PER = {{1, "Today"}, {"y", "Yesterday"}, {7, "Last 7 days"}, {30, "Last 30 days"}, {"all", "All time"}}
   local pRows = {}
   for i, p in ipairs(PER) do
     local b = CreateFrame("Button", nil, per)
@@ -1171,13 +1250,22 @@ function NS.makeGoldPage(K, P, W0, H0)
     b.n = text(b, 12, C.text); b.n:SetPoint("LEFT", 6, 0); b.n:SetText(p[2])
     b.v = text(b, 11, C.text); b.v:SetPoint("RIGHT", -6, 0); b.v:SetJustifyH("RIGHT")
     b:SetScript("OnClick", function() cfg().goldPer = i; P:Refresh() end)
+    if p[1] == "all" then
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("All time")
+        GameTooltip:AddLine("Every coin that came into or left your bags" .. (self.from and (" since " .. self.from .. ", the day the log began") or "") .. ". Auction house sales count when their money comes in the mail.", 1, 1, 1, true)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", K.hideTip)
+    end
     pRows[i] = b
   end
-  local ld = label(per, "Where it came from and went"); ld:SetPoint("TOPLEFT", 14, -142)
+  local ld = label(per, "Where it came from and went"); ld:SetPoint("TOPLEFT", 14, -166)
+  P.goldHdr = ld
   local srcRows = {}
   for i = 1, #GT.SOURCES do
     local r = CreateFrame("Frame", nil, per)
-    r:SetSize(CW - 16, 20); r:SetPoint("TOPLEFT", 8, -160 - (i - 1) * 21)
+    r:SetSize(CW - 16, 20); r:SetPoint("TOPLEFT", 8, -184 - (i - 1) * 21)
     r.n = text(r, 11, C.text); r.n:SetPoint("LEFT", 6, 0)
     r.v = text(r, 11, C.text); r.v:SetPoint("RIGHT", -6, 0); r.v:SetJustifyH("RIGHT")
     srcRows[i] = r
@@ -1237,9 +1325,10 @@ function NS.makeGoldPage(K, P, W0, H0)
       local t = GT.period(p[1], who)
       pRows[i].v:SetText(GT.coins(t.i) .. "|cffaaaaaa in  ·  |r" .. GT.coins(t.o) .. "|cffaaaaaa out  ·  |r" .. GT.coins(t.i - t.o, true))
       pRows[i].sel:SetShown(i == pick)
+      pRows[i].from = t.from
     end
-    ld:SetText(string.upper("Where it came from and went  ·  " .. PER[pick][2]))
     local t = GT.period(PER[pick][1], who)
+    ld:SetText(string.upper("Where it came from and went  ·  " .. PER[pick][2] .. (t.from and ("  since " .. t.from) or "")))
     for i, s in ipairs(GT.SOURCES) do
       local x = t.s[s[1]] or {0, 0}
       srcRows[i].n:SetText(s[2])

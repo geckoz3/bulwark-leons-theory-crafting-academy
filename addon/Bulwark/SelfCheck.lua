@@ -1201,7 +1201,18 @@ add("gold", "Gold: your gold is read and saved, and the page draws", function()
   if not ok then return "fail", "page: " .. tostring(e) end
   local n = 0
   for _ in pairs(GT.acct().chars) do n = n + 1 end
-  return "pass", string.format("%d characters saved; session %d in, %d out", n, GT.sess.i, GT.sess.o)
+  local extra = ""
+  if GT.mailTook then
+    -- (2.25.0) all time can't count less than the log's last 30 days, and starts no later than the log
+    local id = GT.me()
+    local a, m = GT.period("all", id), GT.period(30, id)
+    if a.i < m.i or a.o < m.o then return "fail", string.format("all time %d in, %d out is less than the last 30 days' %d in, %d out", a.i, a.o, m.i, m.o) end
+    local first
+    for dk in pairs(GT.acct().days[id] or {}) do if not first or dk < first then first = dk end end
+    if first and a.from and a.from > first then return "fail", "all time starts " .. a.from .. " but the log has " .. first end
+    extra = string.format("; all time since %s: %d in, %d out, %d from the auction house", a.from or "today", a.i, a.o, (a.s.ah or {0})[1])
+  end
+  return "pass", string.format("%d characters saved; session %d in, %d out%s", n, GT.sess.i, GT.sess.o, extra)
 end)
 
 add("druns", "Dungeon runs: the run, the tracker window and the page", function()

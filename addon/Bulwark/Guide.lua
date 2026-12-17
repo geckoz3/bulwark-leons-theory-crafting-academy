@@ -151,8 +151,8 @@ NS.GUIDE = {
   }},
   {"Gold", "Every character's gold, where it came from and where it went. /lab gold", {
     {"This session", "Earned, spent, net and gold per hour since you logged in."},
-    {"Earned and spent", "Today, yesterday, 7 and 30 days, for this character or all. Click one for its sources."},
-    {"Sources", "Loot, quests, vendors, repairs, auction house, mail, trainers, flights and trades."},
+    {"Earned and spent", "Today, yesterday, 7 and 30 days and All time, for this character or all. Only coin that entered or left your bags. Click one for its sources."},
+    {"Sources", "Loot, quests, vendors, repairs, auction house, mail, trainers, flights and trades. Auction house sales count when their money comes in the mail."},
     {"Your characters", "By realm, richest first. Forget removes a deleted one (click twice)."},
     {"Gold tracker", "Pop out tracker, Alt+Shift+G or /lab gt: gold an hour, coin, quest gold, loot by quality, party loot, XP and best loot. Same count as the dungeon tracker."},
     {"Tracker controls", "Pause, new session (click twice), lock and fold. Click Items for vendor or auction prices. /lab gt alert 2 for loot worth 2g."},
