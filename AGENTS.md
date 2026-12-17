@@ -1,7 +1,10 @@
 # Working on Leon's Academy (Bulwark)
 
-Read `GLOSSARY.md` first: use its words in code, commits and conversation. Stat numbers and API calls: `docs/STATS.md`.
-Stat weight sources and research: `docs/research/stat-weights.md`. Read those before searching or researching.
+Read `GLOSSARY.md` first: use its words in code, commits and conversation. Stat numbers and API calls: `../references/forever/STATS.md`.
+Stat weight sources and research: `../references/forever/stat-weights.md`. Read those before searching or researching.
+Those and the shared skills (`wow-forever-api`, `forever-stats`, `stat-weights`, `grill-me`) live in the workspace repo
+one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared skill isn't loaded, read
+`../.claude/skills/<name>/SKILL.md`.
 
 ## Layout and flow
 
@@ -64,7 +67,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 
 Every change is a pull request with a detailed description, merged at once, then installed in the player's AddOns
 folder: the `ship-addon` skill (`tools/ship.py pr` and `tools/ship.py install`). Never push to main directly.
-The player's `D:\git\bulwark` follows main through a scheduled task (`tools/windows/`), not through you.
+The player's `D:\git\bulwark` follows main through the scheduled task "Leon's Academy git sync"
+(`tools/windows/bulwark sync hidden.vbs` every 10 minutes), not through you. Its log is
+`D:\git\local\bulwark\bulwark-sync.log`. `D:\git` is one folder per git project; `D:\git\local` is this PC only.
+`D:\git` itself is the workspace repo (shared skills and references); addons sit beside `local`.
 Pull request descriptions and changelog entries are written for the player: what changed in game, why, how to see it,
 tests and open questions, in plain words. File and function names only in a bug fix's details. Each feature change
 also updates its entry in the in-game feature guide (`NS.GUIDE` in `addon/Bulwark/Guide.lua`). The skill has the

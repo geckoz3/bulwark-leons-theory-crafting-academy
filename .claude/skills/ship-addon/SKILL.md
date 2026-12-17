@@ -94,13 +94,14 @@ without their word): it stops after opening the pull request. `--message <file>`
 4. Files deleted in the repo can't be deleted on the PC: tell the player which.
 
 ## 4. The player's local git (`D:\git\bulwark`)
-You can't write `.git` folders on the PC. The player's scheduled task "Leon's Academy git sync" (set up by
-`D:\git\Turn on automatic sync.bat`, copies in `tools/windows/`) pulls main every 10 minutes, so a merge reaches it by
-itself. If `D:\git\bulwark` has no `.git` yet, remind the player to run that script once.
-After each pull, `Bulwark sync quiet.bat` also copies `addon\Bulwark` into the WoW AddOns folder (adds and
-updates files, never deletes), so a merge reaches the game within 10 minutes even without step 3's install.
-The task runs the copy in `D:\git`, not the one in `tools/windows/`: when that script changes, ask the player to copy
-it up to `D:\git` once.
+You can't write `.git` folders on the PC from the sandbox. The scheduled task "Leon's Academy git sync"
+runs `D:\git\bulwark\tools\windows\bulwark sync hidden.vbs` every 10 minutes: it pulls main and copies
+`addon\Bulwark` into the WoW AddOns folder (adds and updates files, never deletes). A merge reaches the
+game within 10 minutes even without step 3's install. The log is `D:\git\local\bulwark\bulwark-sync.log`.
+`D:\git` holds one folder per git project. `D:\git\local` is this PC only (logs, the old bundle, one-time
+setup). The sync scripts that run are the ones in the repo (`tools/windows/`). If `D:\git\bulwark` has no
+`.git` yet, the player runs `D:\git\local\bulwark\Update Bulwark from GitHub.bat` once, then
+`tools\windows\Turn on automatic sync.bat` once.
 
 ## 5. Tell the player
 One short message: the PR link, what changed, `/reload` or full restart (restart only when ship.py says so: never for a version bump), and what to check in game (`/lab selftest`
