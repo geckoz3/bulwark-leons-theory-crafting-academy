@@ -6759,6 +6759,137 @@ check("2.21.0 all loot: the row's hover tip lists the new action", "Hover: every
 check("2.21.0 all loot: an icon shows the item's own tooltip with its drop chance; shift-click links it", r["icon"] == "true,true" and r["link"] == "true", str((r["icon"], r["link"])))
 check("2.21.0 all loot: the grid stays while the mouse is on the row and goes when it leaves both", r["leave"] == "true,false", r["leave"])
 check("2.21.0 all loot: an item in your plan has the star on its icon", r["star"] == "true", r["star"])
+# 2.22.0: the Skill-Up Helper's shopping list goes to an auction house search
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local SU = PROF.skillup
+local out = {}
+local scan, searched = {}, nil
+Auctionator = {API = {v1 = {
+  GetAuctionPriceByItemID = function(c, id) return scan[id] end,
+  MultiSearchExact = function(c, terms) searched = terms end,
+}}}
+local S = PROF.stock()
+for k in pairs(S) do S[k] = nil end
+local cf = SU.cfg()
+local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, kept = cf.kept, skip = cf.skip, tgt = cf.targets.Tailoring,
+  tail = PROF.store().skills.Tailoring}
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = true, false, {}, false, {}, {}
+cf.targets.Tailoring = 75
+PROF.store().skills.Tailoring = {r = 1, m = 75}
+-- Linen Cloth scanned cheap, so Bolt of Linen Cloth is crafted; Coarse Thread has no scan, so a vendor sells it
+scan[2589], scan[2996] = 100, 500
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local function shopRow()
+  for _, rr in ipairs(pg.rows) do
+    if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Shopping list") then return rr end
+  end
+end
+local function has(L, name) for _, n in ipairs(L.names) do if n == name then return true end end return false end
+local L1 = SU.shopList(pg.plan)
+local row = shopRow()
+local rowAt, hdrAt
+for k, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if t:find("Shopping list") then rowAt = k elseif t:find("Materials") then hdrAt = k end
+  end
+end
+out.row = tostring(row ~= nil) .. "," .. tostring(rowAt and hdrAt and rowAt + 1 == hdrAt) .. "," .. tostring(row and row.sw:IsShown()) .. "," .. tostring(row and rawget(row.sw.t, "text"))
+out.craft = tostring(has(L1, "Linen Cloth")) .. "," .. tostring(has(L1, "Bolt of Linen Cloth")) .. "," .. tostring(has(L1, "Coarse Thread"))
+local vend = false
+for _, it in ipairs(L1.vendor) do if it.id == 2320 then vend = true end end
+out.vendor = tostring(vend) .. "," .. tostring(tostring(rawget(row.l3, "text")):find("cheaper from a vendor") ~= nil)
+local sum = 0
+for _, m in ipairs(pg.plan.mats) do if m.buy > 0 and m.how ~= "vendor" then sum = sum + m.buy * m.each end end
+out.cost = tostring(L1.cost == math.floor(sum + 0.5)) .. "," .. tostring(L1.cost > 0) .. "," .. tostring(rawget(row.l2, "text")):match("^%d+ materials?") .. "," .. #L1.names
+-- the auction house closed: Search says to open it; open: the names go to the search, dearest first
+local ok1, m1 = SU.shopSearch(pg.plan)
+AuctionHouseFrame = CreateFrame("Frame"); AuctionHouseFrame:Show()
+row.sw.scripts.OnClick(row.sw)
+local sent = searched and table.concat(searched, ";") or ""
+searched = nil
+row.scripts.OnClick(row, "LeftButton")
+out.search = tostring(ok1) .. "," .. tostring(m1:find("Open the auction house first") ~= nil) .. "," .. tostring(sent == table.concat(L1.names, ";")) .. "," .. tostring(searched ~= nil)
+-- no search addon loaded: a plain line that names no other addon
+local api = Auctionator
+Auctionator = nil
+local ok2, m2 = SU.shopSearch(pg.plan)
+Auctionator = api
+out.noApi = tostring(ok2) .. "," .. tostring(m2:find("Auctionator") == nil and m2:find("none is loaded") ~= nil)
+-- the tooltip draws
+local okTip = pcall(row.tip, row)
+out.tip = tostring(okTip)
+-- Buy it on the bolts: the bolts go to the search, and less cloth (the route's own Bolt of Linen Cloth steps still
+-- take cloth)
+SU.setMake(2996, "buy", true)
+pg.draw()
+local L2 = SU.shopList(pg.plan)
+local function buyOf(L, id) for _, it in ipairs(L.items) do if it.id == id then return it.buy end end return 0 end
+out.buy = tostring(has(L2, "Bolt of Linen Cloth")) .. "," .. tostring(buyOf(L2, 2589) < buyOf(L1, 2589))
+cf.make = {}
+-- your bags and bank: with plenty of Linen Cloth it leaves the list and counts as covered
+__bank[2589] = 5000
+pg.draw()
+local L3 = SU.shopList(pg.plan)
+cf.own = false
+pg.draw()
+local L4 = SU.shopList(pg.plan)
+cf.own = true
+__bank[2589] = nil
+out.bags = tostring(has(L3, "Linen Cloth")) .. "," .. tostring(L3.covered > 0) .. "," .. tostring(has(L4, "Linen Cloth"))
+-- the extra crafts for misses buy more
+local function linen(L) for _, it in ipairs(L.items) do if it.id == 2589 then return it.buy end end return 0 end
+pg.draw()
+local off = linen(SU.shopList(pg.plan))
+cf.buffer = true
+pg.draw()
+local on = linen(SU.shopList(pg.plan))
+out.buffer = tostring(on > off) .. "," .. tostring(off > 0)
+-- the kept route: a changed choice doesn't change the list until Recalculate
+local before = table.concat(SU.shopList(pg.plan).names, ";")
+cf.known = true
+pg.draw()
+local kept = table.concat(SU.shopList(pg.plan).names, ";")
+cf.known = false
+out.kept = tostring(before == kept)
+-- nothing to buy: everything in your bags and bank
+for _, m in ipairs(pg.plan.mats) do __bank[m.id] = 99999 end
+pg.draw()
+local none = shopRow()
+out.none = tostring(none and tostring(rawget(none.l2, "text")):find("Nothing to buy at the auction house") ~= nil) .. "," .. tostring(none and none.sw:IsShown())
+for _, m in ipairs(pg.plan.mats) do __bank[m.id] = nil end
+-- the self-check line and the feature guide
+for _, ch in ipairs(NS.selfCheck.checks) do
+  if ch.id == "skillshop" then local okc, a, b = pcall(ch.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+local gd = false
+for _, area in ipairs(NS.GUIDE or {}) do for _, e in ipairs(area[3] or {}) do if e[1] == "Skill-Up shopping list" then gd = true end end end
+out.gd = tostring(gd)
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = keep.own, keep.known, keep.make, keep.buffer, keep.kept, keep.skip
+cf.targets.Tailoring = keep.tgt
+PROF.store().skills.Tailoring = keep.tail
+pg.tab = "all"; pg.select("overview")
+Auctionator, AuctionHouseFrame = nil, nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.22.0 Shopping list: a row just above Materials with a Search button", r["row"] == "true,true,true,Search", r["row"])
+check("2.22.0 Shopping list: crafted bolts send their cloth, not the bolts; vendor thread stays off", r["craft"] == "true,false,false", r["craft"])
+check("2.22.0 Shopping list: vendor reagents are listed apart and the row says so", r["vendor"] == "true,true", r["vendor"])
+check("2.22.0 Shopping list: its total is what the Materials rows still buy at the auction house", r["cost"].startswith("true,true,") and "nil" not in r["cost"], r["cost"])
+check("2.22.0 Shopping list: Search waits for the auction house, then sends every name (button and row click)", r["search"] == "false,true,true,true", r["search"])
+check("2.22.0 Shopping list: with no search loaded it says so without naming another addon", r["noApi"] == "false,true", r["noApi"])
+check("2.22.0 Shopping list: the tooltip draws", r["tip"] == "true", r["tip"])
+check("2.22.0 Shopping list: Buy it on the bolts sends the bolts, and less cloth", r["buy"] == "true,true", r["buy"])
+check("2.22.0 Shopping list: your bags and bank count (and only when that choice is on)", r["bags"] == "false,true,true", r["bags"])
+check("2.22.0 Shopping list: extra crafts for misses buy more", r["buffer"] == "true,true", r["buffer"])
+check("2.22.0 Shopping list: it follows the kept route until Recalculate", r["kept"] == "true", r["kept"])
+check("2.22.0 Shopping list: with everything in your bags and bank it says nothing to buy, with no Search", r["none"] == "true,false", r["none"])
+check("2.22.0 Shopping list: the self-check line", str(r["sc"]).startswith("true|pass|") and "to search" in str(r["sc"]), r["sc"])
+check("2.22.0 Shopping list: the feature guide has an entry", r["gd"] == "true", r["gd"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
