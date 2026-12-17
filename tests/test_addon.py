@@ -1417,7 +1417,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data,Theme art", r[0])
+check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Librams and Arcanums,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data,Theme art", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -3725,9 +3725,15 @@ out.planned = DB.ench.chest == NS.enchChoices("chest", DB.plan.chest or chest, g
 -- Plan what I have on copies the wrists' (worse) enchant; with none picked, it's on the to-get list only if it differs
 for k in pairs(DB.ench) do DB.ench[k] = nil end
 o.bCopy:GetScript("OnClick")(o.bCopy)
-out.copied = DB.ench.chest == cb[1].id and DB.ench.wrist == wb[#wb].id and DB.ench.hands == nil
+-- (3.2.0) copying makes them your picks: the wrists keep the worse one, the bare hands take the best by themselves
+local hb = NS.enchBestId("hands", DB.plan.hands or hands, goal)
+out.copied = DB.ench.chest == cb[1].id and DB.ench.wrist == wb[#wb].id and DB.ench.hands == hb and NS.enchPicks().wrist == wb[#wb].id
 o.sel = nil; o.draw()
-out.nothing = o.toGet == 0
+do
+  local tg, seen = NS.enchToGet(NS.equippedKeys()), {}
+  for _, l in pairs(tg) do for _, x in ipairs(l) do seen[x.k] = true end end
+  out.nothing = not seen.chest and not seen.wrist and (seen.hands or not hb) and DB.ench.wrist == wb[#wb].id
+end
 -- Best for every slot: the planned wrist enchant is the best, still to get
 -- (2.9.39) only enchants change: the Equipped view stays, the gear doesn't move, no sim is made or switched
 local planBefore = {}
@@ -3768,12 +3774,147 @@ check("2.9.25 Enchanting: each slot is marked best, could be better or none", r[
 check("2.9.25 Enchanting: each slot names its enchant, or says it has none", "no enchant" in r["text"] and not r["text"].startswith("|cffff6b7fno"), r["text"])
 check("2.9.25 Enchanting: a slot lists every enchant that fits, best first", r["list"])
 check("2.9.25 Enchanting: clicking an enchant plans it", r["planned"])
-check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear", r["copied"])
-check("2.9.25 Enchanting: nothing to get when the plan is what you wear", r["nothing"])
+check("2.9.25 Enchanting: Plan what I have on copies the enchants you wear (3.2.0: as your picks; bare slots take the best)", r["copied"])
+check("2.9.25 Enchanting: only the bare slot's best is left to get; your picks stay", r["nothing"])
 check("2.9.25 Enchanting: Best for every slot plans the best, and the ones you don't have are still to get", r["best"] and r["toget"])
 check("2.9.39 Enchanting: Best for every slot changes only enchants: the view stays, the gear and sims don't change", r["onlyEnch"])
 check("2.9.39 Enchanting: while simming Best, planning enchants doesn't make a custom sim", r["simKept"], str(r["simKept"]))
 check("2.9.25 Enchanting: no errors", r["errs"] == "0", r["errs"])
+
+# 3.2.0: Enchanting plans the best enchant for the goal by itself; a slot set by hand keeps its pick until Back to best
+r = L.execute("""local NS = ...
+local errs = {}
+local rep = NS.report; NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local DB = NS.DB()
+local keepE, keepP = {}, {}
+for k, v in pairs(DB.ench) do keepE[k] = v end
+for k, v in pairs(DB.plan) do keepP[k] = v end
+local keepG = NS.W.current()
+local out = {}
+local function pick(slot)
+  for k, v in pairs(Bulwark_Data.items) do
+    if v.s == slot and k:match("^%d+$") and #NS.enchantsFor(slot, k) > 2 then return k end
+  end
+end
+local wrist, head = pick("wrist"), pick("head")
+for k in pairs(DB.plan) do DB.plan[k] = nil end
+for k in pairs(DB.ench) do DB.ench[k] = nil end
+for k in pairs(NS.enchPicks()) do NS.enchPicks()[k] = nil end
+DB.plan.wrist, DB.plan.head = wrist, head
+NS.W.pick("ehp")
+NS.refreshAll()
+out.auto = DB.ench.wrist == NS.enchBestId("wrist", wrist) and DB.ench.wrist ~= nil
+-- another goal: the plan follows it with no button
+NS.W.pick("holyst")
+NS.refreshAll()
+out.follows = DB.ench.wrist == NS.enchBestId("wrist", wrist) and DB.ench.head == NS.enchBestId("head", head)
+-- a hand pick stays through a refresh and a goal change; Back to best clears it
+local cl = NS.enchChoices("wrist", wrist, NS.W.current())
+local worst = cl[#cl].id
+NS.ui.open("enchanting")
+local o = NS.enchantPage
+o.mode = "plan"; o.draw()
+out.hidden = not o.bBest:IsShown()
+o.sel = "wrist"; o.draw()
+local last
+for _, rw in ipairs(o.rows) do if rw:IsShown() then last = rw end end
+last:GetScript("OnClick")(last)
+NS.W.pick("ehp"); NS.refreshAll(); o.draw()
+out.kept = DB.ench.wrist == worst and NS.enchPicks().wrist == worst and o.bBest:IsShown() and tostring(rawget(o.bBest.t, "text")):find("1 slot") ~= nil
+o.bBest:GetScript("OnClick")(o.bBest)
+out.back = DB.ench.wrist == NS.enchBestId("wrist", wrist) and NS.enchPickCount() == 0
+o.draw()
+out.hiddenAgain = not o.bBest:IsShown()
+-- No enchant is a pick too
+o.bNone:GetScript("OnClick")(o.bNone)
+NS.refreshAll()
+out.none = DB.ench.wrist == nil and NS.enchPicks().wrist == "none"
+NS.enchBackToBest()
+-- arcanums count now: Protection's dodge for a tank, Rapidity's attack speed for melee but not for casters or healers
+local E = Bulwark_Data.enchants
+out.prot = NS.W.score({st = E[2545].st, s = "head"}, "warprot") > 0
+out.rapid = NS.W.score({st = E[2543].st, s = "head"}, "warfury") > 0 and NS.W.score({st = E[2543].st, s = "head"}, "frost") == 0
+  and NS.W.score({st = E[2543].st, s = "head"}, "holyst") == 0
+out.names = E[1506].n == "Lesser Arcanum of Voracity (Strength)" and E[1504].st.ba == 125
+-- leave it as we found it
+for k in pairs(DB.ench) do DB.ench[k] = nil end; for k, v in pairs(keepE) do DB.ench[k] = v end
+for k in pairs(DB.plan) do DB.plan[k] = nil end; for k, v in pairs(keepP) do DB.plan[k] = v end
+for k in pairs(NS.enchPicks()) do NS.enchPicks()[k] = nil end
+NS.W.pick(keepG)
+o.sel = nil
+NS.report = rep
+NS.ui.open("char"); NS.ui.refresh()
+out.errs = #errs .. (errs[1] or "")
+return out
+""", ns)
+check("3.2.0 Enchanting: the plan carries the best enchant for the goal with no button", r["auto"])
+check("3.2.0 Enchanting: change the goal and the planned enchants follow", r["follows"])
+check("3.2.0 Enchanting: Back to best hides until a slot is set by hand", r["hidden"] and r["hiddenAgain"])
+check("3.2.0 Enchanting: a slot set by hand keeps its pick through a goal change", r["kept"])
+check("3.2.0 Enchanting: Back to best puts every slot back on the best", r["back"])
+check("3.2.0 Enchanting: No enchant is kept as your pick", r["none"])
+check("3.2.0 arcanums: Protection's dodge counts for a tank", r["prot"])
+check("3.2.0 arcanums: Rapidity's attack speed counts for melee, not for casters or healers", r["rapid"])
+check("3.2.0 lesser arcanums have their own names and armor", r["names"])
+check("3.2.0 Enchanting auto best: no errors", r["errs"] == "0", r["errs"])
+
+# 3.2.0: Librams and Arcanums, under Enchanting in the sidebar
+r = L.execute("""local NS = ...
+local errs = {}
+local rep = NS.report; NS.report = function(w, e) table.insert(errs, tostring(e)) end
+local out = {}
+SlashCmdList.BULWARK("arcanums")
+out.open = NS.DB().cfg.tab == "arcanums" and NS.ui.page("arcanums"):IsShown() == true
+local o = NS.arcanumsPage
+o.draw()
+local names = {}
+local shown = {}
+for _, b in ipairs(o.rows) do if b:IsShown() then table.insert(shown, b); table.insert(names, rawget(b.n, "text")) end end
+local all = table.concat(names, "|")
+out.arc = all:find("Arcanum of Rapidity") and all:find("Arcanum of Focus") and all:find("Arcanum of Protection") and all:find("Arcanum of Binding") and true or false
+out.lesser = all:find("Lesser Arcanum of Voracity") and all:find("Lesser Arcanum of Resilience") and true or false
+out.gloves = all:find("Enchant Gloves %- Arcane Power") and all:find("Enchant Gloves %- Holy Power") and true or false
+-- each block's details: libram, turn-in and where; materials with counts where the data has the item
+local foc = o.blocks[2544].b
+local d = rawget(foc.d, "text")
+out.details = d:find("Libram of Focus") and d:find("4 Large Brilliant Shard") and d:find("Skin of Shadow") and d:find("Scholomance") and true or false
+-- blocks don't overlap: each starts below the one before
+local okY = true
+local prevBottom = 0
+local keys = {}
+for k, v in pairs(o.blocks) do table.insert(keys, v) end
+table.sort(keys, function(a, b) return a.top < b.top end)
+for _, v in ipairs(keys) do if v.top < prevBottom - 1e-6 then okY = false end; prevBottom = v.top + v.h end
+out.stack = okY and #keys >= 10
+out.src = tostring(rawget(o.src, "text")):find("ConquestCapped") ~= nil
+-- a material you have reads green with its count
+__bank[14344] = 9
+o.draw()
+out.have = rawget(o.blocks[2544].b.d, "text"):find("4 Large Brilliant Shard %(9%)") ~= nil
+__bank[14344] = nil
+-- clicking an arcanum opens Enchanting on the head
+o.blocks[2545].b:GetScript("OnClick")(o.blocks[2545].b)
+out.click = NS.DB().cfg.tab == "enchanting" and NS.enchantPage.sel == "head"
+NS.enchantPage.sel = nil
+-- the guide has its area
+local area = false
+for _, a in ipairs(NS.GUIDE) do if a[1] == "Librams and Arcanums" then area = true end end
+out.guide = area
+NS.report = rep
+NS.ui.open("char")
+out.errs = #errs .. (errs[1] or "")
+return out
+""", ns)
+check("3.2.0 Librams and Arcanums: /lab arcanums opens it", r["open"])
+check("3.2.0 Librams and Arcanums: the four Dire Maul arcanums", r["arc"])
+check("3.2.0 Librams and Arcanums: the lesser arcanums and the glove enchants", r["lesser"] and r["gloves"])
+check("3.2.0 Librams and Arcanums: each arcanum's libram, turn-in and where to farm", r["details"])
+check("3.2.0 Librams and Arcanums: blocks stack without overlapping", r["stack"])
+check("3.2.0 Librams and Arcanums: the source is credited", r["src"])
+check("3.2.0 Librams and Arcanums: materials show how many you have", r["have"])
+check("3.2.0 Librams and Arcanums: clicking an arcanum opens Enchanting on the head", r["click"])
+check("3.2.0 Librams and Arcanums: the feature guide has its area", r["guide"])
+check("3.2.0 Librams and Arcanums: no errors", r["errs"] == "0", r["errs"])
 
 # 2.9.38: a saved spec picked in the sidebar doesn't hold on after the game's own spec changes: Leon's Academy picks
 # your game spec again, so the goals and the stat sheet's Auto follow what you now play

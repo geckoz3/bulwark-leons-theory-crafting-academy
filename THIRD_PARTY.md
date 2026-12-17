@@ -43,6 +43,12 @@ Everything below is compatible with it.
   (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), Wowhead, Zockify, MetaMMO,
   MetaForge and Timesaver, with thanks. Only facts (names, numbers) are kept, written into our own JSON; no text is
   copied. Sources per fact are in `docs/research/professions-trainers.md`.
+- **Librams and arcanums** (`tools/librams.json`, the Enchanting page's Librams and Arcanums): facts gathered from
+  ConquestCapped's WoW: Forever Librams and Arcanums guide by Dmitro (updated 2 December 2026,
+  https://conquestcapped.com/guides/wow-forever/librams-and-arcanums/), with thanks: each arcanum's effect, libram,
+  turn-in materials, drop and farm locations, the lesser arcanums and the two glove enchants. Only facts (names,
+  numbers, places) are kept, written in our own words; no text is copied. The arcanums' dodge and attack speed and the
+  lesser arcanums' names are applied to the enchant data from there.
 - **QuestieDB** (https://github.com/Questie/QuestieDB, from the Questie project, GPL-3.0): the level and rank (elite,
   rare, boss) of each classic dungeon boss on the Dungeons page, read from its classic NPC data file by
   `tools/build_dungeon_info.py` into `tools/dungeon_info.json`; and, from its classic quest data file, each classic

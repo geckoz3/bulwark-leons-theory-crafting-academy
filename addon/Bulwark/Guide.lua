@@ -30,7 +30,7 @@ NS.GUIDE = {
     {"Top 10 and BiS list", "Top 10: the ten best for a slot or every slot. BiS list: your goal's best for each slot."},
     {"Slots", "Click a slot for what you wear, what you planned and its Top 10, with drop sources. Click again for all."},
     {"Stat strip", "Your goal's five key stats under your model. With Sim on, the gain or loss under each."},
-    {"Enchants", "Pick a slot and plan its enchant, or plan the best for every slot at once."},
+    {"Enchants", "Your plan carries the best enchant for your goal by itself. Pick a slot to plan another; Back to best undoes it."},
     {"Equip theory", "Puts your plan on from your bags, out of combat. /lab equip too."},
   }},
   {"Profiles", "Profiles, saved characters and custom sims in one list. /lab profiles", {
@@ -44,9 +44,17 @@ NS.GUIDE = {
   {"Enchanting", "Your enchants against the best for your goal. /lab enchants", {
     {"On you and Planned", "On you shows what you have. Planned shows your plan, on you or still to get."},
     {"Marks", "Green best, gold a better one fits, red none."},
-    {"A slot", "Click one for every enchant that fits it, best first, with stats and source. Click one to plan it."},
+    {"A slot", "Click one for every enchant that fits it, best first, with stats and source. Click another to keep it instead of the best."},
     {"Every slot", "No slot picked: each slot's enchant now and planned, and what's left to get, by source."},
-    {"Best for every slot", "Plans your goal's best enchant on every slot. Your gear stays as it is."},
+    {"Always the best", "Planned always shows your goal's best enchant on every slot, and follows when your goal or gear changes. No button to press."},
+    {"Back to best", "Shows once you've set a slot by hand: every slot goes back to the best. Your gear stays as it is."},
+  }},
+  {"Librams and Arcanums", "Under Enchanting: the head and legs arcanums and how to make them. /lab arcanums", {
+    {"Dire Maul arcanums", "Rapidity, Focus, Protection and Binding: what each gives, its worth for your goal, the libram and the turn-in."},
+    {"Where it all comes from", "Which Dire Maul wing drops each libram, and where to farm the soulbound reagent."},
+    {"Lesser arcanums", "Mathredis Firestar's five cheaper ones in the Burning Steppes, with their materials."},
+    {"Glove enchants", "The two enchanter formulas that use the same reagents."},
+    {"Your materials", "How many of each material you have, bags and bank, green once you have enough."},
   }},
   {"Professions", "Every profession and recipe, and what you know. /lab professions", {
     {"Overview", "Each profession with your skill, rank, recipes known and favorites. Click one to open it."},
