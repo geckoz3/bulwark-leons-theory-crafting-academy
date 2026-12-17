@@ -54,7 +54,7 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - **Talent numbers come from the game** (`C_Traits` descriptions at your rank). Forever's numbers change with hotfixes.
 - Lua 5.1 limits: 200 locals and 60 upvalues per function. `UI.lua` and `Core.lua` wrap their bodies in one function,
   so keep new state in tables, not new top-level locals.
-- Never write to another addon's frames or saved data. Integrations use public APIs only (OneForAll_API, LibDataBroker).
+- Never write to another addon's frames or saved data. Integrations use other addons' public APIs only.
 
 ## Shipping
 

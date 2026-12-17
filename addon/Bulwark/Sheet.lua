@@ -2055,7 +2055,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   end
   local by = -114 - shown * 23 - 10
   local note = K.text(right, 10, C.mute); note:SetPoint("TOPLEFT", 16, by); note:SetWidth(RW - 32); note:SetWordWrap(true)
-  note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%; weapon DPS per 1 damage per second. Only the ratios inside a goal matter. Pawn ratings turn into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block per 1%).")
+  note:SetText("Scroll for every stat. Hit, crit, haste, expertise, dodge, parry and block are per 1%; weapon DPS per 1 damage per second. Only the ratios inside a goal matter. Imported rating weights turn into percent at level 60 (10 hit, 14 crit, 10 expertise, 12 dodge, 15 parry, 5 block per 1%).")
   -- (2.9.96) the buttons in two labelled rows: your own sets (New, Copy, Rename, Delete, Reset), then sharing and
   -- starting over. Built-in goals are locked: Copy, New weights or Import make a set of your own to change.
   local btnY = by - 46
@@ -2085,7 +2085,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     if g == "avoid" then return end
     local own = W.isOwn(g)
     NS.openBox("paste", "Leon's Academy: import " .. (own and ("into " .. nameOf(g)) or "weights"),
-      "Paste a Leon's Academy weights string or a Pawn string (Ctrl+V). " .. (own and ("It replaces " .. nameOf(g) .. "'s weights.")
+      "Paste a weights string from Leon's Academy or a stat weights addon (Ctrl+V). " .. (own and ("It replaces " .. nameOf(g) .. "'s weights.")
         or ("It becomes your own set, named after the string, ranking like " .. nameOf(g) .. ". " .. nameOf(g) .. " stays as it is.")), "",
       function(str)
         local ok, msg, id = W.import(g, str)

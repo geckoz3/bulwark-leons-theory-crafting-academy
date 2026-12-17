@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.23.1 (2026-12-17)
+- **No other addon is named in Leon's Academy's text any more.** Everything that works with other addons still works
+  the same way; only the words changed.
+  - **Tiered sets** shopping lists: the auction house search line now says it opens your auction house addon's
+    shopping search, and the page's footer says prices come from that addon's last scan.
+  - When no auction house scanning addon is loaded, the search says that in plain words.
+  - **Stat weights**: Import asks for a weights string from Leon's Academy or a stat weights addon, and its notes and
+    error messages say "weights string". Those strings import exactly as before.
+  - The self-check's lines for the addon suite plugin page and the auction house prices are worded the same way.
+  - The changelog, the README, the glossary and the help text no longer name other addons. Credits for the data we
+    use (and its licences) stay as they are.
+
 ## 2.23.0 (2026-12-17)
 - **Skill-Up Helper** plans the tools recipes need: enchanting rods, the Blacksmith Hammer, the Arclight Spanner, the
   Gyromatic Micro-Adjustor and the Philosopher's Stone. Before, a route could send you to a step you couldn't craft.
@@ -557,8 +569,8 @@
 - **Rank PvP gear.** A new setting under Settings, Items, off by default. On, your faction's PvP gear (honor pieces,
   Forever's Premier sets and the battleground reputation gear) counts in every ranking, BiS list, upgrade mark and
   Best. The other faction's never does. Off, a PvP item's tooltip says how to turn it on. Before, PvP gear was never
-  ranked: that was the largest part of what OneForAll's pre-raid lists have and ours didn't (24 of its 135
-  Protection picks).
+  ranked: that was the largest part of what other pre-raid lists have and ours didn't (24 of 135 Protection picks
+  in one of them).
 ## 2.9.72 (2026-12-12)
 - **Ready for CurseForge.** The addon now carries its CurseForge project number (Leon's Academy, 1866211), so a tagged
   release uploads there as well as to GitHub Releases. Nothing changes in game.
@@ -687,7 +699,7 @@
   mail to a Paladin, because a Paladin *can* put them on. They now show only your class's best armor type (plate for a
   Paladin, leather for a Rogue or Druid), plus cloaks, shields and the weapons you can wield. Rankings are unchanged.
 ## 2.9.51 (2026-12-11)
-- **Raid sets**: a new page before PvP sets, like OneForAll's: every class's tier sets and the other raid sets, by class.
+- **Raid sets**: a new page before PvP sets: every class's tier sets and the other raid sets, by class.
 - **Fixed: raid pieces mixed into other set pages.** A set's raid pieces are now a set of their own. The Justice sets
   (Justice Armor, Battleplate and Battlegear, the Paladin Tier 1) come crafted at item level 60 and from raids at 65
   under the same names: the 4 crafted pieces stay on Crafted sets, the 6 raid pieces (head and chest too) are on Raid
@@ -697,7 +709,7 @@
   **Show Alliance sets too** button adds the other faction's (and Alliance characters get the same the other way round).
   The faction comes from the set's name, since the item data doesn't say. Each set's note names its faction.
 ## 2.9.49 (2026-12-11)
-- **PvP sets, Crafted sets and World sets**: three new pages after Dungeon sets, like OneForAll's.
+- **PvP sets, Crafted sets and World sets**: three new pages after Dungeon sets.
   - **PvP sets**: every set with a PvP piece, by quality (Epic, Rare, Uncommon).
   - **Crafted sets**: every crafted set, by profession (Blacksmithing, Tailoring, Leatherworking...).
   - **World sets**: sets from world drops, quests, vendors and reputation, outside dungeons and raids.
@@ -718,7 +730,7 @@
 ## 2.9.46 (2026-12-11)
 - **Item tooltips read in plain words.**
   - The big line says what the item adds to your whole gear for your goal: "UPGRADE +2.9%", with an up arrow (it showed
-    a down arrow). That's how OneForAll counts it, so the numbers line up; before, it compared only against the one
+    a down arrow). That's how other gear tools count it, so the numbers line up; before, it compared only against the one
     item it replaces, which made upgrades look huge (+32.9%).
   - Under it, a sentence: "to your Threat score overall · 33% better than Lightforge Helm (worn)".
   - **You gain** and **You lose** list the stat changes in two plain lines.
@@ -727,7 +739,7 @@
   - Your other specs show the same overall percent. "If you wear it" is now "Your tank numbers with it", and "Against
     your plan's" is "Against your theory's".
 - **Rank raid loot** (Settings, Items): puts Hyjal Summit and Barrow Deeps drops in every ranking, list, mark and Best,
-  like OneForAll's Suggested. Off by default, so pre-raid lists stay pre-raid. A raid item's tooltip says where to turn
+  like other addons' suggested lists. Off by default, so pre-raid lists stay pre-raid. A raid item's tooltip says where to turn
   it on.
 ## 2.9.45 (2026-12-11)
 - **Clicking a set switches to it.** On Character's Sets row, a click puts the set on when the game can: nothing in
@@ -1104,10 +1116,11 @@
   - When a set goes on any other way (the Equipment tab, a macro), the page follows to its spec and goal.
 ## 2.9.1 (2026-12-11)
 - **Shopping lists with prices**: every material in the Upgrade chain's shopping lists is linked by item id: its icon,
-  the game's tooltip on hover (with Auctionator's price line), and how many you carry. With Auctionator, each line shows
+  the game's tooltip on hover (with your auction house addon's price line), and how many you carry. With an auction house
+  scanning addon, each line shows
   its last scanned auction price (and how old the scan is), and the list's heading what the rest will cost you.
 - Each part's gold is its own line, ticked when you carry enough.
-- "Search the auction house for ... items you still need" opens them in Auctionator's shopping tab (the auction house
+- "Search the auction house for ... items you still need" opens them in your auction house addon's shopping search (the auction house
   must be open).
 - Dungeon set pieces that sell show their auction price too.
 - Fixed: Part 3 needs 4 Dark Runes and 8 Large Brilliant Shards (not 8 and 16). Part 2's list now has the three
@@ -1140,7 +1153,7 @@
   blocked, crit, crushing or hit, to check the sheet's numbers. /lab measured shows them, /lab measured reset clears them.
 - **This session** (Gear tab): what each gear swap, Defense skill-up and level did to your numbers since you logged in.
 - **Upgrade marks**: a gold star on items in your plan and a green arrow on upgrades for your goal, in your bags (the
-  game's and EllesmereUIBags), the loot roll window and quest rewards. Settings, Items, "Upgrade marks on items".
+  game's and bag addons built on its item buttons), the loot roll window and quest rewards. Settings, Items, "Upgrade marks on items".
 - **My sets** (Gear page): build gear sets from items you own, slot by slot, with an icon; Equip, Plan this set, or
   /lab set name.
 - **Search** in the window's header: items, pages, goals, dungeons and bosses. An item opens its slot on Character
@@ -1150,7 +1163,7 @@
 - Leon's Academy is in the game's addon menu by the minimap.
 - New file (Extras.lua): restart the game once after updating.
 - Character screen: Leon's Academy's stats always replace the game's stats there. The window widens to fit them the way
-  StatSheet does: Forever's widths (631, a 233 stats pane) plus the difference, set directly and again after each of
+  other stat sheet addons do: Forever's widths (631, a 233 stats pane) plus the difference, set directly and again after each of
   Forever's own resizes, and back to Forever's widths when they stop covering the list. As a fallback the sheet is
   scaled to fit inside the window. No Show/Hide button and no x on it; Settings still has the switch. Switched back on
   once for anyone who had hidden it.
@@ -1162,8 +1175,9 @@
   game's list hidden when the game redraws it.
 - **Stat weights**: the goal is a dropdown (your spec's goals first, then every class and spec under its own heading)
   instead of a column of 40 buttons running off the page.
-- No other addon is named in Leon's Academy's own screens: the BiS list's OneForAll picks and the tooltip's OneForAll
-  BiS line are gone (and `oneForAll` from `goals.json`). The page Leon's Academy adds inside OneForAll's window stays.
+- No other addon is named in Leon's Academy's own screens: the BiS list's picks from another addon and the tooltip's
+  BiS line from it are gone (and their key from `goals.json`). The page Leon's Academy adds inside an addon suite's
+  window stays.
 - Self-check: chat text the game hides in combat no longer raises an error in the self-check's chat watcher (it
   fired once per chat line in combat: 113 times in one session).
 - **Dungeons** page (`/lab dungeons`): every dungeon, wing and raid with each boss's loot and drop chances, marked BiS,
@@ -1208,14 +1222,14 @@
 - Item data now carries weapon DPS (main hand, off hand and ranged), haste, arcane, fire, frost, nature and shadow
   damage, spell penetration, ranged-only and feral attack power, and the percent bonuses WoWSims keeps apart (ranged
   hit, spell crit, Blackhand's Breadth's crit, feral combat skill). Same 3,749 items; no stat on an item changed.
-- Stat weights has a row for each of those (the list scrolls), and Pawn strings import them.
+- Stat weights has a row for each of those (the list scrolls), and imported weights strings carry them.
 - Retribution weights now count main hand DPS, haste and spell penetration (WoWSims Forever's presets), and Threat
   counts haste and main hand DPS (the same WoWSims run as its other weights). Ret's best main hand is now a two-hander.
 - BiS list: the hands show the better of a two-hander alone or a one-hander with an off hand (the off hand stays empty
   under a two-hander); a class that dual wields can get a weapon in the off hand; ring 2 and trinket 2 are never the
   same item as ring 1 and trinket 1.
 - New title: **Leon's Academy** in a script font (Great Vibes, bundled with its open license) over **Bulwark - Theory Crafting**,
-  in the window and on OneForAll's page. The font is a new file: restart the game once after updating.
+  in the window and on its page in an addon suite's window. The font is a new file: restart the game once after updating.
 - **Gear set** line on Character, under your name: the Equipment Manager set you have on (green), then your other
   sets (red when some of their items can't be reached). Hover it for each set's pieces worn, in bags and missing.
 - Talents, Healing and roles follow your class, not just Paladin:
@@ -1235,8 +1249,8 @@
   `hitKind: "ranged"` to rank on ranged hit. Item tooltips compare a one-hander with your off hand too while you dual wield.
 - The goal you pick drives everything: the **Stat weights** page opens on it and follows it (picking one of your
   spec's goals there picks it on Character), and Avoid's fixed weights show there too.
-- **BiS list**: OneForAll's blue picks show only for a goal OneForAll has a list for (`oneForAll` in `goals.json`);
-  DPS, 440 Defense and Holy Shock say OneForAll has no list instead of showing Protection's or Retribution's.
+- **BiS list**: the other addon's blue picks show only for a goal it has a list for (a key in `goals.json`);
+  DPS, 440 Defense and Holy Shock say it has no list instead of showing Protection's or Retribution's.
 - Character: the gear list follows the slot you select. **BiS list** shows only that slot (both rings or both
   trinkets for a ring or trinket). Click the selected slot again to see every slot's best item, in either view.
 
@@ -1249,10 +1263,10 @@
 ## 2.7.0 (2026-12-10)
 - Protection goals: **DPS** (was Dungeon) first, then EHP, Threat, Avoid, **440 Defense** (was Custom).
 - **Set** view on Character (Wearing, Plan, Set): any item set on you, owned or not, with its numbers; Plan this set.
-- **BiS list**: your goal's best item for every slot, with OneForAll's BiS pick for your spec when you use it.
+- **BiS list**: your goal's best item for every slot, with another addon's BiS pick for your spec when you use it.
 - The strip under the doll shows your goal's five most valuable stats, now / plan / set.
 - **SIMS** side tab: the WoWSims Forever data behind your goals (the Protection run, the Retribution presets, ratings).
-- Tooltips: colour-coded, separated sections (ranks, source, OneForAll BiS, plan, "If you wear it").
+- Tooltips: colour-coded, separated sections (ranks, source, another addon's BiS, plan, "If you wear it").
 - Labels fit: Auto shows the tree or role it picked in gold; shorter tile lines; regen split into resting and casting.
 - Character screen: when its stats pane is folded, the stat sheet sits beside it instead of hiding.
 
@@ -1273,11 +1287,11 @@
 
 ## 2.5.2 (2026-12-10)
 - WoWSims Forever is the default: EHP, Threat and Aggressive Threat now use WoWSims' simmed Protection weights (survival, both, threat), Retribution its shipped preset.
-- Item tooltips show OneForAll's pre-raid BiS ranks for your class (read live through OneForAll's public API).
+- Item tooltips show another addon's pre-raid BiS ranks for your class (read live through its public API).
 - Research docs keep only our own text and references; other tools' numbers are compared locally with `tools/research_check.py --compare`.
 
 ## 2.5.1 (2026-12-10)
-- Expertise and hit in both units: the stat sheet shows percent and rating (and expertise points: 1 point = 0.25% = 2.5 rating); the Stat weights page shows each rating weight per 1% and per rating. Pawn strings may use ExpertisePoint.
+- Expertise and hit in both units: the stat sheet shows percent and rating (and expertise points: 1 point = 0.25% = 2.5 rating); the Stat weights page shows each rating weight per 1% and per rating. Imported weights strings may use ExpertisePoint.
 - Detailed README; research folder (`docs/research/`: summary, full report, notes, sources, snapshot) and `tools/research_check.py` to recheck it; `refresh-research` skill.
 
 ## 2.5.0 (2026-12-10)
@@ -1289,7 +1303,7 @@
 - Docs: `docs/STATS.md` (conversions, caps, API calls), `docs/research/stat-weights.md`; skills `forever-stats` and `stat-weights`.
 
 ## 2.4.0 (2026-12-10)
-- Stat weights page (`/blw weights`): edit any goal's weights, Export a string to share, Import a Leon's Academy or Pawn string, Reset to default.
+- Stat weights page (`/blw weights`): edit any goal's weights, Export a string to share, Import a Leon's Academy or stat weights addon string, Reset to default.
 - New Custom goal for your own or imported weights, with a plate-only switch.
 - Rankings (top picks, tooltip ranks) are worked out in game from the weights in force, so an edit re-ranks everything.
 - Fix: Dungeon, Holy and Shockadin valued health per 5 where they meant mana per 5.
@@ -1305,7 +1319,7 @@
 - New file: restart the game (not just /reload) after updating.
 
 ## 2.2.0 (2026-12-10)
-- Goals rebuilt: EHP, Threat, Aggressive Threat, Dungeon (DevTanks-style), plus Holy (healer), Retribution and Shockadin (previews), and Avoidance in the addon.
+- Goals rebuilt: EHP, Threat, Aggressive Threat, Dungeon (tank guide style), plus Holy (healer), Retribution and Shockadin (previews), and Avoidance in the addon.
 - Web planner: "Maintain Defense" picker (goal decides, 440, 435, off); EHP aims for 188 spell power.
 - Themes: every class colour plus Light's Hope, Forsaken, Blackrock, Naxxramas, Scarlet Crusade and Undermine.
 - Addon title is now Leon's Academy.
@@ -1316,9 +1330,9 @@
 
 ## 2.0.0
 - Live stat sheet rebuilt on game numbers; docked beside the character screen.
-- Item tooltips compare with what you wear (replaces StatSheet's block); divider line before Bulwark's lines.
+- Item tooltips compare with what you wear (replaces another addon's block); divider line before Bulwark's lines.
 - Accuracy check (`/blw check`).
-- LibDataBroker launcher (EllesmereUI top bar, OneForAll info bar); OneForAll plugin and settings pages; minimap button collected by EllesmereUI.
+- A launcher for data broker displays (UI suite top bars and info bars); plugin and settings pages in an addon suite's window; minimap button collected by minimap skins.
 
 ## 1.x
 - Window with sidebar, paper doll with the 3D model, suggestions per slot, Defense page, best runs, sync and settings.

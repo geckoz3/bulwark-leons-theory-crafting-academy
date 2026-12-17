@@ -543,9 +543,9 @@ add("minimap", "Minimap button", function()
   return "pass", ""
 end)
 
-add("integrations", "OneForAll", function()
+add("integrations", "Addon suite plugin page", function()
   local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
-  need(loaded and loaded("OneForAll"), "OneForAll isn't loaded")
+  need(loaded and loaded("OneForAll"), "no addon suite with a plugin page is loaded")
   return "pass", "loaded (Leon's Academy has a page in its plugins tab)"
 end)
 
@@ -986,7 +986,7 @@ add("dchain", "Dungeon sets and Pre-Raid .5 checklists", function()
   for _, p in ipairs(S.parts) do for _, it in ipairs(p.shop or {}) do
     if it.id then mats = mats + 1; if NS.ahPrice and NS.ahPrice(it.id) then priced = priced + 1 end end
   end end
-  local ah = rawget(_G, "Auctionator") and string.format("Auctionator prices %d of %d materials", priced, mats) or "Auctionator not loaded"
+  local ah = rawget(_G, "Auctionator") and string.format("auction house prices %d of %d materials", priced, mats) or "no auction house scanning addon loaded"
   return "pass", string.format("%d chain steps done by quest; %d other sets; tooltip bonuses read: %d; %s", done, #S.extra, #bon, ah)
 end)
 

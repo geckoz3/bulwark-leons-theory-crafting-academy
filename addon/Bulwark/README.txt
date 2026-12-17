@@ -10,7 +10,7 @@ Commands (/lab; /blw and /bulwark also work):
   /lab stats          the stat sheet: Overview, Defense, Offense, Healing, Gear, Talents
   /lab talents        your specs: Primary, Secondary and saved ones, each with its gear
   /lab spec auto|1-3  your spec: from talent points, or a tree (left to right)
-  /lab weights        edit, export and import stat weights (Leon's Academy or Pawn strings)
+  /lab weights        edit, export and import stat weights (Leon's Academy or stat weights addon strings)
   /lab farm           best dungeons to farm and what's left to collect
   /lab check          the game's item stats against the addon's, for what you wear
   /lab equip          put on your plan's gear from your bags (out of combat)
