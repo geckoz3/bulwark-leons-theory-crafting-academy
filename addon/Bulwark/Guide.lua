@@ -167,7 +167,7 @@ NS.GUIDE = {
     {"Sources", "Loot, quests, vendors, repairs, auction house, mail, trainers, flights and trades. Auction house sales count when their money comes in the mail."},
     {"Characters tab", "Your characters by realm, richest first. Forget removes a deleted one (click twice)."},
     {"History tab", "Every gold tracker session: where, how long, total, cash, loot and gold an hour. Clear history (click twice)."},
-    {"Gold tracker", "Pop out tracker, Alt+Shift+G or /lab gt: cash, loot estimated (yours and your party's), gold an hour, XP and best loot. Same count as the dungeon tracker."},
+    {"Gold tracker", "Alt+Shift+G or /lab gt: cash (your coin and coin shares), your own loot estimated, gold an hour, XP and best loot. Same count as the dungeon tracker."},
     {"Loot prices", "Loot counts at your last auction scan where it has a price, soulbound items and the rest at a vendor. It's an estimate: not sold yet."},
     {"Start", "The clock starts at your group's first kill, or press Start (/lab gt start). Pause, new session (click twice), lock and fold."},
     {"Tracker controls", "Click Loot, estimated for vendor or auction prices. /lab gt alert 2 for loot worth 2g."},
@@ -176,7 +176,7 @@ NS.GUIDE = {
   {"Dungeon runs", "Every dungeon and raid run: time, bosses, gold and loot. /lab history", {
     {"Tracker window", "Bosses in kill order, ticked when down, marked for plan, BiS and upgrades. Hover one for every drop; click to target, shift-click for its loot. Alt+Shift+D shows it."},
     {"Boss portraits", "Bosses show their own face, from the dungeon journal or learned when you target or hover one."},
-    {"Run gold and time", "Gold counts cash and loot estimated (yours and your party's), the same as the gold tracker. Hover it for each item's price. The clock starts at the first kill."},
+    {"Run gold and time", "Gold is your cash and coin shares plus your own loot estimated, as in the gold tracker. Hover it for each item's price. The clock starts at the first kill."},
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot. Clear history (click twice)."},

@@ -1247,7 +1247,7 @@ function NS.makeGoldPage(K, P, W0, H0)
   local top = card(P, CW, 148, C.card)
   top:SetPoint("TOPLEFT")
   local lt = label(top, "Gold"); lt:SetPoint("TOPLEFT", 14, -10)
-  local big = text(top, 22, C.text, "", K.TITLEFONT); big:SetPoint("TOPLEFT", 14, -28)
+  local big = text(top, 22, C.text); big:SetPoint("TOPLEFT", 14, -28) -- (3.10.1) body font, as the gold tracker's total
   local sub = text(top, 11, C.mute); sub:SetPoint("TOPLEFT", 14, -58); sub:SetWidth(CW - 28); sub:SetJustifyH("LEFT")
   local ls = label(top, "This session"); ls:SetPoint("TOPLEFT", 14, -84)
   local sess = text(top, 12, C.text); sess:SetPoint("TOPLEFT", 14, -100); sess:SetWidth(CW - 28); sess:SetJustifyH("LEFT")
@@ -1365,10 +1365,9 @@ function NS.makeGoldPage(K, P, W0, H0)
       local function line(l, v) GameTooltip:AddDoubleLine(l, GT.coins(v), 1, 1, 1, 1, 1, 1) end
       line("Cash: coin and shares", h.coin or 0)
       line("Cash: quest gold", h.quest or 0)
-      line("Loot, estimated: yours (" .. (h.n or 0) .. ")", h.items or math.max(0, loot - (h.party or 0)))
-      if (h.party or 0) > 0 then line("Loot, estimated: party (" .. (h.pn or 0) .. ")", h.party) end
-      line("Total", h.total or 0)
-      if (h.secs or 0) >= 60 then line("Gold an hour", (h.total or 0) / h.secs * 3600) end
+      line("Loot, estimated (" .. (h.n or 0) .. ")", h.items or loot)
+      line("Total", X.gtrack.histTotal(h))
+      if (h.secs or 0) >= 60 then line("Gold an hour", X.gtrack.histTotal(h) / h.secs * 3600) end
       if (h.xp or 0) > 0 then GameTooltip:AddDoubleLine("XP", tostring(h.xp), 1, 1, 1, 1, 1, 1) end
       if h.best then GameTooltip:AddDoubleLine("Best loot: " .. tostring(h.best), GT.coins(h.bestV or 0), 1, 1, 1, 1, 1, 1) end
       GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price; soulbound items at a vendor.", 0.72, 0.68, 0.70, true)
@@ -1490,7 +1489,7 @@ function NS.makeGoldPage(K, P, W0, H0)
     if c and c.started then
       local t = GKx.totals(c)
       table.insert(show, {now = true, h = {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items, n = t.n,
-        party = t.party, pn = t.pn, xp = c.xp, zone = c.zone, best = t.list[1] and t.list[1].e.l, bestV = t.list[1] and t.list[1].v, mode = cfg().gtValue}})
+        xp = c.xp, zone = c.zone, best = t.list[1] and t.list[1].e.l, bestV = t.list[1] and t.list[1].v, mode = cfg().gtValue}})
     end
     for _, h in ipairs(hist) do table.insert(show, {h = h}) end
     local y = 0
@@ -1501,9 +1500,10 @@ function NS.makeGoldPage(K, P, W0, H0)
       r.h, r.now = h, e.now
       local cash, loot = GKx.split(h)
       r.n:SetText((h.zone or "Somewhere") .. "|cffaaaaaa  ·  " .. GKx.clock(h.secs) .. "  ·  " .. (e.now and "|cff4fe0a0now|r" or X.ago(h.at or 0)) .. "|r")
-      r.v:SetText(GT.coins(h.total))
-      r.s:SetText("cash " .. GKx.short(cash) .. "  ·  loot " .. GKx.short(loot) .. ((h.party or 0) > 0 and ("  (party " .. GKx.short(h.party) .. ")") or ""))
-      r.p:SetText((h.secs or 0) >= 60 and (GKx.short((h.total or 0) / h.secs * 3600) .. " an hour") or "")
+      local tot = GKx.histTotal(h)
+      r.v:SetText(GT.coins(tot))
+      r.s:SetText("cash " .. GKx.short(cash) .. "  ·  loot " .. GKx.short(loot))
+      r.p:SetText((h.secs or 0) >= 60 and (GKx.short(tot / h.secs * 3600) .. " an hour") or "")
       y = y + 42
     end
     for j = #show + 1, #hrows do hrows[j]:Hide() end
@@ -1535,7 +1535,7 @@ end
 -- more than a set amount (1 gold by default). A new session keeps the last one in the history (3.1.0: 50, on the Gold
 -- page's History tab, which can clear it). Cash (coin and quest gold) and loot, estimated, are shown apart (3.1.0).
 -- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.partyLoot,
--- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which also counts your party's
+-- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which (before 3.10.1) also counted your party's
 -- loot; quest gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
 -- (shown), gtPos, gtLocked, gtMini (folded), gtValue ("vendor" or auction where known), gtAlert (copper, 0 = off).
 -- Keys: the Key Bindings menu (Bindings.xml, under Leon's Academy) and two default keys, Alt+Shift+G (gold tracker) and
@@ -1621,7 +1621,7 @@ function GK.kill(guid)
   return true
 end
 -- (2.21.0) the counting is the dungeon tracker's shared gold counter (Dungeons.lua, NS.ledger), so both trackers count
--- coin, quest gold, your loot and your party's loot the same way; the session adds its clock, XP and alerts
+-- coin, quest gold and your loot the same way (3.10.1: other players' items aren't counted); the session adds its clock, XP and alerts
 local LG = NS.ledger
 GK.fill, GK.ahPrice, GK.each = LG.fill, LG.ahPrice, LG.each
 function GK.prices(c, force) LG.prices(c, force) end
@@ -1642,7 +1642,8 @@ function GK.money(msg)
   LG.money(c, v)
   return v
 end
--- your loot (with the alert) and, from 2.21.0, your party's loot ("Hito Hitos receives loot: ...")
+-- your loot (with the alert); from 2.21.0 your party's loot lines ("Hito Hitos receives loot: ...") were read too, and
+-- from 3.10.1 they're ignored
 function GK.loot(msg)
   local c = GK.counting()
   if not (c and NS.runs and NS.runs.lootItem) then return nil end
@@ -1654,10 +1655,9 @@ function GK.loot(msg)
     GK.alert(e, n)
     return e
   end
-  local who, plink, pn = NS.runs.partyLoot(msg)
-  local e = who and LG.add(c, plink, pn, who)
-  if e then GK.begin(c) end
-  return e
+  -- (3.10.1) other players' items aren't yours: a party loot line counts nothing (your share of their coin is its
+  -- own line, counted once in Coin looted)
+  return nil
 end
 function GK.moved(d, src)
   local c = GK.counting()
@@ -1709,10 +1709,10 @@ function GK.reset()
   GK.bank()
   local c = s.cur
   local t = GK.totals(c)
-  if c.started and (t.total > 0 or t.n > 0 or t.pn > 0 or (c.xp or 0) > 0) then
+  if c.started and (t.total > 0 or t.n > 0 or (c.xp or 0) > 0) then
     local best = t.list[1]
     table.insert(s.hist, 1, {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items,
-      n = t.n, party = t.party, pn = t.pn, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v, mode = cfg().gtValue})
+      n = t.n, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v, mode = cfg().gtValue})
     while #s.hist > GK.HISTMAX do table.remove(s.hist) end
   end
   s.cur = GK.fresh()
@@ -1733,7 +1733,11 @@ end
 -- a past session's cash and loot (sessions saved before 2.21.0 have no item split)
 function GK.split(h)
   local cash = (h.coin or 0) + (h.quest or 0)
-  return cash, math.max(0, (h.total or 0) - cash)
+  return cash, math.max(0, GK.histTotal(h) - cash)
+end
+-- (3.10.1) a past session's total without other players' items, which sessions saved before 3.10.1 counted
+function GK.histTotal(h)
+  return math.max(0, (h.total or 0) - (h.party or 0))
 end
 -- instances this hour, and when the oldest of them drops off (seconds)
 function GK.instances()
@@ -1822,7 +1826,8 @@ function GK.build()
   local top = -(GK.HEAD + 4)
   f.zone = text(f, 10, C.mute); f.zone:SetPoint("TOPLEFT", 9, top); f.zone:SetWidth(W - 90)
   f.clock = text(f, 12, C.green or {0.31, 0.88, 0.63}); f.clock:SetPoint("TOPRIGHT", -9, top + 1); f.clock:SetJustifyH("RIGHT")
-  f.big = text(f, 20, C.text, "", K.TITLEFONT); f.big:SetPoint("TOPLEFT", 9, top - 16); f.big:SetWidth(W - 110)
+  -- (3.10.1) the total in the body font: the title font's fallback draws a lowercase s like an 8 ("378 54C")
+  f.big = text(f, 20, C.text); f.big:SetPoint("TOPLEFT", 9, top - 16); f.big:SetWidth(W - 110)
   f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
   f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
   f.phL = text(f, 9, C.gold); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
@@ -1914,14 +1919,20 @@ function GK.lines(c, t)
   table.insert(out, {G .. "Cash|r", coins(t.cash), {"Cash", "Money in your bags: the coin you looted, your shares of the group's and quest gold."}})
   table.insert(out, {"   Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
   table.insert(out, {"   Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
-  local estTip = {"Loot, estimated", "What your loot and your party's would bring. Not sold yet. " .. NS.ledger.howText(mode) .. " Click to switch between auction and vendor prices."}
+  local estTip = {"Loot, estimated", "What your loot would bring (other players' items aren't counted; your share of their coin is in Cash). Not sold yet. " .. NS.ledger.howText(mode) .. " Click to switch between auction and vendor prices."}
   table.insert(out, {G .. "Loot, estimated|r", coins(t.est), estTip, flip})
   table.insert(out, {string.format("   Your items |cffaaaaaa(%d)|r", t.n), coins(t.items), estTip, flip})
-  table.insert(out, {"      at a vendor", "|cffaaaaaa" .. coins(t.vendor) .. "|r", estTip, flip})
-  table.insert(out, {"      at auction" .. (t.ahN > 0 and string.format(" |cffaaaaaa(%d priced)|r", t.ahN) or ""), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.ah) .. "|r") or "|cffaaaaaano scan|r",
-    {"At auction", t.ahN > 0 and "Your last auction house scan, for the items it has a price for (soulbound items left out)." or "Scan the auction house with your auction addon and prices show here."}, flip})
-  -- (2.21.0) what your party or raid looted, valued the same way
-  table.insert(out, {string.format("   Party loot |cffaaaaaa(%d)|r", t.pn), coins(t.party), {"Your party's loot", "What the others in your group looted while you were with them, at the same prices as yours. Your share of their coin is in Coin looted."}})
+  -- (3.10.1) the two lines under Your items are its parts and add up to it: the items priced at auction and the rest
+  -- at a vendor. Before, they were the vendor value of everything and the auction value of the scanned items, which
+  -- read like two more sums.
+  local partTip = {"Your items, by price", "Priced at auction: the items your last auction house scan has a price for. Priced at a vendor: soulbound and Poor items and items with no scan. The two add up to Your items. Click to switch between auction and vendor prices."}
+  if mode == "vendor" then
+    table.insert(out, {string.format("      priced at a vendor |cffaaaaaa(%d)|r", t.mineVn), "|cffaaaaaa" .. coins(t.mineV) .. "|r", partTip, flip})
+    table.insert(out, {"      priced at auction", "|cffaaaaaaoff|r", partTip, flip})
+  else
+    table.insert(out, {string.format("      priced at auction |cffaaaaaa(%d)|r", t.mineAHn), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.mineAH) .. "|r") or "|cffaaaaaano scan|r", partTip, flip})
+    table.insert(out, {string.format("      priced at a vendor |cffaaaaaa(%d)|r", t.mineVn), "|cffaaaaaa" .. coins(t.mineV) .. "|r", partTip, flip})
+  end
   local any = false
   for q = 0, 5 do
     local x = t.q[q]
@@ -1981,17 +1992,20 @@ function GK.draw()
         y = y - GK.ROW
       end
     end
-    if #t.list > 0 then
+    -- (3.10.1) best loot leaves out what's worth nothing (quest items and the like)
+    local worth = {}
+    for _, x in ipairs(t.list) do if (x.v or 0) > 0 then table.insert(worth, x) end end
+    if #worth > 0 then
       si = si + 1
       local s = sep(f, si); s:ClearAllPoints(); s:SetPoint("TOPLEFT", 8, y - 3); s:SetPoint("TOPRIGHT", -8, y - 3); s:Show()
       y = y - 7
       li = li + 1
       local h = GK.line(f, li)
       h:ClearAllPoints(); h:SetPoint("TOPLEFT", 6, y); h:Show()
-      h.l:SetText("|cffffd35aBEST LOOT|r"); h.v:SetText(#t.list > GK.ITEMS and ("|cffaaaaaa" .. #t.list .. " kinds|r") or ""); h.tip = {"Best loot", "What you looted, most valuable first. Shift-click one to link it."}; h.click = nil
+      h.l:SetText("|cffffd35aBEST LOOT|r"); h.v:SetText(#worth > GK.ITEMS and ("|cffaaaaaa" .. #worth .. " kinds|r") or ""); h.tip = {"Best loot", "What you looted, most valuable first. Shift-click one to link it."}; h.click = nil
       y = y - GK.ROW
-      for k = 1, math.min(GK.ITEMS, #t.list) do
-        local x = t.list[k]
+      for k = 1, math.min(GK.ITEMS, #worth) do
+        local x = worth[k]
         ii = ii + 1
         local r = GK.itemRow(f, ii)
         r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
@@ -2020,7 +2034,6 @@ function GK.histTip(owner)
   local function line(l, v) GameTooltip:AddDoubleLine(l, v, 1, 1, 1, 1, 1, 1) end
   line("Cash: coin and quests", coins(t.cash))
   line("Loot, estimated: yours (" .. t.n .. ")", coins(t.items))
-  if t.pn > 0 then line("Loot, estimated: party (" .. t.pn .. ")", coins(t.party)) end
   line("Total", coins(t.total))
   if t.ph then line("Gold an hour", coins(t.ph)) end
   GameTooltip:AddLine(" ")
