@@ -7965,6 +7965,53 @@ check("3.2.1 trackers: an item in neither still gets its icon and counts 0; tota
 check("3.2.1 trackers: a 0 from the game is asked again two seconds later", r["retry"] == "0,0,1500", r["retry"])
 check("3.2.1 dungeon runs: a run from before 2.21.0 counts its loot at the vendor price", r["oldRun"] == "800", r["oldRun"])
 
+# 3.4.0 the stat sheet's six tiles: the six stats each role leans on most, picked by the goal's weights
+r = L.execute("""local NS = ...
+local o = {}
+local function six(rl, cls, g) return table.concat(NS.sheetSix(rl, cls, g and NS.W.defaults(g) or nil), ",") end
+o.tankPal = six("tank", "PALADIN", "threat")
+o.tankDruid = six("tank", "DRUID", "bear")
+o.tankNone = six("tank", "WARRIOR")
+o.melee = six("melee", "WARRIOR", "warfury")
+o.ranged = six("ranged", "HUNTER", "huntweave")
+o.fire = six("caster", "MAGE", "fire")
+o.shadow = six("caster", "PRIEST", "shadow")
+o.holyPal = six("healer", "PALADIN", "holy")
+o.holyPri = six("healer", "PRIEST", "holyraid")
+-- on the sheet: every role shows six tiles, each with a label and a number, and no errors
+local errs = {}
+NS.report = function(where, err) table.insert(errs, tostring(err)) end
+NS.ui.open("char"); NS.ui.sheet()
+local cfg = NS.DB().cfg
+local drawn = {}
+for _, rl in ipairs({"auto", "tank", "dps", "healer"}) do
+  cfg.sheetRole = rl; cfg.sheetTab = "over"; NS.ui.refresh()
+  local tiles = NS.ui.sheetTiles()
+  local labels = {}
+  for i, txt in ipairs(tiles) do labels[i] = txt:match("^(%u[%u ]*%u)") or txt end
+  drawn[#drawn + 1] = rl .. "=" .. #tiles .. ":" .. table.concat(labels, "/")
+end
+-- a Mage's sheet on Auto shows the caster six
+local uc = UnitClass
+UnitClass = function() return "Mage", "MAGE" end
+NS.talentsDirty = true; cfg.sheetRole = "auto"; NS.ui.refresh()
+local mage = {}
+for i, txt in ipairs(NS.ui.sheetTiles()) do mage[i] = txt:match("^(%u[%u ]*%u)") or txt end
+UnitClass = uc; NS.talentsDirty = true; NS.ui.refresh()
+o.drawn, o.mage, o.errs = table.concat(drawn, "; "), table.concat(mage, "/"), table.concat(errs, "; ")
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.4.0 six tiles: a shield tank gets Defense, Avoidance, Effective HP, Block, Hit and Expertise", r["tankPal"] == "def,avoid,ehp,block,hit,ex", r["tankPal"])
+check("3.4.0 six tiles: a Bear gets Dodge in place of Block", r["tankDruid"] == "def,avoid,ehp,dodge,hit,ex", r["tankDruid"])
+check("3.4.0 six tiles: with no weights the role's own order shows", r["tankNone"] == "def,avoid,ehp,block,hit,ex", r["tankNone"])
+check("3.4.0 six tiles: melee DPS gets Paper DPS, Hit, Expertise, Crit, Haste and Attack power", r["melee"] == "paper,hit,ex,crit,haste,ap", r["melee"])
+check("3.4.0 six tiles: a Hunter gets the ranged six", r["ranged"] == "rdps,rhit,rcrit,rhaste,rap,agi", r["ranged"])
+check("3.4.0 six tiles: a Fire mage gets Spell power, hit, crit, haste, Mana and regen", r["fire"] == "sp,shit,scrit,shaste,mana,mp5", r["fire"])
+check("3.4.0 six tiles: Shadow's weights drop haste, so Spell pen comes in", r["shadow"] == "sp,shit,scrit,mana,mp5,spen", r["shadow"])
+check("3.4.0 six tiles: a Holy paladin gets Intellect in place of haste", r["holyPal"] == "heal,hcrit,mana,mp5,spi,int", r["holyPal"])
+check("3.4.0 six tiles: a Holy priest keeps Spell haste and Spirit", r["holyPri"] == "heal,hcrit,shaste,mana,mp5,spi", r["holyPri"])
+check("3.4.0 six tiles: every Show as choice draws six tiles without an error", r["errs"] == "" and r["drawn"].count("=6:") == 4, r["drawn"] + " | " + r["errs"])
+check("3.4.0 six tiles: a Mage on Auto sees the caster six", r["mage"].startswith("SPELL POWER/SPELL HIT/SPELL CRIT"), r["mage"])
 # 3.4.0 Dungeon runs page: Clear history, as on the Gold page (two clicks; the run going on now stays)
 r = L.execute("""local NS = ...
 local R = NS.runs

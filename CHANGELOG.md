@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.5.0 (2026-12-17)
+- **Stat sheet, Show as:** the three headline tiles are now six, in two rows of three. Each shows one of the six stats
+  the role you pick leans on most, with its number and one line on what it means for you.
+  - **Tank:** Defense, Avoidance, Effective HP, Block (Dodge for a Druid, who has no shield), Hit and Expertise.
+  - **DPS, melee:** Paper DPS, Hit, Expertise, Crit, Haste and Attack power.
+  - **DPS, ranged:** Ranged DPS, Ranged hit, Ranged crit, Ranged haste, Ranged attack power and Agility.
+  - **DPS, caster:** Spell power, Spell hit, Spell crit, Spell haste, Mana and mana regen while casting.
+  - **Healer:** Healing, Heal crit, Spell haste, Mana, regen while casting and Spirit.
+- The six follow your goal's weights, your own weight sets included. A stat your goal gives no weight drops out and the
+  next one comes in: Shadow trades Spell haste for Spell penetration, a Holy paladin trades it for Intellect.
+  - Auto still picks the role from your spec, stance and gear, and Sim mode still shows each tile's change in green
+    or red.
+- `/lab selftest` has a new line that checks each Show as choice shows six tiles.
+
 ## 3.4.1 (2026-12-17)
 - **Ctrl+C** opens Leon's Academy on the page you last had open, the same as /lab, the minimap button and the button
   under your character screen. It used to always jump to Character, and pressed on another page it went to Character

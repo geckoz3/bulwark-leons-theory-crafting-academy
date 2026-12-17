@@ -1,5 +1,5 @@
 -- Leon's Academy (Bulwark): the stat sheet.
--- Tabs: Overview, Defense, Offense, Healing, Gear, Talents. "Show as" picks the role the headline tiles speak to.
+-- Tabs: Overview, Defense, Offense, Healing, Gear, Talents. "Show as" picks the role the six headline tiles speak to.
 -- Every number is read live from the game (Live.lua); where the game hides a value in combat, the last reading stands.
 -- Talents are read from your own talent tree, with numbers from each talent's description at your rank.
 local ADDON, NS = ...
@@ -9,6 +9,8 @@ local PINKH, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", 
 local issecret = issecretvalue or function() return false end
 -- every value the call returns (an "a and f()" would keep only the first: UnitDamage's max, GetAverageItemLevel's equipped)
 local function V(f, ...) local L = NS.Live; if not L then return nil end; return L.V(f, ...) end
+-- a combat rating's bonus in percent (CR_HASTE_SPELL and the like), nil when the client has no such rating
+local function crB(name) local cr = _G[name]; if not cr then return nil end; return V(GetCombatRatingBonus, cr) end
 
 -- ---------------------------------------------------------------- talents and auras
 local TANK = {
@@ -502,6 +504,53 @@ local function role(x, pick)
 end
 NS.sheetRole = role -- for tests
 
+-- (3.4.0) the six headline tiles: the stats each role leans on most, in order. An entry with weight keys shows only
+-- when the goal's weights (your own set too) give one of them more than 0; with no weights for the role, the list's
+-- own order counts. Entries left out fill in after, so there are always six. blocker: shield classes only; noBlock: the rest.
+local SIX = {
+  tank = {{"def"}, {"avoid"}, {"ehp"}, {"block", {"bl", "bv"}, blocker = true}, {"dodge", {"dg", "ag"}, noBlock = true},
+    {"hit", {"hi"}}, {"ex", {"ex"}}, {"armor", {"ar"}}},
+  melee = {{"paper"}, {"hit", {"hi"}}, {"ex", {"ex"}}, {"crit", {"cr"}}, {"haste", {"hs"}}, {"ap", {"ap", "sr", "fap"}},
+    {"agi", {"ag"}}, {"str", {"sr"}}},
+  ranged = {{"rdps"}, {"rhit", {"hi"}}, {"rcrit", {"cr"}}, {"rhaste", {"hs"}}, {"rap", {"rap", "ap"}}, {"agi", {"ag"}},
+    {"int", {"in"}}},
+  caster = {{"sp"}, {"shit", {"hi"}}, {"scrit", {"cr"}}, {"shaste", {"hs"}}, {"mana", {"in"}}, {"mp5", {"mp", "sv"}},
+    {"spen", {"spn"}}, {"spi", {"sv"}}},
+  healer = {{"heal"}, {"hcrit", {"cr"}}, {"shaste", {"hs"}}, {"mana", {"in"}}, {"mp5", {"mp", "sv"}}, {"spi", {"sv"}},
+    {"int", {"in"}}, {"hp", {"st"}}},
+}
+NS.SHEET_SIX = SIX
+-- rl: tank, healer, melee, ranged or caster; w: the goal's weights (nil or empty: the list's order)
+function NS.sheetSix(rl, cls, w)
+  local list = SIX[rl] or SIX.tank
+  local any = false
+  for _, v in pairs(w or {}) do if type(v) == "number" and v ~= 0 then any = true; break end end
+  local out, later = {}, {}
+  for _, e in ipairs(list) do
+    local fits = not (e.blocker and not BLOCKERS[cls]) and not (e.noBlock and BLOCKERS[cls])
+    if fits then
+      local keep = not e[2] or not any
+      if not keep then for _, k in ipairs(e[2]) do if type(w[k]) == "number" and w[k] > 0 then keep = true end end end
+      if keep and #out < 6 then table.insert(out, e[1]) elseif not keep then table.insert(later, e[1]) end
+    end
+  end
+  for _, id in ipairs(later) do if #out >= 6 then break end; table.insert(out, id) end
+  return out
+end
+-- the weights behind the role: your goal's when it's for that role, else your spec's first goal for it (nil: none)
+local SIX_GOAL_ROLE = {tank = "tank", healer = "heal", melee = "dps", ranged = "dps", caster = "dps"}
+function NS.sheetSixWeights(rl)
+  local W, D = NS.W, NS.D
+  if not (W and W.current and D and D.goals) then return nil end
+  local want = SIX_GOAL_ROLE[rl]
+  local ok, g, list = pcall(W.current)
+  if not ok then return nil end
+  local function roleOf(k) if k == "avoid" then return "tank" end; local G = D.goals[k]; return G and G.role end
+  if g and roleOf(g) == want then return W.get(g), g end
+  for _, e in ipairs(list or {}) do if roleOf(e[1]) == want then return W.get(e[1]), e[1] end end
+  return nil
+end
+
 -- ---------------------------------------------------------------- the sheet
 function NS.makeSheet(K, parent, W0, H0, opts)
   local C = K.C
@@ -566,25 +615,24 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       b:ClearAllPoints(); b:SetPoint("TOPLEFT", 74 + (i - 1) * w, -92); b:SetWidth(w - 1)
     end
   end
-  -- three headline tiles
+  -- (3.4.0) six headline tiles, two rows of three: the six stats the role you show the sheet as leans on most
   local tiles = {}
-  local tW = (IW - 8) / 3
-  for i = 1, 3 do
-    local c = K.card(f, tW, 66, C.card2)
-    c:SetPoint("TOPLEFT", 12 + (i - 1) * (tW + 4), -120)
-    c.l = K.text(c, 9, C.mute); c.l:SetPoint("TOPLEFT", 8, -7)
-    c.v = K.text(c, 20, C.text); c.v:SetPoint("TOPLEFT", 8, -20)
+  local tW, tH = (IW - 8) / 3, 54
+  for i = 1, 6 do
+    local c = K.card(f, tW, tH, C.card2)
+    c:SetPoint("TOPLEFT", 12 + ((i - 1) % 3) * (tW + 4), -120 - math.floor((i - 1) / 3) * (tH + 4))
+    c.l = K.text(c, 9, C.mute); c.l:SetPoint("TOPLEFT", 8, -6)
+    c.v = K.text(c, 16, C.text); c.v:SetPoint("TOPLEFT", 8, -18)
     -- (2.9.21) while Sim is on: what the sim gains (green) or loses (red) against what you wear, beside the number
-    c.d = K.text(c, 11, C.text); c.d:SetPoint("BOTTOMLEFT", c.v, "BOTTOMRIGHT", 6, 2)
-    c.s = K.text(c, 9, C.mute); c.s:SetPoint("TOPLEFT", 8, -44); c.s:SetWidth(tW - 14); c.s:SetWordWrap(true)
-    if c.s.SetMaxLines then c.s:SetMaxLines(2) end
+    c.d = K.text(c, 10, C.text); c.d:SetPoint("BOTTOMLEFT", c.v, "BOTTOMRIGHT", 5, 1)
+    c.s = K.text(c, 9, C.mute); c.s:SetPoint("TOPLEFT", 8, -38); c.s:SetWidth(tW - 14); c.s:SetJustifyH("LEFT"); c.s:SetWordWrap(false)
     tiles[i] = c
   end
   -- live from the game; while Sim is on, the tiles and Attributes show the sim'd character, with its change against what you wear
   o.tiles, o.st = tiles, st -- for tests (each tile's change is c.d)
   local bare = opts.sims or opts.raw
-  local list = K.scroller(f, W0 - 16, bare and (H0 - 70) or (H0 - 196))
-  list:SetPoint("TOPLEFT", 10, bare and -66 or -192)
+  local list = K.scroller(f, W0 - 16, bare and (H0 - 70) or (H0 - 242))
+  list:SetPoint("TOPLEFT", 10, bare and -66 or -238)
   -- a sheet whose height changes (the character screen's) lets its list follow the bottom edge
   if opts.fill then list:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -6, 8) end
   if bare then
@@ -1715,44 +1763,24 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       local fN = function(v) return n0(v) or tostring(math.floor(v + 0.5)) end
       local fI = function(v) return tostring(math.floor(v + 0.5)) end
       local function D(k, fmt, min) local dv = dOf(k); return {dv, fmt, min}, dv end
-      -- headline tiles speak to the role you show the sheet as, on every tab
-      if rl == "healer" then
-        local dH, hv = D("heal", fN, 0.5)
-        local dC, cv = D("scrit", fP2)
-        local dM, mv = D("mp5", fI, 0.5)
-        tile(1, "Healing", "+" .. (n0((r.heal or 0) + hv) or "0"), "+" .. (n0((r.holy or 0) + dOf("holy")) or "0") .. " spell damage", C.green, dH)
-        tile(2, "Heal crit", pct((r.scrit or 0) + cv, 2), "crits heal 50% more", nil, dC)
-        tile(3, "While casting", math.floor((r.regenIn or 0) * 5 + mv + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "", nil, dM)
-      elseif rl == "melee" then
-        -- paper DPS comes from the game's weapon swing, so the sim shows its attack power change beside it
-        tile(1, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d per %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold,
-          (D("ap", function(v) return fI(v) .. " AP" end, 0.5)))
-        local dH, hv = D("hit", fP2)
-        local dE, ev = D("ex", fP2)
-        local hit, ex = t.hit + hv, (t.ex or 0) + ev
-        tile(2, "Hit", pct(hit), t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss"), hit >= t.hitCap and C.gold or nil, dH)
-        tile(3, "Expertise", pct(ex), "of 6.5%  ·  crit " .. (pct((r.mcrit or 0) + dOf("mcrit")) or "-"), ex >= 6.5 and C.gold or nil, dE)
-      elseif rl == "ranged" then
-        -- (2.9.32) Auto Shot from the game's ranged swing; hit and crit as the Offense tab counts them
-        local speed, minR, maxR = V(UnitRangedDamage, "player")
-        local paper = (speed and speed > 0 and maxR) and (((minR or 0) + maxR) / 2 / speed) or nil
-        tile(1, "Ranged DPS", paper and f1(paper) or nil, (speed and maxR) and string.format("%d-%d per %.2fs shot", minR or 0, maxR, speed) or "no ranged weapon", C.gold)
-        local dH, hv = D("hit", fP2)
-        local rh = (t.rangedHit or t.hit or 0) + hv
-        tile(2, "Ranged hit", pct(rh), "of " .. (t.hitCap or 8) .. "% vs a boss", rh >= (t.hitCap or 8) and C.gold or nil, dH)
-        local crit = V(GetRangedCritChance) or r.mcrit or 0
-        tile(3, "Ranged crit", pct(crit, 2), "attack power " .. (n0(r.ap or 0) or "-"), {0.55, 0.6, 1})
-      elseif rl == "caster" then
-        local dS, spv = D("holy", fN, 0.5)
-        local dH, hv = D("spellHit", fP2)
-        local dC, cv = D("scrit", fP2)
-        local sh = (r.spellHit or 0) + hv
-        tile(1, "Spell power", "+" .. (n0(x.sp + spv) or "0"), x.spSchool .. "  ·  +" .. (n0((r.heal or 0) + dOf("heal")) or "0") .. " healing", C.gold, dS)
-        tile(2, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil, dH)
-        tile(3, "Spell crit", pct((r.scrit or 0) + cv, 2), "mana " .. (n0((r.mana or 0) + dOf("mana")) or "-"), {0.55, 0.6, 1}, dC)
-      else
+      -- (3.4.0) headline tiles speak to the role you show the sheet as, on every tab: the six stats it leans on most,
+      -- picked by your goal's weights (NS.sheetSix)
+      local ids = NS.sheetSix(rl, x.cls, (NS.sheetSixWeights(rl)))
+      local T = {}
+      local function hitNow() local dH, hv = D("hit", fP2); return t.hit + hv, dH end
+      local function exNow() local dE, ev = D("ex", fP2); return (t.ex or 0) + ev, dE end
+      local function spellHaste() return crB("CR_HASTE_SPELL") or V(UnitSpellHaste, "player") or V(GetHaste) or 0 end
+      -- tank
+      function T.def(i)
+        local dD, dfv = D("def", fI, 0.5)
+        local def = math.floor(t.def + dfv + 0.5)
+        local crit = SIM.s and SIM.s.crit or t.crit
+        local short = t.target - def
+        tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", short > 0 and nil or C.gold, dD)
+      end
+      function T.avoid(i)
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
-        local sub = string.format("%s with block", pct(x.sBoss.avoid, 2))
+        local sub = BLOCKERS[x.cls] and string.format("%s with block", pct(x.sBoss.avoid, 2)) or ("vs a level " .. x.boss .. " boss")
         local tl = readTalents()
         local hsInfo, rdInfo = tl["Holy Shield"], tl["Redoubt"]
         local hsP, rdP = pctFrom(WANT["Holy Shield"], 30) or 30, pctFrom(WANT["Redoubt"])
@@ -1761,19 +1789,143 @@ function NS.makeSheet(K, parent, W0, H0, opts)
           local add = type(auraOf("Holy Shield")) == "table" and 0 or hsP
           local both = rdInfo and rdInfo.rank > 0 and rdP
           if both and type(auraOf("Redoubt")) ~= "table" then add = add + rdP end
-          if add > 0 then sub = sub .. string.format("\n%s with %s", pct(x.sBoss.avoid + add, 1), both and "both procs" or "Holy Shield") end
+          if add > 0 then sub = string.format("%s with %s", pct(x.sBoss.avoid + add, 1), both and "procs" or "Holy Shield") end
         end
         local dA, av = D(function(p) return p.miss + p.dodge + p.parry end, function(v) return string.format("%.2f%%", v) end)
-        local dE, ehv = D("ehp", fN, 0.5)
-        local dD, dfv = D("def", fI, 0.5)
-        local def = math.floor(t.def + dfv + 0.5)
-        local hp, dr = t.hp + dOf("hp"), (t.dr or 0) + dOf("dr")
-        local crit = SIM.s and SIM.s.crit or t.crit
-        tile(1, "Avoidance", pct(mdp + av, 2), sub, C.line, dA)
-        tile(2, "Effective HP", n0(t.ehp + ehv), n0(hp) .. " HP, armor " .. pct(dr, 0), {0.55, 0.8, 1}, dE)
-        local short = t.target - def
-        tile(3, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", short > 0 and nil or C.gold, dD)
+        tile(i, "Avoidance", pct(mdp + av, 2), sub, C.line, dA)
       end
+      function T.ehp(i)
+        local dE, ehv = D("ehp", fN, 0.5)
+        local hp, dr = t.hp + dOf("hp"), (t.dr or 0) + dOf("dr")
+        tile(i, "Effective HP", n0(t.ehp + ehv), n0(hp) .. " HP  ·  armor " .. pct(dr, 0), {0.55, 0.8, 1}, dE)
+      end
+      function T.block(i)
+        local dB, bv = D("block", fP2)
+        local blk = (x.sBoss.block or 0) + bv
+        local val = math.floor((r.bv or 0) + dOf("bv") + 0.5)
+        tile(i, "Block", pct(blk, 2), blk > 0 and ("blocks " .. val .. " damage") or "no shield on", nil, dB)
+      end
+      function T.dodge(i)
+        local dG, gv = D("dodge", fP2)
+        tile(i, "Dodge", pct(x.sBoss.dodge + gv, 2), "and " .. pct(x.sBoss.miss, 2) .. " miss", nil, dG)
+      end
+      function T.armor(i)
+        local dR, rv = D("armor", fN, 0.5)
+        local dr = (t.dr or 0) + dOf("dr")
+        tile(i, "Armor", n0((t.armor or r.armor or 0) + rv), pct(dr, 1) .. " less damage", nil, dR)
+      end
+      function T.hit(i)
+        local hit, dH = hitNow()
+        local sub = rl == "melee" and t.dw and ("of " .. t.hitCap .. "%  ·  white " .. t.dwCap .. "%") or ("of " .. t.hitCap .. "% vs a boss")
+        tile(i, "Hit", pct(hit), sub, hit >= t.hitCap and C.gold or nil, dH)
+      end
+      function T.ex(i)
+        local ex, dE = exNow()
+        local sub = rl == "tank" and "parries end at 14%" or "of 6.5% vs a boss"
+        tile(i, "Expertise", pct(ex), sub, ex >= 6.5 and C.gold or nil, dE)
+      end
+      -- melee
+      function T.paper(i)
+        -- paper DPS comes from the game's weapon swing, so the sim shows its attack power change beside it
+        tile(i, "Paper DPS", x.paperDPS and f1(x.paperDPS) or nil, x.minD and string.format("%d-%d, %.2fs swing", x.minD, x.maxD, x.speed or 0) or "on the sheet", C.gold,
+          (D("ap", function(v) return fI(v) .. " AP" end, 0.5)))
+      end
+      function T.crit(i)
+        local dC, cv = D("mcrit", fP2)
+        tile(i, "Crit", pct((r.mcrit or 0) + cv, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1}, dC)
+      end
+      function T.haste(i)
+        tile(i, "Haste", pct(x.haste or 0), x.speed and string.format("%.2fs swing", x.speed) or "faster swings")
+      end
+      function T.ap(i)
+        local dP, pv = D("ap", fI, 0.5)
+        local ap = (r.ap or 0) + pv
+        tile(i, "Attack power", n0(ap), "about +" .. f1(ap / 14) .. " DPS", nil, dP)
+      end
+      function T.agi(i)
+        local dG, gv = D("agi", fI, 0.5)
+        tile(i, "Agility", n0(x.agi + gv), "+" .. pct(x.critFromAgi, 2) .. " crit", nil, dG)
+      end
+      function T.str(i)
+        local dS, sv = D("str", fI, 0.5)
+        tile(i, "Strength", n0(x.str + sv), "+" .. x.apFromStr .. " attack power", nil, dS)
+      end
+      -- ranged: Auto Shot from the game's ranged swing; hit and crit as the Offense tab counts them
+      local rSpeed, rMin, rMax = V(UnitRangedDamage, "player")
+      function T.rdps(i)
+        local paper = (rSpeed and rSpeed > 0 and rMax) and (((rMin or 0) + rMax) / 2 / rSpeed) or nil
+        tile(i, "Ranged DPS", paper and f1(paper) or nil, (rSpeed and rMax) and string.format("%d-%d, %.2fs shot", rMin or 0, rMax, rSpeed) or "no ranged weapon", C.gold)
+      end
+      function T.rhit(i)
+        local dH, hv = D("hit", fP2)
+        local rh = (t.rangedHit or t.hit or 0) + hv
+        tile(i, "Ranged hit", pct(rh), "of " .. (t.hitCap or 8) .. "% vs a boss", rh >= (t.hitCap or 8) and C.gold or nil, dH)
+      end
+      function T.rcrit(i)
+        tile(i, "Ranged crit", pct(V(GetRangedCritChance) or r.mcrit or 0, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1})
+      end
+      function T.rhaste(i)
+        tile(i, "Ranged haste", pct(V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots")
+      end
+      function T.rap(i)
+        local b, p, n = V(UnitRangedAttackPower, "player")
+        local rap = b and (b + (p or 0) + (n or 0)) or (r.ap or 0)
+        tile(i, "Ranged AP", n0(rap), "about +" .. f1(rap / 14) .. " DPS")
+      end
+      -- caster and healer
+      function T.sp(i)
+        local dS, spv = D("holy", fN, 0.5)
+        tile(i, "Spell power", "+" .. (n0(x.sp + spv) or "0"), x.spSchool .. "  ·  +" .. (n0((r.heal or 0) + dOf("heal")) or "0") .. " healing", C.gold, dS)
+      end
+      function T.shit(i)
+        local dH, hv = D("spellHit", fP2)
+        local sh = (r.spellHit or 0) + hv
+        tile(i, "Spell hit", pct(sh), "of 16% vs a boss", sh >= 16 and C.gold or nil, dH)
+      end
+      function T.scrit(i)
+        local dC, cv = D("scrit", fP2)
+        tile(i, "Spell crit", pct((r.scrit or 0) + cv, 2), "+" .. pct(x.scritFromInt, 1) .. " from Intellect", {0.55, 0.6, 1}, dC)
+      end
+      function T.hcrit(i)
+        local dC, cv = D("scrit", fP2)
+        tile(i, "Heal crit", pct((r.scrit or 0) + cv, 2), "crits heal 50% more", nil, dC)
+      end
+      function T.shaste(i)
+        tile(i, "Spell haste", pct(spellHaste()), "faster casts")
+      end
+      function T.heal(i)
+        local dH, hv = D("heal", fN, 0.5)
+        tile(i, "Healing", "+" .. (n0((r.heal or 0) + hv) or "0"), "+" .. (n0((r.holy or 0) + dOf("holy")) or "0") .. " spell damage", C.green, dH)
+      end
+      function T.mana(i)
+        local dM, mv = D("mana", fN, 0.5)
+        tile(i, "Mana", n0((r.mana or 0) + mv), "+" .. n0(x.manaFromInt) .. " from Intellect", {0.45, 0.65, 1}, dM)
+      end
+      function T.mp5(i)
+        local dM, mv = D("mp5", fI, 0.5)
+        tile(i, "While casting", math.floor((r.regenIn or 0) * 5 + mv + 0.5) .. " mp5", (r.regenOut and r.regenOut > 0) and (pct((r.regenIn or 0) / r.regenOut * 100, 0) .. " of " .. math.floor(r.regenOut * 5 + 0.5) .. " resting") or "", nil, dM)
+      end
+      function T.spen(i)
+        tile(i, "Spell pen", n0(V(GetSpellPenetration) or 0), "lowers resistances")
+      end
+      function T.spi(i)
+        local dS, sv = D("spi", fI, 0.5)
+        tile(i, "Spirit", n0(x.spi + sv), "+" .. math.floor(x.mp5FromSpi + 0.5) .. " mp5 resting", nil, dS)
+      end
+      function T.int(i)
+        local dN, nv = D("int", fI, 0.5)
+        tile(i, "Intellect", n0(x.int + nv), "+" .. pct(x.scritFromInt, 2) .. " spell crit", nil, dN)
+      end
+      function T.hp(i)
+        local dH, hv = D("hp", fN, 0.5)
+        tile(i, "Health", n0((t.hp or 0) + hv), "+" .. n0(x.hpFromSta) .. " from Stamina", nil, dH)
+      end
+      for i, c in ipairs(tiles) do
+        local fn = T[ids[i] or ""]
+        c:SetShown(fn ~= nil)
+        if fn then fn(i) end
+      end
+      o.tileIds = ids -- for tests
       -- (2.9.63) while Sim is on, every tab but Overview (which shows the sim against what you wear) shows the sim
       local sx = x
       if SIM.s and tab ~= "over" then
