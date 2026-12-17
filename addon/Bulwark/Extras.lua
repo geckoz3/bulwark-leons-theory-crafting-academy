@@ -2201,14 +2201,20 @@ function GK.slash(arg)
     say(on and "gold tracker shown. /lab gt again hides it." or "gold tracker hidden; it keeps counting.")
   elseif arg == "reset" or arg == "new" then GK.reset(); say("gold tracker: new session. Its clock starts at your first kill, or /lab gt start.")
   elseif arg == "start" then GK.start(); say("gold tracker: the clock is running.")
-  elseif arg == "pause" or arg == "resume" then local p = GK.pause(); say(p and "gold tracker paused." or "gold tracker counting.")
+  elseif arg == "pause" or arg == "resume" then
+    -- (3.14.0) pause only pauses and resume only resumes; the window's Pause button and the key still switch
+    local c = GK.cur()
+    local want = arg == "pause"
+    if not c then say("no gold tracker session yet.")
+    elseif (c.paused and true or false) == want then say(want and "gold tracker is already paused." or "gold tracker is already counting.")
+    else local p = GK.pause(); say(p and "gold tracker paused." or "gold tracker counting.") end
   elseif arg:match("^alert") then
     local g = tonumber(arg:match("^alert%s+([%d%.]+)"))
     if g then cfg().gtAlert = math.floor(g * 10000 + 0.5) end
     local a = GK.alertAt()
     say(a > 0 and ("loot worth " .. coins(a) .. " or more gets a line in chat. /lab gt alert 0 turns it off.") or "loot alerts off. /lab gt alert 1 for loot worth 1 gold or more.")
   else
-    say("/lab gt  show or hide the gold tracker; /lab gt start  start the clock; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
+    say("/lab gt  show or hide the gold tracker; /lab gt start  start the clock; /lab gt reset  new session; /lab gt pause, /lab gt resume; /lab gt alert 2  alert at 2 gold (0 off)")
   end
 end
 function GK.keysSlash(arg)
