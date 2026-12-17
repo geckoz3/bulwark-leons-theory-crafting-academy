@@ -1776,7 +1776,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local def = math.floor(t.def + dfv + 0.5)
         local crit = SIM.s and SIM.s.crit or t.crit
         local short = t.target - def
-        -- (3.8.1) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
+        -- (3.8.2) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
         local col = short <= 0 and C.gold or nil
         tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", col, dD)
       end
@@ -1866,7 +1866,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       function T.rcrit(i)
         tile(i, "Ranged crit", pct(V(GetRangedCritChance) or r.mcrit or 0, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1})
       end
-      -- (3.8.1) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
+      -- (3.8.2) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
       function T.rhaste(i)
         local dH, hv = D("rhaste", fP2)
         tile(i, "Ranged haste", pct((V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0) + hv), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots", nil, dH)
@@ -1970,11 +1970,15 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local AVOID = {name = "Avoidance", short = "Avoid", role = "tank", spec = "protection",
     desc = "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility. Built in: these weights are fixed."}
   local function goalOf(g) return g == "avoid" and AVOID or D.goals[g] end
-  -- the goals listed: every editable goal, with Avoid after Prot
-  local LIST = {}
-  for _, g in ipairs(W.EDITABLE) do
-    table.insert(LIST, g)
-    if g == "threat" then table.insert(LIST, "avoid") end
+  -- the goals listed: every editable goal, with Avoid after Prot. (3.8.2) Made fresh each time the list opens, so your
+  -- own sets (New weights, Copy, Import) show as soon as you make them; it was made once, when the page was built.
+  local function goalList()
+    local list = {}
+    for _, g in ipairs(W.EDITABLE) do
+      if D.goals[g] then table.insert(list, g) end
+      if g == "threat" then table.insert(list, "avoid") end
+    end
+    return list
   end
   -- is g one of the goals your spec shows (so picking it here picks it on Character)?
   local function inSpec(g) for _, e in ipairs(select(2, W.current())) do if e[1] == g then return true end end end
@@ -2051,7 +2055,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local function buildMenu()
     for _, r in ipairs(mrows) do r:Hide() end
     local entries, seen = {}, {}
-    local mine, picked = {}, W.current()
+    local mine, picked, LIST = {}, W.current(), goalList()
     for _, g in ipairs(LIST) do if inSpec(g) then table.insert(mine, g) end end
     if #mine > 0 then
       table.insert(entries, {head = "Your spec · " .. ((NS.spec and NS.spec().name) or ""), gold = true})
@@ -2226,11 +2230,11 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local l2 = K.text(right, 10, C.mute); l2:SetPoint("TOPLEFT", 16, btnY - 50); l2:SetText("SHARE")
   local bExp = K.button(right, "Export", 88, 26); bExp:SetPoint("TOPLEFT", 16, btnY - 64)
   local bImp = K.button(right, "Import", 88, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 6, 0)
-  local bCopy = K.button(right, "Start from EHP", 140, 26); bCopy:SetPoint("LEFT", bImp, "RIGHT", 22, 0)
-  local l3 = K.text(right, 10, C.mute); l3:SetPoint("BOTTOMLEFT", bCopy, "TOPLEFT", 0, 4); l3:SetText("START OVER")
-  -- Restore all to defaults: every set at once, so it asks twice, like Delete
-  local bAll = K.button(right, "Restore all to defaults", 172, 26); bAll:SetPoint("LEFT", bCopy, "RIGHT", 6, 0); bAll.armed = false
-  o.bDup, o.bRen, o.bDel, o.bAll, o.bRes, o.bNew, o.bImp, o.bExp, o.bCopy = bDup, bRen, bDel, bAll, bRes, bNew, bImp, bExp, bCopy
+  -- Restore all to defaults: every set at once, so it asks twice, like Delete. (3.8.2) Start from EHP is gone: Copy
+  -- makes a set from any goal, EHP included
+  local bAll = K.button(right, "Restore all to defaults", 172, 26); bAll:SetPoint("LEFT", bImp, "RIGHT", 22, 0); bAll.armed = false
+  local l3 = K.text(right, 10, C.mute); l3:SetPoint("BOTTOMLEFT", bAll, "TOPLEFT", 0, 4); l3:SetText("START OVER")
+  o.bDup, o.bRen, o.bDel, o.bAll, o.bRes, o.bNew, o.bImp, o.bExp = bDup, bRen, bDel, bAll, bRes, bNew, bImp, bExp
   local status = K.text(right, 11, C.mute); status:SetPoint("TOPLEFT", 16, btnY - 98); status:SetWidth(RW - 32); status:SetWordWrap(true)
   o.status = status
   local function nameOf(g) return goalOf(g) and goalOf(g).name or g end
@@ -2282,11 +2286,6 @@ function NS.makeWeightsPage(K, P, W0, H0)
       status:SetText("Click again to put every set of yours back where it started: copies take the weights of the goal they came from, New weights sets go empty. Your sets stay.")
       if C_Timer then C_Timer.After(4, function() if self.armed and (GetTime and GetTime() or 0) - self.armed >= 4 then self.armed = false; self:SetLabel("Restore all to defaults") end end) end
     end
-  end)
-  bCopy:SetScript("OnClick", function()
-    if not W.isOwn(o.sel) then return end
-    local src = o.sel == "ehp" and "threat" or "ehp"
-    W.setAll(o.sel, W.get(src)); status:SetText(nameOf(o.sel) .. " now starts from " .. nameOf(src) .. "'s weights."); o.draw()
   end)
 
   bDup:SetScript("OnClick", function()
@@ -2362,9 +2361,8 @@ function NS.makeWeightsPage(K, P, W0, H0)
       r.d:SetText(diff and (d and tostring(d) or "0") or "")
       r.bg:SetColorTexture(1, 1, 1, diff and 0.08 or 0.03)
     end
-    bCopy:SetLabel(o.sel == "ehp" and "Start from Prot" or "Start from EHP")
     bRes:SetEnabled(W.edited(o.sel))
-    bImp:SetEnabled(o.sel ~= "avoid"); bCopy:SetEnabled(own)
+    bImp:SetEnabled(o.sel ~= "avoid")
     bDup:SetEnabled(o.sel ~= "avoid")
     bRen:SetEnabled(W.isCopy(o.sel)); bDel:SetEnabled(W.isCopy(o.sel))
     bAll:SetEnabled(W.anyChanged() or bAll.armed and true or false)

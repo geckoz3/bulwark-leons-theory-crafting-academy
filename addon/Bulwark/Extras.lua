@@ -890,37 +890,48 @@ function LeonsAcademy_OnCompartmentLeave() if GameTooltip then GameTooltip:Hide(
 -- rankable gear before greens, then higher quality). Enter or a click goes there: an item opens its slot on Character
 -- (Shift-click links it in chat), a goal picks it (or shows it on Stat weights), a dungeon or boss opens it.
 local function lower(s) return (s or ""):lower() end
+-- (3.8.1) goals are read fresh on every search, so your own sets (New weights, Copy, Import) are found as soon as you
+-- make them, under their new name after a rename, and not after you delete them; the rest is built once
+local function goalEntries()
+  local out = {}
+  for g, G in pairs(NS.D and NS.D.goals or {}) do table.insert(out, {kind = "goal", n = G.name, key = g, q = 5, low = lower(G.name)}) end
+  return out
+end
 function X.searchIndex()
-  if X.index then return X.index end
-  local idx = {}
-  for _, p in ipairs(NS.pageList or {}) do table.insert(idx, {kind = "page", n = p[2], key = p[1], q = 6}) end
-  for g, G in pairs(NS.D and NS.D.goals or {}) do table.insert(idx, {kind = "goal", n = G.name, key = g, q = 5}) end
-  for _, d in ipairs(NS.D and NS.D.dungeons or {}) do
-    table.insert(idx, {kind = "dungeon", n = d.n, key = d.n, q = 5})
-    for _, b in ipairs(d.b or {}) do table.insert(idx, {kind = "boss", n = b.n, key = d.n, sub = d.n, q = 4}) end
+  local idx = X.index
+  if not idx then
+    idx = {}
+    for _, p in ipairs(NS.pageList or {}) do table.insert(idx, {kind = "page", n = p[2], key = p[1], q = 6}) end
+    for _, d in ipairs(NS.D and NS.D.dungeons or {}) do
+      table.insert(idx, {kind = "dungeon", n = d.n, key = d.n, q = 5})
+      for _, b in ipairs(d.b or {}) do table.insert(idx, {kind = "boss", n = b.n, key = d.n, sub = d.n, q = 4}) end
+    end
+    local seenName = {}
+    for key, it in pairs(NS.I or {}) do
+      local nm = it.n
+      -- one entry per name and level (random suffixes are separate names already)
+      local sig = nm .. "/" .. (it.l or 0)
+      if not seenName[sig] then seenName[sig] = true; table.insert(idx, {kind = "item", n = nm, key = key, q = it.q or 1, nr = it.nr}) end
+    end
+    for _, e in ipairs(idx) do e.low = lower(e.n) end
+    X.index = idx
   end
-  local seenName = {}
-  for key, it in pairs(NS.I or {}) do
-    local nm = it.n
-    -- one entry per name and level (random suffixes are separate names already)
-    local sig = nm .. "/" .. (it.l or 0)
-    if not seenName[sig] then seenName[sig] = true; table.insert(idx, {kind = "item", n = nm, key = key, q = it.q or 1, nr = it.nr}) end
-  end
-  for _, e in ipairs(idx) do e.low = lower(e.n) end
-  X.index = idx
-  return idx
+  return idx, goalEntries()
 end
 function X.search(q, max)
   q = lower(q):gsub("^%s+", ""):gsub("%s+$", "")
   if #q < 2 then return {} end
   local out = {}
-  for _, e in ipairs(X.searchIndex()) do
+  local idx, goals = X.searchIndex()
+  local function each(e)
     local at = e.low:find(q, 1, true)
     if at then
       local rank = (at == 1 and 0 or 1) * 10 + ((e.kind ~= "item") and 0 or (e.nr and 2 or 1)) * 3 - (e.q or 1) * 0.1
       table.insert(out, {e = e, r = rank})
     end
   end
+  for _, e in ipairs(idx) do each(e) end
+  for _, e in ipairs(goals) do each(e) end
   table.sort(out, function(a, b) if a.r ~= b.r then return a.r < b.r end return a.e.n < b.e.n end)
   local res = {}
   for i = 1, math.min(max or 8, #out) do res[i] = out[i].e end

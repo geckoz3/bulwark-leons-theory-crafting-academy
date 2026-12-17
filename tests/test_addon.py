@@ -5912,7 +5912,7 @@ local out = {}
 NS.ui.open("weights")
 local wp = NS.weightsPage
 -- the mock's buttons are always enabled: these remember what the page asks for
-for _, b in ipairs({wp.bDup, wp.bNew, wp.bImp, wp.bRes, wp.bCopy, wp.bRen, wp.bDel}) do
+for _, b in ipairs({wp.bDup, wp.bNew, wp.bImp, wp.bRes, wp.bRen, wp.bDel}) do
   b.SetEnabled = function(self, v) rawset(self, "__en", v and true or false) end
   b.IsEnabled = function(self) return rawget(self, "__en") ~= false end
 end
@@ -5922,7 +5922,7 @@ local before = W.get("ehp").st
 out.locked = tostring(W.locked("ehp")) .. "," .. tostring(W.set("ehp", "st", 99)) .. "," .. tostring(W.setAll("ehp", {st = 1}))
   .. "," .. tostring(W.reset("ehp")) .. "," .. tostring(W.get("ehp").st == before) .. "," .. tostring(DB.weights.ehp)
 out.buttons = table.concat({tostring(wp.bDup:IsEnabled() ~= false), tostring(wp.bNew:IsEnabled() ~= false), tostring(wp.bImp:IsEnabled() ~= false),
-  tostring(wp.bRes:IsEnabled() == false), tostring(wp.bCopy:IsEnabled() == false), tostring(wp.bRen:IsEnabled() == false), tostring(wp.bDel:IsEnabled() == false)}, ",")
+  tostring(wp.bRes:IsEnabled() == false), tostring(wp.bRen:IsEnabled() == false), tostring(wp.bDel:IsEnabled() == false)}, ",")
 out.hint = wp.status:GetText() or ""
 -- New weights: a name box, then an empty set of your own, listed with the goal's spec, ranking like it
 local cb, help, label
@@ -5973,7 +5973,7 @@ NS.openBox = orig
 W.deleteGoal(idI); W.deleteGoal(id)
 return out""", ns)
 check("2.9.96 weights: built-in goals are locked (no edit, set, reset or import changes them)", r["locked"] == "true,false,false,false,true,nil", r["locked"])
-check("2.9.96 weights: on a built-in goal Copy, New weights and Import work; Reset, Start from, Rename and Delete don't", r["buttons"] == "true,true,true,true,true,true,true", r["buttons"])
+check("2.9.96 weights: on a built-in goal Copy, New weights and Import work; Reset, Rename and Delete don't", r["buttons"] == "true,true,true,true,true,true", r["buttons"])
 check("2.9.96 weights: a locked goal says how to change it", "locked" in r["hint"] and "New weights" in r["hint"], r["hint"])
 check("2.9.96 weights: New weights makes an empty set of your own from the goal on screen", r["new"] == "true,Create,true,My tank set,ehp,true,tank", r["new"])
 check("2.9.96 weights: New weights' box says what the set ranks like and where it's listed", "EHP" in r["help"] and "Paladin" in r["help"], r["help"])
@@ -5984,6 +5984,68 @@ check("2.9.96 weights: Reset empties a New weights set again", r["reset"].starts
 check("2.9.96 weights: a copy of a New weights set starts from empty too", r["copyBlank"] == "true,true", r["copyBlank"])
 check("2.9.96 weights: Import on a built-in goal makes your own set and leaves the goal alone", r["imp"] == "true,true,true,Imported set,1,false" and "becomes your own set" in r["impHelp"], str((r["imp"], r["impHelp"])))
 check("2.9.96 weights: Import on your own set replaces its weights", r["impOwn"] == "true,3", r["impOwn"])
+
+# 3.8.1 Fixed: your own sets show in Stat weights' Goal dropdown. The list was made once, when the page was built, so a
+# set made after that (New weights, Copy, Import) was picked but never listed. Start from EHP is gone (Copy does it).
+r = L.execute("""local NS = ...
+local W, D = NS.W, NS.D
+local out = {}
+NS.W.pick("dungeon"); NS.ui.open("weights")
+local wp = NS.weightsPage
+wp.draw()
+local function listed()
+  local names = {}
+  for _, row in ipairs(wp.menuRows) do
+    if row:IsShown() and rawget(row, "g") then names[#names + 1] = (tostring(row.t:GetText()):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  end
+  return table.concat(names, ";")
+end
+local function openAll()
+  for _ = 1, 20 do
+    local hit
+    for _, row in ipairs(wp.menuRows) do if row:IsShown() and rawget(row, "cls") and row.m:GetText() ~= "-" then row.scripts.OnClick(row); hit = true; break end end
+    if not hit then break end
+  end
+end
+-- made after the page: two New weights sets on your goal and a copy of another class's goal
+local a = W.newGoal("dungeon")
+local b = W.newGoal("dungeon")
+local h = W.copyGoal("holy", "My heals")
+wp.select(b)
+out.names = D.goals[a].name .. "," .. D.goals[b].name
+wp.pick.scripts.OnClick(wp.pick)
+out.mine = listed()
+openAll()
+out.all = listed()
+wp.menu:Hide()
+-- the search box finds them too, even after it was used before they existed
+local X = NS.extras
+X.search("prot", 8)
+local function found(q) local n = 0; for _, e in ipairs(X.search(q, 8)) do if e.kind == "goal" and (e.key == a or e.key == b or e.key == h) then n = n + 1 end end; return n end
+out.search = tostring(found("my weights")) .. "," .. tostring(found("my heals"))
+-- picking one from the list picks it
+wp.pick.scripts.OnClick(wp.pick)
+for _, row in ipairs(wp.menuRows) do if row:IsShown() and rawget(row, "g") == a then row.scripts.OnClick(row); break end end
+out.picked = tostring(W.current() == a) .. "," .. tostring(wp.sel == a)
+-- deleted sets leave the list
+W.deleteGoal(a); W.deleteGoal(b); W.deleteGoal(h)
+wp.draw()
+wp.pick.scripts.OnClick(wp.pick)
+openAll()
+out.gone = listed()
+wp.menu:Hide()
+out.searchGone = tostring(found("my weights") + found("my heals"))
+out.noStart = tostring(wp.bCopy == nil) .. "," .. tostring(wp.bAll ~= nil)
+W.pick("threat")
+return out""", ns)
+r = dict(r.items())
+check("3.8.1 Fixed: New weights sets made after the page opened show in the Goal dropdown, under your spec",
+      r["names"] == "My weights,My weights 2" and "My weights  (yours)" in r["mine"] and "My weights 2  (yours)" in r["mine"], str((r["names"], r["mine"])))
+check("3.8.1 Fixed: a copy of another class's goal shows under that class in the Goal dropdown", "My heals  (yours)" in r["all"], r["all"])
+check("3.8.1 Fixed: picking your own set from the Goal dropdown picks it", r["picked"] == "true,true", r["picked"])
+check("3.8.1 Fixed: deleted sets leave the Goal dropdown", "(yours)" not in r["gone"] and r["gone"] != "", r["gone"])
+check("3.8.1 Fixed: the search box finds your own sets once made, and not once deleted", r["search"] == "2,1" and r["searchGone"] == "0", str((r["search"], r["searchGone"])))
+check("3.8.1 Stat weights: no Start from EHP button; Restore all to defaults stays", r["noStart"] == "true,true", r["noStart"])
 
 # 2.9.96: weights changed on a built-in goal before the lock become your own copy, and what used the goal follows it
 L2, ns2 = boot("""{weights = {ehp = {st = 3, ag = 1}, gone = {st = 1}}, cfg = {goals = {paladin_protection = "ehp"},
@@ -8178,7 +8240,7 @@ check("3.4.0 six tiles: a Holy paladin gets Intellect in place of haste", r["hol
 check("3.4.0 six tiles: a Holy priest keeps Spell haste and Spirit", r["holyPri"] == "heal,hcrit,shaste,mana,mp5,spi", r["holyPri"])
 check("3.4.0 six tiles: every Show as choice draws six tiles without an error", r["errs"] == "" and r["drawn"].count("=6:") == 4, r["drawn"] + " | " + r["errs"])
 check("3.4.0 six tiles: a Mage on Auto sees the caster six", r["mage"].startswith("SPELL POWER/SPELL HIT/SPELL CRIT"), r["mage"])
-# 3.8.1 stat sheet tiles: the Defense tile is gold only at the crit-immunity target; ranged haste and ranged AP show
+# 3.8.2 stat sheet tiles: the Defense tile is gold only at the crit-immunity target; ranged haste and ranged AP show
 # the sim's change like the other tiles
 r = L.execute("""local NS = ...
 local o = {}
@@ -8222,10 +8284,10 @@ rawset(Obj, "SetTextColor", keepColor)
 NS.talentsDirty = true; cfg.sheetRole = "auto"; NS.ui.refresh()
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("3.8.1 Defense tile: not gold while short of the crit-immunity target", r["short"].endswith("=false"), r["short"] + " " + r["mode"])
-check("3.8.1 Defense tile: gold at the target and past it", r["capped"].endswith("=true") and r["spare"].endswith("=true"), str((r["capped"], r["spare"])))
-check("3.8.1 Sim: the plan counts ranged attack power (items, and Agility for a Hunter) and haste", r["proj"] == "40,2.0", r["proj"])
-check("3.8.1 Sim: Ranged haste and Ranged AP show the sim's change", r["ranged"].count("|cff4fd16a+") == 2 and "+40" in r["ranged"] and "+2.0%" in r["ranged"], r["ranged"])
+check("3.8.2 Defense tile: not gold while short of the crit-immunity target", r["short"].endswith("=false"), r["short"] + " " + r["mode"])
+check("3.8.2 Defense tile: gold at the target and past it", r["capped"].endswith("=true") and r["spare"].endswith("=true"), str((r["capped"], r["spare"])))
+check("3.8.2 Sim: the plan counts ranged attack power (items, and Agility for a Hunter) and haste", r["proj"] == "40,2.0", r["proj"])
+check("3.8.2 Sim: Ranged haste and Ranged AP show the sim's change", r["ranged"].count("|cff4fd16a+") == 2 and "+40" in r["ranged"] and "+2.0%" in r["ranged"], r["ranged"])
 # 3.4.0 Dungeon runs page: Clear history, as on the Gold page (two clicks; the run going on now stays)
 r = L.execute("""local NS = ...
 local R = NS.runs
