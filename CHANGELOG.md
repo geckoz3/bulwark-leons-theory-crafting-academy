@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.3.0 (2026-12-17)
+- **Theme dropdown:** the header's < and > arrows are now one dropdown. It lists the nine classes, then places from
+  the world, each group A to Z, with each theme's colour and a small copy of its picture. The mouse wheel over it still
+  steps through the themes. A theme still applies after a reload.
+- **Five new themes:** Ahn'Qiraj, Zul'Gurub, Emerald Dream, Winterspring and Darkmoon Faire, the ideas from the 3.0
+  design, are themes you can pick now. That makes 20: 9 classes and 11 places.
+- **Pick the picture behind the window** for each theme:
+  - Settings has a new **Look** card. **Picture behind the window** lists the loading screens your client has that fit
+    your theme, each with a small copy. The one you pick shows at once.
+  - On the **Theme art** page, **Use as background** does the same for the picture on show. A theme opens on its
+    background picture, and its chip says so when you hover it.
+  - A picture your client doesn't have is skipped, and the theme's first one that loads is used.
+- **Game art strength:** Off, Soft, Medium or Strong, in the Look card. It replaces the 3.0.0 on and off switch
+  (off stays off).
+  - **Medium** is the new default: the slate over the art is thinner and the cards let a little of it through.
+  - **Strong** shows it brightest; **Soft** is the 3.0.0 look. Menus and pop-ups stay solid.
+- **Sidebar:** the list now scrolls inside its card. Entries used to slide past the card's top and bottom edges, and
+  the scroll bar sat outside its right edge. A name too long for the card, such as Librams and Arcanums, is one size
+  smaller so it stays inside.
+- **Theme art** page: the themes go in the same order as the dropdown, and each says whether it's a class or a place.
+- Settings > General loses the theme row and the art switch; they're in the Look card.
+- `/lab selftest`'s look line names how strongly the art shows and whether the picture is your pick.
+
 ## 3.2.1 (2026-12-17)
 - **Fixed:** loot in the gold tracker and the dungeon tracker counted 0 at a vendor and showed a question mark for
   its icon when the game didn't hand the addon the item's details. Items with no auction price then added nothing, so

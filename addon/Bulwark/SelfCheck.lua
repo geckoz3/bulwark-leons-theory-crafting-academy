@@ -1023,7 +1023,9 @@ add("look", "3.0 look and theme art", function()
   local font = K.FONT and K.FONT:find("Inter") and "Inter" or "the game's font"
   local shapes = SK.flat and "square (shapes not found)" or (SK.native == false and "rounded (nine pieces)" or "rounded")
   local th = NS.themeOf(NS.DB().cfg.theme)
-  local art = NS.DB().cfg.art == false and "art off in Settings" or (SK.pic and ("art: " .. SK.pic.name) or "no art for this theme in this client")
+  local lv = SK.level and SK.level() or (NS.DB().cfg.art == false and 0 or 1)
+  local art = lv == 0 and "art off in Settings" or (SK.pic and ("art: " .. SK.pic.name .. " (" .. (SK.LEVEL and SK.LEVEL.name[lv] or "on")
+    .. ((NS.DB().cfg.artPick or {})[th[1]] and ", your pick" or "") .. ")") or "no art for this theme in this client")
   local msg = string.format("%s theme  ·  %s  ·  %s  ·  %s", th[2], font, shapes, art)
   if SK.flat or SK.fontMissing then return "fail", msg .. "  ·  restart the game (not /reload) to load the new files" end
   return "pass", msg
