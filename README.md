@@ -291,7 +291,8 @@ A page under My Character (`/lab professions`): every profession and its recipes
 
 - **Overview**: each profession with your skill and rank, how many recipes you know and your favorites.
 - **All recipes**: every recipe by skill, with what it makes, where you learn it, its reagents (and how many you have),
-  and **Known**, **Can learn** or **Needs** a higher skill. Search, **Show** (all, can learn now, known, not known) and
+  and **Known**, **Can learn**, **Needs** a higher skill, or **Needs** the faction standing or specialization it asks
+  for (for example **Needs Honored**). Search, **Show** (all, can learn now, known, not known) and
   **Sort** narrow it. Gathering professions also list the materials they bring in.
 - **Favorites**: star a recipe (or right-click it) to keep it here. Shift-click a recipe to link what it makes.
 - **Skill-Up Helper**: the cheapest route from your skill to a target, step by step, with training, the materials still

@@ -168,7 +168,7 @@ local function oneForAll()
         b:SetText(txt); b:SetScript("OnClick", fn)
         return b
       end
-      btn("Open Bulwark", 0, function() if NS.ui then NS.ui.open() end end)  -- (3.4.1) on the last page you had open
+      btn("Open Leon's Academy", 0, function() if NS.ui then NS.ui.open() end end)  -- (3.4.1) on the last page you had open
       btn("Stat sheet", 160, function() if NS.ui then NS.ui.sheet() end end)
       btn("Best runs", 320, function() if NS.ui then NS.ui.open("runs") end end)
       local function refresh()
@@ -210,7 +210,7 @@ local function oneForAll()
         values = (function() local v = {} for _, e in ipairs(NS.themeOrder and NS.themeOrder() or {}) do table.insert(v, {e[1][1], e[1][2]}) end return v end)(),
         get = function() return cfg().theme or "paladin" end, set = function(v) cfg().theme = v end},
       {type = "button", label = "Apply the theme", text = "Reload", onClick = function() if ReloadUI then ReloadUI() end end},
-      {type = "button", label = "Check Bulwark's numbers against the game", text = "Check", onClick = function() if SlashCmdList.BULWARK then SlashCmdList.BULWARK("check") end end},
+      {type = "button", label = "Check Leon's Academy's numbers against the game", text = "Check", onClick = function() if SlashCmdList.BULWARK then SlashCmdList.BULWARK("check") end end},
     },
   })
   NS.ofaRefresh = function()

@@ -304,7 +304,7 @@ function SK.headArt(HB, head)
   return a
 end
 
--- (3.13.1) the header's two rows, right of the search box, never run into what's at the header's right. Row 1: the
+-- (3.14.1) the header's two rows, right of the search box, never run into what's at the header's right. Row 1: the
 -- theme dropdown, Reload UI and the cog, left of your name and level. Row 2: the art dropdown with Sim beside it, left
 -- of Comment and Report issue. Before, Sim sat under Reload UI, so an art name longer than the theme's ran the art
 -- dropdown into it. Each dropdown keeps its full width when there's room, and is trimmed to what fits when there isn't.

@@ -19,7 +19,7 @@ Commands (/lab; /blw and /bulwark also work):
   /lab guide          every feature, page by page (/lab news: what's new)
   /lab enchants       your enchants against the best for your goal (/lab arcanums: Librams and Arcanums)
   /lab professions    every recipe, the Skill-Up Helper and Profit (/lab skillup: the Skill-Up guide)
-  /lab gold           your gold; /lab gt pops out the gold tracker (start, reset, pause, alert 2)
+  /lab gold           your gold; /lab gt pops out the gold tracker (start, reset, pause, resume, alert 2)
   /lab history        your dungeon runs; /lab tracker shows the dungeon tracker again
   /lab keys           the trackers' keys (Alt+Shift+G gold, Alt+Shift+D dungeon); /lab keys off turns them off
   /lab art            open Settings, where the Look card picks the picture

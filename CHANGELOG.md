@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.13.1 (2026-12-17)
+## 3.14.1 (2026-12-17)
 - **Fixed:** the header's art dropdown ran into the **Sim** button. Sim sat under **Reload UI**, so any art name longer
   than the theme's name (like "Ruins of Lordaeron (Forever)" under "Forsaken (Undead paladin)") pushed the art
   dropdown under it and cut the name short.
@@ -13,6 +13,17 @@
   - Your name and level take at most 180 pixels; a longer line is trimmed, so the rows always keep room.
 - Tests lay the header out at the window's fixed 1060 width with the screenshot's names, the longest theme and art
   names with Reload to apply lit, and a name far too long, and check that nothing overlaps.
+
+## 3.14.0 (2026-12-17)
+- **Professions:** a recipe you have the skill for, but that also needs a faction standing or a specialization, now
+  says what it needs, for example **Needs Honored** or **Needs Armorsmith**, instead of **Can learn**. Once you have
+  the standing or the specialization, it reads **Can learn** again. **Show: can learn now** and the trainer tab's
+  count of recipes you can learn now leave these out.
+- **Gold tracker:** `/lab gt pause` only pauses and `/lab gt resume` only resumes. Typing one twice says it's already
+  paused or already counting, where before the second one switched it back. The Pause button and the pause key still
+  switch between the two.
+- **Integrations:** on Leon's Academy's page in a settings collection addon, the buttons read **Open Leon's Academy**
+  and **Check Leon's Academy's numbers against the game**, not Bulwark. Saved settings and the code name didn't change.
 
 ## 3.13.0 (2026-12-17)
 - **Item tooltips** name ranks down to #15 now, not #10, the same ranks as Character's **Top 15** and Gear Hunter.

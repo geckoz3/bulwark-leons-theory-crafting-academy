@@ -1201,7 +1201,22 @@ do
     local s = PROF.skill(prof)
     if not row.sk then return "unknown", GREY2 .. "Skill ?|r" end
     if not s then return "nolearn", GREY2 .. "Skill " .. row.sk .. "|r" end
-    if s.r >= row.sk then return "learn", GREEN2 .. "Can learn|r" end
+    if s.r >= row.sk then
+      -- (3.14.0) the skill is there, but a faction standing or a specialization may still be missing: say which,
+      -- instead of "Can learn" (Skill-Up already left these out of its route)
+      local SUx = PROF.skillup
+      if SUx and SUx.needs then
+        local ok, nd = pcall(SUx.needs, prof, row)
+        if ok and type(nd) == "table" then
+          local r = row.r or {}
+          for _, n in ipairs(nd) do
+            if n.kind == "rep" and r.rep then return "needs", "|cffffa040Needs " .. SUx.standingName(r.rep[2]) .. "|r", n.text end
+            if n.kind == "spec" and r.spec then return "needs", "|cffffa040Needs " .. (SUx.specName(r.spec)) .. "|r", n.text end
+          end
+        end
+      end
+      return "learn", GREEN2 .. "Can learn|r"
+    end
     return "short", RED2 .. "Needs " .. row.sk .. "|r"
   end
   function PROF.counts(prof)
@@ -1569,7 +1584,7 @@ do
         end
         if o.show == "learn" then
           if not s then return "Can learn now goes by your " .. prof .. " skill, and you don't have " .. prof .. " on this character." end
-          return "Nothing here to learn at your skill (" .. s.r .. "). Set Show to not known to see what's ahead."
+          return "Nothing here to learn now at your skill (" .. s.r .. "), or each one still needs a standing or a specialization. Set Show to not known to see what's ahead."
         end
         if o.show == "unknown" then return "You know every recipe here." end
         if o.show == "known" then return "You know none of these yet. Set Show to all to see them." end
