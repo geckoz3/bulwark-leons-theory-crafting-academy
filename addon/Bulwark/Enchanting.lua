@@ -1137,6 +1137,7 @@ do
       r.tip, r.rec = false, false
       r:SetScript("OnClick", nil)
       r.star:Hide(); r.icon:Show(); r.l3:SetText(""); r.st2:SetText(""); r.st:SetText("")
+      if rawget(r, "leaveBtn") then r.leaveBtn:Hide() end -- (2.20.0) the Skill-Up Helper's leave out / bring back button
       r.sw:Hide()
       r.l3:SetPoint("RIGHT", -8, 0)
       r.bg:SetAlpha(1); r:SetHeight(46)
@@ -1736,7 +1737,7 @@ do
     local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
     local list = {}
     for _, rw in ipairs(PROF.recipes(prof)) do
-      if SU.allowed(rw, c, fac) then
+      if SU.allowed(rw, c, fac) and not SU.isOut(prof, rw.key) then -- (2.20.0) recipes you left out aren't used
         local unit = SU.craftCost(rw, ctx)
         table.insert(list, {rw = rw, unit = unit, cost = unit + OVER, pat = patternCost(rw)})
       end
@@ -1846,10 +1847,11 @@ do
   -- price), patterns (vendor and auction house), trainer recipes to learn, and what the crafts are worth (resale).
   -- (2.19.0) The route is walked in order: what a step makes is there for later steps, then what you have (with
   -- "Count my bags and bank" on), then a crafted material is made from its own reagents, and the rest is bought.
-  function SU.plan(prof, from, to)
+  function SU.plan(prof, from, to, kept)
     local c = SU.cfg()
     local ctx = SU.ctx(prof)
-    local steps, gap = SU.route(prof, from, to, ctx)
+    local steps, gap
+    if kept then steps, gap = SU.keptRoute(prof, from, to, ctx) else steps, gap = SU.route(prof, from, to, ctx) end -- (2.20.0)
     local crafts, patterns, learn, seen = 0, 0, 0, {}
     local expected = 0
     local pat = {vendor = 0, ah = 0}
@@ -1955,6 +1957,138 @@ do
       training = tcost, trainSeen = tseen, trainAll = trainer + #ranks, save = math.floor(save + 0.5), choices = choices}
   end
 
+  -- (2.20.0) leave out a recipe and keep the route. The route you see is kept per profession (SU.cfg().kept) and
+  -- changes only when you press Recalculate, pick another target or reach it. Your choices, and the recipes you
+  -- leave out (SU.cfg().skip, per profession), go into the next route. A kept step is {k = recipe key, a, b}.
+  local function bucket(name)
+    local c = SU.cfg()
+    c[name] = c[name] or {}
+    return c[name]
+  end
+  function SU.skipped(prof)
+    local s = bucket("skip")
+    s[prof] = s[prof] or {}
+    return s[prof]
+  end
+  function SU.isOut(prof, key)
+    local s = prof and bucket("skip")[prof]
+    return (s and key ~= nil and s[key]) and true or false
+  end
+  -- leave a recipe out (out = true), bring it back (false), or flip it (nil); returns whether it's out now
+  function SU.leaveOut(prof, key, out)
+    if not (prof and key ~= nil) then return false end
+    local s = SU.skipped(prof)
+    if out == nil then out = not s[key] end
+    s[key] = out and true or nil
+    return out and true or false
+  end
+  -- the recipes left out for a profession, by skill then name
+  function SU.outList(prof)
+    local out = {}
+    local s = bucket("skip")[prof]
+    if not s then return out end
+    for _, rw in ipairs(PROF.recipes(prof)) do if s[rw.key] then table.insert(out, rw) end end
+    table.sort(out, function(a, b)
+      local x, y = tonumber(a.sk) or 0, tonumber(b.sk) or 0
+      if x ~= y then return x < y end
+      return (a.n or "") < (b.n or "")
+    end)
+    return out
+  end
+  -- what a route was planned with: the choices that pick recipes (and buy or craft picks) and the recipes left out
+  function SU.choiceSig(prof)
+    local c = SU.cfg()
+    local t = {}
+    for _, k in ipairs({"trainer", "vendor", "ahpat", "other", "known", "own"}) do table.insert(t, c[k] and "1" or "0") end
+    -- buy or craft picks on in-between materials change what a recipe costs, so they pick the route too
+    local mk = {}
+    for id, v in pairs(c.make or {}) do table.insert(mk, tostring(id) .. "=" .. tostring(v)) end
+    table.sort(mk)
+    table.insert(t, ";" .. table.concat(mk, ","))
+    local out = {}
+    for key in pairs(bucket("skip")[prof] or {}) do table.insert(out, tostring(key)) end
+    table.sort(out)
+    return table.concat(t) .. "|" .. table.concat(out, ",")
+  end
+  SU.keptN = 0
+  -- Recalculate: a fresh route from `from` to `to` (your skill and target by default), kept until the next one
+  function SU.recalc(prof, from, to)
+    if not (from and to) then from, to = SU.span(prof) end
+    local steps, gap = SU.route(prof, from, to, SU.ctx(prof))
+    SU.keptN = SU.keptN + 1
+    local now = (NS.now and NS.now()) or (GetServerTime and GetServerTime()) or 0
+    local k = {from = from, to = to, gap = gap, steps = {}, sig = SU.choiceSig(prof), id = tostring(now) .. "." .. SU.keptN}
+    for _, st in ipairs(steps) do table.insert(k.steps, {k = st.row.key, a = st.a, b = st.b}) end
+    bucket("kept")[prof] = k
+    return k
+  end
+  -- the kept route for a profession: made fresh when there's none yet, the target changed or your skill is below
+  -- where it starts
+  function SU.keep(prof, from, to)
+    local k = bucket("kept")[prof]
+    if type(k) ~= "table" or type(k.steps) ~= "table" or k.to ~= to or from < (k.from or 1) then k = SU.recalc(prof, from, to) end
+    return k
+  end
+  -- the kept route as steps from your skill now, shaped like SU.route's: done steps drop off, the step you're on
+  -- starts at your skill, crafts come from each point's chance, out = you've left its recipe out since. A step whose
+  -- recipe is no longer in the data is dropped and counted in missing.
+  function SU.keptRoute(prof, from, to, ctx)
+    ctx = ctx or SU.ctx(prof)
+    local k = SU.keep(prof, from, to)
+    local byKey = {}
+    for _, rw in ipairs(PROF.recipes(prof)) do byKey[rw.key] = rw end
+    local steps, missing = {}, 0
+    for _, x in ipairs(k.steps) do
+      if x.b > from then
+        local row = byKey[x.k]
+        if not row then missing = missing + 1
+        else
+          local a = math.max(x.a, from)
+          local ps = {}
+          for s = a, x.b - 1 do table.insert(ps, SU.chance(row, s)) end
+          local st = {a = a, b = x.b, row = row, ps = ps, each = SU.craftCost(row, ctx), out = SU.isOut(prof, x.k)}
+          st.crafts, st.expected = SU.stepCrafts(ps)
+          st.extra = st.crafts - st.expected
+          table.insert(steps, st)
+        end
+      end
+    end
+    -- what you have of the reagents these steps use (crafted materials' own reagents too), as SU.route reads it
+    ctx.stock = ctx.stock or {}
+    if SU.cfg().own then
+      local walked = {}
+      local function walk(id, d)
+        if walked[id] then return end
+        walked[id] = true
+        local h = PROF.have(id)
+        if h > 0 then ctx.stock[id] = h end
+        local u = SU.unit(ctx, id)
+        if u.mode == "craft" and d < SU.DEPTH then
+          local rg = PROF.reagents(u.maker.row)
+          for j = 1, #rg, 2 do walk(rg[j], d + 1) end
+        end
+      end
+      for _, st in ipairs(steps) do
+        local rg = PROF.reagents(st.row)
+        for j = 1, #rg, 2 do walk(rg[j], 0) end
+      end
+    end
+    local gap = (k.gap and k.gap >= from) and k.gap or nil
+    return steps, gap, k, missing
+  end
+  -- SU.plan on the kept route, with what's changed since it was made: changed = your choices or left-out recipes
+  -- differ, out = steps whose recipe you've left out, missing = steps whose recipe left the data
+  function SU.keptPlan(prof, from, to)
+    local plan = SU.plan(prof, from, to, true)
+    local _, _, k, missing = SU.keptRoute(prof, from, to)
+    k.prof = prof
+    plan.kept, plan.missing, plan.sig = k, missing, SU.choiceSig(prof)
+    plan.changed = k.sig ~= plan.sig
+    plan.out = 0
+    for _, st in ipairs(plan.steps) do if st.out then plan.out = plan.out + 1 end end
+    return plan
+  end
+
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
   function SU.span(prof)
     local s = PROF.skill(prof)
@@ -2004,6 +2138,59 @@ do
     "On: each step plans enough crafts, and the materials for them, to cover a run of misses 9 times in 10. Steps that are orange all the way need no extra.",
     "Off: each step plans the average number of crafts, which runs short about half the time."}}
   local function hideAll() if W.top then W.top:Hide() end; if W.pn then W.pn:Hide() end end
+  -- (2.20.0) the line under the route's header when you've changed something the kept route doesn't use yet, or nil
+  function SU.pendingText(plan)
+    local k = plan and plan.kept
+    if not k then return nil end
+    local parts = {}
+    if (plan.out or 0) > 0 then
+      table.insert(parts, plan.out .. " step" .. (plan.out == 1 and " uses a recipe" or "s use recipes") .. " you left out")
+    end
+    local kc, ks = tostring(k.sig):match("^([^|]*)|(.*)$")
+    local nc, ns = tostring(plan.sig or ""):match("^([^|]*)|(.*)$")
+    if kc and nc then
+      if kc ~= nc then table.insert(parts, "your choices changed") end
+      if ks ~= ns and (plan.out or 0) == 0 then table.insert(parts, "the recipes you left out changed") end
+    end
+    if (plan.missing or 0) > 0 then
+      table.insert(parts, plan.missing .. " step" .. (plan.missing == 1 and "'s recipe is" or "s' recipes are") .. " no longer in the data")
+    end
+    if #parts == 0 then return nil end
+    return GOLD2 .. "Kept route|r" .. GREY2 .. "  ·  it stays as planned until you press Recalculate: " .. table.concat(parts, ", ") .. ".|r"
+  end
+  -- (2.20.0) a route step's or a Left out row's controls: the X (leave out) or + (bring back) button at the right,
+  -- right-click does the same, left-click still links the item; a left-out step says so on its last line
+  function SU.stepControls(o, r, prof, rw, out, inList)
+    local K = NS.kit
+    if not rawget(r, "leaveBtn") then
+      local b = K.button(r, "x", 18, 18)
+      b:SetPoint("TOPRIGHT", -96, -4)
+      b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText(self.out and "Bring back" or "Leave out", 1, 0.83, 0.35)
+        GameTooltip:AddLine(self.out and "Lets the route use this recipe again. The route stays as it is until you press Recalculate."
+          or "Keeps this recipe out of the route, for this profession. The route stays as it is until you press Recalculate.", 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine("Right-click the row does the same.", 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+      end)
+      b:SetScript("OnLeave", K.hideTip)
+      r.leaveBtn = b
+    end
+    local b = r.leaveBtn
+    b.out = out and true or false
+    b:SetLabel(out and "+" or "x")
+    local function flip() SU.leaveOut(prof, rw.key, not out); o.draw() end
+    b:SetScript("OnClick", flip)
+    b:Show()
+    r:SetScript("OnClick", function(_, btn)
+      if btn == "RightButton" then flip(); return end
+      if rw.i and o.linkIt then o.linkIt(rw.i) end
+    end)
+    if out and not inList then
+      r.name:SetText(RED2 .. "Left out|r  " .. tostring(r.name:GetText() or ""))
+      r.l3:SetText(RED2 .. "Left out: the next Recalculate plans a route without it. + or right-click brings it back.|r")
+    end
+  end
   local function check(parent, txt, key, o)
     local K = NS.kit
     local C = K.C
@@ -2050,8 +2237,18 @@ do
     auto:SetScript("OnClick", function() SU.cfg().targets[o.sel] = nil; o.draw() end)
     W.auto = auto
     local rc = K.button(top, "Recalculate", 110, 22, true); rc:SetPoint("LEFT", x + 92, 0)
-    rc:SetScript("OnClick", function() PROF.readSkills(); o.draw() end)
+    rc:SetScript("OnClick", function()
+      PROF.readSkills()
+      -- (2.20.0) a fresh route with your choices and what you left out; the guide follows it
+      if o.sel then
+        local from, to = SU.span(o.sel)
+        if from < to then SU.recalc(o.sel, from, to) end
+        if SU.guide and SU.guide.follow then pcall(SU.guide.follow, o.sel) end
+      end
+      o.draw()
+    end)
     W.recalc = rc
+    SU.tabW = W -- (2.20.0) the tab's widgets, for the tests
     -- (2.17.0) the Skill-Up guide: this route as a checklist window with Craft buttons
     local gb = K.button(top, "Open guide", 100, 22); gb:SetPoint("LEFT", x + 206, 0)
     gb:SetScript("OnClick", function()
@@ -2059,7 +2256,7 @@ do
       if not (G and o.sel) then return end
       local g = G.store()
       local _, to = SU.span(o.sel)
-      if g.prof == o.sel and g.to == to then G.show(); return end
+      if g.prof == o.sel and g.to == to then if G.follow then G.follow(o.sel) end; G.show(); return end
       local ok, why = G.start(o.sel)
       if ok then G.show() elseif NS.say then NS.say(why) end
     end)
@@ -2160,7 +2357,7 @@ do
       o.noteRow(i, GREY2 .. "Mining levels mostly by mining ore. Smelting gives points only where the route shows it.|r", yy, 30)
       yy = yy + 33
     end
-    local plan = SU.plan(prof, from, to)
+    local plan = SU.keptPlan(prof, from, to) -- (2.20.0) the route stays until Recalculate
     o.plan = plan
     local nAll, nSu = 0, 0
     for _, rw in ipairs(PROF.recipes(prof)) do nAll = nAll + 1; if rw.r and rw.r.su then nSu = nSu + 1 end end
@@ -2199,6 +2396,13 @@ do
     local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts planned (expected)  ·  where to learn it|r", yy, 26)
     hdr.bg:SetAlpha(0)
     yy = yy + 28
+    -- (2.20.0) the route stays as it was planned: say so when you've changed something it doesn't use yet
+    local pend = SU.pendingText(plan)
+    if pend then
+      i = i + 1
+      o.noteRow(i, pend, yy, 30)
+      yy = yy + 33
+    end
     -- the training you need on the way, placed before the step that crosses each cap
     local train = SU.training(from, to, s)
     local ti = 1
@@ -2228,6 +2432,7 @@ do
       r.st:SetText(tostring(st.crafts))
       local can = PROF.canMake(st.row)
       r.st2:SetText(can and (((can >= st.crafts) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "")
+      SU.stepControls(o, r, prof, st.row, st.out, false)
       yy = yy + 49
     end
     while train[ti] do trainRow(train[ti]); ti = ti + 1 end
@@ -2235,6 +2440,22 @@ do
       i = i + 1
       o.noteRow(i, RED2 .. string.format("No recipe you picked gives a point at skill %d. Turn on more pattern sources above, or check All recipes.", plan.gap) .. "|r", yy, 34)
       yy = yy + 37
+    end
+    -- (2.20.0) Left out: the recipes you took out of the route, each with a button to bring it back
+    local outList = SU.outList(prof)
+    if #outList > 0 then
+      i = i + 1
+      local h3 = o.noteRow(i, GOLD2 .. "Left out|r" .. GREY2 .. "   never used in a route for " .. prof .. "  ·  + or right-click brings one back|r", yy, 26)
+      h3.bg:SetAlpha(0)
+      yy = yy + 28
+      for _, rw in ipairs(outList) do
+        i = i + 1
+        local r = o.recipeRow(i, prof, rw, yy)
+        r.st:SetText(RED2 .. "Left out|r")
+        r.st2:SetText("")
+        SU.stepControls(o, r, prof, rw, true, true)
+        yy = yy + 49
+      end
     end
     if #plan.mats > 0 then
       i = i + 1
@@ -2338,11 +2559,12 @@ do
     if not prof then return false, "pick a profession first" end
     local from, to = SU.span(prof)
     if from >= to then return false, "you're at your target already: pick a higher one" end
-    local plan = SU.plan(prof, from, to)
+    local plan = SU.keptPlan(prof, from, to) -- (2.20.0) the Skill-Up Helper's kept route, not a fresh one
     if #plan.steps == 0 then return false, "no recipe you picked gives a point at skill " .. tostring(plan.gap or from) end
     local g = G.store()
-    for k in pairs(g) do if k ~= "pos" then g[k] = nil end end
+    for k in pairs(g) do if k ~= "pos" and k ~= "open" then g[k] = nil end end
     g.prof, g.from, g.to, g.gap, g.steps, g.made, g.learn = prof, from, to, plan.gap, {}, {}, {}
+    g.keptId = plan.kept and plan.kept.id
     local seen = {}
     for _, st in ipairs(plan.steps) do
       table.insert(g.steps, {k = st.row.key, a = st.a, b = st.b})
@@ -2351,17 +2573,36 @@ do
     G.run, G.stopped = nil, nil
     return true
   end
-  -- Recalculate: a fresh route for the same profession and target, from your skill now (crafts made are kept)
+  -- Recalculate: a fresh route for the same profession and target, from your skill now (crafts made are kept).
+  -- (2.20.0) It's the Skill-Up Helper's Recalculate too: the new route is kept there, without recipes you left out.
   function G.recalc()
     local g = G.store()
     if not g.prof then return false, "no guide yet" end
     local made = g.made or {}
     local keepTo = SU.cfg().targets[g.prof]
     SU.cfg().targets[g.prof] = g.to
+    local from, to = SU.span(g.prof)
+    if SU.recalc and from < to then SU.recalc(g.prof, from, to) end
     local ok, why = G.start(g.prof)
     SU.cfg().targets[g.prof] = keepTo
     if ok then G.store().made = made end
     return ok, why
+  end
+  -- (2.20.0) follow the Skill-Up Helper: when its kept route for this guide's profession and target is newer than
+  -- the one the guide walks (a Recalculate there), take it, keeping crafts made. true when the guide changed.
+  function G.follow(prof)
+    local g = G.store()
+    if not (g.prof and g.prof == prof) then return false end
+    local k = SU.cfg().kept and SU.cfg().kept[prof]
+    if type(k) ~= "table" or k.id == g.keptId or k.to ~= g.to then return false end
+    local made = g.made or {}
+    local keepTo = SU.cfg().targets[prof]
+    SU.cfg().targets[prof] = g.to
+    local ok = G.start(prof)
+    SU.cfg().targets[prof] = keepTo
+    if ok then G.store().made = made end
+    if ok and G.frame and G.frame:IsShown() then pcall(G.draw) end
+    return ok and true or false
   end
 
   -- crafts left in a step at skill k: one point each, at its chance (a step you haven't reached counts in full).
@@ -2808,6 +3049,7 @@ do
         local nm = (s.row and s.row.n) or "?"
         local txt = string.format("%d - %d  %s", s.a, s.b, nm)
         if s == st.cur then txt = GOLD2 .. txt .. "|r" end
+        if not s.done and SU.isOut and SU.isOut(st.prof, s.key) then txt = txt .. RED2 .. "  left out|r" end -- (2.20.0)
         add(txt, s.done and (GREEN2 .. "done|r") or (s.left .. " craft" .. (s.left == 1 and "" or "s")), s.done)
       end
       if st.gap then add(RED2 .. "No recipe you picked gives a point at skill " .. st.gap .. ".|r", nil, false) end

@@ -632,6 +632,35 @@ add("skillup", "Professions: Skill-Up Helper colours and routes", function()
   return (total > 0 and same < total) and "warn" or "pass", msg
 end)
 
+-- (2.20.0) the kept route: each crafting profession's route as kept, what's left out and whether a Recalculate waits
+add("skillkeep", "Professions: Skill-Up kept route and left-out recipes", function()
+  local PROF = NS.prof
+  need(PROF and PROF.skillup and PROF.skillup.keptPlan, "not in this build")
+  local SU = PROF.skillup
+  local out = {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      local nOut = #SU.outList(name)
+      if from < to then
+        local plan = SU.keptPlan(name, from, to)
+        if not (plan.kept and plan.kept.to == to) then return "fail", name .. ": no kept route for target " .. to end
+        for _, st in ipairs(plan.steps) do
+          if st.crafts < st.expected or st.a < from then return "fail", name .. ": a kept step reads wrong (" .. st.a .. "-" .. st.b .. ")" end
+        end
+        table.insert(out, string.format("%s %d-%d: %d steps kept, %d left out%s%s%s", name, from, to, #plan.steps, nOut,
+          plan.out > 0 and (", " .. plan.out .. " on the route") or "", plan.changed and ", Recalculate waiting" or "",
+          (plan.missing or 0) > 0 and (", " .. plan.missing .. " gone from the data") or ""))
+      elseif nOut > 0 then
+        table.insert(out, string.format("%s: at target, %d left out", name, nOut))
+      end
+    end
+  end
+  table.sort(out)
+  return "pass", #out > 0 and table.concat(out, "; ") or "no crafting skill read yet"
+end)
+
 add("skillguide", "Professions: Skill-Up guide window and Craft buttons", function()
   local G = need(NS.skillGuide, "not in this build")
   -- which craft calls this client has (Craft and Craft all use the first one found)

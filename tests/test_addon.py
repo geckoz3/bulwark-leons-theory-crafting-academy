@@ -4770,12 +4770,14 @@ end
 out.train = tostring(train) .. "|" .. tostring(ends75)
 -- only recipes I know: Blacksmithing has nothing left that gives points, so the route stops and says why
 SU.cfg().known = true
-pg.select("Blacksmithing"); pg.draw()
+-- (2.20.0) the route is kept until Recalculate, so a changed choice needs a Recalculate to show
+pg.select("Blacksmithing"); SU.recalc("Blacksmithing"); pg.draw()
 local p2 = SU.plan("Blacksmithing", 251, 300)
 local why
 for _, rr in ipairs(pg.rows) do if rr:IsShown() and tostring(rawget(rr.name, "text")):find("gives a point") then why = true end end
 out.known = tostring(p2.gap) .. "," .. tostring(why)
 SU.cfg().known = false
+SU.recalc("Blacksmithing")
 -- a vendor pattern for the other faction is left out
 local fake = {r = {su = {10, 20, 30}, sk = 1, l = {"vendor", "Someone", 100, "Horde"}}}
 out.fac = tostring(SU.allowed(fake, SU.cfg(), "Alliance")) .. "," .. tostring(SU.allowed(fake, SU.cfg(), "Horde"))
@@ -6424,6 +6426,165 @@ check("2.19.0 Materials: Bolt of Linen Cloth is crafted when that's cheaper, and
 check("2.19.0 Materials: the row shows both prices, what crafting saves and a Buy it button", "crafting saves" in r["row"] and r["row"].endswith("|true|Buy it"), r["row"])
 check("2.19.0 Materials: the button switches to buying, and remembers it", r["switched"] == "Craft it,buy", r["switched"])
 check("2.19.0 Materials: the header counts what you can buy or craft", "to buy or craft" in r["hdr"], r["hdr"])
+
+# 2.20.0: leave out a recipe and keep the route until Recalculate
+r = L.execute("""local NS = ...
+local PROF, SU = NS.prof, NS.prof.skillup
+local G = SU.guide
+local out = {}
+local S = PROF.store()
+local c = SU.cfg()
+local keep = {skills = S.skills, known = S.known, GNSL = GetNumSkillLines, GP = GetProfessions, tgt = c.targets.Tailoring,
+  known2 = c.known, vendor = c.vendor, skip = c.skip, kept = c.kept, guide = {}}
+for k, v in pairs(G.store()) do keep.guide[k] = v end
+GetNumSkillLines, GetProfessions = nil, nil
+S.skills = {Tailoring = {r = 1, m = 75, t = 0}, Blacksmithing = {r = 1, m = 75, t = 0}}
+S.known = {}
+c.known, c.vendor, c.skip, c.kept = false, true, {}, {}
+c.targets.Tailoring = 150
+PROF.forget()
+local function keys(steps) local t = {} for _, st in ipairs(steps) do table.insert(t, tostring(st.row.key) .. "@" .. st.a .. "-" .. st.b) end return table.concat(t, ";") end
+local pg = NS.profPage
+local function shown(pat)
+  for _, rr in ipairs(pg.rows) do
+    if rr:IsShown() then
+      for _, f in ipairs({"name", "l2", "l3", "st"}) do
+        local t = tostring(rawget(rr[f] or {}, "text"))
+        if t:find(pat) then return rr end
+      end
+    end
+  end
+end
+-- drawing the tab keeps a route; drawing again (or a changed choice) keeps the same one
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local k1 = c.kept.Tailoring
+local first = keys(pg.plan.steps)
+out.kept = tostring(k1 ~= nil and k1.to == 150 and #k1.steps == #pg.plan.steps) .. "," .. tostring(shown("Kept route") == nil)
+c.known = true
+pg.draw()
+local fresh = keys((SU.route("Tailoring", 1, 150)))
+out.choice = tostring(keys(pg.plan.steps) == first) .. "," .. tostring(fresh ~= first) .. "," .. tostring(shown("your choices changed") ~= nil)
+c.known = false
+pg.draw()
+out.choiceBack = tostring(shown("Kept route") == nil)
+-- right-click a route step: its recipe is left out, the route stays, the step is marked and the line says why
+local stepRow, stepKey
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and rawget(rr, "rec") and tostring(rawget(rr.name, "text")):find("^|cffffd35a%d+ %- %d+") then stepRow, stepKey = rr, rr.rec.key; break end
+end
+out.x = tostring(rawget(stepRow.leaveBtn.t, "text"))
+stepRow.scripts.OnClick(stepRow, "RightButton")
+out.out = tostring(SU.isOut("Tailoring", stepKey)) .. "," .. tostring(SU.isOut("Blacksmithing", stepKey)) .. "," .. tostring(keys(pg.plan.steps) == first)
+local marked = shown("^|cffff6b7fLeft out|r  ")
+out.marked = tostring(marked ~= nil) .. "," .. tostring(shown("uses? a? ?recipes? you left out") ~= nil) .. "," .. tostring(shown("next Recalculate plans a route without it") ~= nil)
+-- the Left out list: a header and the recipe with a + button
+local hdr = shown("^|cffffd35aLeft out|r")
+local listRow
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and rawget(rr, "rec") and rr.rec.key == marked.rec.key and rr ~= marked then listRow = rr end
+end
+out.list = tostring(hdr ~= nil) .. "," .. tostring(listRow ~= nil) .. "," .. tostring(listRow and rawget(listRow.leaveBtn.t, "text")) .. "," .. tostring(rawget(marked.leaveBtn.t, "text"))
+-- the button sits right of the recipe name (which ends 120 from the right) and left of the counts
+local pt = marked.leaveBtn.points[1]
+out.btn = pt[1] .. "," .. pt[4] .. "," .. (pt[4] - 18) .. "," .. tostring(marked.leaveBtn.scripts.OnEnter ~= nil)
+-- Recalculate (the tab's button): a new route without the recipe, and the line goes away
+local rc = SU.tabW.recalc
+rc.scripts.OnClick(rc)
+local uses = false
+for _, st in ipairs(pg.plan.steps) do if st.row.key == stepKey then uses = true end end
+out.recalc = tostring(uses) .. "," .. tostring(c.kept.Tailoring ~= k1) .. "," .. tostring(shown("Kept route") == nil) .. "," .. tostring(#pg.plan.steps > 0)
+local second = keys(pg.plan.steps)
+-- bring it back with +: out of the list, the route stays until Recalculate
+local back
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and rawget(rr, "rec") and rr.rec.key == stepKey then back = rr end end
+back.leaveBtn.scripts.OnClick(back.leaveBtn)
+out.back = tostring(SU.isOut("Tailoring", stepKey)) .. "," .. tostring(#SU.outList("Tailoring")) .. "," .. tostring(keys(pg.plan.steps) == second) .. "," .. tostring(shown("the recipes you left out changed") ~= nil) .. "," .. tostring(shown("^|cffffd35aLeft out|r") == nil)
+-- the X on a step and right-click flip the same way, and leaving out another profession's recipe doesn't touch this one
+SU.leaveOut("Blacksmithing", "x-test", true)
+out.perProf = tostring(SU.isOut("Blacksmithing", "x-test")) .. "," .. tostring(SU.isOut("Tailoring", "x-test")) .. "," .. tostring(c.skip.Blacksmithing ~= c.skip.Tailoring)
+-- your skill goes up: done steps drop off and the step you're on starts at your skill, with the same recipes
+SU.recalc("Tailoring", 1, 150)
+local kr = c.kept.Tailoring
+local mid = kr.steps[2] and kr.steps[2].a + 1 or 10
+S.skills.Tailoring.r = mid
+pg.draw()
+local st1 = pg.plan.steps[1]
+out.skill = tostring(c.kept.Tailoring == kr) .. "," .. tostring(st1 and st1.a == mid) .. "," .. tostring(#pg.plan.steps == #kr.steps - 1) .. "," .. tostring(st1 and st1.crafts >= st1.expected)
+-- a new target plans a new route
+c.targets.Tailoring = 225
+pg.draw()
+out.target = tostring(c.kept.Tailoring ~= kr) .. "," .. tostring(c.kept.Tailoring.to == 225)
+c.targets.Tailoring = 150
+S.skills.Tailoring.r = 1
+SU.recalc("Tailoring", 1, 150)
+pg.draw()
+-- the guide walks the kept route and follows a Recalculate, keeping crafts made
+local ok = G.start("Tailoring")
+local g = G.store()
+local gk = {}
+for _, x in ipairs(g.steps) do table.insert(gk, tostring(x.k) .. "@" .. x.a .. "-" .. x.b) end
+out.guide = tostring(ok) .. "," .. tostring(table.concat(gk, ";") == keys(pg.plan.steps)) .. "," .. tostring(g.keptId == c.kept.Tailoring.id)
+local gone = g.steps[1].k
+g.made = {[gone] = 3}
+SU.leaveOut("Tailoring", gone, true)
+G.show(); G.draw()
+local mark
+for _, rr in ipairs(G.shownRows or {}) do if tostring(rawget(rr.t, "text")):find("left out") then mark = true end end
+rc.scripts.OnClick(rc)
+local g2 = G.store()
+local has = false
+for _, x in ipairs(g2.steps) do if x.k == gone then has = true end end
+out.follow = tostring(mark) .. "," .. tostring(has) .. "," .. tostring(g2.keptId == c.kept.Tailoring.id) .. "," .. tostring((g2.made or {})[gone]) .. "," .. tostring(g2.open)
+G.frame:Hide()
+-- the guide's own Recalculate makes the Skill-Up Helper's route too
+SU.leaveOut("Tailoring", gone, false)
+local before = c.kept.Tailoring
+G.recalc()
+out.guideRecalc = tostring(c.kept.Tailoring ~= before) .. "," .. tostring(G.store().keptId == c.kept.Tailoring.id)
+-- other tabs hide the button
+pg.tab = "all"; pg.draw()
+local stray = 0
+for _, rr in ipairs(pg.rows) do if rr:IsShown() and rawget(rr, "leaveBtn") and rr.leaveBtn:IsShown() then stray = stray + 1 end end
+out.stray = tostring(stray)
+-- the self-check line and the feature guide entry
+for _, ch in ipairs(NS.selfCheck.checks) do
+  if ch.id == "skillkeep" then local okc, a, b = pcall(ch.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+local gd = false
+for _, area in ipairs(NS.GUIDE or {}) do for _, e in ipairs(area[3] or {}) do if e[1] == "Skill-Up leave out" then gd = true end end end
+out.gd = tostring(gd)
+pg.tab = "all"; pg.select("overview")
+S.skills, S.known = keep.skills, keep.known
+GetNumSkillLines, GetProfessions = keep.GNSL, keep.GP
+c.targets.Tailoring, c.known, c.vendor, c.skip, c.kept = keep.tgt, keep.known2, keep.vendor, keep.skip, keep.kept
+local gg = G.store()
+for k in pairs(gg) do gg[k] = nil end
+for k, v in pairs(keep.guide) do gg[k] = v end
+PROF.forget()
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.20.0 Keep the route: the tab keeps the route it drew, with no Kept route line yet", r["kept"] == "true,true", r["kept"])
+check("2.20.0 Keep the route: a changed choice keeps the route (a fresh one would differ) and says Recalculate will use it", r["choice"] == "true,true,true", r["choice"])
+check("2.20.0 Keep the route: setting the choice back clears the line", r["choiceBack"] == "true", r["choiceBack"])
+check("2.20.0 Leave out: right-click a step leaves its recipe out for this profession only, and the route stays", r["out"] == "true,false,true", r["out"])
+check("2.20.0 Leave out: the step is marked Left out, with the Kept route line and a hint on the step", r["marked"] == "true,true,true", r["marked"])
+check("2.20.0 Leave out: a Left out list shows the recipe with a + button; the step's x turns to + once left out", r["list"] == "true,true,+,+" and r["x"] == "x", r["list"] + " " + r["x"])
+check("2.20.0 Leave out: the button sits between the recipe name and the counts, with a hover tip",
+      r["btn"].split(",")[0] == "TOPRIGHT" and -120 < int(float(r["btn"].split(",")[2])) and int(float(r["btn"].split(",")[1])) < -60 and r["btn"].endswith("true"), r["btn"])
+check("2.20.0 Recalculate: the new route leaves the recipe out and the Kept route line goes", r["recalc"] == "false,true,true,true", r["recalc"])
+check("2.20.0 Bring back: + takes it off the Left out list, and the route waits for Recalculate", r["back"] == "false,0,true,true,true", r["back"])
+check("2.20.0 Leave out: each profession has its own list", r["perProf"] == "true,false,true", r["perProf"])
+check("2.20.0 Keep the route: as your skill goes up, done steps drop off and the step you're on starts at your skill", r["skill"] == "true,true,true,true", r["skill"])
+check("2.20.0 Keep the route: picking another target plans a new route", r["target"] == "true,true", r["target"])
+check("2.20.0 Skill-Up guide: it walks the kept route", r["guide"] == "true,true,true", r["guide"])
+check("2.20.0 Skill-Up guide: marks a left-out step, and Recalculate on the helper moves it to the new route, keeping crafts made",
+      r["follow"] == "true,false,true,3,true", r["follow"])
+check("2.20.0 Skill-Up guide: its own Recalculate makes the helper's route too", r["guideRecalc"] == "true,true", r["guideRecalc"])
+check("2.20.0 Leave out: other tabs don't show the button", r["stray"] == "0", r["stray"])
+check("2.20.0 Leave out: the self-check lists the kept routes", str(r["sc"]).startswith("true|pass|") and "steps kept" in str(r["sc"]), r["sc"])
+check("2.20.0 Leave out: the feature guide has an entry", r["gd"] == "true", r["gd"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
