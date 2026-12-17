@@ -168,7 +168,7 @@ local function oneForAll()
         b:SetText(txt); b:SetScript("OnClick", fn)
         return b
       end
-      btn("Open Bulwark", 0, function() if NS.ui then NS.ui.open("char") end end)
+      btn("Open Bulwark", 0, function() if NS.ui then NS.ui.open() end end)  -- (3.4.1) on the last page you had open
       btn("Stat sheet", 160, function() if NS.ui then NS.ui.sheet() end end)
       btn("Best runs", 320, function() if NS.ui then NS.ui.open("runs") end end)
       local function refresh()
