@@ -1395,8 +1395,8 @@ check("2.9.9: the mouse wheel scrolls the sidebar and stops at the end", r["whee
 check("2.9.9: with the sub-menu closed there's no SIM MODE header", r["closed"])
 check("2.9.9: with fewer specs the sidebar scrolls back into place", r["back"])
 
-# 4s3. Top 10 and BiS list differ: with no slot, Top 10 lists each slot's ten best under a header per slot (rings and
-#      trinkets once); a selected slot shows only its ten and no headers; BiS list is one best item per slot
+# 4s3. Top 15 and BiS list differ: with no slot, Top 15 lists each slot's 15 best under a header per slot (rings and
+#      trinkets once); a selected slot shows only its 15 and no headers; BiS list is one best item per slot
 r = L.execute("""local NS = ...
 local out = {}
 local function click(k)
@@ -1410,11 +1410,12 @@ local per, maxPer = {}, 0
 for _, k in ipairs(l) do per[k] = (per[k] or 0) + 1; if per[k] > maxPer then maxPer = per[k] end end
 local hs = NS.ui.secHeads()
 out.label = NS.ui.topLabel()
-out.all = s == nil and #hs >= 10 and maxPer <= 10 and per.head == 10 and per.finger2 == nil and per.trinket2 == nil
+out.all = s == nil and #hs >= 10 and maxPer <= 15 and per.head == 15 and per.finger2 == nil and per.trinket2 == nil
 out.heads = table.concat(hs, ",")
 NS.ui.suggest("head"); NS.ui.refresh()
 local l2 = NS.ui.listed()
-local onlyHead = #l2 > 0 and #l2 <= 10
+out.oneN = #l2
+local onlyHead = #l2 == 15
 for _, k in ipairs(l2) do if k ~= "head" then onlyHead = false end end
 out.one = onlyHead and #NS.ui.secHeads() == 0
 NS.DB().cfg.charView = "bis"; NS.ui.refresh(); none(); NS.ui.refresh()
@@ -1425,10 +1426,10 @@ out.bis = #l3 >= 14 and not dup and #NS.ui.secHeads() == 0 and #l3 < #l
 NS.DB().cfg.charView = "top"; NS.ui.suggest("head"); NS.ui.refresh()
 return out
 """, ns)
-check("Top 10: the button reads Top 10", r["label"] == "Top 10", str(r["label"]))
-check("Top 10: no slot selected lists each slot's ten best under its own header", r["all"], r["heads"])
-check("Top 10: a selected slot shows only its ten, no headers", r["one"])
-check("BiS list: one best item per slot, no headers, shorter than Top 10", r["bis"])
+check("3.10.0 Top 15: the button reads Top 15", r["label"] == "Top 15", str(r["label"]))
+check("3.10.0 Top 15: no slot selected lists each slot's 15 best under its own header", r["all"], r["heads"])
+check("3.10.0 Top 15: a selected slot shows its 15, no headers", r["one"], str(r["oneN"]))
+check("BiS list: one best item per slot, no headers, shorter than Top 15", r["bis"])
 r = L.execute("""local NS = ...
 local names = {}
 for _, p in ipairs(NS.pageList) do table.insert(names, p[2]) end

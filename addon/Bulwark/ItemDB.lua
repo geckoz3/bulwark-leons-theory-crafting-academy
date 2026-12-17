@@ -1,6 +1,6 @@
 -- Leon's Academy: the Item database page (Bulwark). Every item the addon knows (Data.lua), searchable by name or
 -- source, filtered by slot, where it comes from and what your class can use, and sorted by your goal's score, item
--- level or name. Hover a row for the game's tooltip; Sim puts the item in your theory (a custom sim), like Top 10.
+-- level or name. Hover a row for the game's tooltip; Sim puts the item in your theory (a custom sim), like Top 15.
 local ADDON, NS = ...
 local GREEN, GOLD, GREY, PINK = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6fa8"
 
