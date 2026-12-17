@@ -11,6 +11,25 @@
   - The cards follow Settings > Look > Game art, like every other card.
 - Every page was checked for the same gap. These were the only pages with text straight on the art.
 
+## 3.7.1 (2026-12-17)
+- **Gear Hunter** shows your goal's picks from dungeons again: its BiS and its ranks #1 to #15, by priority, with the
+  best run on top. It had been listing only BiS items from quests, crafting, vendors and reputation, with "Nothing
+  left to hunt" above them.
+  - **Why:** the **Goal picks** button was off, and in the new look it's easy to miss whether it's on. With it off,
+    gear from your other specs (your Prot, Holy and Ret sets) that was also your goal's BiS was still called BiS. The
+    dungeon list then left those items out as goal picks, while the quest, crafting and vendor groups kept them. So
+    every dungeon dropped out and only those BiS rows were left.
+  - **Fixed:** with Goal picks off, an item keeps the reason you want it (Plan, Hunted or Other spec) in every group,
+    dungeons included. Goal picks is turned back on once with this update.
+  - **Goal picks** now reads **Goal picks: on** or **Goal picks: off**.
+- **The card at the top** no longer says "Nothing left to hunt" while items are still listed. With nothing left from
+  dungeons but items elsewhere, it reads **No dungeon to run** and counts the items below. With Goal picks off, it
+  says so and what turning it on adds.
+- **Dungeons:** the gold count beside each dungeon in the list (items Gear Hunter would hunt there) is back, since it
+  follows Gear Hunter. Each dungeon's own page didn't change.
+- `/lab selftest` has a new line that checks Gear Hunter lists dungeon items and doesn't list goal picks with Goal
+  picks off.
+
 ## 3.7.0 (2026-12-17)
 - **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
   shows a small copy of it. Click it for the theme's loading screens that your client has, each with a small copy; the

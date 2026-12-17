@@ -147,8 +147,12 @@ function H.level(score)
   return "Low", GREY
 end
 local NONDUNGEON = {["World drops"] = true, Quests = true, Crafting = true, Vendors = true, Reputation = true, PvP = true}
--- why you want an item, and its score: plan and hunt from your saved lists (priority set on Character wins), then the goal
-local function reason(x, cx, w, DB)
+-- why you want an item, and its score: plan and hunt from your saved lists (priority set on Character wins), then the goal.
+-- picks = false (Goal picks off) leaves the goal out: an item keeps its Plan, Hunted or Other spec reason. (3.7.1) Before,
+-- the goal's BiS and ranks still won here, so with Goal picks off another spec's gear that was also BiS turned into
+-- "BiS": the dungeon loop then dropped it as a goal pick while the quest, crafting and vendor groups kept it, and Gear
+-- Hunter showed only BiS rows outside dungeons and "Nothing left to hunt" above them.
+local function reason(x, cx, w, DB, picks)
   local score, why = 0, nil
   for _, k in ipairs(x.keys) do
     local p = w[k]
@@ -158,6 +162,7 @@ local function reason(x, cx, w, DB)
       if s > score then score, why = s, y end
     end
   end
+  if picks == false then return score, why end
   if x.use and x.bis and H.SCORE.bis > score then score, why = H.SCORE.bis, "BiS" end
   if x.use and x.rank and H.rankScore(x.rank) > score then score, why = H.rankScore(x.rank), "#" .. x.rank .. " " .. cx.gname end
   return score, why
@@ -182,7 +187,7 @@ function H.groups(picks)
         local x = NS.dungeonItem(e[1], cx)
         if x and not x.have then
           for _, k in ipairs(x.keys) do seenKey[k] = true end
-          local score, why = reason(x, cx, w, DB)
+          local score, why = reason(x, cx, w, DB, picks)
           if why and (picks ~= false or why == "Plan" or why == "Hunted" or why == "Other spec") then
             local cur = byId[e[1]]
             local p = e[2] and e[2] >= 0 and e[2] or nil
@@ -205,7 +210,7 @@ function H.groups(picks)
     if it and not seenKey[key] and not (DB.owned or {})[key] then
       local x = NS.dungeonItem(it.id, cx)
       if x and not x.have then
-        local score, why = reason(x, cx, w, DB)
+        local score, why = reason(x, cx, w, DB, picks)
         if why then
           local g = group(it.g or "World drops", not NONDUNGEON[it.g or "World drops"])
           local dup = false
@@ -291,7 +296,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   local bar = CreateFrame("Frame", nil, P)
   bar:SetSize(W0 - 16, 26)
   bar:SetPoint("TOPLEFT", 8, -112)
-  local fPicks = button(bar, "Goal picks", 96, 22)
+  local fPicks = button(bar, "Goal picks: on", 110, 22)
   fPicks.t:SetFont(K.FONT, 10, "")
   fPicks:SetPoint("LEFT", 0, 0)
   fPicks:SetScript("OnClick", function() local c = NS.DB().cfg; c.huntPicks = (c.huntPicks == false) and nil or false; NS.refreshAll() end)
@@ -303,7 +308,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   fPicks:SetScript("OnLeave", K.hideTip)
   local key = text(bar, 10, C.mute)
   key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
-  key:SetWidth(W0 - 136)
+  key:SetWidth(W0 - 150)
   key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
   key:SetWordWrap(false)
 
@@ -373,22 +378,38 @@ function NS.makeHunterPage(K, P, W0, H0)
     local DB = NS.DB()
     local picks = DB.cfg.huntPicks ~= false
     fPicks:SetOn(picks)
+    -- (3.7.1) the button says whether it's on: off, the goal's BiS and ranks aren't hunted (easy to miss in the new look)
+    if fPicks.SetLabel then fPicks:SetLabel(picks and "Goal picks: on" or "Goal picks: off") end
+    P.picksLabel = picks and "Goal picks: on" or "Goal picks: off"
     local groups, cx = H.groups(picks)
     P.groups = groups
     heroL:SetText(string.upper(NS.sim and NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
     local best
     for _, g in ipairs(groups) do if g.inst and g.need > 0 then best = g break end end
     P.best = best
+    -- what the hero card says, kept for the tests and /lab selftest
+    local function hero(t, i) heroN:SetText(t); heroI:SetText(i); P.heroTitle, P.heroInfo = t, i end
     if best then
-      heroN:SetText(best.n)
-      heroI:SetText(string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
+      hero(best.n, string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
       for i = 1, 6 do
         local e = best.items[i]
         if e then heroIcons[i]:Show(); heroIcons[i]:SetItem(K.iconOf(e.it.id), e.it.q); heroIcons[i].id = e.it.id else heroIcons[i]:Hide() end
       end
     else
-      heroN:SetText("Nothing left to hunt")
-      heroI:SetText("You have everything your plan and goal want from dungeons.")
+      -- (3.7.1) no dungeon to run, but quests, crafting or vendors may still hold items: say so instead of "Nothing left
+      -- to hunt" over a list of rows, and say when Goal picks is off (your goal's BiS and ranks aren't counted then)
+      local elsewhere = 0
+      for _, g in ipairs(groups) do if not g.inst then elsewhere = elsewhere + g.need end end
+      local where = elsewhere > 0 and string.format("%d item%s to get outside dungeons, below.", elsewhere, elsewhere == 1 and "" or "s") or nil
+      local title = elsewhere > 0 and "No dungeon to run" or "Nothing left to hunt"
+      if not picks then
+        hero(title, "Goal picks is off, so only your plan, Hunt and other specs count. Turn it on for your goal's BiS and top 15."
+          .. (where and ("  " .. where) or ""))
+      elseif where then
+        hero(title, "You have everything your plan and goal want from dungeons. " .. where)
+      else
+        hero(title, "You have everything your plan and goal want from dungeons.")
+      end
       for i = 1, 6 do heroIcons[i]:Hide() end
     end
 
