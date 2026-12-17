@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.7.1 (2026-12-17)
+Two fixes to the stat sheet's headline tiles from 3.5.0.
+- **Defense tile colour:** the number turns gold only once you reach your crit-immunity target. It was gold all the
+  time, even when the line under it said you were short. `Sheet.lua`, `T.def`: the colour was
+  `short > 0 and nil or C.gold`, which in Lua always gives `C.gold` (`and nil` is false, so `or` takes the gold).
+  It's now `short <= 0 and C.gold or nil`.
+- **Ranged haste and Ranged attack power in Sim mode:** both tiles now show the gear you sim, with its change in green or
+  red beside the number, like the other tiles. Before, they showed only what you wear and no change.
+  - `UI.lua`, `projected`: the sim's numbers now carry ranged attack power (ranged and plain attack power on items, plus
+    1 per Agility for Hunters, Rogues and Warriors) and ranged haste (haste and attack speed on items).
+  - `Sheet.lua`, `T.rhaste` and `T.rap`: each adds the sim's change to the live number and shows it.
+- Tests cover both: the Defense colour short of, at and past the target, and a Hunter's sim with more ranged attack
+  power, Agility and haste.
+
 ## 3.7.0 (2026-12-17)
 - **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
   shows a small copy of it. Click it for the theme's loading screens that your client has, each with a small copy; the

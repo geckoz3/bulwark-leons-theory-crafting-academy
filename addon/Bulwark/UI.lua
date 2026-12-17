@@ -965,6 +965,11 @@ local function projected(live, m)
   t.mana = (L.mana or 0) * ratio("mana") + d("in") * 15 * (M.mana or 1)
   t.mcrit = (L.mcrit or 0) + d("cr") + d("ag") / 19.8
   t.scrit = (L.scrit or 0) + d("cr") + d("in") / 59.9
+  -- (3.7.1) ranged attack power and ranged haste, so the sheet's ranged tiles show the sim's change: Agility gives
+  -- hunters, rogues and warriors 1 ranged attack power; haste rating and attack speed (Arcanum of Rapidity) speed up shots
+  local RAGI = {HUNTER = 1, ROGUE = 1, WARRIOR = 1}
+  t.rap = (L.rap or 0) + d("rap") + d("ap") + d("ag") * (RAGI[select(2, UnitClass("player")) or ""] or 0)
+  t.rhaste = (L.rhaste or 0) + d("hs") + d("mhs")
   return t
 end
 local function swingOf(t)
@@ -3617,6 +3622,7 @@ NS.ui = {
   guideButton = function() return bGuide end,
   -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only
   sheetSpec = function() return flyout.frame and flyout.frame.spec or {} end,
+  sheetTileFrames = function() return flyout.tiles or {} end, -- (3.7.1) each tile's label, value and change (tests)
   sheetTiles = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do
       local d = c.d and c.d:GetText() or ""
       o[i] = (c.l:GetText() or "") .. " " .. (c.v:GetText() or "") .. (d ~= "" and (" " .. d) or "") end

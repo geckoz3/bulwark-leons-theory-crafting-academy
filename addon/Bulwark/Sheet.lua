@@ -1776,7 +1776,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local def = math.floor(t.def + dfv + 0.5)
         local crit = SIM.s and SIM.s.crit or t.crit
         local short = t.target - def
-        tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", short > 0 and nil or C.gold, dD)
+        -- (3.7.1) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
+        local col = short <= 0 and C.gold or nil
+        tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", col, dD)
       end
       function T.avoid(i)
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
@@ -1864,13 +1866,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       function T.rcrit(i)
         tile(i, "Ranged crit", pct(V(GetRangedCritChance) or r.mcrit or 0, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1})
       end
+      -- (3.7.1) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
       function T.rhaste(i)
-        tile(i, "Ranged haste", pct(V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots")
+        local dH, hv = D("rhaste", fP2)
+        tile(i, "Ranged haste", pct((V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0) + hv), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots", nil, dH)
       end
       function T.rap(i)
+        local dP, pv = D("rap", fI, 0.5)
         local b, p, n = V(UnitRangedAttackPower, "player")
-        local rap = b and (b + (p or 0) + (n or 0)) or (r.ap or 0)
-        tile(i, "Ranged AP", n0(rap), "about +" .. f1(rap / 14) .. " DPS")
+        local rap = (b and (b + (p or 0) + (n or 0)) or (r.ap or 0)) + pv
+        tile(i, "Ranged AP", n0(rap), "about +" .. f1(rap / 14) .. " DPS", nil, dP)
       end
       -- caster and healer
       function T.sp(i)
