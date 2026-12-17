@@ -6717,19 +6717,22 @@ PROF.store().skills = {Enchanting = {r = 1, m = 300}, Blacksmithing = {r = 1, m 
 cf.trainer, cf.vendor = true, true
 local function toolPlan(prof)
   local pl = SU.plan(prof, 1, 300)
-  local rods, missing, late = {}, 0, 0
+  local missing, late, first = 0, 0, nil
   local have = {}
   for _, st in ipairs(pl.steps) do
-    if st.tool then table.insert(rods, st.tool); have[st.tool] = true end
+    -- every tool a step needs is made earlier (a tool step, or a skill-up step that makes it), or bought
     for _, t in ipairs(st.tools or {}) do
       if t.how == "none" then missing = missing + 1 end
-      if t.how == "craft" and not have[t.id] then late = late + 1 end
+      if t.id == 6218 and first == nil then first = have[6218] and true or false end
+      if (t.how == "craft" or (t.how == "have" and prof == "Enchanting")) and not have[t.id] then late = late + 1 end
     end
+    if st.tool then have[st.tool] = true end
+    if st.row.i then have[st.row.i] = true end
   end
-  return pl, rods, missing, late
+  return pl, tostring(first), missing, late
 end
 local ep, rods, em, el = toolPlan("Enchanting")
-out.ench = table.concat(rods, "+") .. "|" .. em .. "|" .. el .. "|" .. tostring(ep.steps[#ep.steps].b)
+out.ench = rods .. "|" .. em .. "|" .. el .. "|" .. tostring(ep.steps[#ep.steps].b)
 local bp, _, bm = toolPlan("Blacksmithing")
 local hammers = 0
 for _, m in ipairs(bp.mats) do if m.id == 5956 then hammers = m.need end end
@@ -6769,8 +6772,7 @@ check("2.21.0 Fix: the guide crafts an in-between material the Helper crafts, no
       r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
 check("2.21.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
 check("2.21.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
-check("2.21.0 Tools: Enchanting 1 to 300 makes its rods as steps, each before the step that needs it, none missing",
-      r["ench"].split("|")[0].startswith("6218") and r["ench"].split("|")[1:] == ["0", "0", "300"], r["ench"])
+check("2.21.0 Tools: Enchanting 1 to 300 makes each rod before the first step that needs it, none missing", r["ench"] == "true|0|0|300", r["ench"])
 check("2.21.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
 check("2.21.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
 
