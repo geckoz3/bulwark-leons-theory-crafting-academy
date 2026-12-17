@@ -197,6 +197,10 @@ The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over
 **Theory Crafter · Bulwark · Tools**, read from the sidebar so the two always match. Beside the title sits the
 **search** box; right of it the **theme** switcher (< and >, or click the theme's name; it applies after a reload) and
 **Reload UI**, which reads **Reload to apply** once you pick a new theme.
+Since 3.0 the window has the **Soft Slate** look: solid slate cards and buttons with rounded corners, the Inter font,
+and your theme's colour as the accent. Your theme's loading screen from the game sits behind the window, brightest
+behind the header (Settings > General > **Game art behind the window** turns it off). The **Theme art** page shows
+every theme's pictures; one your client doesn't have is left out, and the next one that loads is used.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Item database, Dungeons, Tiered sets, Pre-Raid .5, Dungeon sets, Raids) and
 **Tools** (WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
@@ -744,7 +748,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 
 | Folder | What it is |
 |---|---|
-| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap button, data broker launcher, addon suite plugin pages, auction house prices); `Fonts/` (the title's script font and its license) |
+| `addon/Bulwark/` | The addon. TOC load order: `Data.lua` (built item and goal data), `Live.lua` (every live read), `Core.lua` (saved data, events, tooltips, slash commands, weights engine `NS.W`), `Talents.lua` (talent trees, your spec, the Talents page), `Sheet.lua` (stat sheet and Stat weights page), `Dungeons.lua` (Dungeons page), `UI.lua` (window), `Integrations.lua` (minimap button, data broker launcher, addon suite plugin pages, auction house prices); `Fonts/` (the title's script font, Inter and their licenses); `Media/` (the rounded shapes, from `tools/build_media.py`) |
 | `tools/` | `build_items.py` (WoWSims Forever database → `data/items.json`), `build_professions.py` (recipes → `data/professions.json`), `build_addon_data.py` (items + `goals.json` + `classes.json` → `Data.lua`), `goals.json` (goals and default weights), `trainers.json` (profession ranks, Artisan trainers, Merchant's Favor camps), `classes.json` (what each class can wear and wield, from `build_classes.py`), `research_check.py` |
 | `.github/workflows/` | `test.yml` (tests on every push and pull request), `release.yml` (packages a tagged version) |
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
@@ -789,6 +793,9 @@ The one-line project summary is in [`docs/curseforge-summary.txt`](docs/cursefor
 - Drop chances: Wowhead loot data.
 - Title font: [Great Vibes](https://github.com/googlefonts/great-vibes) by Robert Leuschke (SIL Open Font License 1.1,
   `addon/Bulwark/Fonts/GreatVibes-OFL.txt`).
+- Text font: [Inter](https://github.com/rsms/inter) by Rasmus Andersson (SIL Open Font License 1.1,
+  `addon/Bulwark/Fonts/Inter-OFL.txt`). The rounded shapes in `addon/Bulwark/Media/` are drawn by
+  `tools/build_media.py`, part of this project.
 - The Forever gear weight sets: Geared Forever 1.4 by fistedwaffles05 (GPL-3.0), read from the copy OneForAll carries.
 - Ideas and cross-checks: DevTanks (goals), StatSheet (the stat sheet's depth), OneForAll and Geared Forever (weights).
 - Made by geckoz3 (Leon).

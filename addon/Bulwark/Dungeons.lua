@@ -2516,11 +2516,22 @@ function R.paintRow(r, run, e)
   r.loot:SetAlpha(e.k and 0.4 or (icon and 1 or 0.6))
   r.loot:SetDesaturated(e.k and true or false)
 end
--- the instance's picture for the header (the game's Encounter Journal), or nil
+-- the instance's picture for the header (the game's Encounter Journal), or nil.
+-- (3.0.0) The best match wins: the same name, then one that starts with it, then one that has it anywhere, case and a
+-- leading "The" aside. Before, only the first two counted, so "Blackrock Spire" missed the journal's "Lower
+-- Blackrock Spire" and "Upper Blackrock Spire" and the Theme art page showed a plain backdrop.
+function R.artMatch(want, iname)
+  if type(iname) ~= "string" or iname == "" then return 0 end
+  local function norm(x) return (x:lower():gsub("^the ", "")) end
+  local w, n = norm(want), norm(iname)
+  if n == w then return 3 end
+  local at = n:find(w, 1, true)
+  return at == 1 and 2 or at and 1 or 0
+end
 function R.art(name)
   R.ejArt = R.ejArt or {}
   if R.ejArt[name] ~= nil then return R.ejArt[name] or nil end
-  local out = false
+  local out, best = false, 0
   if EJ_GetNumTiers and EJ_SelectTier and EJ_GetInstanceByIndex then
     local keep = EJ_GetCurrentTier and EJ_GetCurrentTier()
     pcall(function()
@@ -2530,7 +2541,9 @@ function R.art(name)
           for i = 1, 100 do
             local jid, iname, _, bg, btn, lore = EJ_GetInstanceByIndex(i, raid)
             if not jid then break end
-            if iname == name or (type(iname) == "string" and iname:find(name, 1, true) == 1) then out = lore or btn or bg or false; return end
+            local sc = R.artMatch(name, iname)
+            local pic = lore or btn or bg
+            if sc > best and pic then out, best = pic, sc; if sc == 3 then return end end
           end
         end
       end

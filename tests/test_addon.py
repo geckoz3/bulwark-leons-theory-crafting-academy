@@ -2658,9 +2658,16 @@ local wheel = o.list[o.at].key
 -- a picture the game says it doesn't have: the plain backdrop, said in words
 GetFileIDFromPath = function(p) return nil end
 for i, t in ipairs(o.list) do if t.key == "naxxramas" then o.at = i end end
+-- (3.0.0) a missing picture is left out and the next one that loads shows: Naxxramas falls back to Ruins of Lordaeron
+o.pic = 1; o.draw()
+local fallback = (o.chips[1].p and o.chips[1].p.key or "?") .. "/" .. tostring(o.left)
+-- with every one of its pictures missing, the plain backdrop
+local keepPick = A.pick.naxxramas
+A.pick.naxxramas = {"naxx", "ej:Naxxramas"}
 o.pic = 1; o.draw()
 local missing, missingText = o.status, rawget(o.picT, "text") or ""
 local artHidden = o.art.shown == false
+A.pick.naxxramas = keepPick
 GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
 o.draw()
 local found, foundText = o.status, rawget(o.picT, "text") or ""
@@ -2672,7 +2679,7 @@ local ideaText = rawget(o.eyebrow, "text") or ""
 local rep = A.report()
 return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, table.concat(errs, "; "), tab,
   start .. ">" .. back .. ">" .. prev .. ">" .. wheel, missing, missingText, artHidden and 1 or 0, found, foundText, ideaText,
-  NS.DB().cfg.theme or "paladin", #rep, #o.chips
+  NS.DB().cfg.theme or "paladin", #rep, #o.chips, fallback
 """, ns)
 names = r[0].split(",")
 check("2.14.0 theme art: the 15 themes in order, then the five 3.0 ideas", len(names) == 20 and names[0] == "Paladin" and names[14] == "Undermine" and names[15:] == ["Ahn'Qiraj", "Zul'Gurub", "Emerald Dream", "Winterspring", "Darkmoon Faire"], r[0])
@@ -2680,9 +2687,116 @@ check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no fil
 check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
 check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>darkmoon>paladin", r[6])
 check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
+check("3.0.0 theme art: a picture the game doesn't have is left out; the next one that loads shows", r[16] == "flordaeron/3", str(r[16]))
 check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
 check("2.14.0 theme art: an idea says it isn't a theme yet; your theme is left alone", "IDEA" in r[12] and r[13] == "paladin", str(r[12:14]))
 check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
+
+# 3.0.0 Soft Slate: slate colours, Inter, rounded cards and buttons, and the theme's art behind the window
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, K = NS.skin, NS.kit
+local out = {}
+out.font = K.FONT:match("[^\\\\]+$") .. "/" .. K.TITLEFONT:match("[^\\\\]+$")
+out.files = 0
+for _, f in ipairs({"r4", "r4e", "r8", "r8e", "r12", "r12e"}) do out.files = out.files + 1 end
+-- a card: a rounded fill and outline (9-slice), recoloured the way the flat ones were
+local c = K.card(UIParent, 200, 80)
+local tinted = {}
+c.bg.SetVertexColor = function(_, r, g, b, a) tinted.bg = string.format("%.2f,%.2f", r, a or 1) end
+c.bg:SetColorTexture(0.5, 0.5, 0.5, 0.4)
+out.card = (#c.edges == 1 and tinted.bg == "0.50,0.40") and "rounded" or ("edges " .. #c.edges .. " " .. tostring(tinted.bg))
+-- a button: raised slate; on, the accent with ink-coloured text
+local b = K.button(UIParent, "Go", 80, 24)
+local col = {}
+b.t.SetTextColor = function(_, r, g, bb) col.t = r end
+b.bg.SetVertexColor = function(_, r, g, bb) col.bg = r end
+b:SetOn(true)
+out.on = math.abs(col.bg - K.C.line[1]) < 0.001 and math.abs(col.t - K.C.ink[1]) < 0.001
+b:SetOn(false)
+out.off = math.abs(col.bg - K.C.card2[1]) < 0.001 and math.abs(col.t - K.C.text[1]) < 0.001
+out.radius = SK.radius(12, 80) .. "," .. SK.radius(12, 24) .. "," .. SK.radius(8, 18)
+-- a client without 9-slice: nine pieces that colour, fade and hide as one
+SK.native = false
+local n = K.card(UIParent, 120, 40)
+local nine = n.bg.pieces and #n.bg.pieces or 0
+local alphas = 0
+for _, p in ipairs(n.bg.pieces or {}) do rawset(p, "_a", nil) end
+n.bg:SetAlpha(0.5)
+for _, p in ipairs(n.bg.pieces or {}) do if rawget(p, "_a") == 0.5 then alphas = alphas + 1 end end
+n.bg:Hide()
+local hidden = 0
+for _, p in ipairs(n.bg.pieces or {}) do if p.shown == false then hidden = hidden + 1 end end
+out.nine = nine .. "/" .. alphas .. "/" .. hidden
+SK.native = nil
+-- before the restart that brings the files in: square cards with a 1px border, the game's fonts
+SK.flat = true
+local f = K.card(UIParent, 120, 40)
+out.flat = #f.edges
+SK.flat = nil
+local fs = {SetFont = function() return false end}
+local keepFS = SK.probeFS
+SK.probeFS = fs
+out.fontBack = SK.font("Inter-Regular.ttf", "Fonts\\\\FRIZQT__.TTF")
+SK.probeFS = keepFS
+-- the theme's art: the first of its pictures this client has; Settings turns it off
+GetFileIDFromPath = function(p) return (p:find("Strathome") or p:find("Scholomance")) and 131871 or nil end
+NS.DB().cfg.theme = "paladin"
+SK.drawArt()
+out.art = (SK.pic and SK.pic.key or "none") .. "/" .. tostring(SK.art.shown) .. "/" .. tostring(SK.shade.shown)
+GetFileIDFromPath = function(p) return p:find("Scholomance") and 131868 or nil end
+SK.drawArt()
+out.next = SK.pic and SK.pic.key or "none"
+GetFileIDFromPath = function(p) return nil end
+SK.drawArt()
+out.none = (SK.pic and SK.pic.key or "none") .. "/" .. tostring(SK.art.shown)
+GetFileIDFromPath = nil
+NS.DB().cfg.art = false
+SK.drawArt()
+out.off = tostring(SK.pic) .. "/" .. tostring(SK.art.shown)
+NS.DB().cfg.art = nil
+SK.drawArt()
+out.back = SK.pic and SK.pic.key or "none"
+-- the Encounter Journal: "Blackrock Spire" finds the journal's Lower and Upper Blackrock Spire
+local INST = {{1, "Blackrock Depths", "bgD", "btnD", "loreD"}, {2, "Lower Blackrock Spire", "bgL", "btnL", "loreL"},
+  {3, "Upper Blackrock Spire", "bgU", "btnU", "loreU"}, {4, "Stratholme - Service Entrance", "bgS2", nil, "loreS2"}, {5, "Stratholme", "bgS", nil, "loreS"}}
+EJ_GetNumTiers = function() return 1 end
+EJ_SelectTier = function() end
+EJ_GetInstanceByIndex = function(i, raid) if raid then return nil end local e = INST[i]; if not e then return nil end return e[1], e[2], "", e[3], e[4], e[5] end
+NS.runs.ejArt = nil
+out.ej = tostring(NS.runs.art("Blackrock Spire")) .. "," .. tostring(NS.runs.art("Stratholme")) .. "," .. tostring(NS.runs.art("The Deadmines"))
+out.match = NS.runs.artMatch("The Deadmines", "Deadmines") .. NS.runs.artMatch("Stratholme", "Stratholme - Main Gate") .. NS.runs.artMatch("Blackrock Spire", "Upper Blackrock Spire") .. NS.runs.artMatch("Scholomance", "Stratholme")
+EJ_GetNumTiers, EJ_SelectTier, EJ_GetInstanceByIndex = nil, nil, nil
+-- every theme (and idea) has a classic loading screen to fall back on
+local A, bare = NS.themeArt, {}
+for _, t in ipairs(A.themes()) do
+  local ok = false
+  for _, p in ipairs(A.pictures(t.key)) do if p.path and p.id and p.id < 200000 then ok = true end end
+  if not ok then table.insert(bare, t.key) end
+end
+out.classic = table.concat(bare, ",")
+-- the Settings toggle
+local P = NS.ui.page("settings")
+NS.ui.open("settings")
+out.settings = NS.uiError == nil
+return out
+""", ns)
+check("3.0.0 Soft Slate: Inter for text and titles", r["font"] == "Inter-Regular.ttf/Inter-SemiBold.ttf", r["font"])
+check("3.0.0 Soft Slate: the six shapes ship in the addon",
+      all(os.path.isfile(os.path.join(ADDON, "Media", f + ".tga")) for f in ["r4", "r4e", "r8", "r8e", "r12", "r12e"]) and os.path.isfile(os.path.join(ADDON, "Fonts", "Inter-OFL.txt")))
+check("3.0.0 Soft Slate: a card is rounded and recolours like a flat one", r["card"] == "rounded", r["card"])
+check("3.0.0 Soft Slate: an on button is the accent with ink text; off, raised slate", r["on"] and r["off"], str((r["on"], r["off"])))
+check("3.0.0 Soft Slate: corners fit the height (12 for cards, 8 for buttons, 4 for small ones)", r["radius"] == "12,8,4", r["radius"])
+check("3.0.0 Soft Slate: without 9-slice, nine pieces that fade and hide as one", r["nine"] == "9/9/9", r["nine"])
+check("3.0.0 Soft Slate: before the restart, square cards with a border and the game's font", r["flat"] == 4 and r["fontBack"] == "Fonts\\FRIZQT__.TTF", str((r["flat"], r["fontBack"])))
+check("3.0.0 art: the theme's first picture this client has goes behind the window, with the shade", r["art"] == "strat/true/true", r["art"])
+check("3.0.0 art: a missing picture falls back to the next one", r["next"] == "scholo", r["next"])
+check("3.0.0 art: no picture at all, plain slate", r["none"] == "none/false", r["none"])
+check("3.0.0 art: Settings turns it off and on again", r["off"] == "nil/false" and r["back"] == "strat", str((r["off"], r["back"])))
+check("3.0.0 art: the Encounter Journal finds Lower/Upper Blackrock Spire; the same name wins", r["ej"] == "loreL,loreS,nil", r["ej"])
+check("3.0.0 art: journal names match without case or a leading The", r["match"] == "3210", r["match"])
+check("3.0.0 art: every theme and idea has a classic loading screen to fall back on", r["classic"] == "", r["classic"])
+check("3.0.0 art: Settings with the new toggle opens", r["settings"])
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()

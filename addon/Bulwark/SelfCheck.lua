@@ -995,6 +995,21 @@ add("themeart", "Theme art page", function()
     #yes, #no, table.concat(no, ", "), #maybe, table.concat(maybe, ", "))
 end)
 
+-- (3.0.0) Soft Slate: Inter and the rounded shapes found (a full game restart brings new files in), and the art
+-- behind the window for your theme
+add("look", "3.0 look and theme art", function()
+  local SK = need(NS.skin, "not in this build")
+  local K = NS.kit
+  if not K then return "fail", "the window wasn't built" end
+  local font = K.FONT and K.FONT:find("Inter") and "Inter" or "the game's font"
+  local shapes = SK.flat and "square (shapes not found)" or (SK.native == false and "rounded (nine pieces)" or "rounded")
+  local th = NS.themeOf(NS.DB().cfg.theme)
+  local art = NS.DB().cfg.art == false and "art off in Settings" or (SK.pic and ("art: " .. SK.pic.name) or "no art for this theme in this client")
+  local msg = string.format("%s theme  ·  %s  ·  %s  ·  %s", th[2], font, shapes, art)
+  if SK.flat or SK.fontMissing then return "fail", msg .. "  ·  restart the game (not /reload) to load the new files" end
+  return "pass", msg
+end)
+
 add("planclass", "Plan for another class", function()
   need(NS.setPlanClass and NS.realClass, "not in this build")
   local real = NS.realClass()

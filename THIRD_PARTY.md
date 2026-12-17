@@ -35,6 +35,9 @@ Everything below is compatible with it.
   and converts expertise to per 1%; no code is copied.
 - **Great Vibes** (https://github.com/googlefonts/great-vibes) by Robert Leuschke, SIL Open Font License 1.1: the window title's
   script font, `addon/Bulwark/Fonts/GreatVibes-Regular.ttf`, with its license in `addon/Bulwark/Fonts/GreatVibes-OFL.txt`.
+- **Inter** (https://github.com/rsms/inter, release 4.1) by Rasmus Andersson and the Inter project authors, SIL Open
+  Font License 1.1: the window's text and titles from 3.0, `addon/Bulwark/Fonts/Inter-Regular.ttf` and
+  `addon/Bulwark/Fonts/Inter-SemiBold.ttf`, with its license in `addon/Bulwark/Fonts/Inter-OFL.txt`.
 - **Merchant's Favor guide data** (`tools/trainers.json` "favor": recipe lists, crate contents, crate rewards): facts
   gathered from wow-professions.com's Merchant's Favor guide
   (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), Wowhead, Zockify, MetaMMO,
