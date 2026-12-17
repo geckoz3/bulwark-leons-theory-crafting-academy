@@ -1318,6 +1318,32 @@ add("goldtracker", "Gold tracker: the session, the window and its keys", functio
     total, t.n, #GK.store().hist, keys, menu and ("; Key Bindings: " .. menu) or "")
 end)
 
+-- (3.1.0) loot prices (auction where scanned, soulbound at a vendor), cash and loot apart, the gold tracker's Start and
+-- first-kill clock, and the Gold page's History tab (reads only; the sample is its own)
+add("trackerprices", "Trackers: loot prices, Start and the Gold page's History", function()
+  local GK = need(NS.extras and NS.extras.gtrack, "no gold tracker in this build")
+  local LG = need(NS.ledger, "no shared gold counter in this build")
+  need(LG.howText and GK.start and GK.clearHist, "not in this build")
+  local a, ha = LG.each({v = 400, a = 300, q = 1})
+  local b, hb = LG.each({v = 25000, a = 90000, q = 3, b = true})
+  local g, hg = LG.each({v = 125, a = 5000, q = 0})
+  if a ~= 300 or ha ~= "ah" or b ~= 25000 or hb ~= "bound" or g ~= 125 or hg ~= "vendor" then
+    return "fail", string.format("sample priced wrong: %s %s, %s %s, %s %s", tostring(a), tostring(ha), tostring(b), tostring(hb), tostring(g), tostring(hg))
+  end
+  local c = GK.cur()
+  local t = GK.totals(c)
+  if t.cash + t.est ~= t.total then return "fail", "cash and loot don't add up to the total" end
+  local f = GK.frame
+  local kills = {}
+  for _, e in ipairs({"PARTY_KILL", "CHAT_MSG_COMBAT_XP_GAIN"}) do
+    if f and f.IsEventRegistered then local ok, on = pcall(f.IsEventRegistered, f, e); if ok and on then table.insert(kills, e) end end
+  end
+  local coins = function(v) return (NS.extras.gold.coins(v):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+  return "pass", string.format("sample priced right; this session: %s cash, %s loot estimated (%d at auction, %d soulbound, %d at a vendor), %s; first-kill events: %s; %d past sessions on the History tab",
+    coins(t.cash), coins(t.est), t.byAH, t.byBound, t.byVendor, c.started and "clock running" or (c.paused and "paused" or "waiting for Start or the first kill"),
+    #kills > 0 and table.concat(kills, ", ") or "none", #GK.store().hist)
+end)
+
 add("learn", "Items learned from the game: corrections and new items", function()
   local Lr = need(NS.Live and NS.Live.learned, "no learning in this build")
   need(NS.DB().cfg.learn ~= false, "turned off in Settings")

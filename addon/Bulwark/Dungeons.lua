@@ -1614,8 +1614,11 @@ end
 --    client shows no money lines (coinSeen stays nil). quest: quest rewards.
 --  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...").
 --    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
---  * an item's worth: the vendor price, or the higher of it and your last auction scan for anything above Poor that
---    isn't bound, unless cfg.gtValue is "vendor" (the gold tracker's Items line flips it, for both trackers).
+--  * an item's worth (3.1.0): your last auction scan's price when it has one, for anything above Poor that isn't
+--    soulbound; the vendor price for soulbound items, Poor items and items with no scan. cfg.gtValue "vendor" values
+--    everything at a vendor (the gold tracker's Items line flips it, for both trackers). Before 3.1.0 it was the
+--    higher of the two.
+--  * cash (coin and quest gold) is money in your bags; the items are an estimate of what the loot would bring.
 -- The dungeon tracker keeps one per run (run.g); the gold tracker one per session (Extras.lua, DB.gtrack.cur).
 local LG = {}
 NS.ledger = LG
@@ -1624,6 +1627,12 @@ LG.QHEX = {[0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"}
 local QBYHEX = {}
 for q, h in pairs(LG.QHEX) do QBYHEX[h] = q end
 function LG.fresh() return {coin = 0, bal = 0, quest = 0, n = 0, pn = 0, items = {}} end
+-- (3.1.0) how an item was priced, in short, and the rule in a sentence
+LG.HOW = {ah = "auction", bound = "vendor, soulbound", vendor = "vendor"}
+function LG.howText(mode)
+  if mode == "vendor" then return "Loot is valued at a vendor (click Items on the gold tracker for auction prices)." end
+  return "Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet."
+end
 function LG.mode()
   local DB = NS.DB and NS.DB()
   return DB and DB.cfg and DB.cfg.gtValue or nil
@@ -1665,11 +1674,12 @@ function LG.prices(c, force)
   LG.ahAt[c] = t
   for id, e in pairs(c.items or {}) do e.a = LG.ahPrice(tonumber(id)) end
 end
--- one item's worth, and whether the auction price set it
+-- one item's worth, and how it was priced: "ah" (your last auction scan), "bound" (soulbound: vendor), "vendor"
 function LG.each(e, mode)
   local v = e.v or 0
-  if mode ~= "vendor" and e.a and not e.b and (e.q or 1) >= 1 then return math.max(v, e.a), e.a > v end
-  return v, false
+  if e.b then return v, "bound" end
+  if mode ~= "vendor" and e.a and (e.q or 1) >= 1 then return e.a, "ah" end
+  return v, "vendor"
 end
 -- coin from a loot money line
 function LG.money(c, v)
@@ -1704,10 +1714,12 @@ end
 function LG.totals(c, mode)
   if mode == nil then mode = LG.mode() end
   local t = {coin = (c.coinSeen and c.coin or c.bal) or 0, quest = c.quest or 0, vendor = 0, ah = 0, ahN = 0, items = 0, n = 0,
-    party = 0, pn = 0, pvendor = 0, q = {}, list = {}, plist = {}}
+    party = 0, pn = 0, pvendor = 0, q = {}, list = {}, plist = {}, byAH = 0, byBound = 0, byVendor = 0}
   for _, e in pairs(c.items or {}) do
     LG.fill(e)
-    local each = LG.each(e, mode)
+    local each, how = LG.each(e, mode)
+    local all = (e.c or 0) + (e.p or 0)
+    if how == "ah" then t.byAH = t.byAH + all elseif how == "bound" then t.byBound = t.byBound + all else t.byVendor = t.byVendor + all end
     local n, p = e.c or 0, e.p or 0
     if n > 0 then
       t.n = t.n + n
@@ -1717,19 +1729,22 @@ function LG.totals(c, mode)
       local x = t.q[e.q or 1] or {n = 0, v = 0}
       t.q[e.q or 1] = x
       x.n, x.v = x.n + n, x.v + each * n
-      table.insert(t.list, {e = e, v = each * n})
+      table.insert(t.list, {e = e, v = each * n, how = how})
     end
     if p > 0 then
       t.pn = t.pn + p
       t.pvendor = t.pvendor + (e.v or 0) * p
       t.party = t.party + each * p
-      table.insert(t.plist, {e = e, v = each * p})
+      table.insert(t.plist, {e = e, v = each * p, how = how})
     end
   end
   local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
   table.sort(t.list, best)
   table.sort(t.plist, best)
-  t.total = t.coin + t.quest + t.items + t.party
+  -- (3.1.0) cash is money in your bags; est is what the loot would bring (not sold yet)
+  t.cash = t.coin + t.quest
+  t.est = t.items + t.party
+  t.total = t.cash + t.est
   return t
 end
 -- best and average clock of the finished runs of a dungeon with at least as many kills as its fullest run
@@ -1893,6 +1908,7 @@ function R.wanted()
   return R.inside and cfg.runTracker ~= false and not R.hidden and R.cur() ~= nil
 end
 R.NEXT, R.MAX, R.W, R.ROW, R.HEAD = 5, 24, 250, 26, 34
+R.TIPITEMS = 5
 local STAR = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12|t"
 local UP = "|TInterface\\Buttons\\Arrow-Up-Up:13:13:0:0:32:32:0:32:0:32:77:255:115|t"
 local SKULL = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull"
@@ -2482,14 +2498,22 @@ function R.goldTip(owner)
   local LGx = NS.ledger
   local mode = LGx.mode()
   local t = LGx.totals(run.g, mode)
-  line(run.g.coinSeen and "Coin you looted, and your shares" or "Money from loot", t.coin)
-  if t.quest > 0 then line("Quest rewards", t.quest) end
-  line("Your loot" .. count(t.n), t.items)
-  if t.pn > 0 then line("Your party's loot" .. count(t.pn), t.party) end
+  -- (3.1.0) cash first (in your bags), then the loot's estimate (what it would bring), with each item's price
+  GameTooltip:AddDoubleLine("Cash", NS.extras.gold.coins(t.cash), 1, 0.82, 0.2, 1, 1, 1)
+  line("   " .. (run.g.coinSeen and "Coin you looted, and your shares" or "Money from loot"), t.coin)
+  if t.quest > 0 then line("   Quest rewards", t.quest) end
+  GameTooltip:AddDoubleLine("Loot, estimated", NS.extras.gold.coins(t.est), 1, 0.82, 0.2, 1, 1, 1)
+  line("   Your loot" .. count(t.n), t.items)
+  for k = 1, math.min(R.TIPITEMS, #t.list) do
+    local x = t.list[k]
+    local nm = type(x.e.l) == "string" and x.e.l:match("%[(.-)%]") or "?"
+    GameTooltip:AddDoubleLine("      |cff" .. (LGx.QHEX[x.e.q or 1] or "ffffff") .. nm .. "|r" .. ((x.e.c or 1) > 1 and ("|cffaaaaaa x" .. x.e.c .. "|r") or ""),
+      R.coins(x.v) .. " |cffaaaaaa" .. (LGx.HOW[x.how] or "") .. "|r", 1, 1, 1, 1, 1, 1)
+  end
+  if t.pn > 0 then line("   Your party's loot" .. count(t.pn), t.party) end
   GameTooltip:AddLine(" ")
   line("Total", t.total)
-  GameTooltip:AddLine((mode == "vendor" and "Items count at a vendor." or "Items count at a vendor, or your last auction scan where that's higher (Poor and bound items: vendor).")
-    .. " Selling and repairs don't count.", 0.72, 0.68, 0.70, true)
+  GameTooltip:AddLine(LGx.howText(mode) .. " Selling and repairs don't count.", 0.72, 0.68, 0.70, true)
   GameTooltip:Show()
 end
 -- small gold arrows (the game's own textures; the fonts have no arrow glyphs)

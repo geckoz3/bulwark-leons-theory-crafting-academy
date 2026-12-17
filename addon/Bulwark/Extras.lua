@@ -1274,11 +1274,77 @@ function NS.makeGoldPage(K, P, W0, H0)
   local RX = CW + 12
   local right = card(P, W0 - RX, H0, C.card)
   right:SetPoint("TOPLEFT", RX, 0)
-  local lc = label(right, "Your characters"); lc:SetPoint("TOPLEFT", 14, -10)
+  -- (3.1.0) two tabs: Characters and History (the gold tracker's sessions, with Clear history)
+  local st = {}
+  P.goldState = st
+  local tabs = {}
+  for i, tb in ipairs({{"chars", "Characters"}, {"hist", "History"}}) do
+    local b = button(right, tb[2], 84, 20)
+    b.t:SetFont(K.FONT, 10, "")
+    b:SetPoint("TOPLEFT", 10 + (i - 1) * 88, -8)
+    b:SetScript("OnClick", function() cfg().goldTab = tb[1] ~= "chars" and tb[1] or nil; st.armed = nil; P:Refresh() end)
+    b.key = tb[1]
+    tabs[i] = b
+  end
+  P.tabs = tabs
+  local bClear = button(right, "Clear history", 96, 20)
+  bClear.t:SetFont(K.FONT, 10, "")
+  bClear:SetPoint("TOPRIGHT", -12, -8)
+  bClear:SetScript("OnClick", function()
+    local t = GetTime and GetTime() or 0
+    if st.armed and t - st.armed <= 4 and t >= st.armed then
+      if X.gtrack then X.gtrack.clearHist() end
+      st.armed = nil
+    else st.armed = t end
+    P:Refresh()
+  end)
+  bClear:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Clear history")
+    GameTooltip:AddLine("Removes every past session of this character. The session running now stays. Click twice.", 1, 1, 1, true); GameTooltip:Show()
+  end)
+  bClear:SetScript("OnLeave", K.hideTip)
+  P.clearBtn = bClear
   local list = K.scroller(right, W0 - RX - 12, H0 - 36)
-  list:SetPoint("TOPLEFT", 6, -30)
+  list:SetPoint("TOPLEFT", 6, -34)
   local IW = W0 - RX - 22
   local rows, armed = {}, nil
+  local hrows = {}
+  P.histRows = hrows
+  -- a session row: where, how long, when and the total; cash, loot and gold an hour under it
+  local function hrow(i)
+    local r = hrows[i]
+    if r then return r end
+    r = CreateFrame("Frame", nil, list.child)
+    r:SetSize(IW, 40)
+    r:EnableMouse(true)
+    r.hl = K.tex(r, "BACKGROUND", {1, 1, 1}, 0.03); r.hl:SetAllPoints(); r.hl:Hide()
+    r.n = text(r, 12, C.text); r.n:SetPoint("TOPLEFT", 8, -4); r.n:SetWidth(IW * 0.62); r.n:SetJustifyH("LEFT"); r.n:SetWordWrap(false)
+    r.v = text(r, 12, C.text); r.v:SetPoint("TOPRIGHT", -8, -4); r.v:SetJustifyH("RIGHT")
+    r.s = text(r, 10, C.mute); r.s:SetPoint("TOPLEFT", 8, -22); r.s:SetWidth(IW * 0.7); r.s:SetJustifyH("LEFT"); r.s:SetWordWrap(false)
+    r.p = text(r, 10, C.mute); r.p:SetPoint("TOPRIGHT", -8, -22); r.p:SetJustifyH("RIGHT")
+    r.ln = K.tex(r, "BORDER", C.line, 0.18); r.ln:SetPoint("BOTTOMLEFT", 6, 0); r.ln:SetPoint("BOTTOMRIGHT", -6, 0); r.ln:SetHeight(1)
+    r:SetScript("OnEnter", function(self)
+      local h = self.h
+      if not h then return end
+      self.hl:Show()
+      local cash, loot = X.gtrack.split(h)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetText((h.zone or "Session") .. (self.now and "  |cff4fe0a0now|r" or ""))
+      local function line(l, v) GameTooltip:AddDoubleLine(l, GT.coins(v), 1, 1, 1, 1, 1, 1) end
+      line("Cash: coin and shares", h.coin or 0)
+      line("Cash: quest gold", h.quest or 0)
+      line("Loot, estimated: yours (" .. (h.n or 0) .. ")", h.items or math.max(0, loot - (h.party or 0)))
+      if (h.party or 0) > 0 then line("Loot, estimated: party (" .. (h.pn or 0) .. ")", h.party) end
+      line("Total", h.total or 0)
+      if (h.secs or 0) >= 60 then line("Gold an hour", (h.total or 0) / h.secs * 3600) end
+      if (h.xp or 0) > 0 then GameTooltip:AddDoubleLine("XP", tostring(h.xp), 1, 1, 1, 1, 1, 1) end
+      if h.best then GameTooltip:AddDoubleLine("Best loot: " .. tostring(h.best), GT.coins(h.bestV or 0), 1, 1, 1, 1, 1, 1) end
+      GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price; soulbound items at a vendor.", 0.72, 0.68, 0.70, true)
+      GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function(self) self.hl:Hide(); K.hideTip() end)
+    hrows[i] = r
+    return r
+  end
   local function row(i)
     local r = rows[i]
     if r then return r end
@@ -1369,6 +1435,51 @@ function NS.makeGoldPage(K, P, W0, H0)
     end
     for j = i + 1, #rows do rows[j]:Hide() end
     list.child:SetHeight(math.max(1, y))
+    P:History()
+  end
+  -- (3.1.0) the History tab: the session running now, then the last sessions, newest first
+  function P:History()
+    local tab = cfg().goldTab == "hist" and "hist" or "chars"
+    for _, b in ipairs(tabs) do b:SetOn(b.key == tab) end
+    local GKx = X.gtrack
+    local s = GKx and GKx.store()
+    local hist = s and s.hist or {}
+    bClear:SetShown(tab == "hist" and #hist > 0)
+    bClear.t:SetText(st.armed and "Sure?" or "Clear history")
+    if tab ~= "hist" then
+      for _, r in ipairs(hrows) do r:Hide() end
+      if st.empty then st.empty:Hide() end
+      return
+    end
+    for _, r in ipairs(rows) do r:Hide() end
+    local show = {}
+    local c = s and s.cur
+    if c and c.started then
+      local t = GKx.totals(c)
+      table.insert(show, {now = true, h = {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items, n = t.n,
+        party = t.party, pn = t.pn, xp = c.xp, zone = c.zone, best = t.list[1] and t.list[1].e.l, bestV = t.list[1] and t.list[1].v, mode = cfg().gtValue}})
+    end
+    for _, h in ipairs(hist) do table.insert(show, {h = h}) end
+    local y = 0
+    for i, e in ipairs(show) do
+      local r = hrow(i)
+      local h = e.h
+      r:Show(); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y)
+      r.h, r.now = h, e.now
+      local cash, loot = GKx.split(h)
+      r.n:SetText((h.zone or "Somewhere") .. "|cffaaaaaa  ·  " .. GKx.clock(h.secs) .. "  ·  " .. (e.now and "|cff4fe0a0now|r" or X.ago(h.at or 0)) .. "|r")
+      r.v:SetText(GT.coins(h.total))
+      r.s:SetText("cash " .. GKx.short(cash) .. "  ·  loot " .. GKx.short(loot) .. ((h.party or 0) > 0 and ("  (party " .. GKx.short(h.party) .. ")") or ""))
+      r.p:SetText((h.secs or 0) >= 60 and (GKx.short((h.total or 0) / h.secs * 3600) .. " an hour") or "")
+      y = y + 42
+    end
+    for j = #show + 1, #hrows do hrows[j]:Hide() end
+    if not st.empty then
+      st.empty = text(list.child, 11, C.mute); st.empty:SetPoint("TOPLEFT", 8, -6); st.empty:SetWidth(IW - 16); st.empty:SetJustifyH("LEFT")
+      st.empty:SetText("No sessions yet. Pop out the gold tracker and press Start (or kill something); New session keeps each one here.")
+    end
+    st.empty:SetShown(#show == 0)
+    list.child:SetHeight(math.max(1, y))
   end
   GT.page = P
   return P
@@ -1383,11 +1494,13 @@ function X.ago(t)
 end
 
 -- ---------------------------------------------------------------- Gold tracker (2.15.0)
--- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (from
--- your first gain after a new session; it stops while paused or logged out), the coin you looted and your shares,
+-- A small window you pop out (the Gold page, /lab gt, or a key) with this farming session in detail: its clock (3.1.0:
+-- from Start, or your first kill, loot or coin after a new session; it stops while paused or logged out), the coin you
+-- looted and your shares,
 -- quest gold, your loot at a vendor and at your last auction house scan, each quality's count and value, gold an hour,
 -- XP an hour and time to level below max level, instances this hour and your best loot. A chat alert for loot worth
--- more than a set amount (1 gold by default). A new session keeps the last one in the history (20).
+-- more than a set amount (1 gold by default). A new session keeps the last one in the history (3.1.0: 50, on the Gold
+-- page's History tab, which can clear it). Cash (coin and quest gold) and loot, estimated, are shown apart (3.1.0).
 -- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.partyLoot,
 -- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which also counts your party's
 -- loot; quest gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
@@ -1401,10 +1514,12 @@ GK.W, GK.HEAD, GK.ROW, GK.ITEMS = 262, 30, 16, 6
 GK.QNAMES = {[0] = "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary"}
 GK.QHEX = {[0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"}
 GK.ALERT = 10000
+GK.HISTMAX = 50
 local function cfg() return NS.DB().cfg end
 local function coins(c, signed) return GT.coins(c, signed) end
 -- short coins: the two biggest (22g 44s), as the dungeon tracker shows them
 local function short(c) if NS.runs and NS.runs.coins then return NS.runs.coins(c) end return GT.coins(c) end
+GK.short = short
 local function clock(s)
   s = math.max(0, math.floor(s or 0))
   local h, m, x = math.floor(s / 3600), math.floor(s / 60) % 60, s % 60
@@ -1443,7 +1558,7 @@ local function zone()
   return z ~= "" and z or nil
 end
 GK.zone = zone
--- the first gain of a session starts its clock
+-- the first kill, loot or coin of a session, or Start, starts its clock
 function GK.begin(c)
   if c.started then return end
   c.started = now()
@@ -1451,6 +1566,27 @@ function GK.begin(c)
   GK.since = now()
 end
 function GK.counting() local c = GK.cur(); return c and not c.paused and c or nil end
+-- (3.1.0) Start: the clock runs from now (and a paused session resumes)
+function GK.start()
+  local c = GK.cur()
+  if not c then return nil end
+  if c.paused then GK.pause() end
+  if not c.started then GK.begin(c) end
+  GK.draw()
+  return c
+end
+-- (3.1.0) your group killed a mob: its GUID (PARTY_KILL), or the kill XP line. Starts the clock.
+function GK.kill(guid)
+  local c = GK.counting()
+  if not c or c.started then return false end
+  if type(guid) == "string" then
+    if issecretvalue and issecretvalue(guid) then return false end
+    local kind = guid:match("^(%a+)%-")
+    if kind ~= "Creature" and kind ~= "Vehicle" then return false end
+  end
+  GK.begin(c)
+  return true
+end
 -- (2.21.0) the counting is the dungeon tracker's shared gold counter (Dungeons.lua, NS.ledger), so both trackers count
 -- coin, quest gold, your loot and your party's loot the same way; the session adds its clock, XP and alerts
 local LG = NS.ledger
@@ -1543,14 +1679,28 @@ function GK.reset()
   if c.started and (t.total > 0 or t.n > 0 or t.pn > 0 or (c.xp or 0) > 0) then
     local best = t.list[1]
     table.insert(s.hist, 1, {at = c.started, secs = t.secs, total = t.total, coin = t.coin, quest = t.quest, items = t.items,
-      n = t.n, party = t.party, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v})
-    while #s.hist > 20 do table.remove(s.hist) end
+      n = t.n, party = t.party, pn = t.pn, xp = c.xp, zone = c.zone, best = best and best.e.l, bestV = best and best.v, mode = cfg().gtValue})
+    while #s.hist > GK.HISTMAX do table.remove(s.hist) end
   end
   s.cur = GK.fresh()
   GK.since = nil
   GK.armed = nil
   GK.draw()
+  if GT.page and GT.page:IsShown() then pcall(GT.page.Refresh, GT.page) end
   return s.cur
+end
+-- (3.1.0) clear the last sessions (the Gold page's History tab; the session running now stays)
+function GK.clearHist()
+  local s = GK.store()
+  if not s then return 0 end
+  local n = #s.hist
+  s.hist = {}
+  return n
+end
+-- a past session's cash and loot (sessions saved before 2.21.0 have no item split)
+function GK.split(h)
+  local cash = (h.coin or 0) + (h.quest or 0)
+  return cash, math.max(0, (h.total or 0) - cash)
 end
 -- instances this hour, and when the oldest of them drops off (seconds)
 function GK.instances()
@@ -1643,6 +1793,19 @@ function GK.build()
   f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
   f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
   f.phL = text(f, 9, C.gold); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
+  -- (3.1.0) Start: shown until the session's clock runs, in gold an hour's place
+  f.start = K.button(f, "Start", 72, 22, true)
+  f.start.t:SetFont(K.FONT, 11, "")
+  f.start:SetPoint("TOPRIGHT", -9, top - 18)
+  f.start:SetScript("OnClick", function() GK.start() end)
+  f.start:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Start the clock")
+    GameTooltip:AddLine("The session's clock and gold an hour run from now. Without it, they start at your group's first kill (or your first loot, for gathering).", 1, 1, 1, true)
+    GameTooltip:AddLine("/lab gt start works too.", 0.31, 0.88, 0.63, true)
+    GameTooltip:Show()
+  end)
+  f.start:SetScript("OnLeave", K.hideTip)
+  f.start:Hide()
   -- hover the total: the last sessions
   f.bigB = CreateFrame("Frame", nil, f); f.bigB:SetPoint("TOPLEFT", 4, top - 14); f.bigB:SetSize(W - 8, 38); f.bigB:EnableMouse(true)
   f.bigB:SetScript("OnEnter", function(self) GK.histTip(self) end)
@@ -1710,15 +1873,20 @@ end
 function GK.lines(c, t)
   local out = {}
   local mode = cfg().gtValue
-  table.insert(out, {"Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
-  table.insert(out, {"Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
-  local itemsTip = {"Your loot", "What you looted is worth at a vendor" .. (mode == "vendor" and "." or ", or your last auction house scan where that's higher (Poor and bound items: vendor).") .. " Click to switch."}
-  table.insert(out, {string.format("Items |cffaaaaaa(%d)|r", t.n), coins(t.items), itemsTip, function() cfg().gtValue = (cfg().gtValue ~= "vendor") and "vendor" or nil; GK.draw() end})
-  table.insert(out, {"   at a vendor", "|cffaaaaaa" .. coins(t.vendor) .. "|r", itemsTip, out[#out][4]})
-  table.insert(out, {"   at auction" .. (t.ahN > 0 and string.format(" |cffaaaaaa(%d priced)|r", t.ahN) or ""), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.ah) .. "|r") or "|cffaaaaaano scan|r",
-    {"At auction", t.ahN > 0 and "Your last auction house scan, for the items it has a price for." or "Scan the auction house with your auction addon and prices show here."}, out[#out][4]})
+  local flip = function() cfg().gtValue = (cfg().gtValue ~= "vendor") and "vendor" or nil; GK.draw() end
+  local G = "|cffffd35a"
+  -- (3.1.0) cash (in your bags) and loot, estimated (what it would bring), apart
+  table.insert(out, {G .. "Cash|r", coins(t.cash), {"Cash", "Money in your bags: the coin you looted, your shares of the group's and quest gold."}})
+  table.insert(out, {"   Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
+  table.insert(out, {"   Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
+  local estTip = {"Loot, estimated", "What your loot and your party's would bring. Not sold yet. " .. NS.ledger.howText(mode) .. " Click to switch between auction and vendor prices."}
+  table.insert(out, {G .. "Loot, estimated|r", coins(t.est), estTip, flip})
+  table.insert(out, {string.format("   Your items |cffaaaaaa(%d)|r", t.n), coins(t.items), estTip, flip})
+  table.insert(out, {"      at a vendor", "|cffaaaaaa" .. coins(t.vendor) .. "|r", estTip, flip})
+  table.insert(out, {"      at auction" .. (t.ahN > 0 and string.format(" |cffaaaaaa(%d priced)|r", t.ahN) or ""), t.ahN > 0 and ("|cffaaaaaa" .. coins(t.ah) .. "|r") or "|cffaaaaaano scan|r",
+    {"At auction", t.ahN > 0 and "Your last auction house scan, for the items it has a price for (soulbound items left out)." or "Scan the auction house with your auction addon and prices show here."}, flip})
   -- (2.21.0) what your party or raid looted, valued the same way
-  table.insert(out, {string.format("Party loot |cffaaaaaa(%d)|r", t.pn), coins(t.party), {"Your party's loot", "What the others in your group looted while you were with them, at the same prices as yours. Your share of their coin is in Coin looted."}})
+  table.insert(out, {string.format("   Party loot |cffaaaaaa(%d)|r", t.pn), coins(t.party), {"Your party's loot", "What the others in your group looted while you were with them, at the same prices as yours. Your share of their coin is in Coin looted."}})
   local any = false
   for q = 0, 5 do
     local x = t.q[q]
@@ -1755,11 +1923,13 @@ function GK.draw()
   f.fold.t:SetText(cfg().gtMini and "+" or "-")
   f.reset.bg:SetColorTexture(GK.armed and 0.45 or 0.12, GK.armed and 0.12 or 0.09, 0.05, 0.9)
   f.zone:SetText((zone() or c.zone or "") .. ((c.zone and zone() and c.zone ~= zone()) and ("|cffaaaaaa  ·  started in " .. c.zone .. "|r") or ""))
+  local waiting = not c.started and not c.paused
   if c.paused then f.clock:SetText("|cffaaaaaapaused " .. clock(t.secs) .. "|r")
-  elseif not c.started then f.clock:SetText("|cffaaaaaawaiting for loot|r")
+  elseif not c.started then f.clock:SetText("|cffaaaaaaon first kill|r")
   else f.clock:SetText(clock(t.secs)) end
   f.big:SetText(coins(t.total))
   f.ph:SetText(t.ph and coins(t.ph) or "|cffaaaaaa-|r")
+  f.ph:SetShown(not waiting); f.phL:SetShown(not waiting); f.start:SetShown(waiting)
   local y = -(GK.HEAD + 4 + 52)
   local li, si, ii = 0, 0, 0
   if not cfg().gtMini then
@@ -1813,20 +1983,20 @@ function GK.histTip(owner)
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
   GameTooltip:SetText("This session")
   local function line(l, v) GameTooltip:AddDoubleLine(l, v, 1, 1, 1, 1, 1, 1) end
-  line("Coin and quests", coins(t.coin + t.quest))
-  line("Items (" .. t.n .. ")", coins(t.items))
-  if t.pn > 0 then line("Party loot (" .. t.pn .. ")", coins(t.party)) end
+  line("Cash: coin and quests", coins(t.cash))
+  line("Loot, estimated: yours (" .. t.n .. ")", coins(t.items))
+  if t.pn > 0 then line("Loot, estimated: party (" .. t.pn .. ")", coins(t.party)) end
   line("Total", coins(t.total))
   if t.ph then line("Gold an hour", coins(t.ph)) end
   GameTooltip:AddLine(" ")
   GameTooltip:AddLine("Last sessions", 1, 0.82, 0.2)
-  if #s.hist == 0 then GameTooltip:AddLine("None yet. New session (the arrows) keeps this one here.", 0.72, 0.68, 0.70, true) end
+  if #s.hist == 0 then GameTooltip:AddLine("None yet. New session (the arrows) keeps this one here and on the Gold page's History tab.", 0.72, 0.68, 0.70, true) end
   for k = 1, math.min(5, #s.hist) do
     local h = s.hist[k]
     local ph = (h.secs or 0) >= 60 and (h.total / h.secs * 3600) or nil
     line((h.zone or "?") .. "  |cffaaaaaa" .. clock(h.secs) .. "  " .. (X.ago and X.ago(h.at) or "") .. "|r", short(h.total) .. (ph and ("|cffaaaaaa  " .. short(ph) .. "/h|r") or ""))
   end
-  GameTooltip:AddLine("Selling and repairs don't count. Right-click: the Gold page.", 0.72, 0.68, 0.70, true)
+  GameTooltip:AddLine("Selling and repairs don't count. Right-click: the Gold page (every session on its History tab).", 0.72, 0.68, 0.70, true)
   GameTooltip:Show()
 end
 -- pop out and pop in (true, false, or nil to flip); it keeps counting while hidden
@@ -1944,10 +2114,13 @@ end)
 pcall(GK.keyFrame.RegisterEvent, GK.keyFrame, "UPDATE_BINDINGS")
 
 -- events
-function GK.event(event, a1)
+function GK.event(event, a1, a2)
   if not (NS.DB and NS.DB()) then return end
   if event == "CHAT_MSG_MONEY" then GK.money(a1)
   elseif event == "CHAT_MSG_LOOT" then GK.loot(a1)
+  -- (3.1.0) the first kill starts the clock
+  elseif event == "PARTY_KILL" then GK.kill(a2)
+  elseif event == "CHAT_MSG_COMBAT_XP_GAIN" then if NS.runs and NS.runs.killXP and NS.runs.killXP(a1) then GK.kill() end
   elseif event == "PLAYER_XP_UPDATE" then GK.xpUpdate()
   elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
     if not GK.live then
@@ -1964,9 +2137,10 @@ end
 do
   local f = CreateFrame("Frame")
   GK.frame = f
-  for _, e in ipairs({"CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_XP_UPDATE", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "ZONE_CHANGED_NEW_AREA"}) do pcall(f.RegisterEvent, f, e) end
-  f:SetScript("OnEvent", function(_, event, a1)
-    local ok, err = pcall(GK.event, event, a1)
+  for _, e in ipairs({"CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_XP_UPDATE", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "ZONE_CHANGED_NEW_AREA",
+    "PARTY_KILL", "CHAT_MSG_COMBAT_XP_GAIN"}) do pcall(f.RegisterEvent, f, e) end
+  f:SetScript("OnEvent", function(_, event, a1, a2)
+    local ok, err = pcall(GK.event, event, a1, a2)
     if not ok and NS.report then NS.report("gold tracker", err) end
   end)
 end
@@ -1977,7 +2151,8 @@ function GK.slash(arg)
   if arg == "" or arg == "show" or arg == "hide" then
     local on = GK.toggle(arg == "" and nil or arg == "show")
     say(on and "gold tracker shown. /lab gt again hides it." or "gold tracker hidden; it keeps counting.")
-  elseif arg == "reset" or arg == "new" then GK.reset(); say("gold tracker: new session.")
+  elseif arg == "reset" or arg == "new" then GK.reset(); say("gold tracker: new session. Its clock starts at your first kill, or /lab gt start.")
+  elseif arg == "start" then GK.start(); say("gold tracker: the clock is running.")
   elseif arg == "pause" or arg == "resume" then local p = GK.pause(); say(p and "gold tracker paused." or "gold tracker counting.")
   elseif arg:match("^alert") then
     local g = tonumber(arg:match("^alert%s+([%d%.]+)"))
@@ -1985,7 +2160,7 @@ function GK.slash(arg)
     local a = GK.alertAt()
     say(a > 0 and ("loot worth " .. coins(a) .. " or more gets a line in chat. /lab gt alert 0 turns it off.") or "loot alerts off. /lab gt alert 1 for loot worth 1 gold or more.")
   else
-    say("/lab gt  show or hide the gold tracker; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
+    say("/lab gt  show or hide the gold tracker; /lab gt start; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
   end
 end
 function GK.keysSlash(arg)
