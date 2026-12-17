@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.1 (2026-12-17)
+- **Ctrl+C** opens Leon's Academy on the page you last had open, the same as /lab, the minimap button and the button
+  under your character screen. It used to always jump to Character, and pressed on another page it went to Character
+  instead of closing. Now a press closes the window from any page. The last page is kept across /reload and logins.
+- **Open Bulwark**, on Leon's Academy's panel inside another addon's settings window, opens on the last page you
+  had open too.
+
 ## 3.4.0 (2026-12-17)
 - **Clear history** on the Dungeon runs page (Tools, `/lab history`): a button at the top of **Every run**, like the
   one on the Gold page's History tab. Click it, then click **Sure?** within 4 seconds. It removes every finished run of
