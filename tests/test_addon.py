@@ -6297,6 +6297,134 @@ check("2.18.0 Safety buffer: the guide's header shows the expected count beside 
 check("2.18.0 Safety buffer: the self-check says it's on and works out ten points at a half chance",
       str(r["sc"]).startswith("true|pass|") and "extra crafts for misses on (ten points at a half chance: 26 planned, 20 expected)" in str(r["sc"]), r["sc"])
 
+# 2.19.0: the Skill-Up Helper counts your materials while it picks the route, and prices in-between materials (bolts,
+# bars) at the cheaper of buying and crafting, with a switch
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local SU = PROF.skillup
+local out = {}
+local scan = {}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
+local S = PROF.stock()
+for k in pairs(S) do S[k] = nil end
+local cf = SU.cfg()
+local keepOwn, keepKnown, keepMake = cf.own, cf.known, cf.make
+local keepBuf = cf.buffer
+cf.buffer = false -- these checks count expected crafts; 2.18.0's extra crafts for misses has its own checks
+cf.known, cf.make = false, {}
+local skills = PROF.store().skills
+local keepMining, keepTail = skills.Mining, skills.Tailoring
+-- Bolt of Woolen Cloth (3 Wool Cloth): crafting at 3 x 100c beats buying at 5s; buying at 2s beats crafting
+skills.Tailoring = {r = 100, m = 150}
+scan[2592], scan[2997] = 100, 500
+local u1 = SU.unit(SU.ctx("Tailoring"), 2997)
+scan[2997] = 200
+local u2 = SU.unit(SU.ctx("Tailoring"), 2997)
+out.bolt = u1.mode .. "," .. math.floor(u1.craft) .. "," .. tostring(u1.cheaper) .. "," .. u1.maker.prof .. "|" .. u2.mode .. "," .. tostring(u2.cheaper)
+-- picking the dearer one sticks; picking the cheaper one again goes back to automatic
+SU.setMake(2997, "craft", u2.cheaper)
+local u3 = SU.unit(SU.ctx("Tailoring"), 2997)
+local picked = tostring(cf.make[2997])
+SU.setMake(2997, "buy", u3.cheaper)
+out.pick = u3.mode .. "," .. u3.each .. "," .. picked .. "," .. tostring(cf.make[2997])
+-- Copper Bar for a blacksmith: Mining makes it, so with no Mining it's only a note; with Mining it can be crafted
+skills.Mining = nil
+scan[2770], scan[2840] = 20, 100
+local b1 = SU.unit(SU.ctx("Blacksmithing"), 2840)
+skills.Mining = {r = 50, m = 75}
+local b2 = SU.unit(SU.ctx("Blacksmithing"), 2840)
+out.bar = b1.mode .. "," .. tostring(b1.maker) .. "," .. tostring(b1.other and b1.other.prof) .. "," .. tostring(b1.otherEach) .. "|" .. b2.mode .. "," .. tostring(b2.maker and b2.maker.prof)
+-- spending from what you have: 3 bolts in stock, 5 wanted, the other 2 crafted (6 Wool Cloth); then 2 crafted from
+-- 6 Wool Cloth with 4 of them yours
+scan[2997] = 500
+local ctx = SU.ctx("Tailoring")
+local left = {[2997] = 3}
+local c1 = SU.spend(ctx, left, 2997, 5, 0)
+local left2 = {[2592] = 4}
+local c2 = SU.spend(ctx, left2, 2997, 2, 0)
+out.spend = c1 .. "," .. left[2997] .. "," .. c2 .. "," .. left2[2592]
+-- a route that picks a recipe for your materials: two recipes from 1 to 10, A on Linen Cloth (cheaper), B on Wool Cloth
+table.insert(PD.list, {n = "Testcraft", kind = "craft", icon = "INV_Misc_QuestionMark"})
+PD.recipes.Testcraft = {
+  {n = "Test A", sk = 1, su = {30, 35, 40}, r = {2589, 1}, l = {"trainer"}},
+  {n = "Test B", sk = 1, su = {30, 35, 40}, r = {2592, 1}, l = {"trainer"}},
+}
+scan[2589], scan[2592] = 100, 150
+__bank[2592] = 50
+cf.own = false
+local p1 = SU.plan("Testcraft", 1, 10)
+cf.own = true
+local p2 = SU.plan("Testcraft", 1, 10)
+local function names(pl) local t = {} for _, st in ipairs(pl.steps) do table.insert(t, st.row.n) end return table.concat(t, "+") end
+local wool
+for _, m in ipairs(p2.mats) do if m.id == 2592 then wool = m end end
+out.route = names(p1) .. "," .. p1.cost .. "|" .. names(p2) .. "," .. p2.cost .. "," .. tostring(wool and wool.used) .. "," .. tostring(wool and wool.buy)
+-- only part of it: with 4 Wool Cloth the route still uses them, then buys the rest (switching recipes costs extra)
+__bank[2592] = 4
+local p3 = SU.plan("Testcraft", 1, 10)
+out.part = names(p3) .. "," .. p3.cost
+-- the step row says what's left to buy when you have the rest
+__bank[2592] = 50
+cf.targets.Testcraft = 10
+local pg = NS.profPage
+pg.select("Testcraft"); pg.tab = "skillup"; pg.draw()
+local stepRow
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then local l2 = tostring(rawget(rr.l2, "text")); if l2:find("for the step") then stepRow = l2 end end
+end
+out.step = tostring(stepRow or rawget(pg.rows[1].name, "text"))
+PD.recipes.Testcraft = nil
+table.remove(PD.list)
+cf.targets.Testcraft = nil
+__bank[2592] = nil
+-- the Materials row: both prices, what the cheaper saves, and a button that switches
+scan[2589], scan[2996] = 100, 500
+local tp = SU.plan("Tailoring", 1, 75)
+local bolts
+for _, m in ipairs(tp.mats) do if m.id == 2996 then bolts = m end end
+out.boltsPlan = tostring(bolts and bolts.u.mode) .. "," .. tostring(bolts and bolts.craft) .. "," .. tostring(tp.save > 0) .. "," .. tostring(tp.choices >= 1)
+cf.targets.Tailoring = 75
+skills.Tailoring = {r = 1, m = 75}
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local row
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and tostring(rawget(rr.l3, "text")):find("^Buy ") then row = rr end
+end
+out.row = row and (tostring(rawget(row.l3, "text")) .. "|" .. tostring(row.sw:IsShown()) .. "|" .. tostring(rawget(row.sw.t, "text"))) or "none"
+if row then row.sw.scripts.OnClick(row.sw) end
+local after
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and tostring(rawget(rr.l3, "text")):find("^Buy ") then after = tostring(rawget(rr.sw.t, "text")) end
+end
+out.switched = tostring(after) .. "," .. tostring(cf.make[2996])
+-- the in-between material comes first and its own reagent is listed for it
+local hdr
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Materials") then hdr = tostring(rawget(rr.name, "text")) end
+end
+out.hdr = tostring(hdr)
+cf.targets.Tailoring = nil
+cf.own, cf.known, cf.make = keepOwn, keepKnown, keepMake
+cf.buffer = keepBuf
+skills.Mining, skills.Tailoring = keepMining, keepTail
+pg.tab = "all"; pg.select("overview")
+Auctionator = nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.19.0 Buy or craft: a bolt costs the cheaper of buying it and crafting it from its cloth", r["bolt"] == "craft,300,true,Tailoring|buy,false", r["bolt"])
+check("2.19.0 Buy or craft: picking the dearer one sticks; picking the cheaper again goes back to automatic", r["pick"] == "craft,300,craft,nil", r["pick"])
+check("2.19.0 Buy or craft: bars need Mining to be crafted; without it the price is only a note", r["bar"] == "buy,nil,Mining,20|craft,Mining", r["bar"])
+check("2.19.0 Materials you have are used first, and a crafted one uses its own reagents you have", r["spend"] == "600,0,200,0", r["spend"])
+check("2.19.0 Route: with your bags and bank counted, it picks the recipe that uses what you have", r["route"] == "Test A,900|Test B,0,9,0", r["route"])
+check("2.19.0 Route: with only a few of your materials it uses them and buys the rest", r["part"] == "Test B,750", r["part"])
+check("2.19.0 Route: a step you have the materials for says so", "you have the rest" in r["step"], r["step"])
+check("2.19.0 Materials: Bolt of Linen Cloth is crafted when that's cheaper, and counts as a buy-or-craft choice", r["boltsPlan"].startswith("craft,") and r["boltsPlan"].endswith(",true"), r["boltsPlan"])
+check("2.19.0 Materials: the row shows both prices, what crafting saves and a Buy it button", "crafting saves" in r["row"] and r["row"].endswith("|true|Buy it"), r["row"])
+check("2.19.0 Materials: the button switches to buying, and remembers it", r["switched"] == "Craft it,buy", r["switched"])
+check("2.19.0 Materials: the header counts what you can buy or craft", "to buy or craft" in r["hdr"], r["hdr"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

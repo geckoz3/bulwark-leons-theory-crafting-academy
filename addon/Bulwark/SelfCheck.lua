@@ -701,6 +701,40 @@ add("prices", "Professions: reagent prices, the cheaper source", function()
     both, ahWins, seen, limited)
 end)
 
+-- (2.19.0) the Skill-Up Helper counts what you have while it picks the route, and prices in-between materials (bolts,
+-- bars) at the cheaper of buying and crafting
+add("buycraft", "Professions: Skill-Up routes use your materials, buy or craft", function()
+  local PROF = NS.prof
+  local SU = need(PROF and PROF.skillup, "not in this build")
+  need(SU.unit and SU.makers and SU.spend, "not in this build")
+  local routes, wrong = {}, {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local plan = SU.plan(name, from, to)
+        local used, craft, buy = 0, 0, 0
+        for _, m in ipairs(plan.mats) do
+          used = used + (m.used or 0)
+          if m.u and m.u.maker then
+            if m.u.mode == "craft" then craft = craft + 1 else buy = buy + 1 end
+            -- with nothing picked, the route takes the cheaper of the two
+            if SU.cfg().make[m.id] == nil and m.how ~= "none" and m.u.buy > 0 and (m.u.mode == "craft") ~= (m.u.craft < m.u.buy) then
+              table.insert(wrong, name .. " " .. tostring(m.id))
+            end
+          end
+        end
+        table.insert(routes, string.format("%s %d-%d: %d of your materials used, %d crafted, %d bought%s", name, from, to, math.floor(used + 0.5), craft, buy,
+          plan.save > 0 and (", crafting saves " .. NS.money(plan.save)) or ""))
+      end
+    end
+  end
+  table.sort(routes)
+  if #wrong > 0 then return "fail", "not the cheaper of buy and craft: " .. table.concat(wrong, ", ", 1, math.min(5, #wrong)) end
+  return "pass", #routes > 0 and table.concat(routes, "; ") or "no crafting skill read (open a profession window)"
+end)
+
 add("trainers", "Professions: Trainers and Merchant's Favor", function()
   local PROF = NS.prof
   local TR, MF = need(PROF and PROF.trainers, "not in this build"), need(PROF and PROF.favor, "not in this build")
