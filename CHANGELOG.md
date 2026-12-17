@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.10.0 (2026-12-17)
+## 3.11.0 (2026-12-17)
 - **Theme art page removed.** The header's art dropdown and Settings > Look now do everything it did, so the page,
   its place under Tools in the sidebar and Settings > Look's "See every theme's art" button are gone.
 - **Large picture preview:** rest the mouse on a picture in either picture list (the header's art dropdown or
@@ -9,6 +9,37 @@
 - `/lab art`, `/lab themes` and `/lab loadscreens` now open Settings, where Look picks the theme and its picture.
 - The self-check's Theme art line still lists which loading screens your client has, now read straight from the list.
 - The guide, README and tests follow: the Theme art guide entry is gone, and the Art entry mentions the preview.
+
+## 3.10.1 (2026-12-17)
+Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
+(8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
+
+**Fixed:**
+- **Other players' items no longer count.** "Taelmin receives loot: [Vibrant Plume]" used to add that item's price to
+  your Loot, estimated and to your total, though the item is theirs. Their items now count for nothing. What you get
+  from them is your share of their coin ("Your share of the loot is ..."), and that is counted once, in Cash.
+  - Code: `LG.totals` (Dungeons.lua) leaves the counter's `p` out of every sum; `GK.loot` (Extras.lua) ignores loot
+    lines with a name; `R.lootMsg` and `R.lootValue` no longer add party loot to a run.
+  - The gold tracker's **Party loot** line, the run tracker's **Your party's loot** line and the party line in the
+    session tooltip are gone.
+- **Nothing of yours was counted twice.** Your own items, coin and shares were each counted once before and still are.
+- **The vendor and auction lines add up to Your items.** They used to be two other ways of pricing all your items, which
+  read like extra gold on top. Now they are the two parts of Your items: **priced at auction (n)** for items your last
+  scan has a price for, and **priced at a vendor (n)** for soulbound, Poor and unscanned items. Code: `GK.lines`, from
+  the counter's new `mineAH` and `mineV` sums.
+- **Best loot leaves out items worth 0c,** such as quest items with no sell price.
+- **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
+  font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
+- **History totals saved before 3.10.1** are shown without the party's items they counted (`GK.histTotal`).
+- `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
+  auction and vendor parts.
+
+## 3.10.0 (2026-12-17)
+- **Top 15** is the new name of the Top 10 tab on Character, next to **BiS list**, and it lists 15 items per slot
+  instead of 10. They are the same ranks Gear Hunter uses (#1 to #15), so an item Gear Hunter calls #12 is now in the
+  slot's list too. With no slot selected, every slot shows its 15 best under its own header; the note beside the tab
+  reads "top 15 for" your goal.
+- The feature guide, Stat weights page and Item database say Top 15 too.
 
 ## 3.9.0 (2026-12-17)
 - **Cards behind every list:** Gear Hunter, Dungeons and Raids now have the same see-through cards as the other

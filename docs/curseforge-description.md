@@ -17,7 +17,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **The right gear for your goal**
 - Goals for every spec, simmed by WoWSims Forever, plus the community's Forever gear weights.
-- Top 10 for any slot, a full BiS list, and only gear your class can use.
+- Top 15 for any slot, a full BiS list, and only gear your class can use.
 - Librams, idols and totems ranked by their effect.
 - Rank raid loot, PvP gear and greens too, if you want them.
 - Equip your plan from your bags in one click.
@@ -63,7 +63,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 1. Install it, then type **/reload**.
 2. Type **/lab**, click the minimap button or press **Ctrl+C**.
 3. Check your spec and pick your weights at the top right.
-4. Click a slot for its Top 10.
+4. Click a slot for its Top 15.
 
 **/lab help** lists every command. **/lab guide** shows every feature.
 

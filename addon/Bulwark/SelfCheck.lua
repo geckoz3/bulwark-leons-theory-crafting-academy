@@ -1040,7 +1040,7 @@ add("raids", "Raids page", function()
   return "pass", string.format("%d raids, %d bosses, %d items", #R, bosses, items)
 end)
 
--- (2.14.0) Theme art: which loading screens this client has (3.10.0: read straight from the list; the page is gone)
+-- (2.14.0) Theme art: which loading screens this client has (3.11.0: read straight from the list; the page is gone)
 add("themeart", "Theme art pictures", function()
   local ART = need(NS.themeArt, "not in this build")
   local probe = UIParent and UIParent.CreateTexture and UIParent:CreateTexture(nil, "BACKGROUND")
@@ -1339,10 +1339,10 @@ add("rungold", "Dungeon runs: shared gold counter, party loot, kill clock and po
   LG.add(c, link, 2)
   local who, plink, pn = R.partyLoot(string.format(LOOT_ITEM_MULTIPLE or "%s receives loot: %sx%d.", "Hito Hitos", link, 4))
   if who ~= "Hito Hitos" or pn ~= 4 then return "fail", "a party member's loot line wasn't read: " .. tostring(who) .. " x" .. tostring(pn) end
-  LG.add(c, plink, pn, who)
+  -- (3.10.1) a party member's items are read but count nothing: only your share of their coin counts, as cash
   local t = LG.totals(c, "vendor")
-  if t.coin ~= 558 or t.n ~= 2 or t.pn ~= 4 or t.total ~= t.coin + t.items + t.party then
-    return "fail", string.format("sample counted wrong: coin %s, yours %s, party %s", tostring(t.coin), tostring(t.n), tostring(t.pn))
+  if t.coin ~= 558 or t.n ~= 2 or t.total ~= t.coin + t.items or t.items ~= t.mineV + t.mineAH then
+    return "fail", string.format("sample counted wrong: coin %s, yours %s, total %s", tostring(t.coin), tostring(t.n), tostring(t.total))
   end
   local f = R.frame
   local kills = {}

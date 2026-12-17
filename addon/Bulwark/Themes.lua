@@ -199,7 +199,7 @@ function SK.menuOpen(anchor, cols)
   return M
 end
 
--- (3.10.0) a large copy of a menu row's picture, whole, beside the menu while the mouse is on the row (the Theme art
+-- (3.11.0) a large copy of a menu row's picture, whole, beside the menu while the mouse is on the row (the Theme art
 -- page used to be the only place to see one big before picking it)
 local PW = 360
 function SK.preview(M, row)

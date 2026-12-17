@@ -48,7 +48,7 @@ NS.themeOf = function(key)
   return NS.THEMES[1]
 end
 
--- (2.14.0) Theme art: each theme's loading screens from the game. (3.10.0) The Theme art page is gone: the header's
+-- (2.14.0) Theme art: each theme's loading screens from the game. (3.11.0) The Theme art page is gone: the header's
 -- art dropdown and Settings > Look pick the picture, with a large preview on hover. The pictures are the game's own
 -- files, shown by file ID (and path, where the game has one); nothing is copied into the addon. A theme whose picture this client doesn't have gets a plain backdrop.
 local ART = {}
@@ -2337,12 +2337,12 @@ right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
 CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101 - CH.TY); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
 CH.hint:SetText("Every slot's best item. Click a slot to see only its gear.")
-local rTopL = label(right, "Top 10")
+local rTopL = label(right, "Top 15")
 rTopL:SetPoint("TOPLEFT", 14, -152 - CH.TY)
 rTopL:Hide()
--- Top 10: the ten best items for the selected slot, or for every slot in sections by slot when none is selected.
+-- Top 15: the fifteen best items for the selected slot, or for every slot in sections by slot when none is selected.
 -- BiS list: your goal's one best item per slot, the whole set (both rings and trinkets), or just the selected slot's
-CH.vTop = button(right, "Top 10", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146 - CH.TY)
+CH.vTop = button(right, "Top 15", 80, 18); CH.vTop.t:SetFont(FONT, 10, ""); CH.vTop:SetPoint("TOPLEFT", 12, -146 - CH.TY)
 CH.vBis = button(right, "BiS list", 70, 18); CH.vBis.t:SetFont(FONT, 10, ""); CH.vBis:SetPoint("LEFT", CH.vTop, "RIGHT", 2, 0)
 CH.vTop:SetScript("OnClick", function() NS.DB().cfg.charView = "top"; P1:Refresh() end)
 CH.vBis:SetScript("OnClick", function() NS.DB().cfg.charView = "bis"; P1:Refresh() end)
@@ -2426,7 +2426,7 @@ end
 function CH.ohOff(goal)
   local DB = NS.DB()
   local mh = DB.plan.mh and I[DB.plan.mh]
-  -- short: it shares the line with Top 10 and BiS list
+  -- short: it shares the line with Top 15 and BiS list
   if mh and mh.h == 4 then return "two-hander in theory" end
   goal = goal or NS.W.current()
   if NS.W.twoHand and NS.W.twoHand(goal) then
@@ -2475,10 +2475,11 @@ function CH.drawBis(DB, goal, eq, only)
   rList:SetContentHeight(y)
 end
 
--- Top 10 for a list of slot keys. More than one: each slot type (rings and trinkets once) gets a header over its ten.
+-- Top 15 for a list of slot keys. More than one: each slot type (rings and trinkets once) gets a header over its 15.
+-- (3.10.0) 15, the same ranks Gear Hunter uses (#1 to #15); W.top keeps 15.
 -- The difference is against your theory's item in that slot (the first ring or trinket for a pair).
 CH.secHeads = {}
-local TOPN = 10
+local TOPN = 15
 local SECNAME = {finger = "Rings", trinket = "Trinkets"}
 function CH.secHead(i)
   local h = CH.secHeads[i]
@@ -2575,12 +2576,12 @@ local function drawRight()
   for _, l in ipairs(rLines.lab) do l:SetShown(s and true or false) end
   CH.hint:SetShown(not s)
   CH.hint:SetText(view == "bis" and "Your goal's best item for every slot. Click a slot to see only its gear."
-    or "Every slot's top 10. Click a slot to see only its gear.")
+    or "Every slot's top 15. Click a slot to see only its gear.")
   CH.listed = {}
   for _, h in ipairs(CH.secHeads) do h:Hide(); h.line:Hide() end
   if not s then
     CH.enchBtn:Hide(); CH.enchMenu:Hide()
-    -- no slot selected: every slot, the top 10 of each in sections, or the BiS list
+    -- no slot selected: every slot, the top 15 of each in sections, or the BiS list
     rSlot:SetText("All slots")
     if view == "bis" then CH.drawBis(DB, goal, eq, nil)
     else
