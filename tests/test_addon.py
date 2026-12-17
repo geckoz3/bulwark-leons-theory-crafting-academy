@@ -1458,7 +1458,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Librams and Arcanums,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data,Theme art", r[0])
+check("2.9.88 sidebar (2.9.89 Professions): My Character, Simulate, Bulwark (with Sets), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Librams and Arcanums,Professions,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -2750,50 +2750,24 @@ for _, t in ipairs(themes) do
   if #A.pictures(t.key) == 0 then table.insert(noPics, t.key) end
   if #A.pictures(t.key) > 5 then table.insert(badKey, t.key .. " has more than 5 pictures") end
 end
+-- (3.10.0) the page is gone: /lab art opens Settings, where Look picks the picture
 SlashCmdList.BULWARK("art")
-local P = NS.ui.page("themeart")
-local o = P.o
 local tab = NS.DB().cfg.tab
-local start = o.list[o.at].key
--- every theme draws, with every picture, in Fill and Whole
-for i = 1, #o.list do
-  local n = #A.pictures(o.list[o.at].key)
-  for j = 1, n do
-    local ok, e = pcall(o.bPic.scripts.OnClick, o.bPic); if not ok then table.insert(errs, o.list[o.at].key .. " pic: " .. tostring(e)) end
-    ok, e = pcall(o.bFit.scripts.OnClick, o.bFit); if not ok then table.insert(errs, o.list[o.at].key .. " fit: " .. tostring(e)) end
-  end
-  local ok, e = pcall(o.bNext.scripts.OnClick, o.bNext); if not ok then table.insert(errs, "next: " .. tostring(e)) end
-end
-local back = o.list[o.at].key
-o.bPrev.scripts.OnClick(o.bPrev)
-local prev = o.list[o.at].key
-P.scripts.OnMouseWheel(P, -1)
-local wheel = o.list[o.at].key
--- a picture the game says it doesn't have: the plain backdrop, said in words
+local gone = NS.ui.has("themeart") and "still there" or ""
+-- a missing picture is left out and the next one that loads is first: Naxxramas falls back to Ruins of Lordaeron
 GetFileIDFromPath = function(p) return nil end
-for i, t in ipairs(o.list) do if t.key == "naxxramas" then o.at = i end end
--- (3.0.0) a missing picture is left out and the next one that loads shows: Naxxramas falls back to Ruins of Lordaeron
-o.pic = 1; o.draw()
-local fallback = (o.chips[1].p and o.chips[1].p.key or "?") .. "/" .. tostring(o.left)
--- with every one of its pictures missing, the plain backdrop
+local all, use = A.pictures("naxxramas"), A.usable("naxxramas")
+local fallback = (use[1] and use[1].key or "?") .. "/" .. tostring(#all - #use)
+-- with every one of its pictures missing, none is usable (the window is plain slate)
 local keepPick = A.pick.naxxramas
 A.pick.naxxramas = {"naxx", "ej:Naxxramas"}
-o.pic = 1; o.draw()
-local missing, missingText = o.status, rawget(o.picT, "text") or ""
-local artHidden = o.art.shown == false
+local none = #A.usable("naxxramas")
 A.pick.naxxramas = keepPick
 GetFileIDFromPath = function(p) return p:find("Naxxramas") and 131854 or nil end
-o.draw()
-local found, foundText = o.status, rawget(o.picT, "text") or ""
+local found = A.probe(A.pictures("naxxramas")[1])
 GetFileIDFromPath = nil
--- (3.3.0) a theme says its group; your own theme doesn't change
-for i, t in ipairs(o.list) do if t.key == "darkmoon" then o.at = i end end
-o.draw()
-local ideaText = rawget(o.eyebrow, "text") or ""
 local rep = A.report()
-return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, table.concat(errs, "; "), tab,
-  start .. ">" .. back .. ">" .. prev .. ">" .. wheel, missing, missingText, artHidden and 1 or 0, found, foundText, ideaText,
-  NS.DB().cfg.theme or "paladin", #rep, #o.chips, fallback
+return table.concat(names, ","), table.concat(noPics, ","), table.concat(badKey, ","), dupIds, gone, tab, none, found, #rep, fallback
 """, ns)
 names = r[0].split(",")
 check("3.3.0 theme art: all 20 themes, the nine classes then the places, each A to Z",
@@ -2801,13 +2775,11 @@ check("3.3.0 theme art: all 20 themes, the nine classes then the places, each A 
                 "Darkmoon Faire", "Emerald Dream", "Forsaken (Undead paladin)", "Light's Hope", "Naxxramas", "Scarlet Crusade",
                 "Undermine", "Winterspring", "Zul'Gurub"], r[0])
 check("2.14.0 theme art: every theme has 1 to 5 pictures, each one known, no file listed twice", r[1] == "" and r[2] == "" and r[3] == 0, str(r[1:4]))
-check("2.14.0 theme art: /lab art opens it; every theme and picture draws in Fill and Whole", r[5] == "themeart" and r[4] == "", str(r[4:6]))
-check("2.14.0 theme art: > goes all the way round, < and the mouse wheel step back and on", r[6] == "paladin>paladin>mage>paladin", r[6])
-check("2.14.0 theme art: a picture the game doesn't have hides and says plain backdrop", r[7] == "no" and "plain backdrop" in r[8] and r[9] == 1, str(r[7:10]))
-check("3.0.0 theme art: a picture the game doesn't have is left out; the next one that loads shows", r[16] == "flordaeron/3", str(r[16]))
-check("2.14.0 theme art: a picture the game has says so", r[10] == "yes" and "in this client" in r[11] and "Naxxramas" in r[11], str(r[10:12]))
-check("3.3.0 theme art: a theme says its group (Darkmoon Faire is a place); your theme is left alone", "PLACES" in r[12] and "IDEA" not in r[12] and r[13] == "paladin", str(r[12:14]))
-check("2.14.0 theme art: the report covers every picture once (%d)" % r[14], r[14] >= 50 and r[15] == 5, str(r[14:16]))
+check("3.10.0 theme art: the Theme art page is gone; /lab art opens Settings", r[4] == "" and r[5] == "settings", str(r[4:6]))
+check("3.0.0 theme art: a picture the game doesn't have is left out; the next one that loads is first", r[9] == "flordaeron/3", str(r[9]))
+check("2.14.0 theme art: with none of a theme's pictures in the client, none is usable", r[6] == 0, str(r[6]))
+check("2.14.0 theme art: a picture the game has says so", r[7] == "yes", str(r[7]))
+check("2.14.0 theme art: the report covers every picture once (%d)" % r[8], r[8] >= 50, str(r[8]))
 
 # 3.0.0 Soft Slate: slate colours, Inter, rounded cards and buttons, and the theme's art behind the window
 L, ns = boot()
@@ -2976,19 +2948,28 @@ local rows = 0
 for _, b in ipairs(M.rows) do if b:IsShown() then rows = rows + 1 end end
 out.themeRows = rows
 M:Hide()
--- the Theme art page: Use as background makes the picture on show this theme's background
-SlashCmdList.BULWARK("art")
-local o = NS.ui.page("themeart").o
-for i, t in ipairs(o.list) do if t.key == "paladin" then o.at = i end end
-o.pic = 1; o.draw()
-local before = o.bUse.t:GetText()
-o.bPic.scripts.OnClick(o.bPic)
-local mid = o.bUse.t:GetText()
-o.bUse.scripts.OnClick(o.bUse)
-out.use = before .. "/" .. mid .. "/" .. o.bUse.t:GetText() .. "/" .. tostring(cfg.artPick and cfg.artPick.paladin) .. "/" .. (SK.pic and SK.pic.key or "none")
--- stepping away and back opens the theme on its background picture
-o.bNext.scripts.OnClick(o.bNext); o.bPrev.scripts.OnClick(o.bPrev)
-out.reopen = o.pic .. "/" .. o.bUse.t:GetText()
+-- (3.10.0) resting the mouse on a picture in the menu shows a large copy of it, whole, beside the menu
+L0.pic.scripts.OnClick(L0.pic)
+local row1
+for _, b in ipairs(M.rows) do if b:IsShown() and b.row.pic then row1 = row1 or b end end
+row1.scripts.OnEnter(row1)
+local V = SK.prev
+local _, rel, rp = V:GetPoint(1)
+out.prev = tostring(V:IsShown()) .. "/" .. V:GetWidth() .. "x" .. V:GetHeight() .. "/" .. tostring(rawget(V.name, "text")) .. "/"
+  .. tostring(rel == M) .. rp .. "/" .. V.pic:GetWidth() .. "x" .. V.pic:GetHeight()
+row1.scripts.OnLeave(row1)
+out.prevOff = tostring(V:IsShown())
+-- a theme row shows the theme's picture too; closing the menu takes it away
+M:Hide()
+L0.theme.scripts.OnClick(L0.theme)
+local trow
+for _, b in ipairs(M.rows) do if b:IsShown() and b.row.key == "paladin" then trow = b end end
+trow.scripts.OnEnter(trow)
+out.prevTheme = tostring(V:IsShown()) .. "/" .. tostring(rawget(V.name, "text"))
+M:Hide(); M.scripts.OnHide(M)  -- the game runs OnHide on Hide; the test frames don't
+out.prevHide = tostring(V:IsShown())
+-- the Look card no longer sends you to a page that's gone
+out.noAll = tostring(L0.all)
 cfg.artPick = nil
 GetFileIDFromPath = nil
 -- the sidebar: the list scrolls inside the card, its thumb too, and a long name steps down a size
@@ -3021,10 +3002,12 @@ check("3.3.0 background: your picture goes behind the window; one this client la
 check("3.3.0 Settings > Look: the picture dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
 check("3.3.0 Settings > Look: picking a picture saves it, draws it and names it", r["chose"] == "scholo/scholo/Scholomance", r["chose"])
 check("3.3.0 Settings > Look: Strong saves the level and says so; the theme dropdown lists all 20", r["lvBtn"] == "3/true" and r["themeRows"] == 20, str((r["lvBtn"], r["themeRows"])))
-check("3.3.0 Theme art: Use as background makes the picture on show the theme's background, at once",
-      r["use"].split("/")[0] == "Background" and r["use"].split("/")[1] == "Use as background" and r["use"].split("/")[2] == "Background"
-      and r["use"].split("/")[3] != "None" and r["use"].split("/")[3] == r["use"].split("/")[4], r["use"])
-check("3.3.0 Theme art: a theme opens on its background picture", r["reopen"] == "2/Background", r["reopen"])
+check("3.10.0 picture menu: the mouse on a picture shows it large (360 wide, whole), named, beside the menu",
+      r["prev"] == "true/376x308/Stratholme/trueTOPRIGHT/360x270", r["prev"])
+check("3.10.0 picture menu: the large copy goes when the mouse leaves", r["prevOff"] == "false", r["prevOff"])
+check("3.10.0 theme menu: a theme shows its picture large too; closing the menu takes it away",
+      r["prevTheme"] == "true/Stratholme" and r["prevHide"] == "false", str((r["prevTheme"], r["prevHide"])))
+check("3.10.0 Settings > Look: no button for the Theme art page", r["noAll"] == "nil", r["noAll"])
 check("3.3.0 sidebar: the list sits inside the card, its scroll thumb too", r["nav"] == "-12/-6", r["nav"])
 check("3.3.0 sidebar: a name too long for the card steps down a size; one that fits stays", r["fit"] == "11/120" and r["fit2"] == "nil", str((r["fit"], r["fit2"])))
 check("3.3.0 themes: no errors building or opening the pages", r["err"] == "nil", r["err"])
@@ -3117,7 +3100,7 @@ local function audit(key, label)
 end
 for _, key in ipairs({"char", "talents", "enchanting", "arcanums", "professions", "weights", "simclasses", "profiles", "runs",
     "itemdb", "dungeons", "raids", "sets", "dsets", "chain", "raidsets", "pvpsets", "craftsets", "worldsets", "druns", "gold",
-    "sims", "themeart", "settings"}) do
+    "sims", "settings"}) do
   if NS.ui.has(key) then NS.ui.open(key); audit(key, key) end
 end
 -- the Dungeons page's other views: the list, a dungeon's loot, its quests and its key

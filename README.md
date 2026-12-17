@@ -202,8 +202,8 @@ at once, and the mouse wheel steps through them) and **Reload UI**, which reads 
 Since 3.0 the window has the **Soft Slate** look: solid slate cards and buttons with rounded corners, the Inter font,
 and your theme's colour as the accent. Your theme's loading screen from the game sits behind the window, brightest
 behind the header. Settings > **Look** picks the picture for your theme and how strongly the art shows (**Off**,
-**Soft**, **Medium**, the default, or **Strong**, where the cards let some of it through). The **Theme art** page
-shows every theme's pictures, and **Use as background** makes the one on show that theme's background; one your client
+**Soft**, **Medium**, the default, or **Strong**, where the cards let some of it through). Rest the mouse on a picture
+in either picture list, or on a theme in the theme list, for a large copy of it beside the list. A picture your client
 doesn't have is left out, and the next one that loads is used.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Item database, Dungeons, Tiered sets, Pre-Raid .5, Dungeon sets, Raids) and

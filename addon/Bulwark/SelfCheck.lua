@@ -1040,23 +1040,15 @@ add("raids", "Raids page", function()
   return "pass", string.format("%d raids, %d bosses, %d items", #R, bosses, items)
 end)
 
--- (2.14.0) Theme art: which of the page's loading screens this client has (the page itself says too)
-add("themeart", "Theme art page", function()
-  need(NS.makeThemeArtPage and NS.themeArt, "not in this build")
-  local P = NS.ui and NS.ui.page and NS.ui.page("themeart")
-  if not P then return "fail", "the page wasn't built" end
-  local ok, err = pcall(P.Refresh, P)
-  if not ok then return "fail", "the page: " .. tostring(err) end
-  local o = P.o
-  for _ = 1, #o.list do
-    local ok2, e2 = pcall(o.step, 1)
-    if not ok2 then return "fail", o.list[o.at].name .. ": " .. tostring(e2) end
-  end
+-- (2.14.0) Theme art: which loading screens this client has (3.10.0: read straight from the list; the page is gone)
+add("themeart", "Theme art pictures", function()
+  local ART = need(NS.themeArt, "not in this build")
+  local probe = UIParent and UIParent.CreateTexture and UIParent:CreateTexture(nil, "BACKGROUND")
+  if probe then probe:Hide() end
   local yes, no, maybe = {}, {}, {}
-  for _, r in ipairs(NS.themeArt.report(o.art)) do
+  for _, r in ipairs(ART.report(probe)) do
     table.insert(r[3] == "yes" and yes or (r[3] == "no" and no or maybe), r[2])
   end
-  pcall(P.Refresh, P)
   return "pass", string.format("%d pictures: %d in this client, %d not (%s), %d by file ID only (%s)", #yes + #no + #maybe,
     #yes, #no, table.concat(no, ", "), #maybe, table.concat(maybe, ", "))
 end)

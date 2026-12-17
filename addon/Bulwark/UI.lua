@@ -28,7 +28,7 @@ NS.THEMES = {
   {"darkmoon", "Darkmoon Faire", {0.82, 0.48, 0.96}, {0.09, 0.05, 0.12}},
 }
 -- (3.3.0) the themes in two groups, each A to Z: the nine classes, then places from the world (dungeons, raids,
--- zones). The theme dropdown, the Theme art page and the mouse wheel all go in this order.
+-- zones). The theme dropdown and the mouse wheel go in this order.
 NS.THEME_CLASS = {druid = true, hunter = true, mage = true, paladin = true, priest = true, rogue = true, shaman = true,
   warlock = true, warrior = true}
 function NS.themeGroups()
@@ -48,9 +48,9 @@ NS.themeOf = function(key)
   return NS.THEMES[1]
 end
 
--- (2.14.0) Theme art: a test page for 3.0. Flip through the themes, each with a loading screen from the game itself
--- behind a Soft Slate header. The pictures are the game's own files, shown by file ID (and path, where the game has
--- one); nothing is copied into the addon. A theme whose picture this client doesn't have gets a plain backdrop.
+-- (2.14.0) Theme art: each theme's loading screens from the game. (3.10.0) The Theme art page is gone: the header's
+-- art dropdown and Settings > Look pick the picture, with a large preview on hover. The pictures are the game's own
+-- files, shown by file ID (and path, where the game has one); nothing is copied into the addon. A theme whose picture this client doesn't have gets a plain backdrop.
 local ART = {}
 NS.themeArt = ART
 local LSP = "Interface\\Glues\\LoadingScreens\\"
@@ -191,198 +191,6 @@ function ART.report(tex)
     end
   end
   return out
-end
-
--- the page: the picture fills it; a Soft Slate header on top, the theme's pictures in a strip at the bottom
-function NS.makeThemeArtPage(K, P, W0, H0)
-  local text, tex = K.text, K.tex
-  -- Soft Slate: solid slate cards, a thin border, the accent from the theme on show
-  local SL = {card = {0.090, 0.125, 0.153}, card2 = {0.114, 0.157, 0.192}, line = {0.149, 0.196, 0.235},
-    deep = {0.043, 0.063, 0.078}, text = {0.914, 0.933, 0.949}, mute = {0.62, 0.67, 0.714}}
-  local STC = {yes = {0.31, 0.88, 0.63}, no = {1, 0.42, 0.5}, maybe = {1, 0.83, 0.35}}
-  local STW = {yes = "in this client", no = "not in this client: plain backdrop", maybe = "shown by file ID; couldn't confirm it's there"}
-  local o = {list = ART.themes(), at = 1, pic = 1, fill = true}
-  local cur = NS.DB() and NS.DB().cfg.theme or "paladin"
-  for i, t in ipairs(o.list) do if t.key == cur then o.at = i end end
-  P.o = o
-
-  local function slate(parent, c)
-    local f = CreateFrame("Frame", nil, parent)
-    f.bg = tex(f, "BACKGROUND", c or SL.card); f.bg:SetAllPoints()
-    K.border(f, SL.line, 1)
-    return f
-  end
-  local function sbtn(parent, label, w, h)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetSize(w, h or 28)
-    b.bg = tex(b, "BACKGROUND", SL.card2); b.bg:SetAllPoints()
-    K.border(b, SL.line, 1)
-    b.hl = tex(b, "HIGHLIGHT", {1, 1, 1}, 0.06); b.hl:SetAllPoints()
-    b.t = text(b, 12, SL.text); b.t:SetPoint("CENTER"); b.t:SetText(label)
-    function b:Accent(a, on)
-      if on then self.bg:SetColorTexture(a[1], a[2], a[3], 1); self.t:SetTextColor(0.06, 0.08, 0.09)
-      else self.bg:SetColorTexture(SL.card2[1], SL.card2[2], SL.card2[3], 1); self.t:SetTextColor(SL.text[1], SL.text[2], SL.text[3]) end
-      K.setBorder(self, on and a or SL.line, 1)
-    end
-    return b
-  end
-
-  -- the stage: a plain backdrop in the theme's tint, the picture over it, and shades so the cards read
-  P:EnableMouse(true)
-  local base = tex(P, "BACKGROUND", {0, 0, 0}); base:SetAllPoints()
-  local art = P:CreateTexture(nil, "BORDER"); art:SetPoint("CENTER")
-  local probeT = P:CreateTexture(nil, "BACKGROUND"); probeT:SetSize(1, 1); probeT:SetPoint("TOPLEFT"); probeT:Hide()
-  local shadeT = tex(P, "ARTWORK", {0, 0, 0}, 1); shadeT:SetPoint("TOPLEFT"); shadeT:SetPoint("TOPRIGHT"); shadeT:SetHeight(170)
-  local shadeB = tex(P, "ARTWORK", {0, 0, 0}, 1); shadeB:SetPoint("BOTTOMLEFT"); shadeB:SetPoint("BOTTOMRIGHT"); shadeB:SetHeight(130)
-  if CreateColor and shadeT.SetGradient then
-    pcall(shadeT.SetGradient, shadeT, "VERTICAL", CreateColor(0, 0, 0, 0), CreateColor(0, 0, 0, 0.7))
-    pcall(shadeB.SetGradient, shadeB, "VERTICAL", CreateColor(0, 0, 0, 0.7), CreateColor(0, 0, 0, 0))
-  else shadeT:SetAlpha(0.35); shadeB:SetAlpha(0.35) end
-  o.art, o.base = art, base
-
-  -- header card
-  local head = slate(P); head:SetPoint("TOPLEFT", 16, -16); head:SetPoint("TOPRIGHT", -16, -16); head:SetHeight(92)
-  head:SetFrameLevel((P:GetFrameLevel() or 1) + 5)
-  local bar = tex(head, "ARTWORK", {1, 1, 1}); bar:SetPoint("TOPLEFT", 1, -1); bar:SetPoint("TOPRIGHT", -1, -1); bar:SetHeight(3)
-  local eyebrow = text(head, 11, SL.mute, "", nil); eyebrow:SetPoint("TOPLEFT", 18, -16)
-  local nameT = text(head, 26, SL.text, "", K.TITLEFONT); nameT:SetPoint("TOPLEFT", 18, -32)
-  local picT = text(head, 12, SL.mute); picT:SetPoint("TOPLEFT", 18, -66); picT:SetWidth(W0 - 32 - 36 - 290)
-  local swA = tex(head, "ARTWORK", {1, 1, 1}); swA:SetSize(14, 14); swA:SetPoint("LEFT", nameT, "RIGHT", 14, 0)
-  local swT = tex(head, "ARTWORK", {1, 1, 1}); swT:SetSize(14, 14); swT:SetPoint("LEFT", swA, "RIGHT", 4, 0)
-  local bPrev = sbtn(head, "<", 32, 30); local bNext = sbtn(head, ">", 32, 30)
-  local bPic = sbtn(head, "Next picture", 120, 30); local bFit = sbtn(head, "Fill", 84, 30)
-  bNext:SetPoint("TOPRIGHT", -16, -16); bPrev:SetPoint("RIGHT", bNext, "LEFT", -6, 0)
-  bPic:SetPoint("RIGHT", bPrev, "LEFT", -12, 0); bFit:SetPoint("TOPRIGHT", -16, -54)
-  -- (3.3.0) the picture on show becomes this theme's background (Settings > General has the same choice)
-  o.bUse = sbtn(head, "Use as background", 150, 30); o.bUse:SetPoint("RIGHT", bFit, "LEFT", -6, 0)
-  o.head, o.nameT, o.picT, o.eyebrow, o.bPrev, o.bNext, o.bPic, o.bFit = head, nameT, picT, eyebrow, bPrev, bNext, bPic, bFit
-
-  -- the theme's pictures, at the bottom
-  local foot = slate(P); foot:SetPoint("BOTTOMLEFT", 16, 16); foot:SetPoint("BOTTOMRIGHT", -16, 16); foot:SetHeight(76)
-  foot:SetFrameLevel((P:GetFrameLevel() or 1) + 5)
-  local fl = text(foot, 10, SL.mute); fl:SetPoint("TOPLEFT", 16, -10); fl:SetText("PICTURES FOR THIS THEME")
-  local sum = text(foot, 11, SL.mute); sum:SetPoint("TOPRIGHT", -16, -10); sum:SetJustifyH("RIGHT")
-  o.chips, o.sum = {}, sum
-  for i = 1, 5 do
-    local c = sbtn(foot, "", 150, 30)
-    c:SetPoint("TOPLEFT", 16 + (i - 1) * 156, -32)
-    c.dot = tex(c, "ARTWORK", {1, 1, 1}); c.dot:SetSize(8, 8); c.dot:SetPoint("LEFT", 10, 0)
-    c.t:ClearAllPoints(); c.t:SetPoint("LEFT", c.dot, "RIGHT", 8, 0); c.t:SetWidth(122); c.t:SetFont(K.FONT, 11, "")
-    c.i = i
-    c:SetScript("OnClick", function(self) o.pic = self.i; o.draw() end)
-    c:SetScript("OnEnter", function(self)
-      if not self.p then return end
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:AddLine(self.p.name, 1, 1, 1)
-      if self.bgMark then GameTooltip:AddLine("This theme's background", 0.31, 0.88, 0.63) end
-      local st = ART.seen[self.p.key] or "maybe"
-      GameTooltip:AddLine(STW[st], STC[st][1], STC[st][2], STC[st][3], true)
-      GameTooltip:AddLine(self.p.ej and "From the game's Encounter Journal." or ("File " .. self.p.id .. (self.p.path and ("  ·  " .. self.p.path) or "")), 0.7, 0.7, 0.7, true)
-      GameTooltip:Show()
-    end)
-    c:SetScript("OnLeave", K.hideTip)
-    c:Hide()
-    o.chips[i] = c
-  end
-
-  -- fit the picture: Fill crops it to the page, Whole shows all of it with bars
-  local function place(p) ART.fit(art, p, W0, H0, o.fill) end
-
-  function o.draw()
-    local t = o.list[o.at]
-    local A, T0 = t.accent, t.tint
-    -- (3.0.0) only the pictures this client has: one it doesn't is left out of the strip (the self-check lists it)
-    local all = ART.pictures(t.key)
-    local pics = ART.usable(t.key, probeT)
-    o.left = #all - #pics
-    if o.pic > #pics then o.pic = 1 end
-    -- the plain backdrop: the theme's tint, a little lighter at the top
-    base:SetColorTexture(T0[1] * 1.6, T0[2] * 1.6, T0[3] * 1.6, 1)
-    if CreateColor and base.SetGradient then
-      pcall(base.SetGradient, base, "VERTICAL", CreateColor(T0[1] * 0.6, T0[2] * 0.6, T0[3] * 0.6, 1), CreateColor(T0[1] * 2.2, T0[2] * 2.2, T0[3] * 2.2, 1))
-    end
-    bar:SetColorTexture(A[1], A[2], A[3], 1)
-    swA:SetColorTexture(A[1], A[2], A[3], 1); swT:SetColorTexture(T0[1] * 2, T0[2] * 2, T0[3] * 2, 1)
-    eyebrow:SetText(string.format("THEME %d OF %d  ·  %s", o.at, #o.list, string.upper(t.group or "")))
-    eyebrow:SetTextColor(A[1], A[2], A[3])
-    nameT:SetText(t.name)
-    -- every picture of this theme is checked as it's listed, so the dots show which are there
-    local p = pics[o.pic]
-    for i, c in ipairs(o.chips) do
-      local q = pics[i]
-      c.p = q
-      if q then
-        local st = ART.probe(q, probeT)
-        c.t:SetText(q.name)
-        c.dot:SetColorTexture(STC[st][1], STC[st][2], STC[st][3], 1)
-        c:Accent(A, i == o.pic)
-        c:Show()
-      else c:Hide() end
-    end
-    local st = "no"
-    if p then
-      local s, val = ART.probe(p, art)
-      st = s
-      if st == "no" or not val then art:Hide() else art:Show(); place(p) end
-    else art:Hide() end
-    o.status = st
-    local c = STC[st]
-    picT:SetText(p and string.format("%s  ·  |cff%02x%02x%02x%s|r", p.name, c[1] * 255, c[2] * 255, c[3] * 255, STW[st])
-      or "No loading screen fits this theme yet: plain backdrop")
-    local yes = 0
-    for _, q in ipairs(pics) do if ART.seen[q.key] == "yes" then yes = yes + 1 end end
-    sum:SetText(string.format("%d of %d confirmed in this client%s  ·  scroll to change theme", yes, #pics,
-      o.left > 0 and string.format("  ·  %d left out (not in this client)", o.left) or ""))
-    bPic:Accent(A, true)
-    bPic:SetEnabled(#pics > 1)
-    bFit.t:SetText(o.fill and "Fill" or "Whole")
-    -- (3.3.0) Use as background: lit when the picture on show is already this theme's background
-    local bg = NS.skin.picFor and NS.skin.picFor(t.key, probeT)
-    o.inUse = p and bg and bg.key == p.key or false
-    o.bUse.t:SetText(o.inUse and "Background" or "Use as background")
-    o.bUse:Accent(A, o.inUse)
-    o.bUse:SetShown(p and true or false)
-    for i, c in ipairs(o.chips) do local q = pics[i]; c.bgMark = (q and bg and q.key == bg.key) and true or false end
-  end
-  -- a theme opens on its background picture
-  local function onBg()
-    local t, bg = o.list[o.at], nil
-    bg = NS.skin.picFor and NS.skin.picFor(t.key, probeT)
-    o.pic = 1
-    if bg then for i, q in ipairs(ART.usable(t.key, probeT)) do if q.key == bg.key then o.pic = i end end end
-  end
-  o.bUse:SetScript("OnClick", function()
-    local t = o.list[o.at]
-    local q = ART.usable(t.key, probeT)[o.pic]
-    if not q then return end
-    local cfg = NS.DB().cfg
-    cfg.artPick = cfg.artPick or {}
-    cfg.artPick[t.key] = q.key
-    if NS.skin.theme == t.key and NS.skin.drawArt then NS.skin.drawArt() end
-    if NS.__headBar and NS.__headBar.show then NS.__headBar.show() end
-    o.draw()
-  end)
-  local function step(d) o.at = (o.at - 1 + d) % #o.list + 1; onBg(); o.draw() end
-  onBg()
-  o.step = step
-  bPrev:SetScript("OnClick", function() step(-1) end)
-  bNext:SetScript("OnClick", function() step(1) end)
-  bPic:SetScript("OnClick", function() local n = #ART.usable(o.list[o.at].key, probeT); if n > 0 then o.pic = o.pic % n + 1 end; o.draw() end)
-  bFit:SetScript("OnClick", function() o.fill = not o.fill; o.draw() end)
-  P:EnableMouseWheel(true)
-  P:SetScript("OnMouseWheel", function(_, d) step(d > 0 and -1 or 1) end)
-  -- tips
-  local function tip(b, t1, t2)
-    b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:AddLine(t1, 1, 1, 1); GameTooltip:AddLine(t2, 0.8, 0.8, 0.8, true); GameTooltip:Show() end)
-    b:SetScript("OnLeave", K.hideTip)
-  end
-  tip(bPrev, "Theme", "The theme before this one. Your own theme doesn't change; this page only shows the art.")
-  tip(bNext, "Theme", "The next theme: the classes, then places, each A to Z. The mouse wheel steps through them too.")
-  tip(o.bUse, "Use as background", "Puts this picture behind the window for this theme. Settings > General has the same choice.")
-  tip(bPic, "Next picture", "The next loading screen that could fit this theme. The strip below has them all.")
-  tip(bFit, "Fill or Whole", "Fill crops the picture to the page. Whole shows all of it, with bars at the sides.")
-  function P:Refresh() o.draw() end
-  return o
 end
 
 -- (3.0.0) the pictures a theme can use: the ones this client has (or may have), in order; "no" ones are left out
@@ -750,10 +558,10 @@ hwho:SetJustifyH("RIGHT")
 local hwho2 = text(head, 10, C.mute)
 hwho2:SetPoint("TOPRIGHT", hwho, "BOTTOMRIGHT", 0, -3)
 hwho2:SetJustifyH("RIGHT")
--- (3.0.0) the theme's art: the first of its loading screens this client has (the Theme art page lists them all),
+-- (3.0.0) the theme's art: the first of its loading screens this client has (the art dropdown lists them all),
 -- brightest behind the header, under a slate shade behind the sidebar and pages. Settings > General turns it off;
 -- then the window is plain slate
--- (3.3.0) the picture you chose for the theme (Settings or the Theme art page) comes first; how strongly it shows is
+-- (3.3.0) the picture you chose for the theme (the art dropdown or Settings) comes first; how strongly it shows is
 -- Settings > General > Game art (Off, Soft, Medium, Strong)
 function SK.drawArt()
   local A0, p = NS.themeArt, nil
@@ -3021,12 +2829,6 @@ if NS.makeRunsPage then
   local okR, eR = pcall(NS.makeRunsPage, kit, pdr, MW, MH)
   if not okR and NS.report then NS.report("dungeon runs page", eR) end
 end
--- (2.14.0) Theme art: a test page for 3.0, each theme with a loading screen from the game behind it (above, in this file)
-if NS.makeThemeArtPage then
-  local pta = addPage("themeart", "Theme art", "Interface\\Icons\\INV_Misc_Spyglass_03")
-  local okA, eA = pcall(NS.makeThemeArtPage, kit, pta, MW, MH)
-  if not okA and NS.report then NS.report("theme art page", eA) end
-end
 local P5 = addPage("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01", {hidden = true})
 -- (2.9.70) the Gear page under Settings is gone from the sidebar: Character's Equip theory and Gear set links do its
 -- jobs. Its frame stays hidden so /lab set (My sets) keeps working; /lab gear opens Character.
@@ -3074,7 +2876,7 @@ do
     {"My Character", {"char", "talents", "talentsSub", "enchanting", "arcanums", "professions", "weights"}},
     {"Simulate", {"simclasses", "profiles"}},
     {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets"}},
-    {"Tools", {"druns", "gold", "sims", "themeart"}},
+    {"Tools", {"druns", "gold", "sims"}},
   }
   local placed, list = {}, {}
   for _, grp in ipairs(order) do
@@ -3606,7 +3408,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "themeart", themes = "themeart", loadscreens = "themeart"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "settings", themes = "settings", loadscreens = "settings"}
 -- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
 -- It opens Leon's Academy, or closes it when it's open. (3.4.1) It opens on the page you last had open (kept across
 -- /reload and logins in cfg.tab, see the window's OnShow), like /lab and the minimap button, not always on

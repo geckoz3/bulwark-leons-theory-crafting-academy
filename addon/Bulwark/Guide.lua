@@ -12,7 +12,7 @@ NS.GUIDE = {
     {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. The list scrolls inside its card. Settings is the cog by Reload UI."},
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
     {"Theme", "A dropdown of all 20 themes: the nine classes, then 11 places, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
-    {"Art", "Under the theme: the picture behind the window, from the loading screens your client has for that theme. A new pick shows at once; the mouse wheel steps through them."},
+    {"Art", "Under the theme: the picture behind the window, from your client's loading screens for that theme. Rest the mouse on one for a large copy; a pick shows at once."},
     {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window; Settings > Look picks it."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Comment and Report issue", "Under the close button. Each shows a web address to copy with Ctrl+C: Comment for the CurseForge page, Report issue for the GitHub page where bugs and ideas go."},
@@ -180,12 +180,6 @@ NS.GUIDE = {
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
     {"Every run", "Newest first. Click one for its kills, times and your loot. Clear history (click twice)."},
-  }},
-  {"Theme art", "Every theme with the loading screens from the game that fit it. /lab art", {
-    {"Themes", "Step through all 20 themes with < and > or the mouse wheel: the classes, then places, each A to Z."},
-    {"Use as background", "Puts the picture on show behind the window for that theme."},
-    {"Pictures", "Next picture, or the strip at the bottom, tries each loading screen that fits. Green dot: in this client. Ones your client doesn't have are left out."},
-    {"Fill or Whole", "Fill crops the picture to the page; Whole shows all of it."},
   }},
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},

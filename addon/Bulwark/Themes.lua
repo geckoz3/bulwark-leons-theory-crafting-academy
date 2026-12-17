@@ -47,7 +47,7 @@ function SK.applyLevel()
   end
 end
 
--- a theme's picture: the one you chose (Settings or the Theme art page) when this client has it, else the first it has.
+-- a theme's picture: the one you chose (the art dropdown or Settings) when this client has it, else the first it has.
 -- tex, when given, ends up showing it. Returns the picture and the texture value, or nil.
 function SK.picFor(key, tex)
   local A = NS.themeArt
@@ -143,7 +143,7 @@ function SK.menuOpen(anchor, cols)
     M.catch = CreateFrame("Button", nil, SK.win)
     M.catch:SetAllPoints(SK.win); M.catch:SetFrameStrata("DIALOG"); M.catch:Hide()
     M.catch:SetScript("OnClick", function() M:Hide() end)
-    M:SetScript("OnHide", function() M.catch:Hide() end)
+    M:SetScript("OnHide", function() M.catch:Hide(); if SK.prev then SK.prev:Hide() end end)
     SK.win:HookScript("OnHide", function() M:Hide() end)
     SK.menu = M
   end
@@ -169,6 +169,8 @@ function SK.menuOpen(anchor, cols)
         b.thumb = b:CreateTexture(nil, "ARTWORK")
         b.sw = b:CreateTexture(nil, "ARTWORK"); b.sw:SetSize(10, 10); b.sw:SetPoint("RIGHT", -10, 0)
         b:SetScript("OnClick", function(self) M:Hide(); if self.row.fn then self.row.fn() end end)
+        b:SetScript("OnEnter", function(self) SK.preview(M, self) end)
+        b:SetScript("OnLeave", function() if SK.prev then SK.prev:Hide() end end)
         M.rows[n] = b
       end
       b.row = r
@@ -177,6 +179,7 @@ function SK.menuOpen(anchor, cols)
       b:SetOn(r.on and true or false)
       local p = r.pic
       if r.key and not p then p = SK.picFor(r.key) end
+      b.pic = p
       thumb(b.thumb, r.key, p, 52, 26, r.tint)
       b.thumb:ClearAllPoints(); b.thumb:SetPoint("LEFT", 5, 0)
       if r.accent then
@@ -194,6 +197,36 @@ function SK.menuOpen(anchor, cols)
   M.catch:SetFrameLevel(M:GetFrameLevel() - 1)
   M.catch:Show(); M:Show()
   return M
+end
+
+-- (3.10.0) a large copy of a menu row's picture, whole, beside the menu while the mouse is on the row (the Theme art
+-- page used to be the only place to see one big before picking it)
+local PW = 360
+function SK.preview(M, row)
+  local p = row.pic
+  local V = SK.prev
+  if not p then if V then V:Hide() end; return end
+  local C = SK.C
+  if not V then
+    V = NS.kit.card(SK.win, PW + 16, 100, C.card)
+    V.solid = true
+    V:SetFrameStrata("DIALOG"); V:SetClampedToScreen(true)
+    V.pic = V:CreateTexture(nil, "ARTWORK"); V.pic:SetPoint("TOP", 0, -8)
+    V.name = SK.text(V, 12, C.text); V.name:SetPoint("BOTTOMLEFT", 10, 8); V.name:SetPoint("BOTTOMRIGHT", -10, 8)
+    V.name:SetJustifyH("LEFT"); V.name:SetWordWrap(false)
+    SK.prev = V
+  end
+  local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
+  local ph = math.floor(PW / sa + 0.5)
+  NS.themeArt.probe(p, V.pic)
+  NS.themeArt.fit(V.pic, p, PW, ph, true)
+  V.pic:ClearAllPoints(); V.pic:SetPoint("TOP", 0, -8)
+  V.name:SetText(p.name)
+  V:SetSize(PW + 16, ph + 38)
+  V:ClearAllPoints(); V:SetPoint("TOPLEFT", M, "TOPRIGHT", 6, 0)
+  V:SetFrameLevel((M:GetFrameLevel() or 1) + 2)
+  V:Show()
+  return V
 end
 
 -- the themes: Classes and Places side by side, each A to Z. Picking one saves it; after(), then a reload applies it
@@ -321,8 +354,6 @@ function SK.lookCard(c, CW)
   L.note = SK.text(c, 10, C.mute); L.note:SetPoint("TOPLEFT", 16, -300); L.note:SetWidth(W2); L.note:SetWordWrap(true)
   L.reload = SK.btn(c, "Reload to apply", 120, 22, true); L.reload:SetPoint("TOPLEFT", 16, -336); L.reload:Hide()
   L.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
-  L.all = SK.btn(c, "See every theme's art", W2, 26); L.all:SetPoint("TOPLEFT", 16, -376)
-  L.all:SetScript("OnClick", function() if NS.ui and NS.ui.open then NS.ui.open("themeart") end end)
   function SK.lookShow()
     local t = NS.themeOf(cfg().theme)
     L.theme:Pick(t)
