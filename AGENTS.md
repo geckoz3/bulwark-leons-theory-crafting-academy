@@ -48,11 +48,14 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   tree and your spec (`NS.spec`) and builds the Talents page; `Sheet.lua` the stat sheet, Stat weights and WoWSims data;
   `GearSets.lua` Gear sets; `Dungeons.lua` Dungeons; `DungeonSets.lua` Tiered sets, Pre-Raid .5 and Dungeon sets;
   `Raids.lua` Raids; `ItemDB.lua` Item database; `Enchanting.lua` Enchanting; `Guide.lua` the feature guide
-  (`NS.GUIDE`). All build from `UI.lua`'s toolkit (`NS.kit`); `UI.lua` builds the window once at login.
+  (`NS.GUIDE`). All build from `UI.lua`'s toolkit (`NS.kit`); `UI.lua` builds the window once at login. Since 3.0 the
+  kit is Soft Slate (`NS.skin`): `K.card` and `K.button` are rounded, `C.edge` is the neutral outline, `C.line` the
+  theme's accent, `C.ink` the text on an accent fill.
 ## Rules that bite
 
 - **Adding, removing or renaming a file, or changing the TOC's file list or settings, needs a full game restart.** That
-  includes `Fonts/` (the title font, set through `NS.brandFont`). Editing existing files, and bumping `## Version`, need
+  includes `Fonts/` (the title font, set through `NS.brandFont`; Inter, through `NS.skin.font`) and `Media/` (the
+  rounded shapes, `NS.skin.shape`; rebuilt by `tools/build_media.py`). Editing existing files, and bumping `## Version`, need
   only `/reload` (the AddOns list shows the new number after the next start). Avoid restarts: put new code in an
   existing file unless a new one is really needed, and don't tell the player to restart for a version bump.
 - **Read live numbers through `Live.lua`.** Forever uses `UnitDefenseSkill`, not `UnitDefense`, and
