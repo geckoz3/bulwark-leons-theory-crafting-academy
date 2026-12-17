@@ -129,7 +129,7 @@ local function n0(v) if not v then return nil end v = math.floor(v + 0.5); retur
 -- Base amounts, spell power coefficients, ticks and mana come from the game's own spell files (Data.lua's spells,
 -- built by tools/build_spells.py from WoWSims Forever's copy). Cast time, mana cost, spell power, healing, crit and
 -- hit are read live. Crits: spells and heals 150%, melee and ranged 200% (WoWSims Forever, Spell.CritDamageMultiplier).
--- Spell miss against a boss 3 levels up: 17% before hit, 1% always misses (docs/STATS.md). Damage-raising talents and
+-- Spell miss against a boss 3 levels up: 17% before hit, 1% always misses (references/forever/STATS.md in the D:\git workspace). Damage-raising talents and
 -- set bonuses aren't counted, nor ticks of a DoT or HoT critting: the sheet labels these numbers as estimates.
 local SM = {FIGHTS = {60, 180, 300}, BURST = 10}
 local SCHOOL_IDX = {[1] = 1, [2] = 2, [4] = 3, [8] = 4, [16] = 5, [32] = 6, [64] = 7}

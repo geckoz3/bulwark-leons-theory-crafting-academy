@@ -591,7 +591,7 @@ Turn the lines off in Settings, or `/lab tips`.
 ## How the numbers are worked out
 
 The full chart (each stat's rating per 1%, cap, the game call that reads it, and its keys) is
-[`docs/STATS.md`](docs/STATS.md). The short version:
+`references/forever/STATS.md` in the `D:\git` workspace repo. The short version:
 
 - **Live first.** Every number comes from the game's API through `Live.lua`: `UnitDefenseSkill` for Defense,
   `GetCombatRatingBonus` for hit and expertise, `C_PaperDollInfo.GetArmorEffectiveness` for armor, and so on. The
@@ -733,7 +733,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 
 ## Research and keeping it current
 
-- [`docs/STATS.md`](docs/STATS.md): every conversion, cap and the game call that reads it.
+- `references/forever/STATS.md` in the `D:\git` workspace repo: every conversion, cap and the game call that reads it.
 - [`docs/research/`](docs/research/): the stat weight research in our own words (summary, every reference, sources
   and their licences, corrections log) and the last snapshot of WoWSims Forever's weights and constants.
 - `python tools/research_check.py` rechecks it all against WoWSims Forever and lists guides to reread; `--write` saves
@@ -750,7 +750,7 @@ running the check. Layout and overlap still need your eyes: send a screenshot fo
 | `tests/` | `test_addon.py` runs the addon in Lua 5.1 on a mock of the WoW API (`mock_wow.lua`, `mock_ui.lua`) |
 | `docs/` | Stat chart and research |
 | `data/` | `items.json`, the item list built from the WoWSims Forever database |
-| `.claude/skills/` | Skills for Claude on this repo: `test-addon`, `rebuild-data`, `ship-addon`, `wow-forever-api`, `forever-stats`, `stat-weights`, `refresh-research`, `grill-me` |
+| `.claude/skills/` | Skills for Claude on this repo: `test-addon`, `rebuild-data`, `ship-addon`, `refresh-research` (shared ones: the `D:\git` workspace repo) |
 | Self-check | `addon/Bulwark/SelfCheck.lua` (`/lab selftest`, loads last, saves to `BulwarkCheckDB`), `tools/read_selfcheck.py` (prints its results on your PC), `tests/test_selfcheck.py` (runs it on the mock and reads the results back) |
 
 ```

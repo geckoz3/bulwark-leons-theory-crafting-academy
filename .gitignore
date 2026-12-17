@@ -4,3 +4,6 @@ __pycache__/
 
 # research values pulled from other tools for local cross-checks (not ours to redistribute)
 docs/research/local/
+
+# code graph (graphify), rebuilt locally
+graphify-out/
