@@ -1327,7 +1327,7 @@ function NS.makeGoldPage(K, P, W0, H0)
       local h = self.h
       if not h then return end
       self.hl:Show()
-      local cash, loot = X.gtrack.split(h)
+      local _, loot = X.gtrack.split(h)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetText((h.zone or "Session") .. (self.now and "  |cff4fe0a0now|r" or ""))
       local function line(l, v) GameTooltip:AddDoubleLine(l, GT.coins(v), 1, 1, 1, 1, 1, 1) end
       line("Cash: coin and shares", h.coin or 0)
@@ -1811,6 +1811,8 @@ function GK.build()
   f.bigB:SetScript("OnEnter", function(self) GK.histTip(self) end)
   f.bigB:SetScript("OnLeave", K.hideTip)
   f.bigB:SetScript("OnMouseUp", function(_, b) if b == "RightButton" and NS.ui then NS.ui.open("gold") end end)
+  -- (3.1.1) Start sits inside the total's hover area, which is made after it and so takes its clicks: lift Start above it
+  f.start:SetFrameLevel((f.bigB:GetFrameLevel() or 1) + 2)
   f.lines, f.items, f.seps = {}, {}, {}
   f:SetScript("OnMouseUp", function(_, b) if b == "RightButton" and NS.ui then NS.ui.open("gold") end end)
   local acc = 0
