@@ -192,7 +192,7 @@ NS.GUIDE = {
   }},
   {"Stat sheet", "Every number, live from the game. With Sim or Theory on, it shows your plan. STATS tab, /lab stats or your character screen.", {
     {"Your theory", "Gear, planned enchants and the spec's talents all count. Gains in green, losses in red."},
-    {"Show as", "Tank, DPS or Healer picks the headline tiles. DPS picks melee, ranged or caster for you."},
+    {"Show as", "Tank, DPS or Healer shows the six stats that role leans on most, picked by your goal's weights. DPS picks melee, ranged or caster for you."},
     {"Overview", "Your attributes and what each gives, what +10 of each gets you, and now versus your plan (hidden while Sim is on)."},
     {"Defense", "Armor, Defense and crit immune, avoidance, resistances, a boss's attack table and uncrushable."},
     {"Offense", "Attack power, hit, expertise and crit caps, where your swings land, and ranged hit."},

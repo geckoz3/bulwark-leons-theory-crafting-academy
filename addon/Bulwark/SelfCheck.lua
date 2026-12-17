@@ -154,6 +154,31 @@ add("sheet", "Stat sheet, every tab", function()
   return "pass", #tabs .. " tabs drew" .. (type(snap) == "table" and (", " .. tostring(snap.cls or "")) or "")
 end)
 
+-- (3.4.0) every Show as choice your class has shows six headline tiles, each with a name
+add("sheetsix", "Stat sheet's six headline tiles for each Show as choice", function()
+  need(NS.ui and NS.ui.sheet and NS.ui.sheetTiles and NS.sheetSix, "not in this build")
+  NS.ui.sheet()
+  local was = cfg().sheetRole
+  local f = _G.BulwarkStatSheet
+  local done, bad = {}, nil
+  for _, rl in ipairs({"auto", "tank", "dps", "healer"}) do
+    local b = f and f.roleBtns and f.roleBtns[rl]
+    if rl == "auto" or (b and b:IsShown()) then
+      cfg().sheetRole = rl
+      local ok, err = pcall(NS.ui.refresh)
+      if not ok then bad = rl .. ": " .. tostring(err); break end
+      local n = 0
+      for _, s in ipairs(NS.ui.sheetTiles()) do if s:match("^%u") then n = n + 1 end end
+      if n ~= 6 then bad = rl .. " shows " .. n .. " named tiles"; break end
+      table.insert(done, rl)
+    end
+  end
+  cfg().sheetRole = was
+  pcall(NS.ui.refresh)
+  if bad then return "fail", bad end
+  return "pass", "six tiles for " .. table.concat(done, ", ")
+end)
+
 add("charscreen", "Stat sheet in the character screen", function()
   need(CharacterFrame, "no character screen")
   need(not (InCombatLockdown and InCombatLockdown()), "in combat")
