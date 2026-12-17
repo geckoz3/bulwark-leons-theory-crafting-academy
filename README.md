@@ -17,7 +17,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **The right gear for your goal**
 - Goals for every spec, simmed by WoWSims Forever, plus the community's Forever gear weights.
-- Top 10 for any slot, a full BiS list, and only gear your class can use.
+- Top 15 for any slot, a full BiS list, and only gear your class can use.
 - Librams, idols and totems ranked by their effect.
 - Rank raid loot, PvP gear and greens too, if you want them.
 - Equip your plan from your bags in one click.
@@ -63,7 +63,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 1. Install it, then type **/reload**.
 2. Type **/lab**, click the minimap button or press **Ctrl+C**.
 3. Check your spec and pick your weights at the top right.
-4. Click a slot for its Top 10.
+4. Click a slot for its Top 15.
 
 **/lab help** lists every command. **/lab guide** shows every feature.
 
@@ -219,7 +219,7 @@ spell hit for Shockadin, healing and mana for Healing.
   bank stays in its set even when the Equipment Manager drops it: clicking puts on what you carry and says what's in
   the bank, and the set's tooltip lists where each piece is.
 - **Sim** (its own row, under the sets line): on, your theory follows a sim, and the row names the sim. **Best** fills every slot with your goal's BiS by
-  your weights and fills again when you change goal. Picking an item in Top 10 or the BiS list turns Sim on and
+  your weights and fills again when you change goal. Picking an item in Top 15 or the BiS list turns Sim on and
   keeps your picks in a **custom sim** on the **Custom** row under Sim: click it to sim it again, right-click to rename it,
   Shift-right-click to delete it. Change one slot while Best is on and your theory becomes a new custom sim (Custom 1,
   Custom 2 and so on) with your change in it, and Best stays as it was. Each custom sim belongs to the spec you picked,
@@ -244,13 +244,13 @@ spell hit for Shockadin, healing and mana for Healing.
 - **Custom**: the row under Spec lists your saved specs from Talents (New spec 1 and the rest), up to four. Click one to
   switch to it, with its talents, goals and gear plan; click it again to go back to the spec the game has active.
   **+ New** starts a saved spec with no talents and the gear you wear. Saved specs are your own class's.
-- **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 10 and the BiS list. Hover one for what it values. See
+- **Weights**: your spec's goals (each a set of stat weights); the one you pick ranks Top 15 and the BiS list. Hover one for what it values. See
   [Goals](#goals).
-- **Top 10 / BiS list**: both follow the slot you select. **Top 10** lists the ten best items for that slot; with no
-  slot selected it lists every slot's ten best, each slot under its own header (rings and trinkets once). **BiS list**
-  is your goal's one best item per slot, the whole set (both rings or both trinkets for a ring or trinket), or just the
+- **Top 15 / BiS list**: both follow the slot you select. **Top 15** lists the 15 best items for that slot (the same
+  ranks Gear Hunter uses); with no slot selected it lists every slot's 15 best, each slot under its own header (rings
+  and trinkets once). **BiS list** is your goal's one best item per slot, the whole set (both rings or both trinkets for a ring or trinket), or just the
   selected slot's. Click the selected slot again to deselect it. Click a row to plan it.
-- **Slot detail**: what you wear and what you've planned for the selected slot, then its **Top 10**:
+- **Slot detail**: what you wear and what you've planned for the selected slot, then its **Top 15**:
   rank, name, source (dungeon, boss and drop chance; quest; vendor; crafted; reputation), and the difference from
   your planned item in goal points (or avoidance % for Avoid). **planned** marks the one in your plan; **Sim** puts an
   item in your sim (a custom sim when you pick), which adds it to Farm too, and reads **In sim** once it's there.
@@ -366,7 +366,7 @@ Every item Leon's Academy knows, in one list, at the top of **Bulwark**. `/lab i
 - **Search** by part of a name or where it comes from (a dungeon or boss, a vendor, Crafting).
 - **Slot** buttons, **Source** (Dungeons, Raids, Crafting, Quests, Vendors, Reputation, PvP, World drops; click for the
   next, right-click for the one before) and **Usable by me**. **Clear filters** undoes them all.
-- **Sort by** your goal's score (your weights, like Top 10), item level or name. The first 100 show; narrow the list
+- **Sort by** your goal's score (your weights, like Top 15), item level or name. The first 100 show; narrow the list
   for the rest.
 - Each row shows the item, its slot, item level, source and stats, **Wearing** or **Have** when it's yours, and its
   points for your goal. Hover for the tooltip; **Sim** puts it in your theory (rings and trinkets replace the lower

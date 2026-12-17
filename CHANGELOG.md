@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.9.1 (2026-12-17)
+## 3.10.1 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
 
@@ -20,9 +20,16 @@ Checked against another gold counter on the same session: cash matched to the co
 - **Best loot leaves out items worth 0c,** such as quest items with no sell price.
 - **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
   font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
-- **History totals saved before 3.9.1** are shown without the party's items they counted (`GK.histTotal`).
+- **History totals saved before 3.10.1** are shown without the party's items they counted (`GK.histTotal`).
 - `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
   auction and vendor parts.
+
+## 3.10.0 (2026-12-17)
+- **Top 15** is the new name of the Top 10 tab on Character, next to **BiS list**, and it lists 15 items per slot
+  instead of 10. They are the same ranks Gear Hunter uses (#1 to #15), so an item Gear Hunter calls #12 is now in the
+  slot's list too. With no slot selected, every slot shows its 15 best under its own header; the note beside the tab
+  reads "top 15 for" your goal.
+- The feature guide, Stat weights page and Item database say Top 15 too.
 
 ## 3.9.0 (2026-12-17)
 - **Cards behind every list:** Gear Hunter, Dungeons and Raids now have the same see-through cards as the other
