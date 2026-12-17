@@ -43,6 +43,9 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   `build_addon_data.py` puts it in `Data.lua` (WoWSims data page) and writes `docs/research/wowsims-math.md`. Never edit that file by hand.
 - `tools/build_dungeon_sets.py` turns `tools/dungeon_sets.json` + the WoWSims database into `addon/Bulwark/DungeonSetsData.lua`
   (the Tiered sets, Pre-Raid .5 and Dungeon sets pages, built by `DungeonSets.lua`). Never edit it by hand. Sources: `docs/research/dungeon-sets.md`.
+- `tools/librams.json` is the Librams and Arcanums page (under Enchanting): arcanums, librams, turn-ins and where
+  each part comes from, in our own words, plus `enchantFixes` that `build_addon_data.py` applies to the enchants
+  (Protection's dodge, Rapidity's attack speed as `mhs`, the lesser arcanums' names). Written as `librams`.
 - `tools/goals.json` defines the goals and their default weights (ranks in `Data.lua`). Change it, then rebuild `Data.lua`.
 - Addon load order (TOC): `Data.lua`, `DungeonSetsData.lua`, `Live.lua`, `Core.lua`, `Talents.lua`, `Sheet.lua`,
   `GearSets.lua`, `Dungeons.lua`, `DungeonSets.lua`, `Raids.lua`, `ItemDB.lua`, `Enchanting.lua`, `UI.lua`, `Extras.lua`,

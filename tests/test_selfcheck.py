@@ -41,7 +41,7 @@ def boot(pre=""):
     L.execute(open(os.path.join(TESTS, "mock_ui.lua")).read())
     L.execute("__msgs = {}; DEFAULT_CHAT_FRAME = {AddMessage = function(_, m) table.insert(__msgs, m) end}")
     L.execute("GameTooltip.HasScript = function() return true end; TT.bulwarkDivider = false; ReloadUI = function() end")
-    # (3.1.2) the game knows an item's icon by its id before it has the item's details
+    # (3.2.1) the game knows an item's icon by its id before it has the item's details
     L.execute("C_Item.GetItemIconByID = function(id) return 134400 + (id % 7) end")
     # the game's hook and error-handler functions
     L.execute("""
@@ -117,7 +117,7 @@ check("2.15.0 the gold tracker check runs: session, window, keys", st.get("goldt
 check("2.21.0 the dungeon runs gold check runs: the shared counter on a sample, the party loot line, portraits", st.get("rungold", ("",))[0] == "pass" and "sample counted right" in str(st.get("rungold")), str(st.get("rungold")))
 check("3.0.0 the look check runs: theme, Inter, rounded shapes, the art", st.get("look", ("",))[0] == "pass" and "Inter" in str(st.get("look")) and "rounded" in str(st.get("look")), str(st.get("look")))
 check("3.1.0 the tracker prices check runs: auction, soulbound and Poor on a sample, cash and loot apart, the History tab", st.get("trackerprices", ("",))[0] == "pass" and "sample priced right" in str(st.get("trackerprices")) and "History tab" in str(st.get("trackerprices")), str(st.get("trackerprices")))
-check("3.1.2 the tracker prices check says where item info comes from and counts vendor prices by source", "item info:" in str(st.get("trackerprices")) and "vendor prices:" in str(st.get("trackerprices")), str(st.get("trackerprices")))
+check("3.2.1 the tracker prices check says where item info comes from and counts vendor prices by source", "item info:" in str(st.get("trackerprices")) and "vendor prices:" in str(st.get("trackerprices")), str(st.get("trackerprices")))
 check("no check fails in the mock", not [k for k, (s, _) in st.items() if s == "fail"], str({k: v for k, v in st.items() if v[0] == "fail"}))
 for k in ("load", "data", "window", "pages", "sheet", "live", "talents", "spec", "goals", "weightsrow", "ownweights", "errors", "polish", "sim"):
     check("check %s passes" % k, st.get(k, ("missing",))[0] == "pass", str(st.get(k)))

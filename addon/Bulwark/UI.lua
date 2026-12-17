@@ -794,11 +794,12 @@ local function addPage(key, name, icon, opts)
   b:SetSize(SBW - 1, 34)
   table.insert(navOrder, {"page", b})
   SK.navItem(b)
-  b.icon = itemIcon(b, 24)
-  b.icon:SetPoint("LEFT", 24, 0)
+  -- (3.2.0) opts.sub: a sub-entry under the page before it (Librams and Arcanums under Enchanting), set in
+  b.icon = itemIcon(b, opts.sub and 18 or 24)
+  b.icon:SetPoint("LEFT", opts.sub and 38 or 24, 0)
   b.icon:SetItem(icon, 0)
   b.icon:EnableMouse(false)
-  b.t = text(b, 13, C.text)
+  b.t = text(b, opts.sub and 12 or 13, C.text)
   b.t:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
   b.t:SetText(name)
   b:SetScript("OnClick", function() showPage(key) end)
@@ -1002,6 +1003,12 @@ end
 if NS.makeEnchantPage then
   local pen = addPage("enchanting", "Enchanting", "Interface\\Icons\\Trade_Engraving")
   NS.makeEnchantPage(kit, pen, MW, MH)
+end
+-- (3.2.0) Librams and Arcanums, under Enchanting: the Dire Maul arcanums and the lesser ones (Enchanting.lua)
+if NS.makeArcanumsPage then
+  local parc = addPage("arcanums", "Librams and Arcanums", "Interface\\Icons\\INV_Misc_Book_07", {sub = true})
+  local okA, eA = pcall(NS.makeArcanumsPage, kit, parc, MW, MH)
+  if not okA and NS.report then NS.report("librams and arcanums page", eA) end
 end
 -- (2.9.89) Professions: every profession, its recipes and what you know (Enchanting.lua)
 if NS.makeProfessionsPage then
@@ -2317,7 +2324,7 @@ CH.enchMenu = CreateFrame("Frame", nil, right)
 CH.enchMenu:SetFrameStrata("DIALOG"); CH.enchMenu:SetSize(300, 330); CH.enchMenu:EnableMouse(true); CH.enchMenu:Hide()
 CH.enchMenu:SetPoint("TOPRIGHT", CH.enchBtn, "BOTTOMRIGHT", 0, -2)
 do local bg = tex(CH.enchMenu, "BACKGROUND", C.card2); bg:SetAllPoints(); border(CH.enchMenu, C.line, 0.8) end
-CH.enchBest = button(CH.enchMenu, "Best for every slot", 140, 20, true); CH.enchBest:SetPoint("TOPLEFT", 6, -6)
+CH.enchBest = button(CH.enchMenu, "Back to best", 140, 20, true); CH.enchBest:SetPoint("TOPLEFT", 6, -6)
 CH.enchNone = button(CH.enchMenu, "No enchant", 80, 20); CH.enchNone:SetPoint("LEFT", CH.enchBest, "RIGHT", 4, 0)
 CH.enchList, CH.enchBody = scroller(CH.enchMenu, 288, 292)
 CH.enchList:SetPoint("TOPLEFT", 6, -32)
@@ -2358,7 +2365,7 @@ function CH.drawEnch()
     r.mark:SetShown(DB.ench[sel] == c.id)
     r.n:SetText((i == 1 and (GOLD .. "Best  |r") or "") .. qhex(c.e.q or 1) .. c.e.n .. "|r")
     r.d:SetText(enchText(c.e) .. (c.e.src and (GREY .. "  ·  " .. c.e.src .. "|r") or ""))
-    r:SetScript("OnClick", function() DB.ench[sel] = c.id; NS.sim.touch(); CH.enchMenu:Hide(); NS.say("planned " .. c.e.n .. " for " .. NS.SLOTBYKEY[sel].n .. "."); NS.refreshAll() end)
+    r:SetScript("OnClick", function() if NS.enchPick then NS.enchPick(sel, c.id) else DB.ench[sel] = c.id end; NS.sim.touch(); CH.enchMenu:Hide(); NS.say("planned " .. c.e.n .. " for " .. NS.SLOTBYKEY[sel].n .. "."); NS.refreshAll() end)
     r:Show()
   end
   for i = #list + 1, #CH.enchRows do CH.enchRows[i]:Hide() end
@@ -2366,7 +2373,7 @@ function CH.drawEnch()
   CH.enchList:Top()
 end
 CH.enchBtn:SetScript("OnClick", function() if CH.enchMenu:IsShown() then CH.enchMenu:Hide() else CH.drawEnch(); CH.enchMenu:Show() end end)
-CH.enchNone:SetScript("OnClick", function() NS.DB().ench[sel] = nil; NS.sim.touch(); CH.enchMenu:Hide(); NS.refreshAll() end)
+CH.enchNone:SetScript("OnClick", function() if NS.enchPick then NS.enchPick(sel, nil) else NS.DB().ench[sel] = nil end; NS.sim.touch(); CH.enchMenu:Hide(); NS.refreshAll() end)
 -- the best enchant for your goal on every planned item
 -- (2.9.39) items: the gear to fit the enchants to, by slot (what you wear, on Enchanting's Equipped view); your theory
 -- when left out. Only enchants change: never the gear.
@@ -2386,7 +2393,8 @@ function CH.planBestEnchants(items)
   end
   return n
 end
-CH.enchBest:SetScript("OnClick", function() local n = CH.planBestEnchants(); NS.sim.touch(); CH.enchMenu:Hide(); NS.say(string.format("planned the best enchant for your goal on %d slots.", n)); NS.refreshAll() end)
+-- (3.2.0) the plan follows the best by itself; Back to best clears the slots you set by hand
+CH.enchBest:SetScript("OnClick", function() if NS.enchBackToBest then NS.enchBackToBest() else CH.planBestEnchants() end; NS.sim.touch(); CH.enchMenu:Hide(); NS.say("back to the best enchant for your goal on every slot."); NS.refreshAll() end)
 right:HookScript("OnHide", function() CH.enchMenu:Hide() end)
 -- shown in place of Wearing and Plan when no slot is selected
 CH.hint = text(right, 11, C.mute); CH.hint:SetPoint("TOPLEFT", 14, -101 - CH.TY); CH.hint:SetPoint("RIGHT", right, "RIGHT", -14, 0)
@@ -2933,7 +2941,7 @@ end
 -- (2.9.88) the sidebar, top down: My Character, Simulate, Bulwark, Tools (Settings is the cog in the header)
 do
   local order = {
-    {"My Character", {"char", "talents", "talentsSub", "enchanting", "professions", "weights"}},
+    {"My Character", {"char", "talents", "talentsSub", "enchanting", "arcanums", "professions", "weights"}},
     {"Simulate", {"simclasses", "profiles"}},
     {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets"}},
     {"Tools", {"druns", "gold", "sims", "themeart"}},
@@ -3482,7 +3490,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "themeart", themes = "themeart", loadscreens = "themeart"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "themeart", themes = "themeart", loadscreens = "themeart"}
 -- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
 -- It opens Leon's Academy on Character, or closes it when Character is already showing. When Ctrl+C is bound to
 -- something else in your key bindings, it's left alone.

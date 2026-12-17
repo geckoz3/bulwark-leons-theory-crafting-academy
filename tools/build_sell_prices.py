@@ -3,7 +3,7 @@
     python tools/build_sell_prices.py <wow-classic-items>/data/json/data.json data/sellprices.json
 
 The gold tracker and the dungeon tracker value loot with no auction price at a vendor. The game gives that price
-when it has the item loaded; this table is the fallback for when it doesn't (3.1.2). Items that sell for nothing are
+when it has the item loaded; this table is the fallback for when it doesn't (3.2.1). Items that sell for nothing are
 left out. wow-classic-items is MIT-licensed (see THIRD_PARTY.md).
 """
 import json

@@ -236,14 +236,23 @@ lines.append("Bulwark_Data.classes = " + lua_val({k: {"armor": c["armor"], "rang
 EN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "enchants.json")))
 lines.append("local E = {}")
 lines.append("Bulwark_Data.enchants = E")
+# (3.2.0) the Librams and Arcanums page (tools/librams.json): its fixes give arcanums the stats WoWSims leaves out
+# (Protection's dodge, Rapidity's attack speed as "mhs") and the lesser arcanums their own names
+LIBRAMS = json.load(open(os.path.join(HERE, "librams.json"), encoding="utf-8"))
+FIX = LIBRAMS.get("enchantFixes", {})
 for e in EN:
     rec = {k: v for k, v in e.items() if k not in ("e", "c", "st", "src")}
     rec["st"] = {k: v for k, v in e["st"].items() if v}
+    fx = FIX.get(str(e["e"]))
+    if fx:
+        if fx.get("n"): rec["n"] = fx["n"]
+        rec["st"].update(fx.get("st", {}))
     if e.get("c"):
         rec["c"] = [CLASSNAME[c] for c in e["c"] if c in CLASSNAME]
     if e.get("src"):
         rec["src"] = ", ".join(e["src"])
     lines.append(f"E[{e['e']}]={lua_val(rec)}")
+lines.append("Bulwark_Data.librams = " + lua_val({k: v for k, v in LIBRAMS.items() if k not in ("_note", "enchantFixes")}))
 # What's new: the newest section of CHANGELOG.md (its heading and bullets, markdown taken out) for the popup that shows
 # once after an update (Extras.lua). An "Unreleased" heading takes the TOC's version.
 def news():
@@ -609,7 +618,7 @@ if FV:
     FV["recipes"] = recs
     FV["crates"] = [{"n": n, "t": t, "k": k, "o": o} for n, t, k, o in FV["crates"]]
 lines.append("Bulwark_Data.trainers = " + lua_val(TJ))
-# (3.1.2) what items sell to a vendor for (data/sellprices.json, tools/build_sell_prices.py): the trackers' fallback when
+# (3.2.1) what items sell to a vendor for (data/sellprices.json, tools/build_sell_prices.py): the trackers' fallback when
 # the game hasn't given an item's vendor price. Built inside a function so its numbers don't count toward the main
 # chunk's limit on constants.
 sell_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "sellprices.json")

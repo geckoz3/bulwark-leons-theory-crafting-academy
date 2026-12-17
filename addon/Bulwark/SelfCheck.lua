@@ -558,6 +558,25 @@ add("enchants", "Enchants: data, fit and planning", function()
   return fits > 0 and "pass" or "fail", n .. " enchants, " .. fits .. " fit your chest"
 end)
 
+-- (3.2.0) the plan's enchants follow the best for your goal; Librams and Arcanums has its data and builds
+add("arcanums", "Enchanting: best enchants by themselves, and Librams and Arcanums", function()
+  need(NS.autoEnchants and NS.librams and NS.arcanumsPage, "no auto enchants or Librams and Arcanums in this build")
+  local L = NS.librams()
+  if #(L.arcanums or {}) < 4 or #((L.lesser or {}).list or {}) < 5 then return "fail", "librams data missing" end
+  NS.autoEnchants()
+  local DB, eq, goal = NS.DB(), NS.equippedKeys(), NS.W.current()
+  local picks, off, slots = NS.enchPicks(), 0, 0
+  for _, s in ipairs(NS.SLOTS) do
+    local ik = DB.plan[s.k] or eq[s.k]
+    local b = ik and NS.enchBestId(s.k, ik, goal)
+    if b then slots = slots + 1; if not picks[s.k] and DB.ench[s.k] ~= b then off = off + 1 end end
+  end
+  local ok = pcall(NS.arcanumsPage.draw)
+  if not ok then return "fail", "the page didn't draw" end
+  if off > 0 then return "fail", off .. " slots aren't on the best enchant" end
+  return "pass", slots .. " slots on the best enchant, " .. NS.enchPickCount() .. " set by hand"
+end)
+
 add("professions", "Professions: recipe data, your skills and the game's profession API", function()
   local PD = Bulwark_Data and Bulwark_Data.professions
   local PROF = NS.prof
@@ -1339,7 +1358,7 @@ add("trackerprices", "Trackers: loot prices, Start and the Gold page's History",
     if f and f.IsEventRegistered then local ok, on = pcall(f.IsEventRegistered, f, e); if ok and on then table.insert(kills, e) end end
   end
   local coins = function(v) return (NS.extras.gold.coins(v):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-  -- (3.1.2) where item info comes from: the game's answer for Runecloth, and how many of this session's items have a
+  -- (3.2.1) where item info comes from: the game's answer for Runecloth, and how many of this session's items have a
   -- vendor price from the game, from the addon's table, or none
   local info = "item info: not in this build"
   if LG.info then

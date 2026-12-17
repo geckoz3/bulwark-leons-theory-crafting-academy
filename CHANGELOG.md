@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.2 (2026-12-17)
+## 3.2.1 (2026-12-17)
 - **Fixed:** loot in the gold tracker and the dungeon tracker counted 0 at a vendor and showed a question mark for
   its icon when the game didn't hand the addon the item's details. Items with no auction price then added nothing, so
   the loot total came out far lower than it should.
@@ -14,6 +14,29 @@
     (`R.lootValue` read the 11th value of `GetItemInfo`, the icon).
 - `/lab selftest`'s tracker line now says which game call gave item details, and how many of this session's items
   have a vendor price from the game, from the addon's table, or none.
+
+## 3.2.0 (2026-12-17)
+- **Librams and Arcanums** is a new page under **Enchanting** in the sidebar (`/lab arcanums`). It lists the four Dire
+  Maul arcanums Lorekeeper Lydros makes (Rapidity, Focus, Protection and the new Binding), what each gives on your head
+  or legs and what it's worth for your goal, with the best one for your goal marked.
+  - For each one: its libram and which Dire Maul wing drops it, the full turn-in, and where to farm the soulbound
+    reagent (Blood of Heroes, Skin of Shadow, Frayed Abomination Stitching). The Elven Legends quest that unlocks Lydros
+    is there too.
+  - Also: Mathredis Firestar's five lesser arcanums in the Burning Steppes, the two glove enchants that use the same
+    reagents, and why Zanza's Savage Guard can't be had yet.
+  - Materials show how many you have in your bags and bank, green once you have enough. Click an arcanum to open
+    Enchanting on your head slot.
+- **Enchanting** now plans the best enchant for your goal on every slot by itself. **Planned** always shows the best,
+  and it follows when you change your goal or your planned gear. The **Best for every slot** button is gone.
+  - Pick a different enchant for a slot (or **No enchant**) and it stays your pick. **Back to best** shows once you've
+    set a slot by hand and puts every slot back on the best. Character's enchant menu works the same way.
+- **Arcanum of Protection** now counts its 1% dodge and **Arcanum of Rapidity** its 1% attack speed (for melee and
+  hunter goals only, since it doesn't speed up spells), so they can be picked as the best. The lesser arcanums show
+  their own names (Lesser Arcanum of Voracity (Strength) and so on) instead of "Lesser Arcane Amalgamation", and
+  Tenacity counts its 125 armor and Constitution its 100 health.
+- **Fixed:** Enchanting's **On you** view showed a slot's planned enchant when nothing was on it (`Enchanting.lua`,
+  `slotState`). It now says "no enchant".
+- `/lab selftest` checks that every slot is on its best enchant and that the new page builds.
 
 ## 3.1.1 (2026-12-17)
 - **Fixed:** the gold tracker's **Start** button couldn't be clicked: the hover area over the session total sat on top

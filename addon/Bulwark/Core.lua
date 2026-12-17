@@ -458,6 +458,8 @@ local function refreshFarm() if NS.ui then NS.ui.refresh() end end
 -- sim mode's Best follows your goal: it fills your theory again first, so every page draws the new gear
 local function refreshAll()
   if NS.sim and NS.sim.tick then NS.sim.tick() end
+  -- (3.2.0) the plan's enchants follow the best for your goal (Enchanting.lua), before anything draws
+  if NS.autoEnchants then local ok, e = pcall(NS.autoEnchants); if not ok and NS.report then NS.report("auto enchants", e) end end
   refreshPanel()
   if NS.ui then NS.ui.refresh() end
   -- (2.9.62) the sidebar's spec list too, so a spec made on Character shows there at once
@@ -893,6 +895,9 @@ function W.score(it, g, b, off)
     if not W.CAPPED[k] then v = v + x * (s[k] or 0) * (M[k] or 1) end
   end
   if s.dps then v = v + ((off or it.s == "oh") and (w.odps or 0) or (w.dps or 0)) * s.dps end
+  -- (3.2.0) "mhs": attack speed that doesn't speed up spells (Arcanum of Rapidity): haste for melee and ranged goals
+  -- (healers' and casters' haste weight is spell haste, so it doesn't count for them)
+  if s.mhs and hitKind(g) ~= "spell" and not (D.goals and D.goals[g] and D.goals[g].role == "heal") then v = v + (w.hs or 0) * s.mhs end
   local hi, ex, df = s.hi or 0, s.ex or 0, s.df or 0
   if not b then
     return v + (w.hi or 0) * hi + (w.ex or 0) * ex + (w.df or 0) * df
@@ -1194,7 +1199,7 @@ NS.DB = function() return DB end
 NS.W = W
 NS.f1, NS.now, NS.say = f1, now, say
 -- short stat names for lists ("+9 Stamina"), from the weights list; "wd" is flat weapon damage from an enchant
-NS.STATNAME = {wd = "weapon damage"}
+NS.STATNAME = {wd = "weapon damage", mhs = "Attack speed %"}
 for _, st in ipairs(W.STATS or {}) do NS.STATNAME[st[1]] = NS.STATNAME[st[1]] or st[2] end
 NS.keyFromLink, NS.equippedKeys, NS.itemTotals, NS.liveStats = keyFromLink, equippedKeys, itemTotals, liveStats
 -- the enchants that fit slot k (a slot key: head, finger1, mh...) for your class, on item key ik (the planned one):
