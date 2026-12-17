@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.23.0 (2026-12-17)
+- **Skill-Up Helper** plans the tools recipes need: enchanting rods, the Blacksmith Hammer, the Arclight Spanner, the
+  Gyromatic Micro-Adjustor and the Philosopher's Stone. Before, a route could send you to a step you couldn't craft.
+  - Each step says which tool it needs and how you get it: you have it, it's made in the step before, buy one, or
+    craft one in another profession.
+  - A tool you don't have that your profession makes and you can't buy (the soulbound enchanting rods) gets a
+    one-craft step of its own just before the first step that needs it, with its materials in the list and the
+    costs. If the rod's recipe is new to you, it's counted with the recipes to learn.
+  - A tool you can buy (the Blacksmith Hammer, or a spanner when buying it is cheaper) goes into **Materials** and the
+    costs once, not once per step.
+  - Tools in your bags or bank count as yours, and a rod a later recipe uses up is planned again if a step after
+    that still needs it.
+  - Hover **Crafts** for how many tools the route needs, how many it crafts as a step and how many it buys.
+- **Skill-Up guide** has the tool steps too: a rod step ticks off once the rod is in your bags or bank, the step you're
+  on shows the tools it needs, and **Craft** says so when a tool is missing. A tool to buy is on the **Buy** list.
+- The tool list comes from the game's own table of recipe tools. When a profession window is open, the tools the game
+  lists for a recipe are read and used instead (an anvil or a forge isn't an item, so it's left out).
+- `/lab selftest` has a tools line: how many recipes need a tool, which tool list your client's window gives and the
+  tools each of your routes needs.
+- **Fixed:** the Skill-Up guide's **Buy** list built its counts from each step's own reagents, so it listed bolts or
+  bars to buy that the Skill-Up Helper planned to craft. `G.state()` in `Enchanting.lua` now follows the Helper's buy-or-craft
+  choice (`SU.unit`): an in-between material it crafts shows on **Materials** with "craft N" and its own reagents are
+  added to what you need, and what the steps left make themselves (a bolt step's bolts) counts as yours.
+
 ## 2.22.0 (2026-12-17)
 - **Shopping list** on the Skill-Up Helper, just above **Materials**: what the route still needs from the auction
   house, with its total. Open the auction house and press **Search** (or click the row) to search for all of it at once.

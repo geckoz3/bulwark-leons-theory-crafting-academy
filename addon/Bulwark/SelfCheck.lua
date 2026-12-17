@@ -792,6 +792,40 @@ add("buycraft", "Professions: Skill-Up routes use your materials, buy or craft",
   return "pass", #routes > 0 and table.concat(routes, "; ") or "no crafting skill read (open a profession window)"
 end)
 
+-- (2.20.0) the tools recipes need (rods, Blacksmith Hammer, Arclight Spanner): the data, and what each route plans for them
+add("tools", "Professions: tools in the Skill-Up route", function()
+  local PROF = NS.prof
+  local SU = need(PROF and PROF.skillup, "not in this build")
+  need(PROF.tools and SU.toolSummary, "not in this build")
+  local PD = Bulwark_Data and Bulwark_Data.professions
+  local tools, recipes = 0, 0
+  for _ in pairs(PD.tools or {}) do tools = tools + 1 end
+  for _, list in pairs(PD.recipes or {}) do for _, r in ipairs(list) do if r.tl then recipes = recipes + 1 end end end
+  if tools < 5 or recipes < 100 then return "fail", tools .. " tools, " .. recipes .. " recipes need a tool" end
+  -- a known case: the Runed Copper Rod is soulbound, so it has no price to buy at
+  if not PROF.bound(6218) or SU.unit(SU.ctx("Enchanting"), 6218).how ~= "none" then return "fail", "the Runed Copper Rod reads as one you could buy" end
+  -- which tool list this client's profession window gives (the game's list wins over the data's)
+  local api = (type(GetTradeSkillTools) == "function" and "trade skill window")
+    or (type(GetCraftSpellFocus) == "function" and "craft window")
+    or ((C_TradeSkillUI and C_TradeSkillUI.GetRecipeRequirements) and "C_TradeSkillUI") or "none (the data's list is used)"
+  local routes = {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local plan = SU.plan(name, from, to)
+        local list = {}
+        for _, t in ipairs(plan.tools or {}) do table.insert(list, PROF.matName(t.id) .. " " .. t.how) end
+        if #list > 0 then table.insert(routes, name .. ": " .. table.concat(list, ", ")) end
+      end
+    end
+  end
+  table.sort(routes)
+  return "pass", string.format("%d tools, %d recipes need a tool; window tool list: %s; routes: %s", tools, recipes, api,
+    #routes > 0 and table.concat(routes, "; ") or "no step needs a tool")
+end)
+
 add("trainers", "Professions: Trainers and Merchant's Favor", function()
   local PROF = NS.prof
   local TR, MF = need(PROF and PROF.trainers, "not in this build"), need(PROF and PROF.favor, "not in this build")

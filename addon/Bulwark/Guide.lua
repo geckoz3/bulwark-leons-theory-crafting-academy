@@ -63,6 +63,7 @@ NS.GUIDE = {
     {"Skill-Up leave out", "x or right-click on a route step leaves its recipe out; + in the Left out list brings it back. The route stays until you press Recalculate."},
     {"Skill-Up shopping list", "One click with the auction house open searches for every material the route still needs, after your bags, bank, vendor items and buy or craft choices."},
     {"Skill-Up guide", "Open guide walks the route: what to buy, materials left and steps that tick off. Craft all stops at the step's end. /lab skillup"},
+    {"Skill-Up tools", "Steps show the rod, hammer or spanner they need. A missing rod gets a one-craft step first; a tool you can buy is in Materials."},
     {"Profit", "Every craft's cost, sale price and profit, best first. Sort by profit or margin."},
     {"Merchant's Favor", "Your Favor, camp standing and crates, with Overview, Recipes and Calculator buttons beside the search."},
     {"Favor Overview", "Recipe counts by profession, how to earn Favor, what each crate rank pays and your camp. Click a name to mark it on the map."},

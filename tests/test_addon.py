@@ -6891,6 +6891,215 @@ check("2.22.0 Shopping list: with everything in your bags and bank it says nothi
 check("2.22.0 Shopping list: the self-check line", str(r["sc"]).startswith("true|pass|") and "to search" in str(r["sc"]), r["sc"])
 check("2.22.0 Shopping list: the feature guide has an entry", r["gd"] == "true", r["gd"])
 
+# 2.23.0: tools in the Skill-Up route (rods, Blacksmith Hammer, Arclight Spanner): a one-craft step for a tool this
+# profession makes and you can't buy, a tool to buy in the materials, the tool shown on each step; and the guide's buy
+# list follows the Skill-Up Helper's buy-or-craft choices
+_rt = json.load(open(os.path.join(ROOT, "tools", "recipe_tools.json")))
+check("2.23.0 Tools: the data lists the tools recipes need (rods, hammer, spanner, micro-adjustor, Philosopher's Stone)",
+      {"5956", "6218", "6219", "6339", "9149", "10498", "11130", "11145", "16207"} <= set(_rt["tools"])
+      and _rt["recipes"]["Enchanting"].get("Enchant Cloak - Minor Agility") == [6339]
+      and _rt["recipes"]["Blacksmithing"].get("Copper Bracers") == [5956], str(sorted(_rt["tools"])))
+check("2.23.0 Tools: no Mining or First Aid recipe needs a tool (picks and knives are for gathering)",
+      not _rt["recipes"].get("Mining") and not _rt["recipes"].get("First Aid"), str(_rt["recipes"].get("Mining")))
+r = L.execute("""local NS = ...
+local PROF, PD = NS.prof, Bulwark_Data.professions
+local SU = PROF.skillup
+local G = SU.guide
+local out = {}
+local scan = {}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) return scan[id] end}}}
+local cf = SU.cfg()
+local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, skills = PROF.store().skills, kept = cf.kept, skip = cf.skip, trainer = cf.trainer, vendor = cf.vendor}
+cf.buffer, cf.known, cf.make, cf.own, cf.kept, cf.skip = false, false, {}, false, {}, {}
+PROF.store().skills = {Testcraft = {r = 1, m = 75}}
+-- the data: tools for each recipe, the tool items in the materials list, rods soulbound
+local bs
+for _, r in ipairs(PD.recipes.Blacksmithing) do if r.n == "Copper Bracers" then bs = r end end
+out.data = tostring(bs and bs.tl and bs.tl[1]) .. "," .. tostring(PD.mats[5956] and PD.mats[5956].n) .. "," .. tostring(PROF.bound(6218)) .. "," .. tostring(PROF.bound(5956))
+  .. "," .. tostring(PROF.toolId("runed copper rod"))
+-- a soulbound rod can't be bought: it's crafted
+out.rodUnit = SU.unit(SU.ctx("Enchanting"), 6218).how
+-- a test profession: two recipes that need the copper rod, and the rod's own recipe
+table.insert(PD.list, {n = "Testcraft", kind = "craft", icon = "INV_Misc_QuestionMark"})
+PD.recipes.Testcraft = {
+  {n = "Test A", sk = 1, su = {5, 6, 7}, r = {2589, 1}, l = {"trainer"}, tl = {6218}},
+  {n = "Test B", sk = 5, su = {30, 35, 40}, r = {2589, 1}, l = {"trainer"}, tl = {6218}},
+  {n = "Test Rod", i = 6218, sk = 1, su = {1, 1, 1}, r = {2592, 2}, l = {"trainer"}}, -- grey: never a step of its own
+}
+scan[2589], scan[2592] = 100, 30
+local function names(pl) local t = {} for _, st in ipairs(pl.steps) do table.insert(t, (st.tool and "tool:" or "") .. st.row.n) end return table.concat(t, "+") end
+local p1 = SU.plan("Testcraft", 1, 10)
+local toolSteps = 0
+for _, st in ipairs(p1.steps) do if st.tool then toolSteps = toolSteps + 1 end end
+out.route = names(p1) .. "|" .. toolSteps .. "|" .. tostring(p1.steps[2] and p1.steps[2].tools[1] and p1.steps[2].tools[1].how) .. "|" .. tostring(p1.tools[1] and p1.tools[1].how)
+-- the tool step's cloth is in the materials and the cost
+local wool
+for _, m in ipairs(p1.mats) do if m.id == 2592 then wool = m end end
+out.rodMats = tostring(wool and wool.need) .. "," .. tostring(p1.cost >= 60)
+-- you have the rod: no tool step, the steps say you have it
+__bank[6218] = 1
+local p2 = SU.plan("Testcraft", 1, 10)
+out.have = names(p2) .. "|" .. tostring(p2.steps[1].tools[1].how)
+__bank[6218] = nil
+-- a tool you can buy (the Blacksmith Hammer): bought once, in the materials and the cost
+PD.recipes.Testcraft[1].tl, PD.recipes.Testcraft[2].tl = {5956}, {5956}
+scan[5956] = 500
+local p3 = SU.plan("Testcraft", 1, 10)
+local ham
+for _, m in ipairs(p3.mats) do if m.id == 5956 then ham = m end end
+out.buy = names(p3) .. "|" .. tostring(ham and ham.buy) .. "|" .. tostring(p3.steps[1].tools[1].how) .. "," .. tostring(p3.steps[2] and p3.steps[2].tools[1].how) .. "|" .. tostring(p3.by.ah >= 500)
+out.summary = SU.toolSummary(p3)
+-- the Skill-Up Helper's step rows show the tool
+PD.recipes.Testcraft[1].tl, PD.recipes.Testcraft[2].tl = {6218}, {6218}
+cf.targets.Testcraft = 10
+local pg = NS.profPage
+pg.select("Testcraft"); pg.tab = "skillup"; pg.draw()
+local toolRow, needRow
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local nm, l3 = tostring(rawget(rr.name, "text")), tostring(rawget(rr.l3, "text"))
+    if nm:find("tool for the next step", 1, true) then toolRow = nm end
+    if l3:find("Needs Runed Copper Rod", 1, true) then needRow = l3 end
+  end
+end
+out.rows = tostring(toolRow ~= nil) .. "|" .. tostring(needRow)
+-- the guide: the tool step first, done once you have the rod; a step without its tool can't be crafted
+G.start("Testcraft")
+local g = G.store()
+out.gstart = tostring(g.steps[1].tool) .. "," .. tostring(g.steps[2].tl and g.steps[2].tl[1])
+local st = G.state()
+out.gcur = tostring(st.cur.tool) .. "," .. st.cur.left
+__bank[6218] = 1
+local st2 = G.state()
+out.gdone = tostring(st2.steps[1].done) .. "," .. tostring(st2.cur.i) .. "," .. tostring(st2.cur.tools[1].ok)
+__bank[6218] = nil
+-- a step that needs a tool you don't have: Craft says so (the rod's step marked done by skill past it)
+PROF.store().known.Testcraft = {}
+for _, rw in ipairs(PROF.recipes("Testcraft")) do PROF.store().known.Testcraft[rw.key] = {n = rw.n, i = rw.i} end
+PROF.forget()
+g.steps = {{k = g.steps[2].k, a = 1, b = 5, tl = {6218}}}
+local rd, why = G.ready()
+out.gready = tostring(rd) .. "|" .. tostring(why)
+-- the guide's buy list: an in-between material the route crafts isn't on it; its reagents are, at the crafted count
+PD.recipes.Testcraft = {
+  {n = "Test C", sk = 1, su = {30, 35, 40}, r = {990001, 1}, l = {"trainer"}},
+  {n = "Test Bolt", i = 990001, sk = 300, su = {300, 300, 300}, r = {2589, 2}, l = {"trainer"}},
+}
+PROF.store().known.Testcraft = nil
+PROF.forget()
+SU.cfg().targets.Testcraft = 6
+local u = SU.unit(SU.ctx("Testcraft"), 990001)
+G.start("Testcraft")
+local st3 = G.state()
+local inBuy, bolt, cloth = false, nil, nil
+for _, w in pairs(st3.buy) do for _, m in ipairs(w) do if m.id == 990001 then inBuy = true end end end
+for _, m in ipairs(st3.mats) do if m.id == 990001 then bolt = m elseif m.id == 2589 then cloth = m end end
+out.gbuy = u.mode .. "," .. tostring(inBuy) .. "," .. tostring(bolt and bolt.craft) .. "," .. tostring(bolt and bolt.need) .. "," .. tostring(cloth and cloth.need)
+local inAh = false
+for _, m in ipairs(st3.buy.ah) do if m.id == 2589 then inAh = true end end
+out.gbuy2 = tostring(inAh)
+-- the game's own tool list for a recipe wins: the classic window names a hammer and an anvil
+local kp = {GTL = GetTradeSkillLine, GNTS = GetNumTradeSkills, GTSI = GetTradeSkillInfo, GTSIL = GetTradeSkillItemLink,
+  GTST = GetTradeSkillTools, GNR = GetTradeSkillNumReagents, GCD = GetCraftDisplaySkillLine, T = C_TradeSkillUI}
+_G.GetCraftDisplaySkillLine, C_TradeSkillUI = nil, nil
+_G.GetTradeSkillLine = function() return "Blacksmithing", 10, 75 end
+_G.GetNumTradeSkills = function() return 1 end
+_G.GetTradeSkillInfo = function(i) return "Copper Bracers", "optimal" end
+_G.GetTradeSkillItemLink = function(i) return "|Hitem:2853|h" end
+_G.GetTradeSkillNumReagents = function() return 0 end
+_G.GetTradeSkillTools = function(i) return "Blacksmith Hammer", true, "Anvil", false end
+PROF.store().known.Blacksmithing = nil
+PROF.scan()
+local kr = PROF.store().known.Blacksmithing and PROF.store().known.Blacksmithing.i2853
+out.scan = tostring(kr and kr.tl and #kr.tl) .. "," .. tostring(kr and kr.tl and kr.tl[1])
+GetTradeSkillLine, GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillItemLink = kp.GTL, kp.GNTS, kp.GTSI, kp.GTSIL
+GetTradeSkillTools, GetTradeSkillNumReagents, GetCraftDisplaySkillLine, C_TradeSkillUI = kp.GTST, kp.GNR, kp.GCD, kp.T
+PROF.store().known.Blacksmithing = nil
+PROF.store().known.Testcraft = nil
+-- the real data: Enchanting from 1 to 300 makes each rod as a step before the first step that needs it, and
+-- Blacksmithing buys one hammer; no step is left with a tool it can't get
+PROF.store().skills = {Enchanting = {r = 1, m = 300}, Blacksmithing = {r = 1, m = 300}}
+cf.trainer, cf.vendor = true, true
+local function toolPlan(prof)
+  local pl = SU.plan(prof, 1, 300)
+  local missing, late, first = 0, 0, nil
+  local have = {}
+  for _, st in ipairs(pl.steps) do
+    -- every tool a step needs is made earlier (a tool step, or a skill-up step that makes it), or bought
+    for _, t in ipairs(st.tools or {}) do
+      if t.how == "none" then missing = missing + 1 end
+      if t.id == 6218 and first == nil then first = have[6218] and true or false end
+      if (t.how == "craft" or (t.how == "have" and prof == "Testench")) and not have[t.id] then late = late + 1 end
+    end
+    if st.tool then have[st.tool] = true end
+    if st.row.i then have[st.row.i] = true end
+  end
+  return pl, tostring(first), missing, late
+end
+-- the real Enchanting trainer recipes, under a name of their own so nothing other tests left in the store is used
+table.insert(PD.list, {n = "Testench", kind = "craft", icon = "INV_Misc_QuestionMark"})
+PD.recipes.Testench = {}
+for _, rc in ipairs(PD.recipes.Enchanting) do
+  if rc.sk and rc.su and rc.l and rc.l[1] == "trainer" then table.insert(PD.recipes.Testench, rc) end
+end
+PROF.store().skills.Testench = {r = 1, m = 300}
+PROF.forget()
+local ep, rods, em, el = toolPlan("Testench")
+PD.recipes.Testench = nil
+table.remove(PD.list)
+PROF.store().skills.Testench = nil
+PROF.forget()
+local dbg = {}
+for _, st in ipairs(ep.steps) do
+  local tt = {}
+  for _, t in ipairs(st.tools or {}) do table.insert(tt, t.id .. ":" .. t.how) end
+  table.insert(dbg, st.a .. "-" .. st.b .. " " .. tostring(st.row.n) .. (st.tool and "*" or "") .. "[" .. table.concat(tt, ",") .. "]{" .. table.concat(PROF.tools(st.row), ",") .. "}")
+end
+out.enchDbg = table.concat(dbg, "; ")
+out.ench = rods .. "|" .. em .. "|" .. el
+local bp, _, bm = toolPlan("Blacksmithing")
+local hammers = 0
+for _, m in ipairs(bp.mats) do if m.id == 5956 then hammers = m.need end end
+out.bs = hammers .. "|" .. bm .. "|" .. tostring(bp.tools[1] and bp.tools[1].id)
+-- the self-check
+for _, c in ipairs(NS.selfCheck.checks) do
+  if c.id == "tools" then local okc, a, b = pcall(c.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+PD.recipes.Testcraft = nil
+table.remove(PD.list)
+cf.targets.Testcraft = nil
+G.store().prof, G.store().steps = nil, nil
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = keep.own, keep.known, keep.make, keep.buffer, keep.kept, keep.skip
+cf.trainer, cf.vendor = keep.trainer, keep.vendor
+PROF.store().skills = keep.skills
+PROF.forget()
+pg.tab = "all"; pg.select("overview")
+Auctionator = nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.23.0 Tools: each recipe carries its tools, tool items have names, rods are soulbound", r["data"] == "5956,Blacksmith Hammer,true,false,6218", r["data"])
+check("2.23.0 Tools: a soulbound rod has no price to buy at", r["rodUnit"] == "none", r["rodUnit"])
+check("2.23.0 Tools: a missing rod gets one craft step before the first step that needs it, and only once",
+      r["route"].startswith("tool:Test Rod+Test A") and r["route"].endswith("|1|craft|craft"), r["route"])
+check("2.23.0 Tools: the rod's own materials are in the materials and the cost", r["rodMats"] == "2,true", r["rodMats"])
+check("2.23.0 Tools: with the rod in your bags or bank there's no rod step", r["have"].startswith("Test A") and "tool:" not in r["have"] and r["have"].endswith("|have"), r["have"])
+check("2.23.0 Tools: a tool you can buy is bought once, in the materials and the cost", r["buy"].endswith("|1|buy,have|true") and "tool:" not in r["buy"], r["buy"])
+check("2.23.0 Tools: the Crafts tile counts the tools", "1 tool on the way" in r["summary"] and "0 to craft" in r["summary"] and "1 to buy" in r["summary"], r["summary"])
+check("2.23.0 Tools: the route shows the tool step and the tool each step needs", r["rows"].startswith("true|Needs Runed Copper Rod"), r["rows"])
+check("2.23.0 Tools: the guide keeps the tool step and each step's tools", r["gstart"] == "6218,6218", r["gstart"])
+check("2.23.0 Tools: the guide's first step is the rod, one craft left", r["gcur"] == "6218,1", r["gcur"])
+check("2.23.0 Tools: the rod step ticks once you have the rod; the next step shows it", r["gdone"] == "true,2,true", r["gdone"])
+check("2.23.0 Tools: Craft says a step needs its tool in your bags", r["gready"].startswith("false|") and "needs Runed Copper Rod in your bags" in r["gready"], r["gready"])
+check("2.23.0 Fix: the guide crafts an in-between material the Helper crafts, not buys it, and lists its reagents",
+      r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
+check("2.23.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
+check("2.23.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
+check("2.23.0 Tools: Enchanting's trainer recipes 1 to 300 make each rod before the first step that needs it, none missing", r["ench"] == "true|0|0", r["ench"] + " " + str(r["enchDbg"]))
+check("2.23.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
+check("2.23.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -537,8 +537,21 @@ if os.path.exists(prof_p):
                     r["so"] = lv[0]
                 if "cooldown" in lv[5:]:
                     r["cd"] = 1
+    # (2.20.0) the tools a recipe needs (rods, hammer, spanner, ...): tools/build_recipe_tools.py, from the game's
+    # SpellTotems table. tl = the tool item ids; the tool items join the materials list so names and prices work
+    rt_p = os.path.join(HERE, "recipe_tools.json")
+    RT = json.load(open(rt_p)) if os.path.exists(rt_p) else {"tools": {}, "recipes": {}}
+    for pname, lst in PJ["recipes"].items():
+        for r in lst:
+            tl = RT["recipes"].get(pname, {}).get(r["n"])
+            if tl:
+                r["tl"] = tl
+    for tid, t in RT["tools"].items():
+        if tid not in PJ["mats"]:
+            PJ["mats"][tid] = {k: v for k, v in t.items() if k in ("n", "q", "sv")}
     lines.append("Bulwark_Data.professions = {list = " + lua_val(PJ["professions"]) + ", recipes = {}, mats = {}, gather = "
-                 + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"]) + "}")
+                 + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"])
+                 + ", tools = {" + ",".join(f"[{int(k)}]=" + lua_val(v) for k, v in RT["tools"].items()) + "}}")
     lines.append("local PR = Bulwark_Data.professions.recipes")
     for pname, lst in PJ["recipes"].items():
         lines.append(f"PR[{lua_str(pname)}] = {{")
