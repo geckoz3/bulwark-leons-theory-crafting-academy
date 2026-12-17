@@ -3120,15 +3120,20 @@ mn:SetText("A star on items in your plan, an arrow on upgrades: in bags, loot ro
 table.insert(tg, toggle(c4, -290, "Upgrade % in tooltips", function() return cfg().tipVerdict ~= false end, function(v) cfg().tipVerdict = v end))
 -- (2.9.84) items learned from the game (Live.lua): hotfixed numbers and items the item data doesn't have yet
 table.insert(tg, toggle(c4, -312, "Learn items from the game", function() return cfg().learn ~= false end, function(v) cfg().learn = v end))
--- the feature guide (Guide.lua): open it, and whether it shows after updates (account-wide, like its own checkbox)
-local gdL = text(c4, 12, C.text); gdL:SetPoint("TOPLEFT", 16, -336); gdL:SetText("Feature guide")
+-- the feature guide (Guide.lua): open it, and whether it and What's new show after updates (account-wide, like each
+-- window's own Don't show again box; 3.6.0 adds What's new's)
+local gdL = text(c4, 12, C.text); gdL:SetPoint("TOPLEFT", 16, -336); gdL:SetText("Feature guide and What's new")
 local gdN = text(c4, 10, C.mute); gdN:SetPoint("TOPLEFT", 16, -354); gdN:SetWidth(CW - 32); gdN:SetWordWrap(true)
-gdN:SetText("Every feature, page by page. It shows after an update, after What's new. /lab guide opens it too.")
+gdN:SetText("After an update the guide opens first, then What's new. /lab guide and /lab news open them too.")
 local bGuide = button(c4, "Open the feature guide", CW - 32, 26, true); bGuide:SetPoint("TOPLEFT", 16, -388)
 bGuide:SetScript("OnClick", function() if NS.guide then NS.guide.show(true) end end)
 local tGuide = toggle(c4, -424, "Show the guide after updates",
   function() return not (NS.guide and NS.guide.never()) end, function(v) if NS.guide then NS.guide.setNever(not v) end end)
 table.insert(tg, tGuide)
+local tNews = toggle(c4, -448, "Show What's new after updates",
+  function() return not (NS.extras and NS.extras.newsNever and NS.extras.newsNever()) end,
+  function(v) if NS.extras and NS.extras.setNewsNever then NS.extras.setNewsNever(not v) end end)
+table.insert(tg, tNews)
 -- (3.3.0) the look: your theme, its picture and how strongly the art shows, in a card of their own (Themes.lua)
 SK.lookCard(section(2 * (CW + 14), "Look", "Your theme, its game art behind the window, and how strongly it shows.", P5), CW)
 local help = text(c3, 10, C.mute)
@@ -3605,6 +3610,7 @@ NS.ui = {
   wearLabel = function() return rawget(bWear.t, "text") or (bWear.t.GetText and bWear.t:GetText()) end,
   modeButtons = function() return bWear, bPlan end,
   guideSetting = function() tGuide.Update() end,
+  newsSetting = function() tNews.Update() end,
   guideButton = function() return bGuide end,
   -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only
   sheetSpec = function() return flyout.frame and flyout.frame.spec or {} end,
