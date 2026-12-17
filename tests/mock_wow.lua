@@ -35,6 +35,9 @@ function Obj:SetVerticalScroll(v) rawset(self, "_vs", v) end
 function Obj:GetVerticalScroll() return rawget(self, "_vs") or 0 end
 function Obj:SetAlpha(v) rawset(self, "_a", v) end
 function Obj:GetAlpha() return rawget(self, "_a") or 1 end
+-- frame levels: unset is 1, so a frame that must sit above another has to say so (a later frame wins a tie in game)
+function Obj:SetFrameLevel(v) rawset(self, "_lvl", v) end
+function Obj:GetFrameLevel() return rawget(self, "_lvl") or 1 end
 function Obj:SetScale(v) self.scale = v end
 function Obj:GetScale() return self.scale or 1 end
 function Obj:GetPoint(i)

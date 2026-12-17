@@ -7553,6 +7553,7 @@ T = T + 30
 GK.reset()
 GK.pause()
 w.start.scripts.OnClick(w.start)
+o.startOnTop = tostring((w.start:GetFrameLevel() or 0) > (w.bigB:GetFrameLevel() or 0))
 o.start = tostring(GK.cur().started == T) .. "," .. tostring(GK.cur().paused) .. "," .. tostring(w.start:IsShown())
 GK.reset()
 SlashCmdList.BULWARK("gt start")
@@ -7610,6 +7611,7 @@ check("3.1.0 gold tracker: a player dying doesn't start the clock; a mob your gr
 check("3.1.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] == "true", r["xpKill"])
 check("3.1.0 gold tracker: Start runs the clock from the press and resumes a paused session; /lab gt start does the same",
       r["start"] == "true,nil,false" and r["slash"] == "true", str((r["start"], r["slash"])))
+check("3.1.1 gold tracker: Start sits above the total's hover area, so a click reaches it", r.get("startOnTop") == "true", str(r.get("startOnTop")))
 check("3.1.0 gold tracker: the history keeps sessions that counted something, with the party loot count, up to 50", r["histN"] == "1,0,50", r["histN"])
 check("3.1.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])
 _h = r["hist"].split("|")

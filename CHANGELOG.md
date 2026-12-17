@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 (2026-12-17)
+- **Fixed:** the gold tracker's **Start** button couldn't be clicked: the hover area over the session total sat on top
+  of it and took the click. Start now sits above it (`f.start` gets a frame level above `f.bigB` in `Extras.lua`).
+
 ## 3.1.0 (2026-12-17)
 - **Loot prices** in the gold tracker and the dungeon tracker now use your last auction scan where it has a price for
   the item, and the vendor price for soulbound items, Poor items and items with no scan. Before, each item counted at
