@@ -965,7 +965,7 @@ local function projected(live, m)
   t.mana = (L.mana or 0) * ratio("mana") + d("in") * 15 * (M.mana or 1)
   t.mcrit = (L.mcrit or 0) + d("cr") + d("ag") / 19.8
   t.scrit = (L.scrit or 0) + d("cr") + d("in") / 59.9
-  -- (3.7.2) ranged attack power and ranged haste, so the sheet's ranged tiles show the sim's change: Agility gives
+  -- (3.8.1) ranged attack power and ranged haste, so the sheet's ranged tiles show the sim's change: Agility gives
   -- hunters, rogues and warriors 1 ranged attack power; haste rating and attack speed (Arcanum of Rapidity) speed up shots
   local RAGI = {HUNTER = 1, ROGUE = 1, WARRIOR = 1}
   t.rap = (L.rap or 0) + d("rap") + d("ap") + d("ag") * (RAGI[select(2, UnitClass("player")) or ""] or 0)
@@ -1048,6 +1048,71 @@ do
   tip(HB.cog, "Settings", function() return "What Leon's Academy shows, ranks and counts. /lab settings opens it too." end)
   tip(HB.name, "Theme", function() return "Click to pick a theme: a class colour, or a place from Forever's world, each with its game art. The mouse wheel steps through them. It applies after a reload." end)
   tip(HB.reload, "Reload UI", function() return HB.changed and "Reloads the interface so the window is built in your new theme." or "Reloads the interface, the same as /reload." end)
+  -- (3.8.0) Comment and Report issue: two small buttons under the close button, at the header's right. The game can't
+  -- open a web browser, so each opens a small box with the address picked out, ready for Ctrl+C
+  NS.LINKS = NS.LINKS or {
+    -- the CurseForge project's own address by its id (the TOC's X-Curse-Project-ID); it opens the project page
+    comment = "https://www.curseforge.com/projects/1866211",
+    issues = "https://github.com/geckoz3/bulwark-leons-theory-crafting-academy/issues",
+  }
+  HB.LINK = {
+    comment = {"Comment on CurseForge", "Leave a comment, a rating or an idea on Leon's Academy's CurseForge page. Its Comments tab is at the top of the page.", "comment"},
+    issue = {"Report an issue on GitHub", "Found a bug, or want something added? Open a new issue on Leon's Academy's GitHub page. A screenshot helps.", "issues"},
+  }
+  function HB.linkBox(kind)
+    local L = HB.LINK[kind]
+    if not L then return end
+    local f = HB.box
+    if not f then
+      f = CreateFrame("Frame", "LeonsAcademyLink", UIParent)
+      f:SetSize(440, 176); f:SetPoint("CENTER", 0, 120); f:SetFrameStrata("FULLSCREEN_DIALOG"); f:EnableMouse(true)
+      f:SetClampedToScreen(true); f:Hide()
+      dress(f, C.card, 1, C.edge, 1, SK.radius(12, 176))
+      if UISpecialFrames then table.insert(UISpecialFrames, "LeonsAcademyLink") end
+      f.title = text(f, 15, C.line, "")
+      f.title:SetPoint("TOPLEFT", 18, -16)
+      f.help = text(f, 11, C.mute)
+      f.help:SetPoint("TOPLEFT", 18, -42); f.help:SetWidth(404); f.help:SetWordWrap(true)
+      f.edit = CreateFrame("EditBox", nil, f)
+      f.edit:SetSize(404, 26); f.edit:SetPoint("TOPLEFT", 18, -84)
+      f.edit:SetFont(FONT, 12, ""); f.edit:SetAutoFocus(false); f.edit:SetTextInsets(8, 8, 0, 0)
+      f.edit:SetTextColor(C.text[1], C.text[2], C.text[3])
+      dress(f.edit, C.card2, 1, C.line, 0.5, 6)
+      -- the address can't be typed over: any change puts it back, picked out again
+      f.edit:SetScript("OnTextChanged", function(self)
+        if f.url and self:GetText() ~= f.url then self:SetText(f.url); self:HighlightText() end
+      end)
+      f.edit:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+      f.edit:SetScript("OnMouseUp", function(self) self:HighlightText() end)
+      f.edit:SetScript("OnEscapePressed", function() f:Hide() end)
+      f.edit:SetScript("OnEnterPressed", function() f:Hide() end)
+      f.hint = text(f, 10, C.mute)
+      f.hint:SetPoint("TOPLEFT", f.edit, "BOTTOMLEFT", 2, -8)
+      f.hint:SetText("Press Ctrl+C to copy it, then paste it into your web browser.")
+      f.done = button(f, "Done", 72, 22)
+      f.done.t:SetFont(FONT, 11, "")
+      f.done:SetPoint("BOTTOMRIGHT", -14, 12)
+      f.done:SetScript("OnClick", function() f:Hide() end)
+      f:SetScript("OnHide", function() f.edit:ClearFocus() end)
+      HB.box = f
+    end
+    f.kind, f.url = kind, NS.LINKS[L[3]]
+    f.title:SetText(L[1]); f.help:SetText(L[2])
+    f:Show()
+    f.edit:SetText(f.url); f.edit:SetFocus(); f.edit:HighlightText()
+    return f
+  end
+  HB.issue = button(head, "Report issue", 84, 20)
+  HB.issue:SetPoint("TOPRIGHT", close, "BOTTOMRIGHT", 0, -6)
+  HB.comment = button(head, "Comment", 66, 20)
+  HB.comment:SetPoint("RIGHT", HB.issue, "LEFT", -6, 0)
+  for _, b in ipairs({HB.comment, HB.issue}) do
+    b.t:SetFont(FONT, 10, ""); b:SetFrameLevel((head:GetFrameLevel() or 1) + 5)
+  end
+  HB.comment:SetScript("OnClick", function() HB.linkBox("comment") end)
+  HB.issue:SetScript("OnClick", function() HB.linkBox("issue") end)
+  tip(HB.comment, "Comment on CurseForge", function() return "Shows the address of Leon's Academy's CurseForge page, ready to copy. Comments, ratings and ideas go there." end)
+  tip(HB.issue, "Report an issue on GitHub", function() return "Shows the address of Leon's Academy's GitHub issues page, ready to copy. Report a bug or ask for a feature there." end)
   HB.show()
 end
 
@@ -3622,7 +3687,7 @@ NS.ui = {
   guideButton = function() return bGuide end,
   -- the stat sheet's headline tiles (label value) and its subtitle: live numbers only
   sheetSpec = function() return flyout.frame and flyout.frame.spec or {} end,
-  sheetTileFrames = function() return flyout.tiles or {} end, -- (3.7.2) each tile's label, value and change (tests)
+  sheetTileFrames = function() return flyout.tiles or {} end, -- (3.8.1) each tile's label, value and change (tests)
   sheetTiles = function() local o = {} for i, c in ipairs(flyout.tiles or {}) do
       local d = c.d and c.d:GetText() or ""
       o[i] = (c.l:GetText() or "") .. " " .. (c.v:GetText() or "") .. (d ~= "" and (" " .. d) or "") end

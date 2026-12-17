@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.7.2 (2026-12-17)
+## 3.8.1 (2026-12-17)
 Two fixes to the stat sheet's headline tiles from 3.5.0.
 - **Defense tile colour:** the number turns gold only once you reach your crit-immunity target. It was gold all the
   time, even when the line under it said you were short. `Sheet.lua`, `T.def`: the colour was
@@ -13,6 +13,15 @@ Two fixes to the stat sheet's headline tiles from 3.5.0.
   - `Sheet.lua`, `T.rhaste` and `T.rap`: each adds the sim's change to the live number and shows it.
 - Tests cover both: the Defense colour short of, at and past the target, and a Hunter's sim with more ranged attack
   power, Agility and haste.
+
+## 3.8.0 (2026-12-17)
+- **Comment** and **Report issue:** two new buttons at the top right of the window, under the close button. The game
+  can't open a web browser, so each opens a small box with the address picked out: press Ctrl+C, then paste it into
+  your browser.
+  - **Comment** shows Leon's Academy's CurseForge page, for comments, ratings and ideas.
+  - **Report issue** shows the GitHub issues page, for bugs and feature requests.
+  - The address can't be typed over by mistake. Escape, Enter or **Done** closes the box.
+- `/lab selftest` checks that both buttons open the box with the right address.
 
 ## 3.7.1 (2026-12-17)
 - **Gear Hunter** shows your goal's picks from dungeons again: its BiS and its ranks #1 to #15, by priority, with the

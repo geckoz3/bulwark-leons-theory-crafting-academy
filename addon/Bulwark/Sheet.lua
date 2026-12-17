@@ -1776,7 +1776,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local def = math.floor(t.def + dfv + 0.5)
         local crit = SIM.s and SIM.s.crit or t.crit
         local short = t.target - def
-        -- (3.7.2) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
+        -- (3.8.1) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
         local col = short <= 0 and C.gold or nil
         tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", col, dD)
       end
@@ -1866,7 +1866,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       function T.rcrit(i)
         tile(i, "Ranged crit", pct(V(GetRangedCritChance) or r.mcrit or 0, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1})
       end
-      -- (3.7.2) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
+      -- (3.8.1) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
       function T.rhaste(i)
         local dH, hv = D("rhaste", fP2)
         tile(i, "Ranged haste", pct((V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0) + hv), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots", nil, dH)

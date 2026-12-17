@@ -3074,15 +3074,15 @@ cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
 out.err = tostring(NS.uiError)
 return out""", ns)
 r = dict(r.items())
-check("3.7.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
+check("3.8.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
       r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
-check("3.7.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
-check("3.7.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
-check("3.7.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
-check("3.7.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
-check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
-check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
-check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
+check("3.8.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.8.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
+check("3.8.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
+check("3.8.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
+check("3.8.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
+check("3.8.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
+check("3.8.0 header: no errors", r["err"] == "nil", r["err"])
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
@@ -8178,7 +8178,7 @@ check("3.4.0 six tiles: a Holy paladin gets Intellect in place of haste", r["hol
 check("3.4.0 six tiles: a Holy priest keeps Spell haste and Spirit", r["holyPri"] == "heal,hcrit,shaste,mana,mp5,spi", r["holyPri"])
 check("3.4.0 six tiles: every Show as choice draws six tiles without an error", r["errs"] == "" and r["drawn"].count("=6:") == 4, r["drawn"] + " | " + r["errs"])
 check("3.4.0 six tiles: a Mage on Auto sees the caster six", r["mage"].startswith("SPELL POWER/SPELL HIT/SPELL CRIT"), r["mage"])
-# 3.7.2 stat sheet tiles: the Defense tile is gold only at the crit-immunity target; ranged haste and ranged AP show
+# 3.8.1 stat sheet tiles: the Defense tile is gold only at the crit-immunity target; ranged haste and ranged AP show
 # the sim's change like the other tiles
 r = L.execute("""local NS = ...
 local o = {}
@@ -8222,10 +8222,10 @@ rawset(Obj, "SetTextColor", keepColor)
 NS.talentsDirty = true; cfg.sheetRole = "auto"; NS.ui.refresh()
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("3.7.2 Defense tile: not gold while short of the crit-immunity target", r["short"].endswith("=false"), r["short"] + " " + r["mode"])
-check("3.7.2 Defense tile: gold at the target and past it", r["capped"].endswith("=true") and r["spare"].endswith("=true"), str((r["capped"], r["spare"])))
-check("3.7.2 Sim: the plan counts ranged attack power (items, and Agility for a Hunter) and haste", r["proj"] == "40,2.0", r["proj"])
-check("3.7.2 Sim: Ranged haste and Ranged AP show the sim's change", r["ranged"].count("|cff4fd16a+") == 2 and "+40" in r["ranged"] and "+2.0%" in r["ranged"], r["ranged"])
+check("3.8.1 Defense tile: not gold while short of the crit-immunity target", r["short"].endswith("=false"), r["short"] + " " + r["mode"])
+check("3.8.1 Defense tile: gold at the target and past it", r["capped"].endswith("=true") and r["spare"].endswith("=true"), str((r["capped"], r["spare"])))
+check("3.8.1 Sim: the plan counts ranged attack power (items, and Agility for a Hunter) and haste", r["proj"] == "40,2.0", r["proj"])
+check("3.8.1 Sim: Ranged haste and Ranged AP show the sim's change", r["ranged"].count("|cff4fd16a+") == 2 and "+40" in r["ranged"] and "+2.0%" in r["ranged"], r["ranged"])
 # 3.4.0 Dungeon runs page: Clear history, as on the Gold page (two clicks; the run going on now stays)
 r = L.execute("""local NS = ...
 local R = NS.runs
@@ -8259,6 +8259,39 @@ check("3.4.0 Dungeon runs: the first click asks (Sure?) and clears nothing; too 
       r["armed"] == "Sure?,2" and r["late"] == "Sure?,2", str((r["armed"], r["late"])))
 check("3.4.0 Dungeon runs: the second click clears every finished run and their stats; the run going on now stays",
       r["cleared"] == "0,Scholomance,false,0,Clear history" and r["n"] == 0, str((r["cleared"], r["n"])))
+# 3.8.0: Comment and Report issue in the header, each opening a box with its address ready to copy
+r = L.execute("""local NS = ...
+local HB = NS.__headBar
+local o = {}
+o.labels = HB.comment.t:GetText() .. "," .. HB.issue.t:GetText()
+local p1, rel1, rp1, x1, y1 = HB.issue:GetPoint()
+local p2, rel2, rp2, x2, y2 = HB.comment:GetPoint()
+o.place = table.concat({p1, rp1, tostring(rel1 and rel1.t and rel1.t:GetText()), tostring(y1 < 0), tostring(rel2 == HB.issue), p2, rp2, tostring(x2 < 0)}, ",")
+o.parent = tostring(HB.issue:GetFrameLevel() > 1 and HB.comment:GetFrameLevel() > 1)
+HB.comment.scripts.OnClick(HB.comment)
+local f = HB.box
+o.comment = f.title:GetText() .. "|" .. f.edit:GetText() .. "|" .. tostring(f:IsShown())
+f.edit:SetText("oops"); f.edit.scripts.OnTextChanged(f.edit)
+o.restore = f.edit:GetText()
+f.edit.scripts.OnEscapePressed(f.edit); o.esc = tostring(f:IsShown())
+HB.issue.scripts.OnClick(HB.issue)
+o.issue = f.title:GetText() .. "|" .. f.edit:GetText() .. "|" .. tostring(f:IsShown())
+f.done.scripts.OnClick(f.done); o.done = tostring(f:IsShown())
+local sp = false
+for _, n in ipairs(UISpecialFrames) do if n == "LeonsAcademyLink" then sp = true end end
+o.special = tostring(sp)
+HB.issue.scripts.OnEnter(HB.issue); o.tip = GameTooltip:GetText()
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.8.0 header: Comment and Report issue buttons", r["labels"] == "Comment,Report issue", r["labels"])
+check("3.8.0 header: Report issue sits under the close button at the right, Comment to its left, above the header",
+      r["place"] == "TOPRIGHT,BOTTOMRIGHT,x,true,true,RIGHT,LEFT,true" and r["parent"] == "true", r["place"] + " " + r["parent"])
+check("3.8.0 Comment opens the copy box with the CurseForge page",
+      r["comment"] == "Comment on CurseForge|https://www.curseforge.com/projects/1866211|true", r["comment"])
+check("3.8.0 the copy box puts its address back when typed over, and Escape closes it", r["restore"] == "https://www.curseforge.com/projects/1866211" and r["esc"] == "false", str(r))
+check("3.8.0 Report issue opens the copy box with the GitHub issues page; Done closes it",
+      r["issue"] == "Report an issue on GitHub|https://github.com/geckoz3/bulwark-leons-theory-crafting-academy/issues|true" and r["done"] == "false", r["issue"])
+check("3.8.0 the copy box closes with Escape anywhere (UISpecialFrames); Report issue has its tooltip", r["special"] == "true" and r["tip"] == "Report an issue on GitHub", str(r))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
