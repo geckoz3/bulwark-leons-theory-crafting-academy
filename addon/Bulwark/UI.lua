@@ -1030,7 +1030,7 @@ do
     NS.DB().cfg.theme = order[i][1][1]
     HB.show()
   end
-  SK.headArt(HB, head) -- (3.5.0) the art dropdown, under the theme dropdown (Themes.lua)
+  SK.headArt(HB, head) -- (3.6.0) the art dropdown, under the theme dropdown (Themes.lua)
   HB.name:SetScript("OnClick", function(self) SK.openThemeMenu(self, HB.show) end)
   HB.name:EnableMouseWheel(true)
   HB.name:SetScript("OnMouseWheel", function(_, d) HB.step(d > 0 and -1 or 1) end)
