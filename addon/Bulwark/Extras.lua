@@ -1655,9 +1655,40 @@ function GK.loot(msg)
     GK.alert(e, n)
     return e
   end
+  -- (3.14.2) a quest reward item ("You receive item: ..." right after a hand-in) counts, valued like any other item
+  -- (soulbound at a vendor). Before, only "You receive loot" lines counted, so quest rewards were missed. Items you
+  -- buy or take from mail come the same way and still don't count.
+  local pl, pn = NS.runs.pushedItem and NS.runs.pushedItem(msg)
+  if pl then
+    if not GK.questReward() then return nil end
+    local e = LG.add(c, pl, pn)
+    if not e then return nil end
+    e.qr = (e.qr or 0) + pn
+    GK.begin(c)
+    GK.alert(e, pn)
+    return e
+  end
   -- (3.10.1) other players' items aren't yours: a party loot line counts nothing (your share of their coin is its
   -- own line, counted once in Coin looted)
   return nil
+end
+-- (3.14.2) the quest reward window: open now, or closed in the last 2 seconds, or a quest handed in then. Only the
+-- reward window counts (QUEST_COMPLETE), not the window you accept a quest from, so a quest's starting item isn't a reward.
+GK.qr = {}
+function GK.questReward()
+  if GK.qr.open then return true end
+  local t = GetTime and GetTime() or 0
+  for _, k in ipairs({"shut", "turned"}) do
+    local w = GK.qr[k]
+    if w and t >= w and t - w <= 2 then return true end
+  end
+  return false
+end
+function GK.questEvent(event)
+  local t = GetTime and GetTime() or 0
+  if event == "QUEST_COMPLETE" then GK.qr.open = true
+  elseif event == "QUEST_FINISHED" then if GK.qr.open then GK.qr.shut = t end; GK.qr.open = nil
+  elseif event == "QUEST_TURNED_IN" then GK.qr.turned = t end
 end
 function GK.moved(d, src)
   local c = GK.counting()
@@ -2163,6 +2194,7 @@ pcall(GK.keyFrame.RegisterEvent, GK.keyFrame, "UPDATE_BINDINGS")
 
 -- events
 function GK.event(event, a1, a2)
+  if event == "QUEST_COMPLETE" or event == "QUEST_FINISHED" or event == "QUEST_TURNED_IN" then GK.questEvent(event); return end
   if not (NS.DB and NS.DB()) then return end
   if event == "CHAT_MSG_MONEY" then GK.money(a1)
   elseif event == "CHAT_MSG_LOOT" then GK.loot(a1)
@@ -2186,7 +2218,7 @@ do
   local f = CreateFrame("Frame")
   GK.frame = f
   for _, e in ipairs({"CHAT_MSG_MONEY", "CHAT_MSG_LOOT", "PLAYER_XP_UPDATE", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "ZONE_CHANGED_NEW_AREA",
-    "PARTY_KILL", "CHAT_MSG_COMBAT_XP_GAIN"}) do pcall(f.RegisterEvent, f, e) end
+    "PARTY_KILL", "CHAT_MSG_COMBAT_XP_GAIN", "QUEST_COMPLETE", "QUEST_FINISHED", "QUEST_TURNED_IN"}) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, a1, a2)
     local ok, err = pcall(GK.event, event, a1, a2)
     if not ok and NS.report then NS.report("gold tracker", err) end
