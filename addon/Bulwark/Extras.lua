@@ -1370,7 +1370,7 @@ function NS.makeGoldPage(K, P, W0, H0)
       if (h.secs or 0) >= 60 then line("Gold an hour", X.gtrack.histTotal(h) / h.secs * 3600) end
       if (h.xp or 0) > 0 then GameTooltip:AddDoubleLine("XP", tostring(h.xp), 1, 1, 1, 1, 1, 1) end
       if h.best then GameTooltip:AddDoubleLine("Best loot: " .. tostring(h.best), GT.coins(h.bestV or 0), 1, 1, 1, 1, 1, 1) end
-      GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price; soulbound and Poor items at a vendor.", 0.72, 0.68, 0.70, true)
+      GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price above the vendor's, and at a vendor otherwise.", 0.72, 0.68, 0.70, true)
       GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function(self) self.hl:Hide(); K.hideTip() end)
@@ -1914,6 +1914,27 @@ function GK.line(f, i)
   f.lines[i] = r
   return r
 end
+-- (3.14.4) an item's prices for its tooltip, each for one: your auction scan's (and how many days old), the vendor's
+-- and the one that counted, with why
+function GK.priceLines(e)
+  if type(e) ~= "table" then return nil end
+  local LG = NS.ledger
+  local id = type(e.l) == "string" and tonumber(e.l:match("item:(%d+)"))
+  local scan, age
+  if NS.ahPrice and id then local ok, p, a = pcall(NS.ahPrice, id); if ok then scan, age = p, a end end
+  scan = scan or e.a
+  local each, how = LG.each(e, cfg().gtValue)
+  local why = how == "ah" and "auction" or how == "bound" and "vendor, soulbound"
+    or (cfg().gtValue == "vendor" and "vendor, you chose vendor prices")
+    or ((e.q or 1) < 1 and "vendor, Poor item")
+    or (not e.a and "vendor, no scan")
+    or "vendor, scan is under it"
+  local out = {{" ", " "}}
+  table.insert(out, {"Auction scan", (type(scan) == "number" and scan > 0) and (coins(scan) .. ((type(age) == "number") and string.format(" |cffaaaaaa(%d %s old)|r", age, age == 1 and "day" or "days") or "")) or "|cffaaaaaanone|r"})
+  table.insert(out, {"Vendor", coins(e.v or 0)})
+  table.insert(out, {"Counted at", coins(each) .. " |cffaaaaaa(" .. why .. ")|r"})
+  return out
+end
 -- a best-loot row: icon, name and count, worth
 function GK.itemRow(f, i)
   local r = f.items[i]
@@ -1928,7 +1949,10 @@ function GK.itemRow(f, i)
   r:RegisterForDrag("LeftButton"); r:SetScript("OnDragStart", f.dragStart); r:SetScript("OnDragStop", f.dragStop)
   r:SetScript("OnEnter", function(self)
     if not self.link then return end
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); pcall(GameTooltip.SetHyperlink, GameTooltip, self.link); GameTooltip:Show()
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); pcall(GameTooltip.SetHyperlink, GameTooltip, self.link)
+    -- (3.14.4) how this item was counted: its scan price, its vendor price and which one counted, each for one
+    for _, ln in ipairs(GK.priceLines(self.e) or {}) do GameTooltip:AddDoubleLine(ln[1], ln[2], 1, 0.82, 0.2, 1, 1, 1) end
+    GameTooltip:Show()
   end)
   r:SetScript("OnLeave", K.hideTip)
   r:SetScript("OnClick", function(self)
@@ -1960,7 +1984,7 @@ function GK.lines(c, t)
   -- (3.10.1) the two lines under Your items are its parts and add up to it: the items priced at auction and the rest
   -- at a vendor. Before, they were the vendor value of everything and the auction value of the scanned items, which
   -- read like two more sums.
-  local partTip = {"Your items, by price", "Priced at auction: the items your last auction house scan has a price for. Priced at a vendor: soulbound and Poor items and items with no scan. The two add up to Your items. Click to switch between auction and vendor prices."}
+  local partTip = {"Your items, by price", "Priced at auction: the items your last auction house scan has a price for. Priced at a vendor: soulbound and Poor items, items with no scan, and items whose scan is under the vendor price. The two add up to Your items. Click to switch between auction and vendor prices."}
   if mode == "vendor" then
     table.insert(out, {string.format("      priced at a vendor |cffaaaaaa(%d)|r", t.mineVn), "|cffaaaaaa" .. coins(t.mineV) .. "|r", partTip, flip})
     table.insert(out, {"      priced at auction", "|cffaaaaaaoff|r", partTip, flip})
@@ -2044,7 +2068,7 @@ function GK.draw()
         ii = ii + 1
         local r = GK.itemRow(f, ii)
         r:ClearAllPoints(); r:SetPoint("TOPLEFT", 6, y); r:Show()
-        r.link = x.e.l
+        r.link, r.e = x.e.l, x.e
         r.pic:SetTexture(x.e.i or NS.ledger.icon(type(x.e.l) == "string" and tonumber(x.e.l:match("item:(%d+)"))) or 134400)
         local nm = type(x.e.l) == "string" and x.e.l:match("%[(.-)%]") or "?"
         r.n:SetText("|cff" .. (GK.QHEX[x.e.q or 1] or "ffffff") .. nm .. "|r" .. ((x.e.c or 1) > 1 and ("|cffaaaaaa x" .. x.e.c .. "|r") or ""))

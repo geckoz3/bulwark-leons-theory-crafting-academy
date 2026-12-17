@@ -1386,11 +1386,12 @@ add("trackerprices", "Trackers: loot prices, Start and the Gold page's History",
   local GK = need(NS.extras and NS.extras.gtrack, "no gold tracker in this build")
   local LG = need(NS.ledger, "no shared gold counter in this build")
   need(LG.howText and GK.start and GK.clearHist, "not in this build")
-  local a, ha = LG.each({v = 400, a = 300, q = 1})
+  local a, ha = LG.each({v = 400, a = 500, q = 1})
   local b, hb = LG.each({v = 25000, a = 90000, q = 3, b = true})
   local g, hg = LG.each({v = 125, a = 5000, q = 0})
-  if a ~= 300 or ha ~= "ah" or b ~= 25000 or hb ~= "bound" or g ~= 125 or hg ~= "vendor" then
-    return "fail", string.format("sample priced wrong: %s %s, %s %s, %s %s", tostring(a), tostring(ha), tostring(b), tostring(hb), tostring(g), tostring(hg))
+  local u, hu = LG.each({v = 9800, a = 3000, q = 2})
+  if a ~= 500 or ha ~= "ah" or b ~= 25000 or hb ~= "bound" or g ~= 125 or hg ~= "vendor" or u ~= 9800 or hu ~= "vendor" then
+    return "fail", string.format("sample priced wrong: %s %s, %s %s, %s %s, %s %s", tostring(a), tostring(ha), tostring(b), tostring(hb), tostring(g), tostring(hg), tostring(u), tostring(hu))
   end
   local c = GK.cur()
   local t = GK.totals(c)
