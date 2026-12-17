@@ -397,7 +397,7 @@ local function ordBiS(n)
   local suf = (n % 100 >= 11 and n % 100 <= 13) and "th" or ({"st", "nd", "rd"})[n % 10] or "th"
   return n == 1 and "BiS" or (n .. suf .. " BiS")
 end
--- every class's specs the item is in the top 10 for, best first: "Retribution Paladin  BiS", "Balance Druid  3rd BiS".
+-- every class's specs the item is in the top 15 for (W.TIPN), best first: "Retribution Paladin  BiS", "Balance Druid  3rd BiS".
 -- Your class's from your live weights (W.rank); the others' from the item list's own ranks (Data.lua).
 function X.bisLines(key, it)
   local W, G, out = NS.W, NS.D.goals or {}, {}
@@ -420,13 +420,13 @@ function X.bisLines(key, it)
   end
   for gid, n in pairs(it.r or {}) do
     local lab, cls = label(gid)
-    if lab and cls ~= mineCls and n <= 10 then table.insert(out, {n = n, label = lab}) end
+    if lab and cls ~= mineCls and n <= W.TIPN then table.insert(out, {n = n, label = lab}) end
   end
   for gid, g in pairs(G) do
     local lab, cls = label(gid)
     if lab and cls == mineCls then
       local n = W.rank(key, gid)
-      if n and n <= 10 then table.insert(out, {n = n, label = lab, mine = true}) end
+      if n and n <= W.TIPN then table.insert(out, {n = n, label = lab, mine = true}) end
     end
   end
   table.sort(out, function(a, b) if a.n ~= b.n then return a.n < b.n end if a.mine ~= b.mine then return a.mine and true or false end return a.label < b.label end)

@@ -598,7 +598,8 @@ Hover any item (bags, links, vendors, loot):
 Sections are colour-coded and separated: **Leon's Academy** (pink) with the ranks (gold for a top 3), then **Source**,
 your plan, then **If you wear it** (gold) with each change green or red.
 
-- **Ranks**: its best three ranks among your spec's goals' top 10 for its slot (for example "#2 Threat · #5 EHP").
+- **Ranks**: its best three ranks among your spec's goals' top 15 for its slot, the same ranks as Character's Top 15 and Gear
+  Hunter (for example "#2 Threat · #5 EHP").
 - **Source**: where it comes from, with kill counts for drops, and whether you've collected it or it's in your plan.
 - **Instead of ...**: what changes if you put it on instead of what you wear in that slot: Defense (and how far from
   crit immune), avoidance against your boss, health, armor, effective health (and %), block value, spell power, hit and

@@ -8487,6 +8487,54 @@ check("3.10.1 gold tracker: no Party loot line; Your items splits into priced at
 check("3.10.1 gold tracker: Best loot leaves out items worth nothing (the quest items)", r["items"] == "Vibrant Plume", r["items"])
 check("3.10.1 History: a session saved before 3.10.1 shows its total without the party's items", r["old"] == "2929,2104,825", r["old"])
 
+# 3.13.0 item tooltip ranks go to #15, like Character's Top 15 and Gear Hunter: the Leon's Academy line names a rank
+# from 11 to 15, the BiS section lists your spec's 11th to 15th BiS, and an unranked item says "not in your goals' top 15"
+r = L.execute("""local NS = ...
+local DB, W, I = NS.DB(), NS.W, NS.I
+local o = {tipn = W.TIPN}
+local mine = {}
+for _, e in ipairs(W.forSpec(W.specKey())) do table.insert(mine, e[1]) end
+local function best(key)
+  local m
+  for _, g in ipairs(mine) do local n = W.rank(key, g); if n and (not m or n < m) then m = n end end
+  return m
+end
+local pick, pickN
+for _, sl in ipairs(NS.SLOTS) do
+  for _, g in ipairs(mine) do
+    for _, e in ipairs(W.top(g, NS.slotType(sl.k))) do
+      local b = best(e.key)
+      if not pick and e.n >= 11 and b and b >= 11 and not e.key:find("~") then pick, pickN = e.key, b end
+    end
+  end
+end
+o.found = pick ~= nil
+if pick then
+  local bis = NS.extras.bisLines(pick, I[pick])
+  o.bisMine = false
+  for _, x in ipairs(bis) do if x.mine and x.n == pickN then o.bisMine = true end end
+  local keep = {DB.cfg.tips, DB.cfg.tipVerdict, C_EquipmentSet}
+  DB.cfg.tips = true; DB.cfg.tipVerdict = false; C_EquipmentSet = nil
+  TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:" .. pick .. "::::::::60:::::|h[x]|h|r"
+  GameTooltip.hooks.OnTooltipSetItem(TT)
+  local tip = table.concat(TT.lines, ";")
+  o.rankLine = tip:find("#" .. pickN, 1, true) ~= nil and tip:find("not in your goals", 1, true) == nil
+  o.n = pickN
+  -- an item ranked for none of your goals (a grey cloth robe your paladin goals never rank)
+  local unranked
+  for key, it in pairs(I) do if not unranked and not key:find("~") and it.s and not best(key) and it.q and it.q >= 2 then unranked = key end end
+  TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:" .. unranked .. "::::::::60:::::|h[x]|h|r"
+  GameTooltip.hooks.OnTooltipSetItem(TT)
+  o.noRank = table.concat(TT.lines, ";"):find("not in your goals' top 15", 1, true) ~= nil
+  DB.cfg.tips, DB.cfg.tipVerdict, C_EquipmentSet = keep[1], keep[2], keep[3]
+end
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.13.0 item tooltip: ranks reach #15", r["tipn"] == 15, str(r["tipn"]))
+check("3.13.0 item tooltip: an item ranked #11 to #15 names its rank on the Leon's Academy line", r["found"] and r["rankLine"], str(r))
+check("3.13.0 item tooltip: the BiS section lists your spec's 11th to 15th BiS", r["found"] and r["bisMine"], str(r))
+check("3.13.0 item tooltip: an unranked item says it's not in your goals' top 15", r["found"] and r["noRank"], str(r))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
