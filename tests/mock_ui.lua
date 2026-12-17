@@ -1,5 +1,5 @@
 local Obj = getmetatable(CreateFrame("Frame"))
-function Obj:CreateTexture() local t = setmetatable({kind="Texture"}, Obj); return t end
+function Obj:CreateTexture() local t = setmetatable({kind="Texture"}, Obj); rawset(t, "_p", self); return t end
 function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:IsEnabled() return true end
 function Obj:HookScript(name, fn) self.hooks = self.hooks or {}; self.hooks[name] = fn end

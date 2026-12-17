@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.9.0 (2026-12-17)
+- **Cards behind every list:** Gear Hunter, Dungeons and Raids now have the same see-through cards as the other
+  pages, so their rows read clearly over the theme art. Before, their lists sat straight on the art.
+  - **Gear Hunter:** the Goal picks bar and the list share one card under the Best run card.
+  - **Dungeons:** the search, the column names and the list share one card. In a dungeon, its name and loot sit in a
+    card beside the bosses' card. On the Quests tab, the Alliance and Horde buttons and the legend have a strip card,
+    and the quest list and its details each have a card.
+  - **Raids:** the loot list sits in a card under the raid's name.
+  - The cards follow Settings > Look > Game art, like every other card.
+- Every page was checked for the same gap. These were the only pages with text straight on the art.
+
 ## 3.8.2 (2026-12-17)
 Two fixes to the stat sheet's headline tiles from 3.5.0.
 - **Defense tile colour:** the number turns gold only once you reach your crit-immunity target. It was gold all the

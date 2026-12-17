@@ -18,7 +18,12 @@ function Obj:Show() self.shown = true; if self.scripts and self.scripts.OnShow t
 function Obj:Hide() self.shown = false end
 function Obj:IsShown() return self.shown end
 function Obj:RegisterEvent(e) self.events = self.events or {}; self.events[e] = true end
-function Obj:CreateFontString() return setmetatable({}, Obj) end
+-- (3.9.0) parents are kept, so a test can tell which card (if any) sits behind a line of text
+local fonts = {}
+_G.__fonts = fonts
+function Obj:CreateFontString() local t = setmetatable({}, Obj); rawset(t, "_p", self); table.insert(fonts, t); return t end
+function Obj:GetParent() return rawget(self, "_p") end
+function Obj:SetParent(p) rawset(self, "_p", p) end
 function Obj:SetPoint(p, rel, rp, x, y)
   self.points = self.points or {}
   if type(rel) ~= "table" then rel, rp, x, y = nil, p, rel, rp end
@@ -48,7 +53,7 @@ end
 function Obj:AddLine(t) self.lines = self.lines or {}; table.insert(self.lines, t) end
 function Obj:AddDoubleLine(a, b) self.lines = self.lines or {}; table.insert(self.lines, a .. " || " .. b) end
 local frames = {}
-function CreateFrame(kind, name, parent, template) local f = setmetatable({kind = kind, name = name}, Obj); table.insert(frames, f); if name then _G[name] = f end; return f end
+function CreateFrame(kind, name, parent, template) local f = setmetatable({kind = kind, name = name}, Obj); rawset(f, "_p", parent); table.insert(frames, f); if name then _G[name] = f end; return f end
 _G.__frames = frames
 UIParent = setmetatable({}, Obj); UISpecialFrames = {}; BackdropTemplateMixin = {}
 ChatFontNormal = {}

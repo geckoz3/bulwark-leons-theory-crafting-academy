@@ -269,6 +269,30 @@ function SK.headArt(HB, head)
   return a
 end
 
+-- (3.9.0) a card behind a list that sat straight on the art (Gear Hunter, Dungeons, Raids), like every other page's.
+-- sf is a scroller placed by one TOPLEFT point. The card takes its place and size, plus `above` pixels over it for a
+-- header strip that sits inside the card; the list moves in by `pad` at the top (when there's no strip) and bottom.
+function SK.backdrop(sf, above, pad)
+  above, pad = above or 0, pad or 8
+  local parent = sf:GetParent()
+  local _, rel, _, x, y = sf:GetPoint(1)
+  rel, x, y = rel or parent, x or 0, y or 0
+  local w, h = sf:GetWidth() or 0, sf:GetHeight() or 0
+  local b = CreateFrame("Frame", nil, parent)
+  b:SetSize(w, h + above)
+  b:SetPoint("TOPLEFT", rel, "TOPLEFT", x, y + above)
+  SK.dress(b, SK.C.card, SK.cardA, SK.C.edge, 1, 10)
+  if b.bg then SK.cards[#SK.cards + 1] = {b, b.bg, SK.C.card} end
+  -- the card sits a level under its list (only the new card moves, so nothing already built changes level)
+  b:SetFrameLevel(math.max(0, (sf:GetFrameLevel() or 1) - 1))
+  local top = above > 0 and 0 or pad
+  sf:ClearAllPoints(); sf:SetPoint("TOPLEFT", rel, "TOPLEFT", x, y - top)
+  sf:SetHeight(h - top - pad)
+  sf.tx = -4
+  sf.backdrop = b
+  return b
+end
+
 -- Settings > Look: Theme, its picture, and how strongly the art shows
 function SK.lookCard(c, CW)
   local C = SK.C
