@@ -427,7 +427,7 @@ check("My sets: the items you own for a slot", r[3] >= 1, str(r))
 r = L.execute("""local NS = ...
 local X = NS.extras
 BulwarkCheckDB = BulwarkCheckDB or {}
-BulwarkCheckDB.newsSeen = nil
+BulwarkCheckDB.newsSeen, BulwarkCheckDB.newsNever = nil, nil -- (an earlier test clicks every button, its box too)
 local first = X.showNews(false)
 local f = X.newsFrame
 local title = f and f.title:GetText()
@@ -444,8 +444,9 @@ return first, tostring(title), again, forced, opened, #Bulwark_Data.news.items""
 check("What's new: shown once after an update, again with /lab news", r[0] and "What's new in Leon's Academy" in r[1] and not r[2] and r[3] and r[5] > 0, str(r))
 check("the game's addon menu entry opens the window", r[4], str(r))
 
-# 2.9.11 feature guide: every sidebar page has its area, entries stay short; after an update it follows What's new,
-# once; "Don't show this after updates" (account-wide) stops it; /lab guide, What's new's button and Settings open it
+# 2.9.11 feature guide: every sidebar page has its area, entries stay short.
+# 3.6.0: after an update the guide opens first and What's new follows it; each window has its own Don't show again
+# (account-wide: guideNever, newsNever); /lab guide, /lab news, each window's button and Settings still open them
 r = L.execute("""local NS = ...
 local X, G = NS.extras, NS.guide
 local out = {}
@@ -458,48 +459,88 @@ local missing = {}
 for _, p in ipairs(NS.pageList or {}) do if not areas[p[2]] then table.insert(missing, p[2]) end end
 out.missing, out.long, out.pages = table.concat(missing, ","), table.concat(long, ","), #(NS.pageList or {})
 BulwarkCheckDB = BulwarkCheckDB or {}
-BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever = nil, nil, nil
+BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever, BulwarkCheckDB.newsNever = nil, nil, nil, nil
+if X.newsFrame then X.newsFrame:Hide() end
 out.first = G.afterUpdate()
-local n = X.newsFrame
-n:Hide(); n.scripts.OnHide(n)
 local f = G.frame
-out.followed = f ~= nil and f:IsShown()
+local n = X.newsFrame
+out.guideUp = f ~= nil and f:IsShown()
+out.newsWaits = not (n and n:IsShown())
 out.title = f and rawget(f.title, "text")
 out.blocks = f and #f.blocks or 0
-f:Hide(); f.scripts.OnHide(f)
-out.seen = BulwarkCheckDB.guideSeen == Bulwark_Data.news.version
+out.guideBox = f and rawget(f.never.t, "text")
+-- closing the guide (Close, or Escape) brings What's new
+f.ok.scripts.OnClick(f.ok); f.scripts.OnHide(f)
+n = X.newsFrame
+out.newsFollows = n ~= nil and n:IsShown()
+out.newsBox = n and n.never and rawget(n.never.t, "text")
+n:Hide(); n.scripts.OnHide(n)
+out.seen = BulwarkCheckDB.guideSeen == Bulwark_Data.news.version and BulwarkCheckDB.newsSeen == Bulwark_Data.news.version
 out.again = G.afterUpdate()
--- a new version: shows again, unless Don't show this after updates is ticked
-BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen = Bulwark_Data.news.version, "0.0.1"
+-- a new version: both show again. Tick the guide's Don't show again: What's new opens on its own
+BulwarkCheckDB.newsSeen, BulwarkCheckDB.guideSeen = "0.0.1", "0.0.1"
 f.never.scripts.OnClick(f.never)
 out.never = BulwarkCheckDB.guideNever == true and f.never.fill:IsShown()
+out.newsOnly = G.afterUpdate()
+out.newsOnlyUp = n:IsShown() and not f:IsShown()
+-- tick What's new's own Don't show again too: nothing opens by itself
+n.never.scripts.OnClick(n.never)
+out.newsNever = BulwarkCheckDB.newsNever == true and n.never.fill:IsShown()
+n:Hide(); n.scripts.OnHide(n)
+BulwarkCheckDB.newsSeen = "0.0.1"
 out.blocked = G.afterUpdate()
--- /lab guide still opens it; Settings' toggle follows the checkbox and turns it back on
+-- only What's new's box ticked: the guide still opens first, and nothing follows it
+G.setNever(false)
+BulwarkCheckDB.guideSeen, BulwarkCheckDB.newsSeen = "0.0.1", "0.0.1"
+out.guideOnly = G.afterUpdate()
+f:Hide(); f.scripts.OnHide(f)
+out.guideOnlyNoNews = not n:IsShown()
+-- /lab guide and /lab news still open them with both boxes ticked
+G.setNever(true)
 SlashCmdList.BULWARK("guide")
 out.slash = f:IsShown()
 SlashCmdList.BULWARK("guide")
 out.slashOff = not f:IsShown()
+SlashCmdList.BULWARK("news")
+out.slashNews = n:IsShown(); n:Hide()
+-- Settings: the button opens the guide; each toggle follows its window's box and turns it back on
 NS.ui.open("settings")
 local b = NS.ui.guideButton()
 b.scripts.OnClick(b)
 out.button = f:IsShown(); f:Hide()
 G.setNever(false)
-out.back = not BulwarkCheckDB.guideNever and G.show(false)
+X.setNewsNever(false)
+BulwarkCheckDB.guideSeen = "0.0.1"
+out.back = not BulwarkCheckDB.guideNever and not BulwarkCheckDB.newsNever and G.show(false)
 f:Hide()
--- What's new's own button opens it
+-- Settings' What's new toggle ticks What's new's own box, and back
+local tn
+for _, fr in ipairs(__frames) do local t = rawget(fr, "t"); if type(t) == "table" and rawget(t, "text") == "Show What's new after updates" then tn = fr end end
+if tn then
+  tn.scripts.OnClick(tn); local off = X.newsNever() and not tn.fill:IsShown()
+  tn.scripts.OnClick(tn); out.newsToggle = off and not X.newsNever() and tn.fill:IsShown()
+end
+-- each window's button opens the other
 X.showNews(true)
 X.newsFrame.guideBtn.scripts.OnClick(X.newsFrame.guideBtn)
-out.newsBtn = f:IsShown(); f:Hide()
-BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever = nil, nil
+out.newsBtn = f:IsShown() and not n:IsShown()
+f.newsBtn.scripts.OnClick(f.newsBtn)
+out.guideBtn = n:IsShown() and not f:IsShown(); n:Hide()
+BulwarkCheckDB.guideSeen, BulwarkCheckDB.guideNever, BulwarkCheckDB.newsNever = nil, nil, nil
 return out""", ns)
 check("feature guide: every sidebar page has its own area", r["missing"] == "" and r["pages"] >= 10, r["missing"])
 check("feature guide: each entry is short (a name and a line or two)", r["long"] == "", r["long"])
-check("feature guide: after an update it follows What's new", r["first"] == "after news" and r["followed"] and r["title"] == "Leon's Academy feature guide" and r["blocks"] >= 12, str(r))
-check("feature guide: shown once per update", r["seen"] and r["again"] == "skipped", str(r["again"]))
-check("feature guide: Don't show this after updates stops it", r["never"] and r["blocked"] == "skipped", str(r["blocked"]))
-check("feature guide: /lab guide opens and closes it any time", r["slash"] and r["slashOff"])
-check("feature guide: Settings opens it and turns it back on", r["button"] and r["back"])
-check("feature guide: What's new has a button for it", r["newsBtn"])
+check("3.6.0 feature guide: after an update it opens first, What's new waits", r["first"] == "guide first" and r["guideUp"] and r["newsWaits"] and r["title"] == "Leon's Academy feature guide" and r["blocks"] >= 12, str(r))
+check("3.6.0 feature guide: closing it brings What's new", r["newsFollows"], str(r))
+check("3.6.0 feature guide and What's new: each has its own Don't show again box", r["guideBox"] == "Don't show again" and r["newsBox"] == "Don't show again", str((r["guideBox"], r["newsBox"])))
+check("feature guide and What's new: shown once per update", r["seen"] and r["again"] == "skipped", str(r["again"]))
+check("3.6.0 the guide's Don't show again stops it; What's new opens on its own", r["never"] and r["newsOnly"] == "news" and r["newsOnlyUp"], str((r["newsOnly"], r["newsOnlyUp"])))
+check("3.6.0 What's new's Don't show again stops it", r["newsNever"] and r["blocked"] == "skipped", str(r["blocked"]))
+check("3.6.0 with only What's new's box ticked the guide still opens, and nothing follows it", r["guideOnly"] == "guide first" and r["guideOnlyNoNews"], str(r["guideOnly"]))
+check("feature guide: /lab guide and /lab news open them any time", r["slash"] and r["slashOff"] and r["slashNews"])
+check("feature guide: Settings opens it and turns both back on", r["button"] and r["back"])
+check("3.6.0 Settings: Show What's new after updates follows What's new's own box", r["newsToggle"], str(r["newsToggle"]))
+check("3.6.0 What's new has a button for the guide, and the guide one for What's new", r["newsBtn"] and r["guideBtn"], str((r["newsBtn"], r["guideBtn"])))
 
 # search: items by name, pages, goals, dungeons and bosses; picking one goes there
 r = L.execute("""local NS = ...
@@ -2918,7 +2959,7 @@ for theme in ("ahnqiraj", "zulgurub", "emerald", "winterspring", "darkmoon"):
     L2, ns2 = boot("{cfg = {theme = '%s', artLevel = 3}}" % theme)
     check("3.3.0 theme %s builds" % theme, ns2.uiError is None, str(ns2.uiError))
 
-# 3.6.0: the header's art dropdown, under the theme dropdown: the picture behind the window, picked or stepped with the wheel
+# 3.7.0: the header's art dropdown, under the theme dropdown: the picture behind the window, picked or stepped with the wheel
 L, ns = boot()
 r = L.execute("""local NS = ...
 local SK, HB = NS.skin, NS.__headBar
@@ -2960,15 +3001,15 @@ cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
 out.err = tostring(NS.uiError)
 return out""", ns)
 r = dict(r.items())
-check("3.6.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
+check("3.7.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
       r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
-check("3.6.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
-check("3.6.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
-check("3.6.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
-check("3.6.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
-check("3.6.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
-check("3.6.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
-check("3.6.0 header: no errors", r["err"] == "nil", r["err"])
+check("3.7.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.7.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
+check("3.7.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
+check("3.7.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
+check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
+check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
+check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()

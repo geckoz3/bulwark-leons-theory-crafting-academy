@@ -1,6 +1,7 @@
 -- Leon's Academy: the feature guide. Every feature, grouped by page in the sidebar's order, a line or two each.
--- It shows after an update (after What's new), unless you tick "Don't show this after updates" (saved account-wide in
--- BulwarkCheckDB.guideNever). /lab guide, the Feature guide button on What's new and the one in Settings open it any time.
+-- (3.6.0) It opens first after an update, then What's new follows it, unless you tick its "Don't show again" (saved
+-- account-wide in BulwarkCheckDB.guideNever; What's new has its own, newsNever). /lab guide, the Feature guide button on
+-- What's new and the one in Settings open it any time.
 -- The text lives here, in NS.GUIDE: a pull request that adds or changes a feature updates its entry.
 local _, NS = ...
 NS = NS or {}
@@ -8,14 +9,14 @@ NS = NS or {}
 -- {area, note, {{name, what it does}, ...}}
 NS.GUIDE = {
   {"The window", "Open it with /lab, the minimap button, Ctrl+C or the button under your character screen.", {
-    {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. Settings is the cog by Reload UI."},
+    {"Sidebar", "Four groups: My Character, Simulate, Bulwark and Tools. The list scrolls inside its card. Settings is the cog by Reload UI."},
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
-    {"Theme", "Click it for every theme: the classes, then places from the world, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
+    {"Theme", "A dropdown of all 20 themes: the nine classes, then 11 places, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
     {"Art", "Under the theme: the picture behind the window, from the loading screens your client has for that theme. A new pick shows at once; the mouse wheel steps through them."},
-    {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window."},
+    {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window; Settings > Look picks it."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
-    {"What's new", "The newest changes, once after each update. /lab news shows them again."},
+    {"Guide and What's new", "After an update this guide opens first, then What's new. Each has its own Don't show again box. /lab guide and /lab news open them."},
     {"Sets", "All seven set checklists in one place: Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted and World."},
   }},
   {"Character", "Your gear, your plan and the best items for your goal.", {
@@ -173,6 +174,7 @@ NS.GUIDE = {
   }},
   {"Dungeon runs", "Every dungeon and raid run: time, bosses, gold and loot. /lab history", {
     {"Tracker window", "Bosses in kill order, ticked when down, marked for plan, BiS and upgrades. Hover one for every drop; click to target, shift-click for its loot. Alt+Shift+D shows it."},
+    {"Boss portraits", "Bosses show their own face, from the dungeon journal or learned when you target or hover one."},
     {"Run gold and time", "Gold counts cash and loot estimated (yours and your party's), the same as the gold tracker. Hover it for each item's price. The clock starts at the first kill."},
     {"Runs", "Come back within an hour and the run goes on. A reset, another instance or End run ends it."},
     {"By dungeon", "Runs, best time and average time of full runs."},
@@ -189,7 +191,7 @@ NS.GUIDE = {
     {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C."},
     {"Items", "Rank greens, raid loot and PvP gear (all off by default), upgrade arrows and upgrade %."},
     {"Look", "Your theme (reload to apply), the picture behind the window, and how strongly the art shows: Off, Soft, Medium or Strong."},
-    {"Feature guide", "Opens this guide, and turns it back on after updates."},
+    {"Guide and What's new", "Opens this guide, and turns this guide or What's new back on after updates."},
   }},
   {"Stat sheet", "Every number, live from the game. With Sim or Theory on, it shows your plan. STATS tab, /lab stats or your character screen.", {
     {"Your theory", "Gear, planned enchants and the spec's talents all count. Gains in green, losses in red."},
@@ -243,7 +245,7 @@ function G.build()
   end
   f.title = fs(f, 22, C.text, TITLE); f.title:SetPoint("TOPLEFT", 18, -14); f.title:SetText("Leon's Academy feature guide")
   f.sub = fs(f, 11, C.mute); f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 1, -4)
-  f.sub:SetText("Every feature, page by page. /lab guide opens it any time.")
+  f.sub:SetText("Every feature, page by page. It opens first after an update; /lab guide opens it any time.")
   local sc, body
   if K then sc, body = K.scroller(f, W - 36, H - 126)
   else sc = CreateFrame("ScrollFrame", nil, f); sc:SetSize(W - 36, H - 126); body = CreateFrame("Frame", nil, sc); body:SetSize(W - 46, 1); sc:SetScrollChild(body) end
@@ -271,7 +273,7 @@ function G.build()
   end
   body:SetHeight(math.max(1, y))
   if sc.SetContentHeight then sc:SetContentHeight(y) end
-  -- Don't show this after updates: saved account-wide
+  -- (3.6.0) Don't show again: it stops opening by itself after updates (account-wide); What's new has its own
   local cb = CreateFrame("Button", nil, f)
   cb:SetSize(260, 22); cb:SetPoint("BOTTOMLEFT", 18, 16)
   cb.box = CreateFrame("Frame", nil, cb); cb.box:SetSize(16, 16); cb.box:SetPoint("LEFT")
@@ -279,7 +281,7 @@ function G.build()
   if K then K.border(cb.box, C.line, 0.6) end
   cb.fill = cb.box:CreateTexture(nil, "ARTWORK"); cb.fill:SetColorTexture(C.line[1], C.line[2], C.line[3], 1)
   cb.fill:SetPoint("TOPLEFT", 3, -3); cb.fill:SetPoint("BOTTOMRIGHT", -3, 3)
-  cb.t = fs(cb, 12, C.text); cb.t:SetPoint("LEFT", 24, 0); cb.t:SetText("Don't show this after updates")
+  cb.t = fs(cb, 12, C.text); cb.t:SetPoint("LEFT", 24, 0); cb.t:SetText("Don't show again")
   cb.Update = function() cb.fill:SetShown(store().guideNever and true or false) end
   cb:SetScript("OnClick", function() G.setNever(not store().guideNever) end)
   f.never = cb
@@ -288,13 +290,23 @@ function G.build()
   ok:SetPoint("BOTTOMRIGHT", -16, 14)
   ok:SetScript("OnClick", function() f:Hide() end)
   f.ok = ok
-  f:SetScript("OnHide", function() local v = version(); if v then store().guideSeen = v end end)
+  -- (3.6.0) What's new from here, the way What's new has a button for the guide
+  local nw = K and K.button(f, "What's new", 110, 26) or CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  if not K then nw:SetSize(110, 26); nw:SetText("What's new") end
+  nw:SetPoint("RIGHT", ok, "LEFT", -8, 0)
+  nw:SetScript("OnClick", function() f.thenNews = nil; f:Hide(); if NS.extras and NS.extras.showNews then NS.extras.showNews(true) end end)
+  f.newsBtn = nw
+  -- after an update What's new follows the guide (unless its own Don't show again is ticked)
+  f:SetScript("OnHide", function()
+    local v = version(); if v then store().guideSeen = v end
+    if f.thenNews then f.thenNews = nil; if NS.extras and NS.extras.showNews then NS.extras.showNews(false) end end
+  end)
   f:Hide()
   G.frame = f
   return f
 end
 
--- show it; without force, only once per update and never after "Don't show this after updates"
+-- show it; without force, only once per update and never after its "Don't show again"
 function G.show(force)
   if not force then
     local d = store()
@@ -314,13 +326,13 @@ function G.setNever(v)
 end
 function G.never() return store().guideNever and true or false end
 
--- after an update: What's new first, then the guide when it closes
+-- (3.6.0) after an update: the guide first, then What's new when it closes. Each window has its own Don't show again;
+-- with the guide's ticked, What's new opens straight away (unless its own is ticked too)
 function G.afterUpdate()
-  local X = NS.extras
-  local shown = X and X.showNews and X.showNews(false)
-  if shown and X.newsFrame then
-    X.newsFrame.thenGuide = true
-    return "after news"
+  if G.show(false) then
+    G.frame.thenNews = true
+    return "guide first"
   end
-  return G.show(false) and "shown" or "skipped"
+  local X = NS.extras
+  return (X and X.showNews and X.showNews(false)) and "news" or "skipped"
 end

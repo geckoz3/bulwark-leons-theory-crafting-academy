@@ -1,12 +1,28 @@
 # Changelog
 
-## 3.6.0 (2026-12-17)
+## 3.7.0 (2026-12-17)
 - **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
   shows a small copy of it. Click it for the theme's loading screens that your client has, each with a small copy; the
   one you pick shows at once. The mouse wheel over it steps through them.
   - It follows the theme you picked. For a theme you haven't reloaded into yet, it saves the picture for when you do.
   - It's the same choice as Settings > Look and the Theme art page's **Use as background**, so all three agree.
   - It dims while Game art is Off; its tooltip says where to turn the art back on.
+
+## 3.6.0 (2026-12-17)
+- **The feature guide now opens first after an update, then What's new.** Close the guide (Close, or Escape) and
+  What's new follows it. Before, What's new came first and the guide after it.
+- **Don't show again** on each window: the feature guide and What's new each have their own box in the bottom left.
+  - Tick the guide's and it stops opening by itself after updates; What's new still opens on its own.
+  - Tick What's new's and it stops opening by itself after updates; the guide still opens first.
+  - Both are saved for your whole account and stay ticked through later updates. `/lab guide` and `/lab news` still
+    open them any time.
+  - The guide's box used to read **Don't show this after updates**; it does the same thing.
+- **Settings:** the **Feature guide and What's new** part has a new **Show What's new after updates** switch beside
+  **Show the guide after updates**. Each follows its window's box, and turns it back on.
+- **What's new** button on the feature guide, next to Close, the way What's new has a **Feature guide** button.
+- **Feature guide** brought up to date with 3.3.0: the theme dropdown with all 20 themes, the sidebar that scrolls in
+  its card, **Settings > Look** for the picture behind the window, and **Boss portraits** on the dungeon tracker.
+- `/lab selftest`'s Feature guide line says which windows open after an update.
 
 ## 3.5.0 (2026-12-17)
 - **Stat sheet, Show as:** the three headline tiles are now six, in two rows of three. Each shows one of the six stats

@@ -231,7 +231,7 @@ function SK.openPicMenu(anchor, key, after)
   return SK.menuOpen(anchor, {{title = "Pictures for " .. NS.themeOf(key)[2], rows = rows}}), pick
 end
 
--- (3.6.0) step through a theme's pictures (the header's art dropdown takes the mouse wheel)
+-- (3.7.0) step through a theme's pictures (the header's art dropdown takes the mouse wheel)
 function SK.stepPic(key, d)
   local list = NS.themeArt.usable(key)
   if #list == 0 then return end
@@ -243,7 +243,7 @@ function SK.stepPic(key, d)
   if key == SK.theme and SK.drawArt then SK.drawArt() end
 end
 
--- (3.6.0) the header's art dropdown, under the theme dropdown: the picture behind the window for the theme you picked
+-- (3.7.0) the header's art dropdown, under the theme dropdown: the picture behind the window for the theme you picked
 function SK.headArt(HB, head)
   local a = SK.dropBtn(head, 150, 22)
   a:SetPoint("TOPLEFT", HB.name, "BOTTOMLEFT", 0, -6)
