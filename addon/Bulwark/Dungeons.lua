@@ -309,7 +309,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   local key = text(bar, 10, C.mute)
   key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
   key:SetWidth(W0 - 150)
-  key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
+  key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon ranks by priority times drop chance.")
   key:SetWordWrap(false)
 
   -- (3.9.0) the bar and the list sit in a card, like every other page's lists, so they read over the art
@@ -1670,7 +1670,7 @@ function LG.fresh() return {coin = 0, bal = 0, quest = 0, n = 0, pn = 0, items =
 -- (3.1.0) how an item was priced, in short, and the rule in a sentence
 LG.HOW = {ah = "auction", bound = "vendor, soulbound", vendor = "vendor"}
 function LG.howText(mode)
-  if mode == "vendor" then return "Loot is valued at a vendor (click Items on the gold tracker for auction prices)." end
+  if mode == "vendor" then return "Loot is valued at a vendor (click Loot, estimated on the gold tracker for auction prices). It isn't sold yet." end
   return "Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet."
 end
 function LG.mode()
@@ -2397,7 +2397,7 @@ function R.tip(r, full)
     GameTooltip:AddLine("Best for you: " .. (top.base or top.it.n or "?") .. (m ~= "" and (" (" .. m .. ")") or ""), 1, 0.82, 0.2, true)
     if #w.list > 1 then GameTooltip:AddLine((#w.list - 1) .. " more for you: right-click", 0.72, 0.68, 0.70) end
   elseif w and w.at and not top then
-    GameTooltip:AddLine("Nothing here you don't have for your goal.", 0.72, 0.68, 0.70, true)
+    GameTooltip:AddLine("Nothing here for your goal that you don't already have.", 0.72, 0.68, 0.70, true)
   end
   if full and w and #w.list > 0 then
     GameTooltip:AddLine(" ")
@@ -2408,7 +2408,7 @@ function R.tip(r, full)
       if x.bis then table.insert(m, "|cffffd35aBiS|r") elseif x.rank then table.insert(m, "#" .. x.rank) end
       if x.up then table.insert(m, "|cff4fe0a0upgrade|r") end
       local icon = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(x.it.id)) or (GetItemIcon and GetItemIcon(x.it.id))
-      local pct = (x.p and x.p > 0) and string.format("|cffaaaaaa%d%%|r", math.floor(x.p * 100 + 0.5)) or ""
+      local pct = (x.p and x.p > 0) and string.format("|cffaaaaaa%s%%|r", x.p >= 1 and tostring(math.floor(x.p + 0.5)) or string.format("%.1f", x.p)) or ""
       GameTooltip:AddDoubleLine((icon and ("|T" .. icon .. ":14:14|t ") or "") .. (x.base or x.it.n or "?"), table.concat(m, " ") .. (pct ~= "" and ("  " .. pct) or ""), 1, 1, 1, 1, 1, 1)
     end
   end
@@ -2534,7 +2534,7 @@ function R.dropTip(b)
   local ok = GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, d.id)
   if not ok then pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. d.id) end
   if d.base and d.base ~= "" then GameTooltip:AddLine("Comes with a random bonus (\"of the ...\")", 0.72, 0.68, 0.70, true) end
-  if d.p and d.p > 0 then GameTooltip:AddLine(string.format("Drop chance: %s%%", d.p >= 0.1 and tostring(math.floor(d.p * 100 + 0.5)) or string.format("%.1f", d.p * 100)), 1, 0.82, 0.2) end
+  if d.p and d.p > 0 then GameTooltip:AddLine(string.format("Drop chance: %s%%", d.p >= 1 and tostring(math.floor(d.p + 0.5)) or string.format("%.1f", d.p)), 1, 0.82, 0.2) end
   local m = {}
   if d.plan then table.insert(m, "in your plan") end
   if d.bis then table.insert(m, "BiS for your goal") end
@@ -2696,7 +2696,7 @@ function R.draw()
   for _, b in ipairs(opt) do if killed[plainName(b)] then nopt = nopt + 1 end end
   local wing = R.wingLabel(run)
   local subT
-  if unsure then subT = string.format("%d killed  ·  the wing shows at the first kill", #run.kills)
+  if unsure then subT = string.format("%d killed  ·  the wing shows at the first boss kill", #run.kills)
   elseif #list > 0 then subT = string.format("%d / %d defeated", n, #list) .. (nopt > 0 and ("  ·  +" .. nopt .. " optional") or "") .. (wing and ("  ·  " .. wing) or "")
   else subT = string.format("%d killed", #run.kills) end
   f.sub:SetText(subT)
@@ -2779,7 +2779,7 @@ function NS.makeRunsPage(K, P, W0, H0)
   bEnd:SetScript("OnLeave", K.hideTip)
   local bTr = button(now1, "Tracker: on", 110, 22); bTr.t:SetFont(K.FONT, 11, ""); bTr:SetPoint("LEFT", bEnd, "RIGHT", 8, 0)
   bTr:SetScript("OnClick", function() local c = cfg(); if c.runTracker == false then c.runTracker = nil; R.hidden = nil else c.runTracker = false end; P:Refresh(); pcall(R.draw) end)
-  bTr:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Tracker window"); GameTooltip:AddLine("The small window in dungeons and raids: time, bosses, gold, loot. Drag to move; right-click opens this page.", 1, 1, 1, true); GameTooltip:Show() end)
+  bTr:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Tracker window"); GameTooltip:AddLine("The small window in dungeons and raids: bosses, time, XP and gold. Click to turn it on or off. Drag the window to move it; right-click it to open this page.", 1, 1, 1, true); GameTooltip:Show() end)
   bTr:SetScript("OnLeave", K.hideTip)
   local per = card(P, LW, H0 - 158, C.card)
   per:SetPoint("TOPLEFT", 0, -158)
@@ -2820,11 +2820,12 @@ function NS.makeRunsPage(K, P, W0, H0)
     if run then
       cn:SetText(run.name)
       local where = R.inside and "|cff4fe0a0inside|r" or (run.left and ("|cffaaaaaaleft " .. NS.extras.ago(run.left) .. "|r") or "")
-      cs:SetText(string.format("%s  ·  %s  ·  %d bosses\nGold %s  ·  Loot %s  ·  Deaths %d%s", where, run.clock and R.clock(R.elapsed(run)) or "not started",
+      cs:SetText(string.format("%s  ·  %s  ·  %d bosses\nCash %s  ·  Loot %s  ·  Deaths %d%s", where, run.clock and R.clock(R.elapsed(run)) or "not started",
         #run.kills, NS.extras.gold.coins(run.money), NS.extras.gold.coins(R.lootValue(run)), run.deaths, run.xp > 0 and ("  ·  XP " .. run.xp) or ""))
     else
       cn:SetText("No run")
-      cs:SetText("A run starts when you go into a dungeon or raid. " .. instancesThisHour() .. " instances entered in the last hour.")
+      local ih = instancesThisHour()
+      cs:SetText("A run starts when you go into a dungeon or raid. " .. ih .. (ih == 1 and " instance" or " instances") .. " entered in the last hour.")
     end
     bEnd:SetShown(run ~= nil)
     bTr.t:SetText(cfg().runTracker == false and "Tracker: off" or "Tracker: on")
@@ -2882,7 +2883,7 @@ function NS.makeRunsPage(K, P, W0, H0)
       b.n:SetText((open[r] and "- " or "+ ") .. r.name .. (R.wingLabel(r) and ("|cffaaaaaa  " .. R.wingLabel(r) .. "|r") or ""))
       b.d:SetText(((date or os.date)("%b %d, %H:%M", r.enter)) .. "  ·  " .. #r.kills .. " bosses  ·  " .. r.deaths .. " deaths" .. (r.done == "reset" and "  ·  reset" or ""))
       b.v:SetText(r.clock and R.clock(R.elapsed(r)) or "|cffaaaaaa-|r")
-      b.w:SetText("Gold " .. NS.extras.gold.coins(r.money) .. "  ·  Loot " .. NS.extras.gold.coins(R.lootValue(r)) .. (r.xp > 0 and ("  ·  XP " .. r.xp) or ""))
+      b.w:SetText("Cash " .. NS.extras.gold.coins(r.money) .. "  ·  Loot " .. NS.extras.gold.coins(R.lootValue(r)) .. (r.xp > 0 and ("  ·  XP " .. r.xp) or ""))
       y = y + 38
       if open[r] then
         for _, k in ipairs(r.kills) do tline("|cff4fe0a0+|r " .. k.n .. "|cffaaaaaa  " .. R.clock(k.t) .. "|r") end

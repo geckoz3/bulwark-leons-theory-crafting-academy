@@ -1353,7 +1353,7 @@ do
   end
   function S.start(quiet)
     local kept = S.keepTheory()
-    if kept and not quiet then say("kept your own theory as " .. kept.name .. " on Character's Characters row, before Sim fills Best.") end
+    if kept and not quiet then say("kept your own theory as " .. kept.name .. " on the Profiles page, before Sim fills Best.") end
     DB.cfg.simOn, DB.cfg.simSet = true, nil
     local n = S.fillBest()
     if not quiet then say(string.format("Sim on: your theory is the best gear for %s (%d slots). Gear Hunter follows it.", S.goalName(W.current()), n)) end
@@ -1706,7 +1706,7 @@ slash = function(msg)
     for _, st in ipairs(DB.mysets or {}) do
       if st.name:lower() == want or (want ~= "" and st.name:lower():find(want, 1, true)) then NS.equipMap(st.items, st.name); return end
     end
-    say("no set of yours called \"" .. arg .. "\". Make one on the Gear page (/lab gear).")
+    say("no set of yours called \"" .. arg .. "\".")
   elseif cmd == "equip" then
     equipPlan()
   elseif cmd == "boss" and (arg == "62" or arg == "63") then
@@ -1743,7 +1743,8 @@ slash = function(msg)
   else
     say("commands:")
     say("/lab  open or close the window")
-    say("/lab talents, profiles, weights, hunt, dungeons, raids, gear, sims, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab talents, profiles, weights, hunt, dungeons, raids, sims, settings  open that page; /lab stats opens the stat sheet")
+    say("/lab enchants, arcanums, professions  open Enchanting, Librams and Arcanums, Professions; /lab gear opens Character")
     say("/lab spec auto|1|2|3  your spec (1-3 = your class's trees, left to right)")
     say("/lab mini  show or hide the small Defense panel; /lab reset recentres both")
     say("/lab equip  put on your plan's gear from your bags; /lab check  the accuracy check")

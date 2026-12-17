@@ -717,7 +717,7 @@ local function setListPage(K, P, W0, H0, opt)
       end
     end
     o.shown = shown
-    if shown == 0 then L.text("No " .. opt.word .. " for a " .. c.name .. ". \"Only sets a " .. c.name .. " wears\" shows them all.", nil, 0) end
+    if shown == 0 then L.text("No " .. opt.word .. "s for a " .. c.name .. ". Click \"Only sets a " .. c.name .. " wears\" to show every one.", nil, 0) end
     L.finish()
     prog:SetText(string.format("%d sets listed, %d complete", shown, full) .. (#lines > 0 and ("\n" .. table.concat(lines, "\n")) or ""))
   end

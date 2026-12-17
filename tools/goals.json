@@ -301,7 +301,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Shock",
-      "desc": "Holy spell damage: spell power, crit, Intellect and hit, for Holy Shock and Consecration. Preview build.",
+      "desc": "Holy spell damage: spell power, crit, Intellect and hit, for Holy Shock and Consecration. Our own weights, not simmed.",
       "w": {
         "sp": 1,
         "hd": 1,
@@ -569,7 +569,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Weave",
-      "desc": "Ranged with melee weaving, WoWSims Forever's default Hunter weights (Agility = 1). Hit here is melee hit; ranged hit comes with the dual-wield and ranged hit work.",
+      "desc": "Ranged with melee weaving, WoWSims Forever's default Hunter weights (Agility = 1). Hit here is melee hit.",
       "w": {
         "ag": 1.0,
         "ap": 0.39,
@@ -771,7 +771,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Shadow",
-      "desc": "Shadow damage, WoWSims Forever's default Priest weights (spell damage = 1). Shadow damage on items isn't in the item data yet, so it isn't counted.",
+      "desc": "Shadow damage, WoWSims Forever's default Priest weights (spell damage = 1). Shadow damage on items counts as much as spell damage.",
       "w": {
         "cr": 13.86,
         "in": 0.26,
@@ -796,7 +796,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Elemental",
-      "desc": "Elemental damage, WoWSims Forever's weights (spell damage = 1). Nature and fire damage on items aren't in the item data yet.",
+      "desc": "Elemental damage, WoWSims Forever's weights (spell damage = 1). Nature and fire damage on items count too.",
       "w": {
         "cr": 8.54,
         "in": 0.19,
@@ -867,7 +867,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Balance",
-      "desc": "Balance damage, WoWSims Forever's weights (pre-raid set, spell damage = 1). Arcane and nature damage on items aren't in the item data yet.",
+      "desc": "Balance damage, WoWSims Forever's weights (pre-raid set, spell damage = 1). Arcane and nature damage on items count too.",
       "w": {
         "cr": 10.08,
         "in": 0.23,
@@ -898,7 +898,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Cat",
-      "desc": "Cat damage, WoWSims Forever's default Feral weights (physical damage per point as simmed). Feral attack power and feral skill aren't in the item data.",
+      "desc": "Cat damage, WoWSims Forever's default Feral weights (physical damage per point as simmed). Feral combat skill on items counts; feral attack power isn't weighted.",
       "w": {
         "ag": 0.677,
         "ap": 0.245,
@@ -1141,7 +1141,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Affliction",
-      "desc": "Affliction damage, simmed with WoWSims Forever on its aff_wrack build (spell damage = 1). Hit counts less here: the tree has its own hit talent.",
+      "desc": "Affliction damage, simmed with WoWSims Forever on its Affliction (Wrack) build (spell damage = 1). Hit counts less here: the tree has its own hit talent.",
       "w": {
         "in": 0.38,
         "sp": 1,
@@ -1164,7 +1164,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Demonology",
-      "desc": "Demonology damage, simmed with WoWSims Forever on its default build, demo_fire_brand (spell damage = 1).",
+      "desc": "Demonology damage, simmed with WoWSims Forever on its default build, Demonology (Fire Brand) (spell damage = 1).",
       "w": {
         "in": 0.35,
         "sp": 1,
@@ -1188,7 +1188,7 @@
       "role": "dps",
       "keepDef": false,
       "short": "Destruction",
-      "desc": "Destruction damage, simmed with WoWSims Forever on its destro build (spell damage = 1).",
+      "desc": "Destruction damage, simmed with WoWSims Forever on its Destruction build (spell damage = 1).",
       "w": {
         "in": 0.34,
         "sp": 1,
@@ -1284,7 +1284,7 @@
         "sr": 0.45,
         "ba": 0.07
       },
-      "desc": "Forever gear's community weights for Protection Warrior at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, like every goal here.",
+      "desc": "Forever gear's community weights for Protection Warrior at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, then half as much to 14%, like every tank goal here.",
       "source": "Forever gear: the community's hand-built level 60 weights, checked against class guides (not simmed). Expertise turned from per point into per 1% (x4)."
     },
     "fgpaladinholy": {
@@ -1349,7 +1349,7 @@
         "sr": 0.35,
         "ba": 0.077
       },
-      "desc": "Forever gear's community weights for Protection Paladin at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, like every goal here.",
+      "desc": "Forever gear's community weights for Protection Paladin at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, then half as much to 14%, like every tank goal here.",
       "source": "Forever gear: the community's hand-built level 60 weights, checked against class guides (not simmed). Expertise turned from per point into per 1% (x4). Relics have no stats, so they borrow Prot's simmed worth, scaled by the two sets' spell damage weights.",
       "relics": {
         "23203": 31.51,
@@ -1996,7 +1996,7 @@
         "sr": 0.58,
         "ba": 0.21
       },
-      "desc": "Forever gear's community weights for Feral Druid (Bear) at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, like every goal here.",
+      "desc": "Forever gear's community weights for Feral Druid (Bear) at level 60, hand-built rather than simmed. Hit counts to the cap and expertise to 6.5%, then half as much to 14%, like every tank goal here.",
       "source": "Forever gear: the community's hand-built level 60 weights, checked against class guides (not simmed). Expertise turned from per point into per 1% (x4). Relics have no stats, so they borrow Tank (Bear)'s simmed worth, scaled by the two sets' Stamina weights.",
       "relics": {
         "23198": 0.23,

@@ -112,7 +112,7 @@ local function fillTooltip(tt)
     if best then tt:AddDoubleLine("Best run", best.n, 1, 1, 1, 1, 0.83, 0.35) end
   end
   tt:AddLine(" ")
-  tt:AddLine(GREY .. "Left-click: Bulwark  ·  Right-click: stat sheet|r")
+  tt:AddLine(GREY .. "Left-click: Leon's Academy  ·  Right-click: stat sheet|r")
 end
 local function onClick(_, button)
   if not NS.ui then return end
@@ -145,7 +145,7 @@ local function oneForAll()
   local page
   pcall(api.RegisterPanel, {
     addon = "Bulwark", key = "bulwark_main", label = "Leon's Academy", icon = ICON,
-    desc = "Protection Paladin pre-raid planner: Defense cap, best runs, stat sheet.",
+    desc = "Theorycrafting in game: gear goals for every spec, best runs, stat sheet.",
     create = function(panel)
       local function fs(size, r, g, b, font)
         local s = panel:CreateFontString(nil, "OVERLAY")
@@ -189,7 +189,7 @@ local function oneForAll()
   local function after() if NS.refreshAll then NS.refreshAll() end end
   pcall(api.RegisterPanel, {
     addon = "Bulwark", key = "bulwark_settings", label = "Leon's Academy settings", icon = "Interface\\Icons\\INV_Misc_Gear_01",
-    desc = "How Bulwark works out your numbers, and what it shows.",
+    desc = "How Leon's Academy works out your numbers, and what it shows.",
     settings = {
       {type = "heading", text = "Numbers"},
       {type = "dropdown", label = "Boss level", desc = "Raid bosses are 63: crit immune at 440 Defense.", values = {{63, "63 (raid boss)"}, {62, "62 (dungeon boss)"}},

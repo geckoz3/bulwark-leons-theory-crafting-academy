@@ -502,14 +502,14 @@ function Live.accuracy()
       local name = link:match("%[(.-)%]") or "?"
       if not it then
         missing = missing + 1
-        table.insert(lines, string.format("%s (%s): not in Bulwark's list", s.n, name))
+        table.insert(lines, string.format("%s (%s): not in Leon's Academy's list", s.n, name))
       else
         local diffs = {}
         for _, k in ipairs(CHECK) do
           local a, b = game[k] or 0, it.st[k] or 0
           if k == "ar" then b = b + (it.st.ba or 0) end -- bonus armor (ba) is armor in the game's numbers, not block value
           local tol = (k == "hi" or k == "ex" or k == "dg" or k == "pa" or k == "bl") and 0.06 or 0.5
-          if math.abs(a - b) > tol then table.insert(diffs, string.format("%s game %s / Bulwark %s", NAME[k], NS.f1(a), NS.f1(b))) end
+          if math.abs(a - b) > tol then table.insert(diffs, string.format("%s game %s / ours %s", NAME[k], NS.f1(a), NS.f1(b))) end
         end
         if #diffs == 0 then ok = ok + 1
         else bad = bad + 1; table.insert(lines, string.format("%s (%s, %s): %s", s.n, name, key, table.concat(diffs, "; "))) end
@@ -532,7 +532,7 @@ end
 function Live.report()
   local a = Live.accuracy()
   local out = {"Leon's Academy accuracy check  " .. (date and date("%Y-%m-%d %H:%M") or ""),
-    string.format("%d items match the game, %d differ, %d not in Bulwark's list", a.ok, a.bad, a.missing)}
+    string.format("%d items match the game, %d differ, %d not in Leon's Academy's list", a.ok, a.bad, a.missing)}
   for _, l in ipairs(a.lines) do table.insert(out, l) end
   if Live.learned then
     local f, n, sc = Live.learned.count()

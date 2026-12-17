@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.12.0 (2026-12-17)
+- **Wording pass:** tooltips, hints, help lines, empty-page text, goal descriptions and the feature guide now match
+  what the addon does after the recent changes. Menu labels and page names didn't change.
+  - **Window and Settings:** the theme, art and Look tips point to the header dropdowns and Settings > Look; the minimap
+    button says right-click shows the small Defense panel.
+  - **Profiles and gear sets:** tips say "profiles" where they used to say saved characters, the import box names the
+    text a set starts with, and Sim mode says how to stop simming before you load another class's profile.
+  - **Stat sheet:** the Defense cap note gives both crit-immune marks (440, or 435 against a level 62 boss), goals
+    made with New weights say so, and Beast Mastery is spelled out.
+  - **Enchanting and Skill-Up:** "Best" and "Best for your goal" only show when an enchant actually helps your goal;
+    the route, pattern, crate and Merchant's Favor lines say what each number counts; reasons you can't learn a
+    recipe yet are full sentences.
+  - **Gold tracker and Dungeon runs:** tips say when the clock starts (first kill, first loot, coin or XP, or Start),
+    what Cash and Loot count, that soulbound and Poor items go to a vendor, and where a session or run is kept. Run
+    rows say **Cash** for coin.
+  - **Feature guide:** new entries for Getting started, the gold Tracker window and the Dungeon runs tracker's
+    buttons; others updated for Skill-Up's key binding, Gold history, owned items and item learning.
+  - **Goals:** the shadow, elemental, balance and feral descriptions say which stats they count now; the tank goals
+    describe the defense weighting they share.
+  - **Help:** `/lab help` lists the Enchanting, Arcanums and Professions pages, `/lab gear` opens Character, and the
+    README lists every command and says to restart the game after installing.
+  - **Dungeon and raid notes:** Barrow Deeps names the Vord'anaar Prison door, Molten Core's attunement is marked
+    optional, and an old Hyjal Summit key note is gone.
+- **Fixed:** drop chances under 1% in the Dungeons page and Gear Hunter showed 100 times too big. The data already
+  stores a percent, and Dungeons.lua multiplied it by 100 again.
+- **Fixed:** the spec list's tooltip on the Talents page read your goal from the wrong key and could name another
+  class's goal. Talents.lua now looks it up by class and spec.
+- **Fixed:** the Merchant's Favor shopping list always said to open the auction house, even when the real problem
+  was that no auction house scanning addon was loaded. It now says which of the two it is.
+- **Fixed:** the dungeon tracker read "1 instances" for one instance this hour.
+
 ## 3.11.0 (2026-12-17)
 - **Theme art page removed.** The header's art dropdown and Settings > Look now do everything it did, so the page,
   its place under Tools in the sidebar and Settings > Look's "See every theme's art" button are gone.

@@ -74,13 +74,13 @@ function NS.makeProfilesPage(K, P, W0, H0)
   ln:SetText("Profiles keep a whole setup: gear, enchants, spec and goal. Custom sims, below them, are the sets made when you change a slot while simming, by spec. Sim, copy, rename, export or delete any of them.")
   local bNew = K.button(left, "+ New profile from my theory", 220, 26, true); bNew:SetPoint("TOPLEFT", 16, -100)
   bNew:SetScript("OnClick", function()
-    if NS.playerClass() ~= NS.realClass() then NS.say("pick yourself first: profiles here are " .. me .. "'s."); return end
+    if NS.playerClass() ~= NS.realClass() then NS.say("stop simming first (Stop simming, back to " .. me .. "): profiles here are " .. me .. "'s."); return end
     local r = S.saveProfile()
     NS.say("kept your theory as " .. r.name .. ". Rename it here.")
   end)
   local bImp = K.button(left, "Import", 90, 26); bImp:SetPoint("LEFT", bNew, "RIGHT", 8, 0)
   bImp:SetScript("OnClick", function()
-    NS.openBox("paste", "Leon's Academy: import a profile", "Paste a profile's text (it starts with LA1;), then Import.", "",
+    NS.openBox("paste", "Leon's Academy: import a profile", "Paste a profile's text (it starts with LeonsAcademySet:), then Import.", "",
       function(t) local ok, msg = S.importText(t); NS.say(msg); return ok, msg end, "Import")
   end)
   -- (2.9.60) only while you sim another class or a profile

@@ -996,7 +996,7 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       if not e then
         GameTooltip:SetText("New spec")
-        GameTooltip:AddLine("A spec to plan on paper, like a Ret spec you might play: its own talents and its own gear. It starts empty, with what you wear.", 1, 1, 1, true)
+        GameTooltip:AddLine("A spec to plan on paper, like a Ret spec you might play: its own talents and its own gear. It starts with no talents and the gear you wear.", 1, 1, 1, true)
         GameTooltip:Show(); return
       end
       GameTooltip:SetText(e.name)
@@ -1007,8 +1007,10 @@ function NS.makeTalentsPage(K, P, W0, H0, side)
       if tr and NS.W and NS.W.forSpec then
         local key = tr[1]:lower():gsub("[^%a]", "")
         local DB = NS.DB()
-        local gk = DB.cfg.goals and DB.cfg.goals[key]
-        local list = NS.W.forSpec(key)
+        -- goals are filed by class and tree ("paladin_protection"), as Extras' goalFor reads them
+        local sk = className():lower() .. "_" .. key
+        local gk = (DB.cfg.goalPref and DB.cfg.goalPref[sk]) or (DB.cfg.goals and (DB.cfg.goals[sk] or DB.cfg.goals[key]))
+        local list = NS.W.forSpec(sk)
         local gname = list[1] and list[1][2]
         for _, x in ipairs(list) do if x[1] == gk then gname = x[2] end end
         if gname then GameTooltip:AddLine("Goal: " .. gname, 1, 1, 1) end

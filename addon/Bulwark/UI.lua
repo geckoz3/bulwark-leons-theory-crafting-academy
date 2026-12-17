@@ -1272,7 +1272,7 @@ do
         table.insert(rows, {label = r.name, on = (act == r), fn = function()
           if not S.on() then S.start(true) end
           S.useChar(r.id); CH.mode("plan")
-        end, tip = "Sim this profile. Profiles (Manage) copies, exports or deletes it."})
+        end, tip = "Sim this profile. Manage profiles copies, renames, exports or deletes it."})
       end
     end
     table.insert(rows, {sep = true})
@@ -1363,13 +1363,13 @@ do
     end
     table.insert(rows, {sep = true})
     table.insert(rows, {label = string.format("Clear unnamed (%d)", unnamed), fn = function() S.clear(false) end,
-      tip = "Deletes this spec's custom sims you haven't named. Named ones and your saved characters stay."})
+      tip = "Deletes this spec's custom sims you haven't named. Named ones and your profiles stay."})
     R.armed = R.armed and (GetTime and GetTime() or 0) - R.armed < 5 and R.armed or nil
     table.insert(rows, {label = R.armed and (RED .. "Sure? Click again to delete all " .. #list .. "|r") or ("Delete all custom sims (" .. #list .. ")"), keep = not R.armed,
       fn = function()
         if R.armed then R.armed = nil; S.clear(true)
         else R.armed = GetTime and GetTime() or 0; CH.menu:Hide(); CH.openMenu(R.cdrop, R.simRows(), 240) end
-      end, tip = "Deletes every custom sim of this spec, named or not. Your saved characters stay."})
+      end, tip = "Deletes every custom sim of this spec, named or not. Your profiles stay."})
     return rows
   end
   R.cdrop:SetScript("OnClick", function(self) R.armed = nil; CH.openMenu(self, R.simRows(), 240) end)
@@ -1403,7 +1403,7 @@ do
   end)
   R.newSet:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM"); GameTooltip:SetText("New gear set")
-    GameTooltip:AddLine("Saves what you wear now as a new set in the game's Equipment Manager. Name it Prot, Holy or Ret and it goes with that spec.", 1, 1, 1, true)
+    GameTooltip:AddLine("Saves what you wear now as a new set in the game's Equipment Manager. Name it after a spec (Prot, Holy...) and it goes with that spec.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   R.newSet:SetScript("OnLeave", hideTip)
@@ -1414,7 +1414,7 @@ do
     GameTooltip:SetText(on and ("Sim: " .. NS.sim.name()) or "Sim: off")
     GameTooltip:AddLine(on and "Click to stop simming. Your theory keeps this sim's gear."
       or "Click to sim the best gear for your goal by your weights. Your theory and Gear Hunter follow the sim.", 1, 1, 1, true)
-    GameTooltip:AddLine("Picking an item makes a custom sim on the Custom row under it: right-click one to rename it.", 0.6, 0.85, 1, true)
+    GameTooltip:AddLine("Picking an item makes a custom sim on Character's Custom row: right-click one there to rename it.", 0.6, 0.85, 1, true)
     GameTooltip:AddLine("The stat sheet shows what the sim gains (green) or loses (red) against what you wear.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
@@ -1667,7 +1667,7 @@ do
   function R.deleteSet(set)
     local E = C_EquipmentSet
     if not (E and E.DeleteEquipmentSet and set.id) then NS.say("the game can't delete sets here."); return end
-    if InCombatLockdown and InCombatLockdown() then NS.say("not in combat."); return end
+    if InCombatLockdown and InCombatLockdown() then NS.say("not in combat: delete the set after the fight."); return end
     local ok = pcall(E.DeleteEquipmentSet, set.id)
     if not ok then NS.say("the game didn't delete " .. set.name .. "."); return end
     local DB = NS.DB()
@@ -2706,7 +2706,7 @@ function CH.pickItem(slot, key)
   local r, made = NS.sim.pick(slot, key)
   mode = "plan"
   NS.say(string.format("%s for %s in %s.%s", it and it.n or key, s and s.n or slot, r.name,
-    made and " Sim on: a custom sim keeps your picks (right-click it on the sets line to rename it)." or ""))
+    made and " Sim on: a custom sim keeps your picks (open the Custom row and right-click it to rename it)." or ""))
   NS.refreshAll()
 end
 bPlan:SetScript("OnClick", function()
@@ -3015,7 +3015,7 @@ table.insert(tg, tNews)
 SK.lookCard(section(2 * (CW + 14), "Look", "Your theme, its game art behind the window, and how strongly it shows.", P5), CW)
 local help = text(c3, 10, C.mute)
 help:SetPoint("BOTTOMLEFT", 16, 14); help:SetWidth(CW - 32); help:SetWordWrap(true)
-help:SetText("/lab or Ctrl+C opens this window.  /lab mini shows the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
+help:SetText("/lab or Ctrl+C opens this window.  /lab mini shows or hides the small panel.  /lab talents, /lab hunt, /lab weights, /lab equip also work. /lab help lists them all.")
 function P4:Refresh()
   if SK.lookShow then SK.lookShow() end
   for _, f in ipairs(upd) do f() end
@@ -3134,8 +3134,8 @@ local function minimapButton()
     mm:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:AddLine(PINK .. "Leon's Academy|r")
-      GameTooltip:AddLine("Left-click: open Bulwark", 1, 1, 1)
-      GameTooltip:AddLine("Right-click: small Defense panel", 1, 1, 1)
+      GameTooltip:AddLine("Left-click: open or close Leon's Academy", 1, 1, 1)
+      GameTooltip:AddLine("Right-click: show or hide the small Defense panel", 1, 1, 1)
       GameTooltip:AddLine("Drag: move this button", 0.7, 0.7, 0.7)
       GameTooltip:Show()
     end)
@@ -3165,7 +3165,7 @@ tab.t = text(tab, 11, C.gold)
 tab.t:SetPoint("CENTER"); tab.t:SetJustifyH("CENTER"); tab.t:SetWordWrap(true); tab.t:SetWidth(14)
 tab.t:SetText("S\nT\nA\nT\nS")
 tab:SetScript("OnClick", function() setSheet(not sheet:IsShown()) end)
-tab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Stat sheet"); GameTooltip:AddLine("Every tank number live from the game, your talents and what your procs add.", 1, 1, 1, true); GameTooltip:Show() end)
+tab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("Stat sheet"); GameTooltip:AddLine("Your live numbers from the game for every role: defense, offense, healing, gear, talents and what your procs add.", 1, 1, 1, true); GameTooltip:Show() end)
 tab:SetScript("OnLeave", hideTip)
 -- a second edge tab: the WoWSims data behind your goals
 local simsFly = makeSheet(win, SHW, H - 24, {name = "BulwarkSimsSheet", title = "WoWSims", closeText = "<", sims = true, onClose = function() NS.DB().cfg.sims = false; _G.BulwarkSimsSheet:Hide() end})
@@ -3181,7 +3181,7 @@ stab.t = text(stab, 11, C.gold)
 stab.t:SetPoint("CENTER"); stab.t:SetJustifyH("CENTER"); stab.t:SetWordWrap(true); stab.t:SetWidth(14)
 stab.t:SetText("S\nI\nM\nS")
 stab:SetScript("OnClick", function() local on = not simsFly.frame:IsShown(); NS.DB().cfg.sims = on; if on then sheet:Hide() end; simsFly.frame:SetShown(on) end)
-stab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("WoWSims"); GameTooltip:AddLine("The simulator data behind your goal's weights: the Protection run, the Retribution presets, the rating table.", 1, 1, 1, true); GameTooltip:Show() end)
+stab:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText("WoWSims"); GameTooltip:AddLine("The simulator data behind your goal's weights: its WoWSims source and weights, and the rating table.", 1, 1, 1, true); GameTooltip:Show() end)
 stab:SetScript("OnLeave", hideTip)
 sheet:HookScript("OnShow", function() tab:Hide(); stab:Hide(); simsFly.frame:Hide() end)
 sheet:HookScript("OnHide", function() tab:Show(); stab:Show() end)

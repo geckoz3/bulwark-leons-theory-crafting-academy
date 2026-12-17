@@ -203,8 +203,8 @@ function NS.makeEnchantPage(K, P, W0, H0)
       GameTooltip:SetText(NS.SLOTBYKEY[k].n)
       if s then
         local he = s.have and E()[s.have]
-        GameTooltip:AddLine((o.mode == "wear" and "On it now: " or "Planned: ") .. (he and (GREEN .. he.n .. "|r") or (s.have and ("enchant " .. s.have) or (GREY .. "no enchant|r"))), 1, 1, 1, true)
-        if s.best then GameTooltip:AddLine("Best for your goal: " .. s.best.e.n .. " (" .. statText(s.best.e) .. ")", 1, 0.83, 0.35, true)
+        GameTooltip:AddLine((o.mode == "wear" and "On it now: " or "Planned: ") .. (he and (GREEN .. he.n .. "|r") or (s.have and ("an enchant (id " .. s.have .. ")") or (GREY .. "no enchant|r"))), 1, 1, 1, true)
+        if s.best and (s.best.v or 0) > 0 then GameTooltip:AddLine("Best for your goal: " .. s.best.e.n .. " (" .. statText(s.best.e) .. ")", 1, 0.83, 0.35, true)
         elseif s.state == "na" then GameTooltip:AddLine("Nothing to enchant here.", 0.6, 0.6, 0.6) end
       end
       GameTooltip:AddLine(o.sel == k and "Click again to see every slot" or "Click to see every enchant for this slot", 0.6, 0.6, 0.6)
@@ -396,10 +396,10 @@ function NS.makeEnchantPage(K, P, W0, H0)
       local wk, pk = eq[k], DB.plan[k]
       local we, pe = en[k] and E()[en[k]], DB.ench[k] and E()[DB.ench[k]]
       local wname = wk and I[wk] and I[wk].n or (GetInventoryItemLink("player", NS.SLOTBYKEY[k].inv) and "your item") or "nothing"
-      local pname = pk and I[pk] and I[pk].n or "nothing planned"
+      local pname = pk and I[pk] and I[pk].n or (wk and "no item planned, so the one you have on" or "nothing planned")
       o.note:SetText("On now: " .. wname .. "  ·  " .. (we and (GREEN .. we.n .. "|r") or (en[k] and "an enchant" or (GREY .. "no enchant|r")))
         .. "\nPlanned: " .. pname .. "  ·  " .. (pe and (GREEN .. pe.n .. "|r") or (GREY .. "none|r"))
-        .. "\n" .. GREY .. "Every enchant that fits " .. (pk and "the planned item" or "it") .. ", best for your goal first. Your plan takes the best by itself; click another to keep it instead.|r")
+        .. "\n" .. GREY .. "Every enchant that fits " .. (pk and "the planned item" or wk and "the item you have on" or "it") .. ", best for your goal first. Your plan takes the best by itself; click another to keep it instead.|r")
       -- the enchants for the planned item (or what you wear when nothing is planned)
       local cl = choices(k, pk or wk, goal)
       if #cl == 0 then H("Nothing to enchant on this slot") end
@@ -407,7 +407,7 @@ function NS.makeEnchantPage(K, P, W0, H0)
         local tags = {}
         if en[k] == c.id then table.insert(tags, GREEN .. "on now|r") end
         if DB.ench[k] == c.id then table.insert(tags, picks[k] and "|cfff48cbayour pick|r" or "|cfff48cbaplanned|r") end
-        R((i == 1 and (GOLD .. "Best  |r") or "") .. K.qhex(c.e.q or 1) .. c.e.n .. "|r",
+        R(((i == 1 and (c.v or 0) > 0) and (GOLD .. "Best  |r") or "") .. K.qhex(c.e.q or 1) .. c.e.n .. "|r",
           statText(c.e) .. (c.e.src and (GREY .. "  ·  " .. c.e.src .. "|r") or ""),
           string.format("%.1f", c.v), table.concat(tags, " "), DB.ench[k] == c.id,
           function()
@@ -556,8 +556,8 @@ do
       local gname = (NS.sim and NS.sim.goalName and goal) and NS.sim.goalName(goal) or tostring(goal)
       local DB = NS.DB()
       o.sub:SetText("The best head and legs enchants come from Dire Maul's library, not an enchanter: one arcanum on your head, one on your legs. "
-        .. "Worth shown for " .. tostring(gname) .. "; your Enchanting plan takes the best by itself.")
-      o.src:SetText("Source: " .. tostring(D.source or "ConquestCapped") .. ", in our own words. Numbers in brackets: how many you have, bags and bank.")
+        .. "Worth shown for " .. tostring(gname) .. "; your Enchanting plan takes the best by itself. Click an arcanum to see it on Enchanting.")
+      o.src:SetText("Source: " .. tostring(D.source or "ConquestCapped") .. ", in our own words. The number after a material: how many you have, bags and bank.")
       local y, ri, hi = 0, 0, 0
       o.blocks = {}
       local function H(s)
@@ -871,7 +871,7 @@ do
     local parts = {}
     if c.ah > 0 then table.insert(parts, "auction house " .. NS.money(c.ah)) end
     if c.vendor > 0 then table.insert(parts, "vendors " .. NS.money(c.vendor)) end
-    if c.sell > 0 then table.insert(parts, "not scanned, at vendor sell price " .. NS.money(c.sell)) end
+    if c.sell > 0 then table.insert(parts, "vendor sell price " .. NS.money(c.sell) .. " (no scan)") end
     local s = "Costs " .. NS.money(c.all) .. " to craft" .. (#parts > 0 and (" (" .. table.concat(parts, ", ") .. ")") or "")
     if c.missing > 0 then s = s .. ", " .. c.missing .. " reagent" .. (c.missing == 1 and "" or "s") .. " with no price" end
     return s
@@ -1175,7 +1175,7 @@ do
     return table.concat(t, " ")
   end
   function PROF.learnText(row)
-    if row.extra then return "learned in game" end
+    if row.extra then return "Learned in game" end
     local l = row.r and row.r.l or {}
     local how = l[1]
     if how == "trainer" then return "Trainer" end
@@ -1190,7 +1190,7 @@ do
       return kind .. ((tonumber(l[3]) and l[3] > 0) and string.format(" (%s%%)", NS.f1 and NS.f1(l[3]) or l[3]) or "")
     end
     if how == "item" then return "Recipe item" end
-    return "unknown source"
+    return "Unknown source"
   end
   -- known, can learn now, or the skill it needs
   function PROF.status(prof, row)
@@ -2046,8 +2046,8 @@ do
   SU.NEEDS = {"rep", "spec", "fav", "st"}
   SU.NEEDNAME = {rep = "Reputation", spec = "Specialization", fav = "Merchant's Favor", st = "Campsite station"}
   SU.NEEDWHY = {
-    rep = "The recipe is sold only to players with a standing with a faction (Thorium Brotherhood, Timbermaw Hold, ...).",
-    spec = "Only a specialization can learn it (Armorsmith, Weaponsmith, a leatherworking school, Gnomish or Goblin).",
+    rep = "Sold only at a faction standing you don't have yet (Thorium Brotherhood, Timbermaw Hold, ...).",
+    spec = "Needs a specialization you don't have (a smith's, a leatherworking school, Gnomish or Goblin Engineering).",
     fav = "Sold for Merchant's Favor at your camp, which asks a standing or a level you don't have yet.",
     st = "Needs a campsite station (Iron Oven, Sewing Machine) next to you, and you can put one down only at skill 300.",
   }
@@ -2329,7 +2329,7 @@ do
       if t.how == "craft" then craft = craft + 1 elseif t.how == "buy" or t.how == "make" then buy = buy + 1 end
     end
     if n == 0 then return "No step needs a tool." end
-    return string.format("%d tool%s on the way (rods, hammer and the like): %d to craft as a step of its own, %d to buy or craft elsewhere (in Materials), the rest you have.",
+    return string.format("%d tool%s on the way (rods, hammer and the like): %d to craft as a step of its own, %d to buy or craft elsewhere (in Materials), the rest you have or can't get yet.",
       n, n == 1 and "" or "s", craft, buy)
   end
   function SU.plan(prof, from, to, kept)
@@ -2767,7 +2767,7 @@ do
         GameTooltip:SetText(self.out and "Bring back" or "Leave out", 1, 0.83, 0.35)
         GameTooltip:AddLine(self.out and "Lets the route use this recipe again. The route stays as it is until you press Recalculate."
           or "Keeps this recipe out of the route, for this profession. The route stays as it is until you press Recalculate.", 0.85, 0.85, 0.85, true)
-        GameTooltip:AddLine("Right-click the row does the same.", 0.6, 0.6, 0.6, true)
+        GameTooltip:AddLine("Right-clicking the row does the same.", 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
       end)
       b:SetScript("OnLeave", K.hideTip)
@@ -2814,7 +2814,7 @@ do
     end
     local out = false
     for _, n in ipairs(list) do if not SU.included(prof, n.kind) then out = true end end
-    GameTooltip:AddLine(out and "The Skill-Up Helper leaves it out of the route. Include anyway sits under the route."
+    GameTooltip:AddLine(out and "The Skill-Up Helper leaves it out of the route. Include anyway, in Can't learn yet under the route, lets it back in."
       or "The Skill-Up Helper uses it anyway, as you picked.", 0.6, 0.6, 0.6, true)
     return #list
   end
@@ -3003,7 +3003,7 @@ do
         plan.by.sell > 0 and ("Of that, " .. NS.money(plan.by.sell) .. " is for reagents with no scan, at what they sell to a vendor for: scan the auction house for real prices.") or "Every reagent here has a scanned price."},
       {"Reagents you'd buy from a vendor (thread, vials, flux and the like), where the vendor is cheaper than your last auction house scan.",
         "A vendor that sells only a few at a time (limited stock) counts only when the auction house has no price. Open a vendor's window once and Leon's Academy notes its stock."},
-      {plan.learn .. " recipe" .. (plan.learn == 1 and "" or "s") .. " to learn on the way.",
+      {(plan.learn - plan.trainer) .. " recipe" .. ((plan.learn - plan.trainer) == 1 and "" or "s") .. " to learn on the way from vendors and drops (trainer recipes are under Training).",
         "From vendors: " .. NS.money(plan.pat.vendor) .. ".  From the auction house: " .. NS.money(plan.pat.ah) .. "."},
       {plan.trainer .. " recipe" .. (plan.trainer == 1 and "" or "s") .. " to learn from your trainer" .. (ranks > 0 and (", and " .. ranks .. " rank" .. (ranks == 1 and "" or "s") .. " to train") or "") .. ".",
         plan.trainSeen > 0 and (NS.money(plan.training) .. " for the " .. plan.trainSeen .. " price" .. (plan.trainSeen == 1 and "" or "s") .. " a trainer has shown you" .. (plan.trainSeen < plan.trainAll and "; the rest show once you open your trainer's window." or ".")) or "Open your trainer's window once and Leon's Academy saves its prices; they go into the total."},
@@ -3021,7 +3021,7 @@ do
     W.prices:SetText(string.format("Reagents at the cheaper source: %d from vendors, %d from your last auction house scan, %d at what they sell to a vendor for (scan the auction house).",
       pr.vendor, pr.ah, pr.sell + pr.none) .. (c.own and " What you already have counts as free." or ""))
     i = i + 1
-    local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts planned (expected)  ·  where to learn it|r", yy, 26)
+    local hdr = o.noteRow(i, GOLD2 .. "Route|r" .. GREY2 .. "   skill range  ·  recipe  ·  crafts planned (expected)  ·  cost  ·  where to learn it|r", yy, 26)
     hdr.bg:SetAlpha(0)
     yy = yy + 28
     -- (2.20.0) the route stays as it was planned: say so when you've changed something it doesn't use yet
@@ -3073,7 +3073,7 @@ do
     while train[ti] do trainRow(train[ti]); ti = ti + 1 end
     if plan.gap then
       i = i + 1
-      o.noteRow(i, RED2 .. string.format("No recipe you picked gives a point at skill %d. Turn on more pattern sources above, or check All recipes.", plan.gap) .. "|r", yy, 34)
+      o.noteRow(i, RED2 .. string.format("No recipe the route can use gives a point at skill %d. Turn on more pattern sources above, or let a recipe back in below.", plan.gap) .. "|r", yy, 34)
       yy = yy + 37
     end
     -- (2.20.0) Left out: the recipes you took out of the route, each with a button to bring it back
@@ -3803,7 +3803,7 @@ do
       cur.craft:SetAlpha(a); cur.all:SetAlpha(a)
       local stopped = (G.stopped and e and e.a == G.stopped) and (GREEN2 .. "Craft all stopped at " .. G.stopped .. ": on to the next step.|r") or nil
       local msg = G.note or (stopped and (stopped .. ((not ok and why) and (" " .. why) or ""))) or (not ok and why)
-        or (GREEN2 .. "Ready: Craft makes one, Craft all makes the step's crafts left and stops at " .. (e and e.b or "") .. ".|r")
+        or (GREEN2 .. ((e and e.tool) and "Ready: Craft makes the tool the next steps need." or ("Ready: Craft makes one, Craft all makes the step's crafts left and stops at " .. (e and e.b or "") .. ".")) .. "|r")
       cur.why:SetText(msg)
       G.note = nil
       -- the window opener: only out of combat, only while the window isn't open
@@ -3946,7 +3946,7 @@ do
     local cmd = (msg or ""):lower():match("^%s*(%S*)")
     if cmd == "skillup" or cmd == "skillguide" then G.toggle(); return end
     if base then base(msg) end
-    if cmd == "help" and NS.say then NS.say("/lab skillup  open or close the Skill-Up guide (Key Bindings, Leon's Academy, sets a key)") end
+    if cmd == "help" and NS.say then NS.say("/lab skillup  open or close the Skill-Up guide; set a key for it in Key Bindings, under Leon's Academy") end
   end
 end
 
@@ -4063,7 +4063,7 @@ do
     end
     if prof == "Enchanting" then
       i = i + 1
-      o.noteRow(i, GREY2 .. "Enchants put on gear make no item to sell, so only the rods, oils and wands are here.|r", yy)
+      o.noteRow(i, GREY2 .. "Enchants put on gear make no item to sell, so only what Enchanting makes (rods, oils, wands and the like) is here.|r", yy)
       yy = yy + 33
     end
     o.used = i
@@ -4876,7 +4876,7 @@ do
       top.l2:SetText("Your camp: " .. camp.where .. TR.coords(camp.x, camp.y) .. "  ·  crates to " .. npc(camp.crates) .. "  ·  rewards from " .. npc(camp.rewards))
       local nc, kinds = MF.crates()
       top.l3:SetText(nc > 0 and (GREEN2 .. nc .. " Waylaid Crate" .. (nc == 1 and "" or "s") .. " in your bags" .. (kinds > 1 and (" (" .. kinds .. " kinds)") or "") .. "|r: fill each with one of the materials it asks for, then hand it in.")
-        or "No Waylaid Crates in your bags. They drop all over the world and in dungeons, or buy one on the auction house.")
+        or "No Waylaid Crates in your bags. They drop all over the world and in dungeons, and sell on the auction house.")
     else
       top.l2:SetText("Your faction isn't known yet, so neither is your camp.")
     end
@@ -4963,7 +4963,7 @@ do
         local status
         if e.known then status = GREEN2 .. "Known|r"
         elseif not repOk then status = RED2 .. "Needs " .. e.rep .. "|r"
-        elseif e.sk and not (sk and sk.r >= e.sk) then status = RED2 .. "Needs " .. e.sk .. "|r"
+        elseif e.sk and not (sk and sk.r >= e.sk) then status = RED2 .. "Needs skill " .. e.sk .. "|r"
         else status = (e.row and select(2, PROF.status(prof, e.row))) or "" end
         r.l3:SetText(status)
         if e.c then
@@ -5121,7 +5121,7 @@ do
     r.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_02", nil)
     if plan.crates == 0 then
       r.name:SetText(GREY2 .. "No crate can be priced yet|r")
-      r.l2:SetText(plan.locked > 0 and ("Crates open from level 10; you're level " .. lv .. ".") or "Scan the auction house so the materials have prices, then calculate again.")
+      r.l2:SetText((plan.locked > 0 and (tonumber(lv) or 0) < 10) and ("Crates open from level 10; you're level " .. lv .. ".") or "Scan the auction house so the materials have prices, then calculate again.")
     else
       r.name:SetText(GOLD2 .. math.floor(plan.got + 0.5) .. " Merchant's Favor for " .. NS.money(plan.total) .. "|r")
       r.l2:SetText(NS.money(plan.per) .. " per Merchant's Favor  ·  " .. plan.crates .. " crate" .. (plan.crates == 1 and "" or "s") ..
@@ -5155,7 +5155,7 @@ do
         rr.l2:SetText(table.concat(parts, "  ·  "))
         rr.l3:SetText(GREY2 .. math.floor(u.f + 0.5) .. " Merchant's Favor|r")
         rr.st:SetText(NS.money(u.cost))
-        rr.st2:SetText(NS.money(u.f > 0 and u.cost / u.f or 0) .. " each")
+        rr.st2:SetText(NS.money(u.f > 0 and u.cost / u.f or 0) .. " per Favor")
         rr:Show()
         yy = yy + 49
       end
@@ -5168,8 +5168,9 @@ do
       local h = header(o, i, "Shopping list", nBuy > 0 and ("Click here to search the auction house for the " .. nBuy .. " material" .. (nBuy == 1 and "" or "s") .. " to buy.") or "Everything is in your bags and bank.", yy)
       if nBuy > 0 then
         h:SetScript("OnClick", function()
-          local ok = NS.ahSearch and NS.ahSearch(names)
-          if not ok and NS.say then pcall(NS.say, "Open the auction house first, then click the shopping list again.") end
+          local ok, why = false, nil
+          if NS.ahSearch then ok, why = NS.ahSearch(names) end
+          if not ok and NS.say then pcall(NS.say, tostring(why or ""):find("open the auction house") and "Open the auction house first, then click the shopping list again." or "The auction house search needs an auction house scanning addon with a shopping search, and none is loaded.") end
         end)
       end
       yy = yy + 43
