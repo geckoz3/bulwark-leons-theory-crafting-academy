@@ -26,7 +26,7 @@ NS.GUIDE = {
     {"Auto gear set", "Put on a gear set and its spec and weights follow, at login and on every swap."},
     {"GS (gear sets)", "Your Equipment Manager sets. Click to view, Shift-click to wear, right-click to link it to a spec or delete it."},
     {"Bank pieces", "Set pieces in your bank stay in the set. Hover a set to see where each piece is."},
-    {"Sim", "The Sim button under Reload UI. Best fills every slot with your goal's top item."},
+    {"Sim", "The Sim button beside the art dropdown. Best fills every slot with your goal's top item."},
     {"Custom sims", "Change a slot while simming and it's kept as a custom sim. Rename it to keep it for good."},
     {"Class, Spec, Weights", "Weights is the goal that ranks your gear, with a button for each of your spec's goals. Right-click one to make it the spec's preferred weights: the spec starts on them."},
     {"Role(Spec)", "Tick Auto for the tree with the most points, or pick one. Custom Spec holds your saved specs."},

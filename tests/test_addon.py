@@ -1325,7 +1325,7 @@ out.sims = table.concat(sims, ",")
 out.simY, out.simX = y(R.sim), x(R.sim)
 -- (2.9.64) the Sim toggle is in the header, under Reload UI; the SIM row's text starts where it was
 local HB = NS.__headBar
-out.simHead = R.sim:GetParent() == HB.reload:GetParent() and select(2, R.sim:GetPoint()) == HB.reload
+out.simHead = R.sim:GetParent() == HB.reload:GetParent() and select(2, R.sim:GetPoint()) == HB.art  -- 3.14.1: beside the art dropdown
 out.nameX = select(4, R.simName:GetPoint())
 out.noSimsHidden = not R.noSims:IsShown()
 out.simName = rawget(R.simName, "text") or ""
@@ -1338,7 +1338,7 @@ NS.ui.refresh()
 return out
 """, ns)
 check("2.9.8: Sets line (GS, under Profile since 2.9.61) holds only your Equipment Manager sets", r["sets"] == "Prot@-36,Holy@-36", r["sets"])
-check("2.9.64: the Sim toggle sits in the header under Reload UI; the SIM row's text lines up with the sets", r["simHead"] and r["nameX"] == 52, str((r["simHead"], r["nameX"])))
+check("2.9.64 (3.14.1): the Sim toggle sits in the header beside the art dropdown; the SIM row's text lines up with the sets", r["simHead"] and r["nameX"] == 52, str((r["simHead"], r["nameX"])))
 check("2.9.8: custom sims sit on the Custom row under Sim (a dropdown since 2.9.29)", r["sims"] == "drop@%d:%d" % (r["cy"], 84), r["sims"])
 check("2.9.8: with no custom sims the Custom row says how to make one", bool(r["noneShown"]) and r["noSimsHidden"], str(r["noneShown"]))
 check("2.9.8: the Sim row says what it sims", "Simming" in r["simName"], r["simName"])
@@ -3058,6 +3058,59 @@ cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
 out.err = tostring(NS.uiError)
 return out""", ns)
 r = dict(r.items())
+# 3.14.1 header rows: the art dropdown, Sim, Comment and Report issue never overlap (the window is a fixed 1060 wide).
+# Widths are the game's at 1x: the title about 203, a 13-point name about 7.5 per letter, 11-point text about 6.
+L3, ns3 = boot()
+r3 = L3.execute("""local NS = ...
+local SK, HB = NS.skin, NS.__headBar
+local cfg = NS.DB().cfg
+local out = {}
+HB.title.GetStringWidth = function() return 203 end
+local function per(fs, k) fs.GetStringWidth = function(self) return #(self:GetText() or "") * k end end
+per(HB.who[1], 7.5); per(HB.who[2], 5.8); per(HB.name.t, 6); per(HB.art.t, 6)
+-- right edge of a frame placed after x by the anchors the header uses
+local function rows()
+  local R = HB.room
+  local e1 = R.x0 + HB.name:GetWidth() + 10 + HB.reload:GetWidth() + 4 + HB.cog:GetWidth()
+  local e2 = R.x0 + HB.art:GetWidth() + 8 + HB.sim:GetWidth()
+  return e1, e2, R
+end
+local function case(theme, art, who)
+  cfg.theme = theme
+  HB.who[1]:SetText(who); HB.who[2]:SetText("LEVEL 60  ·  VS LEVEL 63 BOSS")
+  HB.art.t.GetText = function() return art end
+  local keep = HB.art.PickArt
+  HB.art.PickArt = function(self) self.t:SetText(art) end
+  HB.show()
+  HB.art.PickArt = keep
+  HB.art.t.GetText = nil
+  local e1, e2, R = rows()
+  return string.format("%s/%s/%d/%d", tostring(e1 <= R.r1), tostring(e2 <= R.r2), HB.art:GetWidth(), HB.name:GetWidth())
+end
+-- the screenshot: Forsaken, Ruins of Lordaeron (Forever), Armageddon
+out.shot = case("forsaken", "Ruins of Lordaeron (Forever)", "Armageddon")
+-- the longest theme and art names, a 12-letter name, and Reload to apply lit (a new theme picked)
+SK.theme = "paladin"
+out.long = case("forsaken", "Emerald Dream (green dragons)", "Mmmmmmmmmmmm")
+SK.theme = cfg.theme
+-- a name far too long still leaves both rows clear
+out.huge = case("forsaken", "Emerald Dream (green dragons)", string.rep("M", 40))
+-- Sim sits on the art dropdown's row, 8 to its right; Comment and Report issue sit under the close button
+local p, rel, rp, x = HB.sim:GetPoint(1)
+out.simAt = p .. "/" .. tostring(rel == HB.art) .. "/" .. rp .. "/" .. x
+local ip, irel = HB.issue:GetPoint(1)
+out.issueAt = ip .. "/" .. tostring(HB.comment:GetPoint(1)) .. "/" .. tostring(select(2, HB.comment:GetPoint(1)) == HB.issue)
+out.err = tostring(NS.uiError)
+cfg.theme = "paladin"; HB.show()
+return out""", ns3)
+r3 = dict(r3.items())
+check("3.14.1 header: the screenshot's art name shows whole and stays clear of Sim and Comment; row 1 clear of your name",
+      r3["shot"].startswith("true/true/") and int(r3["shot"].split("/")[2]) >= len("Ruins of Lordaeron (Forever)") * 6 + 62 - 1, r3["shot"])
+check("3.14.1 header: the longest theme and art names with a long name and Reload to apply still fit both rows", r3["long"].startswith("true/true/"), r3["long"])
+check("3.14.1 header: a name far too long trims the dropdowns instead of overlapping", r3["huge"].startswith("true/true/"), r3["huge"])
+check("3.14.1 header: Sim sits on the art dropdown's row, 8 to its right", r3["simAt"] == "LEFT/true/RIGHT/8", r3["simAt"])
+check("3.14.1 header: Report issue under the close button, Comment beside it; no errors",
+      r3["issueAt"].startswith("TOPRIGHT/RIGHT/true") and r3["err"] == "nil", str((r3["issueAt"], r3["err"])))
 check("3.7.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
       r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
 check("3.7.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])

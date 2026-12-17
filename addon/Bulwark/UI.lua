@@ -830,12 +830,14 @@ do
     HB.name:Pick(t)
     -- the button fits the theme's name ("Forsaken (Undead paladin)" ran over the arrows at a fixed 100)
     local tw = HB.name.t.GetStringWidth and HB.name.t:GetStringWidth()
-    HB.name:SetWidth(math.max(120, math.min(230, (type(tw) == "number" and tw or #t[2] * 6) + 46)))
+    HB.nameW = math.max(120, math.min(230, (type(tw) == "number" and tw or #t[2] * 6) + 46))
+    HB.name:SetWidth(HB.nameW)
     HB.changed = t[1] ~= TH[1]
     HB.reload:SetOn(HB.changed)
     HB.reload:SetLabel(HB.changed and "Reload to apply" or "Reload UI")
     HB.reload:SetWidth(HB.changed and 104 or 80)
     if HB.showArt then HB.showArt() end
+    HB.fit()
     if NS.__themeShow then NS.__themeShow() end
   end
   function HB.step(d)
@@ -845,6 +847,9 @@ do
     HB.show()
   end
   SK.headArt(HB, head) -- (3.7.0) the art dropdown, under the theme dropdown (Themes.lua)
+  -- (3.14.1) the two rows fit the header (Themes.lua, SK.headFit)
+  HB.head, HB.title, HB.sbox, HB.who = head, title, type(sbox) == "table" and sbox or nil, {hwho, hwho2}
+  function HB.fit() if HB.issue then return SK.headFit(HB) end end
   HB.name:SetScript("OnClick", function(self) SK.openThemeMenu(self, HB.show) end)
   HB.name:EnableMouseWheel(true)
   HB.name:SetScript("OnMouseWheel", function(_, d) HB.step(d > 0 and -1 or 1) end)
@@ -1337,11 +1342,16 @@ do
   R.sim:SetPoint("TOPLEFT", R.X, -12 - CH.TSIM)
   R.simName = text(right, 11, C.mute); R.simName:SetPoint("TOPLEFT", R.X + 68, -16 - CH.TSIM)
   R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0); R.simName:SetJustifyH("LEFT"); R.simName:SetWordWrap(false)
-  -- (2.9.64) the Sim toggle lives in the header, under Reload UI; the SIM row says what's simming
+  -- (2.9.64) the Sim toggle lives in the header (3.14.1: beside the art dropdown); the SIM row says what's simming
   local HBr = NS.__headBar and NS.__headBar.reload
   if HBr then
-    R.sim:SetParent(head); R.sim:ClearAllPoints(); R.sim:SetPoint("TOPLEFT", HBr, "BOTTOMLEFT", 0, -4)
+    -- (3.14.1) beside the art dropdown, on its row: under Reload UI, a long art name ran the dropdown into it
+    local HBa = NS.__headBar.art
+    R.sim:SetParent(head); R.sim:ClearAllPoints()
+    if HBa then R.sim:SetPoint("LEFT", HBa, "RIGHT", 8, 0) else R.sim:SetPoint("TOPLEFT", HBr, "BOTTOMLEFT", 0, -4) end
     R.sim:SetSize(80, 20); R.sim:SetFrameLevel((head:GetFrameLevel() or 1) + 5)
+    NS.__headBar.sim = R.sim
+    NS.__headBar.show()
     R.simName:ClearAllPoints(); R.simName:SetPoint("TOPLEFT", R.X, -16 - CH.TSIM); R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0)
   end
   R.clab = text(right, 10, C.mute); R.clab:SetPoint("TOPLEFT", 28, R.CY - 5); R.clab:SetText("CUSTOM")
@@ -3037,6 +3047,7 @@ local function drawChrome()
   hwho:SetText(UnitName("player") or "")
   local live = NS.liveStats()
   hwho2:SetText(string.format("LEVEL %d  ·  VS LEVEL %d BOSS", UnitLevel("player") or 60, NS.DB().cfg.boss))
+  if NS.__headBar and NS.__headBar.fit then NS.__headBar.fit() end -- (3.14.1) your name's width sets row 1's room
   -- what the summary shows follows your goal: Defense for tanking, hit for damage, healing for Healing
   local goal = NS.W.current()
   local G = D.goals[goal]
