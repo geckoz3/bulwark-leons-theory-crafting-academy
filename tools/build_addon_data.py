@@ -546,12 +546,24 @@ if os.path.exists(prof_p):
             tl = RT["recipes"].get(pname, {}).get(r["n"])
             if tl:
                 r["tl"] = tl
+    # (2.24.0) what a recipe needs beyond the skill: tools/build_recipe_needs.py, from the game's client tables.
+    # rep = {faction, standing 4-8}, spec = the specialization spell, st = the campsite station, fav = sold for
+    # Merchant's Favor; the faction and specialization names go in professions.needs
+    rn_p = os.path.join(HERE, "recipe_needs.json")
+    RN = json.load(open(rn_p)) if os.path.exists(rn_p) else {"recipes": {}, "factions": {}, "specs": {}}
+    for pname, lst in PJ["recipes"].items():
+        for r in lst:
+            nd = RN["recipes"].get(pname, {}).get(r["n"])
+            if nd:
+                r.update(nd)
     for tid, t in RT["tools"].items():
         if tid not in PJ["mats"]:
             PJ["mats"][tid] = {k: v for k, v in t.items() if k in ("n", "q", "sv")}
     lines.append("Bulwark_Data.professions = {list = " + lua_val(PJ["professions"]) + ", recipes = {}, mats = {}, gather = "
                  + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"])
-                 + ", tools = {" + ",".join(f"[{int(k)}]=" + lua_val(v) for k, v in RT["tools"].items()) + "}}")
+                 + ", tools = {" + ",".join(f"[{int(k)}]=" + lua_val(v) for k, v in RT["tools"].items()) + "}"
+                 + ", needs = {factions = {" + ",".join(f"[{int(k)}]=" + lua_str(v) for k, v in sorted(RN["factions"].items())) + "}"
+                 + ", specs = {" + ",".join(f"[{int(k)}]=" + lua_val(v) for k, v in sorted(RN["specs"].items())) + "}}}")
     lines.append("local PR = Bulwark_Data.professions.recipes")
     for pname, lst in PJ["recipes"].items():
         lines.append(f"PR[{lua_str(pname)}] = {{")

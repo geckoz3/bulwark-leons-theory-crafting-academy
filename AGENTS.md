@@ -16,6 +16,10 @@ Stat weight sources and research: `docs/research/stat-weights.md`. Read those be
 - `tools/build_skillups.py` turns a skill-level data file (see THIRD_PARTY.md) and `data/professions.json` into
   `data/skillups.json`: each recipe's yellow, green and grey skill and whether it's a cooldown craft, for the Skill-Up
   Helper. `build_addon_data.py` adds them to each recipe in `Data.lua` (`su`, `so`, `cd`).
+- `tools/build_recipe_tools.py` writes `tools/recipe_tools.json` (the rods, hammer and spanner a recipe needs) and
+  `tools/build_recipe_needs.py` writes `tools/recipe_needs.json` (what a recipe needs beyond the skill: a reputation,
+  a specialization, a campsite station, sold for Merchant's Favor). Both are committed; `build_addon_data.py` adds them
+  to each recipe in `Data.lua` (`tl`; `rep`, `spec`, `st`, `fav`). See THIRD_PARTY.md for where they come from.
 - `tools/build_addon_data.py` turns `data/items.json` + `tools/goals.json` + `tools/classes.json` (+ `data/spells.json`) into `addon/Bulwark/Data.lua`.
   Never edit `Data.lua` by hand: change the tools and rebuild.
 - `tools/trainers.json` is the Professions page's Trainers and Merchant's Favor data: ranks and their needs, Artisan

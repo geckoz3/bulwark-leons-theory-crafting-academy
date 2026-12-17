@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.24.0 (2026-12-17)
+- **Skill-Up Helper** plans only recipes you can learn and craft. Before, a route could send you to a recipe you
+  couldn't get. Four kinds now stay out of the route:
+  - **Reputation:** the recipe is sold only at a standing you don't have yet (Thorium Brotherhood, Timbermaw Hold,
+    Argent Dawn, Cenarion Circle, Zandalar Tribe, Hydraxian Waterlords). Your standing is read from the game.
+  - **Specialization:** only Armorsmith, Weaponsmith, a master smith, a leatherworking school, Gnomish or Goblin
+    Engineering can learn it, and you don't have that specialization.
+  - **Merchant's Favor:** the camp sells it for Favor and asks a standing or a level you don't have yet.
+  - **Campsite station:** the craft needs an Iron Oven or a Sewing Machine next to you, which you can put down only at
+    skill 300. This one counts for recipes you already know too.
+  - A recipe you already know needs only its station.
+- **Can't learn yet** list under the route (below **Left out**): the recipes in your range the route leaves out, by
+  kind. Hover any of them for why, with your own standing or level where it matters.
+  - Each kind has **Include anyway**, remembered per profession. It's one of the route's choices, so the route stays as
+    planned until you press **Recalculate**, and the Kept route line says your choices changed.
+- A kept route step whose recipe you can't learn any more (say you left a specialization) is marked **Can't learn
+  yet** in orange with why, and the Kept route line counts it. The **Skill-Up guide** marks it too.
+- Every recipe's tooltip on the Professions page says what it needs beyond the skill, so **All recipes** shows it too.
+- Buy or craft no longer crafts an in-between material with a recipe you can't learn or craft yet.
+- The needs come from the game's own tables: 86 reputation, 115 specialization, 32 station and 19 Merchant's Favor
+  recipes. Merchant's Favor standing and level come from the camp's recipe list, or the vendor once you've opened it.
+- `/lab selftest` has a line for it: how many recipes of each kind are in the data, which reputation functions your
+  client has, your Thorium Brotherhood standing, and how many recipes each of your routes leaves out by kind.
 ## 2.23.1 (2026-12-17)
 - **No other addon is named in Leon's Academy's text any more.** Everything that works with other addons still works
   the same way; only the words changed.

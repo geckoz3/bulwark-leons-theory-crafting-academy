@@ -1,0 +1,1016 @@
+{
+ "factions": {
+  "270": "Zandalar Tribe",
+  "529": "Argent Dawn",
+  "576": "Timbermaw Hold",
+  "59": "Thorium Brotherhood",
+  "609": "Cenarion Circle",
+  "749": "Hydraxian Waterlords"
+ },
+ "recipes": {
+  "Alchemy": {
+   "Elemental Fire": {
+    "rep": [
+     59,
+     5
+    ]
+   },
+   "Essence of Fire": {
+    "rep": [
+     529,
+     6
+    ]
+   },
+   "Essence of Water": {
+    "rep": [
+     576,
+     5
+    ]
+   },
+   "Greater Dreamless Sleep Potion": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Living Action Potion": {
+    "rep": [
+     270,
+     8
+    ]
+   },
+   "Mageblood Elixir": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Mighty Troll's Blood Elixir": {
+    "rep": [
+     270,
+     6
+    ]
+   }
+  },
+  "Blacksmithing": {
+   "Annihilator": {
+    "spec": 17041
+   },
+   "Arcanite Champion": {
+    "spec": 17039
+   },
+   "Arcanite Reaper": {
+    "spec": 17041
+   },
+   "Black Amnesty": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 9787
+   },
+   "Blackfury": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 9787
+   },
+   "Blackguard": {
+    "rep": [
+     59,
+     8
+    ],
+    "spec": 17039
+   },
+   "Blazing Rapier": {
+    "spec": 17039
+   },
+   "Blight": {
+    "spec": 9787
+   },
+   "Bloodsoul Breastplate": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Bloodsoul Gauntlets": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Bloodsoul Shoulders": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Corruption": {
+    "spec": 17039
+   },
+   "Dark Iron Boots": {
+    "rep": [
+     59,
+     8
+    ],
+    "spec": 9788
+   },
+   "Dark Iron Bracers": {
+    "rep": [
+     59,
+     5
+    ],
+    "spec": 9788
+   },
+   "Dark Iron Destroyer": {
+    "rep": [
+     59,
+     6
+    ],
+    "spec": 17041
+   },
+   "Dark Iron Gauntlets": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 9788
+   },
+   "Dark Iron Helm": {
+    "rep": [
+     59,
+     6
+    ],
+    "spec": 9788
+   },
+   "Dark Iron Leggings": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 9788
+   },
+   "Dark Iron Plate": {
+    "spec": 9788
+   },
+   "Dark Iron Pulverizer": {
+    "spec": 9787
+   },
+   "Dark Iron Reaver": {
+    "rep": [
+     59,
+     6
+    ],
+    "spec": 17039
+   },
+   "Dark Iron Sunderer": {
+    "spec": 9787
+   },
+   "Darksoul Breastplate": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Darksoul Leggings": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Darksoul Shoulders": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Dawn's Edge": {
+    "spec": 17041
+   },
+   "Dawnbringer Shoulders": {
+    "rep": [
+     529,
+     7
+    ],
+    "spec": 9788
+   },
+   "Demon Forged Breastplate": {
+    "spec": 9788
+   },
+   "Ebon Hand": {
+    "rep": [
+     59,
+     8
+    ],
+    "spec": 17040
+   },
+   "Enchanted Battlehammer": {
+    "spec": 17040
+   },
+   "Enchanted Thorium Breastplate": {
+    "spec": 9788
+   },
+   "Enchanted Thorium Helm": {
+    "spec": 9788
+   },
+   "Enchanted Thorium Leggings": {
+    "spec": 9788
+   },
+   "Fiery Chain Girdle": {
+    "rep": [
+     59,
+     6
+    ],
+    "spec": 9788
+   },
+   "Fiery Chain Shoulders": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 9788
+   },
+   "Fiery Plate Gauntlets": {
+    "spec": 9788
+   },
+   "Frostguard": {
+    "spec": 17039
+   },
+   "Girdle of the Dawn": {
+    "rep": [
+     529,
+     6
+    ]
+   },
+   "Gloves of the Dawn": {
+    "rep": [
+     529,
+     7
+    ]
+   },
+   "Hammer of the Titans": {
+    "spec": 17040
+   },
+   "Heartseeker": {
+    "spec": 9787
+   },
+   "Heavy Timbermaw Belt": {
+    "rep": [
+     576,
+     6
+    ]
+   },
+   "Heavy Timbermaw Boots": {
+    "rep": [
+     576,
+     7
+    ]
+   },
+   "Helm of the Great Chief": {
+    "spec": 10660
+   },
+   "Icebane Bracers": {
+    "rep": [
+     749,
+     7
+    ]
+   },
+   "Icebane Breastplate": {
+    "rep": [
+     529,
+     8
+    ]
+   },
+   "Icebane Gauntlets": {
+    "rep": [
+     529,
+     7
+    ]
+   },
+   "Invulnerable Mail": {
+    "spec": 10658
+   },
+   "Jagged Obsidian Shield": {
+    "rep": [
+     609,
+     7
+    ]
+   },
+   "Lionheart Helm": {
+    "spec": 9788
+   },
+   "Masterwork Stormhammer": {
+    "spec": 17040
+   },
+   "Nightfall": {
+    "rep": [
+     59,
+     8
+    ],
+    "spec": 17041
+   },
+   "Obsidian Mail Tunic": {
+    "rep": [
+     609,
+     8
+    ]
+   },
+   "Persuader": {
+    "spec": 17040
+   },
+   "Phantom Blade": {
+    "spec": 9787
+   },
+   "Sageblade": {
+    "spec": 17039
+   },
+   "Serenity": {
+    "spec": 17040
+   },
+   "Storm Gauntlets": {
+    "spec": 10658
+   },
+   "Stronghold Gauntlets": {
+    "spec": 9788
+   },
+   "The Shatterer": {
+    "spec": 9787
+   },
+   "Titanic Leggings": {
+    "spec": 9788
+   },
+   "Truesilver Breastplate": {
+    "spec": 9788
+   },
+   "Truesilver Champion": {
+    "spec": 9787
+   },
+   "Truesilver Gauntlets": {
+    "spec": 9788
+   },
+   "Whitesoul Helm": {
+    "spec": 9788
+   },
+   "Wildthorn Mail": {
+    "spec": 10660
+   }
+  },
+  "Cooking": {
+   "Baked Salmon": {
+    "st": "Iron Oven"
+   },
+   "Dirge's Kickin' Chimaerok Chops": {
+    "st": "Iron Oven"
+   },
+   "Grilled Squid": {
+    "st": "Iron Oven"
+   },
+   "Hot Smoked Bass": {
+    "st": "Iron Oven"
+   },
+   "Lobster Stew": {
+    "st": "Iron Oven"
+   },
+   "Mightfish Steak": {
+    "st": "Iron Oven"
+   },
+   "Poached Sunscale Salmon": {
+    "st": "Iron Oven"
+   },
+   "Smoked Desert Dumplings": {
+    "st": "Iron Oven"
+   }
+  },
+  "Enchanting": {
+   "Brilliant Mana Oil": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Brilliant Wizard Oil": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Enchant 2H Weapon - Agility": {
+    "rep": [
+     576,
+     5
+    ]
+   },
+   "Enchant 2H Weapon - Mighty Healing Power": {
+    "fav": 1
+   },
+   "Enchant 2H Weapon - Mighty Spell Power": {
+    "fav": 1
+   },
+   "Enchant 2H Weapon - Spellblasting": {
+    "fav": 1
+   },
+   "Enchant Bracer - Greater Spellpower": {
+    "fav": 1
+   },
+   "Enchant Bracer - Healing Power": {
+    "rep": [
+     529,
+     7
+    ]
+   },
+   "Enchant Bracer - Mana Regeneration": {
+    "rep": [
+     529,
+     6
+    ]
+   },
+   "Enchant Bracer - Superior Deflection": {
+    "fav": 1
+   },
+   "Enchant Bracer - Superior Intellect": {
+    "fav": 1
+   },
+   "Enchant Chest - Absorption": {
+    "fav": 1
+   },
+   "Enchant Cloak - Agility": {
+    "fav": 1
+   },
+   "Enchant Cloak - Greater Fire Resistance": {
+    "rep": [
+     609,
+     5
+    ]
+   },
+   "Enchant Cloak - Greater Nature Resistance": {
+    "rep": [
+     609,
+     6
+    ]
+   },
+   "Enchant Gloves - Natural Power": {
+    "fav": 1
+   },
+   "Enchant Gloves - Superior Strength": {
+    "fav": 1
+   },
+   "Enchant Necklace - Agility": {
+    "fav": 1
+   },
+   "Enchant Necklace - Deflection": {
+    "fav": 1
+   },
+   "Enchant Necklace - Healing Power": {
+    "fav": 1
+   },
+   "Enchant Necklace - Spell Power": {
+    "fav": 1
+   },
+   "Enchant Necklace - Strength": {
+    "fav": 1
+   },
+   "Enchant Off-Hand - Wisdom": {
+    "fav": 1
+   },
+   "Enchant Weapon - Agility": {
+    "rep": [
+     576,
+     6
+    ]
+   },
+   "Enchant Weapon - Insight": {
+    "fav": 1
+   },
+   "Enchant Weapon - Mighty Intellect": {
+    "rep": [
+     59,
+     7
+    ]
+   },
+   "Enchant Weapon - Mighty Spirit": {
+    "rep": [
+     59,
+     6
+    ]
+   },
+   "Enchant Weapon - Recovery": {
+    "fav": 1
+   },
+   "Enchant Weapon - Revelation": {
+    "fav": 1
+   },
+   "Enchant Weapon - Strength": {
+    "rep": [
+     59,
+     5
+    ]
+   }
+  },
+  "Engineering": {
+   "Bloodvine Goggles": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Bloodvine Lens": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Gnomish Alarm-o-Bot": {
+    "spec": 20219
+   },
+   "Gnomish Battle Chicken": {
+    "spec": 20219
+   },
+   "Gnomish Death Ray": {
+    "spec": 20219
+   },
+   "Gnomish Goggles": {
+    "spec": 20219
+   },
+   "Gnomish Harm Prevention Belt": {
+    "spec": 20219
+   },
+   "Gnomish Mind Control Cap": {
+    "spec": 20219
+   },
+   "Gnomish Net-o-Matic Projector": {
+    "spec": 20219
+   },
+   "Gnomish Rocket Boots": {
+    "spec": 20219
+   },
+   "Gnomish Shrink Ray": {
+    "spec": 20219
+   },
+   "Goblin Bomb Dispenser": {
+    "spec": 20222
+   },
+   "Goblin Construction Helmet": {
+    "spec": 20222
+   },
+   "Goblin Dragon Gun": {
+    "spec": 20222
+   },
+   "Goblin Jumper Cables XL": {
+    "spec": 20222
+   },
+   "Goblin Mining Helmet": {
+    "spec": 20222
+   },
+   "Goblin Mortar": {
+    "spec": 20222
+   },
+   "Goblin Rocket Boots": {
+    "spec": 20222
+   },
+   "Goblin Rocket Helmet": {
+    "spec": 20222
+   },
+   "Goblin Sapper Charge": {
+    "spec": 20222
+   },
+   "Plans: Inlaid Mithril Cylinder": {
+    "spec": 20219
+   },
+   "Recipe: Goblin Rocket Fuel": {
+    "spec": 20222
+   },
+   "The Big One": {
+    "spec": 20222
+   },
+   "World Enlarger": {
+    "spec": 20219
+   }
+  },
+  "First Aid": {
+   "Powerful Anti-Venom": {
+    "rep": [
+     529,
+     6
+    ]
+   }
+  },
+  "Leatherworking": {
+   "Black Dragonscale Boots": {
+    "rep": [
+     59,
+     6
+    ],
+    "spec": 10656
+   },
+   "Black Dragonscale Breastplate": {
+    "spec": 10656
+   },
+   "Black Dragonscale Leggings": {
+    "spec": 10656,
+    "st": "Sewing Machine"
+   },
+   "Black Dragonscale Shoulders": {
+    "spec": 10656,
+    "st": "Sewing Machine"
+   },
+   "Blood Tiger Breastplate": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Blood Tiger Shoulders": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Blue Dragonscale Breastplate": {
+    "spec": 10656
+   },
+   "Blue Dragonscale Leggings": {
+    "st": "Sewing Machine"
+   },
+   "Blue Dragonscale Shoulders": {
+    "spec": 10656
+   },
+   "Chimeric Boots": {
+    "spec": 10660
+   },
+   "Chimeric Gloves": {
+    "spec": 10660
+   },
+   "Chimeric Leggings": {
+    "spec": 10660
+   },
+   "Chimeric Vest": {
+    "spec": 10660
+   },
+   "Chromatic Cloak": {
+    "spec": 10656,
+    "st": "Sewing Machine"
+   },
+   "Chromatic Gauntlets": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 10656
+   },
+   "Corehound Belt": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 10660
+   },
+   "Corehound Boots": {
+    "rep": [
+     59,
+     5
+    ],
+    "spec": 10660
+   },
+   "Dawn Treaders": {
+    "rep": [
+     529,
+     6
+    ]
+   },
+   "Devilsaur Gauntlets": {
+    "spec": 10660
+   },
+   "Devilsaur Leggings": {
+    "spec": 10660,
+    "st": "Sewing Machine"
+   },
+   "Dreamscale Breastplate": {
+    "st": "Sewing Machine"
+   },
+   "Frostsaber Boots": {
+    "spec": 10660
+   },
+   "Frostsaber Gloves": {
+    "spec": 10660
+   },
+   "Frostsaber Leggings": {
+    "spec": 10660
+   },
+   "Frostsaber Tunic": {
+    "spec": 10660
+   },
+   "Girdle of Insight": {
+    "st": "Sewing Machine"
+   },
+   "Golden Mantle of the Dawn": {
+    "rep": [
+     529,
+     7
+    ],
+    "st": "Sewing Machine"
+   },
+   "Green Dragonscale Breastplate": {
+    "spec": 10656
+   },
+   "Green Dragonscale Leggings": {
+    "spec": 10656
+   },
+   "Hide of the Wild": {
+    "spec": 10660,
+    "st": "Sewing Machine"
+   },
+   "Ironfeather Breastplate": {
+    "spec": 10660
+   },
+   "Ironfeather Shoulders": {
+    "spec": 10660
+   },
+   "Lava Belt": {
+    "rep": [
+     59,
+     6
+    ],
+    "st": "Sewing Machine"
+   },
+   "Living Breastplate": {
+    "spec": 10658,
+    "st": "Sewing Machine"
+   },
+   "Living Leggings": {
+    "spec": 10658
+   },
+   "Living Shoulders": {
+    "spec": 10658
+   },
+   "Might of the Timbermaw": {
+    "rep": [
+     576,
+     6
+    ]
+   },
+   "Molten Belt": {
+    "rep": [
+     59,
+     7
+    ],
+    "spec": 10658
+   },
+   "Molten Helm": {
+    "rep": [
+     59,
+     5
+    ],
+    "spec": 10658
+   },
+   "Mongoose Boots": {
+    "st": "Sewing Machine"
+   },
+   "Onyxia Scale Cloak": {
+    "st": "Sewing Machine"
+   },
+   "Primal Batskin Bracers": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Primal Batskin Gloves": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Primal Batskin Jerkin": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Red Dragonscale Breastplate": {
+    "spec": 10656,
+    "st": "Sewing Machine"
+   },
+   "Sandstalker Bracers": {
+    "st": "Sewing Machine"
+   },
+   "Sandstalker Breastplate": {
+    "st": "Sewing Machine"
+   },
+   "Sandstalker Gauntlets": {
+    "st": "Sewing Machine"
+   },
+   "Shifting Cloak": {
+    "spec": 10658,
+    "st": "Sewing Machine"
+   },
+   "Spitfire Bracers": {
+    "st": "Sewing Machine"
+   },
+   "Spitfire Breastplate": {
+    "st": "Sewing Machine"
+   },
+   "Spitfire Gauntlets": {
+    "st": "Sewing Machine"
+   },
+   "Stormshroud Armor": {
+    "spec": 10658
+   },
+   "Stormshroud Gloves": {
+    "spec": 10658,
+    "st": "Sewing Machine"
+   },
+   "Stormshroud Pants": {
+    "spec": 10658
+   },
+   "Stormshroud Shoulders": {
+    "spec": 10658
+   },
+   "Swift Flight Bracers": {
+    "st": "Sewing Machine"
+   },
+   "Timbermaw Brawlers": {
+    "rep": [
+     576,
+     7
+    ],
+    "st": "Sewing Machine"
+   },
+   "Volcanic Breastplate": {
+    "spec": 10658
+   },
+   "Volcanic Leggings": {
+    "spec": 10658
+   },
+   "Volcanic Shoulders": {
+    "spec": 10658
+   },
+   "Warbear Harness": {
+    "spec": 10660
+   },
+   "Warbear Woolies": {
+    "rep": [
+     576,
+     5
+    ],
+    "spec": 10660
+   }
+  },
+  "Tailoring": {
+   "Argent Boots": {
+    "rep": [
+     529,
+     6
+    ]
+   },
+   "Argent Shoulders": {
+    "rep": [
+     529,
+     7
+    ]
+   },
+   "Bloodvine Boots": {
+    "rep": [
+     270,
+     5
+    ]
+   },
+   "Bloodvine Leggings": {
+    "rep": [
+     270,
+     6
+    ]
+   },
+   "Bloodvine Vest": {
+    "rep": [
+     270,
+     7
+    ]
+   },
+   "Cenarion Herb Bag": {
+    "rep": [
+     609,
+     5
+    ]
+   },
+   "Flarecore Gloves": {
+    "rep": [
+     59,
+     5
+    ]
+   },
+   "Flarecore Leggings": {
+    "rep": [
+     59,
+     7
+    ]
+   },
+   "Flarecore Mantle": {
+    "rep": [
+     59,
+     6
+    ]
+   },
+   "Flarecore Robe": {
+    "rep": [
+     59,
+     6
+    ]
+   },
+   "Gaea's Embrace": {
+    "rep": [
+     609,
+     7
+    ]
+   },
+   "Mantle of the Timbermaw": {
+    "rep": [
+     576,
+     7
+    ]
+   },
+   "Satchel of Cenarius": {
+    "rep": [
+     609,
+     7
+    ]
+   },
+   "Sylvan Crown": {
+    "rep": [
+     609,
+     6
+    ]
+   },
+   "Sylvan Shoulders": {
+    "rep": [
+     609,
+     5
+    ]
+   },
+   "Sylvan Vest": {
+    "rep": [
+     609,
+     7
+    ]
+   },
+   "Wisdom of the Timbermaw": {
+    "rep": [
+     576,
+     6
+    ]
+   }
+  }
+ },
+ "source": {
+  "commit": "d665c40b3f601d1837d4dd3e4912fac922342c51",
+  "files": [
+   "OneForAll/Data/ProfessionFees.lua",
+   "OneForAll/Data/ProfessionTools.lua",
+   "OneForAll/Data/Professions/*.lua"
+  ],
+  "repo": "https://github.com/szkane/oneforall_forever_zhcn"
+ },
+ "specs": {
+  "10656": [
+   "Leatherworking",
+   "Dragonscale Leatherworking"
+  ],
+  "10658": [
+   "Leatherworking",
+   "Elemental Leatherworking"
+  ],
+  "10660": [
+   "Leatherworking",
+   "Tribal Leatherworking"
+  ],
+  "17039": [
+   "Blacksmithing",
+   "Master Swordsmith"
+  ],
+  "17040": [
+   "Blacksmithing",
+   "Master Hammersmith"
+  ],
+  "17041": [
+   "Blacksmithing",
+   "Master Axesmith"
+  ],
+  "20219": [
+   "Engineering",
+   "Gnomish Engineering"
+  ],
+  "20222": [
+   "Engineering",
+   "Goblin Engineering"
+  ],
+  "9787": [
+   "Blacksmithing",
+   "Weaponsmith"
+  ],
+  "9788": [
+   "Blacksmithing",
+   "Armorsmith"
+  ]
+ }
+}

@@ -1185,7 +1185,7 @@ do
       r:SetScript("OnClick", nil)
       r.star:Hide(); r.icon:Show(); r.l3:SetText(""); r.st2:SetText(""); r.st:SetText("")
       if rawget(r, "leaveBtn") then r.leaveBtn:Hide() end -- (2.20.0) the Skill-Up Helper's leave out / bring back button
-      r.sw:Hide()
+      r.sw:Hide(); r.sw:SetWidth(62) -- (2.24.0) the Can't learn yet rows widen it
       r.l3:SetPoint("RIGHT", -8, 0)
       r.bg:SetAlpha(1); r:SetHeight(46)
       return r
@@ -1254,6 +1254,8 @@ do
           if pf then
             GameTooltip:AddLine((pf >= 0 and "Profit " or "Loss ") .. NS.money(math.abs(pf)) .. " a craft" .. (c.sell > 0 and " (estimate: scan the auction house)" or ""), pf >= 0 and 0.31 or 1, pf >= 0 and 0.88 or 0.42, pf >= 0 and 0.63 or 0.5)
           end
+          -- (2.24.0) what it needs beyond the skill: a reputation, a specialization, Merchant's Favor or a station
+          if PROF.skillup and PROF.skillup.addNeedLines then pcall(PROF.skillup.addNeedLines, prof, rw) end
           if rw.i then GameTooltip:AddLine("Shift-click to link it in chat.", 0.6, 0.6, 0.6) end
         end
         GameTooltip:Show()
@@ -1535,6 +1537,7 @@ end
 do
   local PROF = NS.prof
   local GREEN2, GOLD2, GREY2, RED2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa", "|cffff6b7f"
+  local ORANGE2 = "|cffffa040" -- (2.24.0) recipes you can't learn or craft yet
   local COL = {optimal = "|cffff8040", medium = "|cffffff00", easy = "|cff40c040", trivial = "|cff808080"}
   local SU = {}
   PROF.skillup = SU
@@ -1559,6 +1562,7 @@ do
     if s.own == nil then s.own = true end
     if s.ahpat == nil then s.ahpat = true end -- (2.9.91) patterns you can buy on the auction house
     if s.buffer == nil then s.buffer = true end -- (2.18.0) plan extra crafts for a run of misses
+    s.needs = s.needs or {} -- (2.24.0) per profession, the kinds of recipe you can't learn yet that you include anyway
     s.targets = s.targets or {}
     s.make = s.make or {} -- (2.19.0) buy or craft, per in-between material (nil = whichever is cheaper)
     return s
@@ -1664,6 +1668,8 @@ do
             if mine then
               if rw.k then can = true
               elseif r and r.l and r.l[1] == "trainer" then can = (p.n == ctx.prof) or ((s and s.r or 0) >= (r.sk or 0)) end
+              -- (2.24.0) not a recipe you can't learn or craft yet (a specialization's, one that needs a station)
+              if can and SU.blocked(p.n, rw, ctx) then can = false end
             end
             idx[rw.i] = idx[rw.i] or {}
             table.insert(idx[rw.i], {prof = p.n, row = rw, can = can})
@@ -1776,6 +1782,155 @@ do
     return (c.ahpat and ahPattern(row)) and true or false
   end
 
+  -- (2.24.0) recipes you can't learn or craft yet. Some recipes need more than the skill (from the game's own tables,
+  -- in Data.lua): a standing with a faction (rep), a specialization (spec), the camps' Merchant's Favor vendor (fav:
+  -- its standing and level) or a campsite station you can put down only at skill 300 (st). A recipe you already know
+  -- needs only its station. The route leaves them out; each kind can be let back in per profession
+  -- (SU.cfg().needs[prof][kind] = true: include anyway).
+  SU.NEEDS = {"rep", "spec", "fav", "st"}
+  SU.NEEDNAME = {rep = "Reputation", spec = "Specialization", fav = "Merchant's Favor", st = "Campsite station"}
+  SU.NEEDWHY = {
+    rep = "The recipe is sold only to players with a standing with a faction (Thorium Brotherhood, Timbermaw Hold, ...).",
+    spec = "Only a specialization can learn it (Armorsmith, Weaponsmith, a leatherworking school, Gnomish or Goblin).",
+    fav = "Sold for Merchant's Favor at your camp, which asks a standing or a level you don't have yet.",
+    st = "Needs a campsite station (Iron Oven, Sewing Machine) next to you, and you can put one down only at skill 300.",
+  }
+  SU.NEEDICON = {rep = "Interface\\Icons\\INV_Misc_Note_02", spec = "Interface\\Icons\\INV_Misc_Book_09",
+    fav = "Interface\\Icons\\INV_Misc_Coin_17", st = "Interface\\Icons\\INV_Misc_Bag_09"}
+  SU.NEEDSHOW = 6 -- recipes listed under each kind; the rest are counted
+  local STANDING = {"Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted"}
+  function SU.standingName(id) return (_G["FACTION_STANDING_LABEL" .. tostring(id)]) or STANDING[id] or "?" end
+  -- your standing with a faction (1 Hated .. 8 Exalted) and its name, or nil when the game doesn't know it (a faction
+  -- you haven't met yet)
+  function SU.standing(fid)
+    if C_Reputation and C_Reputation.GetFactionDataByID then
+      local ok, d = pcall(C_Reputation.GetFactionDataByID, fid)
+      if ok and type(d) == "table" and d.reaction then return d.reaction, d.name end
+    end
+    if type(GetFactionInfoByID) == "function" then
+      local ok, name, _, st = pcall(GetFactionInfoByID, fid)
+      if ok and name and st then return st, name end
+    end
+    return nil
+  end
+  local function needData() return (Bulwark_Data and Bulwark_Data.professions and Bulwark_Data.professions.needs) or {} end
+  function SU.factionName(fid)
+    local _, n = SU.standing(fid)
+    return n or (needData().factions or {})[fid] or "its faction"
+  end
+  function SU.specName(sp)
+    local d = (needData().specs or {})[sp]
+    if d then return d[2], d[1] end
+    local ok, n = pcall(GetSpellInfo or function() end, sp)
+    return (ok and n) or "a specialization"
+  end
+  -- what the camps' Merchant's Favor vendor asks of each of a profession's recipes: {[row key] = guide entry}
+  function SU.favRows(prof)
+    local MF = PROF.favor
+    local out = {}
+    if not (MF and MF.list) then return out end
+    local ok, list = pcall(MF.list, prof)
+    if not ok then return out end
+    for _, e in ipairs(list) do if e.row then out[e.row.key] = e end end
+    return out
+  end
+  -- every need a recipe doesn't meet, whether you include that kind anyway or not: {kind, text}
+  -- ctx (optional) keeps the Merchant's Favor list for one pass
+  function SU.needs(prof, row, ctx)
+    local out = {}
+    local r = row and row.r
+    if not r then return out end
+    local known = row.k and true or false
+    if r.rep and not known then
+      local fid, want = r.rep[1], r.rep[2]
+      local have = SU.standing(fid)
+      if not have or have < want then
+        table.insert(out, {kind = "rep", text = "Needs " .. SU.standingName(want) .. " with " .. SU.factionName(fid)
+          .. (have and (" (you're " .. SU.standingName(have) .. ")") or " (you haven't met them yet)") .. " to buy the recipe."})
+      end
+    end
+    if r.spec and not known and not PROF.spellKnown(r.spec) then
+      local sn, sp = SU.specName(r.spec)
+      table.insert(out, {kind = "spec", text = "Only " .. sn .. (sp and (", a " .. sp .. " specialization,") or "") .. " can learn it."})
+    end
+    if not known then
+      local fav
+      if ctx then ctx.fav = ctx.fav or {}; ctx.fav[prof] = ctx.fav[prof] or SU.favRows(prof); fav = ctx.fav[prof][row.key]
+      else fav = SU.favRows(prof)[row.key] end
+      if fav or r.fav then
+        local MF = PROF.favor
+        local camp = MF and MF.camp and MF.camp()
+        local why = {}
+        local want = fav and fav.rep and MF.standingId and MF.standingId(fav.rep)
+        if want and camp then
+          local st = MF.standing and MF.standing()
+          if not st or st.id < want then
+            table.insert(why, SU.standingName(want) .. " with " .. tostring(camp.n or "your camp")
+              .. (st and (" (you're " .. tostring(st.label or SU.standingName(st.id)) .. ")") or " (not read yet)"))
+          end
+        end
+        local lvl = UnitLevel and tonumber((select(2, pcall(UnitLevel, "player"))))
+        if fav and fav.l and lvl and lvl < fav.l then table.insert(why, "level " .. fav.l .. " (you're " .. lvl .. ")") end
+        if #why > 0 then
+          table.insert(out, {kind = "fav", text = "Sold for Merchant's Favor at your camp, which asks " .. table.concat(why, " and ") .. "."})
+        end
+      end
+    end
+    if r.st then
+      local an = (tostring(r.st):match("^[AEIOUaeiou]") and "an " or "a ")
+      table.insert(out, {kind = "st", text = "Needs " .. an .. r.st .. " next to you: a campsite station you can put down only at skill 300."})
+    end
+    return out
+  end
+  -- whether you let a kind of recipe in anyway, for a profession
+  function SU.included(prof, kind)
+    local n = SU.cfg().needs[prof]
+    return (n and n[kind]) and true or false
+  end
+  function SU.include(prof, kind, on)
+    local c = SU.cfg()
+    c.needs[prof] = c.needs[prof] or {}
+    if on == nil then on = not c.needs[prof][kind] end
+    c.needs[prof][kind] = on and true or nil
+    if next(c.needs[prof]) == nil then c.needs[prof] = nil end
+    return on and true or false
+  end
+  -- the first need that keeps a recipe out of the route ({kind, text}), or nil when it can go in
+  function SU.blocked(prof, row, ctx)
+    for _, n in ipairs(SU.needs(prof, row, ctx)) do
+      if not SU.included(prof, n.kind) then return n end
+    end
+    return nil
+  end
+  -- the recipes a route from `from` to `to` would use but can't, by kind: {[kind] = {rows}}, n = how many. Only
+  -- recipes your choices above let in and that give points somewhere in the range.
+  function SU.blockedList(prof, from, to)
+    local by, n = {}, 0
+    local ctx = SU.ctx(prof)
+    local c = ctx.c
+    local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
+    for _, rw in ipairs(PROF.recipes(prof)) do
+      if SU.allowed(rw, c, fac) and not SU.isOut(prof, rw.key) then
+        local o, _, _, gr = SU.levels(rw)
+        if o and o < to and gr > from then
+          for _, nd in ipairs(SU.needs(prof, rw, ctx)) do
+            by[nd.kind] = by[nd.kind] or {}
+            table.insert(by[nd.kind], {row = rw, text = nd.text})
+            n = n + 1
+          end
+        end
+      end
+    end
+    for _, l in pairs(by) do
+      table.sort(l, function(a, b)
+        local x, y = SU.levels(a.row), SU.levels(b.row)
+        if x ~= y then return (x or 0) < (y or 0) end
+        return (a.row.n or "") < (b.row.n or "")
+      end)
+    end
+    return by, n
+  end
+
   -- the route from skill `from` to `to`: steps {a, b, row, crafts, each}, and what stopped it (a skill no recipe
   -- gives a point at), or nil. (2.19.0) With "Count my bags and bank" on, what you have counts as free while the route
   -- is picked: each path through the recipes carries what it hasn't used yet, so a recipe that uses your own
@@ -1786,7 +1941,8 @@ do
     local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
     local list = {}
     for _, rw in ipairs(PROF.recipes(prof)) do
-      if SU.allowed(rw, c, fac) and not SU.isOut(prof, rw.key) then -- (2.20.0) recipes you left out aren't used
+      -- (2.20.0) recipes you left out aren't used; (2.24.0) nor recipes you can't learn or craft yet
+      if SU.allowed(rw, c, fac) and not SU.isOut(prof, rw.key) and not SU.blocked(prof, rw, ctx) then
         local unit = SU.craftCost(rw, ctx)
         table.insert(list, {rw = rw, unit = unit, cost = unit + OVER, pat = patternCost(rw)})
       end
@@ -2130,6 +2286,10 @@ do
     for id, v in pairs(c.make or {}) do table.insert(mk, tostring(id) .. "=" .. tostring(v)) end
     table.sort(mk)
     table.insert(t, ";" .. table.concat(mk, ","))
+    -- (2.24.0) the kinds of recipe you can't learn yet that you include anyway, for this profession
+    local inc = {}
+    for _, kind in ipairs(SU.NEEDS) do if SU.included(prof, kind) then table.insert(inc, kind) end end
+    if #inc > 0 then table.insert(t, ";inc=" .. table.concat(inc, ",")) end
     local out = {}
     for key in pairs(bucket("skip")[prof] or {}) do table.insert(out, tostring(key)) end
     table.sort(out)
@@ -2172,6 +2332,7 @@ do
           local ps = {}
           for s = a, x.b - 1 do table.insert(ps, SU.chance(row, s)) end
           local st = {a = a, b = x.b, row = row, ps = ps, each = SU.craftCost(row, ctx), out = SU.isOut(prof, x.k)}
+          st.need = SU.blocked(prof, row, ctx) -- (2.24.0) a recipe you can't learn or craft yet, since the route was made
           st.crafts, st.expected = SU.stepCrafts(ps)
           st.extra = st.crafts - st.expected
           table.insert(steps, st)
@@ -2209,8 +2370,11 @@ do
     k.prof = prof
     plan.kept, plan.missing, plan.sig = k, missing, SU.choiceSig(prof)
     plan.changed = k.sig ~= plan.sig
-    plan.out = 0
-    for _, st in ipairs(plan.steps) do if st.out then plan.out = plan.out + 1 end end
+    plan.out, plan.need = 0, 0
+    for _, st in ipairs(plan.steps) do
+      if st.out then plan.out = plan.out + 1 end
+      if st.need and not st.out then plan.need = plan.need + 1 end -- (2.24.0)
+    end
     return plan
   end
 
@@ -2320,6 +2484,9 @@ do
     if (plan.out or 0) > 0 then
       table.insert(parts, plan.out .. " step" .. (plan.out == 1 and " uses a recipe" or "s use recipes") .. " you left out")
     end
+    if (plan.need or 0) > 0 then -- (2.24.0)
+      table.insert(parts, plan.need .. " step" .. (plan.need == 1 and " uses a recipe" or "s use recipes") .. " you can't learn or craft yet")
+    end
     local kc, ks = tostring(k.sig):match("^([^|]*)|(.*)$")
     local nc, ns = tostring(plan.sig or ""):match("^([^|]*)|(.*)$")
     if kc and nc then
@@ -2334,7 +2501,7 @@ do
   end
   -- (2.20.0) a route step's or a Left out row's controls: the X (leave out) or + (bring back) button at the right,
   -- right-click does the same, left-click still links the item; a left-out step says so on its last line
-  function SU.stepControls(o, r, prof, rw, out, inList)
+  function SU.stepControls(o, r, prof, rw, out, inList, need)
     local K = NS.kit
     if not rawget(r, "leaveBtn") then
       local b = K.button(r, "x", 18, 18)
@@ -2363,7 +2530,37 @@ do
     if out and not inList then
       r.name:SetText(RED2 .. "Left out|r  " .. tostring(r.name:GetText() or ""))
       r.l3:SetText(RED2 .. "Left out: the next Recalculate plans a route without it. + or right-click brings it back.|r")
+    elseif need and not inList then
+      -- (2.24.0) a step whose recipe you can't learn or craft yet: say why, here and on hover
+      r.name:SetText(ORANGE2 .. "Can't learn yet|r  " .. tostring(r.name:GetText() or ""))
+      r.l3:SetText(ORANGE2 .. need.text .. " The next Recalculate plans without it.|r")
+      SU.needTip(r, prof, rw)
     end
+  end
+  -- (2.24.0) a recipe row's hover with why it's out of the route: the recipe's own tooltip, then each need it misses
+  function SU.needTip(r, prof, rw)
+    local base = r.tip
+    r.tip = function(self)
+      if base then base(self) else GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(rw.n or "?") end
+      SU.addNeedLines(prof, rw)
+      GameTooltip:Show()
+    end
+  end
+  -- the lines a tooltip gets for a recipe you can't learn or craft yet (none when it has no needs)
+  function SU.addNeedLines(prof, rw)
+    local list = SU.needs(prof, rw)
+    if #list == 0 or not GameTooltip.AddLine then return 0 end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Can't learn or craft yet", 1, 0.6, 0.25)
+    for _, n in ipairs(list) do
+      local inc = SU.included(prof, n.kind)
+      GameTooltip:AddLine(n.text .. (inc and " You include these anyway." or ""), 0.85, 0.85, 0.85, true)
+    end
+    local out = false
+    for _, n in ipairs(list) do if not SU.included(prof, n.kind) then out = true end end
+    GameTooltip:AddLine(out and "The Skill-Up Helper leaves it out of the route. Include anyway sits under the route."
+      or "The Skill-Up Helper uses it anyway, as you picked.", 0.6, 0.6, 0.6, true)
+    return #list
   end
   local function check(parent, txt, key, o)
     local K = NS.kit
@@ -2614,7 +2811,7 @@ do
       r.st:SetText(tostring(st.crafts))
       local can = PROF.canMake(st.row)
       r.st2:SetText(can and (((can >= st.crafts) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "")
-      SU.stepControls(o, r, prof, st.row, st.out, false)
+      SU.stepControls(o, r, prof, st.row, st.out, false, st.need)
       yy = yy + 49
     end
     while train[ti] do trainRow(train[ti]); ti = ti + 1 end
@@ -2637,6 +2834,61 @@ do
         r.st2:SetText("")
         SU.stepControls(o, r, prof, rw, true, true)
         yy = yy + 49
+      end
+    end
+    -- (2.24.0) Can't learn yet: recipes your choices let in that need a reputation, a specialization, the camp's
+    -- Merchant's Favor vendor or a campsite station you don't have, by kind, each kind with Include anyway
+    local blocked, nBlocked = SU.blockedList(prof, from, to)
+    if nBlocked > 0 then
+      i = i + 1
+      local h4 = o.noteRow(i, GOLD2 .. "Can't learn yet|r" .. GREY2 .. "   recipes in this range the route leaves out  ·  hover one for why|r", yy, 26)
+      h4.bg:SetAlpha(0)
+      yy = yy + 28
+      for _, kind in ipairs(SU.NEEDS) do
+        local l = blocked[kind]
+        if l then
+          local inc = SU.included(prof, kind)
+          i = i + 1
+          local kr = o.row(i)
+          kr:SetPoint("TOPLEFT", 0, -yy); kr:SetHeight(46)
+          kr.icon:SetItem(SU.NEEDICON[kind], nil)
+          kr.name:SetText(GOLD2 .. SU.NEEDNAME[kind] .. "|r" .. GREY2 .. "   " .. #l .. " recipe" .. (#l == 1 and "" or "s") .. "|r")
+          kr.l2:SetText(SU.NEEDWHY[kind])
+          kr.l3:SetText(inc and (GREEN2 .. "Included anyway for " .. prof .. ": the next Recalculate may use them.|r")
+            or (GREY2 .. "Left out of " .. prof .. " routes. Include anyway lets the next Recalculate use them.|r"))
+          kr.l3:SetPoint("RIGHT", -110, 0)
+          kr.st:SetText(inc and (GREEN2 .. "Included|r") or (ORANGE2 .. "Left out|r"))
+          kr.sw:SetWidth(100)
+          kr.sw:SetLabel(inc and "Leave out" or "Include anyway")
+          local k2 = kind
+          kr.sw:SetScript("OnClick", function() SU.include(prof, k2, not inc); o.draw() end)
+          kr.sw:Show()
+          kr.tip = function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+            GameTooltip:SetText(SU.NEEDNAME[k2], 1, 0.83, 0.35)
+            GameTooltip:AddLine(SU.NEEDWHY[k2], 0.85, 0.85, 0.85, true)
+            GameTooltip:AddLine(inc and "You include these anyway for " .. prof .. ". Leave out takes them out of the next route."
+              or "Include anyway lets the next route use them, for " .. prof .. " only. The route stays as it is until you press Recalculate.", 0.6, 0.6, 0.6, true)
+            GameTooltip:Show()
+          end
+          kr:Show()
+          yy = yy + 49
+          for j, e in ipairs(l) do
+            if j > SU.NEEDSHOW then
+              i = i + 1
+              o.noteRow(i, GREY2 .. "and " .. (#l - SU.NEEDSHOW) .. " more: every recipe's hover in All recipes says what it needs.|r", yy, 26)
+              yy = yy + 29
+              break
+            end
+            i = i + 1
+            local r = o.recipeRow(i, prof, e.row, yy)
+            r.st:SetText(inc and (GREEN2 .. "Included|r") or (ORANGE2 .. "Can't learn yet|r"))
+            r.st2:SetText("")
+            r.l3:SetText((inc and GREY2 or ORANGE2) .. e.text .. "|r")
+            SU.needTip(r, prof, e.row)
+            yy = yy + 49
+          end
+        end
       end
     end
     if #plan.mats > 0 then
@@ -3355,7 +3607,10 @@ do
         local nm = (s.row and s.row.n) or "?"
         local txt = s.tool and string.format("at %d  %s (tool)", s.a, nm) or string.format("%d - %d  %s", s.a, s.b, nm)
         if s == st.cur then txt = GOLD2 .. txt .. "|r" end
-        if not s.done and SU.isOut and SU.isOut(st.prof, s.key) then txt = txt .. RED2 .. "  left out|r" end -- (2.20.0)
+        if not s.done and SU.isOut and SU.isOut(st.prof, s.key) then txt = txt .. RED2 .. "  left out|r" -- (2.20.0)
+        elseif not s.done and not s.tool and s.row and SU.blocked and SU.blocked(st.prof, s.row) then
+          txt = txt .. "|cffffa040  can't learn yet|r" -- (2.24.0) hover the step in the Skill-Up Helper for why
+        end
         add(txt, s.done and (GREEN2 .. "done|r") or (s.left .. " craft" .. (s.left == 1 and "" or "s")), s.done)
       end
       if st.gap then add(RED2 .. "No recipe you picked gives a point at skill " .. st.gap .. ".|r", nil, false) end
