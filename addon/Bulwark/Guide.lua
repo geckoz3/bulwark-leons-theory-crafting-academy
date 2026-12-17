@@ -63,7 +63,7 @@ NS.GUIDE = {
   {"Professions", "Every profession and recipe, and what you know. /lab professions", {
     {"Overview", "Each profession with your skill, rank, recipes known and favorites. Click one to open it."},
     {"Profession list", "Crafting, secondary and gathering on the left, with your skill beside each one you have."},
-    {"All recipes", "Every recipe by skill: what it makes, where to learn it, reagents (green when you have enough)."},
+    {"All recipes", "Every recipe by skill: what it makes, where to learn it, reagents (green when you have enough), and whether you can learn it now or what it still needs."},
     {"Search and Show", "Search recipes, reagents and sources. Show cycles all, can learn now, known and not known."},
     {"Sort", "Skill low to high, skill high to low, or name. Right-click Show or Sort to go back one."},
     {"Favorites", "Star a recipe, or right-click its row, to keep it in Favorites. Shift-click links it in chat."},

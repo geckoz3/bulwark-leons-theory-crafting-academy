@@ -7955,8 +7955,12 @@ local function row(n) for _, rw in ipairs(PROF.recipes("Testcraft")) do if rw.n 
 local function why(n) local t = {} for _, x in ipairs(SU.needs("Testcraft", row(n))) do table.insert(t, x.kind .. ":" .. x.text) end return table.concat(t, " / ") end
 out.route = steps(SU.plan("Testcraft", 1, 10))
 out.why = why("T Rep") .. " || " .. why("T Spec") .. " || " .. why("T Station") .. " || " .. why("T Fav") .. " || " .. why("T Plain")
+-- (3.14.0) All recipes says what a recipe still needs instead of "Can learn"
+local function stat(n) local k, t = PROF.status("Testcraft", row(n)); return k .. "=" .. tostring(t):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
+out.status = stat("T Rep") .. "," .. stat("T Spec") .. "," .. stat("T Plain")
 -- what you have lets them back in: Honored, the specialization, the camp's standing and level
 stand[59] = 6; PROF.spellCache[9788] = true; stand[2586], stand[2587] = 5, 5; lvl = 30
+out.statusMet = stat("T Rep") .. "," .. stat("T Spec")
 out.met = #SU.needs("Testcraft", row("T Rep")) .. "," .. #SU.needs("Testcraft", row("T Spec")) .. "," .. #SU.needs("Testcraft", row("T Fav")) .. "," .. #SU.needs("Testcraft", row("T Station"))
 stand[59] = 5; PROF.spellCache[9788] = false; stand[2586], stand[2587] = 4, 4; lvl = 20
 -- a faction you haven't met
@@ -8069,6 +8073,12 @@ check("2.24.0 Needs: a Merchant's Favor recipe says the camp's standing and leve
       + "Azeroth Commerce Authority (you're Neutral) and level 25 (you're 20).", _w[3])
 check("2.24.0 Needs: a plain trainer recipe needs nothing", _w[4] == "", _w[4])
 check("2.24.0 Needs: what you have lets them in (the station still needs one)", r["met"] == "0,0,0,1", r["met"])
+check("3.14.0 Professions: a recipe at your skill that still needs a standing or a specialization says which, not Can learn",
+      r["status"] == "needs=Needs Honored,needs=Needs Armorsmith,learn=Can learn", r["status"])
+check("3.14.0 Professions: once you have the standing and the specialization, it reads Can learn", r["statusMet"] == "learn=Can learn,learn=Can learn", r["statusMet"])
+_ig = open(os.path.join(ROOT, "addon", "Bulwark", "Integrations.lua"), encoding="utf-8").read()
+check("3.14.0 Integrations: the panel's buttons say Leon's Academy, not Bulwark", 'btn("Open Leon\'s Academy"' in _ig and "Check Leon's Academy's numbers" in _ig
+      and 'btn("Open Bulwark"' not in _ig and "Check Bulwark's" not in _ig)
 check("2.24.0 Needs: a faction you haven't met", r["unmet"] == "rep:Needs Honored with Thorium Brotherhood (you haven't met them yet) to buy the recipe.", r["unmet"])
 check("2.24.0 Needs: a recipe you know needs only its station", r["known"] == "true,0,1", r["known"])
 check("2.24.0 Include anyway: per kind and per profession, and it's one of the route's choices", r["incl"] == "T Spec,true,false,true,true", r["incl"])
@@ -8144,6 +8154,10 @@ o.start = tostring(GK.cur().started == T) .. "," .. tostring(GK.cur().paused) ..
 GK.reset()
 SlashCmdList.BULWARK("gt start")
 o.slash = tostring(GK.cur().started == T)
+-- (3.14.0) /lab gt pause only pauses and /lab gt resume only resumes
+local pr = {}
+for _, cmd in ipairs({"gt pause", "gt pause", "gt resume", "gt resume"}) do SlashCmdList.BULWARK(cmd); table.insert(pr, tostring(GK.cur().paused)) end
+o.pauseResume = table.concat(pr, ",")
 -- count something into the running session and close it, so the history has sessions with cash and loot
 gev("CHAT_MSG_MONEY", "You loot 1 Gold")
 gev("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx2.")
@@ -8197,6 +8211,7 @@ check("3.1.0 gold tracker: a player dying doesn't start the clock; a mob your gr
 check("3.1.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] == "true", r["xpKill"])
 check("3.1.0 gold tracker: Start runs the clock from the press and resumes a paused session; /lab gt start does the same",
       r["start"] == "true,nil,false" and r["slash"] == "true", str((r["start"], r["slash"])))
+check("3.14.0 gold tracker: /lab gt pause only pauses and /lab gt resume only resumes, each twice in a row", r["pauseResume"] == "true,true,nil,nil", r["pauseResume"])
 check("3.1.1 gold tracker: Start sits above the total's hover area, so a click reaches it", r.get("startOnTop") == "true", str(r.get("startOnTop")))
 check("3.1.0 gold tracker: the history keeps sessions that counted something, up to 50 (3.10.1: no party loot saved)", r["histN"] == "1,nil,50", r["histN"])
 check("3.1.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])

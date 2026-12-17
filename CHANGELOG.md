@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.14.0 (2026-12-17)
+- **Professions:** a recipe you have the skill for, but that also needs a faction standing or a specialization, now
+  says what it needs, for example **Needs Honored** or **Needs Armorsmith**, instead of **Can learn**. Once you have
+  the standing or the specialization, it reads **Can learn** again. **Show: can learn now** and the trainer tab's
+  count of recipes you can learn now leave these out.
+- **Gold tracker:** `/lab gt pause` only pauses and `/lab gt resume` only resumes. Typing one twice says it's already
+  paused or already counting, where before the second one switched it back. The Pause button and the pause key still
+  switch between the two.
+- **Integrations:** on Leon's Academy's page in a settings collection addon, the buttons read **Open Leon's Academy**
+  and **Check Leon's Academy's numbers against the game**, not Bulwark. Saved settings and the code name didn't change.
+
 ## 3.13.0 (2026-12-17)
 - **Item tooltips** name ranks down to #15 now, not #10, the same ranks as Character's **Top 15** and Gear Hunter.
   The Leon's Academy line shows an item's best three ranks among your goals (for example "#13 Forever gear"), and an
