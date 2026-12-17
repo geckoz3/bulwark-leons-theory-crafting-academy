@@ -3084,6 +3084,91 @@ check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 
 check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
 check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
 
+# 3.9.0: every page's text sits on a card (or a solid panel), never straight on the theme art. Gear Hunter, Dungeons
+# (list, loot, quests) and Raids had lists with no card behind them; a card now sits behind each, like the other pages.
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK = NS.skin
+local out = {bare = {}, pages = 0}
+local function backed(f, cards)
+  if cards[f] or rawget(f, "bg") or rawget(f, "backdrop") or rawget(f, "solid") == true then return true end
+  return f.kind == "EditBox"
+end
+-- text on the page with no card, panel or row background anywhere between it and the page
+local function audit(key, label)
+  local cards = {}
+  for _, c in ipairs(SK.cards) do cards[c[1]] = true end
+  local P, n, first = NS.ui.page(key), 0, nil
+  for _, fs in ipairs(__fonts) do
+    local t = rawget(fs, "text")
+    if t and t ~= "" and rawget(fs, "shown") ~= false then
+      local f, onPage, ok, depth = rawget(fs, "_p"), false, false, 0
+      while f and depth < 40 do
+        if rawget(f, "shown") == false then break end
+        if f == P then onPage = true break end
+        if backed(f, cards) then ok = true end
+        f = rawget(f, "_p"); depth = depth + 1
+      end
+      if onPage and not ok then n = n + 1; first = first or t end
+    end
+  end
+  out.pages = out.pages + 1
+  if n > 0 then table.insert(out.bare, label .. " " .. n .. " (" .. tostring(first):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("[\\128-\\255]", "") .. ")") end
+end
+for _, key in ipairs({"char", "talents", "enchanting", "arcanums", "professions", "weights", "simclasses", "profiles", "runs",
+    "itemdb", "dungeons", "raids", "sets", "dsets", "chain", "raidsets", "pvpsets", "craftsets", "worldsets", "druns", "gold",
+    "sims", "themeart", "settings"}) do
+  if NS.ui.has(key) then NS.ui.open(key); audit(key, key) end
+end
+-- the Dungeons page's other views: the list, a dungeon's loot, its quests and its key
+NS.ui.open("dungeons")
+local P = NS.ui.page("dungeons")
+P.state.mode = "list"; P:Refresh(); audit("dungeons", "dungeons list")
+for _, tab in ipairs({"loot", "quests", "key"}) do
+  P.state.mode = "view"; P.state.sel = "Scholomance"; P.state.tab = tab; P:Refresh(); audit("dungeons", "dungeons " .. tab)
+end
+out.bare = table.concat(out.bare, "; ")
+-- the cards: where they sit, that they're below their lists and that the art strength reaches them
+local function rect(f) local _, _, _, x, y = f:GetPoint(1); return x, y, f:GetWidth(), f:GetHeight() end
+local function cardOf(sf)
+  local b = sf.backdrop
+  local inSet = false
+  for _, c in ipairs(SK.cards) do if c[1] == b then inSet = true end end
+  return b, inSet and b:GetFrameLevel() < sf:GetFrameLevel()
+end
+local hunt = NS.ui.page("runs")
+local function findList(page)
+  for _, f in ipairs(__frames) do if f.kind == "ScrollFrame" and rawget(f, "backdrop") then
+    local p = rawget(f, "_p"); local d = 0
+    while p and d < 10 do if p == page then return f end; p = rawget(p, "_p"); d = d + 1 end
+  end end
+end
+local gl = findList(hunt)
+local gb, gok = cardOf(gl)
+local bx, by, bw, bh = rect(gb)
+local lx, ly, lw, lh = rect(gl)
+out.hunt = string.format("%d/%d/%d/%d/%s", by, by - bh, ly, ly - lh, tostring(gok))
+local rl = findList(NS.ui.page("raids"))
+local rb, rok = cardOf(rl)
+local rx, ry, rw, rh = rect(rb)
+local qx, qy, qw, qh = rect(rl)
+out.raid = string.format("%d/%d/%d/%d/%s", ry, ry - rh, qy, qy - qh, tostring(rok))
+-- a list made shorter for its card still scrolls to its last row
+gl:SetContentHeight(lh + 100); gl.scripts.OnMouseWheel(gl, -50)
+out.scroll = gl:GetVerticalScroll()
+out.H = NS.ui.page("runs") and select(2, pcall(function() return NS.ui.page("runs"):GetHeight() end))
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+check("3.9.0 cards: every page's text sits on a card, never straight on the art (all pages, the Dungeons page's four views)",
+      r["bare"] == "" and r["pages"] >= 20, "%s pages; bare: %s" % (r["pages"], r["bare"]))
+check("3.9.0 Gear Hunter: the bar and the list in one card under the hero, the list inside it and drawn over it",
+      r["hunt"].endswith("/true") and r["hunt"].split("/")[0] == "-106" and int(r["hunt"].split("/")[2]) == -142, r["hunt"])
+check("3.9.0 Raids: the list in a card under the raid's name; the list inside it by 8 at top and bottom",
+      r["raid"] == "-70/%s/-78/%s/true" % (r["raid"].split("/")[1], str(int(r["raid"].split("/")[1]) + 8)), r["raid"])
+check("3.9.0 cards: a list made shorter for its card still scrolls all the way to its last row", r["scroll"] == 100, str(r["scroll"]))
+check("3.9.0 cards: no errors", r["err"] == "nil", r["err"])
+
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
 r = L.execute("""local NS = ...
@@ -4567,7 +4652,7 @@ return shown, sub, wing, #run.kills, #run.loot, run.money, run.deaths, R.lootVal
   R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725), cleu""", ns)
 check("2.9.78 dungeon runs (2.11.0 kill order): the tracker shows the wing's bosses after the first kill; Stonespine is optional", r[0] and r[1] == "1 / 6 defeated  ·  +1 optional  ·  Dead" and r[2] == "Stratholme Dead", str(r))
 check("2.9.82 dungeon runs: never registers the combat log (Blizzard UI only in Forever)", r[15] == False, str(r))
-check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot in its list (3.8.3: its worth is yours only, not your party's items), gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
+check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot in its list (3.9.1: its worth is yours only, not your party's items), gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
 
@@ -6549,12 +6634,12 @@ return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("2.15.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
 check("2.15.0 gold tracker: the clock waits (3.1.0: for the first kill, or Start)", r["wait"] == "on first kill", r["wait"])
-check("2.15.0 gold tracker: coin lines, quest gold, loot (3.8.3: Troy's Runecloth, party loot, isn't counted), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
+check("2.15.0 gold tracker: coin lines, quest gold, loot (3.9.1: Troy's Runecloth, party loot, isn't counted), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
       r["totals"] == "10250,3000,26325,27825,2700,3,5,41075,41075,3600,5000,5000", r["totals"])
 check("2.15.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
 check("2.15.0 gold tracker: the bound blue worth 2g 50s gets a chat alert; the rest don't", r["alert"] == 1 and "2g 50s" in r["alertMsg"] and "Ward of the Elements" in r["alertMsg"], str((r["alert"], r.get("alertMsg"))))
 check("2.15.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 10s 75c" and r["ph"] == "4g 10s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
-check("2.15.0 gold tracker: lines for coin, quests, items (3.8.3: split into priced at auction and at a vendor, which add up to Your items; no Party loot), qualities, XP, level time and instances",
+check("2.15.0 gold tracker: lines for coin, quests, items (3.9.1: split into priced at auction and at a vendor, which add up to Your items; no Party loot), qualities, XP, level time and instances",
       r["lines"] == "Cash=1g 32s 50c|   Coin looted=1g 2s 50c|   Quest gold=30s 0c|Loot, estimated=2g 78s 25c|   Your items (5)=2g 78s 25c|      priced at auction (3)=27s 0c|      priced at a vendor (2)=2g 51s 25c|Poor x1=1s 25c|Common x3=27s 0c|Rare x1=2g 50s 0c|XP an hour=5000|Level 56 in=2:48:00|Instances this hour=2  ·  next frees in 10:00|BEST LOOT=", r["lines"])
 check("2.15.0 gold tracker: best loot, most valuable first", r["items"] == "Ward of the Elements=2g 50s|Runecloth x3=27s 0c|Rabbit's Foot=1s 25c", r["items"])
 check("2.15.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
@@ -7440,12 +7525,12 @@ r = dict(r.items()) if hasattr(r, "items") else r
 check("2.21.0 party loot: \"Hito Hitos receives loot: [Mote of Unstable Magic]x2.\" reads as Hito Hitos x2; your own lines and pushed items aren't party loot",
       r["parse"] == "Hito Hitos|[Mote of Unstable Magic]|2;Not Nissa|[Runecloth]|1;nil|nil|nil;nil|nil|nil" and r["share"] == 558, r["parse"] + " / " + str(r["share"]))
 check("2.21.0 run clock: starts at the first kill (17 s in), not at the pull or on coming in", r["clockAt"] == 17, str(r["clockAt"]))
-check("2.21.0 run tracker: Time from the first kill; Gold from the shared counter (coin 23s 88c + your 2 Runecloth 18s; 3.8.3: the party's 41s isn't counted)",
+check("2.21.0 run tracker: Time from the first kill; Gold from the shared counter (coin 23s 88c + your 2 Runecloth 18s; 3.9.1: the party's 41s isn't counted)",
       r["cells"] == "Time=5:22;Mobs XP=0;Gold=41s 88c" and r["run"] == 2388 + 1800, r["cells"] + " / " + str(r["run"]))
 check("2.21.0 shared counter: the dungeon tracker and the pop-out gold tracker count the same total, at auction and at vendor prices",
       r["run"] == r["gk"] and r["vendor"] == "3188,3188", str((r["run"], r["gk"], r["vendor"])))
-check("2.21.0 run tracker: hovering Gold lists coin and your loot (3.1.0: under Cash and Loot, estimated; 3.8.3: no party loot)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=18s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|Total=41s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
-check("3.8.3 gold tracker: no Party loot line (other players' items aren't yours)", r.get("gkParty") is None, str(r.get("gkParty")))
+check("2.21.0 run tracker: hovering Gold lists coin and your loot (3.1.0: under Cash and Loot, estimated; 3.9.1: no party loot)", r["tip"] == "Gold this run|Cash=23s 88c|   Coin you looted, and your shares=23s 88c|Loot, estimated=18s 0c|   Your loot (2 items)=18s 0c|      |cffffffffRunecloth|r|cffaaaaaa x2|r=18s 0c auction|Total=41s 88c|Loot is valued at your last auction scan where it has a price, and at a vendor for soulbound items, Poor items and items with no scan. It isn't sold yet. Selling and repairs don't count.", r["tip"])
+check("3.9.1 gold tracker: no Party loot line (other players' items aren't yours)", r.get("gkParty") is None, str(r.get("gkParty")))
 check("2.21.0 run history: gold plus loot is the run's total", r["money"] == 2388 and r["hist"] == r["run"], str((r["money"], r["hist"])))
 check("2.21.0 portraits: a look from the journal by encounter, a journal icon, a look learned from the target, the skull otherwise; trash isn't learned",
       r["pics"] == "journal:look:7001,journal icon:nil,unit:look:7777,skull:nil" and r["learned"] == "7777" and r["student"] == "nil" and r["probe"] == "true,300", str((r["pics"], r["learned"], r["student"], r["probe"])))
@@ -8119,7 +8204,7 @@ return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("3.1.0 prices: your auction scan where it has one, even under the vendor price; soulbound and Poor at a vendor; no scan at a vendor",
       r["each"] == "300:ah,25000:bound,125:vendor,1500:vendor", r["each"])
-check("3.1.0 totals: cash and loot, estimated, apart, and how many items each way was priced (3.8.3: Hito's Essence isn't counted)",
+check("3.1.0 totals: cash and loot, estimated, apart, and how many items each way was priced (3.9.1: Hito's Essence isn't counted)",
       r["totals"] == "1000,25725,0,25725,26725,2,1,1", r["totals"])
 check("3.1.0 vendor prices only: the switch still values everything at a vendor", r["vendor"] == "25925,400", r["vendor"])
 check("3.1.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "on first kill,true,false,Start", r["wait"])
@@ -8129,7 +8214,7 @@ check("3.1.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] =
 check("3.1.0 gold tracker: Start runs the clock from the press and resumes a paused session; /lab gt start does the same",
       r["start"] == "true,nil,false" and r["slash"] == "true", str((r["start"], r["slash"])))
 check("3.1.1 gold tracker: Start sits above the total's hover area, so a click reaches it", r.get("startOnTop") == "true", str(r.get("startOnTop")))
-check("3.1.0 gold tracker: the history keeps sessions that counted something, up to 50 (3.8.3: no party loot saved)", r["histN"] == "1,nil,50", r["histN"])
+check("3.1.0 gold tracker: the history keeps sessions that counted something, up to 50 (3.9.1: no party loot saved)", r["histN"] == "1,nil,50", r["histN"])
 check("3.1.0 Gold page: Characters and History tabs; Characters first, with no Clear history", r["tabs"] == "Characters,History,true,false,0", r["tabs"])
 _h = r["hist"].split("|")
 check("3.1.0 History: the running session first, then the last ones, each with where, how long, when, total, cash, loot and gold an hour",
@@ -8357,7 +8442,7 @@ check("3.8.0 Report issue opens the copy box with the GitHub issues page; Done c
       r["issue"] == "Report an issue on GitHub|https://github.com/geckoz3/bulwark-leons-theory-crafting-academy/issues|true" and r["done"] == "false", r["issue"])
 check("3.8.0 the copy box closes with Escape anywhere (UISpecialFrames); Report issue has its tooltip", r["special"] == "true" and r["tip"] == "Report an issue on GitHub", str(r))
 
-# 3.8.3 gold tracker vs the screenshot: a group's loot in Mount Hyjal. Your shares of the coin (21s 4c), your Vibrant
+# 3.9.1 gold tracker vs the screenshot: a group's loot in Mount Hyjal. Your shares of the coin (21s 4c), your Vibrant
 # Plume (8s 25c) and quest items worth nothing; Taelmin Twitch's items aren't yours and count nothing.
 r = L.execute("""local NS = ...
 local LG, GK = NS.ledger, NS.extras.gtrack
@@ -8401,7 +8486,7 @@ for _, r in ipairs(w.lines or {}) do if r:IsShown() then table.insert(L2, plain(
 for _, r in ipairs(w.items or {}) do if r:IsShown() then table.insert(items, plain(rawget(r.n, "text"))) end end
 o.lines = table.concat(L2, "|")
 o.items = table.concat(items, "|")
--- a session saved before 3.8.3 with party loot in its total: the History tab leaves it out
+-- a session saved before 3.9.1 with party loot in its total: the History tab leaves it out
 GK.store().hist = {{at = T - 4000, secs = 3600, total = 3754, coin = 2104, quest = 0, items = 825, n = 12, party = 825, pn = 5, zone = "Mount Hyjal"}}
 local cash, loot = GK.split(GK.store().hist[1])
 o.old = GK.histTotal(GK.store().hist[1]) .. "," .. cash .. "," .. loot
@@ -8410,13 +8495,13 @@ time, GetServerTime, GetTime, GetItemInfo, NS.ahPrice, GetRealZoneText, GetMoney
 NS.DB().gtrack = nil; cfg.goldTracker = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("3.8.3 gold tracker: the screenshot's session counts 29s 29c, as the other tracker did: your coin shares 21s 4c and your Vibrant Plume 8s 25c; Taelmin's loot counts nothing",
+check("3.9.1 gold tracker: the screenshot's session counts 29s 29c, as the other tracker did: your coin shares 21s 4c and your Vibrant Plume 8s 25c; Taelmin's loot counts nothing",
       r["totals"] == "2104,825,825,2929,12,825,0,0", r["totals"])
-check("3.8.3 gold tracker: the total reads 29s 29c, drawn in the body font (the title font drew 37s as 378)", r["big"] == "29s 29c" and r["bigFont"] == "false", str((r["big"], r["bigFont"])))
-check("3.8.3 gold tracker: no Party loot line; Your items splits into priced at auction and at a vendor, which add up to it",
+check("3.9.1 gold tracker: the total reads 29s 29c, drawn in the body font (the title font drew 37s as 378)", r["big"] == "29s 29c" and r["bigFont"] == "false", str((r["big"], r["bigFont"])))
+check("3.9.1 gold tracker: no Party loot line; Your items splits into priced at auction and at a vendor, which add up to it",
       "Party loot" not in r["lines"] and "Your items (12)=8s 25c" in r["lines"] and "priced at auction (1)=8s 25c" in r["lines"] and "priced at a vendor (11)=0c" in r["lines"], r["lines"])
-check("3.8.3 gold tracker: Best loot leaves out items worth nothing (the quest items)", r["items"] == "Vibrant Plume", r["items"])
-check("3.8.3 History: a session saved before 3.8.3 shows its total without the party's items", r["old"] == "2929,2104,825", r["old"])
+check("3.9.1 gold tracker: Best loot leaves out items worth nothing (the quest items)", r["items"] == "Vibrant Plume", r["items"])
+check("3.9.1 History: a session saved before 3.9.1 shows its total without the party's items", r["old"] == "2929,2104,825", r["old"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

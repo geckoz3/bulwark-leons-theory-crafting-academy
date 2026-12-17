@@ -294,8 +294,8 @@ function NS.makeHunterPage(K, P, W0, H0)
   end
   -- the bar: what counts, and the score key
   local bar = CreateFrame("Frame", nil, P)
-  bar:SetSize(W0, 26)
-  bar:SetPoint("TOPLEFT", 0, -102)
+  bar:SetSize(W0 - 16, 26)
+  bar:SetPoint("TOPLEFT", 8, -112)
   local fPicks = button(bar, "Goal picks: on", 110, 22)
   fPicks.t:SetFont(K.FONT, 10, "")
   fPicks:SetPoint("LEFT", 0, 0)
@@ -308,12 +308,14 @@ function NS.makeHunterPage(K, P, W0, H0)
   fPicks:SetScript("OnLeave", K.hideTip)
   local key = text(bar, 10, C.mute)
   key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
-  key:SetWidth(W0 - 134)
+  key:SetWidth(W0 - 150)
   key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
   key:SetWordWrap(false)
 
-  local list = K.scroller(P, W0, H0 - 134)
-  list:SetPoint("TOPLEFT", 0, -134)
+  -- (3.9.0) the bar and the list sit in a card, like every other page's lists, so they read over the art
+  local list = K.scroller(P, W0, H0 - 142)
+  list:SetPoint("TOPLEFT", 0, -142)
+  bar:SetParent(K.backdrop(list, 36))
   local hPool, gPool, iPool, mPool = {}, {}, {}, {}
   local function sect(i)
     local t = hPool[i]
@@ -415,7 +417,7 @@ function NS.makeHunterPage(K, P, W0, H0)
     local function head(s)
       ns = ns + 1
       local t = sect(ns)
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6); t:SetText(string.upper(s))
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -y - 6); t:SetText(string.upper(s))
       y = y + 24
     end
     local function item(e, where)
@@ -481,7 +483,7 @@ function NS.makeHunterPage(K, P, W0, H0)
     if #groups == 0 then
       ns = ns + 1
       local t = sect(ns)
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -y - 6)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -y - 6)
       t:SetText(picks and "NOTHING TO HUNT: YOU HAVE YOUR PLAN AND YOUR GOAL'S PICKS." or "NOTHING TO HUNT: TURN ON GOAL PICKS, OR PLAN GEAR ON CHARACTER.")
       y = y + 24
     end
@@ -693,17 +695,21 @@ function DL.buildPanes(K, parent, W0, H0, y0)
   local QP = CreateFrame("Frame", nil, parent); QP:SetSize(W0, H0 - y0); QP:SetPoint("TOPLEFT", 0, -y0)
   local KP = CreateFrame("Frame", nil, parent); KP:SetSize(W0, H0 - y0); KP:SetPoint("TOPLEFT", 0, -y0)
   o.QP, o.KP = QP, KP
-  local bA = button(QP, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 0, 0)
-  local bH = button(QP, "Horde", 60, 20); bH.t:SetFont(K.FONT, 10, ""); bH:SetPoint("LEFT", bA, "RIGHT", 4, 0)
+  -- (3.9.0) a strip card for the side and the legend, then the list and the detail each in a card
+  local strip = K.card(QP, W0, 32, C.card)
+  strip:SetPoint("TOPLEFT", 0, 0)
+  local bA = button(strip, "Alliance", 70, 20); bA.t:SetFont(K.FONT, 10, ""); bA:SetPoint("TOPLEFT", 8, -6)
+  local bH = button(strip, "Horde", 60, 20); bH.t:SetFont(K.FONT, 10, ""); bH:SetPoint("LEFT", bA, "RIGHT", 4, 0)
   bA:SetScript("OnClick", function() o.side = "A"; o.redraw() end)
   bH:SetScript("OnClick", function() o.side = "H"; o.redraw() end)
-  local legend = text(QP, 10, C.mute); legend:SetPoint("LEFT", bH, "RIGHT", 12, 0)
+  local legend = text(strip, 10, C.mute); legend:SetPoint("LEFT", bH, "RIGHT", 12, 0)
   local parts = {}
   for _, k in ipairs({"done", "ready", "log", "chain", "avail"}) do table.insert(parts, DL.STATES[k][2] .. DL.STATES[k][1] .. "|r") end
   legend:SetText(table.concat(parts, "   "))
   local QW = 330
-  local ql = K.scroller(QP, QW, H0 - y0 - 28); ql:SetPoint("TOPLEFT", 0, -26)
-  local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 28); qd:SetPoint("TOPLEFT", QW + 12, -26)
+  local ql = K.scroller(QP, QW, H0 - y0 - 42); ql:SetPoint("TOPLEFT", 0, -42)
+  local qd = K.scroller(QP, W0 - QW - 12, H0 - y0 - 42); qd:SetPoint("TOPLEFT", QW + 12, -42)
+  K.backdrop(ql); K.backdrop(qd) -- (3.9.0) each in a card
   local qPool, dPool, rPool = {}, {}, {}
   local qempty = text(ql.child, 12, C.mute); qempty:SetPoint("TOPLEFT", 8, -10); qempty:SetWidth(QW - 30); qempty:SetWordWrap(true)
   local function qrow(i)
@@ -729,7 +735,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
     local r = rPool[i]
     if r then r:Show() return r end
     r = CreateFrame("Frame", nil, qd.child); r:SetSize(W0 - QW - 40, 24)
-    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 4, 0); r.icon:EnableMouse(true)
+    r.icon = K.itemIcon(r, 20); r.icon:SetPoint("LEFT", 12, 0); r.icon:EnableMouse(true)
     r.icon:SetScript("OnEnter", function(self) if self.id then K.showItemTip(self, self.id) end end)
     r.icon:SetScript("OnLeave", K.hideTip)
     r.n = text(r, 12, C.text); r.n:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
@@ -774,7 +780,7 @@ function DL.buildPanes(K, parent, W0, H0, y0)
       nd = nd + 1
       local t = dline(nd)
       t:SetFont(K.FONT, size or 12, ""); local c = col or C.text; t:SetTextColor(c[1], c[2], c[3])
-      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 4, -dy); t:SetText(s)
+      t:ClearAllPoints(); t:SetPoint("TOPLEFT", 12, -dy); t:SetText(s)
       dy = dy + math.max(16, t:GetStringHeight() or 16) + 6
     end
     if sel then
@@ -879,7 +885,7 @@ function NS.makeDungeonsPage(K, P, W0, H0)
 
   -- ---------------- the list
   local box = CreateFrame("EditBox", nil, LV)
-  box:SetSize(300, 26); box:SetPoint("TOPLEFT", 0, 0)
+  box:SetSize(300, 26); box:SetPoint("TOPLEFT", 12, -10)
   box:SetFont(K.FONT, 12, ""); box:SetAutoFocus(false); box:SetTextInsets(8, 6, 0, 0)
   box:SetTextColor(C.text[1], C.text[2], C.text[3])
   local bbg = tex(box, "BACKGROUND", C.card2 or C.card); bbg:SetAllPoints(); border(box, C.line, 0.4)
@@ -890,14 +896,18 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   P.box = box
   local count = text(LV, 11, C.mute); count:SetPoint("LEFT", box, "RIGHT", 12, 0)
   local gh = button(LV, "What to farm: Gear Hunter", 190, 24)
-  gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", 0, -1)
+  gh.t:SetFont(K.FONT, 10, ""); gh:SetPoint("TOPRIGHT", -12, -11)
   gh:SetScript("OnClick", function() if NS.ui then NS.ui.open("runs") end end)
   -- columns
   local COL = {{"DUNGEON", 12}, {"LEVELS", 282}, {"ZONE", 350}, {"KEY", 548}, {"QUESTS", 622}, {"TO GET", 690}, {"", 0}}
-  local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -34)
+  local hdr = CreateFrame("Frame", nil, LV); hdr:SetSize(W0, 18); hdr:SetPoint("TOPLEFT", 0, -44)
   for _, c in ipairs(COL) do if c[1] ~= "" then local t = text(hdr, 10, C.mute); t:SetPoint("LEFT", c[2], 0); t:SetText(c[1]) end end
-  local ls = K.scroller(LV, W0, H0 - 56)
-  ls:SetPoint("TOPLEFT", 0, -54)
+  local ls = K.scroller(LV, W0, H0 - 64)
+  ls:SetPoint("TOPLEFT", 0, -64)
+  -- (3.9.0) the search, the column names and the list in one card
+  local lcard = K.backdrop(ls, 64)
+  for _, f in ipairs({box, gh, hdr}) do f:SetParent(lcard) end
+  count:SetParent(lcard)
   local bandPool, rowPool = {}, {}
   local function bandHead(i)
     local h = bandPool[i]
@@ -1038,9 +1048,10 @@ function NS.makeDungeonsPage(K, P, W0, H0)
   local RX = BW + 12
   local RW = W0 - RX
   local ph = CreateFrame("Frame", nil, LT); ph:SetSize(RW, 52); ph:SetPoint("TOPLEFT", RX, -TY)
-  local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 4, -2)
-  local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 4, -28); pi:SetWidth(RW - 8); pi:SetWordWrap(false)
-  local il = K.scroller(LT, RW, H0 - TY - 56); il:SetPoint("TOPLEFT", RX, -TY - 54)
+  local pn = text(ph, 17, C.text, "", K.TITLEFONT); pn:SetPoint("TOPLEFT", 12, -8)
+  local pi = text(ph, 11, C.mute); pi:SetPoint("TOPLEFT", 12, -32); pi:SetWidth(RW - 24); pi:SetWordWrap(false)
+  local il = K.scroller(LT, RW, H0 - TY - 54); il:SetPoint("TOPLEFT", RX, -TY - 54)
+  ph:SetParent(K.backdrop(il, 54)) -- (3.9.0) the boss's name and its loot in a card, beside the bosses' card
   local bPool, sPool, iPool = {}, {}, {}
   local function bossBtn(i)
     local b = bPool[i]
@@ -1246,7 +1257,7 @@ end
 -- clock starts at the group's first kill (2.21.0; it was the first fight). Bosses come from the game's encounter events,
 -- and from targets seen dead that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that
 -- data's, narrowed to a wing at the first kill (Dire Maul, Stratholme). Gold (coin and your shares, quest rewards and your
--- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.8.3), mob XP and deaths are counted.
+-- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.9.1), mob XP and deaths are counted.
 -- Saved per character (DB.druns: cur, hist); instances entered in the last hour, account-wide (BulwarkCheckDB.inst).
 -- The small tracker window shows the run in the instance; Tools, Dungeon runs (/lab runs) has the history.
 local R = {}
@@ -1543,7 +1554,7 @@ function R.moneyMsg(msg)
   return nil
 end
 -- (2.12.0) the run's gold for the tracker: the money you got plus what the items you looted sell for
--- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.8.3: not your
+-- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.9.1: not your
 -- party's items), valued the same way as the pop-out gold tracker. A run saved before 2.21.0 has no counter and keeps the old sum.
 function R.runGold(run)
   if run.g then return NS.ledger.totals(run.g).total end
@@ -1606,7 +1617,7 @@ function R.lootMsg(msg)
     R.started(run)
     return
   end
-  -- (3.8.3) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
+  -- (3.9.1) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
   -- in its own line ("Your share of the loot is ...") and counts once, as cash.
 end
 -- (2.12.0) XP from kills: "Rattlegore dies, you gain 1,234 experience." (a level 60 gets none, so it reads 0)
@@ -1622,7 +1633,7 @@ function R.killXP(msg)
   return num
 end
 -- what the loot is worth (items the game hasn't loaded yet count when it has): (2.21.0) yours from the run's gold
--- counter (3.8.3: your party's items left out); a run saved before 2.21.0, yours at a vendor
+-- counter (3.9.1: your party's items left out); a run saved before 2.21.0, yours at a vendor
 function R.lootValue(run)
   if run.g then return NS.ledger.totals(run.g).items end
   local v = 0
@@ -1641,7 +1652,7 @@ end
 --    of what the group looted counts. bal: the balance going up from loot or an unknown source, used only when the
 --    client shows no money lines (coinSeen stays nil). quest: quest rewards.
 --  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...");
---    p is kept for the record but isn't counted in any sum (3.8.3: their items aren't yours).
+--    p is kept for the record but isn't counted in any sum (3.9.1: their items aren't yours).
 --    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
 --  * an item's worth (3.1.0): your last auction scan's price when it has one, for anything above Poor that isn't
 --    soulbound; the vendor price for soulbound items, Poor items and items with no scan. cfg.gtValue "vendor" values
@@ -1790,7 +1801,7 @@ function LG.moved(c, d, src)
   elseif src == "loot" or src == "other" then c.bal = (c.bal or 0) + d end
 end
 -- the counter's sums: coin (the lines, or the balance without them), quest, your items (items, n, by quality q, list
--- best first), the vendor and auction values of your items, and the total. (3.8.3) party and pn stay 0: other players'
+-- best first), the vendor and auction values of your items, and the total. (3.9.1) party and pn stay 0: other players'
 -- items aren't yours; your share of their coin is already in coin
 function LG.totals(c, mode)
   if mode == nil then mode = LG.mode() end
@@ -1808,7 +1819,7 @@ function LG.totals(c, mode)
       t.vendor = t.vendor + (e.v or 0) * n
       if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
       t.items = t.items + each * n
-      -- (3.8.3) your items split by how each was priced; the two add up to t.items
+      -- (3.9.1) your items split by how each was priced; the two add up to t.items
       if how == "ah" then t.mineAH, t.mineAHn = t.mineAH + each * n, t.mineAHn + n
       else t.mineV, t.mineVn = t.mineV + each * n, t.mineVn + n end
       local x = t.q[e.q or 1] or {n = 0, v = 0}
@@ -1816,7 +1827,7 @@ function LG.totals(c, mode)
       x.n, x.v = x.n + n, x.v + each * n
       table.insert(t.list, {e = e, v = each * n, how = how})
     end
-    -- (3.8.3) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
+    -- (3.9.1) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
   end
   local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
   table.sort(t.list, best)
@@ -2556,7 +2567,7 @@ function R.linkBest(boss)
   return false
 end
 -- (2.12.0) hover the Gold cell: where the gold came from. (2.21.0) the shared counter's lines, the same as the gold
--- tracker's: coin and shares, quest rewards and your loot (3.8.3: not your party's), at a vendor or your last auction scan
+-- tracker's: coin and shares, quest rewards and your loot (3.9.1: not your party's), at a vendor or your last auction scan
 function R.goldTip(owner)
   local run = R.cur()
   if not run then return end

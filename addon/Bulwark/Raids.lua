@@ -95,6 +95,7 @@ function NS.makeRaidsPage(K, P, W0, H0)
 
   local list = K.scroller(P, RW, H0 - 70)
   list:SetPoint("TOPLEFT", RX, -70)
+  K.backdrop(list) -- (3.9.0) the long list in a card under the raid's name, so it reads over the art
   local IW = RW - 10
 
   -- pooled rows: section headers, wrapped text and items

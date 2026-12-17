@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.8.3 (2026-12-17)
+## 3.9.1 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
 
@@ -20,9 +20,20 @@ Checked against another gold counter on the same session: cash matched to the co
 - **Best loot leaves out items worth 0c,** such as quest items with no sell price.
 - **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
   font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
-- **History totals saved before 3.8.3** are shown without the party's items they counted (`GK.histTotal`).
+- **History totals saved before 3.9.1** are shown without the party's items they counted (`GK.histTotal`).
 - `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
   auction and vendor parts.
+
+## 3.9.0 (2026-12-17)
+- **Cards behind every list:** Gear Hunter, Dungeons and Raids now have the same see-through cards as the other
+  pages, so their rows read clearly over the theme art. Before, their lists sat straight on the art.
+  - **Gear Hunter:** the Goal picks bar and the list share one card under the Best run card.
+  - **Dungeons:** the search, the column names and the list share one card. In a dungeon, its name and loot sit in a
+    card beside the bosses' card. On the Quests tab, the Alliance and Horde buttons and the legend have a strip card,
+    and the quest list and its details each have a card.
+  - **Raids:** the loot list sits in a card under the raid's name.
+  - The cards follow Settings > Look > Game art, like every other card.
+- Every page was checked for the same gap. These were the only pages with text straight on the art.
 
 ## 3.8.2 (2026-12-17)
 Two fixes to the stat sheet's headline tiles from 3.5.0.
