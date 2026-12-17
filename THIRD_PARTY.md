@@ -18,6 +18,11 @@ Everything below is compatible with it.
   recipes it can't match, taken from the public recipe data file `SkillLevelData1.lua` in
   https://github.com/b-morgan/Skillet-Classic (GPL-3.0) at commit 8f0671ca5c6ffc109733bd2cfa02802b9e9debf6.
   `tools/build_skillups.py` reads only the numbers into `data/skillups.json`; no code is copied.
+- **Recipe tools** (the rods, hammer, spanner and other tools a recipe needs): the game's own SpellTotems table for
+  Classic 1.13.3 (build 32790), with SkillLineAbility, SpellEffect and SpellName to find each recipe's craft spell,
+  from the public copy of the game's tables at https://github.com/Hoizame/WoW_ClassicUIResources (commit
+  c6624578368b6b0748a353df4d46a87151067f37). `tools/build_recipe_tools.py` reads only the item ids into
+  `tools/recipe_tools.json`; no code is copied.
 - **Forever gear weights** (the 28 "Forever gear" sets in `tools/goals.json`): the level 60 stat weights of Geared Forever 1.4
   by fistedwaffles05 (https://www.curseforge.com/wow/addons/gearedforever, GPL-3.0), taken from the copy that the
   OneForAll - Forever addon carries (`Data/GearWeights.lua`, GPL-3.0). `tools/forever_gear.py` reads only the numbers

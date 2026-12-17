@@ -1,0 +1,1591 @@
+{
+ "recipes": {
+  "Alchemy": {
+   "Arcanite Bar": [
+    9149
+   ],
+   "Elemental Fire": [
+    9149
+   ],
+   "Essence of Air": [
+    9149
+   ],
+   "Essence of Earth": [
+    9149
+   ],
+   "Essence of Fire": [
+    9149
+   ],
+   "Essence of Undeath": [
+    9149
+   ],
+   "Essence of Water": [
+    9149
+   ],
+   "Gold Bar": [
+    9149
+   ],
+   "Living Essence": [
+    9149
+   ],
+   "Potion of Petrification": [
+    9149
+   ],
+   "Truesilver Bar": [
+    9149
+   ]
+  },
+  "Blacksmithing": {
+   "Annihilator": [
+    5956
+   ],
+   "Arcanite Champion": [
+    5956
+   ],
+   "Arcanite Reaper": [
+    5956
+   ],
+   "Arcanite Rod": [
+    5956
+   ],
+   "Arcanite Skeleton Key": [
+    5956
+   ],
+   "Barbaric Iron Boots": [
+    5956
+   ],
+   "Barbaric Iron Breastplate": [
+    5956
+   ],
+   "Barbaric Iron Gloves": [
+    5956
+   ],
+   "Barbaric Iron Helm": [
+    5956
+   ],
+   "Barbaric Iron Shoulders": [
+    5956
+   ],
+   "Big Black Mace": [
+    5956
+   ],
+   "Big Bronze Knife": [
+    5956
+   ],
+   "Black Amnesty": [
+    5956
+   ],
+   "Black Grasp of the Destroyer": [
+    5956
+   ],
+   "Blackfury": [
+    5956
+   ],
+   "Blackguard": [
+    5956
+   ],
+   "Blazing Rapier": [
+    5956
+   ],
+   "Blight": [
+    5956
+   ],
+   "Bloodsoul Breastplate": [
+    5956
+   ],
+   "Bloodsoul Gauntlets": [
+    5956
+   ],
+   "Bloodsoul Shoulders": [
+    5956
+   ],
+   "Blue Glittering Axe": [
+    5956
+   ],
+   "Bronze Axe": [
+    5956
+   ],
+   "Bronze Battle Axe": [
+    5956
+   ],
+   "Bronze Greatsword": [
+    5956
+   ],
+   "Bronze Mace": [
+    5956
+   ],
+   "Bronze Shortsword": [
+    5956
+   ],
+   "Bronze Warhammer": [
+    5956
+   ],
+   "Copper Axe": [
+    5956
+   ],
+   "Copper Battle Axe": [
+    5956
+   ],
+   "Copper Bracers": [
+    5956
+   ],
+   "Copper Chain Belt": [
+    5956
+   ],
+   "Copper Chain Boots": [
+    5956
+   ],
+   "Copper Chain Pants": [
+    5956
+   ],
+   "Copper Chain Vest": [
+    5956
+   ],
+   "Copper Claymore": [
+    5956
+   ],
+   "Copper Dagger": [
+    5956
+   ],
+   "Copper Mace": [
+    5956
+   ],
+   "Copper Shortsword": [
+    5956
+   ],
+   "Corruption": [
+    5956
+   ],
+   "Dark Iron Boots": [
+    5956
+   ],
+   "Dark Iron Bracers": [
+    5956
+   ],
+   "Dark Iron Destroyer": [
+    5956
+   ],
+   "Dark Iron Gauntlets": [
+    5956
+   ],
+   "Dark Iron Helm": [
+    5956
+   ],
+   "Dark Iron Leggings": [
+    5956
+   ],
+   "Dark Iron Mail": [
+    5956
+   ],
+   "Dark Iron Plate": [
+    5956
+   ],
+   "Dark Iron Pulverizer": [
+    5956
+   ],
+   "Dark Iron Reaver": [
+    5956
+   ],
+   "Dark Iron Shoulders": [
+    5956
+   ],
+   "Dark Iron Sunderer": [
+    5956
+   ],
+   "Darkrune Breastplate": [
+    5956
+   ],
+   "Darkrune Gauntlets": [
+    5956
+   ],
+   "Darkrune Helm": [
+    5956
+   ],
+   "Darksoul Breastplate": [
+    5956
+   ],
+   "Darksoul Leggings": [
+    5956
+   ],
+   "Darksoul Shoulders": [
+    5956
+   ],
+   "Dawn's Edge": [
+    5956
+   ],
+   "Dawnbringer Shoulders": [
+    5956
+   ],
+   "Dazzling Mithril Rapier": [
+    5956
+   ],
+   "Deadly Bronze Poniard": [
+    5956
+   ],
+   "Demon Forged Breastplate": [
+    5956
+   ],
+   "Ebon Hand": [
+    5956
+   ],
+   "Ebon Shiv": [
+    5956
+   ],
+   "Edge of Winter": [
+    5956
+   ],
+   "Enchanted Battlehammer": [
+    5956
+   ],
+   "Enchanted Thorium Breastplate": [
+    5956
+   ],
+   "Enchanted Thorium Helm": [
+    5956
+   ],
+   "Enchanted Thorium Leggings": [
+    5956
+   ],
+   "Fiery Chain Girdle": [
+    5956
+   ],
+   "Fiery Chain Shoulders": [
+    5956
+   ],
+   "Fiery Plate Gauntlets": [
+    5956
+   ],
+   "Frost Tiger Blade": [
+    5956
+   ],
+   "Frostguard": [
+    5956
+   ],
+   "Gemmed Copper Gauntlets": [
+    5956
+   ],
+   "Girdle of the Dawn": [
+    5956
+   ],
+   "Glinting Steel Dagger": [
+    5956
+   ],
+   "Gloves of the Dawn": [
+    5956
+   ],
+   "Golden Iron Destroyer": [
+    5956
+   ],
+   "Golden Rod": [
+    5956
+   ],
+   "Golden Scale Boots": [
+    5956
+   ],
+   "Golden Scale Bracers": [
+    5956
+   ],
+   "Golden Scale Coif": [
+    5956
+   ],
+   "Golden Scale Cuirass": [
+    5956
+   ],
+   "Golden Scale Gauntlets": [
+    5956
+   ],
+   "Golden Scale Leggings": [
+    5956
+   ],
+   "Golden Scale Shoulders": [
+    5956
+   ],
+   "Golden Skeleton Key": [
+    5956
+   ],
+   "Green Iron Boots": [
+    5956
+   ],
+   "Green Iron Bracers": [
+    5956
+   ],
+   "Green Iron Gauntlets": [
+    5956
+   ],
+   "Green Iron Hauberk": [
+    5956
+   ],
+   "Green Iron Helm": [
+    5956
+   ],
+   "Green Iron Leggings": [
+    5956
+   ],
+   "Green Iron Shoulders": [
+    5956
+   ],
+   "Hammer of the Titans": [
+    5956
+   ],
+   "Hardened Iron Shortsword": [
+    5956
+   ],
+   "Heartseeker": [
+    5956
+   ],
+   "Heavy Bronze Mace": [
+    5956
+   ],
+   "Heavy Copper Broadsword": [
+    5956
+   ],
+   "Heavy Copper Maul": [
+    5956
+   ],
+   "Heavy Mithril Axe": [
+    5956
+   ],
+   "Heavy Mithril Boots": [
+    5956
+   ],
+   "Heavy Mithril Breastplate": [
+    5956
+   ],
+   "Heavy Mithril Gauntlet": [
+    5956
+   ],
+   "Heavy Mithril Helm": [
+    5956
+   ],
+   "Heavy Mithril Pants": [
+    5956
+   ],
+   "Heavy Mithril Shoulder": [
+    5956
+   ],
+   "Heavy Obsidian Belt": [
+    5956
+   ],
+   "Heavy Timbermaw Belt": [
+    5956
+   ],
+   "Heavy Timbermaw Boots": [
+    5956
+   ],
+   "Helm of the Great Chief": [
+    5956
+   ],
+   "Huge Thorium Battleaxe": [
+    5956
+   ],
+   "Icebane Bracers": [
+    5956
+   ],
+   "Icebane Breastplate": [
+    5956
+   ],
+   "Icebane Gauntlets": [
+    5956
+   ],
+   "Imperial Plate Belt": [
+    5956
+   ],
+   "Imperial Plate Boots": [
+    5956
+   ],
+   "Imperial Plate Bracers": [
+    5956
+   ],
+   "Imperial Plate Chest": [
+    5956
+   ],
+   "Imperial Plate Helm": [
+    5956
+   ],
+   "Imperial Plate Leggings": [
+    5956
+   ],
+   "Imperial Plate Shoulders": [
+    5956
+   ],
+   "Inlaid Mithril Cylinder": [
+    5956
+   ],
+   "Invulnerable Mail": [
+    5956
+   ],
+   "Iridescent Hammer": [
+    5956
+   ],
+   "Iron Buckle": [
+    5956
+   ],
+   "Iron Counterweight": [
+    5956
+   ],
+   "Iron Shield Spike": [
+    5956
+   ],
+   "Ironforge Breastplate": [
+    5956
+   ],
+   "Ironvine Belt": [
+    5956
+   ],
+   "Ironvine Breastplate": [
+    5956
+   ],
+   "Ironvine Gloves": [
+    5956
+   ],
+   "Jade Serpentblade": [
+    5956
+   ],
+   "Jagged Obsidian Shield": [
+    5956
+   ],
+   "Light Obsidian Belt": [
+    5956
+   ],
+   "Lionheart Helm": [
+    5956
+   ],
+   "Massive Iron Axe": [
+    5956
+   ],
+   "Masterwork Stormhammer": [
+    5956
+   ],
+   "Mighty Iron Hammer": [
+    5956
+   ],
+   "Mithril Coif": [
+    5956
+   ],
+   "Mithril Scale Bracers": [
+    5956
+   ],
+   "Mithril Scale Pants": [
+    5956
+   ],
+   "Mithril Scale Shoulders": [
+    5956
+   ],
+   "Mithril Shield Spike": [
+    5956
+   ],
+   "Mithril Spurs": [
+    5956
+   ],
+   "Moonsteel Broadsword": [
+    5956
+   ],
+   "Nightfall": [
+    5956
+   ],
+   "Obsidian Mail Tunic": [
+    5956
+   ],
+   "Orcish War Leggings": [
+    5956
+   ],
+   "Ornate Mithril Boots": [
+    5956
+   ],
+   "Ornate Mithril Breastplate": [
+    5956
+   ],
+   "Ornate Mithril Gloves": [
+    5956
+   ],
+   "Ornate Mithril Helm": [
+    5956
+   ],
+   "Ornate Mithril Pants": [
+    5956
+   ],
+   "Ornate Mithril Shoulder": [
+    5956
+   ],
+   "Ornate Thorium Handaxe": [
+    5956
+   ],
+   "Patterned Bronze Bracers": [
+    5956
+   ],
+   "Pearl-handled Dagger": [
+    5956
+   ],
+   "Persuader": [
+    5956
+   ],
+   "Phantom Blade": [
+    5956
+   ],
+   "Polished Steel Boots": [
+    5956
+   ],
+   "Radiant Belt": [
+    5956
+   ],
+   "Radiant Boots": [
+    5956
+   ],
+   "Radiant Breastplate": [
+    5956
+   ],
+   "Radiant Circlet": [
+    5956
+   ],
+   "Radiant Gloves": [
+    5956
+   ],
+   "Radiant Leggings": [
+    5956
+   ],
+   "Rough Bronze Boots": [
+    5956
+   ],
+   "Rough Bronze Cuirass": [
+    5956
+   ],
+   "Rough Bronze Leggings": [
+    5956
+   ],
+   "Rough Bronze Shoulders": [
+    5956
+   ],
+   "Rough Copper Vest": [
+    5956
+   ],
+   "Runed Copper Belt": [
+    5956
+   ],
+   "Runed Copper Bracers": [
+    5956
+   ],
+   "Runed Copper Breastplate": [
+    5956
+   ],
+   "Runed Copper Gauntlets": [
+    5956
+   ],
+   "Runed Copper Pants": [
+    5956
+   ],
+   "Runed Mithril Hammer": [
+    5956
+   ],
+   "Runic Breastplate": [
+    5956
+   ],
+   "Runic Plate Boots": [
+    5956
+   ],
+   "Runic Plate Helm": [
+    5956
+   ],
+   "Runic Plate Leggings": [
+    5956
+   ],
+   "Runic Plate Shoulders": [
+    5956
+   ],
+   "Sageblade": [
+    5956
+   ],
+   "Searing Golden Blade": [
+    5956
+   ],
+   "Serenity": [
+    5956
+   ],
+   "Shadow Crescent Axe": [
+    5956
+   ],
+   "Shining Silver Breastplate": [
+    5956
+   ],
+   "Silver Rod": [
+    5956
+   ],
+   "Silver Skeleton Key": [
+    5956
+   ],
+   "Silvered Bronze Boots": [
+    5956
+   ],
+   "Silvered Bronze Breastplate": [
+    5956
+   ],
+   "Silvered Bronze Gauntlets": [
+    5956
+   ],
+   "Silvered Bronze Leggings": [
+    5956
+   ],
+   "Silvered Bronze Shoulders": [
+    5956
+   ],
+   "Solid Iron Maul": [
+    5956
+   ],
+   "Steel Breastplate": [
+    5956
+   ],
+   "Steel Plate Helm": [
+    5956
+   ],
+   "Steel Weapon Chain": [
+    5956
+   ],
+   "Storm Gauntlets": [
+    5956
+   ],
+   "Stronghold Gauntlets": [
+    5956
+   ],
+   "Sulfuron Hammer": [
+    5956
+   ],
+   "The Shatterer": [
+    5956
+   ],
+   "Thick Obsidian Breastplate": [
+    5956
+   ],
+   "Thick War Axe": [
+    5956
+   ],
+   "Thorium Armor": [
+    5956
+   ],
+   "Thorium Belt": [
+    5956
+   ],
+   "Thorium Boots": [
+    5956
+   ],
+   "Thorium Bracers": [
+    5956
+   ],
+   "Thorium Helm": [
+    5956
+   ],
+   "Thorium Leggings": [
+    5956
+   ],
+   "Thorium Shield Spike": [
+    5956
+   ],
+   "Titanic Leggings": [
+    5956
+   ],
+   "Truesilver Breastplate": [
+    5956
+   ],
+   "Truesilver Champion": [
+    5956
+   ],
+   "Truesilver Gauntlets": [
+    5956
+   ],
+   "Truesilver Rod": [
+    5956
+   ],
+   "Truesilver Skeleton Key": [
+    5956
+   ],
+   "Volcanic Hammer": [
+    5956
+   ],
+   "Whitesoul Helm": [
+    5956
+   ],
+   "Wicked Mithril Blade": [
+    5956
+   ],
+   "Wildthorn Mail": [
+    5956
+   ]
+  },
+  "Enchanting": {
+   "Brilliant Mana Oil": [
+    16207
+   ],
+   "Brilliant Wizard Oil": [
+    16207
+   ],
+   "Enchant 2H Weapon - Agility": [
+    16207
+   ],
+   "Enchant 2H Weapon - Greater Impact": [
+    11145
+   ],
+   "Enchant 2H Weapon - Impact": [
+    11130
+   ],
+   "Enchant 2H Weapon - Lesser Impact": [
+    6339
+   ],
+   "Enchant 2H Weapon - Lesser Intellect": [
+    6218
+   ],
+   "Enchant 2H Weapon - Lesser Spirit": [
+    6218
+   ],
+   "Enchant 2H Weapon - Major Intellect": [
+    16207
+   ],
+   "Enchant 2H Weapon - Major Spirit": [
+    16207
+   ],
+   "Enchant 2H Weapon - Minor Impact": [
+    6218
+   ],
+   "Enchant 2H Weapon - Superior Impact": [
+    16207
+   ],
+   "Enchant Boots - Agility": [
+    11145
+   ],
+   "Enchant Boots - Greater Agility": [
+    11145
+   ],
+   "Enchant Boots - Greater Stamina": [
+    11145
+   ],
+   "Enchant Boots - Lesser Agility": [
+    11130
+   ],
+   "Enchant Boots - Lesser Spirit": [
+    11130
+   ],
+   "Enchant Boots - Lesser Stamina": [
+    11130
+   ],
+   "Enchant Boots - Minor Agility": [
+    6339
+   ],
+   "Enchant Boots - Minor Speed": [
+    11145
+   ],
+   "Enchant Boots - Minor Stamina": [
+    6339
+   ],
+   "Enchant Boots - Spirit": [
+    11145
+   ],
+   "Enchant Boots - Stamina": [
+    11145
+   ],
+   "Enchant Bracer - Deflection": [
+    11145
+   ],
+   "Enchant Bracer - Greater Intellect": [
+    11145
+   ],
+   "Enchant Bracer - Greater Spirit": [
+    11145
+   ],
+   "Enchant Bracer - Greater Stamina": [
+    11145
+   ],
+   "Enchant Bracer - Greater Strength": [
+    11145
+   ],
+   "Enchant Bracer - Healing Power": [
+    16207
+   ],
+   "Enchant Bracer - Intellect": [
+    11145
+   ],
+   "Enchant Bracer - Lesser Deflection": [
+    11130
+   ],
+   "Enchant Bracer - Lesser Intellect": [
+    6339
+   ],
+   "Enchant Bracer - Lesser Spirit": [
+    6339
+   ],
+   "Enchant Bracer - Lesser Stamina": [
+    6339
+   ],
+   "Enchant Bracer - Lesser Strength": [
+    6339
+   ],
+   "Enchant Bracer - Mana Regeneration": [
+    16207
+   ],
+   "Enchant Bracer - Minor Agility": [
+    6218
+   ],
+   "Enchant Bracer - Minor Deflect": [
+    6218
+   ],
+   "Enchant Bracer - Minor Spirit": [
+    6218
+   ],
+   "Enchant Bracer - Minor Stamina": [
+    6218
+   ],
+   "Enchant Bracer - Minor Strength": [
+    6218
+   ],
+   "Enchant Bracer - Spirit": [
+    11130
+   ],
+   "Enchant Bracer - Stamina": [
+    11130
+   ],
+   "Enchant Bracer - Strength": [
+    11130
+   ],
+   "Enchant Bracer - Superior Spirit": [
+    11145
+   ],
+   "Enchant Bracer - Superior Stamina": [
+    11145
+   ],
+   "Enchant Bracer - Superior Strength": [
+    11145
+   ],
+   "Enchant Chest - Greater Stats": [
+    16207
+   ],
+   "Enchant Chest - Lesser Absorption": [
+    6339
+   ],
+   "Enchant Chest - Lesser Stats": [
+    11130
+   ],
+   "Enchant Chest - Major Stamina": [
+    11145
+   ],
+   "Enchant Chest - Minor Absorption": [
+    6218
+   ],
+   "Enchant Chest - Minor Stats": [
+    6339
+   ],
+   "Enchant Chest - Stats": [
+    11145
+   ],
+   "Enchant Cloak - Defense": [
+    11130
+   ],
+   "Enchant Cloak - Dodge": [
+    16207
+   ],
+   "Enchant Cloak - Fire Resistance": [
+    11130
+   ],
+   "Enchant Cloak - Greater Defense": [
+    11145
+   ],
+   "Enchant Cloak - Greater Fire Resistance": [
+    16207
+   ],
+   "Enchant Cloak - Greater Nature Resistance": [
+    16207
+   ],
+   "Enchant Cloak - Greater Resistance": [
+    11145
+   ],
+   "Enchant Cloak - Lesser Agility": [
+    11145
+   ],
+   "Enchant Cloak - Lesser Fire Resistance": [
+    6339
+   ],
+   "Enchant Cloak - Lesser Protection": [
+    6218
+   ],
+   "Enchant Cloak - Lesser Shadow Resistance": [
+    6339
+   ],
+   "Enchant Cloak - Minor Agility": [
+    6339
+   ],
+   "Enchant Cloak - Minor Protection": [
+    6218
+   ],
+   "Enchant Cloak - Minor Resistance": [
+    6218
+   ],
+   "Enchant Cloak - Resistance": [
+    11145
+   ],
+   "Enchant Cloak - Stealth": [
+    16207
+   ],
+   "Enchant Cloak - Subtlety": [
+    16207
+   ],
+   "Enchant Cloak - Superior Defense": [
+    11145
+   ],
+   "Enchant Gloves - Advanced Herbalism": [
+    11145
+   ],
+   "Enchant Gloves - Advanced Mining": [
+    11145
+   ],
+   "Enchant Gloves - Agility": [
+    11145
+   ],
+   "Enchant Gloves - Fire Power": [
+    16207
+   ],
+   "Enchant Gloves - Fishing": [
+    6339
+   ],
+   "Enchant Gloves - Frost Power": [
+    16207
+   ],
+   "Enchant Gloves - Greater Agility": [
+    11145
+   ],
+   "Enchant Gloves - Greater Strength": [
+    11145
+   ],
+   "Enchant Gloves - Healing Power": [
+    16207
+   ],
+   "Enchant Gloves - Herbalism": [
+    6339
+   ],
+   "Enchant Gloves - Mining": [
+    6339
+   ],
+   "Enchant Gloves - Minor Haste": [
+    11145
+   ],
+   "Enchant Gloves - Riding Skill": [
+    11145
+   ],
+   "Enchant Gloves - Shadow Power": [
+    16207
+   ],
+   "Enchant Gloves - Skinning": [
+    11130
+   ],
+   "Enchant Gloves - Strength": [
+    11145
+   ],
+   "Enchant Gloves - Superior Agility": [
+    16207
+   ],
+   "Enchant Gloves - Threat": [
+    16207
+   ],
+   "Enchant Shield - Frost Resistance": [
+    11145
+   ],
+   "Enchant Shield - Greater Spirit": [
+    11145
+   ],
+   "Enchant Shield - Greater Stamina": [
+    11145
+   ],
+   "Enchant Shield - Lesser Block": [
+    11130
+   ],
+   "Enchant Shield - Lesser Protection": [
+    6339
+   ],
+   "Enchant Shield - Lesser Spirit": [
+    6339
+   ],
+   "Enchant Shield - Lesser Stamina": [
+    11130
+   ],
+   "Enchant Shield - Minor Stamina": [
+    6218
+   ],
+   "Enchant Shield - Spirit": [
+    11130
+   ],
+   "Enchant Shield - Stamina": [
+    11145
+   ],
+   "Enchant Shield - Superior Spirit": [
+    11145
+   ],
+   "Enchant Weapon - Agility": [
+    16207
+   ],
+   "Enchant Weapon - Crusader": [
+    16207
+   ],
+   "Enchant Weapon - Demonslaying": [
+    11145
+   ],
+   "Enchant Weapon - Fiery Weapon": [
+    11145
+   ],
+   "Enchant Weapon - Greater Striking": [
+    11145
+   ],
+   "Enchant Weapon - Icy Chill": [
+    11145
+   ],
+   "Enchant Weapon - Lesser Beastslayer": [
+    11130
+   ],
+   "Enchant Weapon - Lesser Elemental Slayer": [
+    11130
+   ],
+   "Enchant Weapon - Lesser Striking": [
+    6339
+   ],
+   "Enchant Weapon - Lifestealing": [
+    16207
+   ],
+   "Enchant Weapon - Mighty Intellect": [
+    16207
+   ],
+   "Enchant Weapon - Mighty Spirit": [
+    16207
+   ],
+   "Enchant Weapon - Minor Beastslayer": [
+    6218
+   ],
+   "Enchant Weapon - Minor Striking": [
+    6218
+   ],
+   "Enchant Weapon - Strength": [
+    16207
+   ],
+   "Enchant Weapon - Striking": [
+    11130
+   ],
+   "Enchant Weapon - Superior Striking": [
+    16207
+   ],
+   "Enchant Weapon - Unholy Weapon": [
+    16207
+   ],
+   "Enchant Weapon - Winter's Might": [
+    11130
+   ],
+   "Enchanted Leather": [
+    11145
+   ],
+   "Enchanted Thorium Bar": [
+    11145
+   ],
+   "Greater Magic Wand": [
+    6218
+   ],
+   "Greater Mystic Wand": [
+    11130
+   ],
+   "Lesser Magic Wand": [
+    6218
+   ],
+   "Lesser Mana Oil": [
+    11145
+   ],
+   "Lesser Mystic Wand": [
+    11130
+   ],
+   "Lesser Wizard Oil": [
+    11130
+   ],
+   "Minor Mana Oil": [
+    6339
+   ],
+   "Minor Wizard Oil": [
+    6218
+   ],
+   "Wizard Oil": [
+    11145
+   ]
+  },
+  "Engineering": {
+   "Accurate Scope": [
+    6219,
+    10498
+   ],
+   "Advanced Target Dummy": [
+    5956,
+    6219
+   ],
+   "Arcane Bomb": [
+    5956
+   ],
+   "Arcanite Dragonling": [
+    5956,
+    6219
+   ],
+   "Arclight Spanner": [
+    5956
+   ],
+   "Big Bronze Bomb": [
+    5956,
+    6219
+   ],
+   "Big Iron Bomb": [
+    5956,
+    6219
+   ],
+   "Biznicks 247x128 Accurascope": [
+    5956,
+    6219
+   ],
+   "Bloodvine Goggles": [
+    6219,
+    10498
+   ],
+   "Bloodvine Lens": [
+    6219,
+    10498
+   ],
+   "Bright-Eye Goggles": [
+    6219,
+    10498
+   ],
+   "Bronze Tube": [
+    5956
+   ],
+   "Catseye Ultra Goggles": [
+    6219,
+    10498
+   ],
+   "Compact Harvest Reaper Kit": [
+    5956,
+    6219
+   ],
+   "Copper Modulator": [
+    5956,
+    6219
+   ],
+   "Copper Tube": [
+    5956
+   ],
+   "Core Marksman Rifle": [
+    5956,
+    6219
+   ],
+   "Craftsman's Monocle": [
+    6219,
+    10498
+   ],
+   "Crude Scope": [
+    6219
+   ],
+   "Dark Iron Bomb": [
+    5956
+   ],
+   "Dark Iron Rifle": [
+    5956,
+    6219
+   ],
+   "Deadly Blunderbuss": [
+    5956,
+    6219
+   ],
+   "Deadly Scope": [
+    5956,
+    6219
+   ],
+   "Deepdive Helmet": [
+    5956,
+    6219
+   ],
+   "Delicate Arcanite Converter": [
+    5956,
+    6219
+   ],
+   "Dimensional Ripper - Everlook": [
+    5956,
+    6219
+   ],
+   "Discombobulator Ray": [
+    5956,
+    6219
+   ],
+   "Explosive Sheep": [
+    5956,
+    6219
+   ],
+   "Field Repair Bot 74A": [
+    5956,
+    6219
+   ],
+   "Fire Goggles": [
+    6219,
+    10498
+   ],
+   "Flame Deflector": [
+    5956,
+    6219
+   ],
+   "Flawless Arcanite Rifle": [
+    5956,
+    6219
+   ],
+   "Flying Tiger Goggles": [
+    6219
+   ],
+   "Force Reactive Disk": [
+    5956,
+    6219
+   ],
+   "Gnomish Alarm-o-Bot": [
+    5956,
+    6219
+   ],
+   "Gnomish Battle Chicken": [
+    5956,
+    6219
+   ],
+   "Gnomish Cloaking Device": [
+    5956,
+    6219
+   ],
+   "Gnomish Death Ray": [
+    5956,
+    6219
+   ],
+   "Gnomish Goggles": [
+    6219,
+    10498
+   ],
+   "Gnomish Harm Prevention Belt": [
+    5956,
+    6219
+   ],
+   "Gnomish Mind Control Cap": [
+    5956,
+    6219
+   ],
+   "Gnomish Net-o-Matic Projector": [
+    5956,
+    6219
+   ],
+   "Gnomish Rocket Boots": [
+    5956,
+    6219
+   ],
+   "Gnomish Shrink Ray": [
+    5956,
+    6219
+   ],
+   "Gnomish Universal Remote": [
+    5956,
+    6219
+   ],
+   "Goblin Bomb Dispenser": [
+    5956,
+    6219
+   ],
+   "Goblin Construction Helmet": [
+    5956,
+    6219
+   ],
+   "Goblin Dragon Gun": [
+    5956,
+    6219
+   ],
+   "Goblin Land Mine": [
+    5956,
+    6219
+   ],
+   "Goblin Mining Helmet": [
+    5956,
+    6219
+   ],
+   "Goblin Mortar": [
+    5956,
+    6219
+   ],
+   "Goblin Rocket Boots": [
+    5956,
+    6219
+   ],
+   "Goblin Rocket Helmet": [
+    5956,
+    6219
+   ],
+   "Gold Power Core": [
+    5956,
+    6219
+   ],
+   "Green Lens": [
+    6219,
+    10498
+   ],
+   "Green Tinted Goggles": [
+    6219
+   ],
+   "Gyrochronatom": [
+    5956,
+    6219
+   ],
+   "Gyrofreeze Ice Reflector": [
+    5956,
+    6219
+   ],
+   "Gyromatic Micro-Adjustor": [
+    5956
+   ],
+   "Handful of Copper Bolts": [
+    5956
+   ],
+   "Hi-Explosive Bomb": [
+    5956,
+    6219
+   ],
+   "Hi-Impact Mithril Slugs": [
+    5956
+   ],
+   "Hyper-Radiant Flame Reflector": [
+    5956,
+    6219
+   ],
+   "Ice Deflector": [
+    5956,
+    6219
+   ],
+   "Iron Grenade": [
+    5956
+   ],
+   "Iron Strut": [
+    5956
+   ],
+   "Large Copper Bomb": [
+    5956
+   ],
+   "Lifelike Mechanical Toad": [
+    5956,
+    6219
+   ],
+   "Lil' Smoky": [
+    5956,
+    6219
+   ],
+   "Lovingly Crafted Boomstick": [
+    5956,
+    6219
+   ],
+   "Master Engineer's Goggles": [
+    6219,
+    10498
+   ],
+   "Masterwork Target Dummy": [
+    5956,
+    6219
+   ],
+   "Mechanical Dragonling": [
+    5956,
+    6219
+   ],
+   "Mechanical Repair Kit": [
+    5956,
+    6219
+   ],
+   "Mechanical Squirrel Box": [
+    5956,
+    6219
+   ],
+   "Mithril Blunderbuss": [
+    5956,
+    6219
+   ],
+   "Mithril Casing": [
+    5956,
+    6219
+   ],
+   "Mithril Frag Bomb": [
+    5956,
+    6219
+   ],
+   "Mithril Gyro-Shot": [
+    5956
+   ],
+   "Mithril Heavy-bore Rifle": [
+    5956,
+    6219
+   ],
+   "Mithril Mechanical Dragonling": [
+    5956,
+    6219
+   ],
+   "Mithril Tube": [
+    5956
+   ],
+   "Moonsight Rifle": [
+    5956,
+    6219
+   ],
+   "Parachute Cloak": [
+    6219,
+    10498
+   ],
+   "Pet Bombling": [
+    5956,
+    6219
+   ],
+   "Portable Bronze Mortar": [
+    5956,
+    6219
+   ],
+   "Practice Lock": [
+    5956
+   ],
+   "Rose Colored Goggles": [
+    6219,
+    10498
+   ],
+   "Rough Boomstick": [
+    5956
+   ],
+   "Rough Copper Bomb": [
+    5956
+   ],
+   "Salt Shaker": [
+    5956
+   ],
+   "Small Bronze Bomb": [
+    5956
+   ],
+   "Sniper Scope": [
+    5956,
+    6219
+   ],
+   "Snowmaster 9000": [
+    5956,
+    6219
+   ],
+   "Spellpower Goggles Xtreme": [
+    6219,
+    10498
+   ],
+   "Spellpower Goggles Xtreme Plus": [
+    6219,
+    10498
+   ],
+   "Standard Scope": [
+    6219
+   ],
+   "Steam Tonk Controller": [
+    5956,
+    6219
+   ],
+   "Target Dummy": [
+    5956,
+    6219
+   ],
+   "The Big One": [
+    5956,
+    6219
+   ],
+   "Thorium Grenade": [
+    5956
+   ],
+   "Thorium Rifle": [
+    5956,
+    6219
+   ],
+   "Thorium Shells": [
+    5956
+   ],
+   "Thorium Tube": [
+    5956,
+    6219
+   ],
+   "Thorium Widget": [
+    5956,
+    6219
+   ],
+   "Tranquil Mechanical Yeti": [
+    5956,
+    6219
+   ],
+   "Truesilver Transformer": [
+    5956,
+    6219
+   ],
+   "Ultra-Flash Shadow Reflector": [
+    5956,
+    6219
+   ],
+   "Ultrasafe Transporter: Gadgetzan": [
+    5956,
+    6219
+   ],
+   "Unstable Trigger": [
+    5956,
+    6219
+   ],
+   "Voice Amplification Modulator": [
+    5956,
+    6219
+   ],
+   "Whirring Bronze Gizmo": [
+    5956,
+    6219
+   ],
+   "World Enlarger": [
+    5956
+   ]
+  }
+ },
+ "source": "the game's SpellTotems table (Classic 1.13.3 export)",
+ "tools": {
+  "10498": {
+   "n": "Gyromatic Micro-Adjustor",
+   "q": 1,
+   "sv": 16
+  },
+  "11130": {
+   "b": 1,
+   "n": "Runed Golden Rod",
+   "q": 1,
+   "sv": 500
+  },
+  "11145": {
+   "b": 1,
+   "n": "Runed Truesilver Rod",
+   "q": 1,
+   "sv": 1250
+  },
+  "16207": {
+   "b": 1,
+   "n": "Runed Arcanite Rod",
+   "q": 1,
+   "sv": 1250
+  },
+  "5956": {
+   "n": "Blacksmith Hammer",
+   "q": 1,
+   "sv": 3
+  },
+  "6218": {
+   "b": 1,
+   "n": "Runed Copper Rod",
+   "q": 1,
+   "sv": 24
+  },
+  "6219": {
+   "n": "Arclight Spanner",
+   "q": 1,
+   "sv": 144
+  },
+  "6339": {
+   "b": 1,
+   "n": "Runed Silver Rod",
+   "q": 1,
+   "sv": 24
+  },
+  "9149": {
+   "b": 1,
+   "n": "Philosopher's Stone",
+   "q": 2,
+   "sv": 250
+  }
+ }
+}

@@ -701,6 +701,30 @@ do
     return c
   end
   function PROF.forget() PROF.spellCache = {} end
+  -- (2.21.0) the tools recipes need (rods, Blacksmith Hammer, Arclight Spanner, ...): {[id] = {n, q, sv, b}}, b = soulbound
+  -- when made, so it can only be crafted. The game's own list of a recipe's tools wins over the data's.
+  function PROF.toolInfo(id) return id and (PD().tools or {})[id] end
+  function PROF.bound(id) local t = PROF.toolInfo(id); return (t and t.b) and true or false end
+  local toolByName, toolFrom
+  function PROF.toolId(name)
+    if type(name) ~= "string" then return nil end
+    if not toolByName or toolFrom ~= PD().tools then
+      toolByName, toolFrom = {}, PD().tools
+      for id, t in pairs(PD().tools or {}) do if t.n then toolByName[t.n:lower()] = id end end
+    end
+    return toolByName[name:lower()]
+  end
+  -- the tool names the game lists (any number of them, with or without a has-it flag after each) as tool ids. A
+  -- workstation (an anvil, a forge) isn't an item, so it's left out.
+  local function toolIds(...)
+    local out = {}
+    for i = 1, select("#", ...) do
+      local id = PROF.toolId((select(i, ...)))
+      if id then table.insert(out, id) end
+    end
+    return out
+  end
+  PROF.toolIds = toolIds
   local function keep(prof, rec)
     local S = PROF.store()
     S.known[prof] = S.known[prof] or {}
@@ -742,6 +766,10 @@ do
               local rid = idOf(rl)
               if rid then table.insert(rec.r, rid); table.insert(rec.r, tonumber(need) or 1) end
             end
+            if type(GetTradeSkillTools) == "function" then
+              local tr = {pcall(GetTradeSkillTools, i)}
+              if tr[1] then rec.tl = toolIds(unpack(tr, 2)) end
+            end
             keep(prof, rec); got = got + 1
           end
         end
@@ -767,6 +795,10 @@ do
               local _, rl = pcall(GetCraftReagentItemLink, i, j)
               local rid = idOf(rl)
               if rid then table.insert(rec.r, rid); table.insert(rec.r, tonumber(need) or 1) end
+            end
+            if type(GetCraftSpellFocus) == "function" then
+              local tr = {pcall(GetCraftSpellFocus, i)}
+              if tr[1] then rec.tl = toolIds(unpack(tr, 2)) end
             end
             keep(prof, rec); got = got + 1
           end
@@ -810,6 +842,16 @@ do
               end
             end
             if not rec.i then rec.i = idOf(info.hyperlink) end
+            if T.GetRecipeRequirements then
+              local ok4, req = pcall(T.GetRecipeRequirements, rid)
+              if ok4 and type(req) == "table" then
+                rec.tl = {}
+                for _, q in ipairs(req) do
+                  local id = type(q) == "table" and PROF.toolId(q.name)
+                  if id then table.insert(rec.tl, id) end
+                end
+              end
+            end
             keep(prof, rec); got = got + 1
           end
         end
@@ -848,6 +890,11 @@ do
   function PROF.reagents(row)
     if row.r and row.r.r and #row.r.r > 0 then return row.r.r end
     return (row.k and row.k.r) or {}
+  end
+  -- (2.21.0) a row's tools (item ids): the game's, when its window listed them, else the data's
+  function PROF.tools(row)
+    if row.k and row.k.tl then return row.k.tl end
+    return (row.r and row.r.tl) or {}
   end
   -- how many you could make now from your bags and bank (nil when the reagents aren't known)
   function PROF.canMake(row)
@@ -1634,6 +1681,8 @@ do
     if top and ctx.units[id] then return ctx.units[id] end
     seen, depth = seen or {}, depth or 0
     local buy, how = SU.price(id)
+    -- (2.21.0) a soulbound tool (an enchanting rod, the Philosopher's Stone) can't be bought, only crafted
+    if PROF.bound(id) then buy, how = 0, "none" end
     local u = {id = id, buy = buy, how = how, mode = "buy", each = buy}
     if not seen[id] and depth < SU.DEPTH then
       seen[id] = true
@@ -1847,6 +1896,30 @@ do
   -- price), patterns (vendor and auction house), trainer recipes to learn, and what the crafts are worth (resale).
   -- (2.19.0) The route is walked in order: what a step makes is there for later steps, then what you have (with
   -- "Count my bags and bank" on), then a crafted material is made from its own reagents, and the rest is bought.
+  -- (2.21.0) a step's tools in words: "Needs Runed Silver Rod (you have it)", with each one's colour by how you get it
+  local TOOLHOW = {have = {GREEN, "you have it"}, craft = {GOLD, "crafted in the step before"}, buy = {GOLD, "buy one"},
+    make = {GOLD, "craft one in another profession"}, none = {RED, "you can't get one yet"}}
+  SU.TOOLHOW = TOOLHOW
+  function SU.toolText(list)
+    if not (list and #list > 0) then return nil end
+    local parts = {}
+    for _, t in ipairs(list) do
+      local h = TOOLHOW[t.how] or TOOLHOW.none
+      table.insert(parts, (PROF.matName(t.id) or ("item " .. t.id)) .. " " .. h[1] .. "(" .. h[2] .. ")|r")
+    end
+    return "Needs " .. table.concat(parts, ", ")
+  end
+  -- the tools in one line for the Crafts tile: how many the route needs, and how many you'd craft or buy
+  function SU.toolSummary(plan)
+    local n, craft, buy = 0, 0, 0
+    for _, t in ipairs(plan.tools or {}) do
+      n = n + 1
+      if t.how == "craft" then craft = craft + 1 elseif t.how == "buy" or t.how == "make" then buy = buy + 1 end
+    end
+    if n == 0 then return "No step needs a tool." end
+    return string.format("%d tool%s on the way (rods, hammer and the like): %d to craft as a step of its own, %d to buy or craft elsewhere (in Materials), the rest you have.",
+      n, n == 1 and "" or "s", craft, buy)
+  end
   function SU.plan(prof, from, to, kept)
     local c = SU.cfg()
     local ctx = SU.ctx(prof)
@@ -1895,7 +1968,52 @@ do
       by[u.how] = by[u.how] + u.buy * n
       return u.buy * n
     end
-    for _, st in ipairs(steps) do
+    -- (2.21.0) the tools the steps need: what you own, what the route makes, and what it buys for them
+    local bought, toolMade, tools, toolAt = {}, {}, {}, {}
+    local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
+    if c.own then
+      for _, st in ipairs(steps) do
+        for _, t in ipairs(PROF.tools(st.row)) do if left[t] == nil then left[t] = PROF.have(t) end end
+      end
+    end
+    local function toolCount(id)
+      return (c.own and (left[id] or 0) or PROF.have(id)) + (made[id] or 0) + (spare[id] or 0) + (bought[id] or 0)
+    end
+    local out = {}
+    local doStep
+    -- a tool you don't have yet: a one-craft step when this profession makes it (a rod, a spanner when crafting it
+    -- is the cheaper way or it can't be bought), else bought (or crafted in another profession) like a material
+    local function getTool(st, id, depth)
+      if toolCount(id) > 0 then return "have" end
+      local u = SU.unit(ctx, id)
+      local m = u.mode == "craft" and u.maker or nil
+      -- one that can't be bought (soulbound) may come from a pattern your picks allow, like a vendor's
+      if not m and u.buy <= 0 then
+        for _, mk in ipairs(SU.makers(ctx, id)) do
+          if not m and mk.prof == prof and SU.allowed(mk.row, c, fac) and not SU.isOut(prof, mk.row.key) then m = mk end
+        end
+      end
+      if m and m.prof == prof and depth < 2 then
+        doStep({a = st.a, b = st.a, row = m.row, crafts = 1, expected = 1, extra = 0, exp = 0, ps = {},
+          each = SU.craftCost(m.row, ctx), tool = id, x = {rw = m.row}}, depth + 1)
+        return "craft"
+      end
+      if u.mode ~= "craft" and u.buy <= 0 then return "none" end -- nothing you could buy, nor a recipe you'd learn
+      get(id, 1, 0)
+      bought[id] = (bought[id] or 0) + 1
+      return u.mode == "craft" and "make" or "buy"
+    end
+    doStep = function(st, depth)
+      st.tools = {}
+      for _, t in ipairs(PROF.tools(st.row)) do
+        local how = getTool(st, t, depth)
+        table.insert(st.tools, {id = t, how = how})
+        if not toolAt[t] then
+          toolAt[t] = {id = t, how = how, step = st}
+          table.insert(tools, toolAt[t])
+        end
+      end
+      table.insert(out, st)
       crafts = crafts + st.crafts
       expected = expected + st.expected
       if not seen[st.row.key] then
@@ -1913,15 +2031,21 @@ do
         end
       end
       local v = PROF.value(st.row)
-      if v > 0 then resale = resale + v * st.crafts else unsold = unsold + st.crafts end
+      if st.tool then toolMade[st.tool] = (toolMade[st.tool] or 0) + st.crafts -- a tool you keep, not one to sell
+      elseif v > 0 then resale = resale + v * st.crafts else unsold = unsold + st.crafts end
       local rg = PROF.reagents(st.row)
       local sc = 0
       for j = 1, #rg, 2 do sc = sc + get(rg[j], st.crafts * (rg[j + 1] or 1), 0) end
       st.spend = math.max(0, math.floor(sc + 0.5)) -- whole coppers, never below zero
       if st.row.i then made[st.row.i] = (made[st.row.i] or 0) + st.crafts * PROF.made(st.row) end
     end
-    -- what the route makes and then uses itself isn't there to sell
-    for id, n in pairs(madeUsed) do if n > 0 then resale = resale - PROF.worth(id) * n end end
+    for _, st in ipairs(steps) do doStep(st, 0) end
+    steps = out
+    -- what the route makes and then uses itself isn't there to sell (a tool it made was never counted)
+    for id, n in pairs(madeUsed) do
+      n = n - math.min(n, toolMade[id] or 0)
+      if n > 0 then resale = resale - PROF.worth(id) * n end
+    end
     resale = math.max(0, math.floor(resale + 0.5))
     local mats, priced = {}, {vendor = 0, ah = 0, sell = 0, none = 0}
     for k, v in pairs(by) do by[k] = math.floor(v + 0.5) end
@@ -1954,7 +2078,8 @@ do
     return {steps = steps, gap = gap, mats = mats, crafts = crafts, expected = expected, extra = crafts - expected,
       buffer = c.buffer and true or false, cost = cost, patterns = patterns, learn = learn, priced = priced,
       by = by, pat = pat, trainer = trainer, resale = resale, unsold = unsold, total = cost + patterns + tcost,
-      training = tcost, trainSeen = tseen, trainAll = trainer + #ranks, save = math.floor(save + 0.5), choices = choices}
+      training = tcost, trainSeen = tseen, trainAll = trainer + #ranks, save = math.floor(save + 0.5), choices = choices,
+      tools = tools}
   end
 
   -- (2.20.0) leave out a recipe and keep the route. The route you see is kept per profession (SU.cfg().kept) and
@@ -2384,7 +2509,8 @@ do
         .. (plan.extra > 0 and (", plus " .. plan.extra .. " for a run of misses.") or "."),
         "Yellow and green recipes don't always give a point, so the expected count already includes the usual misses.",
         plan.buffer and "Extra crafts for misses is on: each step's materials cover a run of misses 9 times in 10. The costs and materials count the extra crafts."
-          or "Extra crafts for misses is off: each step plans the average, which runs short about half the time."},
+          or "Extra crafts for misses is off: each step plans the average, which runs short about half the time.",
+        SU.toolSummary(plan)},
       {"What the crafted items sell for: the auction house after its 5% cut (your last scan), or a vendor, whichever pays more.",
         plan.unsold > 0 and (plan.unsold .. " craft" .. (plan.unsold == 1 and "" or "s") .. " make nothing to sell (enchants) or have no price.") or "Every craft on the route has a price.",
         plan.resale > 0 and ("Total less resale: " .. NS.money(math.max(0, plan.total - plan.resale)) .. (plan.resale > plan.total and " (the route pays for itself)" or "")) or nil},
@@ -2419,10 +2545,17 @@ do
       i = i + 1
       local r = o.recipeRow(i, prof, st.row, yy)
       local col = SU.color(st.row, st.a)
-      r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
+      if st.tool then
+        -- (2.21.0) a one-craft step for a tool the next steps need
+        r.name:SetText(string.format("%sat %d|r   %s%s|r%s   tool for the next step|r", GOLD2, st.a, COL[col or "trivial"] or "", st.row.n or "?", GREY2))
+      else
+        r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
+      end
+      local tt = SU.toolText(st.tools)
+      if tt then r.l3:SetText(tt .. GREY2 .. "  ·  |r" .. (r.l3:GetText() or "")) end
       local pc, pwhere = patternCost(st.row)
       r.l2:SetText(string.format("%d craft%s%s  ·  %s  ·  %s%s", st.crafts, st.crafts == 1 and "" or "s",
-        st.extra > 0 and (" (" .. st.expected .. " expected, +" .. st.extra .. " for misses)") or " expected",
+        st.tool and ", to keep" or (st.extra > 0 and (" (" .. st.expected .. " expected, +" .. st.extra .. " for misses)") or " expected"),
         st.each > 0 and ((st.spend and st.spend < st.each * st.crafts - 0.5)
           and (GOLD2 .. NS.money(math.floor(st.spend + 0.5)) .. "|r for the step (" .. NS.money(math.floor(st.each + 0.5)) .. " each; you have the rest)")
           or (GOLD2 .. NS.money(math.floor(st.each * st.crafts + 0.5)) .. "|r for the step (" .. NS.money(math.floor(st.each + 0.5)) .. " each)")) or "no price",
@@ -2567,7 +2700,10 @@ do
     g.keptId = plan.kept and plan.kept.id
     local seen = {}
     for _, st in ipairs(plan.steps) do
-      table.insert(g.steps, {k = st.row.key, a = st.a, b = st.b})
+      -- (2.21.0) tool = a one-craft step for that tool; tl = the tools the step needs
+      local tl
+      for _, t in ipairs(st.tools or {}) do tl = tl or {}; table.insert(tl, t.id) end
+      table.insert(g.steps, {k = st.row.key, a = st.a, b = st.b, tool = st.tool, tl = tl})
       if not st.row.k and not seen[st.row.key] then seen[st.row.key] = true; table.insert(g.learn, st.row.key) end
     end
     G.run, G.stopped = nil, nil
@@ -2623,37 +2759,82 @@ do
     local byKey = {}
     for _, rw in ipairs(PROF.recipes(prof)) do byKey[rw.key] = rw end
     local st = {prof = prof, skill = skill, s = s, from = g.from or skill, to = g.to, gap = g.gap, steps = {}, crafts = 0, done = 0, expected = 0}
-    local need, order = {}, {}
+    local need, order, madeLeft = {}, {}, {}
+    local function add(id, n)
+      if not need[id] then need[id] = 0; table.insert(order, id) end
+      need[id] = need[id] + n
+    end
+    -- (2.21.0) the tools still to get: one you don't have that a step left needs and no tool step left makes
+    local toolLeft = {}
     for i, x in ipairs(g.steps) do
       local row = byKey[x.k]
-      local e = {i = i, key = x.k, a = x.a, b = x.b, row = row, made = (g.made or {})[x.k] or 0}
-      e.left, e.exp = G.left(row, x.a, x.b, skill)
-      e.done = skill >= x.b
+      local e = {i = i, key = x.k, a = x.a, b = x.b, row = row, made = (g.made or {})[x.k] or 0, tool = x.tool}
+      if x.tool then
+        -- a tool step: done once you have the tool (or you're past the step that needed it)
+        local nx = g.steps[i + 1]
+        e.done = PROF.have(x.tool) > 0 or skill >= ((nx and nx.b) or x.b)
+        e.left, e.exp = e.done and 0 or 1, e.done and 0 or 1
+        if not e.done then toolLeft[x.tool] = "craft" end
+      else
+        e.left, e.exp = G.left(row, x.a, x.b, skill)
+        e.done = skill >= x.b
+      end
+      e.tools = {}
+      for _, t in ipairs(x.tl or (row and PROF.tools(row)) or {}) do
+        local has = PROF.have(t) > 0
+        table.insert(e.tools, {id = t, ok = has})
+        if not e.done and not has and not toolLeft[t] then toolLeft[t] = "buy" end
+      end
       if e.done then st.done = st.done + 1 elseif not st.cur then st.cur = e end
       st.crafts = st.crafts + e.left
       st.expected = st.expected + e.exp
       if row and e.left > 0 then
         local rg = PROF.reagents(row)
-        for j = 1, #rg, 2 do
-          local id = rg[j]
-          if not need[id] then need[id] = 0; table.insert(order, id) end
-          need[id] = need[id] + e.left * (rg[j + 1] or 1)
-        end
+        for j = 1, #rg, 2 do add(rg[j], e.left * (rg[j + 1] or 1)) end
+        -- what this step makes is there for later steps (a bolt, a bar)
+        if row.i then madeLeft[row.i] = (madeLeft[row.i] or 0) + e.left * PROF.made(row) end
       end
       table.insert(st.steps, e)
     end
+    for t, how in pairs(toolLeft) do if how == "buy" then add(t, 1) end end
     st.finished = skill >= (g.to or 0) or (not st.cur)
-    -- materials: have (bags and bank) against what the steps left need; what's short is to buy
+    -- materials: have (bags and bank) against what the steps left need. (2.21.0) An in-between material the Skill-Up
+    -- Helper crafts (its buy-or-craft choice) is crafted here too: what's short of it is made from its own reagents,
+    -- which join the list, and isn't on the buy list. What the steps left make themselves counts as yours.
+    local ctx = SU.ctx(prof)
+    local expanded = {}
+    for _ = 1, SU.DEPTH + 2 do
+      local changed = false
+      for _, id in ipairs(order) do
+        local u = SU.unit(ctx, id)
+        if u.mode == "craft" and u.maker then
+          local mk = math.max(0.01, PROF.made(u.maker.row))
+          local bags, bank = PROF.haveSplit(id)
+          local short = math.max(0, need[id] - bags - bank - (madeLeft[id] or 0))
+          local cc = math.ceil(short / mk - 1e-9)
+          local done = expanded[id] or 0
+          if cc > done then
+            local rg = PROF.reagents(u.maker.row)
+            for j = 1, #rg, 2 do add(rg[j], (cc - done) * (rg[j + 1] or 1)) end
+            expanded[id], changed = cc, true
+          end
+        end
+      end
+      if not changed then break end
+    end
     st.mats, st.buy = {}, {ah = {}, vendor = {}, none = {}}
     for _, id in ipairs(order) do
       local bags, bank = PROF.haveSplit(id)
       local p, how = SU.price(id)
-      local m = {id = id, need = need[id], bags = bags, bank = bank, have = bags + bank, each = p, how = how}
-      m.short = math.max(0, m.need - m.have)
+      local m = {id = id, need = math.ceil(need[id] - 1e-9), bags = bags, bank = bank, have = bags + bank, each = p, how = how,
+        made = madeLeft[id] or 0, craft = expanded[id], tool = toolLeft[id] ~= nil}
+      m.short = math.max(0, m.need - m.have - m.made)
       m.ok = m.short == 0
       table.insert(st.mats, m)
-      local where = (how == "vendor") and "vendor" or ((how == "ah" or how == "sell") and "ah" or "none")
-      table.insert(st.buy[where], m)
+      if not (m.craft and m.craft > 0) then
+        local where = (how == "vendor") and "vendor" or ((how == "ah" or how == "sell") and "ah" or "none")
+        table.insert(st.buy[where], m)
+      end
     end
     table.sort(st.mats, function(a, b) if a.ok ~= b.ok then return not a.ok end return a.id < b.id end)
     -- recipes to learn on the way (patterns to buy, trainer recipes): the ones you didn't know when the guide
@@ -2746,6 +2927,10 @@ do
     if st.finished or not cur then return false, "Done: you reached " .. tostring(st.to) .. "." end
     if not cur.row then return false, "This step's recipe isn't in the data any more: press Recalculate." end
     if not cur.row.k then return false, "Learn " .. (cur.row.n or "this recipe") .. " first (" .. PROF.learnText(cur.row) .. ")." end
+    -- (2.21.0) a tool the step needs and you don't have (the game won't craft without it in your bags)
+    for _, t in ipairs(cur.tools or {}) do
+      if not t.ok then return false, (cur.row.n or "This recipe") .. " needs " .. PROF.matName(t.id) .. " in your bags: it's on the Buy list or a step before this one." end
+    end
     local wp = G.windowProf()
     if wp ~= st.prof then return false, "Open your " .. st.prof .. " window to craft." end
     local w = G.find(cur.row)
@@ -2774,7 +2959,8 @@ do
     end
     if not done then return false, "The game didn't take the craft." end
     G.spell = spell or (cur.row.r and cur.row.r.sp) or (cur.row.k and cur.row.k.s)
-    G.run, G.stopped = {key = cur.key, b = cur.b, n = want, prof = st.prof}, nil
+    -- a tool step has no skill range to stop at: it ends once you have the tool
+    G.run, G.stopped = {key = cur.key, b = cur.tool and math.huge or cur.b, n = want, prof = st.prof}, nil
     return true, want
   end
   -- stop the game's craft queue (Craft all) when a step ends
@@ -2915,6 +3101,15 @@ do
   G.line = line
 
   local function money(v) return (v and v > 0) and NS.money(v) or nil end
+  -- (2.21.0) the tools the step you're on needs: "  ·  needs Runed Silver Rod (have)"
+  function G.toolLine(list)
+    if not (list and #list > 0) then return "" end
+    local parts = {}
+    for _, t in ipairs(list) do
+      table.insert(parts, PROF.matName(t.id) .. " " .. (t.ok and (GREEN2 .. "(have)|r") or (RED2 .. "(missing)|r")))
+    end
+    return "  ·  needs " .. table.concat(parts, ", ")
+  end
   function G.draw()
     local f = G.build()
     local K = NS.kit
@@ -2974,12 +3169,17 @@ do
       if e then
         local col = e.row and SU.color(e.row, math.max(skill, e.a))
         cur.icon:SetItem(iconFor(K, e.row), e.row and e.row.i and select(2, PROF.matName(e.row.i)) or nil)
-        cur.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, e.a, e.b, COL[col or "trivial"] or "", (e.row and e.row.n) or "?"))
+        if e.tool then
+          cur.name:SetText(string.format("%sat %d|r   %s%s|r%s  tool for the next step|r", GOLD2, e.a, COL[col or "trivial"] or "", (e.row and e.row.n) or "?", GREY2))
+        else
+          cur.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, e.a, e.b, COL[col or "trivial"] or "", (e.row and e.row.n) or "?"))
+        end
         local can = e.row and PROF.canMake(e.row)
-        cur.l2:SetText(string.format("%s%d|r craft%s left%s%s%s", GOLD2, e.left, e.left == 1 and "" or "s",
+        cur.l2:SetText(string.format("%s%d|r craft%s left%s%s%s%s", GOLD2, e.left, e.left == 1 and "" or "s",
           e.left > e.exp and (" (" .. e.exp .. " expected)") or "",
           e.made > 0 and ("  ·  " .. e.made .. " made") or "",
-          can and ("  ·  " .. ((can >= e.left) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or ""))
+          can and ("  ·  " .. ((can >= e.left) and GREEN2 or GREY2) .. "can make " .. can .. "|r") or "",
+          G.toolLine(e.tools)))
         cur.all:SetLabel("Craft all (" .. e.left .. ")")
       else
         cur.icon:SetItem("Interface\\RaidFrame\\ReadyCheck-Ready", nil)
@@ -3015,7 +3215,7 @@ do
             local n = PROF.matName(m.id)
             if m.short > 0 then
               any = true
-              add(string.format("%d %s  %s(%s)|r", m.short, n, GREY2, where), money(m.each * m.short) or "no price", false, {id = m.id})
+              add(string.format("%d %s  %s(%s%s)|r", m.short, n, GREY2, m.tool and "tool, " or "", where), money(m.each * m.short) or "no price", false, {id = m.id})
             end
           end
         end
@@ -3040,6 +3240,9 @@ do
       for _, m in ipairs(st.mats) do
         local n, q = PROF.matName(m.id)
         local bank = (m.bank > 0 and m.bags < m.need) and (GREY2 .. "  (" .. m.bank .. " in bank)|r") or ""
+        -- (2.21.0) an in-between material the route crafts, and what the steps left make themselves
+        if m.craft and m.craft > 0 and not m.ok then bank = bank .. GOLD2 .. "  craft " .. m.craft .. "|r" end
+        if m.made > 0 then bank = bank .. GREY2 .. "  (" .. m.made .. " from the steps)|r" end
         add(K.qhex(q or 1) .. n .. "|r" .. bank, ((m.ok and GREEN2) or "") .. m.have .. " / " .. m.need .. "|r", m.ok, {id = m.id})
       end
       gap()
@@ -3047,7 +3250,7 @@ do
       add("Steps", nil, nil, {head = true})
       for _, s in ipairs(st.steps) do
         local nm = (s.row and s.row.n) or "?"
-        local txt = string.format("%d - %d  %s", s.a, s.b, nm)
+        local txt = s.tool and string.format("at %d  %s (tool)", s.a, nm) or string.format("%d - %d  %s", s.a, s.b, nm)
         if s == st.cur then txt = GOLD2 .. txt .. "|r" end
         if not s.done and SU.isOut and SU.isOut(st.prof, s.key) then txt = txt .. RED2 .. "  left out|r" end -- (2.20.0)
         add(txt, s.done and (GREEN2 .. "done|r") or (s.left .. " craft" .. (s.left == 1 and "" or "s")), s.done)
