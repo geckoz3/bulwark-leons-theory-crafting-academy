@@ -1351,6 +1351,7 @@ add("trackerprices", "Trackers: loot prices, Start and the Gold page's History",
     info = string.format("item info: %s (Runecloth %s, %s); vendor prices: %d from the game, %d from the addon's table, %d none",
       api or "the game gave nothing", price and coins(price) or "no price", icon and "icon" or "no icon", fromGame, fromData, none)
     if not api and (Bulwark_Data and Bulwark_Data.sell) == nil then return "warn", info end
+    if not icon and not (LG.icon and LG.icon(14047)) then return "warn", info .. "; no icon for Runecloth from the game" end
   end
   return "pass", string.format("sample priced right; this session: %s cash, %s loot estimated (%d at auction, %d soulbound, %d at a vendor), %s; first-kill events: %s; %d past sessions on the History tab; %s",
     coins(t.cash), coins(t.est), t.byAH, t.byBound, t.byVendor, c.started and "clock running" or (c.paused and "paused" or "waiting for Start or the first kill"),

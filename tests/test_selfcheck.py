@@ -41,6 +41,8 @@ def boot(pre=""):
     L.execute(open(os.path.join(TESTS, "mock_ui.lua")).read())
     L.execute("__msgs = {}; DEFAULT_CHAT_FRAME = {AddMessage = function(_, m) table.insert(__msgs, m) end}")
     L.execute("GameTooltip.HasScript = function() return true end; TT.bulwarkDivider = false; ReloadUI = function() end")
+    # (3.1.2) the game knows an item's icon by its id before it has the item's details
+    L.execute("C_Item.GetItemIconByID = function(id) return 134400 + (id % 7) end")
     # the game's hook and error-handler functions
     L.execute("""
 hooksecurefunc = function(t, name, fn)

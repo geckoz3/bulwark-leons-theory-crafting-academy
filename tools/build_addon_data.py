@@ -616,5 +616,8 @@ sell_p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "sellprices
 if os.path.exists(sell_p):
     SP = json.load(open(sell_p))
     lines.append("Bulwark_Data.sell = (function() return {" + ",".join(f"[{k}]={v}" for k, v in SP.items()) + "} end)()")
+else:
+    print(f"warning: {sell_p} is missing, so Data.lua has no vendor price table (tools/build_sell_prices.py builds it)",
+          file=sys.stderr)
 open(out, "w").write("\n".join(lines) + "\n")
 print(len(R), "items,", sum(1 for k in ranks), "ranked")

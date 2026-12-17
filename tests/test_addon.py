@@ -7659,7 +7659,7 @@ local first = c2.items[13444].v or 0
 price = 1500
 LG.totals(c2, nil)
 local soon = c2.items[13444].v or 0
-T = T + 3
+T = T + 2
 LG.totals(c2, nil)
 o.retry = first .. "," .. soon .. "," .. (c2.items[13444].v or 0)
 Bulwark_Data.sell[13444] = keepSell

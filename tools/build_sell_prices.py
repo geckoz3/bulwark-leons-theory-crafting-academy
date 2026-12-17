@@ -11,11 +11,41 @@ import sys
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 d = json.load(open(SRC, encoding="utf-8"))
-out = {}
+if not isinstance(d, list):
+    sys.exit("expected a list of items in " + SRC)
+
+
+def whole(v):
+    # a price or id as a whole number: ints, whole floats and digit strings count; anything else is None
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, str) and v.strip().isdigit():
+        return int(v.strip())
+    return None
+
+
+out, skipped, clash = {}, 0, []
 for x in d:
-    i, p = x.get("itemId"), x.get("sellPrice") or 0
-    if isinstance(i, int) and isinstance(p, int) and p > 0:
-        out[str(i)] = p
+    if not isinstance(x, dict):
+        skipped += 1
+        continue
+    i, p = whole(x.get("itemId")), whole(x.get("sellPrice") or 0)
+    if i is None or p is None:
+        skipped += 1
+        continue
+    if p <= 0:
+        continue
+    if str(i) in out and out[str(i)] != p:
+        clash.append(i)
+    out[str(i)] = p
+if clash:
+    sys.exit(f"{len(clash)} item ids appear twice with different sell prices (first: {clash[:5]}); check the source")
+if skipped:
+    print(f"skipped {skipped} entries with no usable item id or sell price")
 out = dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(out, f, separators=(",", ":"))
