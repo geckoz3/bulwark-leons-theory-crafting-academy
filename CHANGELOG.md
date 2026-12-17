@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0 (2026-12-17)
+- **Clear history** on the Dungeon runs page (Tools, `/lab history`): a button at the top of **Every run**, like the
+  one on the Gold page's History tab. Click it, then click **Sure?** within 4 seconds. It removes every finished run of
+  this character, and with them each dungeon's runs, best and average under **By dungeon**. The run going on now
+  stays.
+- `/lab selftest` checks that the button is there.
+
 ## 3.3.0 (2026-12-17)
 - **Theme dropdown:** the header's < and > arrows are now one dropdown. It lists the nine classes, then places from
   the world, each group A to Z, with each theme's colour and a small copy of its picture. The mouse wheel over it still

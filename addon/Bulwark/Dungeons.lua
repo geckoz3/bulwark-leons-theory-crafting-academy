@@ -1241,6 +1241,14 @@ local function store()
 end
 R.store = store
 function R.cur() return store().cur end
+-- (3.4.0) clear the finished runs (the Dungeon runs page's Clear history; the run going on now stays)
+function R.clearHist()
+  local s = store()
+  local n = #s.hist
+  s.hist = {}
+  R.bossMemo = nil
+  return n
+end
 -- 75 s -> "1:15", 3725 -> "1:02:05"
 function R.clock(s)
   s = math.max(0, math.floor(s or 0))
@@ -2752,6 +2760,25 @@ function NS.makeRunsPage(K, P, W0, H0)
   local right = card(P, W0 - RX, H0, C.card)
   right:SetPoint("TOPLEFT", RX, 0)
   local lh = label(right, "Every run"); lh:SetPoint("TOPLEFT", 14, -10)
+  -- (3.4.0) Clear history, as on the Gold page's History tab: click twice within 4 seconds
+  local armed
+  local bClear = button(right, "Clear history", 96, 20)
+  bClear.t:SetFont(K.FONT, 10, "")
+  bClear:SetPoint("TOPRIGHT", -12, -6)
+  bClear:SetScript("OnClick", function()
+    local t = GetTime and GetTime() or 0
+    if armed and t - armed <= 4 and t >= armed then
+      R.clearHist()
+      armed = nil
+    else armed = t end
+    P:Refresh()
+  end)
+  bClear:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Clear history")
+    GameTooltip:AddLine("Removes every finished run of this character, and with them each dungeon's best and average. The run going on now stays. Click twice.", 1, 1, 1, true); GameTooltip:Show()
+  end)
+  bClear:SetScript("OnLeave", K.hideTip)
+  P.clearBtn = bClear
   local list = K.scroller(right, W0 - RX - 12, H0 - 36)
   list:SetPoint("TOPLEFT", 6, -30)
   local IW = W0 - RX - 22
@@ -2771,6 +2798,9 @@ function NS.makeRunsPage(K, P, W0, H0)
     bTr.t:SetText(cfg().runTracker == false and "Tracker: off" or "Tracker: on")
     -- by dungeon
     local hist = store().hist
+    if armed and GetTime and GetTime() - armed > 4 then armed = nil end
+    bClear:SetShown(#hist > 0)
+    bClear.t:SetText(armed and "Sure?" or "Clear history")
     local names, seenN = {}, {}
     for _, r in ipairs(hist) do if not seenN[r.name] then seenN[r.name] = true; table.insert(names, r.name) end end
     table.sort(names)
