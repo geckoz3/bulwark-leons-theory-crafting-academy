@@ -8555,6 +8555,67 @@ check("3.10.1 gold tracker: no Party loot line; Your items splits into priced at
 check("3.10.1 gold tracker: Best loot leaves out items worth nothing (the quest items)", r["items"] == "Vibrant Plume", r["items"])
 check("3.10.1 History: a session saved before 3.10.1 shows its total without the party's items", r["old"] == "2929,2104,825", r["old"])
 
+# 3.14.2 quest reward items count, like the quest's gold: the screenshot's "You receive item: [Depleted Eye of Influence]"
+# right after a hand-in (the other tracker counted it at 1g 53s 59c, its vendor price). An item bought from a vendor or a
+# quest's starting item comes the same way ("You receive item") and isn't earnings, so it doesn't count.
+r = L.execute("""local NS = ...
+local LG, GK, R = NS.ledger, NS.extras.gtrack, NS.runs
+local cfg = NS.DB().cfg
+local keep = {time, GetServerTime, GetTime, GetItemInfo, NS.ahPrice, GetRealZoneText, GetMoney, C_Item}
+local T, GT = 1798000000, 7000
+time = function() return T end; GetServerTime = function() return T end; GetTime = function() return GT end
+GetMoney = function() return 100000 end
+GetRealZoneText = function() return "Mount Hyjal" end
+C_Item = nil
+-- the Eye: soulbound (bind 1), sells for 1g 53s 59c, an auction scan can't have it. Dew: bought from a vendor. The
+-- letter: a quest's starting item.
+local II = {["999201"] = {4, 15359, 1}, ["999202"] = {1, 100, 0}, ["999203"] = {1, 0, 4}}
+GetItemInfo = function(l) local id = tostring(l):match("item:(%d+)"); local x = II[id]; if not x then return nil end
+  return "x", l, x[1], 60, 60, "Armor", "Misc", 1, "", 134400, x[2], 4, 0, x[3] end
+NS.ahPrice = function(id) return nil end
+local EYE = "|cffa335ee|Hitem:999201::::::::60:::::|h[Depleted Eye of Influence]|h|r"
+local DEW = "|cffffffff|Hitem:999202::::::::60:::::|h[Morning Glory Dew]|h|r"
+local LETTER = "|cffffffff|Hitem:999203::::::::60:::::|h[Sealed Letter]|h|r"
+NS.DB().gtrack = nil; cfg.goldTracker = true; cfg.gtMini = nil; cfg.gtValue = nil; GK.since = nil; GK.qr = {}
+local gev = function(...) GK.frame.scripts.OnEvent(GK.frame, ...) end
+GK.draw()
+gev("PARTY_KILL", "Player-1-0001", "Creature-0-1-0-1-9901-0001")
+local o = {}
+local l, n = R.pushedItem("You receive item: " .. DEW .. "x5.")
+o.parse = tostring(l == DEW) .. "," .. tostring(n) .. "," .. tostring(R.pushedItem("You receive loot: " .. DEW .. ".")) .. "," .. tostring(R.lootItem("You receive item: " .. DEW .. "."))
+-- a vendor buy: no quest window
+gev("CHAT_MSG_LOOT", "You receive item: " .. DEW .. "x5.")
+o.vendor = GK.totals(GK.cur()).n
+-- accepting a quest that gives its letter: the quest window closes (no reward window was open)
+gev("QUEST_FINISHED")
+gev("CHAT_MSG_LOOT", "You receive item: " .. LETTER .. ".")
+o.accept = GK.totals(GK.cur()).n
+-- handing in: the reward window opens, the quest is turned in, the reward comes as the window closes
+GT = GT + 30
+gev("QUEST_COMPLETE")
+gev("QUEST_FINISHED")
+GT = GT + 0.2
+gev("QUEST_TURNED_IN", 9001, 0, 0)
+gev("CHAT_MSG_LOOT", "You receive item: " .. EYE .. ".")
+local t = GK.totals(GK.cur())
+o.hand = table.concat({t.n, t.items, t.byBound}, ",")
+-- a minute later a vendor buy doesn't count again
+GT = GT + 60
+gev("CHAT_MSG_LOOT", "You receive item: " .. DEW .. "x5.")
+o.later = GK.totals(GK.cur()).n
+GK.toggle(false)
+time, GetServerTime, GetTime, GetItemInfo, NS.ahPrice, GetRealZoneText, GetMoney, C_Item = unpack(keep, 1, 8)
+NS.DB().gtrack = nil; cfg.goldTracker = nil; GK.qr = {}
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.14.2 \"You receive item\" lines are read with their stack count, and aren't taken for loot lines (or the other way)",
+      r["parse"] == "true,5,nil,nil", r["parse"])
+check("3.14.2 gold tracker: an item bought from a vendor doesn't count", r["vendor"] == 0, str(r["vendor"]))
+check("3.14.2 gold tracker: a quest's starting item, given as you accept it, doesn't count", r["accept"] == 0, str(r["accept"]))
+check("3.14.2 gold tracker: a quest reward item counts, soulbound at its vendor price (1g 53s 59c, as the other tracker had it)",
+      r["hand"] == "1,15359,1", r["hand"])
+check("3.14.2 gold tracker: once the reward window has been shut for a while, a vendor buy doesn't count", r["later"] == 1, str(r["later"]))
+
 # 3.13.0 item tooltip ranks go to #15, like Character's Top 15 and Gear Hunter: the Leon's Academy line names a rank
 # from 11 to 15, the BiS section lists your spec's 11th to 15th BiS, and an unranked item says "not in your goals' top 15"
 r = L.execute("""local NS = ...

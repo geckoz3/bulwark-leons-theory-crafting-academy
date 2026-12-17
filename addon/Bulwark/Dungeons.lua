@@ -1588,6 +1588,17 @@ function R.lootItem(msg)
   end
   return nil
 end
+-- (3.14.2) an item the game put in your bags: "You receive item: [Depleted Eye of Influence]." Quest rewards come this
+-- way, and so do items you buy from a vendor or take from mail, which aren't earnings: the trackers count one only
+-- right after a quest hand-in (NS.extras.gtrack.questReward).
+function R.pushedItem(msg)
+  if type(msg) ~= "string" then return nil end
+  for _, f in ipairs({{LOOT_ITEM_PUSHED_SELF_MULTIPLE, "You receive item: %sx%d."}, {LOOT_ITEM_PUSHED_SELF, "You receive item: %s."}}) do
+    local pre = prefixOf(f[1], f[2])
+    if pre ~= "" and msg:sub(1, #pre) == pre then return linkAndCount(msg:sub(#pre + 1)) end
+  end
+  return nil
+end
 -- (2.21.0) a party or raid member's loot: "Hito Hitos receives loot: [Mote of Unstable Magic]x2." -> name, link, count.
 -- Your own lines ("You receive loot") and pushed items ("receives item") aren't this.
 function R.partyLoot(msg)
@@ -1615,6 +1626,16 @@ function R.lootMsg(msg)
     table.insert(run.loot, {l = link, c = n})
     if run.g then NS.ledger.add(run.g, link, n) end
     R.started(run)
+    return
+  end
+  -- (3.14.2) a quest reward item counts, like the quest's gold; a vendor buy or mail doesn't
+  local pl, pn = R.pushedItem(msg)
+  if pl then
+    local G = NS.extras and NS.extras.gtrack
+    if G and G.questReward and G.questReward() then
+      table.insert(run.loot, {l = pl, c = pn})
+      if run.g then NS.ledger.add(run.g, pl, pn) end
+    end
     return
   end
   -- (3.10.1) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes

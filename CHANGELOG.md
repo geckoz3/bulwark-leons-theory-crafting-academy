@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.14.2 (2026-12-17)
+Checked against another gold tracker over 48 minutes in Mount Hyjal. Quest gold (4g 32s 69c) and coin looted (43s 40c)
+matched to the copper. The rest of the gap is in items.
+
+**Fixed:**
+- **Quest reward items count.** An item a quest gives you ("You receive item: [Depleted Eye of Influence]") now counts
+  in Loot, estimated, like the quest's gold, valued as any other item (soulbound at its vendor price). Before, only
+  "You receive loot" lines counted, so every quest reward item was missed.
+  - Only an item that comes right after a hand-in counts: while the quest reward window is open, or within 2 seconds of
+    it closing or of the quest being turned in. Items you buy from a vendor, take from mail or get when you accept a
+    quest come the same way ("You receive item") and still don't count, because they aren't earnings.
+  - Code: `R.pushedItem` (Dungeons.lua) reads the line; `GK.loot` and `R.lootMsg` count it when `GK.questReward()`
+    (Extras.lua) says a reward window is open or just closed, from `QUEST_COMPLETE`, `QUEST_FINISHED` and
+    `QUEST_TURNED_IN`. Both the gold tracker and the dungeon run tracker count it.
+
 ## 3.14.1 (2026-12-17)
 - **Fixed:** the header's art dropdown ran into the **Sim** button. Sim sat under **Reload UI**, so any art name longer
   than the theme's name (like "Ruins of Lordaeron (Forever)" under "Forsaken (Undead paladin)") pushed the art
