@@ -428,7 +428,7 @@
   "Molten Core": [
    {
     "n": "Attunement to the Core",
-    "need": "required",
+    "need": "optional",
     "opens": "The portal into Molten Core",
     "how": "A quest from Lothos Riftwaker in Blackrock Mountain: a Core Fragment from Blackrock Depths. Without it, you go in through Blackrock Depths.",
     "quest": [
@@ -468,20 +468,11 @@
     "how": "Image of Archmage Modera in Silverpine Forest gives it, at the end of quests that start in Stormwind City and Southshore (Alliance) or Undercity and Tarren Mill (Horde)."
    }
   ],
-  "Hyjal Summit": [
-   {
-    "n": "Raid unlock",
-    "need": "required",
-    "opens": "Hyjal Summit",
-    "how": "See the Raids page for each step.",
-    "raids": true
-   }
-  ],
   "The Barrow Deeps": [
    {
     "n": "Raid unlock",
     "need": "required",
-    "opens": "The Barrow Deeps",
+    "opens": "The Vord'anaar Prison door to the last three bosses",
     "how": "See the Raids page for each step.",
     "raids": true
    }

@@ -139,7 +139,7 @@ L.execute("local NS = ...; NS.DB().cfg.rankRaid = false", ns)
 fn(L.eval("TT"))
 lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
 txt = " ".join(lines)
-check("2.9.81 tooltip: Amulet of the Dawn is not obtainable yet, not raid loot", "Not obtainable in WoW Forever yet" in txt and "Raid loot isn't ranked" not in txt, txt[:500])
+check("2.9.81 tooltip: Amulet of the Dawn is not obtainable yet, not raid loot", "Not obtainable in WoW: Forever yet" in txt and "Raid loot isn't ranked" not in txt, txt[:500])
 
 # 4b. a two-hander replaces both hands: the shield's armor, blocks and block value go too
 L.execute('__equipped[16] = {"11784"}; TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:276397::::::::60:::::|h[Hand of the Zealous]|h|r"')
@@ -4752,7 +4752,7 @@ check("2.11.0 run tracker: open shows every boss, Kirtonos ticked at 1:35, the o
 check("2.12.0 run tracker: footer cells Time (2.21.0: from the first kill), Mobs XP and Gold (short coins); deaths and instances this hour", r["cells"] == "Time=1:35;Mobs XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r" and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
 check("2.12.0 run tracker: shift-clicking a boss opens it on the Dungeons page", r["click"] == "Scholomance,Jandice Barov,view", r["click"])
 check("2.11.0 run tracker: locked, dragging doesn't move it", r["lock"] == 1, str(r["lock"]))
-check("2.11.0 run tracker: Blackrock Spire waits for the first kill, then lists Lower Blackrock Spire's 9", r["brs1"] == "true,0 killed  ·  the wing shows at the first kill" and r["brs2"] == "Lower Blackrock Spire,9,1 / 9 defeated  ·  Lower Blackrock Spire", r["brs1"] + " / " + r["brs2"])
+check("2.11.0 run tracker: Blackrock Spire waits for the first kill, then lists Lower Blackrock Spire's 9", r["brs1"] == "true,0 killed  ·  the wing shows at the first boss kill" and r["brs2"] == "Lower Blackrock Spire,9,1 / 9 defeated  ·  Lower Blackrock Spire", r["brs1"] + " / " + r["brs2"])
 check("2.11.0 run tracker: raids follow the Raids page; other dungeons learn your fullest run's order", r["raid"] == "Bandalar, Summit Guardian,raid" and r["learn"].split(",")[1:3] == ["Overseer Wrex", "Blazeroar"], r["raid"] + " / " + r["learn"])
 check("2.11.0 run tracker: short coins and wing labels", r["coins"] == "22|cffffd35ag|r 44|cffc7c7cfs|r|12|cffc7c7cfs|r 70|cffeda55fc|r|9|cffeda55fc|r" and r["wing"] == "Dead,Upper Blackrock Spire,nil", r["coins"] + " / " + r["wing"])
 check("2.11.0 run tracker: every boss in the order data drops loot in the data (Lady Illucia Barov aside)", r["missing"] == "", r["missing"])
@@ -5390,7 +5390,7 @@ r = dict(r.items()) if hasattr(r, "items") else r
 check("2.9.89 Professions: 12 professions and over 1,000 recipes in the data", r["data"].split(",")[0] == "12" and int(r["data"].split(",")[1]) > 1000, r["data"])
 check("2.9.89 Professions: /lab professions opens the page on the Overview, with every profession in the list", r["opened"] and r["nav"] == 13 and r["overview"] == "Overview", str((r["opened"], r["nav"], r["overview"])))
 check("2.9.89 Professions: skills read from the skill list (weapon skills left out) and saved per character", r["skills"] == "250,225,nil" and r["saved"], str((r["skills"], r["saved"])))
-check("2.9.89 Professions: the profession window's recipes are read and matched; a recipe the data lacks is an extra row", r["scanned"] == 2 and r["known"] == 2 and r["skill2"] == 251 and r["extra"] == "Forever Test Blade,learned in game,999001", str((r["scanned"], r["known"], r["extra"])))
+check("2.9.89 Professions: the profession window's recipes are read and matched; a recipe the data lacks is an extra row", r["scanned"] == 2 and r["known"] == 2 and r["skill2"] == 251 and r["extra"] == "Forever Test Blade,Learned in game,999001", str((r["scanned"], r["known"], r["extra"])))
 check("2.9.89 Professions: a known recipe reads Known, and Can make counts your bags and bank", r["bracers"] == "known,1" and "Known" in r["row"] and "Can make 1" in r["row"] and "Copper Bar (3)" in r["row"], str((r["bracers"], r["row"])))
 check("2.9.89 Professions: the page shows your skill, rank and known count", "Blacksmithing|Your skill: 251/300" in r["title"] and "Artisan" in r["title"] and "2 of " in r["title"], r["title"])
 check("2.9.89 Professions: Show can learn now keeps only recipes at your skill you don't know", int(r["learn"].split(",")[0]) > 10 and r["learn"].split(",")[1] == "0", r["learn"])
@@ -6617,7 +6617,7 @@ NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.trackerKeys = nil
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("2.15.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
-check("2.15.0 gold tracker: the clock waits (3.1.0: for the first kill, or Start)", r["wait"] == "on first kill", r["wait"])
+check("2.15.0 gold tracker: the clock waits (3.1.0: for the first kill, or Start)", r["wait"] == "starts on first kill", r["wait"])
 check("2.15.0 gold tracker: coin lines, quest gold, loot (3.10.1: Troy's Runecloth, party loot, isn't counted), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
       r["totals"] == "10250,3000,26325,27825,2700,3,5,41075,41075,3600,5000,5000", r["totals"])
 check("2.15.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
@@ -6629,7 +6629,7 @@ check("2.15.0 gold tracker: best loot, most valuable first", r["items"] == "Ward
 check("2.15.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
 check("2.15.0 gold tracker: folded shows no lines and is shorter", r["mini"] == "0,true", r["mini"])
 check("2.15.0 gold tracker: paused, nothing counts and the clock stops; resumed, it goes on", r["paused"] == "true,0,10250,paused 1:00:00" and r["resumed"] == 60, str((r["paused"], r["resumed"])))
-check("2.15.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "on first kill", str((r["armed"], r["hist"], r["fresh"])))
+check("2.15.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "starts on first kill", str((r["armed"], r["hist"], r["fresh"])))
 check("2.15.0 gold tracker: the clock leaves out time logged out", r["relog"] == 120, str(r["relog"]))
 check("2.15.0 gold tracker: /lab gt alert 2 sets 2 gold; 0 turns alerts off", r["alertAt"] == 20000 and r["alertOff"], str((r["alertAt"], r["alertOff"])))
 check("2.15.0 gold tracker: /lab gt pops it in, the Gold page's button says Pop out, and it keeps counting", r["popin"] == "false,nil,Pop out tracker" and r["hiddenCounts"] == 102, str((r["popin"], r["hiddenCounts"])))
@@ -8191,7 +8191,7 @@ check("3.1.0 prices: your auction scan where it has one, even under the vendor p
 check("3.1.0 totals: cash and loot, estimated, apart, and how many items each way was priced (3.10.1: Hito's Essence isn't counted)",
       r["totals"] == "1000,25725,0,25725,26725,2,1,1", r["totals"])
 check("3.1.0 vendor prices only: the switch still values everything at a vendor", r["vendor"] == "25925,400", r["vendor"])
-check("3.1.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "on first kill,true,false,Start", r["wait"])
+check("3.1.0 gold tracker: a new session waits for the first kill, with Start in gold an hour's place", r["wait"] == "starts on first kill,true,false,Start", r["wait"])
 check("3.1.0 gold tracker: a player dying doesn't start the clock; a mob your group killed does, and Start goes",
       r["notPlayer"] == "nil" and r["kill"] == "true,false,true" and r["clock"] == "1:30", str((r["notPlayer"], r["kill"], r["clock"])))
 check("3.1.0 gold tracker: the kill XP line starts the clock too", r["xpKill"] == "true", r["xpKill"])

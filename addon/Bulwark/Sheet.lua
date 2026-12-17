@@ -1390,7 +1390,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         p.s.n .. "  ·  " .. (QN[p.q] or "") .. (pit and ("  ·  plan: " .. pit.n) or ""), p.l})
     end
     table.insert(spec, {"sec", "Accuracy check"})
-    table.insert(spec, {"note", "Every item you wear: the game's own item data against Bulwark's database, and your character sheet against your gear."})
+    table.insert(spec, {"note", "Every item you wear: the game's own item data against Leon's Academy's, and your character sheet against your gear."})
     table.insert(spec, {"btns", {{"Check my gear", function() o.report = NS.Live.report(); o.draw() end, true},
       {"Copy report", function() NS.openBox("text", "Leon's Academy: accuracy check", "Ctrl+C to copy.", o.report or NS.Live.report()) end}}})
     if o.report then
@@ -1508,7 +1508,7 @@ function NS.makeSheet(K, parent, W0, H0, opts)
     local spec = {{"sec", "Your goal: " .. (G and G.name or "Avoidance")}}
     if G then
       table.insert(spec, {"note", G.desc or ""})
-      table.insert(spec, {"note", "|cff8cc8ffSource|r  " .. (G.source or "Leon's Academy's own weights (WoWSims has none for this yet).")})
+      table.insert(spec, {"note", "|cff8cc8ffSource|r  " .. ((rawget(G, "blank") and "Your own weights, made with New weights.") or G.source or "Leon's Academy's own weights (WoWSims has none for this yet).")})
       local w = NS.W.get(goal)
       local order = {}
       for k, v in pairs(w) do table.insert(order, {k, v}) end
@@ -2000,7 +2000,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     cl = cl or sp
     local name = CLASSNAME[cl] or (cl:sub(1, 1):upper() .. cl:sub(2))
     if not tr then return name end
-    tr = tr == "feralcombat" and "Feral" or (tr:sub(1, 1):upper() .. tr:sub(2))
+    tr = tr == "feralcombat" and "Feral" or tr == "beastmastery" and "Beast Mastery" or (tr:sub(1, 1):upper() .. tr:sub(2))
     return name .. " · " .. tr
   end
   o.specLabel = specLabel
@@ -2157,7 +2157,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   capsB:SetPoint("TOPLEFT", pn, "BOTTOMLEFT", 0, -14)
   capsB:SetScript("OnClick", function() W.setCaps(not W.caps()); o.draw() end)
   local cn = K.text(left, 10, C.mute); cn:SetPoint("TOPLEFT", capsB, "BOTTOMLEFT", 0, -6); cn:SetWidth(LW - 32); cn:SetWordWrap(true)
-  cn:SetText("On: hit stops counting at the cap (8% melee and ranged, 16% spell; a dual-wield goal's white hits to 27%), expertise at 6.5% (14% for tanks) and Defense drops to its past-cap value at 440. Items are judged against your stats without what you wear in that slot.")
+  cn:SetText("On: hit stops counting at the cap (8% melee and ranged, 16% spell; a dual-wield goal's white hits to 27%), expertise at 6.5% (14% for tanks) and Defense drops to its past-cap value at the crit-immune mark (440, or 435 against a level 62 boss). Items are judged against your stats without what you wear in that slot.")
 
   local RW = W0 - LW - 14
   local right = K.card(P, RW, H0, C.card)
@@ -2337,7 +2337,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
     capsB:SetLabel("Drop weights at caps: " .. (W.caps() and "ON" or "OFF")); capsB:SetOn(W.caps())
     rt:SetText(G.name)
     -- whether this is the goal your gear is ranked by now, or another spec's
-    local whose = o.sel == cur and "your goal" or inSpec(o.sel) and "not picked" or (G.spec and G.spec ~= "any" and (G.spec .. " spec")) or "not picked"
+    local whose = o.sel == cur and "your goal" or inSpec(o.sel) and "not picked" or (G.spec and G.spec ~= "any" and (specLabel(G) .. " spec")) or "not picked"
     rs:SetText(string.upper((G.role == "tank" and "tank" or G.role == "heal" and "healer" or "damage") .. " goal  ·  " .. whose .. "  ·  " .. (o.sel == "avoid" and "fixed weights" or own and "your own weights" or "built-in, locked")))
     rd:SetText(G.desc or "")
     -- (2.9.96) the line under the buttons says why a built-in goal's boxes don't take numbers, and once after the

@@ -54,7 +54,7 @@
     "ranks": [["Apprentice", 10, 5, 10], ["Journeyman", 10, 10, 20], ["Expert", 20, 15, 30], ["Artisan", 35, 20, 40]],
     "crafted": ["Fabrics", "Ingots", "Parts"],
     "bonus": {"n": "Performance Bonus", "chance": [5, 10, 15]},
-    "quests": [["Shipping Label", 50, 2000, "your first filled crate"], ["You're Hired!", 25, 3000, "3 stocked crates"], ["Special Deliveries", 30, 4000, "3 writs, after You're Hired!"]],
+    "quests": [["Shipping Label", 50, 2000, "your first filled crate"], ["You're Hired!", 25, 3000, "3 stocked crates"], ["Special Deliveries", 30, 4000, "3 writs, once You're Hired! is done"]],
     "crates": [
       ["Apprentice Herbs", "Apprentice", "Herbs", [[2447, 20, "Peacebloom"], [765, 20, "Silverleaf"], [2449, 10, "Earthroot"], [785, 10, "Mageroyal"], [2450, 10, "Briarthorn"]]],
       ["Journeyman Herbs", "Journeyman", "Herbs", [[3820, 10, "Stranglekelp"], [2453, 10, "Bruiseweed"], [3355, 10, "Wild Steelbloom"], [3369, 10, "Grave Moss"], [3356, 10, "Kingsblood"]]],

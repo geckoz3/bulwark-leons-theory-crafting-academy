@@ -1063,7 +1063,7 @@ add("look", "3.0 look and theme art", function()
   local shapes = SK.flat and "square (shapes not found)" or (SK.native == false and "rounded (nine pieces)" or "rounded")
   local th = NS.themeOf(NS.DB().cfg.theme)
   local lv = SK.level and SK.level() or (NS.DB().cfg.art == false and 0 or 1)
-  local art = lv == 0 and "art off in Settings" or (SK.pic and ("art: " .. SK.pic.name .. " (" .. (SK.LEVEL and SK.LEVEL.name[lv] or "on")
+  local art = lv == 0 and "art off in Settings, Look" or (SK.pic and ("art: " .. SK.pic.name .. " (" .. (SK.LEVEL and SK.LEVEL.name[lv] or "on")
     .. ((NS.DB().cfg.artPick or {})[th[1]] and ", your pick" or "") .. ")") or "no art for this theme in this client")
   local msg = string.format("%s theme  ·  %s  ·  %s  ·  %s", th[2], font, shapes, art)
   if SK.flat or SK.fontMissing then return "fail", msg .. "  ·  restart the game (not /reload) to load the new files" end
@@ -1550,7 +1550,7 @@ local function finish(ctx)
   end
   SC.last = r
   local col = r.counts.fail > 0 and RED or (r.counts.warn > 0 and GOLD or GREEN)
-  say(string.format("self-check: %s%d passed, %d failed, %d warnings|r, %d skipped. /reload to save the results for your PC.",
+  say(string.format("self-check: %s%d passed, %d failed, %d warnings|r, %d skipped. /reload saves the results to your PC.",
     col, r.counts.pass, r.counts.fail, r.counts.warn, r.counts.skip))
   for _, c in ipairs(r.checks) do
     if c.status == "fail" then say(RED .. "failed|r " .. c.name .. ": " .. c.detail) end

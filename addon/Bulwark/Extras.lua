@@ -442,7 +442,7 @@ function NS.tipVerdict(tt, key, it, cmp)
     for i = 1, math.min(8, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
   elseif it.later and not DB.cfg.rankRaid then
     -- (2.9.81) WoWSims Forever's phase data: nothing can get it yet (Amulet of the Dawn: the Scourge Invasion's insignias)
-    tt:AddLine(V_GREY .. "Not obtainable in WoW Forever yet, so it isn't ranked. Settings, Rank raid loot counts it anyway.|r", 1, 1, 1, true)
+    tt:AddLine(V_GREY .. "Not obtainable in WoW: Forever yet, so it isn't ranked. Settings, Rank raid loot counts it anyway.|r", 1, 1, 1, true)
   elseif it.raid and not DB.cfg.rankRaid then
     tt:AddLine(V_GREY .. "Raid loot isn't ranked: Settings, Rank raid loot.|r", 1, 1, 1, true)
   elseif it.g == "PvP" and not DB.cfg.rankPvp then
@@ -1370,7 +1370,7 @@ function NS.makeGoldPage(K, P, W0, H0)
       if (h.secs or 0) >= 60 then line("Gold an hour", X.gtrack.histTotal(h) / h.secs * 3600) end
       if (h.xp or 0) > 0 then GameTooltip:AddDoubleLine("XP", tostring(h.xp), 1, 1, 1, 1, 1, 1) end
       if h.best then GameTooltip:AddDoubleLine("Best loot: " .. tostring(h.best), GT.coins(h.bestV or 0), 1, 1, 1, 1, 1, 1) end
-      GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price; soulbound items at a vendor.", 0.72, 0.68, 0.70, true)
+      GameTooltip:AddLine(h.mode == "vendor" and "Loot valued at a vendor." or "Loot valued at your auction scan where it had a price; soulbound and Poor items at a vendor.", 0.72, 0.68, 0.70, true)
       GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function(self) self.hl:Hide(); K.hideTip() end)
@@ -1808,7 +1808,7 @@ function GK.build()
     function() return cfg().gtLocked and "Click to unlock and drag the window again." or "Drag to move. Click to lock it in place." end)
   f.lock:SetScript("OnClick", function() local c = cfg(); c.gtLocked = not c.gtLocked or nil; GK.draw() end)
   f.reset = hbtn(4, function() return GK.armed and "Click again for a new session" or "New session" end,
-    function() return "Starts counting from zero. This session goes into your last sessions (hover the total)." end)
+    function() return "Click twice. Starts counting from zero, and the clock waits for your first kill or Start. This session goes on the Gold page's History tab." end)
   f.reset.i:SetTexture("Interface\\Buttons\\UI-RefreshButton")
   f.reset:SetScript("OnClick", function(self)
     local t = GetTime and GetTime() or 0
@@ -1820,7 +1820,7 @@ function GK.build()
     function() return "While paused nothing counts and the clock stops. " .. GK.keyHint("pause") end)
   f.pause:SetScript("OnClick", function() GK.pause() end)
   f.fold = hbtn(6, function() return cfg().gtMini and "Show everything" or "Fold" end,
-    function() return cfg().gtMini and "Every line: coin, quests, items by quality, XP, instances and your best loot." or "Only the clock, the total and gold an hour." end)
+    function() return cfg().gtMini and "Every line: cash, your loot, items by quality, XP, instances and your best loot." or "Only the clock, the total and gold an hour." end)
   f.fold:SetScript("OnClick", function() local c = cfg(); c.gtMini = not c.gtMini or nil; GK.draw() end)
   -- zone and clock, then the total and gold an hour
   local top = -(GK.HEAD + 4)
@@ -1838,7 +1838,7 @@ function GK.build()
   f.start:SetScript("OnClick", function() GK.start() end)
   f.start:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Start the clock")
-    GameTooltip:AddLine("The session's clock and gold an hour run from now. Without it, they start at your group's first kill (or your first loot, for gathering).", 1, 1, 1, true)
+    GameTooltip:AddLine("The session's clock and gold an hour run from now. Without it, they start at your group's first kill, or your first loot, coin or XP.", 1, 1, 1, true)
     GameTooltip:AddLine("/lab gt start works too.", 0.31, 0.88, 0.63, true)
     GameTooltip:Show()
   end)
@@ -1916,8 +1916,8 @@ function GK.lines(c, t)
   local flip = function() cfg().gtValue = (cfg().gtValue ~= "vendor") and "vendor" or nil; GK.draw() end
   local G = "|cffffd35a"
   -- (3.1.0) cash (in your bags) and loot, estimated (what it would bring), apart
-  table.insert(out, {G .. "Cash|r", coins(t.cash), {"Cash", "Money in your bags: the coin you looted, your shares of the group's and quest gold."}})
-  table.insert(out, {"   Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open."}})
+  table.insert(out, {G .. "Cash|r", coins(t.cash), {"Cash", "Money in your bags: the coin you looted, your shares of the group's coin, and quest gold."}})
+  table.insert(out, {"   Coin looted", coins(t.coin), {"Coin looted", c.coinSeen and "The coin you looted and your shares of the group's." or "Money that came in while a loot window was open, or with no vendor, mail or other window open."}})
   table.insert(out, {"   Quest gold", coins(t.quest), {"Quest gold", "Money from quests you handed in this session."}})
   local estTip = {"Loot, estimated", "What your loot would bring (other players' items aren't counted; your share of their coin is in Cash). Not sold yet. " .. NS.ledger.howText(mode) .. " Click to switch between auction and vendor prices."}
   table.insert(out, {G .. "Loot, estimated|r", coins(t.est), estTip, flip})
@@ -1971,7 +1971,7 @@ function GK.draw()
   f.zone:SetText((zone() or c.zone or "") .. ((c.zone and zone() and c.zone ~= zone()) and ("|cffaaaaaa  ·  started in " .. c.zone .. "|r") or ""))
   local waiting = not c.started and not c.paused
   if c.paused then f.clock:SetText("|cffaaaaaapaused " .. clock(t.secs) .. "|r")
-  elseif not c.started then f.clock:SetText("|cffaaaaaaon first kill|r")
+  elseif not c.started then f.clock:SetText("|cffaaaaaastarts on first kill|r")
   else f.clock:SetText(clock(t.secs)) end
   f.big:SetText(coins(t.total))
   f.ph:SetText(t.ph and coins(t.ph) or "|cffaaaaaa-|r")
@@ -2208,7 +2208,7 @@ function GK.slash(arg)
     local a = GK.alertAt()
     say(a > 0 and ("loot worth " .. coins(a) .. " or more gets a line in chat. /lab gt alert 0 turns it off.") or "loot alerts off. /lab gt alert 1 for loot worth 1 gold or more.")
   else
-    say("/lab gt  show or hide the gold tracker; /lab gt start; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
+    say("/lab gt  show or hide the gold tracker; /lab gt start  start the clock; /lab gt reset  new session; /lab gt pause; /lab gt alert 2  alert at 2 gold (0 off)")
   end
 end
 function GK.keysSlash(arg)
@@ -2216,6 +2216,6 @@ function GK.keysSlash(arg)
   if arg == "off" then cfg().trackerKeys = false elseif arg == "on" then cfg().trackerKeys = nil end
   GK.bindKeys()
   for _, l in ipairs(GK.keyReport()) do say(l) end
-  say("Change them in the game's Key Bindings, under Leon's Academy. /lab keys off turns the defaults off.")
+  say("Change them in the game's Key Bindings, under Leon's Academy. /lab keys off turns the defaults off; /lab keys on brings them back.")
 end
 end

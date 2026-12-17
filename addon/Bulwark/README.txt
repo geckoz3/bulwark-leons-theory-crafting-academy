@@ -1,12 +1,13 @@
 Leon's Academy (Bulwark) for WoW: Forever (interface 16001)
 Theorycrafting in game: live stat sheet, your game specs and saved specs with their own gear, gear goals by spec, editable stat weights,
-item comparisons, farm list. Full guide: https://github.com/geckoz3/bulwark-leons-theory-crafting-academy#readme
+item comparisons, farm list, enchants, professions and skill-up routes, gold and dungeon trackers. In game, /lab guide
+shows every feature. Full guide: https://github.com/geckoz3/bulwark-leons-theory-crafting-academy#readme
 
-Install: put the Bulwark folder in World of Warcraft\_forever_\Interface\AddOns\ and type /reload
-(if it isn't in the AddOns list after that, restart the game).
+Install or update: put the Bulwark folder in World of Warcraft\_forever_\Interface\AddOns\ and restart the game
+(a /reload doesn't load new files, such as the font and rounded shapes the 3.0 look needs).
 
 Commands (/lab; /blw and /bulwark also work):
-  /lab                open or close the window (or click the minimap button; right-click opens the stat sheet)
+  /lab                open or close the window (or click the minimap button; right-click shows or hides the small Defense panel)
   /lab stats          the stat sheet: Overview, Defense, Offense, Healing, Gear, Talents
   /lab talents        your specs: Primary, Secondary and saved ones, each with its gear
   /lab spec auto|1-3  your spec: from talent points, or a tree (left to right)
@@ -15,9 +16,18 @@ Commands (/lab; /blw and /bulwark also work):
   /lab check          the game's item stats against the addon's, for what you wear
   /lab equip          put on your plan's gear from your bags (out of combat)
   /lab boss 62|63     boss level for targets (435 or 440 Defense)
-  /lab precision 0-3, /lab tips, /lab mini, /lab reset, /lab help
+  /lab guide          every feature, page by page (/lab news: what's new)
+  /lab enchants       your enchants against the best for your goal (/lab arcanums: Librams and Arcanums)
+  /lab professions    every recipe, the Skill-Up Helper and Profit (/lab skillup: the Skill-Up guide)
+  /lab gold           your gold; /lab gt pops out the gold tracker (start, reset, pause, alert 2)
+  /lab history        your dungeon runs; /lab tracker shows the dungeon tracker again
+  /lab keys           the trackers' keys (Alt+Shift+G gold, Alt+Shift+D dungeon); /lab keys off turns them off
+  /lab art            open Settings, where the Look card picks the picture
+  /lab selftest       checks the addon in game (/reload after it saves the results)
+  /lab precision 0-3 (your Precision talent's hit), /lab tips (item tooltip lines on or off),
+  /lab mini (small Defense panel), /lab reset (window back to the middle), /lab help
 
-Item data and Retribution weights: WoWSims Forever (MIT, github.com/wowsims/forever).
+Item data and stat weights: WoWSims Forever (MIT, github.com/wowsims/forever).
 Drop chances: Wowhead loot data.
 Forever gear weights: community level 60 weights (GPL-3.0); credits in THIRD_PARTY.md on GitHub.
 
