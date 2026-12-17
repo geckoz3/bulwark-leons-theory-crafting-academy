@@ -1247,7 +1247,7 @@ function NS.makeGoldPage(K, P, W0, H0)
   local top = card(P, CW, 148, C.card)
   top:SetPoint("TOPLEFT")
   local lt = label(top, "Gold"); lt:SetPoint("TOPLEFT", 14, -10)
-  local big = text(top, 22, C.text); big:SetPoint("TOPLEFT", 14, -28) -- (3.8.2) body font, as the gold tracker's total
+  local big = text(top, 22, C.text); big:SetPoint("TOPLEFT", 14, -28) -- (3.8.3) body font, as the gold tracker's total
   local sub = text(top, 11, C.mute); sub:SetPoint("TOPLEFT", 14, -58); sub:SetWidth(CW - 28); sub:SetJustifyH("LEFT")
   local ls = label(top, "This session"); ls:SetPoint("TOPLEFT", 14, -84)
   local sess = text(top, 12, C.text); sess:SetPoint("TOPLEFT", 14, -100); sess:SetWidth(CW - 28); sess:SetJustifyH("LEFT")
@@ -1535,7 +1535,7 @@ end
 -- more than a set amount (1 gold by default). A new session keeps the last one in the history (3.1.0: 50, on the Gold
 -- page's History tab, which can clear it). Cash (coin and quest gold) and loot, estimated, are shown apart (3.1.0).
 -- Loot and coin come from the dungeon tracker's readers (Dungeons.lua: NS.runs.lootItem, NS.runs.partyLoot,
--- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which (before 3.8.2) also counted your party's
+-- NS.runs.moneyMsg) and are counted by its shared gold counter (NS.ledger, 2.21.0), which (before 3.8.3) also counted your party's
 -- loot; quest gold from Gold above (GT.onMoved). Saved per character: DB.gtrack {cur, hist}. Window settings in cfg: goldTracker
 -- (shown), gtPos, gtLocked, gtMini (folded), gtValue ("vendor" or auction where known), gtAlert (copper, 0 = off).
 -- Keys: the Key Bindings menu (Bindings.xml, under Leon's Academy) and two default keys, Alt+Shift+G (gold tracker) and
@@ -1621,7 +1621,7 @@ function GK.kill(guid)
   return true
 end
 -- (2.21.0) the counting is the dungeon tracker's shared gold counter (Dungeons.lua, NS.ledger), so both trackers count
--- coin, quest gold and your loot the same way (3.8.2: other players' items aren't counted); the session adds its clock, XP and alerts
+-- coin, quest gold and your loot the same way (3.8.3: other players' items aren't counted); the session adds its clock, XP and alerts
 local LG = NS.ledger
 GK.fill, GK.ahPrice, GK.each = LG.fill, LG.ahPrice, LG.each
 function GK.prices(c, force) LG.prices(c, force) end
@@ -1643,7 +1643,7 @@ function GK.money(msg)
   return v
 end
 -- your loot (with the alert); from 2.21.0 your party's loot lines ("Hito Hitos receives loot: ...") were read too, and
--- from 3.8.2 they're ignored
+-- from 3.8.3 they're ignored
 function GK.loot(msg)
   local c = GK.counting()
   if not (c and NS.runs and NS.runs.lootItem) then return nil end
@@ -1655,7 +1655,7 @@ function GK.loot(msg)
     GK.alert(e, n)
     return e
   end
-  -- (3.8.2) other players' items aren't yours: a party loot line counts nothing (your share of their coin is its
+  -- (3.8.3) other players' items aren't yours: a party loot line counts nothing (your share of their coin is its
   -- own line, counted once in Coin looted)
   return nil
 end
@@ -1735,7 +1735,7 @@ function GK.split(h)
   local cash = (h.coin or 0) + (h.quest or 0)
   return cash, math.max(0, GK.histTotal(h) - cash)
 end
--- (3.8.2) a past session's total without other players' items, which sessions saved before 3.8.2 counted
+-- (3.8.3) a past session's total without other players' items, which sessions saved before 3.8.3 counted
 function GK.histTotal(h)
   return math.max(0, (h.total or 0) - (h.party or 0))
 end
@@ -1826,7 +1826,7 @@ function GK.build()
   local top = -(GK.HEAD + 4)
   f.zone = text(f, 10, C.mute); f.zone:SetPoint("TOPLEFT", 9, top); f.zone:SetWidth(W - 90)
   f.clock = text(f, 12, C.green or {0.31, 0.88, 0.63}); f.clock:SetPoint("TOPRIGHT", -9, top + 1); f.clock:SetJustifyH("RIGHT")
-  -- (3.8.2) the total in the body font: the title font's fallback draws a lowercase s like an 8 ("378 54C")
+  -- (3.8.3) the total in the body font: the title font's fallback draws a lowercase s like an 8 ("378 54C")
   f.big = text(f, 20, C.text); f.big:SetPoint("TOPLEFT", 9, top - 16); f.big:SetWidth(W - 110)
   f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
   f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
@@ -1922,7 +1922,7 @@ function GK.lines(c, t)
   local estTip = {"Loot, estimated", "What your loot would bring (other players' items aren't counted; your share of their coin is in Cash). Not sold yet. " .. NS.ledger.howText(mode) .. " Click to switch between auction and vendor prices."}
   table.insert(out, {G .. "Loot, estimated|r", coins(t.est), estTip, flip})
   table.insert(out, {string.format("   Your items |cffaaaaaa(%d)|r", t.n), coins(t.items), estTip, flip})
-  -- (3.8.2) the two lines under Your items are its parts and add up to it: the items priced at auction and the rest
+  -- (3.8.3) the two lines under Your items are its parts and add up to it: the items priced at auction and the rest
   -- at a vendor. Before, they were the vendor value of everything and the auction value of the scanned items, which
   -- read like two more sums.
   local partTip = {"Your items, by price", "Priced at auction: the items your last auction house scan has a price for. Priced at a vendor: soulbound and Poor items and items with no scan. The two add up to Your items. Click to switch between auction and vendor prices."}
@@ -1992,7 +1992,7 @@ function GK.draw()
         y = y - GK.ROW
       end
     end
-    -- (3.8.2) best loot leaves out what's worth nothing (quest items and the like)
+    -- (3.8.3) best loot leaves out what's worth nothing (quest items and the like)
     local worth = {}
     for _, x in ipairs(t.list) do if (x.v or 0) > 0 then table.insert(worth, x) end end
     if #worth > 0 then

@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.8.2 (2026-12-17)
+## 3.8.3 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
 
@@ -20,9 +20,23 @@ Checked against another gold counter on the same session: cash matched to the co
 - **Best loot leaves out items worth 0c,** such as quest items with no sell price.
 - **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
   font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
-- **History totals saved before 3.8.2** are shown without the party's items they counted (`GK.histTotal`).
+- **History totals saved before 3.8.3** are shown without the party's items they counted (`GK.histTotal`).
 - `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
   auction and vendor parts.
+
+## 3.8.2 (2026-12-17)
+Two fixes to the stat sheet's headline tiles from 3.5.0.
+- **Defense tile colour:** the number turns gold only once you reach your crit-immunity target. It was gold all the
+  time, even when the line under it said you were short. `Sheet.lua`, `T.def`: the colour was
+  `short > 0 and nil or C.gold`, which in Lua always gives `C.gold` (`and nil` is false, so `or` takes the gold).
+  It's now `short <= 0 and C.gold or nil`.
+- **Ranged haste and Ranged attack power in Sim mode:** both tiles now show the gear you sim, with its change in green or
+  red beside the number, like the other tiles. Before, they showed only what you wear and no change.
+  - `UI.lua`, `projected`: the sim's numbers now carry ranged attack power (ranged and plain attack power on items, plus
+    1 per Agility for Hunters, Rogues and Warriors) and ranged haste (haste and attack speed on items).
+  - `Sheet.lua`, `T.rhaste` and `T.rap`: each adds the sim's change to the live number and shows it.
+- Tests cover both: the Defense colour short of, at and past the target, and a Hunter's sim with more ranged attack
+  power, Agility and haste.
 
 ## 3.8.1 (2026-12-17)
 - **Fixed:** your own weight sets didn't show in the **Goal** dropdown on Stat weights. A set made with **New weights**,
