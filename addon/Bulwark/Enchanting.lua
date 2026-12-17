@@ -2089,6 +2089,55 @@ do
     return plan
   end
 
+  -- (2.22.0) the shopping list: what a plan still needs from the auction house, for one search. It reads the plan's
+  -- Materials, so it follows the kept route, its crafts (with the extra crafts for misses when that's on), what your
+  -- bags and bank cover and each buy-or-craft choice (a crafted material sends its own reagents instead). Reagents a
+  -- vendor sells for less are left out, and so are items with no name to search for.
+  -- Returns {items = {id, n, buy, each, how}, names, cost, vendor = {id, n, buy, each}, covered, unnamed}.
+  function SU.shopList(plan)
+    local L = {items = {}, names = {}, cost = 0, vendor = {}, covered = 0, unnamed = 0}
+    for _, m in ipairs(plan and plan.mats or {}) do
+      local n = PROF.matName(m.id)
+      if (m.buy or 0) > 0 then
+        if m.how == "vendor" then
+          table.insert(L.vendor, {id = m.id, n = n, buy = m.buy, each = m.each})
+        elseif not tostring(n):find("^item %d+$") then -- PROF.matName's stand-in when the game has no name yet
+          table.insert(L.items, {id = m.id, n = n, buy = m.buy, each = m.each, how = m.how})
+        else
+          L.unnamed = L.unnamed + 1
+        end
+      elseif (m.craft or 0) <= 0 and (m.need or 0) > 0 then
+        L.covered = L.covered + 1 -- all of it in your bags and bank, or made on the way
+      end
+    end
+    -- the dearest first, so the search starts with what matters most
+    table.sort(L.items, function(a, b)
+      local ca, cb = a.buy * a.each, b.buy * b.each
+      if ca ~= cb then return ca > cb end
+      return tostring(a.n) < tostring(b.n)
+    end)
+    local seen = {}
+    for _, it in ipairs(L.items) do
+      L.cost = L.cost + it.buy * it.each
+      if not seen[it.n] then seen[it.n] = true; table.insert(L.names, it.n) end
+    end
+    L.cost = math.floor(L.cost + 0.5)
+    return L
+  end
+  -- send a plan's shopping list to an auction house search. Returns ok and a line for the chat.
+  function SU.shopSearch(plan)
+    local L = SU.shopList(plan)
+    local n = #L.names
+    if n == 0 then return false, "Nothing on this route to buy at the auction house." end
+    if not NS.ahSearch then return false, "The auction house search isn't in this build." end
+    local ok, why = NS.ahSearch(L.names)
+    if ok then
+      return true, "Searching the auction house for the " .. n .. " material" .. (n == 1 and "" or "s") .. " the route still needs."
+    end
+    if tostring(why):find("open the auction house") then return false, "Open the auction house first, then press Search again." end
+    return false, "The auction house search needs an auction house scanning addon with a shopping search, and none is loaded."
+  end
+
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
   function SU.span(prof)
     local s = PROF.skill(prof)
@@ -2458,6 +2507,60 @@ do
       end
     end
     if #plan.mats > 0 then
+      -- (2.22.0) the shopping list: one click sends what the route still needs from the auction house to a search
+      local shop = SU.shopList(plan)
+      i = i + 1
+      local sr = o.row(i)
+      sr:SetPoint("TOPLEFT", 0, -yy); sr:SetHeight(46)
+      sr.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_02", nil)
+      sr.name:SetText(GOLD2 .. "Shopping list|r" .. GREY2 .. "   what the route still needs from the auction house|r")
+      local nS = #shop.names
+      local skip = {}
+      if #shop.vendor > 0 then table.insert(skip, #shop.vendor .. " cheaper from a vendor") end
+      if shop.covered > 0 then table.insert(skip, shop.covered .. " your bags and bank cover") end
+      if shop.unnamed > 0 then table.insert(skip, shop.unnamed .. " with no name yet (hover it in Materials once)") end
+      if nS > 0 then
+        local shown = {}
+        for k = 1, math.min(4, nS) do shown[k] = shop.names[k] end
+        sr.l2:SetText(nS .. " material" .. (nS == 1 and "" or "s") .. " to buy: " .. table.concat(shown, ", ") .. (nS > 4 and (" and " .. (nS - 4) .. " more") or ""))
+        sr.l3:SetText(GREY2 .. (#skip > 0 and ("Left out: " .. table.concat(skip, ", ") .. ".") or "Click Search with the auction house open.") .. "|r")
+        sr.l3:SetPoint("RIGHT", -76, 0)
+        sr.st:SetText(shop.cost > 0 and (GOLD2 .. NS.money(shop.cost) .. "|r") or "")
+        sr.st2:SetText(shop.cost > 0 and "to buy" or "")
+        local function search()
+          local ok, msg = SU.shopSearch(o.plan)
+          if NS.say then pcall(NS.say, msg) end
+          return ok
+        end
+        sr.sw:SetLabel("Search")
+        sr.sw:SetScript("OnClick", search)
+        sr.sw:Show()
+        sr:SetScript("OnClick", search)
+        sr.tip = function(self)
+          GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+          GameTooltip:SetText("Shopping list", 1, 0.83, 0.35)
+          GameTooltip:AddLine("Click, or press Search, with the auction house open: it searches for every material below.", 0.85, 0.85, 0.85, true)
+          for _, it in ipairs(shop.items) do
+            GameTooltip:AddDoubleLine(it.buy .. "  " .. it.n, it.each > 0 and (NS.money(it.buy * it.each) .. ((it.how == "ah") and "" or " (not scanned)")) or "no price",
+              1, 1, 1, 0.85, 0.85, 0.85)
+          end
+          if #shop.vendor > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine("From a vendor (cheaper there, not searched):", 0.6, 0.6, 0.6, true)
+            for _, it in ipairs(shop.vendor) do
+              GameTooltip:AddDoubleLine(it.buy .. "  " .. it.n, NS.money(it.buy * it.each), 0.75, 0.75, 0.75, 0.6, 0.6, 0.6)
+            end
+          end
+          GameTooltip:AddLine(" ")
+          GameTooltip:AddLine("It follows this route as planned: its crafts" .. (plan.buffer and " with the extra crafts for misses" or "") ..
+            (c.own and ", what your bags and bank have" or "") .. " and each buy or craft choice.", 0.6, 0.6, 0.6, true)
+          GameTooltip:Show()
+        end
+      else
+        sr.l2:SetText(GREEN2 .. "Nothing to buy at the auction house.|r" .. (#skip > 0 and (GREY2 .. "  Left out: " .. table.concat(skip, ", ") .. ".|r") or ""))
+      end
+      sr:Show()
+      yy = yy + 49
       i = i + 1
       local h2 = o.noteRow(i, GOLD2 .. "Materials|r" .. GREY2 .. "   have / need  ·  cost of what's left to get"
         .. ((plan.choices > 0) and ("  ·  " .. plan.choices .. " to buy or craft" .. (plan.save > 0 and (", crafting saves " .. NS.money(plan.save)) or "")) or "") .. "|r", yy, 26)

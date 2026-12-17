@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.22.0 (2026-12-17)
+- **Shopping list** on the Skill-Up Helper, just above **Materials**: what the route still needs from the auction
+  house, with its total. Open the auction house and press **Search** (or click the row) to search for all of it at once.
+  - It follows the route as planned: its crafts, with the extra crafts for misses when that's on, what your bags and
+    bank already have when **Count my bags and bank** is on, and each **Buy it** or **Craft it** choice. A material
+    you craft sends its own reagents to the search (the cloth for your bolts), one you buy sends itself.
+  - Reagents a vendor sells for less (thread, vials, flux) stay off the search; the row says how many it left out and
+    the tooltip lists them with what to buy from a vendor.
+  - Hover the row for each material, how many to buy and what it costs. With the auction house closed, Search says to
+    open it first.
+- `/lab selftest` has a shopping list line: for each crafting profession's route, how many materials go to the search,
+  how many come from a vendor or your bags and bank, and whether the search is ready.
+
 ## 2.21.0 (2026-12-17)
 - **Dungeon tracker gold** now counts the same way as the pop-out **gold tracker**, and both read one shared count,
   so the two always agree.

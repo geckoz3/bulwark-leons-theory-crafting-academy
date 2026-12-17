@@ -661,6 +661,34 @@ add("skillkeep", "Professions: Skill-Up kept route and left-out recipes", functi
   return "pass", #out > 0 and table.concat(out, "; ") or "no crafting skill read yet"
 end)
 
+-- (2.22.0) the shopping list: what each crafting profession's kept route still needs from the auction house
+add("skillshop", "Professions: Skill-Up shopping list for the auction house", function()
+  local PROF = NS.prof
+  need(PROF and PROF.skillup and PROF.skillup.shopList, "not in this build")
+  local SU = PROF.skillup
+  local out = {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local plan = SU.keptPlan(name, from, to)
+        local L = SU.shopList(plan)
+        for _, it in ipairs(L.items) do
+          if it.buy <= 0 or it.how == "vendor" then return "fail", name .. ": " .. tostring(it.n) .. " is on the list but isn't to buy at the auction house" end
+        end
+        table.insert(out, string.format("%s %d-%d: %d to search%s, %d from a vendor, %d covered by bags and bank%s", name, from, to, #L.names,
+          L.cost > 0 and (" (" .. NS.money(L.cost) .. ")") or "", #L.vendor, L.covered, L.unnamed > 0 and (", " .. L.unnamed .. " with no name yet") or ""))
+      end
+    end
+  end
+  table.sort(out)
+  local can, why = false, "no search in this build"
+  if NS.ahCanSearch then can, why = NS.ahCanSearch() end
+  local now = can and "search ready" or ((tostring(why):find("open the auction house")) and "search ready once the auction house is open" or "no auction house shopping search loaded")
+  return "pass", (#out > 0 and table.concat(out, "; ") or "no crafting skill read yet") .. "; " .. now
+end)
+
 add("skillguide", "Professions: Skill-Up guide window and Craft buttons", function()
   local G = need(NS.skillGuide, "not in this build")
   -- which craft calls this client has (Craft and Craft all use the first one found)
