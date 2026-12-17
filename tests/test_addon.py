@@ -4840,16 +4840,24 @@ local cfg = NS.DB().cfg
 cfg.ctrlC = nil
 NS.ui.bindKey()
 local bound = binds["CTRL-C"] == "LeonsAcademyToggleButton"
--- the key: opens Character, again closes it
-NS.ui.open("settings"); local w = _G.BulwarkWindow or nil
+-- the key: (3.4.1) opens on the page you last had open (here Dungeons), again closes it
+NS.ui.open("dungeons"); NS.ui.toggle()
 local b = NS.ui.keyButton
 local keepT = GetTime; local T = 5000; GetTime = function() return T end
 b.scripts.OnClick(b, "LeftButton", true)
 b.scripts.OnClick(b, "LeftButton", false)  -- the same press's key up: once only
-local opened = NS.ui.shown() and NS.ui.page("char"):IsShown()
+local opened = NS.ui.shown() and NS.ui.page("dungeons"):IsShown() and not NS.ui.page("char"):IsShown()
 T = T + 1
 b.scripts.OnClick(b, "LeftButton", true)
 local closed = not NS.ui.shown()
+-- on another page it closes too (it used to jump to Character first)
+NS.ui.open("settings"); T = T + 1
+b.scripts.OnClick(b, "LeftButton", true)
+local closed2 = not NS.ui.shown()
+T = T + 1
+b.scripts.OnClick(b, "LeftButton", true)
+local back = NS.ui.shown() and NS.ui.page("settings"):IsShown() and cfg.tab == "settings"
+NS.ui.toggle()
 GetTime = keepT
 -- bound to something else: left alone
 action = "TOGGLEPETBOOK"
@@ -4863,8 +4871,9 @@ cfg.ctrlC = nil; combat = true; NS.ui.bindKey()
 local waited = binds["CTRL-C"] == nil
 combat = false
 SetOverrideBindingClick, ClearOverrideBindings, GetBindingAction, InCombatLockdown = keep[1], keep[2], keep[3], keep[4]
-return bound, opened, closed, left, off, waited""", ns)
-check("2.9.86 Ctrl+C: bound to Leon's Academy; a press (key down and up) opens Character once, the next closes", r[0] and r[1] and r[2], str(r))
+return bound, opened, closed, left, off, waited, closed2, back""", ns)
+check("3.4.1 Ctrl+C: bound to Leon's Academy; a press (key down and up) opens once, on the last page you had open, the next closes", r[0] and r[1] and r[2], str(r))
+check("3.4.1 Ctrl+C: closes from any page, and opens again where you left it (saved for /reload)", r[6] and r[7], str(r))
 check("2.9.85 Ctrl+C: left alone when bound to something else; off clears it; waits out combat", r[3] and r[4] and r[5], str(r))
 
 # 2.9.87 Talents is talents only: no gear card (no Edit on Character, Gear set or "Not ready" line on screen)

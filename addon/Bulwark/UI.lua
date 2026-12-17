@@ -3102,7 +3102,7 @@ local tg = {
   toggle(c3, -224, "Tank numbers in tooltips", function() return cfg().cmp end, function(v) cfg().cmp = v end),
   toggle(c3, -252, "Stats on the character screen", function() return cfg().charSheet end, function(v) cfg().charSheet = v; if NS.ui.dock then NS.ui.dock() end end),
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
-  -- (2.9.85) Ctrl+C opens Leon's Academy on Character (only when Ctrl+C isn't bound to anything else)
+  -- (2.9.85) Ctrl+C opens Leon's Academy, on the last page you had open (only when Ctrl+C isn't bound to anything else)
   toggle(c3, -308, "Ctrl+C opens Leon's Academy", function() return cfg().ctrlC ~= false end, function(v) cfg().ctrlC = v; NS.ui.bindKey(true) end),
 }
 -- (3.0.0) the "Game art behind the window" toggle moved to the Look card (3.3.0), as Off, Soft, Medium or Strong
@@ -3532,8 +3532,9 @@ end
 -- ---------------------------------------------------------------- public
 local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "themeart", themes = "themeart", loadscreens = "themeart"}
 -- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
--- It opens Leon's Academy on Character, or closes it when Character is already showing. When Ctrl+C is bound to
--- something else in your key bindings, it's left alone.
+-- It opens Leon's Academy, or closes it when it's open. (3.4.1) It opens on the page you last had open (kept across
+-- /reload and logins in cfg.tab, see the window's OnShow), like /lab and the minimap button, not always on
+-- Character. When Ctrl+C is bound to something else in your key bindings, it's left alone.
 local keyBtn = CreateFrame("Button", "LeonsAcademyToggleButton", UIParent)
 -- (2.9.86) a key binding clicks on key down or key up (the game's "ActionButtonUseKeyDown"): take both, once a press
 keyBtn:RegisterForClicks("AnyUp", "AnyDown")
@@ -3542,7 +3543,7 @@ keyBtn:SetScript("OnClick", function()
   local t = GetTime and GetTime() or 0
   if keyLast and t - keyLast < 0.3 and t >= keyLast then return end
   keyLast = t
-  if win:IsShown() and current == "char" then win:Hide() else win:Show(); showPage("char") end
+  if win:IsShown() then win:Hide() else win:Show() end
 end)
 local keyOwner = CreateFrame("Frame")
 -- bind again when the game loads your key bindings (after login), never in combat; our own binding fires this too
