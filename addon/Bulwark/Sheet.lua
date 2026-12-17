@@ -1988,7 +1988,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   left:SetPoint("TOPLEFT", 0, 0)
   local lt = K.text(left, 18, C.text, "", K.TITLEFONT); lt:SetPoint("TOPLEFT", 16, -14); lt:SetText("Stat weights")
   local ln = K.text(left, 11, C.mute); ln:SetPoint("TOPLEFT", 16, -42); ln:SetWidth(LW - 32); ln:SetWordWrap(true)
-  ln:SetText("How much each goal values a point of each stat. Every ranking follows: Top 10, the BiS list and item tooltips.")
+  ln:SetText("How much each goal values a point of each stat. Every ranking follows: Top 15, the BiS list and item tooltips.")
   -- the goal: a dropdown (every class and spec has goals, too many for a column of buttons).
   -- Your spec's goals come first, then every class and spec under its own heading.
   local CLASSNAME = {paladin = "Paladin", warrior = "Warrior", rogue = "Rogue", hunter = "Hunter", priest = "Priest",
