@@ -6732,6 +6732,13 @@ local function toolPlan(prof)
   return pl, tostring(first), missing, late
 end
 local ep, rods, em, el = toolPlan("Enchanting")
+local dbg = {}
+for _, st in ipairs(ep.steps) do
+  local tt = {}
+  for _, t in ipairs(st.tools or {}) do table.insert(tt, t.id .. ":" .. t.how) end
+  table.insert(dbg, st.a .. "-" .. st.b .. " " .. tostring(st.row.n) .. (st.tool and "*" or "") .. "[" .. table.concat(tt, ",") .. "]{" .. table.concat(PROF.tools(st.row), ",") .. "}")
+end
+out.enchDbg = table.concat(dbg, "; ")
 out.ench = rods .. "|" .. em .. "|" .. el .. "|" .. tostring(ep.steps[#ep.steps].b)
 local bp, _, bm = toolPlan("Blacksmithing")
 local hammers = 0
@@ -6772,7 +6779,7 @@ check("2.21.0 Fix: the guide crafts an in-between material the Helper crafts, no
       r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
 check("2.21.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
 check("2.21.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
-check("2.21.0 Tools: Enchanting 1 to 300 makes each rod before the first step that needs it, none missing", r["ench"] == "true|0|0|300", r["ench"])
+check("2.21.0 Tools: Enchanting 1 to 300 makes each rod before the first step that needs it, none missing", r["ench"] == "true|0|0|300", r["ench"] + " " + str(r["enchDbg"]))
 check("2.21.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
 check("2.21.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
 
