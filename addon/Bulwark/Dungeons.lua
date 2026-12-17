@@ -1598,10 +1598,9 @@ function R.lootValue(run)
   if run.g then local t = NS.ledger.totals(run.g); return t.items + t.party end
   local v = 0
   for _, e in ipairs(run.loot or {}) do
-    if not e.v and GetItemInfo then
-      local price = select(11, GetItemInfo(e.l))
-      if price then e.v = price end
-    end
+    -- (3.1.2) asked for the 11th value, the icon, not the price (the 12th with the call's own result first): now the
+    -- shared counter's lookup
+    if not e.v or e.v == 0 then NS.ledger.fill(e) end
     v = v + (e.v or 0) * (e.c or 1)
   end
   return v
@@ -1637,16 +1636,67 @@ function LG.mode()
   local DB = NS.DB and NS.DB()
   return DB and DB.cfg and DB.cfg.gtValue or nil
 end
--- an item's quality, vendor price, icon and whether it's bound, from the game (or the link's colour)
-function LG.fill(e)
-  if (e.v == nil or e.q == nil) and GetItemInfo then
-    local ok, _, _, q, _, _, _, _, _, _, icon, price, _, _, bind = pcall(GetItemInfo, e.l)
-    if ok then
-      if q then e.q = q end
-      if price then e.v = price end
-      if icon then e.i = icon end
-      if bind then e.b = (bind == 1 or bind == 4) or nil end
+-- (3.1.2) an item's info from the game: C_Item.GetItemInfo first, then GetItemInfo, by link then by id. Hidden
+-- ("secret") values count as missing. Returns quality, vendor price, icon, bind type and which call answered; asks the
+-- game to load an item it doesn't have yet. LG.api remembers what answered last, for /lab selftest.
+local function plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) and v or nil end
+function LG.info(link, id)
+  local fns = {}
+  if C_Item and type(C_Item.GetItemInfo) == "function" then fns[#fns + 1] = {C_Item.GetItemInfo, "C_Item.GetItemInfo"} end
+  if type(GetItemInfo) == "function" then fns[#fns + 1] = {GetItemInfo, "GetItemInfo"} end
+  for _, f in ipairs(fns) do
+    for _, key in ipairs({link, id}) do
+      if key ~= nil then
+        local ok, name, _, q, _, _, _, _, _, _, icon, price, _, _, bind = pcall(f[1], key)
+        if ok and plain(name) then
+          LG.api = f[2]
+          return plain(q), plain(price), plain(icon), plain(bind), f[2]
+        end
+      end
     end
+  end
+  if id and C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then pcall(C_Item.RequestLoadItemDataByID, id) end
+  return nil
+end
+-- (3.1.2) an item's icon without its full info (the game knows icons before it has loaded the item)
+function LG.icon(id)
+  if not id then return nil end
+  if C_Item and type(C_Item.GetItemIconByID) == "function" then
+    local ok, ic = pcall(C_Item.GetItemIconByID, id)
+    if ok and plain(ic) then return ic end
+  end
+  local f = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+  if type(f) == "function" then
+    local ok, _, _, _, _, ic = pcall(f, id)
+    if ok and plain(ic) then return ic end
+  end
+  return nil
+end
+-- (3.1.2) what an item sells to a vendor for, from the addon's own table (the game's price wins when it has one)
+function LG.sellData(id)
+  local t = Bulwark_Data and Bulwark_Data.sell
+  return t and id and t[id] or nil
+end
+-- an item's quality, vendor price, icon and whether it's bound, from the game (or the link's colour). (3.1.2) Before,
+-- only GetItemInfo by link was asked, so on a client where it gave nothing every item counted 0 at a vendor and showed
+-- a question mark: now C_Item.GetItemInfo and the item's id are tried too, the icon comes from the item's id, and the
+-- vendor price falls back to the addon's table. A price of 0 from the game is asked again later.
+function LG.fill(e)
+  local id = type(e.l) == "string" and tonumber(e.l:match("item:(%d+)")) or tonumber(e.l)
+  local t = now()
+  if (not e.v or e.v == 0 or e.q == nil or e.i == nil) and (not e.ft or t - e.ft >= 2 or t < e.ft) then
+    e.ft = t
+    local q, price, icon, bind = LG.info(e.l, id)
+    if q then e.q = q end
+    if type(price) == "number" and price > 0 then e.v, e.vs = price, nil end
+    if icon then e.i = icon end
+    if bind then e.b = (bind == 1 or bind == 4) or nil end
+    if not e.v or e.v == 0 then
+      local d = LG.sellData(id)
+      if d then e.v, e.vs = d, "data" end
+    end
+    if e.i == nil then e.i = LG.icon(id) end
+    if e.v and e.v > 0 and e.q ~= nil and e.i ~= nil then e.ft = nil end
   end
   if e.q == nil then local h = type(e.l) == "string" and e.l:match("^|cff(%x%x%x%x%x%x)"); e.q = h and QBYHEX[h:lower()] end
   return e

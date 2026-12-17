@@ -16,6 +16,9 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   `data/professions.json`: every profession, its recipes (product, skill, reagents, where it's learned), materials and
   what gathering brings in. `build_addon_data.py` writes it into `Data.lua` as `professions`. What a character knows
   comes from the game (Enchanting.lua, `NS.prof`), never from the data.
+- `tools/build_sell_prices.py` turns wow-classic-items' data.json into `data/sellprices.json` (item id: vendor sell
+  price in copper). `build_addon_data.py` writes it into `Data.lua` as `sell`, inside a function so its numbers don't
+  count toward the main chunk's constant limit. The trackers use it only when the game gives no vendor price.
 - `tools/build_skillups.py` turns a skill-level data file (see THIRD_PARTY.md) and `data/professions.json` into
   `data/skillups.json`: each recipe's yellow, green and grey skill and whether it's a cooldown craft, for the Skill-Up
   Helper. `build_addon_data.py` adds them to each recipe in `Data.lua` (`su`, `so`, `cd`).

@@ -7764,6 +7764,59 @@ check("3.1.0 History: hovering a session shows its cash, loot estimate and best 
 check("3.1.0 Clear history: two clicks; the running session stays", r["armed"] == "Sure?,1" and r["cleared"] == "0,1,false,200", str((r["armed"], r["cleared"])))
 check("3.1.0 Gold page: back to Characters hides the sessions", r["back"] == "nil,0", r["back"])
 
+# 3.2.1 trackers: item info from C_Item.GetItemInfo when GetItemInfo gives nothing, by the item's id too; icons from
+# the item's id; the vendor price falls back to the addon's own table; a 0 from the game is asked again
+r = L.execute("""local NS = ...
+local R, LG = NS.runs, NS.ledger
+local keep = {time, GetItemInfo, C_Item, NS.ahPrice}
+local T = 1798000000
+time = function() return T end
+NS.ahPrice = function() return nil end
+local o = {}
+-- GetItemInfo gives nothing (as on the screenshot); C_Item answers only by id
+GetItemInfo = function() return nil end
+local CI = {["14047"] = {1, 400, 132903}}
+C_Item = setmetatable({GetItemInfo = function(k) if type(k) ~= "number" then return nil end local x = CI[tostring(k)]
+  if not x then return nil end return "Runecloth", "link", x[1], 60, 60, "Trade", "Cloth", 20, "", x[3], x[2], 7, 0, 0 end,
+  GetItemIconByID = function(id) return 135000 + id % 1000 end, RequestLoadItemDataByID = function(id) o.asked = id end}, {__index = keep[3]})
+local c = LG.fresh()
+LG.add(c, "|cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r", 3)
+LG.add(c, "|cffffffff|Hitem:13444::::::::60:::::|h[Major Mana Potion]|h|r", 1)
+LG.add(c, "|cffffffff|Hitem:999001::::::::60:::::|h[Custom Thing]|h|r", 1)
+local t = LG.totals(c, nil)
+local e1, e2, e3 = c.items[14047], c.items[13444], c.items[999001]
+o.cItem = table.concat({e1.v, tostring(e1.vs), e1.i, tostring(LG.api)}, ",")
+o.data = table.concat({e2.v, tostring(e2.vs), e2.i, tostring(o.asked ~= nil)}, ",")
+o.none = table.concat({tostring(e3.v), e3.i, t.items, t.vendor}, ",")
+-- the game had no price (0); two seconds later it has one
+local price = 0
+C_Item.GetItemInfo = function(k) if k ~= 13444 then return nil end return "Major Mana Potion", "link", 1, 60, 60, "Potion", "", 5, "", 134851, price, 0, 0, 0 end
+local keepSell = Bulwark_Data.sell[13444]
+Bulwark_Data.sell[13444] = nil
+local c2 = LG.fresh()
+LG.add(c2, "|cffffffff|Hitem:13444::::::::60:::::|h[Major Mana Potion]|h|r", 1)
+LG.totals(c2, nil)
+local first = c2.items[13444].v or 0
+price = 1500
+LG.totals(c2, nil)
+local soon = c2.items[13444].v or 0
+T = T + 2
+LG.totals(c2, nil)
+o.retry = first .. "," .. soon .. "," .. (c2.items[13444].v or 0)
+Bulwark_Data.sell[13444] = keepSell
+-- a run saved before 2.21.0 (no counter): its loot counts at the vendor price, not the icon number
+o.oldRun = tostring(R.lootValue({loot = {{l = "|cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r", c = 2}}}))
+time, GetItemInfo, C_Item, NS.ahPrice = unpack(keep, 1, 4)
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.2.1 trackers: with GetItemInfo giving nothing, C_Item.GetItemInfo by the item's id gives the vendor price and icon",
+      r["cItem"] == "400,nil,132903,C_Item.GetItemInfo", r["cItem"])
+check("3.2.1 trackers: an item the game hasn't loaded counts at the addon's vendor price, with its icon from its id, and the game is asked to load it",
+      r["data"] == "1500,data,135444,true", r["data"])
+check("3.2.1 trackers: an item in neither still gets its icon and counts 0; totals add the rest", r["none"] == "nil,135001,2700,2700", r["none"])
+check("3.2.1 trackers: a 0 from the game is asked again two seconds later", r["retry"] == "0,0,1500", r["retry"])
+check("3.2.1 dungeon runs: a run from before 2.21.0 counts its loot at the vendor price", r["oldRun"] == "800", r["oldRun"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

@@ -1358,9 +1358,23 @@ add("trackerprices", "Trackers: loot prices, Start and the Gold page's History",
     if f and f.IsEventRegistered then local ok, on = pcall(f.IsEventRegistered, f, e); if ok and on then table.insert(kills, e) end end
   end
   local coins = function(v) return (NS.extras.gold.coins(v):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
-  return "pass", string.format("sample priced right; this session: %s cash, %s loot estimated (%d at auction, %d soulbound, %d at a vendor), %s; first-kill events: %s; %d past sessions on the History tab",
+  -- (3.2.1) where item info comes from: the game's answer for Runecloth, and how many of this session's items have a
+  -- vendor price from the game, from the addon's table, or none
+  local info = "item info: not in this build"
+  if LG.info then
+    local q, price, icon, _, api = LG.info("item:14047", 14047)
+    local fromGame, fromData, none = 0, 0, 0
+    for _, e in pairs(c.items or {}) do
+      if e.vs == "data" then fromData = fromData + 1 elseif (e.v or 0) > 0 then fromGame = fromGame + 1 else none = none + 1 end
+    end
+    info = string.format("item info: %s (Runecloth %s, %s); vendor prices: %d from the game, %d from the addon's table, %d none",
+      api or "the game gave nothing", price and coins(price) or "no price", icon and "icon" or "no icon", fromGame, fromData, none)
+    if not api and (Bulwark_Data and Bulwark_Data.sell) == nil then return "warn", info end
+    if not icon and not (LG.icon and LG.icon(14047)) then return "warn", info .. "; no icon for Runecloth from the game" end
+  end
+  return "pass", string.format("sample priced right; this session: %s cash, %s loot estimated (%d at auction, %d soulbound, %d at a vendor), %s; first-kill events: %s; %d past sessions on the History tab; %s",
     coins(t.cash), coins(t.est), t.byAH, t.byBound, t.byVendor, c.started and "clock running" or (c.paused and "paused" or "waiting for Start or the first kill"),
-    #kills > 0 and table.concat(kills, ", ") or "none", #GK.store().hist)
+    #kills > 0 and table.concat(kills, ", ") or "none", #GK.store().hist, info)
 end)
 
 add("learn", "Items learned from the game: corrections and new items", function()

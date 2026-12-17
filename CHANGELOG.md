@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.2.1 (2026-12-17)
+- **Fixed:** loot in the gold tracker and the dungeon tracker counted 0 at a vendor and showed a question mark for
+  its icon when the game didn't hand the addon the item's details. Items with no auction price then added nothing, so
+  the loot total came out far lower than it should.
+  - Item details are now asked for from `C_Item.GetItemInfo` as well as `GetItemInfo`, by the item's id as well as
+    its link, and an item the game hasn't loaded yet is asked for again a couple of seconds later.
+  - Icons come from the item's id, so they show even before the game has the item's details.
+  - When the game still gives no vendor price, the addon uses its own table of what about 25,700 items sell for
+    (from the wow-classic-items database). WoW: Forever's own new items aren't in it, so they count 0 until the game
+    gives their price.
+  - **Fixed:** a dungeon run saved before 2.21.0 counted its loot at the icon's number instead of the vendor price
+    (`R.lootValue` read the 11th value of `GetItemInfo`, the icon).
+- `/lab selftest`'s tracker line now says which game call gave item details, and how many of this session's items
+  have a vendor price from the game, from the addon's table, or none.
+
 ## 3.2.0 (2026-12-17)
 - **Librams and Arcanums** is a new page under **Enchanting** in the sidebar (`/lab arcanums`). It lists the four Dire
   Maul arcanums Lorekeeper Lydros makes (Rapidity, Focus, Protection and the new Binding), what each gives on your head

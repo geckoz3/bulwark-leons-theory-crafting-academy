@@ -11,7 +11,9 @@ Everything below is compatible with it.
   of the stat sheet's glancing, crit suppression and spell miss numbers. Copyright (c) 2022 wowsims team; full notice in
   `docs/research/snapshots/WOWSIMS-LICENSE.txt`.
 - **wow-classic-items** (https://github.com/Nakroma/wow-classic-items), MIT License: recipes, their reagents and
-  where each is learned, read by `tools/build_professions.py` into `data/professions.json` (the Professions page).
+  where each is learned, read by `tools/build_professions.py` into `data/professions.json` (the Professions page);
+  and what items sell to a vendor for, read by `tools/build_sell_prices.py` into `data/sellprices.json` (the gold
+  and dungeon trackers' fallback vendor prices).
   Copyright (c) 2019 Nakroma; full notice in `docs/research/snapshots/WOW-CLASSIC-ITEMS-LICENSE.txt`.
 - **Skill-up colours** for the Skill-Up Helper (the skill where each recipe turns yellow, green and grey): the game's own
   SkillLineAbility table for Classic Era 1.15.8 (build 65300), plus item-keyed numbers originally from Wowhead for the few
