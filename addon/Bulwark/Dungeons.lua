@@ -147,8 +147,12 @@ function H.level(score)
   return "Low", GREY
 end
 local NONDUNGEON = {["World drops"] = true, Quests = true, Crafting = true, Vendors = true, Reputation = true, PvP = true}
--- why you want an item, and its score: plan and hunt from your saved lists (priority set on Character wins), then the goal
-local function reason(x, cx, w, DB)
+-- why you want an item, and its score: plan and hunt from your saved lists (priority set on Character wins), then the goal.
+-- picks = false (Goal picks off) leaves the goal out: an item keeps its Plan, Hunted or Other spec reason. (3.7.1) Before,
+-- the goal's BiS and ranks still won here, so with Goal picks off another spec's gear that was also BiS turned into
+-- "BiS": the dungeon loop then dropped it as a goal pick while the quest, crafting and vendor groups kept it, and Gear
+-- Hunter showed only BiS rows outside dungeons and "Nothing left to hunt" above them.
+local function reason(x, cx, w, DB, picks)
   local score, why = 0, nil
   for _, k in ipairs(x.keys) do
     local p = w[k]
@@ -158,6 +162,7 @@ local function reason(x, cx, w, DB)
       if s > score then score, why = s, y end
     end
   end
+  if picks == false then return score, why end
   if x.use and x.bis and H.SCORE.bis > score then score, why = H.SCORE.bis, "BiS" end
   if x.use and x.rank and H.rankScore(x.rank) > score then score, why = H.rankScore(x.rank), "#" .. x.rank .. " " .. cx.gname end
   return score, why
@@ -182,7 +187,7 @@ function H.groups(picks)
         local x = NS.dungeonItem(e[1], cx)
         if x and not x.have then
           for _, k in ipairs(x.keys) do seenKey[k] = true end
-          local score, why = reason(x, cx, w, DB)
+          local score, why = reason(x, cx, w, DB, picks)
           if why and (picks ~= false or why == "Plan" or why == "Hunted" or why == "Other spec") then
             local cur = byId[e[1]]
             local p = e[2] and e[2] >= 0 and e[2] or nil
@@ -205,7 +210,7 @@ function H.groups(picks)
     if it and not seenKey[key] and not (DB.owned or {})[key] then
       local x = NS.dungeonItem(it.id, cx)
       if x and not x.have then
-        local score, why = reason(x, cx, w, DB)
+        local score, why = reason(x, cx, w, DB, picks)
         if why then
           local g = group(it.g or "World drops", not NONDUNGEON[it.g or "World drops"])
           local dup = false
@@ -291,7 +296,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   local bar = CreateFrame("Frame", nil, P)
   bar:SetSize(W0, 26)
   bar:SetPoint("TOPLEFT", 0, -102)
-  local fPicks = button(bar, "Goal picks", 96, 22)
+  local fPicks = button(bar, "Goal picks: on", 110, 22)
   fPicks.t:SetFont(K.FONT, 10, "")
   fPicks:SetPoint("LEFT", 0, 0)
   fPicks:SetScript("OnClick", function() local c = NS.DB().cfg; c.huntPicks = (c.huntPicks == false) and nil or false; NS.refreshAll() end)
@@ -303,7 +308,7 @@ function NS.makeHunterPage(K, P, W0, H0)
   fPicks:SetScript("OnLeave", K.hideTip)
   local key = text(bar, 10, C.mute)
   key:SetPoint("LEFT", fPicks, "RIGHT", 12, 0)
-  key:SetWidth(W0 - 120)
+  key:SetWidth(W0 - 134)
   key:SetText("Sorted by priority: " .. GREEN .. "Plan|r and " .. GOLD .. "BiS|r first, then your goal's ranks (#1 to #15), then Hunted and other specs. A dungeon's place is each item's priority times its drop chance.")
   key:SetWordWrap(false)
 
@@ -371,22 +376,38 @@ function NS.makeHunterPage(K, P, W0, H0)
     local DB = NS.DB()
     local picks = DB.cfg.huntPicks ~= false
     fPicks:SetOn(picks)
+    -- (3.7.1) the button says whether it's on: off, the goal's BiS and ranks aren't hunted (easy to miss in the new look)
+    if fPicks.SetLabel then fPicks:SetLabel(picks and "Goal picks: on" or "Goal picks: off") end
+    P.picksLabel = picks and "Goal picks: on" or "Goal picks: off"
     local groups, cx = H.groups(picks)
     P.groups = groups
     heroL:SetText(string.upper(NS.sim and NS.sim.on() and ("Best run right now  ·  for your sim, " .. NS.sim.name()) or "Best run right now"))
     local best
     for _, g in ipairs(groups) do if g.inst and g.need > 0 then best = g break end end
     P.best = best
+    -- what the hero card says, kept for the tests and /lab selftest
+    local function hero(t, i) heroN:SetText(t); heroI:SetText(i); P.heroTitle, P.heroInfo = t, i end
     if best then
-      heroN:SetText(best.n)
-      heroI:SetText(string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
+      hero(best.n, string.format("%d high priority  ·  about %s wanted drops per clear  ·  %d item%s to get", best.high, NS.f1(best.exp), best.need, best.need == 1 and "" or "s"))
       for i = 1, 6 do
         local e = best.items[i]
         if e then heroIcons[i]:Show(); heroIcons[i]:SetItem(K.iconOf(e.it.id), e.it.q); heroIcons[i].id = e.it.id else heroIcons[i]:Hide() end
       end
     else
-      heroN:SetText("Nothing left to hunt")
-      heroI:SetText("You have everything your plan and goal want from dungeons.")
+      -- (3.7.1) no dungeon to run, but quests, crafting or vendors may still hold items: say so instead of "Nothing left
+      -- to hunt" over a list of rows, and say when Goal picks is off (your goal's BiS and ranks aren't counted then)
+      local elsewhere = 0
+      for _, g in ipairs(groups) do if not g.inst then elsewhere = elsewhere + g.need end end
+      local where = elsewhere > 0 and string.format("%d item%s to get outside dungeons, below.", elsewhere, elsewhere == 1 and "" or "s") or nil
+      local title = elsewhere > 0 and "No dungeon to run" or "Nothing left to hunt"
+      if not picks then
+        hero(title, "Goal picks is off, so only your plan, Hunt and other specs count. Turn it on for your goal's BiS and top 15."
+          .. (where and ("  " .. where) or ""))
+      elseif where then
+        hero(title, "You have everything your plan and goal want from dungeons. " .. where)
+      else
+        hero(title, "You have everything your plan and goal want from dungeons.")
+      end
       for i = 1, 6 do heroIcons[i]:Hide() end
     end
 
@@ -1225,7 +1246,7 @@ end
 -- clock starts at the group's first kill (2.21.0; it was the first fight). Bosses come from the game's encounter events,
 -- and from targets seen dead that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that
 -- data's, narrowed to a wing at the first kill (Dire Maul, Stratholme). Gold (coin and your shares, quest rewards and your
--- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.7.1), mob XP and deaths are counted.
+-- own loot, through the shared gold counter NS.ledger, 2.21.0; other players' items stopped counting in 3.7.2), mob XP and deaths are counted.
 -- Saved per character (DB.druns: cur, hist); instances entered in the last hour, account-wide (BulwarkCheckDB.inst).
 -- The small tracker window shows the run in the instance; Tools, Dungeon runs (/lab runs) has the history.
 local R = {}
@@ -1522,7 +1543,7 @@ function R.moneyMsg(msg)
   return nil
 end
 -- (2.12.0) the run's gold for the tracker: the money you got plus what the items you looted sell for
--- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.7.1: not your
+-- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold and your loot (3.7.2: not your
 -- party's items), valued the same way as the pop-out gold tracker. A run saved before 2.21.0 has no counter and keeps the old sum.
 function R.runGold(run)
   if run.g then return NS.ledger.totals(run.g).total end
@@ -1585,7 +1606,7 @@ function R.lootMsg(msg)
     R.started(run)
     return
   end
-  -- (3.7.1) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
+  -- (3.7.2) other players' items aren't yours, so a party loot line counts nothing. Your share of their coin comes
   -- in its own line ("Your share of the loot is ...") and counts once, as cash.
 end
 -- (2.12.0) XP from kills: "Rattlegore dies, you gain 1,234 experience." (a level 60 gets none, so it reads 0)
@@ -1601,7 +1622,7 @@ function R.killXP(msg)
   return num
 end
 -- what the loot is worth (items the game hasn't loaded yet count when it has): (2.21.0) yours from the run's gold
--- counter (3.7.1: your party's items left out); a run saved before 2.21.0, yours at a vendor
+-- counter (3.7.2: your party's items left out); a run saved before 2.21.0, yours at a vendor
 function R.lootValue(run)
   if run.g then return NS.ledger.totals(run.g).items end
   local v = 0
@@ -1620,7 +1641,7 @@ end
 --    of what the group looted counts. bal: the balance going up from loot or an unknown source, used only when the
 --    client shows no money lines (coinSeen stays nil). quest: quest rewards.
 --  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...");
---    p is kept for the record but isn't counted in any sum (3.7.1: their items aren't yours).
+--    p is kept for the record but isn't counted in any sum (3.7.2: their items aren't yours).
 --    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
 --  * an item's worth (3.1.0): your last auction scan's price when it has one, for anything above Poor that isn't
 --    soulbound; the vendor price for soulbound items, Poor items and items with no scan. cfg.gtValue "vendor" values
@@ -1769,7 +1790,7 @@ function LG.moved(c, d, src)
   elseif src == "loot" or src == "other" then c.bal = (c.bal or 0) + d end
 end
 -- the counter's sums: coin (the lines, or the balance without them), quest, your items (items, n, by quality q, list
--- best first), the vendor and auction values of your items, and the total. (3.7.1) party and pn stay 0: other players'
+-- best first), the vendor and auction values of your items, and the total. (3.7.2) party and pn stay 0: other players'
 -- items aren't yours; your share of their coin is already in coin
 function LG.totals(c, mode)
   if mode == nil then mode = LG.mode() end
@@ -1787,7 +1808,7 @@ function LG.totals(c, mode)
       t.vendor = t.vendor + (e.v or 0) * n
       if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
       t.items = t.items + each * n
-      -- (3.7.1) your items split by how each was priced; the two add up to t.items
+      -- (3.7.2) your items split by how each was priced; the two add up to t.items
       if how == "ah" then t.mineAH, t.mineAHn = t.mineAH + each * n, t.mineAHn + n
       else t.mineV, t.mineVn = t.mineV + each * n, t.mineVn + n end
       local x = t.q[e.q or 1] or {n = 0, v = 0}
@@ -1795,7 +1816,7 @@ function LG.totals(c, mode)
       x.n, x.v = x.n + n, x.v + each * n
       table.insert(t.list, {e = e, v = each * n, how = how})
     end
-    -- (3.7.1) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
+    -- (3.7.2) p (what others in your group looted, counted from 2.21.0 to 3.5.0) is left out: it isn't yours
   end
   local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
   table.sort(t.list, best)
@@ -2535,7 +2556,7 @@ function R.linkBest(boss)
   return false
 end
 -- (2.12.0) hover the Gold cell: where the gold came from. (2.21.0) the shared counter's lines, the same as the gold
--- tracker's: coin and shares, quest rewards and your loot (3.7.1: not your party's), at a vendor or your last auction scan
+-- tracker's: coin and shares, quest rewards and your loot (3.7.2: not your party's), at a vendor or your last auction scan
 function R.goldTip(owner)
   local run = R.cur()
   if not run then return end

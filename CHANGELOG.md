@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.7.1 (2026-12-17)
+## 3.7.2 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
 
@@ -20,9 +20,28 @@ Checked against another gold counter on the same session: cash matched to the co
 - **Best loot leaves out items worth 0c,** such as quest items with no sell price.
 - **The big total reads right.** It was drawn in the title font, and where that font fell back to the game's Morpheus
   font a lowercase s looked like an 8, so 37s 54c read as "378 54C". The total now uses the body font (`f.big`).
-- **History totals saved before 3.7.1** are shown without the party's items they counted (`GK.histTotal`).
+- **History totals saved before 3.7.2** are shown without the party's items they counted (`GK.histTotal`).
 - `/lab selftest`: the run gold check no longer feeds a party loot line and checks that Your items is the sum of its
   auction and vendor parts.
+
+## 3.7.1 (2026-12-17)
+- **Gear Hunter** shows your goal's picks from dungeons again: its BiS and its ranks #1 to #15, by priority, with the
+  best run on top. It had been listing only BiS items from quests, crafting, vendors and reputation, with "Nothing
+  left to hunt" above them.
+  - **Why:** the **Goal picks** button was off, and in the new look it's easy to miss whether it's on. With it off,
+    gear from your other specs (your Prot, Holy and Ret sets) that was also your goal's BiS was still called BiS. The
+    dungeon list then left those items out as goal picks, while the quest, crafting and vendor groups kept them. So
+    every dungeon dropped out and only those BiS rows were left.
+  - **Fixed:** with Goal picks off, an item keeps the reason you want it (Plan, Hunted or Other spec) in every group,
+    dungeons included. Goal picks is turned back on once with this update.
+  - **Goal picks** now reads **Goal picks: on** or **Goal picks: off**.
+- **The card at the top** no longer says "Nothing left to hunt" while items are still listed. With nothing left from
+  dungeons but items elsewhere, it reads **No dungeon to run** and counts the items below. With Goal picks off, it
+  says so and what turning it on adds.
+- **Dungeons:** the gold count beside each dungeon in the list (items Gear Hunter would hunt there) is back, since it
+  follows Gear Hunter. Each dungeon's own page didn't change.
+- `/lab selftest` has a new line that checks Gear Hunter lists dungeon items and doesn't list goal picks with Goal
+  picks off.
 
 ## 3.7.0 (2026-12-17)
 - **Art dropdown in the header:** under the theme dropdown, a second dropdown names the picture behind the window and
