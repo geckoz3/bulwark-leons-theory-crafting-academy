@@ -1776,7 +1776,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
         local def = math.floor(t.def + dfv + 0.5)
         local crit = SIM.s and SIM.s.crit or t.crit
         local short = t.target - def
-        tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", short > 0 and nil or C.gold, dD)
+        -- (3.8.2) gold only once you reach the target ("short > 0 and nil or C.gold" was always gold)
+        local col = short <= 0 and C.gold or nil
+        tile(i, "Defense", def .. "/" .. t.target, short > 0 and (short .. " short  ·  crit " .. pct(crit)) or "crit immune", col, dD)
       end
       function T.avoid(i)
         local mdp = x.sBoss.miss + x.sBoss.dodge + x.sBoss.parry
@@ -1864,13 +1866,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
       function T.rcrit(i)
         tile(i, "Ranged crit", pct(V(GetRangedCritChance) or r.mcrit or 0, 2), "+" .. pct(x.critFromAgi, 2) .. " from Agility", {0.55, 0.6, 1})
       end
+      -- (3.8.2) ranged haste and ranged AP follow Sim mode too: the live number plus the sim's change, shown beside it
       function T.rhaste(i)
-        tile(i, "Ranged haste", pct(V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots")
+        local dH, hv = D("rhaste", fP2)
+        tile(i, "Ranged haste", pct((V(GetRangedHaste) or crB("CR_HASTE_RANGED") or 0) + hv), (rSpeed and rSpeed > 0) and string.format("%.2fs shot", rSpeed) or "faster shots", nil, dH)
       end
       function T.rap(i)
+        local dP, pv = D("rap", fI, 0.5)
         local b, p, n = V(UnitRangedAttackPower, "player")
-        local rap = b and (b + (p or 0) + (n or 0)) or (r.ap or 0)
-        tile(i, "Ranged AP", n0(rap), "about +" .. f1(rap / 14) .. " DPS")
+        local rap = (b and (b + (p or 0) + (n or 0)) or (r.ap or 0)) + pv
+        tile(i, "Ranged AP", n0(rap), "about +" .. f1(rap / 14) .. " DPS", nil, dP)
       end
       -- caster and healer
       function T.sp(i)
@@ -1965,7 +1970,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local AVOID = {name = "Avoidance", short = "Avoid", role = "tank", spec = "protection",
     desc = "Miss, dodge, parry and block against a boss: Defense, dodge, parry, block and Agility. Built in: these weights are fixed."}
   local function goalOf(g) return g == "avoid" and AVOID or D.goals[g] end
-  -- the goals listed: every editable goal, with Avoid after Prot. (3.8.1) Made fresh each time the list opens, so your
+  -- the goals listed: every editable goal, with Avoid after Prot. (3.8.2) Made fresh each time the list opens, so your
   -- own sets (New weights, Copy, Import) show as soon as you make them; it was made once, when the page was built.
   local function goalList()
     local list = {}
@@ -2225,7 +2230,7 @@ function NS.makeWeightsPage(K, P, W0, H0)
   local l2 = K.text(right, 10, C.mute); l2:SetPoint("TOPLEFT", 16, btnY - 50); l2:SetText("SHARE")
   local bExp = K.button(right, "Export", 88, 26); bExp:SetPoint("TOPLEFT", 16, btnY - 64)
   local bImp = K.button(right, "Import", 88, 26); bImp:SetPoint("LEFT", bExp, "RIGHT", 6, 0)
-  -- Restore all to defaults: every set at once, so it asks twice, like Delete. (3.8.1) Start from EHP is gone: Copy
+  -- Restore all to defaults: every set at once, so it asks twice, like Delete. (3.8.2) Start from EHP is gone: Copy
   -- makes a set from any goal, EHP included
   local bAll = K.button(right, "Restore all to defaults", 172, 26); bAll:SetPoint("LEFT", bImp, "RIGHT", 22, 0); bAll.armed = false
   local l3 = K.text(right, 10, C.mute); l3:SetPoint("BOTTOMLEFT", bAll, "TOPLEFT", 0, 4); l3:SetText("START OVER")
