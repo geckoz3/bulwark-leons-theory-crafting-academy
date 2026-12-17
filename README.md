@@ -564,14 +564,14 @@ Stat weights page say which copies it made. Weights that matched the defaults we
 - **Edit** a box on one of your own sets and press Enter. Every ranking updates at once: top picks, tooltip ranks.
   **WAS** shows where the set started beside any weight you changed.
 - The buttons sit in two rows. **Your own weights**: New weights, Copy, Rename, Delete, Reset this set. **Share** and
-  **Start over**: Export, Import, Start from EHP (or Threat), Restore all to defaults.
+  **Start over**: Export, Import, Restore all to defaults.
 - **New weights** asks for a name and makes an empty set of your own: every weight blank for you to fill in. It ranks
   items the way the goal on screen does (its role, hit and armor rules) and is listed with that goal's spec.
 - **Copy**, **Rename** and **Delete**: Copy makes your own set from the goal shown, with its weights, listed right after
   it for the same spec. Copy works on any goal, built-in or yours. Rename and Delete (click twice) work on your own sets
   only; a spec that used a deleted set goes back to the goal it came from.
 - **Reset this set** puts one of your sets back where it started: a copy to the weights of the goal it came from, a
-  New weights set to empty. **Start from EHP** (or Threat) copies another goal's weights into your set.
+  New weights set to empty.
 - **Restore all to defaults** (click twice) puts every set of yours back where it started and turns Drop weights at
   caps and Custom's best armor only back on. Your sets stay.
 - **Export** gives a string to share:
