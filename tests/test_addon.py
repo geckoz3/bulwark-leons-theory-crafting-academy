@@ -3907,7 +3907,7 @@ BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}
 local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
 ev("PLAYER_ENTERING_WORLD")
 local run = R.cur()
-T = T + 30; ev("PLAYER_REGEN_DISABLED")
+T = T + 30; ev("PARTY_KILL", "Player-1-00000001", "Creature-0-1-329-1-10391-00000001")
 T = T + 300; ev("ENCOUNTER_END", 1, "Baron Rivendare", 1, 5, 1)
 local tname = "Stonespine"
 local keepU = {n = 4, UnitExists, UnitIsDead, UnitName, UnitIsPlayer}
@@ -3944,7 +3944,7 @@ return shown, sub, wing, #run.kills, #run.loot, run.money, run.deaths, R.lootVal
   R.cur() == nil and h == run and h.done or "no", best, cnt, ih, R.clock(3725), cleu""", ns)
 check("2.9.78 dungeon runs (2.11.0 kill order): the tracker shows the wing's bosses after the first kill; Stonespine is optional", r[0] and r[1] == "1 / 6 defeated  ·  +1 optional  ·  Dead" and r[2] == "Stratholme Dead", str(r))
 check("2.9.82 dungeon runs: never registers the combat log (Blizzard UI only in Forever)", r[15] == False, str(r))
-check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot only, gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 2500, str(r))
+check("2.9.78 dungeon runs: kills once each (encounter and boss targets seen dead), your loot in its list (2.21.0: its worth adds your party's), gold and deaths", r[3] == 2 and r[4] == 1 and r[5] == 5432 and r[6] == 1 and r[7] == 5000, str(r))
 check("2.9.78 dungeon runs: hidden outside, the same run when you come back, a reset ends it", r[8] and r[9] and r[10] == "reset", str(r))
 check("2.9.78 dungeon runs: best time from the kills (360 s), one run, one instance this hour, clock text", r[11] == 360 and r[12] == 1 and r[13] == 1 and r[14] == "1:02:05", str(r))
 
@@ -3969,9 +3969,9 @@ local run = R.cur()
 local list, opt, unsure = R.bosses(run)
 local o = {}
 o.order = #list .. "," .. list[1] .. "," .. list[12] .. "," .. list[13] .. "," .. table.concat(opt, "+") .. "," .. tostring(unsure)
-T = T + 30; ev("PLAYER_REGEN_DISABLED")
+T = T + 30; ev("PARTY_KILL", "Player-1-00000001", "Creature-0-1-289-1-10489-00000001")
 T = T + 95; ev("ENCOUNTER_END", 1, "Kirtonos the Herald", 1, 5, 1)
-run.money = 224412
+run.g.coin, run.g.coinSeen = 224412, true
 local win = R.win
 o.sub = rawget(win.sub, "text")
 local function shownRows()
@@ -4057,7 +4057,7 @@ check("2.11.0 run tracker: \"1 / 13 defeated\" after Kirtonos", r["sub"] == "1 /
 check("2.11.0 run tracker: collapsed shows the next five, Jandice Barov first, and \"10 more\" (2.12.0: with an arrow)", r["collapsed"].startswith("5,Jandice Barov,") and "Arrow-Down-Up" in r["collapsed"] and r["collapsed"].endswith("  10 more"), r["collapsed"])
 check("2.11.0 run tracker: a boss whose loot is in your plan gets the plan star", r["star"] and r["wants"] == 1, str((r["star"], r["wants"])))
 check("2.11.0 run tracker: open shows every boss, Kirtonos ticked at 1:35, the optional ones last", r["open"] == "15,Kirtonos the Herald,true,1:35,Kormok,true,false", r["open"])
-check("2.12.0 run tracker: footer cells Time (since you came in), Mobs XP and Gold (short coins); deaths and instances this hour", r["cells"] == "Time=2:05;Mobs XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r" and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
+check("2.12.0 run tracker: footer cells Time (2.21.0: from the first kill), Mobs XP and Gold (short coins); deaths and instances this hour", r["cells"] == "Time=1:35;Mobs XP=0;Gold=22|cffffd35ag|r 44|cffc7c7cfs|r" and r["foot"] == "Deaths 0  ·  1 instance this hour", r["cells"] + " / " + r["foot"])
 check("2.12.0 run tracker: shift-clicking a boss opens it on the Dungeons page", r["click"] == "Scholomance,Jandice Barov,view", r["click"])
 check("2.11.0 run tracker: locked, dragging doesn't move it", r["lock"] == 1, str(r["lock"]))
 check("2.11.0 run tracker: Blackrock Spire waits for the first kill, then lists Lower Blackrock Spire's 9", r["brs1"] == "true,0 killed  ·  the wing shows at the first kill" and r["brs2"] == "Lower Blackrock Spire,9,1 / 9 defeated  ·  Lower Blackrock Spire", r["brs1"] + " / " + r["brs2"])
@@ -4140,6 +4140,9 @@ local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
 ev("PLAYER_ENTERING_WORLD")
 local run = R.cur()
 local o = {}
+T = T + 300; ev("PLAYER_REGEN_DISABLED"); o.pull = tostring(run.clock)
+T = T + 20; ev("PARTY_KILL", "Player-1-00000001", "Pet-0-1-289-1-416-00000001"); o.pet = tostring(run.clock)
+ev("PARTY_KILL", "Player-1-00000001", "Creature-0-1-289-1-10489-00000001")
 local function li(m) local l, n = R.lootItem(m); return tostring(l and l:match("%[(.-)%]")) .. "x" .. tostring(n) end
 o.parse = table.concat({li("You receive loot: |cffffffff|Hitem:7972::::::::60:::::|h[Ichor of Undeath]|h|r."),
   li("You receive loot: |cffffffff|Hitem:7972::::::::60:::::|h[Ichor of Undeath]|h|r"),
@@ -4151,7 +4154,6 @@ ev("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[R
 ev("CHAT_MSG_MONEY", "Your share of the loot is 3 Silver, 66 Copper.")
 o.xp = table.concat({tostring(R.killXP("Risen Aberration dies, you gain 312 experience.")), tostring(R.killXP("Rattlegore dies, you gain 1,234 experience. (+617 exp Rested bonus)")), tostring(R.killXP("You gain 500 experience."))}, ",")
 ev("CHAT_MSG_COMBAT_XP_GAIN", "Risen Aberration dies, you gain 312 experience.")
-T = T + 300; ev("PLAYER_REGEN_DISABLED")
 T = T + 62; R.draw()
 local win = R.win
 local cells = {}
@@ -4184,9 +4186,9 @@ IsInInstance, GetInstanceInfo, time, GetMoney, GetItemInfo, ChatEdit_InsertLink,
 return o""", ns)
 check("2.12.0 run tracker: your loot lines are read with or without the full stop, with stack counts; other players' and pushed items ignored", r["parse"] == "Ichor of Undeathx1,Ichor of Undeathx1,Runeclothx2,nilxnil,nilxnil", r["parse"])
 check("2.12.0 run tracker: Mobs XP reads the kill lines (rested bonus inside the number; quest XP left out)", r["xp"] == "312,1234,nil", r["xp"])
-check("2.12.0 run tracker: Gold is your coin plus what your loot sells for (3 items at 12s 50c = 37s 50c, plus a 3s 66c share)", r["gold"] == 3750 + 366 and r["cells"] == "Time=6:02;Mobs XP=312;Gold=41s 16c", str(r["gold"]) + " / " + r["cells"])
-check("2.12.0 run tracker: the clock from the first pull shows beside the count", r["fight"] == "1:02", str(r["fight"]))
-check("2.12.0 run tracker: hovering Gold shows where it came from", r["tip"] == "Gold this run|Coin you looted, and your shares=3s 66c|Your loot, at a vendor (2 items)=37s 50c|Total=41s 16c|Selling and repairs don't count.", r["tip"])
+check("2.12.0 run tracker: Gold is your coin plus what your loot sells for (3 items at 12s 50c = 37s 50c, plus a 3s 66c share)", r["gold"] == 3750 + 366 and r["cells"] == "Time=1:02;Mobs XP=312;Gold=41s 16c", str(r["gold"]) + " / " + r["cells"])
+check("2.21.0 run tracker: one clock, from the first kill: a pull or a pet dying doesn't start it, and the count line has no clock of its own", r["fight"] == "" and r["pull"] == "nil" and r["pet"] == "nil", str((r["fight"], r["pull"], r["pet"])))
+check("2.12.0 run tracker: hovering Gold shows where it came from", r["tip"] == "Gold this run|Coin you looted, and your shares=3s 66c|Your loot (3 items)=37s 50c|Total=41s 16c|Items count at a vendor, or your last auction scan where that's higher (Poor and bound items: vendor). Selling and repairs don't count.", r["tip"])
 check("2.12.0 run tracker: every boss row has a loot icon (its best item for you, or a bag)", r["icons"].split("/")[0] == r["icons"].split("/")[1] and r["icons"] != "0/0", r["icons"])
 check("2.12.0 run tracker: ctrl-click links the boss's best item for you in chat", r["link"] == "none" or r["link"].startswith("true:"), r["link"])
 
@@ -5852,18 +5854,18 @@ return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("2.15.0 gold tracker: the Gold page's button pops it out, then reads Pop in", r["btn1"] == "Pop out tracker" and r["btn2"] == "Pop in tracker" and r["shown"] and r["title"] == "Gold tracker", str((r["btn1"], r["btn2"], r["shown"])))
 check("2.15.0 gold tracker: the clock waits for the first loot", r["wait"] == "waiting for loot", r["wait"])
-check("2.15.0 gold tracker: coin lines, quest gold, loot (yours only), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
-      r["totals"] == "10250,3000,26325,27825,2700,3,5,41075,41075,3600,5000,5000", r["totals"])
+check("2.15.0 gold tracker: coin lines, quest gold, loot (2.21.0: Troy's Runecloth in the total as party loot, 9s), vendor and auction prices (gray and bound at vendor), XP; loot money with no line and selling don't add",
+      r["totals"] == "10250,3000,26325,27825,2700,3,5,41975,41975,3600,5000,5000", r["totals"])
 check("2.15.0 gold tracker: each quality's count and value", r["q"] == "1,125,3,2700,1,25000", r["q"])
 check("2.15.0 gold tracker: the bound blue worth 2g 50s gets a chat alert; the rest don't", r["alert"] == 1 and "2g 50s" in r["alertMsg"] and "Ward of the Elements" in r["alertMsg"], str((r["alert"], r.get("alertMsg"))))
-check("2.15.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 10s 75c" and r["ph"] == "4g 10s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
+check("2.15.0 gold tracker: total, gold an hour and clock in the window", r["big"] == "4g 19s 75c" and r["ph"] == "4g 19s 75c" and r["clock"] == "1:00:00", str((r["big"], r["ph"], r["clock"])))
 check("2.15.0 gold tracker: lines for coin, quests, items at vendor and auction, qualities, XP, level time and instances",
-      r["lines"] == "Coin looted=1g 2s 50c|Quest gold=30s 0c|Items (5)=2g 78s 25c|   at a vendor=2g 63s 25c|   at auction (3 priced)=27s 0c|Poor x1=1s 25c|Common x3=27s 0c|Rare x1=2g 50s 0c|XP an hour=5000|Level 56 in=2:48:00|Instances this hour=2  ·  next frees in 10:00|BEST LOOT=", r["lines"])
+      r["lines"] == "Coin looted=1g 2s 50c|Quest gold=30s 0c|Items (5)=2g 78s 25c|   at a vendor=2g 63s 25c|   at auction (3 priced)=27s 0c|Party loot (1)=9s 0c|Poor x1=1s 25c|Common x3=27s 0c|Rare x1=2g 50s 0c|XP an hour=5000|Level 56 in=2:48:00|Instances this hour=2  ·  next frees in 10:00|BEST LOOT=", r["lines"])
 check("2.15.0 gold tracker: best loot, most valuable first", r["items"] == "Ward of the Elements=2g 50s|Runecloth x3=27s 0c|Rabbit's Foot=1s 25c", r["items"])
 check("2.15.0 gold tracker: clicking Items switches to vendor prices", r["vendor"] == "vendor,26325", r["vendor"])
 check("2.15.0 gold tracker: folded shows no lines and is shorter", r["mini"] == "0,true", r["mini"])
 check("2.15.0 gold tracker: paused, nothing counts and the clock stops; resumed, it goes on", r["paused"] == "true,0,10250,paused 1:00:00" and r["resumed"] == 60, str((r["paused"], r["resumed"])))
-check("2.15.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41075,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "waiting for loot", str((r["armed"], r["hist"], r["fresh"])))
+check("2.15.0 gold tracker: new session takes two clicks and keeps the last one in the history", r["armed"] and r["hist"] == "1,41975,Eastern Plaguelands,Ward of the Elements,0" and r["fresh"] == "waiting for loot", str((r["armed"], r["hist"], r["fresh"])))
 check("2.15.0 gold tracker: the clock leaves out time logged out", r["relog"] == 120, str(r["relog"]))
 check("2.15.0 gold tracker: /lab gt alert 2 sets 2 gold; 0 turns alerts off", r["alertAt"] == 20000 and r["alertOff"], str((r["alertAt"], r["alertOff"])))
 check("2.15.0 gold tracker: /lab gt pops it in, the Gold page's button says Pop out, and it keeps counting", r["popin"] == "false,nil,Pop out tracker" and r["hiddenCounts"] == 102, str((r["popin"], r["hiddenCounts"])))
@@ -6586,15 +6588,318 @@ check("2.20.0 Leave out: other tabs don't show the button", r["stray"] == "0", r
 check("2.20.0 Leave out: the self-check lists the kept routes", str(r["sc"]).startswith("true|pass|") and "steps kept" in str(r["sc"]), r["sc"])
 check("2.20.0 Leave out: the feature guide has an entry", r["gd"] == "true", r["gd"])
 
-# 2.21.0: tools in the Skill-Up route (rods, Blacksmith Hammer, Arclight Spanner): a one-craft step for a tool this
+# 2.21.0 run tracker: one shared gold counter with the pop-out gold tracker (coin shares, your loot and your party's loot,
+# at a vendor or the auction price), the clock from the first kill, boss portraits from the game, every drop on hover.
+# The chat lines are the ones in the player's Scholomance screenshots.
+r = L.execute("""local NS = ...
+local R, LG, GK = NS.runs, NS.ledger, NS.extras.gtrack
+local keep = {IsInInstance, GetInstanceInfo, time, GetServerTime, GetMoney, GetItemInfo, NS.ahPrice, ChatEdit_InsertLink, IsShiftKeyDown,
+  EJ_GetCreatureInfo, EJ_GetEncounterInfo, SetPortraitTextureFromCreatureDisplayID, UnitExists, UnitName, UnitIsPlayer, R.EJMAX, R.model}
+local T = 600000
+time = function() return T end
+GetServerTime = function() return T end
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Scholomance", "party", 1, "Normal", 5, 0, false, 289 end
+GetMoney = function() return 1000000 end
+-- Runecloth: common, 4s at a vendor, 9s at your last scan; the mote: uncommon, 2s 50c, no scan
+local II = {["14047"] = {1, 400}, ["30001"] = {2, 250}}
+GetItemInfo = function(l) local id = type(l) == "number" and tostring(l) or tostring(l):match("item:(%d+)"); local x = II[id]; if not x then return nil end
+  return "x", "|cffffffff|Hitem:" .. id .. "|h[x]|h|r", x[1], 60, 60, "Trade", "Cloth", 20, "", 134400, x[2], 7, 0, 0 end
+NS.ahPrice = function(id) if id == 14047 then return 900 end return nil end
+local cfg = NS.DB().cfg
+NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.runTracker = nil; cfg.runOpen = nil; cfg.runMini = nil; cfg.gtValue = nil; GK.since = nil
+R.hidden = nil; R.bossMemo = nil; R.cxAt = nil; R.ej = nil; R.ejBusy = nil
+BulwarkCheckDB = BulwarkCheckDB or {}; BulwarkCheckDB.inst = {}; BulwarkCheckDB.ejp = nil; BulwarkCheckDB.bossDisp = nil
+local f = R.frame; local ev = function(...) f.scripts.OnEvent(f, ...) end
+local gev = function(...) GK.frame.scripts.OnEvent(GK.frame, ...) end
+local function plain(x) return (tostring(x or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+local o = {}
+-- the party loot line: bare names as the screenshot shows them, links as the chat sends them; your own and pushed items aren't it
+local function pl(m) local w, l, n = R.partyLoot(m); return tostring(w) .. "|" .. tostring(l and l:match("(%[.-%])")) .. "|" .. tostring(n) end
+o.parse = table.concat({pl("Hito Hitos receives loot: [Mote of Unstable Magic]x2."),
+  pl("Not Nissa receives loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r."),
+  pl("You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx2."),
+  pl("Troy receives item: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r.")}, ";")
+o.share = R.moneyMsg("Your share of the loot is 5 Silver, 58 Copper.")
+-- in at T; a pull at +5 doesn't start the clock, the first kill at +17 does
+ev("PLAYER_ENTERING_WORLD")
+local run = R.cur()
+T = T + 5; ev("PLAYER_REGEN_DISABLED")
+T = T + 12; ev("PARTY_KILL", "Player-1-00000001", "Creature-0-1-289-1-10489-00000001")
+o.clockAt = run.clock - run.enter
+-- the screenshots' lines, sent to both trackers as the game does
+local function both(e, m) ev(e, m); gev(e, m) end
+both("CHAT_MSG_MONEY", "Your share of the loot is 7 Silver, 55 Copper.")
+both("CHAT_MSG_MONEY", "Your share of the loot is 10 Silver, 75 Copper.")
+both("CHAT_MSG_LOOT", "You receive loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx2.")
+both("CHAT_MSG_LOOT", "Hito Hitos receives loot: |cff1eff00|Hitem:30001::::::::60:::::|h[Mote of Unstable Magic]|h|rx2.")
+both("CHAT_MSG_LOOT", "Not Nissa receives loot: |cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|rx4.")
+both("CHAT_MSG_MONEY", "Your share of the loot is 5 Silver, 58 Copper.")
+T = T + 322; R.draw()
+local win = R.win
+local cells = {}
+for _, c in ipairs(win.cells) do table.insert(cells, rawget(c.l, "text") .. "=" .. plain(rawget(c.v, "text"))) end
+o.cells = table.concat(cells, ";")
+-- 23s 88c of coin + your Runecloth at its scan (2 x 9s) + the party's mote at a vendor (2 x 2s 50c) and Runecloth at its scan (4 x 9s)
+o.run = R.runGold(run)
+o.gk = GK.totals(GK.cur()).total
+o.money = run.money
+cfg.gtValue = "vendor"
+o.vendor = R.runGold(run) .. "," .. GK.totals(GK.cur()).total
+cfg.gtValue = nil
+local tl = {}
+local keepTT = {GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText}
+GameTooltip.AddDoubleLine = function(_, a, b) table.insert(tl, a .. "=" .. plain(b)) end
+GameTooltip.AddLine = function(_, a) if a ~= " " then table.insert(tl, a) end end
+GameTooltip.SetText = function(_, a) table.insert(tl, a) end
+win.cells[3].scripts.OnEnter(win.cells[3])
+o.tip = table.concat(tl, "|")
+-- the gold tracker's lines show the party's loot too
+local L2 = {}
+for _, e in ipairs(GK.lines(GK.cur(), GK.totals(GK.cur()))) do if type(e) == "table" then table.insert(L2, plain(e[1]) .. "=" .. plain(e[2])) end end
+o.gkParty = table.concat(L2, "|"):match("(Party loot[^|]*)")
+-- the history line: gold and loot add up to the total
+o.hist = run.money + R.lootValue(run)
+-- portraits: the journal by encounter number (a look for Kirtonos, an icon only for Jandice), a look learned from the
+-- target (Ras Frostwhisper), the skull for a boss none of them has
+R.EJMAX = 300
+local EJ = {[101] = {"Kirtonos the Herald", 7001}, [102] = {"Jandice Barov", nil, 900002}}
+EJ_GetEncounterInfo = function(id) return EJ[id] and EJ[id][1] or nil end
+EJ_GetCreatureInfo = function(i, id) local e = EJ[id]; if not e or i > 1 then return nil end return 5000 + id, e[1], "", e[2], e[3] end
+local Obj = getmetatable(win)
+local keepGT = rawget(Obj, "GetTexture")
+Obj.GetTexture = function(self) return rawget(self, "_tex") end
+SetPortraitTextureFromCreatureDisplayID = function(t, d) rawset(t, "_tex", "look:" .. d) end
+local tname = "Scholomance Student"
+UnitExists = function(u) return u == "target" end
+UnitName = function(u) if u == "target" then return tname end return nil end
+UnitIsPlayer = function() return false end
+R.model = {SetUnit = function() end, GetDisplayInfo = function() return 7777 end}
+ev("PLAYER_TARGET_CHANGED")
+o.student = tostring(BulwarkCheckDB.bossDisp and BulwarkCheckDB.bossDisp["scholomance student"])
+tname = "Ras Frostwhisper"; ev("PLAYER_TARGET_CHANGED")
+o.learned = tostring(BulwarkCheckDB.bossDisp and BulwarkCheckDB.bossDisp["ras frostwhisper"])
+cfg.runOpen = true; R.draw()
+local pics = {}
+for _, r in ipairs(win.rows) do if r.shown and r.boss then pics[r.boss] = tostring(r.pic.from) .. ":" .. tostring(rawget(r.pic, "_tex")) end end
+o.pics = table.concat({pics["Kirtonos the Herald"], pics["Jandice Barov"], pics["Ras Frostwhisper"], pics["Rattlegore"]}, ",")
+o.probe = tostring(BulwarkCheckDB.ejp.done) .. "," .. BulwarkCheckDB.ejp.at
+Obj.GetTexture = keepGT
+-- hover a boss row: every drop as icons right under it
+local row
+for _, r in ipairs(win.rows) do if r.shown and r.boss == "Jandice Barov" then row = r end end
+local e = R.lootOf(run, "Jandice Barov")
+local tl2 = {}
+GameTooltip.AddLine = function(_, a) table.insert(tl2, a) end
+row.scripts.OnEnter(row)
+local pop = R.pop
+local n = 0
+local ids = {}
+for _, b in ipairs(pop.icons) do if b.shown then n = n + 1; ids[b.d.id] = true end end
+local all = true
+for _, it in ipairs(e.b.i) do if not ids[it[1]] then all = false end end
+local pt = pop.points and pop.points[1] or {}
+o.pop = tostring(pop.shown) .. "," .. n .. "," .. #e.b.i .. "," .. tostring(all) .. "," .. tostring(pt[1]) .. "," .. tostring(pt[2] == row) .. "," .. tostring(pt[3])
+o.hover = table.concat(tl2, "|")
+-- an icon: the item's own tooltip, its drop chance; shift-click links it
+local b1 = pop.icons[1]
+local got
+local keepSet = GameTooltip.SetItemByID
+GameTooltip.SetItemByID = function(_, id) got = id end
+tl2 = {}
+b1.scripts.OnEnter(b1)
+GameTooltip.SetItemByID = keepSet
+o.icon = tostring(got == b1.d.id) .. "," .. tostring(table.concat(tl2, "|"):find("Drop chance: ", 1, true) ~= nil)
+local linked
+ChatEdit_InsertLink = function(l) linked = l; return true end
+IsShiftKeyDown = function() return true end
+b1.scripts.OnClick(b1)
+o.link = tostring(linked and linked:find("item:" .. b1.d.id, 1, true) ~= nil)
+-- the grid goes when the mouse leaves the row and the grid, and stays while it's over either
+rawset(row, "IsMouseOver", function() return true end); rawset(pop, "IsMouseOver", function() return false end)
+pop.scripts.OnUpdate(pop, 0.2)
+local stays = pop.shown
+rawset(row, "IsMouseOver", function() return false end)
+pop.scripts.OnUpdate(pop, 0.2)
+o.leave = tostring(stays) .. "," .. tostring(pop.shown)
+GameTooltip.AddDoubleLine, GameTooltip.AddLine, GameTooltip.SetText = keepTT[1], keepTT[2], keepTT[3]
+-- a plan item from Jandice Barov gets the star on its icon
+local cx = NS.dungeonContext()
+local pick
+for _, it in ipairs(e.b.i) do local x = NS.dungeonItem(it[1], cx); if x and x.use and not x.have then pick = x break end end
+NS.DB().plan = NS.DB().plan or {}
+local keepPlan = NS.DB().plan.__runtest
+NS.DB().plan.__runtest = pick and pick.key
+R.cxAt = nil
+R.showLoot(row)
+local starred = false
+for _, b in ipairs(pop.icons) do if b.shown and pick and b.d.id == pick.it.id then starred = (rawget(b.mk, "text") or ""):find("RaidTargetingIcon_1", 1, true) ~= nil end end
+o.star = tostring(pick == nil or starred)
+NS.DB().plan.__runtest = keepPlan; R.cxAt = nil
+IsInInstance, GetInstanceInfo, time, GetServerTime, GetMoney, GetItemInfo, NS.ahPrice, ChatEdit_InsertLink, IsShiftKeyDown = unpack(keep, 1, 9)
+EJ_GetCreatureInfo, EJ_GetEncounterInfo, SetPortraitTextureFromCreatureDisplayID, UnitExists, UnitName, UnitIsPlayer, R.EJMAX, R.model = unpack(keep, 10, 17)
+pop:Hide()
+NS.DB().druns = nil; NS.DB().gtrack = nil; cfg.runOpen = nil; BulwarkCheckDB.ejp = nil; BulwarkCheckDB.bossDisp = nil; R.ej = nil
+return o""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.21.0 party loot: \"Hito Hitos receives loot: [Mote of Unstable Magic]x2.\" reads as Hito Hitos x2; your own lines and pushed items aren't party loot",
+      r["parse"] == "Hito Hitos|[Mote of Unstable Magic]|2;Not Nissa|[Runecloth]|1;nil|nil|nil;nil|nil|nil" and r["share"] == 558, r["parse"] + " / " + str(r["share"]))
+check("2.21.0 run clock: starts at the first kill (17 s in), not at the pull or on coming in", r["clockAt"] == 17, str(r["clockAt"]))
+check("2.21.0 run tracker: Time from the first kill; Gold from the shared counter (coin 23s 88c + your 2 Runecloth 18s + party loot 41s)",
+      r["cells"] == "Time=5:22;Mobs XP=0;Gold=82s 88c" and r["run"] == 2388 + 1800 + 500 + 3600, r["cells"] + " / " + str(r["run"]))
+check("2.21.0 shared counter: the dungeon tracker and the pop-out gold tracker count the same total, at auction and at vendor prices",
+      r["run"] == r["gk"] and r["vendor"] == "5288,5288", str((r["run"], r["gk"], r["vendor"])))
+check("2.21.0 run tracker: hovering Gold lists coin, your loot and your party's loot", r["tip"] == "Gold this run|Coin you looted, and your shares=23s 88c|Your loot (2 items)=18s 0c|Your party's loot (6 items)=41s 0c|Total=82s 88c|Items count at a vendor, or your last auction scan where that's higher (Poor and bound items: vendor). Selling and repairs don't count.", r["tip"])
+check("2.21.0 gold tracker: a Party loot line", r["gkParty"] == "Party loot (6)=41s 0c", str(r["gkParty"]))
+check("2.21.0 run history: gold plus loot is the run's total", r["money"] == 2388 and r["hist"] == r["run"], str((r["money"], r["hist"])))
+check("2.21.0 portraits: a look from the journal by encounter, a journal icon, a look learned from the target, the skull otherwise; trash isn't learned",
+      r["pics"] == "journal:look:7001,journal icon:nil,unit:look:7777,skull:nil" and r["learned"] == "7777" and r["student"] == "nil" and r["probe"] == "true,300", str((r["pics"], r["learned"], r["student"], r["probe"])))
+check("2.21.0 all loot: hovering a boss row shows every drop as icons, anchored right under the row", r["pop"].startswith("true,") and r["pop"].split(",")[1] == r["pop"].split(",")[2] and r["pop"].endswith(",true,TOPLEFT,true,BOTTOMLEFT"), r["pop"])
+check("2.21.0 all loot: the row's hover tip lists the new action", "Hover: every drop, as icons under the row" in r["hover"], r["hover"])
+check("2.21.0 all loot: an icon shows the item's own tooltip with its drop chance; shift-click links it", r["icon"] == "true,true" and r["link"] == "true", str((r["icon"], r["link"])))
+check("2.21.0 all loot: the grid stays while the mouse is on the row and goes when it leaves both", r["leave"] == "true,false", r["leave"])
+check("2.21.0 all loot: an item in your plan has the star on its icon", r["star"] == "true", r["star"])
+# 2.22.0: the Skill-Up Helper's shopping list goes to an auction house search
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local SU = PROF.skillup
+local out = {}
+local scan, searched = {}, nil
+Auctionator = {API = {v1 = {
+  GetAuctionPriceByItemID = function(c, id) return scan[id] end,
+  MultiSearchExact = function(c, terms) searched = terms end,
+}}}
+local S = PROF.stock()
+for k in pairs(S) do S[k] = nil end
+local cf = SU.cfg()
+local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, kept = cf.kept, skip = cf.skip, tgt = cf.targets.Tailoring,
+  tail = PROF.store().skills.Tailoring}
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = true, false, {}, false, {}, {}
+cf.targets.Tailoring = 75
+PROF.store().skills.Tailoring = {r = 1, m = 75}
+-- Linen Cloth scanned cheap, so Bolt of Linen Cloth is crafted; Coarse Thread has no scan, so a vendor sells it
+scan[2589], scan[2996] = 100, 500
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local function shopRow()
+  for _, rr in ipairs(pg.rows) do
+    if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Shopping list") then return rr end
+  end
+end
+local function has(L, name) for _, n in ipairs(L.names) do if n == name then return true end end return false end
+local L1 = SU.shopList(pg.plan)
+local row = shopRow()
+local rowAt, hdrAt
+for k, rr in ipairs(pg.rows) do
+  if rr:IsShown() then
+    local t = tostring(rawget(rr.name, "text"))
+    if t:find("Shopping list") then rowAt = k elseif t:find("Materials") then hdrAt = k end
+  end
+end
+out.row = tostring(row ~= nil) .. "," .. tostring(rowAt and hdrAt and rowAt + 1 == hdrAt) .. "," .. tostring(row and row.sw:IsShown()) .. "," .. tostring(row and rawget(row.sw.t, "text"))
+out.craft = tostring(has(L1, "Linen Cloth")) .. "," .. tostring(has(L1, "Bolt of Linen Cloth")) .. "," .. tostring(has(L1, "Coarse Thread"))
+local vend = false
+for _, it in ipairs(L1.vendor) do if it.id == 2320 then vend = true end end
+out.vendor = tostring(vend) .. "," .. tostring(tostring(rawget(row.l3, "text")):find("cheaper from a vendor") ~= nil)
+local sum = 0
+for _, m in ipairs(pg.plan.mats) do if m.buy > 0 and m.how ~= "vendor" then sum = sum + m.buy * m.each end end
+out.cost = tostring(L1.cost == math.floor(sum + 0.5)) .. "," .. tostring(L1.cost > 0) .. "," .. tostring(rawget(row.l2, "text")):match("^%d+ materials?") .. "," .. #L1.names
+-- the auction house closed: Search says to open it; open: the names go to the search, dearest first
+local ok1, m1 = SU.shopSearch(pg.plan)
+AuctionHouseFrame = CreateFrame("Frame"); AuctionHouseFrame:Show()
+row.sw.scripts.OnClick(row.sw)
+local sent = searched and table.concat(searched, ";") or ""
+searched = nil
+row.scripts.OnClick(row, "LeftButton")
+out.search = tostring(ok1) .. "," .. tostring(m1:find("Open the auction house first") ~= nil) .. "," .. tostring(sent == table.concat(L1.names, ";")) .. "," .. tostring(searched ~= nil)
+-- no search addon loaded: a plain line that names no other addon
+local api = Auctionator
+Auctionator = nil
+local ok2, m2 = SU.shopSearch(pg.plan)
+Auctionator = api
+out.noApi = tostring(ok2) .. "," .. tostring(m2:find("Auctionator") == nil and m2:find("none is loaded") ~= nil)
+-- the tooltip draws
+local okTip = pcall(row.tip, row)
+out.tip = tostring(okTip)
+-- Buy it on the bolts: the bolts go to the search, and less cloth (the route's own Bolt of Linen Cloth steps still
+-- take cloth)
+SU.setMake(2996, "buy", true)
+pg.draw()
+local L2 = SU.shopList(pg.plan)
+local function buyOf(L, id) for _, it in ipairs(L.items) do if it.id == id then return it.buy end end return 0 end
+out.buy = tostring(has(L2, "Bolt of Linen Cloth")) .. "," .. tostring(buyOf(L2, 2589) < buyOf(L1, 2589))
+cf.make = {}
+-- your bags and bank: with plenty of Linen Cloth it leaves the list and counts as covered
+__bank[2589] = 5000
+pg.draw()
+local L3 = SU.shopList(pg.plan)
+cf.own = false
+pg.draw()
+local L4 = SU.shopList(pg.plan)
+cf.own = true
+__bank[2589] = nil
+out.bags = tostring(has(L3, "Linen Cloth")) .. "," .. tostring(L3.covered > 0) .. "," .. tostring(has(L4, "Linen Cloth"))
+-- the extra crafts for misses buy more
+local function linen(L) for _, it in ipairs(L.items) do if it.id == 2589 then return it.buy end end return 0 end
+pg.draw()
+local off = linen(SU.shopList(pg.plan))
+cf.buffer = true
+pg.draw()
+local on = linen(SU.shopList(pg.plan))
+out.buffer = tostring(on > off) .. "," .. tostring(off > 0)
+-- the kept route: a changed choice doesn't change the list until Recalculate
+local before = table.concat(SU.shopList(pg.plan).names, ";")
+cf.known = true
+pg.draw()
+local kept = table.concat(SU.shopList(pg.plan).names, ";")
+cf.known = false
+out.kept = tostring(before == kept)
+-- nothing to buy: everything in your bags and bank
+for _, m in ipairs(pg.plan.mats) do __bank[m.id] = 99999 end
+pg.draw()
+local none = shopRow()
+out.none = tostring(none and tostring(rawget(none.l2, "text")):find("Nothing to buy at the auction house") ~= nil) .. "," .. tostring(none and none.sw:IsShown())
+for _, m in ipairs(pg.plan.mats) do __bank[m.id] = nil end
+-- the self-check line and the feature guide
+for _, ch in ipairs(NS.selfCheck.checks) do
+  if ch.id == "skillshop" then local okc, a, b = pcall(ch.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+local gd = false
+for _, area in ipairs(NS.GUIDE or {}) do for _, e in ipairs(area[3] or {}) do if e[1] == "Skill-Up shopping list" then gd = true end end end
+out.gd = tostring(gd)
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = keep.own, keep.known, keep.make, keep.buffer, keep.kept, keep.skip
+cf.targets.Tailoring = keep.tgt
+PROF.store().skills.Tailoring = keep.tail
+pg.tab = "all"; pg.select("overview")
+Auctionator, AuctionHouseFrame = nil, nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("2.22.0 Shopping list: a row just above Materials with a Search button", r["row"] == "true,true,true,Search", r["row"])
+check("2.22.0 Shopping list: crafted bolts send their cloth, not the bolts; vendor thread stays off", r["craft"] == "true,false,false", r["craft"])
+check("2.22.0 Shopping list: vendor reagents are listed apart and the row says so", r["vendor"] == "true,true", r["vendor"])
+check("2.22.0 Shopping list: its total is what the Materials rows still buy at the auction house", r["cost"].startswith("true,true,") and "nil" not in r["cost"], r["cost"])
+check("2.22.0 Shopping list: Search waits for the auction house, then sends every name (button and row click)", r["search"] == "false,true,true,true", r["search"])
+check("2.22.0 Shopping list: with no search loaded it says so without naming another addon", r["noApi"] == "false,true", r["noApi"])
+check("2.22.0 Shopping list: the tooltip draws", r["tip"] == "true", r["tip"])
+check("2.22.0 Shopping list: Buy it on the bolts sends the bolts, and less cloth", r["buy"] == "true,true", r["buy"])
+check("2.22.0 Shopping list: your bags and bank count (and only when that choice is on)", r["bags"] == "false,true,true", r["bags"])
+check("2.22.0 Shopping list: extra crafts for misses buy more", r["buffer"] == "true,true", r["buffer"])
+check("2.22.0 Shopping list: it follows the kept route until Recalculate", r["kept"] == "true", r["kept"])
+check("2.22.0 Shopping list: with everything in your bags and bank it says nothing to buy, with no Search", r["none"] == "true,false", r["none"])
+check("2.22.0 Shopping list: the self-check line", str(r["sc"]).startswith("true|pass|") and "to search" in str(r["sc"]), r["sc"])
+check("2.22.0 Shopping list: the feature guide has an entry", r["gd"] == "true", r["gd"])
+
+# 2.23.0: tools in the Skill-Up route (rods, Blacksmith Hammer, Arclight Spanner): a one-craft step for a tool this
 # profession makes and you can't buy, a tool to buy in the materials, the tool shown on each step; and the guide's buy
 # list follows the Skill-Up Helper's buy-or-craft choices
 _rt = json.load(open(os.path.join(ROOT, "tools", "recipe_tools.json")))
-check("2.21.0 Tools: the data lists the tools recipes need (rods, hammer, spanner, micro-adjustor, Philosopher's Stone)",
+check("2.23.0 Tools: the data lists the tools recipes need (rods, hammer, spanner, micro-adjustor, Philosopher's Stone)",
       {"5956", "6218", "6219", "6339", "9149", "10498", "11130", "11145", "16207"} <= set(_rt["tools"])
       and _rt["recipes"]["Enchanting"].get("Enchant Cloak - Minor Agility") == [6339]
       and _rt["recipes"]["Blacksmithing"].get("Copper Bracers") == [5956], str(sorted(_rt["tools"])))
-check("2.21.0 Tools: no Mining or First Aid recipe needs a tool (picks and knives are for gathering)",
+check("2.23.0 Tools: no Mining or First Aid recipe needs a tool (picks and knives are for gathering)",
       not _rt["recipes"].get("Mining") and not _rt["recipes"].get("First Aid"), str(_rt["recipes"].get("Mining")))
 r = L.execute("""local NS = ...
 local PROF, PD = NS.prof, Bulwark_Data.professions
@@ -6774,26 +7079,26 @@ NS.ui.open("char")
 return out
 """, ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("2.21.0 Tools: each recipe carries its tools, tool items have names, rods are soulbound", r["data"] == "5956,Blacksmith Hammer,true,false,6218", r["data"])
-check("2.21.0 Tools: a soulbound rod has no price to buy at", r["rodUnit"] == "none", r["rodUnit"])
-check("2.21.0 Tools: a missing rod gets one craft step before the first step that needs it, and only once",
+check("2.23.0 Tools: each recipe carries its tools, tool items have names, rods are soulbound", r["data"] == "5956,Blacksmith Hammer,true,false,6218", r["data"])
+check("2.23.0 Tools: a soulbound rod has no price to buy at", r["rodUnit"] == "none", r["rodUnit"])
+check("2.23.0 Tools: a missing rod gets one craft step before the first step that needs it, and only once",
       r["route"].startswith("tool:Test Rod+Test A") and r["route"].endswith("|1|craft|craft"), r["route"])
-check("2.21.0 Tools: the rod's own materials are in the materials and the cost", r["rodMats"] == "2,true", r["rodMats"])
-check("2.21.0 Tools: with the rod in your bags or bank there's no rod step", r["have"].startswith("Test A") and "tool:" not in r["have"] and r["have"].endswith("|have"), r["have"])
-check("2.21.0 Tools: a tool you can buy is bought once, in the materials and the cost", r["buy"].endswith("|1|buy,have|true") and "tool:" not in r["buy"], r["buy"])
-check("2.21.0 Tools: the Crafts tile counts the tools", "1 tool on the way" in r["summary"] and "0 to craft" in r["summary"] and "1 to buy" in r["summary"], r["summary"])
-check("2.21.0 Tools: the route shows the tool step and the tool each step needs", r["rows"].startswith("true|Needs Runed Copper Rod"), r["rows"])
-check("2.21.0 Tools: the guide keeps the tool step and each step's tools", r["gstart"] == "6218,6218", r["gstart"])
-check("2.21.0 Tools: the guide's first step is the rod, one craft left", r["gcur"] == "6218,1", r["gcur"])
-check("2.21.0 Tools: the rod step ticks once you have the rod; the next step shows it", r["gdone"] == "true,2,true", r["gdone"])
-check("2.21.0 Tools: Craft says a step needs its tool in your bags", r["gready"].startswith("false|") and "needs Runed Copper Rod in your bags" in r["gready"], r["gready"])
-check("2.21.0 Fix: the guide crafts an in-between material the Helper crafts, not buys it, and lists its reagents",
+check("2.23.0 Tools: the rod's own materials are in the materials and the cost", r["rodMats"] == "2,true", r["rodMats"])
+check("2.23.0 Tools: with the rod in your bags or bank there's no rod step", r["have"].startswith("Test A") and "tool:" not in r["have"] and r["have"].endswith("|have"), r["have"])
+check("2.23.0 Tools: a tool you can buy is bought once, in the materials and the cost", r["buy"].endswith("|1|buy,have|true") and "tool:" not in r["buy"], r["buy"])
+check("2.23.0 Tools: the Crafts tile counts the tools", "1 tool on the way" in r["summary"] and "0 to craft" in r["summary"] and "1 to buy" in r["summary"], r["summary"])
+check("2.23.0 Tools: the route shows the tool step and the tool each step needs", r["rows"].startswith("true|Needs Runed Copper Rod"), r["rows"])
+check("2.23.0 Tools: the guide keeps the tool step and each step's tools", r["gstart"] == "6218,6218", r["gstart"])
+check("2.23.0 Tools: the guide's first step is the rod, one craft left", r["gcur"] == "6218,1", r["gcur"])
+check("2.23.0 Tools: the rod step ticks once you have the rod; the next step shows it", r["gdone"] == "true,2,true", r["gdone"])
+check("2.23.0 Tools: Craft says a step needs its tool in your bags", r["gready"].startswith("false|") and "needs Runed Copper Rod in your bags" in r["gready"], r["gready"])
+check("2.23.0 Fix: the guide crafts an in-between material the Helper crafts, not buys it, and lists its reagents",
       r["gbuy"].startswith("craft,false,") and r["gbuy"].split(",")[2] == r["gbuy"].split(",")[3] and int(r["gbuy"].split(",")[4]) == 2 * int(r["gbuy"].split(",")[3]), r["gbuy"])
-check("2.21.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
-check("2.21.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
-check("2.21.0 Tools: Enchanting's trainer recipes 1 to 300 make each rod before the first step that needs it, none missing", r["ench"] == "true|0|0", r["ench"] + " " + str(r["enchDbg"]))
-check("2.21.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
-check("2.21.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
+check("2.23.0 Fix: the crafted material's reagent is on the buy list", r["gbuy2"] == "true", r["gbuy2"])
+check("2.23.0 Tools: the game's window lists a recipe's tools (an anvil isn't one)", r["scan"] == "1,5956", r["scan"])
+check("2.23.0 Tools: Enchanting's trainer recipes 1 to 300 make each rod before the first step that needs it, none missing", r["ench"] == "true|0|0", r["ench"] + " " + str(r["enchDbg"]))
+check("2.23.0 Tools: Blacksmithing 1 to 300 buys one Blacksmith Hammer", r["bs"] == "1|0|5956", r["bs"])
+check("2.23.0 Tools: the self-check reads the tool data", str(r["sc"]).startswith("true|pass|") and "recipes need a tool" in str(r["sc"]), r["sc"])
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

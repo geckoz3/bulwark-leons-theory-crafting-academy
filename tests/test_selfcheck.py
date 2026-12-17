@@ -112,6 +112,7 @@ check("run records addon, client, character, class, spec", r.addon == "9.9.9" an
 check("every check gives pass, warn, fail or skip", all(s in ("pass", "warn", "fail", "skip") for s, _ in st.values()) and len(st) >= 20, str(st))
 check("2.9.98 the Merchant's Favor check runs: guide data, calculator, map marks", st.get("favor", ("",))[0] in ("pass", "warn") and "recipes for 7 professions" in str(st.get("favor")), str(st.get("favor")))
 check("2.15.0 the gold tracker check runs: session, window, keys", st.get("goldtracker", ("",))[0] == "pass" and "keys:" in str(st.get("goldtracker")), str(st.get("goldtracker")))
+check("2.21.0 the dungeon runs gold check runs: the shared counter on a sample, the party loot line, portraits", st.get("rungold", ("",))[0] == "pass" and "sample counted right" in str(st.get("rungold")), str(st.get("rungold")))
 check("no check fails in the mock", not [k for k, (s, _) in st.items() if s == "fail"], str({k: v for k, v in st.items() if v[0] == "fail"}))
 for k in ("load", "data", "window", "pages", "sheet", "live", "talents", "spec", "goals", "weightsrow", "ownweights", "errors", "polish", "sim"):
     check("check %s passes" % k, st.get(k, ("missing",))[0] == "pass", str(st.get(k)))

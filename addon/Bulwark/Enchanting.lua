@@ -701,7 +701,7 @@ do
     return c
   end
   function PROF.forget() PROF.spellCache = {} end
-  -- (2.21.0) the tools recipes need (rods, Blacksmith Hammer, Arclight Spanner, ...): {[id] = {n, q, sv, b}}, b = soulbound
+  -- (2.23.0) the tools recipes need (rods, Blacksmith Hammer, Arclight Spanner, ...): {[id] = {n, q, sv, b}}, b = soulbound
   -- when made, so it can only be crafted. The game's own list of a recipe's tools wins over the data's.
   function PROF.toolInfo(id) return id and (PD().tools or {})[id] end
   function PROF.bound(id) local t = PROF.toolInfo(id); return (t and t.b) and true or false end
@@ -891,7 +891,7 @@ do
     if row.r and row.r.r and #row.r.r > 0 then return row.r.r end
     return (row.k and row.k.r) or {}
   end
-  -- (2.21.0) a row's tools (item ids): the game's, when its window listed them, else the data's
+  -- (2.23.0) a row's tools (item ids): the game's, when its window listed them, else the data's
   function PROF.tools(row)
     if row.k and row.k.tl then return row.k.tl end
     return (row.r and row.r.tl) or {}
@@ -1681,7 +1681,7 @@ do
     if top and ctx.units[id] then return ctx.units[id] end
     seen, depth = seen or {}, depth or 0
     local buy, how = SU.price(id)
-    -- (2.21.0) a soulbound tool (an enchanting rod, the Philosopher's Stone) can't be bought, only crafted
+    -- (2.23.0) a soulbound tool (an enchanting rod, the Philosopher's Stone) can't be bought, only crafted
     if PROF.bound(id) then buy, how = 0, "none" end
     local u = {id = id, buy = buy, how = how, mode = "buy", each = buy}
     if not seen[id] and depth < SU.DEPTH then
@@ -1896,7 +1896,7 @@ do
   -- price), patterns (vendor and auction house), trainer recipes to learn, and what the crafts are worth (resale).
   -- (2.19.0) The route is walked in order: what a step makes is there for later steps, then what you have (with
   -- "Count my bags and bank" on), then a crafted material is made from its own reagents, and the rest is bought.
-  -- (2.21.0) a step's tools in words: "Needs Runed Silver Rod (you have it)", with each one's colour by how you get it
+  -- (2.23.0) a step's tools in words: "Needs Runed Silver Rod (you have it)", with each one's colour by how you get it
   local TOOLHOW = {have = {GREEN, "you have it"}, craft = {GOLD, "crafted in the step before"}, buy = {GOLD, "buy one"},
     make = {GOLD, "craft one in another profession"}, none = {RED, "you can't get one yet"}}
   SU.TOOLHOW = TOOLHOW
@@ -1968,7 +1968,7 @@ do
       by[u.how] = by[u.how] + u.buy * n
       return u.buy * n
     end
-    -- (2.21.0) the tools the steps need: what you own, what the route makes, and what it buys for them
+    -- (2.23.0) the tools the steps need: what you own, what the route makes, and what it buys for them
     local bought, toolMade, tools, toolAt = {}, {}, {}, {}
     local fac = UnitFactionGroup and UnitFactionGroup("player") or nil
     if c.own then
@@ -2212,6 +2212,55 @@ do
     plan.out = 0
     for _, st in ipairs(plan.steps) do if st.out then plan.out = plan.out + 1 end end
     return plan
+  end
+
+  -- (2.22.0) the shopping list: what a plan still needs from the auction house, for one search. It reads the plan's
+  -- Materials, so it follows the kept route, its crafts (with the extra crafts for misses when that's on), what your
+  -- bags and bank cover and each buy-or-craft choice (a crafted material sends its own reagents instead). Reagents a
+  -- vendor sells for less are left out, and so are items with no name to search for.
+  -- Returns {items = {id, n, buy, each, how}, names, cost, vendor = {id, n, buy, each}, covered, unnamed}.
+  function SU.shopList(plan)
+    local L = {items = {}, names = {}, cost = 0, vendor = {}, covered = 0, unnamed = 0}
+    for _, m in ipairs(plan and plan.mats or {}) do
+      local n = PROF.matName(m.id)
+      if (m.buy or 0) > 0 then
+        if m.how == "vendor" then
+          table.insert(L.vendor, {id = m.id, n = n, buy = m.buy, each = m.each})
+        elseif not tostring(n):find("^item %d+$") then -- PROF.matName's stand-in when the game has no name yet
+          table.insert(L.items, {id = m.id, n = n, buy = m.buy, each = m.each, how = m.how})
+        else
+          L.unnamed = L.unnamed + 1
+        end
+      elseif (m.craft or 0) <= 0 and (m.need or 0) > 0 then
+        L.covered = L.covered + 1 -- all of it in your bags and bank, or made on the way
+      end
+    end
+    -- the dearest first, so the search starts with what matters most
+    table.sort(L.items, function(a, b)
+      local ca, cb = a.buy * a.each, b.buy * b.each
+      if ca ~= cb then return ca > cb end
+      return tostring(a.n) < tostring(b.n)
+    end)
+    local seen = {}
+    for _, it in ipairs(L.items) do
+      L.cost = L.cost + it.buy * it.each
+      if not seen[it.n] then seen[it.n] = true; table.insert(L.names, it.n) end
+    end
+    L.cost = math.floor(L.cost + 0.5)
+    return L
+  end
+  -- send a plan's shopping list to an auction house search. Returns ok and a line for the chat.
+  function SU.shopSearch(plan)
+    local L = SU.shopList(plan)
+    local n = #L.names
+    if n == 0 then return false, "Nothing on this route to buy at the auction house." end
+    if not NS.ahSearch then return false, "The auction house search isn't in this build." end
+    local ok, why = NS.ahSearch(L.names)
+    if ok then
+      return true, "Searching the auction house for the " .. n .. " material" .. (n == 1 and "" or "s") .. " the route still needs."
+    end
+    if tostring(why):find("open the auction house") then return false, "Open the auction house first, then press Search again." end
+    return false, "The auction house search needs an auction house scanning addon with a shopping search, and none is loaded."
   end
 
   -- where you start and where you're going: your skill (1 if not learned), your target (your next cap by default)
@@ -2546,7 +2595,7 @@ do
       local r = o.recipeRow(i, prof, st.row, yy)
       local col = SU.color(st.row, st.a)
       if st.tool then
-        -- (2.21.0) a one-craft step for a tool the next steps need
+        -- (2.23.0) a one-craft step for a tool the next steps need
         r.name:SetText(string.format("%sat %d|r   %s%s|r%s   tool for the next step|r", GOLD2, st.a, COL[col or "trivial"] or "", st.row.n or "?", GREY2))
       else
         r.name:SetText(string.format("%s%d - %d|r   %s%s|r", GOLD2, st.a, st.b, COL[col or "trivial"] or "", st.row.n or "?"))
@@ -2591,6 +2640,60 @@ do
       end
     end
     if #plan.mats > 0 then
+      -- (2.22.0) the shopping list: one click sends what the route still needs from the auction house to a search
+      local shop = SU.shopList(plan)
+      i = i + 1
+      local sr = o.row(i)
+      sr:SetPoint("TOPLEFT", 0, -yy); sr:SetHeight(46)
+      sr.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_02", nil)
+      sr.name:SetText(GOLD2 .. "Shopping list|r" .. GREY2 .. "   what the route still needs from the auction house|r")
+      local nS = #shop.names
+      local skip = {}
+      if #shop.vendor > 0 then table.insert(skip, #shop.vendor .. " cheaper from a vendor") end
+      if shop.covered > 0 then table.insert(skip, shop.covered .. " your bags and bank cover") end
+      if shop.unnamed > 0 then table.insert(skip, shop.unnamed .. " with no name yet (hover it in Materials once)") end
+      if nS > 0 then
+        local shown = {}
+        for k = 1, math.min(4, nS) do shown[k] = shop.names[k] end
+        sr.l2:SetText(nS .. " material" .. (nS == 1 and "" or "s") .. " to buy: " .. table.concat(shown, ", ") .. (nS > 4 and (" and " .. (nS - 4) .. " more") or ""))
+        sr.l3:SetText(GREY2 .. (#skip > 0 and ("Left out: " .. table.concat(skip, ", ") .. ".") or "Click Search with the auction house open.") .. "|r")
+        sr.l3:SetPoint("RIGHT", -76, 0)
+        sr.st:SetText(shop.cost > 0 and (GOLD2 .. NS.money(shop.cost) .. "|r") or "")
+        sr.st2:SetText(shop.cost > 0 and "to buy" or "")
+        local function search()
+          local ok, msg = SU.shopSearch(o.plan)
+          if NS.say then pcall(NS.say, msg) end
+          return ok
+        end
+        sr.sw:SetLabel("Search")
+        sr.sw:SetScript("OnClick", search)
+        sr.sw:Show()
+        sr:SetScript("OnClick", search)
+        sr.tip = function(self)
+          GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+          GameTooltip:SetText("Shopping list", 1, 0.83, 0.35)
+          GameTooltip:AddLine("Click, or press Search, with the auction house open: it searches for every material below.", 0.85, 0.85, 0.85, true)
+          for _, it in ipairs(shop.items) do
+            GameTooltip:AddDoubleLine(it.buy .. "  " .. it.n, it.each > 0 and (NS.money(it.buy * it.each) .. ((it.how == "ah") and "" or " (not scanned)")) or "no price",
+              1, 1, 1, 0.85, 0.85, 0.85)
+          end
+          if #shop.vendor > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine("From a vendor (cheaper there, not searched):", 0.6, 0.6, 0.6, true)
+            for _, it in ipairs(shop.vendor) do
+              GameTooltip:AddDoubleLine(it.buy .. "  " .. it.n, NS.money(it.buy * it.each), 0.75, 0.75, 0.75, 0.6, 0.6, 0.6)
+            end
+          end
+          GameTooltip:AddLine(" ")
+          GameTooltip:AddLine("It follows this route as planned: its crafts" .. (plan.buffer and " with the extra crafts for misses" or "") ..
+            (c.own and ", what your bags and bank have" or "") .. " and each buy or craft choice.", 0.6, 0.6, 0.6, true)
+          GameTooltip:Show()
+        end
+      else
+        sr.l2:SetText(GREEN2 .. "Nothing to buy at the auction house.|r" .. (#skip > 0 and (GREY2 .. "  Left out: " .. table.concat(skip, ", ") .. ".|r") or ""))
+      end
+      sr:Show()
+      yy = yy + 49
       i = i + 1
       local h2 = o.noteRow(i, GOLD2 .. "Materials|r" .. GREY2 .. "   have / need  ·  cost of what's left to get"
         .. ((plan.choices > 0) and ("  ·  " .. plan.choices .. " to buy or craft" .. (plan.save > 0 and (", crafting saves " .. NS.money(plan.save)) or "")) or "") .. "|r", yy, 26)
@@ -2700,7 +2803,7 @@ do
     g.keptId = plan.kept and plan.kept.id
     local seen = {}
     for _, st in ipairs(plan.steps) do
-      -- (2.21.0) tool = a one-craft step for that tool; tl = the tools the step needs
+      -- (2.23.0) tool = a one-craft step for that tool; tl = the tools the step needs
       local tl
       for _, t in ipairs(st.tools or {}) do tl = tl or {}; table.insert(tl, t.id) end
       table.insert(g.steps, {k = st.row.key, a = st.a, b = st.b, tool = st.tool, tl = tl})
@@ -2764,7 +2867,7 @@ do
       if not need[id] then need[id] = 0; table.insert(order, id) end
       need[id] = need[id] + n
     end
-    -- (2.21.0) the tools still to get: one you don't have that a step left needs and no tool step left makes
+    -- (2.23.0) the tools still to get: one you don't have that a step left needs and no tool step left makes
     local toolLeft = {}
     for i, x in ipairs(g.steps) do
       local row = byKey[x.k]
@@ -2798,7 +2901,7 @@ do
     end
     for t, how in pairs(toolLeft) do if how == "buy" then add(t, 1) end end
     st.finished = skill >= (g.to or 0) or (not st.cur)
-    -- materials: have (bags and bank) against what the steps left need. (2.21.0) An in-between material the Skill-Up
+    -- materials: have (bags and bank) against what the steps left need. (2.23.0) An in-between material the Skill-Up
     -- Helper crafts (its buy-or-craft choice) is crafted here too: what's short of it is made from its own reagents,
     -- which join the list, and isn't on the buy list. What the steps left make themselves counts as yours.
     local ctx = SU.ctx(prof)
@@ -2927,7 +3030,7 @@ do
     if st.finished or not cur then return false, "Done: you reached " .. tostring(st.to) .. "." end
     if not cur.row then return false, "This step's recipe isn't in the data any more: press Recalculate." end
     if not cur.row.k then return false, "Learn " .. (cur.row.n or "this recipe") .. " first (" .. PROF.learnText(cur.row) .. ")." end
-    -- (2.21.0) a tool the step needs and you don't have (the game won't craft without it in your bags)
+    -- (2.23.0) a tool the step needs and you don't have (the game won't craft without it in your bags)
     for _, t in ipairs(cur.tools or {}) do
       if not t.ok then return false, (cur.row.n or "This recipe") .. " needs " .. PROF.matName(t.id) .. " in your bags: it's on the Buy list or a step before this one." end
     end
@@ -3101,7 +3204,7 @@ do
   G.line = line
 
   local function money(v) return (v and v > 0) and NS.money(v) or nil end
-  -- (2.21.0) the tools the step you're on needs: "  ·  needs Runed Silver Rod (have)"
+  -- (2.23.0) the tools the step you're on needs: "  ·  needs Runed Silver Rod (have)"
   function G.toolLine(list)
     if not (list and #list > 0) then return "" end
     local parts = {}
@@ -3240,7 +3343,7 @@ do
       for _, m in ipairs(st.mats) do
         local n, q = PROF.matName(m.id)
         local bank = (m.bank > 0 and m.bags < m.need) and (GREY2 .. "  (" .. m.bank .. " in bank)|r") or ""
-        -- (2.21.0) an in-between material the route crafts, and what the steps left make themselves
+        -- (2.23.0) an in-between material the route crafts, and what the steps left make themselves
         if m.craft and m.craft > 0 and not m.ok then bank = bank .. GOLD2 .. "  craft " .. m.craft .. "|r" end
         if m.made > 0 then bank = bank .. GREY2 .. "  (" .. m.made .. " from the steps)|r" end
         add(K.qhex(q or 1) .. n .. "|r" .. bank, ((m.ok and GREEN2) or "") .. m.have .. " / " .. m.need .. "|r", m.ok, {id = m.id})

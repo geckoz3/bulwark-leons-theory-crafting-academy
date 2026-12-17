@@ -661,6 +661,34 @@ add("skillkeep", "Professions: Skill-Up kept route and left-out recipes", functi
   return "pass", #out > 0 and table.concat(out, "; ") or "no crafting skill read yet"
 end)
 
+-- (2.22.0) the shopping list: what each crafting profession's kept route still needs from the auction house
+add("skillshop", "Professions: Skill-Up shopping list for the auction house", function()
+  local PROF = NS.prof
+  need(PROF and PROF.skillup and PROF.skillup.shopList, "not in this build")
+  local SU = PROF.skillup
+  local out = {}
+  for name in pairs(PROF.store().skills) do
+    local p = PROF.info(name)
+    if p and p.kind ~= "gather" then
+      local from, to = SU.span(name)
+      if from < to then
+        local plan = SU.keptPlan(name, from, to)
+        local L = SU.shopList(plan)
+        for _, it in ipairs(L.items) do
+          if it.buy <= 0 or it.how == "vendor" then return "fail", name .. ": " .. tostring(it.n) .. " is on the list but isn't to buy at the auction house" end
+        end
+        table.insert(out, string.format("%s %d-%d: %d to search%s, %d from a vendor, %d covered by bags and bank%s", name, from, to, #L.names,
+          L.cost > 0 and (" (" .. NS.money(L.cost) .. ")") or "", #L.vendor, L.covered, L.unnamed > 0 and (", " .. L.unnamed .. " with no name yet") or ""))
+      end
+    end
+  end
+  table.sort(out)
+  local can, why = false, "no search in this build"
+  if NS.ahCanSearch then can, why = NS.ahCanSearch() end
+  local now = can and "search ready" or ((tostring(why):find("open the auction house")) and "search ready once the auction house is open" or "no auction house shopping search loaded")
+  return "pass", (#out > 0 and table.concat(out, "; ") or "no crafting skill read yet") .. "; " .. now
+end)
+
 add("skillguide", "Professions: Skill-Up guide window and Craft buttons", function()
   local G = need(NS.skillGuide, "not in this build")
   -- which craft calls this client has (Craft and Craft all use the first one found)
@@ -1155,10 +1183,51 @@ add("druntrack", "Dungeon runs: the tracker's bosses in kill order", function()
   local list, opt, unsure = R.bosses(run)
   if unsure then return "pass", name .. ": the wing shows at the first kill" end
   if #list == 0 then return "warn", name .. ": no bosses in the data for this instance" end
-  local ej = R.portraits(name)
   local n = 0
-  if ej then for _, b in ipairs(list) do if ej[(b:lower())] then n = n + 1 end end end
+  for _, b in ipairs(list) do
+    if R.portraitOf then
+      local learned, pe, e = R.portraitOf(run, b)
+      if learned or pe or e then n = n + 1 end
+    else
+      local ej = R.portraits(name)
+      if ej and ej[(b:lower())] then n = n + 1 end
+    end
+  end
   return "pass", string.format("%s: %d bosses (%s first, %s last), %d optional; portraits for %d", name, #list, list[1], list[#list], #opt, n)
+end)
+
+-- (2.21.0) the shared gold counter (on a sample of its own: nothing of yours is counted), the party loot line in this
+-- client's words, whether the game sends kill events, and where boss portraits come from
+add("rungold", "Dungeon runs: shared gold counter, party loot, kill clock and portraits", function()
+  local R = need(NS.runs, "no Dungeon runs in this build")
+  need(NS.ledger and R.partyLoot and R.showLoot, "not in this build")
+  local LG = NS.ledger
+  local link = "|cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r"
+  local c = LG.fresh()
+  LG.money(c, R.moneyMsg(string.format(LOOT_MONEY_SPLIT or "Your share of the loot is %s.", string.format(SILVER_AMOUNT or "%d Silver", 5) .. ", " .. string.format(COPPER_AMOUNT or "%d Copper", 58))))
+  LG.add(c, link, 2)
+  local who, plink, pn = R.partyLoot(string.format(LOOT_ITEM_MULTIPLE or "%s receives loot: %sx%d.", "Hito Hitos", link, 4))
+  if who ~= "Hito Hitos" or pn ~= 4 then return "fail", "a party member's loot line wasn't read: " .. tostring(who) .. " x" .. tostring(pn) end
+  LG.add(c, plink, pn, who)
+  local t = LG.totals(c, "vendor")
+  if t.coin ~= 558 or t.n ~= 2 or t.pn ~= 4 or t.total ~= t.coin + t.items + t.party then
+    return "fail", string.format("sample counted wrong: coin %s, yours %s, party %s", tostring(t.coin), tostring(t.n), tostring(t.pn))
+  end
+  local f = R.frame
+  local kills = {}
+  for _, e in ipairs({"PARTY_KILL", "UNIT_DIED"}) do
+    if f and f.IsEventRegistered then local ok, on = pcall(f.IsEventRegistered, f, e); if ok and on then table.insert(kills, e) end end
+  end
+  local db = type(BulwarkCheckDB) == "table" and BulwarkCheckDB or {}
+  local learned = 0
+  for _ in pairs(type(db.bossDisp) == "table" and db.bossDisp or {}) do learned = learned + 1 end
+  local ejp, journal = db.ejp, 0
+  for _ in pairs(type(ejp) == "table" and type(ejp.n) == "table" and ejp.n or {}) do journal = journal + 1 end
+  local run = R.cur()
+  local clock = run and (run.clock and ("clock " .. R.clock(R.elapsed(run))) or "clock waits for the first kill") or "no run"
+  return "pass", string.format("sample counted right; kill events: %s; %s; portraits: %d learned from bosses, %d from the journal (%s)",
+    #kills > 0 and table.concat(kills, ", ") or "none (the kill line, a dead target or the first loot start the clock)", clock, learned, journal,
+    type(ejp) == "table" and (ejp.done and "read" or ("reading, at " .. tostring(ejp.at))) or (EJ_GetCreatureInfo and "not read yet" or "no journal"))
 end)
 
 -- (2.15.0) the gold tracker: its session, the window and the keys (reads only; nothing is counted or changed)
