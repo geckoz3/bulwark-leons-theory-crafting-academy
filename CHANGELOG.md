@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.14.3 (2026-12-17)
+**Fixed:**
+- **Every item a quest gives you counts, at its real price.** 3.14.2 counted quest rewards but skipped items a quest
+  gives you as you accept it. Now those count too, like any other item: at their vendor price when they're soulbound
+  or quest items (some sell for something), 0 when they sell for nothing. No item is skipped for being a quest item.
+  - Items you buy from a vendor or take from mail still don't count: you paid for them or already had them.
+  - Code: `GK.questReward()` and `GK.questEvent` (Extras.lua) treat any quest window as a quest's (`QUEST_DETAIL`,
+    `QUEST_PROGRESS`, `QUEST_COMPLETE`, then `QUEST_FINISHED`, `QUEST_ACCEPTED` and `QUEST_TURNED_IN`), not only the
+    reward window.
+
 ## 3.14.2 (2026-12-17)
 Checked against another gold tracker over 48 minutes in Mount Hyjal. Quest gold (4g 32s 69c) and coin looted (43s 40c)
 matched to the copper. The rest of the gap is in items.

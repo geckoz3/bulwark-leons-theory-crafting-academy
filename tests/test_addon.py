@@ -8569,13 +8569,14 @@ GetRealZoneText = function() return "Mount Hyjal" end
 C_Item = nil
 -- the Eye: soulbound (bind 1), sells for 1g 53s 59c, an auction scan can't have it. Dew: bought from a vendor. The
 -- letter: a quest's starting item.
-local II = {["999201"] = {4, 15359, 1}, ["999202"] = {1, 100, 0}, ["999203"] = {1, 0, 4}}
+local II = {["999201"] = {4, 15359, 1}, ["999202"] = {1, 100, 0}, ["999203"] = {1, 0, 4}, ["999204"] = {1, 2500, 4}}
 GetItemInfo = function(l) local id = tostring(l):match("item:(%d+)"); local x = II[id]; if not x then return nil end
   return "x", l, x[1], 60, 60, "Armor", "Misc", 1, "", 134400, x[2], 4, 0, x[3] end
 NS.ahPrice = function(id) return nil end
 local EYE = "|cffa335ee|Hitem:999201::::::::60:::::|h[Depleted Eye of Influence]|h|r"
 local DEW = "|cffffffff|Hitem:999202::::::::60:::::|h[Morning Glory Dew]|h|r"
 local LETTER = "|cffffffff|Hitem:999203::::::::60:::::|h[Sealed Letter]|h|r"
+local SATCHEL = "|cffffffff|Hitem:999204::::::::60:::::|h[Scout's Satchel]|h|r"
 NS.DB().gtrack = nil; cfg.goldTracker = true; cfg.gtMini = nil; cfg.gtValue = nil; GK.since = nil; GK.qr = {}
 local gev = function(...) GK.frame.scripts.OnEvent(GK.frame, ...) end
 GK.draw()
@@ -8586,10 +8587,15 @@ o.parse = tostring(l == DEW) .. "," .. tostring(n) .. "," .. tostring(R.pushedIt
 -- a vendor buy: no quest window
 gev("CHAT_MSG_LOOT", "You receive item: " .. DEW .. "x5.")
 o.vendor = GK.totals(GK.cur()).n
--- accepting a quest that gives its letter: the quest window closes (no reward window was open)
+-- (3.14.3) accepting a quest that gives its letter (no sell price) and a satchel that sells for 25s: both count, at
+-- their real price; the letter at 0
+gev("QUEST_DETAIL")
+gev("QUEST_ACCEPTED", 1, 9002)
 gev("QUEST_FINISHED")
 gev("CHAT_MSG_LOOT", "You receive item: " .. LETTER .. ".")
-o.accept = GK.totals(GK.cur()).n
+gev("CHAT_MSG_LOOT", "You receive item: " .. SATCHEL .. ".")
+local ta = GK.totals(GK.cur())
+o.accept = ta.n .. "," .. ta.items
 -- handing in: the reward window opens, the quest is turned in, the reward comes as the window closes
 GT = GT + 30
 gev("QUEST_COMPLETE")
@@ -8611,10 +8617,10 @@ r = dict(r.items()) if hasattr(r, "items") else r
 check("3.14.2 \"You receive item\" lines are read with their stack count, and aren't taken for loot lines (or the other way)",
       r["parse"] == "true,5,nil,nil", r["parse"])
 check("3.14.2 gold tracker: an item bought from a vendor doesn't count", r["vendor"] == 0, str(r["vendor"]))
-check("3.14.2 gold tracker: a quest's starting item, given as you accept it, doesn't count", r["accept"] == 0, str(r["accept"]))
+check("3.14.3 gold tracker: items a quest gives you as you accept it count at their real price (a letter at 0, a satchel at 25s)", r["accept"] == "2,2500", r["accept"])
 check("3.14.2 gold tracker: a quest reward item counts, soulbound at its vendor price (1g 53s 59c, as the other tracker had it)",
-      r["hand"] == "1,15359,1", r["hand"])
-check("3.14.2 gold tracker: once the reward window has been shut for a while, a vendor buy doesn't count", r["later"] == 1, str(r["later"]))
+      r["hand"] == "3,17859,3", r["hand"])
+check("3.14.2 gold tracker: once the reward window has been shut for a while, a vendor buy doesn't count", r["later"] == 3, str(r["later"]))
 
 # 3.13.0 item tooltip ranks go to #15, like Character's Top 15 and Gear Hunter: the Leon's Academy line names a rank
 # from 11 to 15, the BiS section lists your spec's 11th to 15th BiS, and an unranked item says "not in your goals' top 15"

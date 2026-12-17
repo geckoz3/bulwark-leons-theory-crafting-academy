@@ -1590,7 +1590,7 @@ function R.lootItem(msg)
 end
 -- (3.14.2) an item the game put in your bags: "You receive item: [Depleted Eye of Influence]." Quest rewards come this
 -- way, and so do items you buy from a vendor or take from mail, which aren't earnings: the trackers count one only
--- right after a quest hand-in (NS.extras.gtrack.questReward).
+-- from a quest window (NS.extras.gtrack.questReward; 3.14.3: accepting a quest too, not only handing it in).
 function R.pushedItem(msg)
   if type(msg) ~= "string" then return nil end
   for _, f in ipairs({{LOOT_ITEM_PUSHED_SELF_MULTIPLE, "You receive item: %sx%d."}, {LOOT_ITEM_PUSHED_SELF, "You receive item: %s."}}) do
@@ -1628,7 +1628,8 @@ function R.lootMsg(msg)
     R.started(run)
     return
   end
-  -- (3.14.2) a quest reward item counts, like the quest's gold; a vendor buy or mail doesn't
+  -- (3.14.2) a quest reward item counts, like the quest's gold; a vendor buy or mail doesn't. (3.14.3) so does an item
+  -- a quest gives you as you accept it, at its real price
   local pl, pn = R.pushedItem(msg)
   if pl then
     local G = NS.extras and NS.extras.gtrack
