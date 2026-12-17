@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.8.0 (2026-12-17)
+- **Comment** and **Report issue:** two new buttons at the top right of the window, under the close button. The game
+  can't open a web browser, so each opens a small box with the address picked out: press Ctrl+C, then paste it into
+  your browser.
+  - **Comment** shows Leon's Academy's CurseForge page, for comments, ratings and ideas.
+  - **Report issue** shows the GitHub issues page, for bugs and feature requests.
+  - The address can't be typed over by mistake. Escape, Enter or **Done** closes the box.
+- `/lab selftest` checks that both buttons open the box with the right address.
+
 ## 3.7.1 (2026-12-17)
 - **Gear Hunter** shows your goal's picks from dungeons again: its BiS and its ranks #1 to #15, by priority, with the
   best run on top. It had been listing only BiS items from quests, crafting, vendors and reputation, with "Nothing
