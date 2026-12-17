@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.11.0 (2026-12-17)
+- **Theme art page removed.** The header's art dropdown and Settings > Look now do everything it did, so the page,
+  its place under Tools in the sidebar and Settings > Look's "See every theme's art" button are gone.
+- **Large picture preview:** rest the mouse on a picture in either picture list (the header's art dropdown or
+  Settings > Look) and a large copy of it shows beside the list, whole and named. A theme in the theme list shows its
+  picture the same way. This was the one thing only the Theme art page did.
+- `/lab art`, `/lab themes` and `/lab loadscreens` now open Settings, where Look picks the theme and its picture.
+- The self-check's Theme art line still lists which loading screens your client has, now read straight from the list.
+- The guide, README and tests follow: the Theme art guide entry is gone, and the Art entry mentions the preview.
+
 ## 3.10.1 (2026-12-17)
 Checked against another gold counter on the same session: cash matched to the copper (21s 4c) and your own items matched
 (8s 25c). The extra 8s 25c in ours was the **Party loot** line: items other players looted.
