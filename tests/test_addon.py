@@ -3074,15 +3074,15 @@ cfg.theme = "paladin"; cfg.artPick = nil; HB.show()
 out.err = tostring(NS.uiError)
 return out""", ns)
 r = dict(r.items())
-check("3.8.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
+check("3.7.0 header: the art dropdown sits under the theme dropdown and names the picture behind the window",
       r["where"] == "TOPLEFT/true" and r["name0"] not in ("", "None", "nil"), str((r["where"], r["name0"])))
-check("3.8.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
-check("3.8.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
-check("3.8.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
-check("3.8.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
-check("3.8.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
-check("3.8.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
-check("3.8.0 header: no errors", r["err"] == "nil", r["err"])
+check("3.7.0 header: the art dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
+check("3.7.0 header: picking a picture saves it, draws it at once, names it and closes the menu", r["chose"] == "scholo/scholo/Scholomance/false", r["chose"])
+check("3.7.0 header: the mouse wheel steps through the pictures and wraps round", r["wheel"].count(">") >= 1 and r["wheel"].split(">")[-1] == "scholo", r["wheel"])
+check("3.7.0 header: a picture picked in Settings > Look shows in the header too", r["sync"].split("=")[0] == r["sync"].split("=")[1] and "Stratholme" in r["sync"], r["sync"])
+check("3.7.0 header: the art dropdown dims while Game art is Off", r["dim"] < 1 and r["lit"] == 1, str((r["dim"], r["lit"])))
+check("3.7.0 header: for a theme not yet reloaded it saves the pick and leaves the window's picture alone", r["other"] == "true/true", r["other"])
+check("3.7.0 header: no errors", r["err"] == "nil", r["err"])
 
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
@@ -8219,7 +8219,9 @@ o.labels = HB.comment.t:GetText() .. "," .. HB.issue.t:GetText()
 local p1, rel1, rp1, x1, y1 = HB.issue:GetPoint()
 local p2, rel2, rp2, x2, y2 = HB.comment:GetPoint()
 o.place = table.concat({p1, rp1, tostring(rel1 and rel1.t and rel1.t:GetText()), tostring(y1 < 0), tostring(rel2 == HB.issue), p2, rp2, tostring(x2 < 0)}, ",")
-o.parent = tostring(HB.issue:GetFrameLevel() > 1 and HB.comment:GetFrameLevel() > 1)
+-- both sit above the header's own controls (the close button they hang from, Reload UI beside the theme)
+local top = math.max(rel1:GetFrameLevel(), HB.reload:GetFrameLevel())
+o.parent = tostring(HB.issue:GetFrameLevel() > top and HB.comment:GetFrameLevel() > top)
 HB.comment.scripts.OnClick(HB.comment)
 local f = HB.box
 o.comment = f.title:GetText() .. "|" .. f.edit:GetText() .. "|" .. tostring(f:IsShown())
@@ -8236,7 +8238,7 @@ HB.issue.scripts.OnEnter(HB.issue); o.tip = GameTooltip:GetText()
 return o""", ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("3.8.0 header: Comment and Report issue buttons", r["labels"] == "Comment,Report issue", r["labels"])
-check("3.8.0 header: Report issue sits under the close button at the right, Comment to its left, above the header",
+check("3.8.0 header: Report issue sits under the close button at the right, Comment to its left, both drawn above the close button and Reload UI",
       r["place"] == "TOPRIGHT,BOTTOMRIGHT,x,true,true,RIGHT,LEFT,true" and r["parent"] == "true", r["place"] + " " + r["parent"])
 check("3.8.0 Comment opens the copy box with the CurseForge page",
       r["comment"] == "Comment on CurseForge|https://www.curseforge.com/projects/1866211|true", r["comment"])
