@@ -198,7 +198,9 @@ The header reads **Leon's Academy** in a script font (Great Vibes, bundled) over
 **search** box; right of it the **theme** dropdown (the nine classes, then places from the world, each A to Z with
 its colour and a small copy of its picture; the mouse wheel steps through them; it applies after a reload), the
 **art** dropdown under it (the picture behind the window for that theme, with a small copy of each; a new pick shows
-at once, and the mouse wheel steps through them) and **Reload UI**, which reads **Reload to apply** once you pick a new theme.
+at once, and the mouse wheel steps through them) with the **Sim** toggle beside it, and **Reload UI**, which reads
+**Reload to apply** once you pick a new theme. Each row stops short of your name and of **Comment** and **Report issue**
+at the right; a dropdown whose name doesn't fit is trimmed rather than run into them.
 Since 3.0 the window has the **Soft Slate** look: solid slate cards and buttons with rounded corners, the Inter font,
 and your theme's colour as the accent. Your theme's loading screen from the game sits behind the window, brightest
 behind the header. Settings > **Look** picks the picture for your theme and how strongly the art shows (**Off**,

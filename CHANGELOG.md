@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.13.1 (2026-12-17)
+- **Fixed:** the header's art dropdown ran into the **Sim** button. Sim sat under **Reload UI**, so any art name longer
+  than the theme's name (like "Ruins of Lordaeron (Forever)" under "Forsaken (Undead paladin)") pushed the art
+  dropdown under it and cut the name short.
+  - Sim now sits on the art dropdown's row, 8 pixels to its right, so a long art name moves it along instead of
+    running into it. `UI.lua`: Sim was anchored to `HB.reload`'s bottom; it's now anchored to `HB.art`'s right.
+  - Both header rows now stop 12 pixels short of what's at the header's right: row 1 (theme, Reload UI, the cog)
+    before your name and level, row 2 (art, Sim) before **Comment** and **Report issue**. A dropdown keeps its full
+    width when there's room and is trimmed when there isn't. New `SK.headFit` in `Themes.lua`, run whenever the
+    theme, the picture or your name changes.
+  - Your name and level take at most 180 pixels; a longer line is trimmed, so the rows always keep room.
+- Tests lay the header out at the window's fixed 1060 width with the screenshot's names, the longest theme and art
+  names with Reload to apply lit, and a name far too long, and check that nothing overlaps.
+
 ## 3.13.0 (2026-12-17)
 - **Item tooltips** name ranks down to #15 now, not #10, the same ranks as Character's **Top 15** and Gear Hunter.
   The Leon's Academy line shows an item's best three ranks among your goals (for example "#13 Forever gear"), and an

@@ -284,8 +284,10 @@ function SK.headArt(HB, head)
   function HB.showArt()
     a:PickArt(key())
     local tw = a.t.GetStringWidth and a.t:GetStringWidth()
-    a:SetWidth(math.max(140, math.min(230, (type(tw) == "number" and tw or #(a.t:GetText() or "") * 6) + 62)))
+    HB.artW = math.max(140, math.min(230, (type(tw) == "number" and tw or #(a.t:GetText() or "") * 6) + 62))
+    a:SetWidth(HB.artW)
     a:SetAlpha(SK.level() > 0 and 1 or 0.6)
+    if HB.fit then HB.fit() end
   end
   a:SetScript("OnClick", function(self) SK.openPicMenu(self, key(), HB.show) end)
   a:EnableMouseWheel(true)
@@ -300,6 +302,42 @@ function SK.headArt(HB, head)
   a:SetScript("OnLeave", function() GameTooltip:Hide() end)
   HB.art = a
   return a
+end
+
+-- (3.13.1) the header's two rows, right of the search box, never run into what's at the header's right. Row 1: the
+-- theme dropdown, Reload UI and the cog, left of your name and level. Row 2: the art dropdown with Sim beside it, left
+-- of Comment and Report issue. Before, Sim sat under Reload UI, so an art name longer than the theme's ran the art
+-- dropdown into it. Each dropdown keeps its full width when there's room, and is trimmed to what fits when there isn't.
+local function strW(fs)
+  if not fs then return 0 end
+  local w = fs.GetStringWidth and fs:GetStringWidth()
+  if type(w) == "number" and w > 0 then return w end
+  local t = fs.GetText and fs:GetText()
+  return type(t) == "string" and #t * 6 or 0
+end
+local function wOf(f, d) local w = f and f.GetWidth and f:GetWidth(); return type(w) == "number" and w or d end
+function SK.headFit(HB)
+  local W = wOf(HB.head, 1060)
+  -- where the dropdowns start: the crest (16 + 48), the title 14 past it, then the search box (28 past the title, 16
+  -- before the theme dropdown)
+  local x0 = 16 + 48 + 14 + strW(HB.title) + (HB.sbox and (28 + wOf(HB.sbox, 200) + 16) or 28)
+  -- your name and level take at most 180 (a longer line is trimmed), so the rows always keep room
+  local who = 0
+  for _, fs in ipairs(HB.who or {}) do
+    local w = strW(fs)
+    if w > 180 then fs:SetWidth(180); fs:SetWordWrap(false); w = 180 elseif fs.SetWidth then fs:SetWidth(0) end
+    who = math.max(who, w)
+  end
+  -- row 1 ends 12 short of your name (the close button is 28 wide, 10 from the edge, your name 16 left of it)
+  local r1 = W - 10 - 28 - 16 - who - 12
+  -- row 2 ends 12 short of Comment (Report issue sits under the close button, Comment 6 left of it)
+  local r2 = W - 10 - wOf(HB.issue, 84) - 6 - wOf(HB.comment, 66) - 12
+  local cap1 = r1 - x0 - 10 - wOf(HB.reload, 80) - 4 - wOf(HB.cog, 24)
+  local cap2 = r2 - x0 - (HB.sim and (8 + wOf(HB.sim, 80)) or 0)
+  if HB.name then HB.name:SetWidth(math.max(90, math.min(HB.nameW or wOf(HB.name, 150), cap1))) end
+  if HB.art then HB.art:SetWidth(math.max(90, math.min(HB.artW or wOf(HB.art, 150), cap2))) end
+  HB.room = {x0 = x0, r1 = r1, r2 = r2}
+  return HB.room
 end
 
 -- (3.9.0) a card behind a list that sat straight on the art (Gear Hunter, Dungeons, Raids), like every other page's.
