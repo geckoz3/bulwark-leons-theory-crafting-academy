@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.21.0 (2026-12-17)
+- **Dungeon tracker gold** now counts the same way as the pop-out **gold tracker**, and both read one shared count,
+  so the two always agree.
+  - It counts coin you loot, your share of split coin ("Your share of the loot is ..."), quest gold, your loot and
+    **your party's loot** ("Hito Hitos receives loot: ..."). Selling and repairs don't count.
+  - Items count at the vendor price, or at your last auction house scan where that's higher. Poor items and items that
+    bind on pickup count at the vendor. Click **Items** on the gold tracker to count everything at the vendor instead;
+    the dungeon tracker follows that choice.
+  - Hover the **Gold** cell for the parts: coin and shares, quest rewards, your loot, your party's loot and the total.
+  - The gold tracker has a new **Party loot** line, and its session history keeps it.
+- **The dungeon tracker's clock starts at the group's first kill**, not at the first pull, so a slow walk to the
+  first pack no longer counts. The small clock on the count line is gone; the **Time** cell is the one clock.
+- **Boss portraits**: bosses show their own face instead of a skull. The tracker reads each boss from the game's
+  dungeon journal, and learns a boss's look when you target it, mouse over it or see its nameplate, and keeps it.
+- **Hover a boss row** to see every item it drops, as icons in a grid right under the row. Hover an icon for the item's
+  tooltip and drop chance; a star marks items in your plan, **B** your best in slot and a green arrow an upgrade.
+  Shift-click an icon to link it.
+- `/lab selftest` has a new line for the dungeon tracker's gold: it checks the shared count on a sample, reads a party
+  loot line, and says how many boss portraits are learned.
+- **Fixed:** the dungeon tracker's gold was lower than other trackers show for the same run. It counted your loot at
+  the vendor price only and left out your party's loot.
+  - `Dungeons.lua`: the shared counter `NS.ledger` (`LG.fresh`, `LG.add`, `LG.money`, `LG.moved`, `LG.totals`) is
+    now what `R.runGold` and `R.lootValue` read for a run (`run.g`); `R.partyLoot` parses the party loot line from
+    the game's own `LOOT_ITEM` / `LOOT_ITEM_MULTIPLE` text. Runs saved before 2.21.0 keep their old totals.
+  - `Extras.lua`: the gold tracker's `GK.fill`, `GK.prices`, `GK.each` and `GK.totals` now call `NS.ledger`, and
+    `GK.loot` counts party loot.
+- **Fixed:** the dungeon tracker's clock ran ahead, because it started at the first pull
+  (`PLAYER_REGEN_DISABLED`). It now starts in `R.started`, from `PARTY_KILL` and `UNIT_DIED` (`R.diedGUID`), the
+  first kill XP line, a boss kill, a dead enemy you target, or your first loot.
+- **Fixed:** boss portraits fell back to a skull when the journal walk found no match. `R.portraitOf` now tries a look
+  learned from the boss (`R.learnUnit`), then the journal by encounter number (`R.ejProbe`), before the skull.
+
 ## 2.20.0 (2026-12-17)
 - **Leave out a recipe** on the Skill-Up Helper: each route step has an **x** button at the right, and right-clicking
   the step does the same. The recipe is kept out of every route for that profession until you bring it back, and the

@@ -1222,9 +1222,10 @@ end
 -- ---------------------------------------------------------------- Dungeon runs (2.9.78)
 -- A run starts when you enter a dungeon or raid and goes on if you come back to the same one within an hour (after a
 -- death, say). It ends when the game says the instance was reset, when you go into another one, or with End run. The
--- clock starts at your first fight or kill. Bosses come from the game's encounter events, and from targets seen dead
--- that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that data's, narrowed to a wing at the
--- first kill (Dire Maul, Stratholme). Gold looted, mob XP, your loot with its vendor value, and deaths are counted.
+-- clock starts at the group's first kill (2.21.0; it was the first fight). Bosses come from the game's encounter events,
+-- and from targets seen dead that are bosses in the loot data (Data.lua's dungeons) as a fallback; the boss list is that
+-- data's, narrowed to a wing at the first kill (Dire Maul, Stratholme). Gold (coin, quest rewards, your loot and your
+-- party's loot, through the shared gold counter NS.ledger, 2.21.0), mob XP and deaths are counted.
 -- Saved per character (DB.druns: cur, hist); instances entered in the last hour, account-wide (BulwarkCheckDB.inst).
 -- The small tracker window shows the run in the instance; Tools, Dungeon runs (/lab runs) has the history.
 local R = {}
@@ -1400,7 +1401,7 @@ local function instancesThisHour(add)
 end
 R.instancesThisHour = instancesThisHour
 -- seconds on the run's clock
--- (2.12.0) how long you've been in: from coming in (the tracker's Time; the clock from the first pull is beside the count)
+-- (2.12.0) how long you've been in, from coming in (the Dungeon runs page and the history still show it)
 function R.inFor(run)
   if not run or not run.enter then return 0 end
   return math.max(0, (run.stop or run.left or now()) - run.enter)
@@ -1410,7 +1411,8 @@ function R.elapsed(run)
   return (run.stop or (run.left or now())) - run.clock
 end
 function R.start(name, kind, map, size)
-  local run = {name = name, kind = kind, map = map, size = size, enter = now(), kills = {}, xp = 0, money = 0, loot = {}, deaths = 0}
+  local run = {name = name, kind = kind, map = map, size = size, enter = now(), kills = {}, xp = 0, money = 0, loot = {}, deaths = 0,
+    g = NS.ledger.fresh()}
   store().cur = run
   instancesThisHour(true)
   return run
@@ -1445,9 +1447,21 @@ function R.leave()
   if run and not run.left then run.left = now() end
   R.inside = nil
 end
-function R.fight()
-  local run = R.inside and R.cur()
-  if run and not run.clock then run.clock = now() end
+-- (2.21.0) the run's clock starts at the group's first kill (a mob or a boss), not at the first pull or at coming in:
+-- walking to the first pack and a pull that drags on used to put the tracker's Time ahead (5:39 against 5:22).
+-- Kills come from PARTY_KILL and UNIT_DIED where the client sends them, the kill XP line, a boss's encounter, a dead
+-- target, and, when none of those came, the first loot (there's no loot without a kill).
+function R.started(run)
+  run = run or (R.inside and R.cur())
+  if run and not run.clock then run.clock = now(); return true end
+  return false
+end
+-- a unit that died, by its GUID: a creature (not a player or a pet) starts the clock
+function R.diedGUID(guid)
+  if type(guid) ~= "string" or (issecretvalue and issecretvalue(guid)) then return false end
+  local kind = guid:match("^(%a+)%-")
+  if kind ~= "Creature" and kind ~= "Vehicle" then return false end
+  return R.started()
 end
 -- a boss died: once per name; the first kill picks the wing
 function R.kill(name)
@@ -1499,12 +1513,18 @@ function R.moneyMsg(msg)
   end
   return nil
 end
--- (2.12.0) the run's gold for the tracker: the money you got plus what the items you looted sell for at a vendor
+-- (2.12.0) the run's gold for the tracker: the money you got plus what the items you looted sell for
+-- (2.21.0) from the shared gold counter (NS.ledger, below): coin, quest gold, your loot and your party's loot, valued
+-- the same way as the pop-out gold tracker. A run saved before 2.21.0 has no counter and keeps the old sum.
 function R.runGold(run)
+  if run.g then return NS.ledger.totals(run.g).total end
   return (run.money or 0) + R.lootValue(run)
 end
 function R.sumMoney(run)
-  if run.coin then run.money = run.coin + (run.quest or 0) else run.money = run.bal or 0 end
+  if run.g then
+    local g = run.g
+    run.money = ((g.coinSeen and g.coin or g.bal) or 0) + (g.quest or 0)
+  elseif run.coin then run.money = run.coin + (run.quest or 0) else run.money = run.bal or 0 end
   return run.money
 end
 -- (2.12.0) read by the line's start ("You receive loot: "), not the whole line: a client that leaves off the closing
@@ -1513,26 +1533,52 @@ local function prefixOf(fmt, def)
   fmt = type(fmt) == "string" and fmt or def
   return fmt:match("^(.-)%%s") or ""
 end
+-- the item link (or a bare [Name]) at the start of s, and the stack count after it ("x2")
+local function linkAndCount(rest)
+  local link = rest:match("(|c%x+|H.-|h.-|h|r)") or rest:match("(|H.-|h.-|h)") or rest:match("(%[.-%])")
+  if not link then return nil end
+  local after = rest:sub((rest:find(link, 1, true) or 0) + #link)
+  return link, tonumber(after:match("^x(%d+)") or after:match("^ ?x ?(%d+)")) or 1
+end
 function R.lootItem(msg)
   if type(msg) ~= "string" then return nil end
   for _, f in ipairs({{LOOT_ITEM_SELF_MULTIPLE, "You receive loot: %sx%d."}, {LOOT_ITEM_SELF, "You receive loot: %s."}}) do
     local pre = prefixOf(f[1], f[2])
-    if pre ~= "" and msg:sub(1, #pre) == pre then
-      local rest = msg:sub(#pre + 1)
-      local link = rest:match("(|c%x+|H.-|h.-|h|r)") or rest:match("(|H.-|h.-|h)") or rest:match("(%[.-%])")
-      if not link then return nil end
-      local after = rest:sub((rest:find(link, 1, true) or 0) + #link)
-      return link, tonumber(after:match("^x(%d+)") or after:match("^ ?x ?(%d+)")) or 1
+    if pre ~= "" and msg:sub(1, #pre) == pre then return linkAndCount(msg:sub(#pre + 1)) end
+  end
+  return nil
+end
+-- (2.21.0) a party or raid member's loot: "Hito Hitos receives loot: [Mote of Unstable Magic]x2." -> name, link, count.
+-- Your own lines ("You receive loot") and pushed items ("receives item") aren't this.
+function R.partyLoot(msg)
+  if type(msg) ~= "string" then return nil end
+  for _, f in ipairs({{LOOT_ITEM_MULTIPLE, "%s receives loot: %sx%d."}, {LOOT_ITEM, "%s receives loot: %s."}}) do
+    local fmt = type(f[1]) == "string" and f[1] or f[2]
+    local mid = fmt:match("^%%s(.-)%%s")
+    if mid and mid ~= "" then
+      local at = msg:find(mid, 1, true)
+      if at and at > 1 then
+        local who = msg:sub(1, at - 1)
+        local link, n = linkAndCount(msg:sub(at + #mid))
+        if link and not who:find("|", 1, true) then return who, link, n end
+      end
     end
   end
   return nil
 end
+-- a loot line into a run: yours into its loot list (the history shows it) and both into its gold counter
 function R.lootMsg(msg)
   local run = R.inside and R.cur()
   if not run then return end
   local link, n = R.lootItem(msg)
-  if not link then return end
-  table.insert(run.loot, {l = link, c = n})
+  if link then
+    table.insert(run.loot, {l = link, c = n})
+    if run.g then NS.ledger.add(run.g, link, n) end
+    R.started(run)
+    return
+  end
+  local who, plink, pn = R.partyLoot(msg)
+  if who and run.g then NS.ledger.add(run.g, plink, pn, who); R.started(run) end
 end
 -- (2.12.0) XP from kills: "Rattlegore dies, you gain 1,234 experience." (a level 60 gets none, so it reads 0)
 function R.killXP(msg)
@@ -1546,8 +1592,10 @@ function R.killXP(msg)
   num = num and tonumber((num:gsub("[,%. ]", "")))
   return num
 end
--- vendor value of what you looted (items the game hasn't loaded yet count when it has)
+-- what the loot is worth (items the game hasn't loaded yet count when it has): (2.21.0) yours and your party's from
+-- the run's gold counter; a run saved before 2.21.0, yours at a vendor
 function R.lootValue(run)
+  if run.g then local t = NS.ledger.totals(run.g); return t.items + t.party end
   local v = 0
   for _, e in ipairs(run.loot or {}) do
     if not e.v and GetItemInfo then
@@ -1557,6 +1605,132 @@ function R.lootValue(run)
     v = v + (e.v or 0) * (e.c or 1)
   end
   return v
+end
+-- ---------------------------------------------------------------- the shared gold counter (2.21.0)
+-- One counter for both trackers, so the dungeon tracker's Gold and the pop-out gold tracker always count the same way.
+-- A counter is a table: {coin, coinSeen, bal, quest, n, pn, items = {[id] = {l, c, p, t, v, q, i, b, a}}}.
+--  * coin: the loot money lines ("You loot 3 Silver", "Your share of the loot is 5 Silver, 58 Copper."), so your share
+--    of what the group looted counts. bal: the balance going up from loot or an unknown source, used only when the
+--    client shows no money lines (coinSeen stays nil). quest: quest rewards.
+--  * items by id: c = how many you looted, p = how many your party or raid looted ("Hito Hitos receives loot: ...").
+--    v vendor price, q quality, i icon, b bound, a auction price (your last scan; refreshed every 30 seconds).
+--  * an item's worth: the vendor price, or the higher of it and your last auction scan for anything above Poor that
+--    isn't bound, unless cfg.gtValue is "vendor" (the gold tracker's Items line flips it, for both trackers).
+-- The dungeon tracker keeps one per run (run.g); the gold tracker one per session (Extras.lua, DB.gtrack.cur).
+local LG = {}
+NS.ledger = LG
+R.ledger = LG
+LG.QHEX = {[0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000"}
+local QBYHEX = {}
+for q, h in pairs(LG.QHEX) do QBYHEX[h] = q end
+function LG.fresh() return {coin = 0, bal = 0, quest = 0, n = 0, pn = 0, items = {}} end
+function LG.mode()
+  local DB = NS.DB and NS.DB()
+  return DB and DB.cfg and DB.cfg.gtValue or nil
+end
+-- an item's quality, vendor price, icon and whether it's bound, from the game (or the link's colour)
+function LG.fill(e)
+  if (e.v == nil or e.q == nil) and GetItemInfo then
+    local ok, _, _, q, _, _, _, _, _, _, icon, price, _, _, bind = pcall(GetItemInfo, e.l)
+    if ok then
+      if q then e.q = q end
+      if price then e.v = price end
+      if icon then e.i = icon end
+      if bind then e.b = (bind == 1 or bind == 4) or nil end
+    end
+  end
+  if e.q == nil then local h = type(e.l) == "string" and e.l:match("^|cff(%x%x%x%x%x%x)"); e.q = h and QBYHEX[h:lower()] end
+  return e
+end
+-- your last auction scan's price: the auction addon this addon already reads (NS.ahPrice), or a second one's public
+-- price call when the first has none
+function LG.ahPrice(id)
+  if type(id) ~= "number" then return nil end
+  if NS.ahPrice then
+    local ok, p = pcall(NS.ahPrice, id)
+    if ok and type(p) == "number" and p > 0 then return p end
+  end
+  local api = rawget(_G, "TSM_API")
+  if type(api) == "table" and type(api.GetCustomPriceValue) == "function" then
+    local ok, p = pcall(api.GetCustomPriceValue, "dbmarket", "i:" .. id)
+    if ok and type(p) == "number" and p > 0 then return p end
+  end
+  return nil
+end
+LG.ahAt = setmetatable({}, {__mode = "k"})
+function LG.prices(c, force)
+  local t = now()
+  local at = LG.ahAt[c]
+  if not force and at and t - at < 30 and t >= at then return end
+  LG.ahAt[c] = t
+  for id, e in pairs(c.items or {}) do e.a = LG.ahPrice(tonumber(id)) end
+end
+-- one item's worth, and whether the auction price set it
+function LG.each(e, mode)
+  local v = e.v or 0
+  if mode ~= "vendor" and e.a and not e.b and (e.q or 1) >= 1 then return math.max(v, e.a), e.a > v end
+  return v, false
+end
+-- coin from a loot money line
+function LG.money(c, v)
+  if not c or not v or v <= 0 then return end
+  c.coin, c.coinSeen = (c.coin or 0) + v, true
+end
+-- an item looted: by you (who nil) or by someone in your group (who = their name)
+function LG.add(c, link, n, who)
+  local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+  if not c or not id then return nil end
+  c.items = c.items or {}
+  local e = c.items[id]
+  if not e then e = {l = link, c = 0}; c.items[id] = e end
+  if type(e.l) == "string" and not e.l:find("|H", 1, true) and link:find("|H", 1, true) then e.l = link end
+  n = n or 1
+  if who then e.p = (e.p or 0) + n; c.pn = (c.pn or 0) + n
+  else e.c = (e.c or 0) + n; c.n = (c.n or 0) + n end
+  e.t = now()
+  LG.fill(e)
+  if e.a == nil then e.a = LG.ahPrice(id) end
+  return e, id
+end
+-- a change of your balance: quest rewards, and loot money a client shows no line for (selling, mail, trades and the
+-- auction house aren't loot)
+function LG.moved(c, d, src)
+  if not c or not d or d <= 0 then return end
+  if src == "quest" then c.quest = (c.quest or 0) + d
+  elseif src == "loot" or src == "other" then c.bal = (c.bal or 0) + d end
+end
+-- the counter's sums: coin (the lines, or the balance without them), quest, your items (items, n, by quality q, list
+-- best first), your party's (party, pn), the vendor and auction values of your items, and the total
+function LG.totals(c, mode)
+  if mode == nil then mode = LG.mode() end
+  local t = {coin = (c.coinSeen and c.coin or c.bal) or 0, quest = c.quest or 0, vendor = 0, ah = 0, ahN = 0, items = 0, n = 0,
+    party = 0, pn = 0, pvendor = 0, q = {}, list = {}, plist = {}}
+  for _, e in pairs(c.items or {}) do
+    LG.fill(e)
+    local each = LG.each(e, mode)
+    local n, p = e.c or 0, e.p or 0
+    if n > 0 then
+      t.n = t.n + n
+      t.vendor = t.vendor + (e.v or 0) * n
+      if e.a and not e.b and (e.q or 1) >= 1 then t.ah = t.ah + e.a * n; t.ahN = t.ahN + n end
+      t.items = t.items + each * n
+      local x = t.q[e.q or 1] or {n = 0, v = 0}
+      t.q[e.q or 1] = x
+      x.n, x.v = x.n + n, x.v + each * n
+      table.insert(t.list, {e = e, v = each * n})
+    end
+    if p > 0 then
+      t.pn = t.pn + p
+      t.pvendor = t.pvendor + (e.v or 0) * p
+      t.party = t.party + each * p
+      table.insert(t.plist, {e = e, v = each * p})
+    end
+  end
+  local function best(a, b) if a.v ~= b.v then return a.v > b.v end return ((a.e.c or 0) + (a.e.p or 0)) > ((b.e.c or 0) + (b.e.p or 0)) end
+  table.sort(t.list, best)
+  table.sort(t.plist, best)
+  t.total = t.coin + t.quest + t.items + t.party
+  return t
 end
 -- best and average clock of the finished runs of a dungeon with at least as many kills as its fullest run
 function R.stats(name)
@@ -1583,6 +1757,10 @@ function R.where()
   local name, _, _, _, size, _, _, map = GetInstanceInfo()
   return name, typ, map, size
 end
+-- (2.21.0) events that come often draw nothing themselves: the window redraws each second, and a kill or a learned
+-- portrait draws when it happens
+R.QUIET = {UNIT_HEALTH = true, UNIT_FLAGS = true, UPDATE_MOUSEOVER_UNIT = true, NAME_PLATE_UNIT_ADDED = true, PLAYER_TARGET_CHANGED = true,
+  PARTY_KILL = true, UNIT_DIED = true}
 function R.event(event, a1, a2, a3, a4, a5)
   if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
     local name, typ, map, size = R.where()
@@ -1606,8 +1784,16 @@ function R.event(event, a1, a2, a3, a4, a5)
     if a1 == "target" or a1 == "focus" or a1 == "mouseover" or (type(a1) == "string" and a1:match("^boss%d$")) then R.deadUnit(a1) end
   elseif event == "PLAYER_REGEN_ENABLED" then
     for _, u in ipairs({"target", "focus", "mouseover", "party1target", "party2target", "party3target", "party4target"}) do R.deadUnit(u) end
-  elseif event == "PLAYER_REGEN_DISABLED" then
-    R.fight()
+  elseif event == "PLAYER_TARGET_CHANGED" then
+    R.learnUnit("target")
+  elseif event == "UPDATE_MOUSEOVER_UNIT" then
+    R.learnUnit("mouseover")
+  elseif event == "NAME_PLATE_UNIT_ADDED" then
+    R.learnUnit(a1)
+  elseif event == "PARTY_KILL" then
+    R.diedGUID(a2)
+  elseif event == "UNIT_DIED" then
+    R.diedGUID(a1)
   elseif event == "PLAYER_XP_UPDATE" then
     local run = R.cur()
     local xp, mx = UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
@@ -1626,18 +1812,24 @@ function R.event(event, a1, a2, a3, a4, a5)
       -- (2.11.0) the balance is only a fallback for a client that shows no loot money lines, and quest rewards
       if src ~= "vendor" then run.bal = (run.bal or 0) + d end
       if src == "quest" then run.quest = (run.quest or 0) + d end
+      if run.g then NS.ledger.moved(run.g, d, src) end
       R.sumMoney(run)
     end
   elseif event == "CHAT_MSG_MONEY" then
     local run = R.cur()
     local c = run and R.moneyMsg(a1)
-    if c then run.coin = (run.coin or 0) + c; R.sumMoney(run) end
+    if c then
+      run.coin = (run.coin or 0) + c
+      if run.g then NS.ledger.money(run.g, c) end
+      R.sumMoney(run)
+      R.started(run)
+    end
   elseif event == "CHAT_MSG_LOOT" then
     R.lootMsg(a1)
   elseif event == "CHAT_MSG_COMBAT_XP_GAIN" then
     local run = R.cur()
     local x = run and R.killXP(a1)
-    if x then run.mxp = (run.mxp or 0) + x end
+    if x then run.mxp = (run.mxp or 0) + x; R.started(run) end
   elseif event == "PLAYER_DEAD" then
     local run = R.cur()
     if run then run.deaths = run.deaths + 1 end
@@ -1645,7 +1837,7 @@ function R.event(event, a1, a2, a3, a4, a5)
     R.systemMsg(a1)
   end
   -- (2.11.0) health and flag changes come many times a second: a kill they find draws by itself, the clock each second
-  if R.draw and event ~= "UNIT_HEALTH" and event ~= "UNIT_FLAGS" then pcall(R.draw) end
+  if R.draw and not R.QUIET[event] then pcall(R.draw) end
 end
 -- "Stratholme has been reset.": that run is over
 function R.systemMsg(msg)
@@ -1668,6 +1860,11 @@ function R.deadUnit(u)
   if not okN or type(name) ~= "string" or (issecretvalue and issecretvalue(name)) then return end
   local run = R.cur()
   if not run then return end
+  -- (2.21.0) any dead enemy you can see starts the clock (the kill events are the first choice)
+  if not run.clock and R.inside and UnitCanAttack then
+    local okA, foe = pcall(UnitCanAttack, "player", u)
+    if okA and foe == true then R.started(run) end
+  end
   R.idx = (R.idxFor == run.name and R.idx) or R.bossIndex(run.name)
   R.idxFor = run.name
   if R.idx[plainName(name)] ~= nil then R.kill(name) end
@@ -1675,7 +1872,7 @@ end
 do
   local f = CreateFrame("Frame")
   R.frame = f
-  for _, e in ipairs({"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_REGEN_DISABLED",
+  for _, e in ipairs({"PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ENCOUNTER_END", "BOSS_KILL", "PARTY_KILL", "UNIT_DIED", "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED",
     "PLAYER_XP_UPDATE", "PLAYER_MONEY", "CHAT_MSG_MONEY", "CHAT_MSG_COMBAT_XP_GAIN", "CHAT_MSG_LOOT", "PLAYER_DEAD", "CHAT_MSG_SYSTEM", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_FLAGS"}) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if not NS.DB or not NS.DB() then return end
@@ -1686,10 +1883,11 @@ end
 
 -- the small tracker window, in dungeons and raids (Settings on the Dungeon runs page: cfg.runTracker)
 -- (2.11.0) a framed panel: header with the instance, collapse, lock and hide; "3 / 13 defeated" with a bar; the bosses
--- in kill order with a portrait (the game's Encounter Journal, where the client has one), a tick and kill time when
+-- in kill order with a portrait (2.21.0: learned from the boss or read from the journal by encounter), a tick and kill time when
 -- down, and marks for what each drops for you (in your plan, BiS, an upgrade for your goal); collapsed to the next
 -- few bosses (cfg.runOpen opens all, the optional ones last); footer with time, XP, gold and loot value, then deaths,
--- instances this hour and your best time. Click a boss: its loot on the Dungeons page. cfg.runLocked stops dragging.
+-- instances this hour and your best time. Click a boss: its loot on the Dungeons page; hover one: every drop as icons
+-- (2.21.0). cfg.runLocked stops dragging.
 function R.wanted()
   local cfg = NS.DB().cfg
   return R.inside and cfg.runTracker ~= false and not R.hidden and R.cur() ~= nil
@@ -1780,17 +1978,139 @@ function R.portraits(name)
   R.ej[name] = out
   return out
 end
-local function setPortrait(t, run, boss)
-  local p = R.portraits(run.name)
-  local e = p and p[plainName(boss)]
-  if e and e.icon then t:SetTexture(e.icon); t:SetTexCoord(0.22, 0.78, 0.04, 0.96) return true end
-  if e and e.disp and SetPortraitTextureFromCreatureDisplayID then
-    local ok = pcall(SetPortraitTextureFromCreatureDisplayID, t, e.disp)
-    if ok then t:SetTexCoord(0, 1, 0, 1) return true end
+-- (2.21.0) boss portraits from the game. The journal walk above finds nothing in a client whose journal lists no
+-- instances (Forever's dungeons came up as skulls), so two more sources come first:
+--  1. learned from the boss itself: when you target or mouse over a boss of the run, or its nameplate shows, a hidden
+--     model reads its look (BulwarkCheckDB.bossDisp, account-wide, by name; kept once learned)
+--  2. the journal by encounter number: EJ_GetEncounterInfo and EJ_GetCreatureInfo for every number up to R.EJMAX,
+--     read once per client build in small steps (BulwarkCheckDB.ejp: the build, how far it got, and name -> look)
+-- then the journal walk by instance name, and the skull when none of them has the boss.
+R.EJMAX, R.EJSTEP = 4000, 200
+local function checkDB()
+  if type(BulwarkCheckDB) ~= "table" then BulwarkCheckDB = {} end
+  return BulwarkCheckDB
+end
+local function clientBuild()
+  if not GetBuildInfo then return "?" end
+  local ok, v, b = pcall(GetBuildInfo)
+  return ok and tostring(v or "?") .. "." .. tostring(b or "?") or "?"
+end
+local function okNum(v) return type(v) == "number" and not (issecretvalue and issecretvalue(v)) and v > 0 and v or nil end
+-- reads the journal by encounter number, a step at a time; returns the table of looks once it's done
+function R.ejProbe()
+  if not EJ_GetCreatureInfo then return nil end
+  local db = checkDB()
+  local p = db.ejp
+  local build = clientBuild()
+  if type(p) ~= "table" or p.build ~= build or type(p.n) ~= "table" then p = {build = build, n = {}, at = 0}; db.ejp = p end
+  if p.done then return p.n end
+  if R.ejBusy then return nil end
+  R.ejBusy = true
+  local function keep(name, disp, icon)
+    if type(name) ~= "string" or name == "" or (issecretvalue and issecretvalue(name)) then return end
+    local k = plainName(name)
+    local d, i = okNum(disp), (type(icon) == "number" or type(icon) == "string") and icon or nil
+    if (d or i) and not p.n[k] then p.n[k] = {d = d, i = i} end
   end
+  local function step()
+    local from, to = (p.at or 0) + 1, math.min(R.EJMAX, (p.at or 0) + R.EJSTEP)
+    pcall(function()
+      for id = from, to do
+        local ename
+        if EJ_GetEncounterInfo then local ok, n = pcall(EJ_GetEncounterInfo, id); if ok then ename = n end end
+        for i = 1, 6 do
+          local ok, cid, cname, _, disp, icon = pcall(EJ_GetCreatureInfo, i, id)
+          if not ok or not cid then break end
+          keep(cname, disp, icon)
+          if i == 1 then keep(ename, disp, icon) end
+        end
+      end
+    end)
+    p.at = to
+    if to >= R.EJMAX then
+      p.done, R.ejBusy = true, nil
+      if R.draw then pcall(R.draw) end
+    elseif C_Timer and C_Timer.After then C_Timer.After(0.05, step)
+    else R.ejBusy = nil end
+  end
+  step()
+  return p.done and p.n or nil
+end
+-- a boss's look from a unit you can see: target, mouseover or a nameplate
+function R.learnUnit(u)
+  local run = R.inside and R.cur()
+  if not run or type(u) ~= "string" or not (UnitExists and UnitName) then return false end
+  local okE, ex = pcall(UnitExists, u)
+  if not okE or ex ~= true then return false end
+  if UnitIsPlayer then local okP, pl = pcall(UnitIsPlayer, u); if okP and pl == true then return false end end
+  local okN, name = pcall(UnitName, u)
+  if not okN or type(name) ~= "string" or (issecretvalue and issecretvalue(name)) then return false end
+  local key = plainName(name)
+  R.idx = (R.idxFor == run.name and R.idx) or R.bossIndex(run.name)
+  R.idxFor = run.name
+  if R.idx[key] == nil then return false end
+  local db = checkDB()
+  db.bossDisp = type(db.bossDisp) == "table" and db.bossDisp or {}
+  if db.bossDisp[key] then return false end
+  local m = R.model
+  if not m then
+    local ok, f = pcall(CreateFrame, "PlayerModel", nil, UIParent)
+    if not ok or not f then return false end
+    m = f; R.model = m
+    pcall(m.SetSize, m, 1, 1); pcall(m.SetPoint, m, "TOPLEFT", UIParent, "TOPLEFT", -50, 50); pcall(m.SetAlpha, m, 0)
+  end
+  local function read(left)
+    local okS = pcall(m.SetUnit, m, u)
+    local okD, disp = pcall(m.GetDisplayInfo, m)
+    disp = okS and okD and okNum(disp)
+    if disp then
+      db.bossDisp[key] = disp
+      if R.draw then pcall(R.draw) end
+      return true
+    end
+    if left > 0 and C_Timer and C_Timer.After then C_Timer.After(0.2, function() read(left - 1) end) end
+    return false
+  end
+  return read(5)
+end
+-- sets a portrait from a creature look; false when the game drew nothing
+local function fromDisplay(t, disp)
+  if not (disp and SetPortraitTextureFromCreatureDisplayID) then return false end
+  pcall(t.SetTexture, t, nil)
+  local ok = pcall(SetPortraitTextureFromCreatureDisplayID, t, disp)
+  if not ok then return false end
+  if t.GetTexture then local okT, tx = pcall(t.GetTexture, t); if okT and tx == nil then return false end end
+  t:SetTexCoord(0, 1, 0, 1)
+  return true
+end
+local function fromIcon(t, icon)
+  if not icon then return false end
+  t:SetTexture(icon); t:SetTexCoord(0.22, 0.78, 0.04, 0.96)
+  return true
+end
+function R.portraitOf(run, boss)
+  local key = plainName(boss)
+  local db = checkDB()
+  local learned = type(db.bossDisp) == "table" and db.bossDisp[key]
+  local probe = R.ejProbe()
+  local pe = probe and probe[key]
+  local p = R.portraits(run.name)
+  local e = p and p[key]
+  return learned, pe, e
+end
+local function setPortrait(t, run, boss)
+  local learned, pe, e = R.portraitOf(run, boss)
+  t.from = nil
+  if learned and fromDisplay(t, learned) then t.from = "unit" return true end
+  if pe and pe.d and fromDisplay(t, pe.d) then t.from = "journal" return true end
+  if pe and pe.i and fromIcon(t, pe.i) then t.from = "journal icon" return true end
+  if e and e.icon and fromIcon(t, e.icon) then t.from = "journal icon" return true end
+  if e and e.disp and fromDisplay(t, e.disp) then t.from = "journal" return true end
   t:SetTexture(SKULL); t:SetTexCoord(0, 1, 0, 1)
+  t.from = "skull"
   return false
 end
+R.setPortrait = setPortrait
 -- the boss's loot on the Dungeons page (Bosses & Loot tab)
 function R.openBoss(boss)
   local run = R.cur()
@@ -1927,14 +2247,15 @@ local function row(f, i)
   r:RegisterForClicks("AnyUp", "AnyDown")
   r:HookScript("OnClick", function(self, b, down) R.rowClick(self, b, down) end)
   r:RegisterForDrag("LeftButton"); r:SetScript("OnDragStart", f.dragStart); r:SetScript("OnDragStop", f.dragStop)
-  r:SetScript("OnEnter", function(self) R.tip(self, false) end)
+  r:SetScript("OnEnter", function(self) R.tip(self, false); R.showLoot(self) end)
   r:SetScript("OnLeave", K.hideTip)
   f.rows[i] = r
   return r
 end
 -- (2.12.0) a boss row's mouse actions: left-click targets (the secure macro), shift-click opens it on the Dungeons page,
 -- ctrl-click links its best item for you in chat, right-click shows what it drops for you
-R.ACTIONS = {{"Left-click", "target"}, {"Shift-click", "open on the Dungeons page"}, {"Ctrl-click", "link its best item for you"}, {"Right-click", "show loot"}}
+R.ACTIONS = {{"Hover", "every drop, as icons under the row"}, {"Left-click", "target"}, {"Shift-click", "open on the Dungeons page"},
+  {"Ctrl-click", "link its best item for you"}, {"Right-click", "show loot for you"}}
 function R.rowClick(r, b, down)
   if down or not r.boss then return end
   if b == "RightButton" then R.tip(r, true) return end
@@ -1991,6 +2312,140 @@ function R.tip(r, full)
   end
   GameTooltip:Show()
 end
+-- (2.21.0) hover a boss row: every item it drops, as icons in a grid right under the row (a plain frame above the
+-- tracker, so it shows in combat too). Each icon has the item's own tooltip, its quality border and marks: a star for
+-- your plan, BiS for your goal, a green arrow for an upgrade; what you have or can't use is greyed. Shift-click links
+-- one. The grid goes when the mouse leaves both the row and the grid.
+R.POP_ICON, R.POP_GAP, R.POP_MAX = 28, 3, 32
+function R.dropList(run, boss)
+  local e = R.lootOf(run, boss)
+  if not e then return {}, nil end
+  R.wants(run, boss) -- keeps R.cx (your plan, goal and gear) fresh
+  local cx = R.cx
+  local out = {}
+  for k, it in ipairs(e.b.i or {}) do
+    local x = cx and NS.dungeonItem(it[1], cx)
+    local d = {id = it[1], p = it[2], base = it[3], k = k, x = x}
+    d.q = (x and x.it and x.it.q) or (GetItemInfo and select(3, GetItemInfo(it[1]))) or 1
+    if x then
+      d.plan, d.bis, d.have, d.use = x.plan, x.bis, x.have, x.use
+      d.up = (x.use and not x.have) and upgrade(x) or false
+      d.name = it[3] or (x.it and x.it.n)
+    end
+    d.name = d.name or it[3] or (GetItemInfo and GetItemInfo(it[1])) or ("item " .. it[1])
+    d.score = ((d.plan and 4 or 0) + (d.bis and 3 or 0) + (d.up and 2 or 0)) * ((d.have or d.use == false) and 0 or 1)
+    table.insert(out, d)
+  end
+  table.sort(out, function(a, b)
+    if a.score ~= b.score then return a.score > b.score end
+    if a.q ~= b.q then return a.q > b.q end
+    if (a.p or 0) ~= (b.p or 0) then return (a.p or 0) > (b.p or 0) end
+    return a.k < b.k
+  end)
+  return out, e
+end
+local function popIcon(p, i)
+  local b = p.icons[i]
+  if b then return b end
+  local K = NS.kit
+  b = CreateFrame("Button", nil, p); b:SetSize(R.POP_ICON, R.POP_ICON)
+  b.ic = K.itemIcon(b, R.POP_ICON); b.ic:SetPoint("TOPLEFT", 0, 0)
+  b.mk = K.text(b, 9, K.C.gold, "OUTLINE"); b.mk:SetPoint("TOPLEFT", 1, -1)
+  b.up = b:CreateTexture(nil, "OVERLAY"); b.up:SetSize(12, 12); b.up:SetPoint("BOTTOMRIGHT", 1, -1)
+  b.up:SetTexture("Interface\\Buttons\\Arrow-Up-Up"); b.up:SetVertexColor(0.3, 1, 0.45)
+  b.hl = K.tex(b, "HIGHLIGHT", {1, 1, 1}, 0.15); b.hl:SetAllPoints()
+  b:SetScript("OnEnter", function(self) R.dropTip(self) end)
+  b:SetScript("OnLeave", K.hideTip)
+  b:SetScript("OnClick", function(self)
+    if self.d and IsShiftKeyDown and IsShiftKeyDown() then R.linkItem(self.d.id, self.d.name) end
+  end)
+  p.icons[i] = b
+  return b
+end
+function R.lootPop()
+  if R.pop then return R.pop end
+  local K = NS.kit
+  if not K then return nil end
+  local C = K.C
+  local p = CreateFrame("Frame", "LeonsAcademyRunLoot", UIParent)
+  p:SetFrameStrata("HIGH"); p:SetClampedToScreen(true); p:EnableMouse(true)
+  p.bg = K.tex(p, "BACKGROUND", C.bg); p.bg:SetAllPoints(); p.bg:SetAlpha(0.96)
+  K.border(p, C.gold, 0.6)
+  p.title = K.text(p, 10, C.gold); p.title:SetPoint("TOPLEFT", 7, -5); p.title:SetWidth(R.W - 30); p.title:SetJustifyH("LEFT")
+  p.icons = {}
+  local acc = 0
+  p:SetScript("OnUpdate", function(self, e)
+    acc = acc + (e or 0)
+    if acc < 0.1 then return end
+    acc = 0
+    local over = (self.IsMouseOver and self:IsMouseOver()) or (self.row and self.row.IsMouseOver and self.row:IsMouseOver())
+    if not over then self:Hide() end
+  end)
+  p:Hide()
+  R.pop = p
+  return p
+end
+function R.showLoot(r)
+  local run = R.cur()
+  if not run or not r or not r.boss then return false end
+  local list = R.dropList(run, r.boss)
+  local p = R.lootPop()
+  if not p then return false end
+  if #list == 0 then p:Hide() return false end
+  p.row, p.boss = r, r.boss
+  local per = math.max(1, math.floor((R.W - 12 - 10 + R.POP_GAP) / (R.POP_ICON + R.POP_GAP)))
+  local n = math.min(#list, R.POP_MAX)
+  p.title:SetText(r.boss .. "  |cffaaaaaa" .. #list .. " drop" .. (#list == 1 and "" or "s") .. "|r")
+  for i = 1, n do
+    local d = list[i]
+    local b = popIcon(p, i)
+    local col, line = (i - 1) % per, math.floor((i - 1) / per)
+    b:ClearAllPoints(); b:SetPoint("TOPLEFT", p, "TOPLEFT", 5 + col * (R.POP_ICON + R.POP_GAP), -18 - line * (R.POP_ICON + R.POP_GAP))
+    b.d = d
+    local icon = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(d.id)) or (GetItemIcon and GetItemIcon(d.id)) or 134400
+    b.ic:SetItem(icon, d.q)
+    local grey = d.have or d.use == false
+    b.ic.icon:SetDesaturated(grey and true or false)
+    b.ic.icon:SetAlpha(grey and 0.45 or 1)
+    b.mk:SetText((d.plan and STAR or "") .. ((d.bis and not d.have) and "|cffffd35aB|r" or ""))
+    b.up:SetShown((d.up and not grey) and true or false)
+    b:Show()
+  end
+  for i = n + 1, #p.icons do p.icons[i]:Hide() end
+  local lines = math.ceil(n / per)
+  p:SetSize(R.W - 12, 18 + lines * (R.POP_ICON + R.POP_GAP) + 3)
+  p:ClearAllPoints(); p:SetPoint("TOPLEFT", r, "BOTTOMLEFT", 0, 1)
+  p.n = n
+  p:Show()
+  return true
+end
+-- an icon's tooltip: the game's own for the item, then its drop chance and what it is for you
+function R.dropTip(b)
+  local d = b.d
+  if not d then return end
+  GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+  local ok = GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, d.id)
+  if not ok then pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. d.id) end
+  if d.base and d.base ~= "" then GameTooltip:AddLine("Comes with a random bonus (\"of the ...\")", 0.72, 0.68, 0.70, true) end
+  if d.p and d.p > 0 then GameTooltip:AddLine(string.format("Drop chance: %s%%", d.p >= 0.1 and tostring(math.floor(d.p * 100 + 0.5)) or string.format("%.1f", d.p * 100)), 1, 0.82, 0.2) end
+  local m = {}
+  if d.plan then table.insert(m, "in your plan") end
+  if d.bis then table.insert(m, "BiS for your goal") end
+  if d.up then table.insert(m, "an upgrade") end
+  if d.have then table.insert(m, "you have it") elseif d.use == false then table.insert(m, "not for your class") end
+  if #m > 0 then GameTooltip:AddLine("For you: " .. table.concat(m, ", "), 0.31, 0.88, 0.63, true) end
+  GameTooltip:AddLine("Shift-click to link it", 0.72, 0.68, 0.70)
+  GameTooltip:Show()
+end
+-- an item linked in the chat box (or a new chat line when none is open)
+function R.linkItem(id, name)
+  local link
+  if GetItemInfo then local _; _, link = GetItemInfo(id) end
+  link = link or ("|cffffffff|Hitem:" .. id .. "|h[" .. (name or "?") .. "]|h|r")
+  if ChatEdit_InsertLink and ChatEdit_InsertLink(link) then return true end
+  if ChatFrame_OpenChat then ChatFrame_OpenChat(link) return true end
+  return false
+end
 -- (2.12.0) shift-click on a boss: its best item for you, linked in the chat box (or printed when no chat box is open)
 function R.linkBest(boss)
   local run = R.cur()
@@ -2004,21 +2459,37 @@ function R.linkBest(boss)
   if ChatFrame_OpenChat then ChatFrame_OpenChat(link) return true end
   return false
 end
--- (2.12.0) hover the Gold cell: where the gold came from
+-- (2.12.0) hover the Gold cell: where the gold came from. (2.21.0) the shared counter's lines, the same as the gold
+-- tracker's: coin and shares, quest rewards, your loot and your party's, at a vendor or your last auction scan
 function R.goldTip(owner)
   local run = R.cur()
   if not run then return end
   GameTooltip:SetOwner(owner, "ANCHOR_TOP")
   GameTooltip:SetText("Gold this run")
-  local items = R.lootValue(run)
-  local loot = run.coin or (run.money or 0) - (run.quest or 0)
   local function line(l, v) GameTooltip:AddDoubleLine(l, NS.extras.gold.coins(v), 1, 1, 1, 1, 1, 1) end
-  line(run.coin and "Coin you looted, and your shares" or "Money that came in", loot)
-  if (run.quest or 0) > 0 then line("Quest rewards", run.quest) end
-  line("Your loot, at a vendor (" .. #(run.loot or {}) .. " item" .. (#(run.loot or {}) == 1 and "" or "s") .. ")", items)
+  local function count(n) return " (" .. n .. " item" .. (n == 1 and "" or "s") .. ")" end
+  if not run.g then
+    local items = R.lootValue(run)
+    line(run.coin and "Coin you looted, and your shares" or "Money that came in", run.coin or (run.money or 0) - (run.quest or 0))
+    if (run.quest or 0) > 0 then line("Quest rewards", run.quest) end
+    line("Your loot, at a vendor" .. count(#(run.loot or {})), items)
+    GameTooltip:AddLine(" ")
+    line("Total", R.runGold(run))
+    GameTooltip:AddLine("Selling and repairs don't count.", 0.72, 0.68, 0.70, true)
+    GameTooltip:Show()
+    return
+  end
+  local LGx = NS.ledger
+  local mode = LGx.mode()
+  local t = LGx.totals(run.g, mode)
+  line(run.g.coinSeen and "Coin you looted, and your shares" or "Money from loot", t.coin)
+  if t.quest > 0 then line("Quest rewards", t.quest) end
+  line("Your loot" .. count(t.n), t.items)
+  if t.pn > 0 then line("Your party's loot" .. count(t.pn), t.party) end
   GameTooltip:AddLine(" ")
-  line("Total", R.runGold(run))
-  GameTooltip:AddLine("Selling and repairs don't count.", 0.72, 0.68, 0.70, true)
+  line("Total", t.total)
+  GameTooltip:AddLine((mode == "vendor" and "Items count at a vendor." or "Items count at a vendor, or your last auction scan where that's higher (Poor and bound items: vendor).")
+    .. " Selling and repairs don't count.", 0.72, 0.68, 0.70, true)
   GameTooltip:Show()
 end
 -- small gold arrows (the game's own textures; the fonts have no arrow glyphs)
@@ -2071,7 +2542,11 @@ function R.art(name)
 end
 function R.draw()
   local lock = R.locked()
-  if not R.wanted() then if R.win and not lock then R.win:Hide() end return end
+  if not R.wanted() then
+    if R.pop then R.pop:Hide() end
+    if R.win and not lock then R.win:Hide() end
+    return
+  end
   if lock and not (R.win and R.win.laid) then R.dirty = true return end
   local f = R.build()
   if not f then return end
@@ -2099,7 +2574,8 @@ function R.draw()
   else subT = string.format("%d killed", #run.kills) end
   f.sub:SetText(subT)
   f.arrow:SetText(mini and R.ARROW.right or R.ARROW.down)
-  f.fight:SetText(run.clock and R.clock(R.elapsed(run)) or "")
+  -- (2.21.0) one clock: the Time cell, from the first kill (the count line's own clock is gone)
+  f.fight:SetText("")
   f.bar:SetWidth(math.max(1, (R.W - 18) * ((#list > 0 and n / #list) or 0)))
   -- every row in order: bosses, optional ones, then kills that aren't in either (an encounter name the data lacks)
   local all, byName = {}, {}
@@ -2109,7 +2585,8 @@ function R.draw()
   for _, e in ipairs(all) do byName[e.b] = e end
   -- footer values
   local mxp = run.mxp or 0
-  local vals = {R.clock(R.inFor(run)), BreakUpLargeNumbers and BreakUpLargeNumbers(mxp) or tostring(mxp), R.coins(R.runGold(run))}
+  if run.g then NS.ledger.prices(run.g) end
+  local vals = {R.clock(R.elapsed(run)), BreakUpLargeNumbers and BreakUpLargeNumbers(mxp) or tostring(mxp), R.coins(R.runGold(run))}
   for i, c in ipairs(f.cells) do c.v:SetText(vals[i]) end
   local best = R.stats(run.name)
   local ih = instancesThisHour()
