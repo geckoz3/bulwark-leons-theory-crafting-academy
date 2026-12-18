@@ -8950,6 +8950,40 @@ check("3.16.1 trackers: titles in the theme's colour; Session total and Gold an 
       r["titles"] == "true/true" and r["gold_labels"] == "false/false", "%s, %s" % (r["titles"], r["gold_labels"]))
 check("3.16.1 trackers: drawing with New session armed works; no errors", r["armedDraw"] is True and r["err"] == "nil", "%s %s" % (r["armedDraw"], r["err"]))
 
+# 3.18.1 Gear Hunter: Goal picks turns off and back on with its button (it stayed off in game)
+L, ns = boot()
+r = L.execute("""local NS = ...
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+local btn
+for _, f in ipairs(__frames) do
+  local t = rawget(f, "t")
+  if type(t) == "table" and type(rawget(t, "text")) == "string" and t.text:find("Goal picks", 1, true) and rawget(f, "scripts") and f.scripts.OnClick then btn = f end
+end
+local out = {}
+local function step()
+  local ok, e = pcall(btn.scripts.OnClick, btn, "LeftButton")
+  table.insert(out, (ok and "" or ("error " .. tostring(e) .. " ")) .. tostring(NS.DB().cfg.huntPicks) .. "/" .. tostring(P.picksLabel))
+end
+out[1] = tostring(NS.DB().cfg.huntPicks) .. "/" .. tostring(P.picksLabel)
+step(); step(); step()
+return table.concat(out, " | ") .. " || " .. tostring(NS.uiError)""", ns)
+check("3.18.1 Gear Hunter: Goal picks turns off, on and off again with its button",
+      r.startswith("nil/Goal picks: on | false/Goal picks: off | nil/Goal picks: on | false/Goal picks: off"), r)
+
+# 3.18.1 /lab gt with nothing after it switches the gold tracker on and off (it only ever hid it)
+L, ns = boot()
+r = L.execute("""local NS = ...
+local c = NS.DB().cfg
+local out = {}
+c.goldTracker = nil
+SlashCmdList.BULWARK("gt"); out[#out + 1] = tostring(c.goldTracker)
+SlashCmdList.BULWARK("gt"); out[#out + 1] = tostring(c.goldTracker)
+SlashCmdList.BULWARK("gt show"); out[#out + 1] = tostring(c.goldTracker)
+SlashCmdList.BULWARK("gt hide"); out[#out + 1] = tostring(c.goldTracker)
+return table.concat(out, ",")""", ns)
+check("3.18.1 /lab gt: bare switches on then off; show and hide do what they say", r == "true,nil,true,nil", r)
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

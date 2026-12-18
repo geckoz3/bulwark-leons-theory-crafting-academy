@@ -2266,7 +2266,10 @@ function GK.slash(arg)
   arg = arg or ""
   local say = NS.say or print
   if arg == "" or arg == "show" or arg == "hide" then
-    local on = GK.toggle(arg == "" and nil or arg == "show")
+    -- (3.18.1) nil switches it: "arg == '' and nil or ..." gave false for a bare /lab gt, so it only ever hid
+    local want
+    if arg ~= "" then want = (arg == "show") end
+    local on = GK.toggle(want)
     say(on and "gold tracker shown. /lab gt again hides it." or "gold tracker hidden; it keeps counting.")
   elseif arg == "reset" or arg == "new" then GK.reset(); say("gold tracker: new session. Its clock starts at your first kill, or /lab gt start.")
   elseif arg == "start" then GK.start(); say("gold tracker: the clock is running.")

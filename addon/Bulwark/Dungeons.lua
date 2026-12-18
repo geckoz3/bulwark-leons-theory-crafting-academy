@@ -299,7 +299,12 @@ function NS.makeHunterPage(K, P, W0, H0)
   local fPicks = button(bar, "Goal picks: on", 110, 22)
   fPicks.t:SetFont(K.FONT, 10, "")
   fPicks:SetPoint("LEFT", 0, 0)
-  fPicks:SetScript("OnClick", function() local c = NS.DB().cfg; c.huntPicks = (c.huntPicks == false) and nil or false; NS.refreshAll() end)
+  -- (3.18.1) "(c.huntPicks == false) and nil or false" was false both ways (nil or false is false): off for good
+  fPicks:SetScript("OnClick", function()
+    local c = NS.DB().cfg
+    if c.huntPicks == false then c.huntPicks = nil else c.huntPicks = false end
+    NS.refreshAll()
+  end)
   fPicks:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Goal picks")
     GameTooltip:AddLine("On: your goal's BiS and its top 15 from every dungeon are hunted too, after your plan. Off: your plan, what you marked Hunt and your other specs' gear only.", 1, 1, 1, true)

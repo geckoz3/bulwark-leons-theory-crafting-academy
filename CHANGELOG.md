@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.18.1 (2026-12-18)
+**Fixed:**
+- **Gear Hunter's Goal picks turns back on.** Once you set **Goal picks: off**, clicking it again left it off, so the page
+  stayed on "No dungeon to run" with only your plan, Hunt and other specs counted. One click now switches it each way.
+  - Cause: the button set the setting with `(c.huntPicks == false) and nil or false`, which is false both ways in Lua
+    (`nil or false` is false). Gear Hunter's button in `Dungeons.lua` now sets it with a plain if.
+- **`/lab gt` on its own switches the gold tracker on and off.** It only ever hid it, for the same reason
+  (`GK.slash` in `Extras.lua`). `/lab gt show` and `/lab gt hide` were right and still are.
+
 ## 3.18.0 (2026-12-18)
 - **Edges** in Settings > Look: **Rounded** (as before) or **Square** corners for the whole window: every card,
   button, list, menu and the window itself. Square draws sharp corners with a thin outline. Like the theme, it applies
