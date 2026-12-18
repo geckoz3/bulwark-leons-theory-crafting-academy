@@ -1,10 +1,17 @@
-# Push a tag like v2.2.0 and this packages the addon and uploads it to CurseForge and GitHub Releases.
-# Needs repo secrets: CF_API_KEY (CurseForge > My API Tokens). GITHUB_TOKEN is provided by GitHub.
+# Packages the addon and uploads it to CurseForge and GitHub Releases. Two ways to start it:
+# - Merge a pull request that changes docs/release.txt to the version in addon/Bulwark/Bulwark.toc (how Claude
+#   releases: its sessions can't push tags). The job checks the version, tags the merge vX.Y.Z and packages that tag.
+# - Push a tag like v3.14.6 yourself.
+# Needs the repo secret CF_API_KEY (CurseForge > My API Tokens); GITHUB_TOKEN is provided by GitHub.
 # Needs the CurseForge project ID in addon/Bulwark/Bulwark.toc as "## X-Curse-Project-ID: 123456".
 name: Release
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["docs/release.txt"]
+permissions:
+  contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -15,16 +22,46 @@ jobs:
         env:
           REPO: ${{ github.repository }}
           REF: ${{ github.ref }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git init -q --object-format=sha256 .
-          git remote add origin "https://github.com/$REPO"
+          git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO"
           git fetch -q --tags origin "+refs/heads/*:refs/remotes/origin/*"
-          git checkout -q --detach "$REF"
+          if [ "$REF" = "refs/heads/main" ]; then git checkout -q --detach origin/main; else git checkout -q --detach "$REF"; fi
+      - name: Version
+        run: |
+          toc=$(sed -n 's/^## Version: *//p' addon/Bulwark/Bulwark.toc | tr -d '\r ')
+          echo "TOC version: $toc"
+          if [ "$GITHUB_REF_TYPE" = "branch" ]; then
+            want=$(tr -d '\r\n ' < docs/release.txt)
+            [ "$want" = "$toc" ] || { echo "::error::docs/release.txt says $want but the TOC says $toc"; exit 1; }
+            if git rev-parse -q --verify "refs/tags/v$toc" >/dev/null; then echo "::error::v$toc is already released"; exit 1; fi
+          else
+            [ "${GITHUB_REF_NAME#v}" = "$toc" ] || { echo "::error::tag $GITHUB_REF_NAME doesn't match the TOC's $toc"; exit 1; }
+          fi
+          grep -q "^## $toc " CHANGELOG.md || { echo "::error::CHANGELOG.md has no ## $toc section"; exit 1; }
+          echo "VERSION=$toc" >> "$GITHUB_ENV"
+      - name: Upload key
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: '[ -n "$CF_API_KEY" ] || { echo "::error::The CF_API_KEY secret is not set: add it under Settings > Secrets and variables > Actions"; exit 1; }'
       - name: Addon tests
         run: |
           pip install lupa
           python tests/test_addon.py
           python tests/test_selfcheck.py
+      # this release's notes only: CurseForge gets the version's own changelog section, not the whole file
+      - name: Release notes
+        run: |
+          awk -v v="## $VERSION " 'index($0, v) == 1 {on = 1; print "# Leon'"'"'s Academy " substr($0, 4); next} on && /^## / {exit} on' CHANGELOG.md > /tmp/notes.md
+          cp /tmp/notes.md CHANGELOG.md
+          cat CHANGELOG.md
+      - name: Tag
+        if: github.ref_type == 'branch'
+        run: |
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" tag "v$VERSION"
+          git push -q origin "v$VERSION"
+          git checkout -q --detach "v$VERSION"
       - uses: BigWigsMods/packager@v2
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
