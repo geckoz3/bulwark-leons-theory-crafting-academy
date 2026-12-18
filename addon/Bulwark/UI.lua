@@ -970,6 +970,15 @@ do
   HB.issue:SetScript("OnClick", function() HB.linkBox("issue") end)
   tip(HB.comment, "Comment on CurseForge", function() return "Shows the address of Leon's Academy's CurseForge page, ready to copy. Comments, ratings and ideas go there." end)
   tip(HB.issue, "Report an issue on GitHub", function() return "Shows the address of Leon's Academy's GitHub issues page, ready to copy. Report a bug or ask for a feature there." end)
+  -- (3.16.0) the version you're running, left of Comment: the TOC's, else the newest What's new entry's
+  local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  local okV, ver = pcall(function() return meta and meta(ADDON or "Bulwark", "Version") end)
+  if not (okV and type(ver) == "string" and ver ~= "") then ver = NS.D and NS.D.news and NS.D.news.version end
+  NS.VERSION = ver
+  HB.ver = text(head, 10, C.mute)
+  HB.ver:SetPoint("RIGHT", HB.comment, "LEFT", -8, 0)
+  HB.ver:SetJustifyH("RIGHT")
+  HB.ver:SetText(ver and ("v" .. ver) or "")
   HB.show()
 end
 
@@ -1392,7 +1401,8 @@ do
     local HBa = NS.__headBar.art
     R.sim:SetParent(head); R.sim:ClearAllPoints()
     if HBa then R.sim:SetPoint("LEFT", HBa, "RIGHT", 8, 0) else R.sim:SetPoint("TOPLEFT", HBr, "BOTTOMLEFT", 0, -4) end
-    R.sim:SetSize(80, 20); R.sim:SetFrameLevel((head:GetFrameLevel() or 1) + 5)
+    -- (3.16.0) 60 wide, from 80: "Sim" fits with room, and row 2 gives the version number its space
+    R.sim:SetSize(60, 20); R.sim:SetFrameLevel((head:GetFrameLevel() or 1) + 5)
     NS.__headBar.sim = R.sim
     NS.__headBar.show()
     R.simName:ClearAllPoints(); R.simName:SetPoint("TOPLEFT", R.X, -16 - CH.TSIM); R.simName:SetPoint("RIGHT", right, "RIGHT", -14, 0)

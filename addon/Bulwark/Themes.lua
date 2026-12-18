@@ -330,10 +330,12 @@ function SK.headFit(HB)
   end
   -- row 1 ends 12 short of your name (the close button is 28 wide, 10 from the edge, your name 16 left of it)
   local r1 = W - 10 - 28 - 16 - who - 12
-  -- row 2 ends 12 short of Comment (Report issue sits under the close button, Comment 6 left of it)
-  local r2 = W - 10 - wOf(HB.issue, 84) - 6 - wOf(HB.comment, 66) - 12
+  -- row 2 ends 12 short of Comment (Report issue sits under the close button, Comment 6 left of it), and since 3.16.0
+  -- 12 short of the version number 8 left of Comment
+  local vw = HB.ver and strW(HB.ver) or 0
+  local r2 = W - 10 - wOf(HB.issue, 84) - 6 - wOf(HB.comment, 66) - (vw > 0 and (8 + vw) or 0) - 12
   local cap1 = r1 - x0 - 10 - wOf(HB.reload, 80) - 4 - wOf(HB.cog, 24)
-  local cap2 = r2 - x0 - (HB.sim and (8 + wOf(HB.sim, 80)) or 0)
+  local cap2 = r2 - x0 - (HB.sim and (8 + wOf(HB.sim, 60)) or 0)
   if HB.name then HB.name:SetWidth(math.max(90, math.min(HB.nameW or wOf(HB.name, 150), cap1))) end
   if HB.art then HB.art:SetWidth(math.max(90, math.min(HB.artW or wOf(HB.art, 150), cap2))) end
   HB.room = {x0 = x0, r1 = r1, r2 = r2}

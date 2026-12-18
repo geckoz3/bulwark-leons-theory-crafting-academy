@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.16.0 (2026-12-18)
+- **Version in the header:** the version you're running (v3.16.0) shows at the top right, just left of **Comment**,
+  the same number as the AddOns list and CurseForge. **Sim** beside the art dropdown is a little narrower (60 wide,
+  from 80) so the art name still shows whole.
+
 ## 3.15.3 (2026-12-18)
 - **Your theme's colour, all the way:** the cards, sidebar, header, buttons, menus and the window now take on most of
   your theme's colour, not a hint of it. Paladin reads as dark rose, Mage as deep teal, Shaman as deep blue, Scarlet
