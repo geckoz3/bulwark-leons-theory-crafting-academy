@@ -205,9 +205,10 @@ function ART.usable(key, tex)
 end
 -- (3.14.6) The old 4:3 loading screens carry the game's frame: a brown band across the top with the World of Warcraft
 -- logo hanging below it, and a brown band across the bottom. Only the art between them is used: from 26% down (the
--- logo ends at about 24%) to 84% (the bottom band starts at about 85%), measured on Shadowfang Keep's screen. The 16:9
--- ones, the Forever ones and the Encounter Journal pictures have no frame. ART.noFrame lists 4:3 ones without it.
-ART.FRAME = {0.26, 0.84}
+-- logo ends at about 24%) to 80%. The bottom band's top differs by screen: 85% on Shadowfang Keep, 81% on Stratholme
+-- and Scholomance (3.15.2: 84% left a strip of it), so the cut takes the highest. The 16:9 ones, the Forever ones and
+-- the Encounter Journal pictures have no frame. ART.noFrame lists 4:3 ones without it.
+ART.FRAME = {0.26, 0.80}
 ART.noFrame = {dmf2 = true}
 -- the part of a picture that's shown: left, right, top, bottom (texture coordinates) and its width over its height
 function ART.box(p)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.15.2 (2026-12-18)
+**Fixed:**
+- **Theme art: no brown strip along the bottom.** 3.14.6 cut the old loading screens' bottom band where it starts on
+  Shadowfang Keep, but on Stratholme, Scholomance and others it starts a little higher, so a thin brown strip still
+  showed along the bottom of the picture. The cut now sits above the highest of them.
+  - Measured on the 3.14.6 screenshots: the band starts at 85% of the picture's height on Shadowfang Keep and 81% on
+    Stratholme and Scholomance. The cut moved from 84% to 80% (`ART.FRAME` in UI.lua).
+
 ## 3.15.1 (2026-12-18)
 - **Cards in your theme's colour:** the slate behind the text (cards, the sidebar, the header, buttons, menus and the
   window itself) now takes on your theme's colour, so Forsaken's cards lean green, Mage's blue and Scarlet Crusade's red.
