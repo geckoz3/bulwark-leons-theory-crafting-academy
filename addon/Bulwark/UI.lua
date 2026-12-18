@@ -271,8 +271,39 @@ function SK.snap(r)
   if r >= 10 then return 12 elseif r >= 6 then return 8 end
   return 4
 end
+-- (3.18.0) Square edges (Settings > Look > Edges): every shape a flat fill, every outline four 1px lines. Set once when
+-- the window is built (SK.square), like the theme: a change shows after a reload. The outline's lines answer to the
+-- same calls as one texture (colour, alpha, show, hide). Same switch as Leon's Loot Goblin 1.1.0.
+function SK.lines(parent, layer, c, a, pad)
+  local L = {}
+  local x1, y1, x2, y2 = 0, 0, 0, 0
+  if pad then x1, y1, x2, y2 = pad[1], pad[2], pad[3], pad[4] end
+  for i, p in ipairs({{"TOPLEFT", x1, y1, "TOPRIGHT", x2, y1, "h"}, {"BOTTOMLEFT", x1, y2, "BOTTOMRIGHT", x2, y2, "h"},
+      {"TOPLEFT", x1, y1, "BOTTOMLEFT", x1, y2, "v"}, {"TOPRIGHT", x2, y1, "BOTTOMRIGHT", x2, y2, "v"}}) do
+    local t = parent:CreateTexture(nil, layer or "BORDER")
+    t:SetColorTexture(c[1], c[2], c[3], a or 1)
+    t:SetPoint(p[1], p[2], p[3]); t:SetPoint(p[4], p[5], p[6])
+    if p[7] == "h" then t:SetHeight(1) else t:SetWidth(1) end
+    L[i] = t
+  end
+  local proxy = {lines = L, square = true}
+  function proxy:SetColorTexture(r, g, b, al) for _, t in ipairs(self.lines) do t:SetColorTexture(r, g, b, al or 1) end end
+  proxy.SetVertexColor = proxy.SetColorTexture
+  function proxy:SetAlpha(al) for _, t in ipairs(self.lines) do t:SetAlpha(al) end end
+  function proxy:Show() for _, t in ipairs(self.lines) do t:Show() end end
+  function proxy:Hide() for _, t in ipairs(self.lines) do t:Hide() end end
+  function proxy:SetShown(on) if on then self:Show() else self:Hide() end end
+  return proxy
+end
 function SK.shape(parent, layer, c, a, r, edge, sub, pad)
   r = SK.snap(r)
+  if SK.square then
+    if edge then return SK.lines(parent, layer, c, a or c[4] or 1, pad) end
+    local f = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
+    f:SetColorTexture(c[1], c[2], c[3], a or c[4] or 1)
+    SK.place(f, pad)
+    return f, true
+  end
   local t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
   local file = SK.media .. "r" .. r .. (edge and "e" or "")
   if SK.flat or t:SetTexture(file) == false then
@@ -338,6 +369,7 @@ local TITLEFONT = SK.font("Inter-SemiBold.ttf", "Fonts\\MORPHEUS.TTF")
 -- palette, from the theme
 local TH = NS.themeOf(NS.DB() and NS.DB().cfg.theme)
 local A, T0 = TH[3], TH[4]
+SK.square = (NS.DB() and NS.DB().cfg.edges) == "square"
 local function mul(c, f, a) return {math.min(1, c[1] * f), math.min(1, c[2] * f), math.min(1, c[3] * f), a or 1} end
 -- (3.0.0) Soft Slate: slate surfaces for every theme; the theme gives the accent (line) and the art behind the window.
 -- edge is the cards' neutral outline, deep the inset wells, ink the text on an accent fill (dark on a light accent)

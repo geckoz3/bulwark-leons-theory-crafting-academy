@@ -2237,6 +2237,21 @@ check("gold tracker item tooltip: with Loot Goblin on, only Counted at is ours",
 check("gold tracker item tooltip: without it, Auction scan and Vendor are back", "Auction scan" in r[7] and "Vendor" in r[7], r[7])
 check("without Loot Goblin, prices come from the other addon as before", r[8] == 583000, str(r[8]))
 
+# 4p. (3.18.0) Square edges: the whole window builds with no rounded corner pictures; the Look card switches it
+L2, ns2 = boot('{cfg = {edges = "square"}}')
+check("Square edges: the window builds", ns2.uiError is None, str(ns2.uiError))
+asked = [f for f in L2.eval("__texfiles").keys() if "\\Media\\" in f]
+check("Square edges: no rounded corner pictures asked for", not asked, str(asked[:5]))
+r = L2.execute("""local NS = ...
+local L = NS.skin.look
+NS.skin.lookShow()
+local sq = rawget(L.edges[2], "on")
+L.edges[1].scripts.OnClick(L.edges[1])
+return NS.skin.square, sq, NS.DB().cfg.edges, L.reload.shown
+""", ns2)
+check("Square edges: drawn square, the Square button on; Rounded saves and asks for a reload", tuple(r) == (True, True, "round", True), str(r))
+del L2, ns2
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

@@ -391,8 +391,19 @@ function SK.lookCard(c, CW)
     L.lv[i] = b
   end
   L.lvNote = SK.text(c, 10, C.mute); L.lvNote:SetPoint("TOPLEFT", 16, -258); L.lvNote:SetWidth(W2); L.lvNote:SetWordWrap(true)
-  L.note = SK.text(c, 10, C.mute); L.note:SetPoint("TOPLEFT", 16, -300); L.note:SetWidth(W2); L.note:SetWordWrap(true)
-  L.reload = SK.btn(c, "Reload to apply", 120, 22, true); L.reload:SetPoint("TOPLEFT", 16, -336); L.reload:Hide()
+  -- (3.18.0) rounded or square corners for the whole window
+  lab(-294, "Edges")
+  L.edges = {}
+  local ew = (W2 - 4) / 2
+  for i, o in ipairs({{"round", "Rounded"}, {"square", "Square"}}) do
+    local b = SK.btn(c, o[2], ew, 24)
+    b:SetPoint("TOPLEFT", 16 + (i - 1) * (ew + 4), -312)
+    b.v = o[1]
+    b:SetScript("OnClick", function(self) cfg().edges = self.v; SK.lookShow() end)
+    L.edges[i] = b
+  end
+  L.note = SK.text(c, 10, C.mute); L.note:SetPoint("TOPLEFT", 16, -346); L.note:SetWidth(W2); L.note:SetWordWrap(true)
+  L.reload = SK.btn(c, "Reload to apply", 120, 22, true); L.reload:SetPoint("TOPLEFT", 16, -382); L.reload:Hide()
   L.reload:SetScript("OnClick", function() if ReloadUI then ReloadUI() end end)
   function SK.lookShow()
     local t = NS.themeOf(cfg().theme)
@@ -401,8 +412,11 @@ function SK.lookCard(c, CW)
     local lv = SK.level()
     for _, b in ipairs(L.lv) do b:SetOn(b.v == lv) end
     L.lvNote:SetText(lv > 0 and not SK.pic and "Your theme has no picture in this client, so the window is plain slate." or SK.LEVEL.note[lv])
-    local changed = t[1] ~= SK.theme
-    L.note:SetText(changed and "The theme applies after a reload, with its picture." or
+    local sq = cfg().edges == "square"
+    for _, b in ipairs(L.edges) do b:SetOn(b.v == (sq and "square" or "round")) end
+    local edgesChanged = sq ~= (SK.square and true or false)
+    local changed = t[1] ~= SK.theme or edgesChanged
+    L.note:SetText((t[1] ~= SK.theme) and "The theme applies after a reload, with its picture." or edgesChanged and "The new edges apply after a reload." or
       "A class colour, or a place from Forever's world. A new picture or strength shows at once.")
     L.reload:SetShown(changed)
     local HB = NS.__headBar
