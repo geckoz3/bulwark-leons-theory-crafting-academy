@@ -107,5 +107,16 @@ setup). The sync scripts that run are the ones in the repo (`tools/windows/`). I
 One short message: the PR link, what changed, `/reload` or full restart (restart only when ship.py says so: never for a version bump), and what to check in game (`/lab selftest`
 then `/reload` lets you read the results from their WTF folder with `tools/read_selfcheck.py`).
 
-## Release (only when the player asks)
-`git tag vX.Y.Z && git push --tags`: GitHub Actions packages it for CurseForge and GitHub.
+## Release to CurseForge (only when the player asks)
+Claude's sessions can't push tags, so a release is a pull request too:
+1. Main must already hold the version (its changelog section and `## Version`). Release the version on main; don't bump.
+2. Write the version, alone, to `docs/release.txt` (`3.14.6`), and ship it as a doc-only pull request titled
+   "Release X.Y.Z to CurseForge" (no version bump).
+3. The merge starts `.github/workflows/release.yml`: it checks that `docs/release.txt`, the TOC and the changelog agree
+   and that the version isn't released yet, runs both suites, tags the merge `vX.Y.Z` and packages it. CurseForge gets
+   the zip with that version's changelog section; GitHub Releases gets the same.
+4. Check the run: `gh api 'repos/geckoz3/bulwark-leons-theory-crafting-academy/actions/runs?per_page=5'` (name
+   "Release"). A failed run names its reason in the log (no CF_API_KEY secret, versions that don't match).
+5. The player can still release by hand: `git tag vX.Y.Z && git push --tags` from `D:\git\bulwark`.
+The CurseForge description isn't part of the upload: it lives in `docs/curseforge-description.md` and is pasted on the
+project's Description tab, after the player has read the text.
