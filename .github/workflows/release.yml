@@ -1,7 +1,9 @@
 # Packages the addon and uploads it to CurseForge and GitHub Releases. Two ways to start it:
 # - Merge a pull request that changes docs/release.txt to the version in addon/Bulwark/Bulwark.toc (how Claude
 #   releases: its sessions can't push tags). The job checks the version, tags the merge vX.Y.Z and packages that tag.
+#   A change to this file also runs it, so a fix here finishes a release that stopped part way.
 # - Push a tag like v3.14.6 yourself.
+# A version that already has a GitHub release is skipped, so a run never uploads the same version twice.
 # Needs the repo secret CF_API_KEY (CurseForge > My API Tokens); GITHUB_TOKEN is provided by GitHub.
 # Needs the CurseForge project ID in addon/Bulwark/Bulwark.toc as "## X-Curse-Project-ID: 123456".
 name: Release
@@ -9,7 +11,7 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: ["docs/release.txt"]
+    paths: ["docs/release.txt", ".github/workflows/release.yml"]
 permissions:
   contents: write
 jobs:
@@ -28,41 +30,61 @@ jobs:
           git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO"
           git fetch -q --tags origin "+refs/heads/*:refs/remotes/origin/*"
           if [ "$REF" = "refs/heads/main" ]; then git checkout -q --detach origin/main; else git checkout -q --detach "$REF"; fi
+      # VERSION: the version to release. TAGGED: its tag already exists (then that commit is packaged). SKIP: it already
+      # has a GitHub release, so there's nothing to do.
       - name: Version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          toc=$(sed -n 's/^## Version: *//p' addon/Bulwark/Bulwark.toc | tr -d '\r ')
-          echo "TOC version: $toc"
           if [ "$GITHUB_REF_TYPE" = "branch" ]; then
             want=$(tr -d '\r\n ' < docs/release.txt)
-            [ "$want" = "$toc" ] || { echo "::error::docs/release.txt says $want but the TOC says $toc"; exit 1; }
-            if git rev-parse -q --verify "refs/tags/v$toc" >/dev/null; then echo "::error::v$toc is already released"; exit 1; fi
           else
-            [ "${GITHUB_REF_NAME#v}" = "$toc" ] || { echo "::error::tag $GITHUB_REF_NAME doesn't match the TOC's $toc"; exit 1; }
+            want="${GITHUB_REF_NAME#v}"
           fi
+          echo "VERSION=$want" >> "$GITHUB_ENV"
+          if gh release view "v$want" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$want is already released: nothing to do."
+            echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/v$want" >/dev/null; then
+            echo "v$want is tagged but not released yet: packaging the tagged commit."
+            git checkout -q --detach "v$want"
+            echo "TAGGED=1" >> "$GITHUB_ENV"
+          fi
+          toc=$(sed -n 's/^## Version: *//p' addon/Bulwark/Bulwark.toc | tr -d '\r ')
+          echo "TOC version: $toc"
+          [ "$want" = "$toc" ] || { echo "::error::Asked to release $want but the TOC says $toc"; exit 1; }
           grep -q "^## $toc " CHANGELOG.md || { echo "::error::CHANGELOG.md has no ## $toc section"; exit 1; }
-          echo "VERSION=$toc" >> "$GITHUB_ENV"
       - name: Upload key
+        if: env.SKIP != '1'
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
         run: '[ -n "$CF_API_KEY" ] || { echo "::error::The CF_API_KEY secret is not set: add it under Settings > Secrets and variables > Actions"; exit 1; }'
       - name: Addon tests
+        if: env.SKIP != '1'
         run: |
           pip install lupa
           python tests/test_addon.py
           python tests/test_selfcheck.py
       # this release's notes only: CurseForge gets the version's own changelog section, not the whole file
       - name: Release notes
+        if: env.SKIP != '1'
         run: |
           awk -v v="## $VERSION " 'index($0, v) == 1 {on = 1; print "# Leon'"'"'s Academy " substr($0, 4); next} on && /^## / {exit} on' CHANGELOG.md > /tmp/notes.md
           cp /tmp/notes.md CHANGELOG.md
           cat CHANGELOG.md
       - name: Tag
-        if: github.ref_type == 'branch'
+        if: env.SKIP != '1' && github.ref_type == 'branch' && env.TAGGED != '1'
         run: |
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" tag "v$VERSION"
           git push -q origin "v$VERSION"
-          git checkout -q --detach "v$VERSION"
-      - uses: BigWigsMods/packager@v2
+      # The packager's own script, run as if this were the tag's push. As a GitHub action on a push to main it stops at
+      # any tag on the commit ("Found future tag"), expecting a separate tag push to package it, which never comes here.
+      - name: Package and upload
+        if: env.SKIP != '1'
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o /tmp/release.sh
+          GITHUB_REF="refs/tags/v$VERSION" GITHUB_REF_NAME="v$VERSION" GITHUB_REF_TYPE=tag bash /tmp/release.sh
