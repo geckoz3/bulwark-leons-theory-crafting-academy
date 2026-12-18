@@ -247,8 +247,15 @@ end
 function SK.tint(t, r, g, b, a) t:SetVertexColor(r, g, b, a or 1) end
 -- a rounded shape on parent, tinted c at alpha a; edge: the outline only. Returns the texture (its SetColorTexture
 -- tints it, as callers recolour flat ones), or for a flat fallback a plain colour, or nil for an outline then
-function SK.shape(parent, layer, c, a, r, edge, sub, pad)
+-- (3.14.5) the corner sizes Media has a picture for (r4, r8, r12 and their outlines). A shape asked for another size
+-- (the 3.9.0 list cards asked for 10, edit boxes for 6) found no file and drew nothing in game, so it snaps to these
+function SK.snap(r)
   r = r or 12
+  if r >= 10 then return 12 elseif r >= 6 then return 8 end
+  return 4
+end
+function SK.shape(parent, layer, c, a, r, edge, sub, pad)
+  r = SK.snap(r)
   local t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
   local file = SK.media .. "r" .. r .. (edge and "e" or "")
   if SK.flat or t:SetTexture(file) == false then

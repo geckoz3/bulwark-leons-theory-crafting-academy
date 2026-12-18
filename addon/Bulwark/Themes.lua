@@ -352,7 +352,7 @@ function SK.backdrop(sf, above, pad)
   local b = CreateFrame("Frame", nil, parent)
   b:SetSize(w, h + above)
   b:SetPoint("TOPLEFT", rel, "TOPLEFT", x, y + above)
-  SK.dress(b, SK.C.card, SK.cardA, SK.C.edge, 1, 10)
+  SK.dress(b, SK.C.card, SK.cardA, SK.C.edge, 1, 12) -- (3.14.5) 12: Media has no 10
   if b.bg then SK.cards[#SK.cards + 1] = {b, b.bg, SK.C.card} end
   -- the card sits a level under its list (only the new card moves, so nothing already built changes level)
   b:SetFrameLevel(math.max(0, (sf:GetFrameLevel() or 1) - 1))
