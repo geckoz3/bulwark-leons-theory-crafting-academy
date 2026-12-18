@@ -721,6 +721,15 @@ add("skillkeep", "Professions: Skill-Up kept route and left-out recipes", functi
   return "pass", #out > 0 and table.concat(out, "; ") or "no crafting skill read yet"
 end)
 
+-- (3.17.0) where auction prices come from: Leon's Loot Goblin first, then the other auction addon
+add("pricesource", "Auction prices: Leon's Loot Goblin first", function()
+  need(NS.priceSource, "this build reads one auction addon")
+  local src = NS.priceSource()
+  if not src then return "skip", "no auction addon loaded: loot counts at vendor prices" end
+  local p = NS.ahPrice(2589) or NS.ahPrice(14047) or NS.ahPrice(2840) -- linen, runecloth, copper bar
+  return "pass", (src == "goblin" and "Leon's Loot Goblin's Goblin value" or "your other auction addon's last scan") ..
+    (p and (", e.g. " .. NS.money(p)) or ", no prices yet (scan the auction house)")
+end)
 -- (2.22.0) the shopping list: what each crafting profession's kept route still needs from the auction house
 add("skillshop", "Professions: Skill-Up shopping list for the auction house", function()
   local PROF = NS.prof

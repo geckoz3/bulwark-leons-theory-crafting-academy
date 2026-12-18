@@ -2202,6 +2202,41 @@ check("Auctionator: money reads 58g 30s, 12s 50c, 7c, 2g", r[3] == "58g 30s|12s 
 check("Auctionator: search waits for the auction house, then sends the names", r[4] is True and r[5] is True and r[6] == 2, str(r[4:7]))
 check("Upgrade chain: shopping lists draw with prices; every buyable material has an item id", r[8] is True and r[10] == 21, str(r[8:]))
 
+# 4o. (3.17.0) Leon's Loot Goblin first: its Goblin value and age, a suffix link, Auctionator only when it has none,
+# and the gold tracker's own price lines step aside for Loot Goblin's tooltip
+r = L.execute("""local NS = ...
+local asked
+LootGoblin = {API = {v1 = {
+  GetPrice = function(c, item) asked = item; if item == 14342 then return 600000 end; if type(item) == "string" and item:find("1019") then return 51000 end end,
+  GetInfo = function(c, item) return {seen = GetServerTime() - 3 * 86400} end,
+}}}
+Auctionator = {API = {v1 = {GetAuctionPriceByItemID = function(c, id) if id == 14342 then return 583000 end; if id == 2589 then return 40 end end}}}
+local p, age = NS.ahPrice(14342)
+local fall = NS.ahPrice(2589)
+local sfx = NS.goblinPrice("|Hitem:15000::::::1019::60|h[Bandit Cinch of the Monkey]|h")
+local src = NS.priceSource()
+local lines = {}
+for _, ln in ipairs(NS.extras.gtrack.priceLines({l = "|Hitem:14342::|h[Mooncloth]|h", v = 100, q = 1}) or {}) do table.insert(lines, ln[1]) end
+LootGoblin = nil
+local src2 = NS.priceSource()
+local lines2 = {}
+for _, ln in ipairs(NS.extras.gtrack.priceLines({l = "|Hitem:14342::|h[Mooncloth]|h", v = 100, q = 1}) or {}) do table.insert(lines2, ln[1]) end
+local p2 = NS.ahPrice(14342)
+LootGoblin = {API = {v1 = {GetPrice = function(c, item) if type(item) == "string" and item:find("1019") then return 51000 end end}}}
+local tracked = NS.ledger.ahPriceOf({l = "|Hitem:15000::::::1019::60|h[Bandit Cinch of the Monkey]|h"}, 15000)
+LootGoblin = nil
+Auctionator = nil
+return p, age, fall, sfx, src, table.concat(lines, ","), src2, table.concat(lines2, ","), p2, NS.priceSource(), tracked
+""", ns)
+check("trackers: a random-suffix piece they kept gets its suffix's price from its link", r[10] == 51000, str(r[10]))
+check("Loot Goblin first: its Goblin value and the scan's age in days", (r[0], r[1]) == (600000, 3), str(r[0:2]))
+check("Loot Goblin has none: the other auction addon's price", r[2] == 40, str(r[2]))
+check("Loot Goblin: a random-suffix link gets that suffix's price", r[3] == 51000, str(r[3]))
+check("price source: Loot Goblin while it's on, the other addon after, none without either", (r[4], r[6], r[9]) == ("goblin", "auctionator", None), str((r[4], r[6], r[9])))
+check("gold tracker item tooltip: with Loot Goblin on, only Counted at is ours", r[5] == " ,Counted at", r[5])
+check("gold tracker item tooltip: without it, Auction scan and Vendor are back", "Auction scan" in r[7] and "Vendor" in r[7], r[7])
+check("without Loot Goblin, prices come from the other addon as before", r[8] == 583000, str(r[8]))
+
 # 5. hidden combat values keep the last reading, no errors
 L.execute("issecretvalue = function(v) return v == 'SECRET' end; GetBlockChance = function() return 'SECRET' end; InCombatLockdown = function() return true end; C_Secrets = {}")
 L.execute("local ns = ...; ns.refreshAll()", ns)

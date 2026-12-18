@@ -1932,8 +1932,12 @@ function GK.priceLines(e)
     or (not e.a and "vendor, no scan")
     or "vendor, scan is under it"
   local out = {{" ", " "}}
-  table.insert(out, {"Auction scan", (type(scan) == "number" and scan > 0) and (coins(scan) .. ((type(age) == "number") and string.format(" |cffaaaaaa(%d %s old)|r", age, age == 1 and "day" or "days") or "")) or "|cffaaaaaanone|r"})
-  table.insert(out, {"Vendor", coins(e.v or 0)})
+  -- (3.17.0) with Leon's Loot Goblin on, the item tooltip above already has its prices (Goblin value, lowest, vendor):
+  -- only how this item was counted is added
+  if not (NS.priceSource and NS.priceSource() == "goblin") then
+    table.insert(out, {"Auction scan", (type(scan) == "number" and scan > 0) and (coins(scan) .. ((type(age) == "number") and string.format(" |cffaaaaaa(%d %s old)|r", age, age == 1 and "day" or "days") or "")) or "|cffaaaaaanone|r"})
+    table.insert(out, {"Vendor", coins(e.v or 0)})
+  end
   table.insert(out, {"Counted at", coins(each) .. " |cffaaaaaa(" .. why .. ")|r"})
   return out
 end
