@@ -1779,13 +1779,22 @@ function LG.ahPrice(id)
   end
   return nil
 end
+-- (3.17.0) an item the tracker kept: Leon's Loot Goblin prices it by its link first (a random-suffix piece gets its
+-- suffix's price), then by id as above
+function LG.ahPriceOf(e, id)
+  if type(e) == "table" and type(e.l) == "string" and NS.goblinPrice then
+    local ok, p = pcall(NS.goblinPrice, e.l)
+    if ok and type(p) == "number" and p > 0 then return p end
+  end
+  return LG.ahPrice(id)
+end
 LG.ahAt = setmetatable({}, {__mode = "k"})
 function LG.prices(c, force)
   local t = now()
   local at = LG.ahAt[c]
   if not force and at and t - at < 30 and t >= at then return end
   LG.ahAt[c] = t
-  for id, e in pairs(c.items or {}) do e.a = LG.ahPrice(tonumber(id)) end
+  for id, e in pairs(c.items or {}) do e.a = LG.ahPriceOf(e, tonumber(id)) end
 end
 -- one item's worth, and how it was priced: "ah" (your last auction scan), "bound" (soulbound: vendor), "vendor".
 -- (3.14.4) an item never counts under what a vendor pays: a scan price under the vendor price counts the vendor price.
@@ -1815,7 +1824,7 @@ function LG.add(c, link, n, who)
   else e.c = (e.c or 0) + n; c.n = (c.n or 0) + n end
   e.t = now()
   LG.fill(e)
-  if e.a == nil then e.a = LG.ahPrice(id) end
+  if e.a == nil then e.a = LG.ahPriceOf(e, id) end
   return e, id
 end
 -- a change of your balance: quest rewards, and loot money a client shows no line for (selling, mail, trades and the

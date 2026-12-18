@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.17.0 (2026-12-18)
+- **Prices from Leon's Loot Goblin:** with Loot Goblin on, every auction price here is its **Goblin value** (the
+  price an item really sells around, from 14 days of scans): the gold tracker's and dungeon tracker's loot, the
+  shopping lists, set prices, Enchanting's costs and the Professions pages. Random-suffix gear gets that suffix's
+  price. Without Loot Goblin, prices come from your last auction scan as before.
+- **Gold and dungeon tracker item tooltips:** with Loot Goblin on, its tooltip lines (Goblin value, lowest, vendor
+  and more) show on the item, and ours keep only **Counted at**, so prices aren't listed twice.
+
 ## 3.16.1 (2026-12-18)
 - **Gold tracker and dungeon run tracker:** both are rounded cards in your theme's colour with the soft outline, like
   the window. Before, they were square panels with a gold header and a line in the theme's colour round them.

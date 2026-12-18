@@ -2,7 +2,10 @@
 --  * Minimap button, made as the addon loads so minimap skins (EllesmereUI's) collect it with the others.
 --  * A LibDataBroker launcher: shows up in EllesmereUI's top bar (Broker plugin block) and OneForAll's info bar.
 --  * OneForAll: a Bulwark page and a settings page in its "3rd party plugins" tab (OneForAll_API, version 1).
---  * Auctionator: last scanned prices and auction house searches, through its public API (Auctionator.API.v1) only.
+--  * (3.17.0) Leon's Loot Goblin first: its Goblin value through its public API (LootGoblin.API.v1), for every price
+--    the addon shows (gold and dungeon trackers, shopping lists, set prices, crafting). Its tooltip lines replace ours.
+--  * Auctionator: last scanned prices when Loot Goblin has none, and auction house searches, through its public API
+--    (Auctionator.API.v1) only.
 local ADDON, NS = ...
 NS = NS or {}
 local PINK, GOLD, RED, GREEN, GREY = "|cfff48cba", "|cffffd35a", "|cffff6b7f", "|cff4fe0a0", "|cffaaaaaa"
@@ -22,8 +25,39 @@ local function ahAPI()
   local api = type(a) == "table" and type(a.API) == "table" and a.API.v1
   return type(api) == "table" and api or nil
 end
--- the last price Auctionator scanned for an item, in copper, and how many days ago; nil when it has none
+-- (3.17.0) Leon's Loot Goblin: its public API, or nil when it isn't loaded
+local function goblin()
+  local g = rawget(_G, "LootGoblin")
+  local api = type(g) == "table" and type(g.API) == "table" and g.API.v1
+  return type(api) == "table" and type(api.GetPrice) == "function" and api or nil
+end
+NS.goblinAPI = goblin
+-- Loot Goblin's Goblin value for an item (an id, or a link for random-suffix gear) and how many days old its last
+-- scan is; nil when it has no price
+function NS.goblinPrice(item)
+  local api = goblin()
+  if not api or item == nil then return nil end
+  local ok, price = pcall(api.GetPrice, AH_CALLER, item)
+  if not ok or type(price) ~= "number" or price <= 0 then return nil end
+  local age
+  if type(api.GetInfo) == "function" then
+    local ok2, i = pcall(api.GetInfo, AH_CALLER, item)
+    local now = (GetServerTime and GetServerTime()) or 0
+    if ok2 and type(i) == "table" and type(i.seen) == "number" and now > 0 then age = math.max(0, math.floor((now - i.seen) / 86400)) end
+  end
+  return price, age
+end
+-- which addon prices come from now: "goblin", "auctionator" or nil
+function NS.priceSource()
+  if goblin() then return "goblin" end
+  if ahAPI() then return "auctionator" end
+  return nil
+end
+-- an item's auction price in copper, and how many days ago it was scanned; nil when there's none.
+-- (3.17.0) Loot Goblin's Goblin value first, then Auctionator's last scanned price.
 function NS.ahPrice(id)
+  local gp, gage = NS.goblinPrice(id)
+  if gp then return gp, gage end
   local api = ahAPI()
   if not api or type(id) ~= "number" or type(api.GetAuctionPriceByItemID) ~= "function" then return nil end
   local ok, price = pcall(api.GetAuctionPriceByItemID, AH_CALLER, id)
