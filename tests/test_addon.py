@@ -3206,6 +3206,48 @@ check("3.9.0 Raids: the list in a card under the raid's name; the list inside it
 check("3.9.0 cards: a list made shorter for its card still scrolls all the way to its last row", r["scroll"] == 100, str(r["scroll"]))
 check("3.9.0 cards: no errors", r["err"] == "nil", r["err"])
 
+# 3.14.5: the 3.9.0 list cards (Gear Hunter, Dungeons, Raids) asked for 10px corners, and Media has no r10 picture, so
+# in game each card drew nothing and the list sat straight on the art. Every rounded shape now uses a corner size Media
+# has, and every file a texture asks for from Media is in the addon.
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK = NS.skin
+local out = {}
+for _, key in ipairs({"runs", "raids", "dungeons", "itemdb", "settings", "char"}) do if NS.ui.has(key) then NS.ui.open(key) end end
+local P = NS.ui.page("dungeons")
+P.state.mode = "list"; P:Refresh()
+for _, tab in ipairs({"loot", "quests"}) do P.state.mode = "view"; P.state.sel = "Scholomance"; P.state.tab = tab; P:Refresh() end
+local files = {}
+for f in pairs(__texfiles) do if f:find("\\\\Media\\\\", 1, true) then files[#files + 1] = f:match("Media\\\\(.+)$") end end
+table.sort(files)
+out.files = table.concat(files, ",")
+-- each list's card: its fill and its outline, the files they draw
+local cards = {}
+for _, f in ipairs(__frames) do
+  local b = rawget(f, "backdrop")
+  if f.kind == "ScrollFrame" and b then
+    local fill = rawget(b, "bg") and rawget(b.bg, "file") or "none"
+    local edge = rawget(b, "edges") and b.edges[1] and rawget(b.edges[1], "file") or "none"
+    cards[#cards + 1] = tostring(fill):match("[^\\\\]*$") .. "+" .. tostring(edge):match("[^\\\\]*$")
+  end
+end
+out.cards = table.concat(cards, ",")
+out.n = #cards
+out.snap = table.concat({SK.snap(2), SK.snap(4), SK.snap(6), SK.snap(8), SK.snap(10), SK.snap(12), SK.snap(16), SK.snap(nil)}, ",")
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+media = os.path.join(ADDON, "Media")
+have = set(os.path.splitext(f)[0] for f in os.listdir(media))
+asked = [f for f in r["files"].split(",") if f]
+check("3.14.5 cards: every picture a texture asks for from Media is in the addon (no r10, no r6)",
+      asked and all(os.path.splitext(f)[0] in have for f in asked), "asked %s, have %s" % (asked, sorted(have)))
+check("3.14.5 cards: each list's card (Gear Hunter, Dungeons, Raids) draws a 12px rounded fill and outline that exist",
+      r["n"] >= 4 and all(c == "r12+r12e" for c in r["cards"].split(",")), "%s: %s" % (r["n"], r["cards"]))
+check("3.14.5 cards: a corner size with no picture snaps to one that has one (4, 8 or 12)",
+      r["snap"] == "4,4,8,8,12,12,12,12", r["snap"])
+check("3.14.5 cards: no errors", r["err"] == "nil", r["err"])
+
 # 2.9.12 Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot
 L, ns = boot()
 r = L.execute("""local NS = ...

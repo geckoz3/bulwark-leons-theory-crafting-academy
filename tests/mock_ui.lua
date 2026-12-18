@@ -1,5 +1,8 @@
 local Obj = getmetatable(CreateFrame("Frame"))
 function Obj:CreateTexture() local t = setmetatable({kind="Texture"}, Obj); rawset(t, "_p", self); return t end
+-- the files textures ask for, so a test can check each one is in the addon
+__texfiles = {}
+function Obj:SetTexture(f) if type(f) == "string" then __texfiles[f] = true end; rawset(self, "file", f) end
 function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:IsEnabled() return true end
 function Obj:HookScript(name, fn) self.hooks = self.hooks or {}; self.hooks[name] = fn end

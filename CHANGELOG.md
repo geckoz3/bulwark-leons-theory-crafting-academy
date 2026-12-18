@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.14.5 (2026-12-18)
+**Fixed:**
+- **Gear Hunter, Dungeons and Raids lists now have their card behind them in game.** 3.9.0 added a card behind each of
+  these lists, but in game the cards drew nothing, so the text sat straight on the theme art and was hard to read.
+  Each list now sits on the same dark rounded card as the Item database page.
+  - Why: the cards asked for 10px rounded corners, and the addon only ships corner pictures for 4, 8 and 12. With no
+    picture for 10, the game drew an empty texture. The tests didn't see it, because the test game accepts any file.
+  - Code: `SK.backdrop` (Themes.lua) asks for 12; `SK.shape` (UI.lua) snaps any other size to one Media has
+    (`SK.snap`), which also fixes the address box in the Comment and Report issue window (it asked for 6).
+  - Tests now check that every picture a texture asks for from Media is in the addon.
+
 ## 3.14.4 (2026-12-17)
 Checked against another gold tracker over 1h 44m in Mount Hyjal. Cash and quest gold matched to the copper; the
 8g 40s gap was all in item prices, mostly 8 greens. The other tracker counted them at the vendor price (98s each on
