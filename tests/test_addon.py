@@ -8832,6 +8832,12 @@ check("3.15.1 theme cards: Priest's white accent moves the slate toward grey, no
 check("3.15.1 theme cards: cards, background and outlines keep the slate's brightness; text stays neutral",
       all(p["dl"] < 0.002 and p["dlBg"] < 0.002 and p["dlEdge"] < 0.002 and p["text"] == "neutral" for p in (fz, pr, mg)),
       str([(p["dl"], p["dlBg"], p["dlEdge"], p["text"]) for p in (fz, pr, mg)]))
+# 3.15.3 the colour carries: Paladin's cards are clearly red-leaning (rose), Scarlet Crusade's clearly red
+pa = palette("paladin"); sc = palette("scarlet")
+pac = [float(x) for x in pa["card"].split(",")]; scc = [float(x) for x in sc["card"].split(",")]
+check("3.15.3 theme cards: Paladin's cards are rose and Scarlet Crusade's red, at the slate's brightness",
+      pac[0] > pac[1] * 1.4 and pac[2] > pac[1] and scc[0] > scc[1] * 3 and pa["dl"] < 0.002 and sc["dl"] < 0.002,
+      "%s / %s" % (pa["card"], sc["card"]))
 check("3.15.1 theme cards: no errors", all(p["err"] == "nil" for p in (fz, pr, mg)), str([p["err"] for p in (fz, pr, mg)]))
 
 print()
