@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.15.3 (2026-12-18)
+- **Your theme's colour, all the way:** the cards, sidebar, header, buttons, menus and the window now take on most of
+  your theme's colour, not a hint of it. Paladin reads as dark rose, Mage as deep teal, Shaman as deep blue, Scarlet
+  Crusade as dark red, Forsaken as dark green, and each place theme in its own colour. Brightness stays the same as
+  before, so text reads as well. Priest stays close to grey. A theme change shows after Reload UI.
+
 ## 3.15.2 (2026-12-18)
 **Fixed:**
 - **Theme art: no brown strip along the bottom.** 3.14.6 cut the old loading screens' bottom band where it starts on

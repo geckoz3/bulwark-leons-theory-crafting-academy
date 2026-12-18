@@ -346,7 +346,9 @@ local S = SK.slate
 -- accent first brought down to that surface's brightness. Text sits on the same brightness as before, so it reads as
 -- well; only the hue moves (green slate for Forsaken, blue for Mage; Priest's white accent leaves it grey). Text and
 -- muted text stay neutral.
-SK.TINT = 0.35
+-- (3.15.3) 0.85, from 0.35: the theme's colour carries the whole window (Paladin pink, Mage blue, Scarlet Crusade red),
+-- not only a hint of it
+SK.TINT = 0.85
 local function lum(c) return c[1] * 0.299 + c[2] * 0.587 + c[3] * 0.114 end
 function SK.themed(c, acc, k)
   acc, k = acc or A, k or SK.TINT
