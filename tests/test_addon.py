@@ -8813,6 +8813,27 @@ check("3.15.0 WoWSims data: the page lets the art through like the other cards; 
 check("3.15.0 WoWSims data: the group headings are in the theme's colour, none in gold", r["heads"] > 0 and r["gold"] == 0, "%s headings, %s gold" % (r["heads"], r["gold"]))
 check("3.15.0 WoWSims data: no errors", r["err"] == "nil", r["err"])
 
+# 3.15.1 the slate takes on the theme's colour, at the same brightness, so text reads as well as before
+def palette(theme):
+    L, ns = boot("{cfg = {theme = '%s'}}" % theme)
+    return dict(L.execute("""local NS = ...
+local C, S = NS.kit.C, NS.skin.slate
+local function lum(c) return c[1] * 0.299 + c[2] * 0.587 + c[3] * 0.114 end
+return {card = table.concat({C.card[1], C.card[2], C.card[3]}, ","), dl = math.abs(lum(C.card) - lum(S.card)),
+  dlBg = math.abs(lum(C.bg) - lum(S.bg)), dlEdge = math.abs(lum(C.edge) - lum(S.edge)),
+  text = (C.text[1] == S.text[1] and C.text[2] == S.text[2]) and "neutral" or "tinted", err = tostring(NS.uiError)}""", ns).items())
+fz, pr, mg = palette("scourge"), palette("priest"), palette("mage")
+fzc = [float(x) for x in fz["card"].split(",")]
+mgc = [float(x) for x in mg["card"].split(",")]
+prc = [float(x) for x in pr["card"].split(",")]
+check("3.15.1 theme cards: Forsaken's cards lean green, Mage's blue", fzc[1] > fzc[0] and fzc[1] > fzc[2] and mgc[2] > mgc[0], "%s / %s" % (fz["card"], mg["card"]))
+check("3.15.1 theme cards: Priest's white accent moves the slate toward grey, not toward a colour",
+      max(prc) - min(prc) < (0.153 - 0.090) * 0.7 and prc[2] > prc[0], pr["card"])
+check("3.15.1 theme cards: cards, background and outlines keep the slate's brightness; text stays neutral",
+      all(p["dl"] < 0.002 and p["dlBg"] < 0.002 and p["dlEdge"] < 0.002 and p["text"] == "neutral" for p in (fz, pr, mg)),
+      str([(p["dl"], p["dlBg"], p["dlEdge"], p["text"]) for p in (fz, pr, mg)]))
+check("3.15.1 theme cards: no errors", all(p["err"] == "nil" for p in (fz, pr, mg)), str([p["err"] for p in (fz, pr, mg)]))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

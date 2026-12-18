@@ -13,7 +13,7 @@ NS.GUIDE = {
     {"Search", "Find any item, page, goal, dungeon or boss. Enter jumps there; Shift-click links an item in chat."},
     {"Theme", "A dropdown of all 20 themes: the nine classes, then 11 places, each with its colour and picture. The mouse wheel steps through them. Reload to apply."},
     {"Art", "Under the theme: the picture behind the window, from your client's loading screens for that theme. Rest the mouse on one for a large copy; a pick shows at once."},
-    {"Look (3.0)", "Slate cards with rounded corners and the Inter font. Your theme's loading screen sits behind the window; Settings > Look sets how strongly it shows."},
+    {"Look (3.0)", "Rounded slate cards in your theme's colour, and the Inter font. Your theme's loading screen sits behind the window; Settings > Look sets how strongly it shows."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Comment and Report issue", "Under the close button. Each shows a web address to copy with Ctrl+C: Comment for the CurseForge page, Report issue for the GitHub page where bugs and ideas go."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
