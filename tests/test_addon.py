@@ -8778,6 +8778,41 @@ check("3.14.6 theme art: the window never shows the logo (top 24%) or the bottom
 check("3.14.6 theme art: the preview shows all of the art between the bands, at its own shape",
       abs(r[5] - 0.26) < 1e-6 and abs(r[6] - 0.84) < 1e-6 and abs(r[7] - (4 / 3) / 0.58) < 1e-6 and abs(r[10] - 16 / 9) < 1e-6, str(r[5:]))
 
+# 3.15.0 WoWSims data and the stat sheets: Soft Slate cards like the other pages, headings in the theme's colour
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, C = NS.skin, NS.kit.C
+NS.ui.open("sims")
+local out = {}
+local function fileOf(t) return t and tostring(rawget(t, "file") or "none"):match("[^\\\\]*$") or "none" end
+local function shape(f) return fileOf(rawget(f, "bg")) .. "+" .. fileOf(rawget(f, "edges") and f.edges[1]) end
+out.page = shape(_G.BulwarkSimsData)
+out.stats = shape(_G.BulwarkStatSheet)
+out.simsFly = shape(_G.BulwarkSimsSheet)
+out.solid = tostring(_G.BulwarkSimsData.solid) .. "/" .. tostring(_G.BulwarkStatSheet.solid)
+local inCards = false
+for _, e in ipairs(SK.cards) do if e[1] == _G.BulwarkSimsData then inCards = true end end
+out.inCards = inCards
+-- the group headers (Attributes, Attack...) use the theme's colour
+local heads, gold = 0, 0
+for _, f in ipairs(__frames) do
+  local t = rawget(f, "t")
+  if rawget(f, "ln") and t and rawget(t, "text") and t.text == string.upper(t.text) and t.text ~= "" then
+    local c = rawget(t, "color")
+    if c then heads = heads + 1; if c[1] == C.gold[1] and c[2] == C.gold[2] and c[3] == C.gold[3] then gold = gold + 1 end end
+  end
+end
+out.heads, out.gold = heads, gold
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+check("3.15.0 WoWSims data: the page, the stat sheet and the WoWSims flyout are rounded cards with the neutral outline",
+      r["page"] == "r12+r12e" and r["stats"] == "r12+r12e" and r["simsFly"] == "r12+r12e", "%s / %s / %s" % (r["page"], r["stats"], r["simsFly"]))
+check("3.15.0 WoWSims data: the page lets the art through like the other cards; the flyouts stay solid",
+      r["solid"] == "false/true" and r["inCards"] is True, "%s, in cards %s" % (r["solid"], r["inCards"]))
+check("3.15.0 WoWSims data: the group headings are in the theme's colour, none in gold", r["heads"] > 0 and r["gold"] == 0, "%s headings, %s gold" % (r["heads"], r["gold"]))
+check("3.15.0 WoWSims data: no errors", r["err"] == "nil", r["err"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

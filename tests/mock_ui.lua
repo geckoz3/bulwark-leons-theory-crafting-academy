@@ -7,6 +7,8 @@ function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:IsEnabled() return true end
 function Obj:HookScript(name, fn) self.hooks = self.hooks or {}; self.hooks[name] = fn end
 function Obj:SetLabel(t) self.label = t end
+-- (3.15.0) the colour a text was last given, so a test can check a heading is in the theme's colour
+function Obj:SetTextColor(r, g, b, a) rawset(self, "color", {r, g, b, a}) end
 GetItemIcon = function(id) return 135321 end
 GetInventoryItemTexture = function(_, inv) return __equipped[inv] and 1234 end
 GetInventoryItemQuality = function(_, inv) return __equipped[inv] and 3 end
