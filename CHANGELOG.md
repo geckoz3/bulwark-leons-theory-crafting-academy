@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.16.1 (2026-12-18)
+- **Gold tracker and dungeon run tracker:** both are rounded cards in your theme's colour with the soft outline, like
+  the window. Before, they were square panels with a gold header and a line in the theme's colour round them.
+  - Their titles are in your theme's colour, and the header buttons (fold, pause, new session, lock, settings, hide)
+    are small rounded buttons. They were square, gold-edged on brown.
+  - The labels (Session total, Gold an hour, Time, Mobs XP, Gold) are soft grey, like the window's labels.
+  - New session's button turns red while it waits for your second click.
+  - The run tracker's instance picture sits just inside the card's edges, so the corners stay round.
+- **The run tracker's loot popup** (rest the mouse on a boss) is a rounded card too.
+
 ## 3.16.0 (2026-12-18)
 - **Version in the header:** the version you're running (v3.16.0) shows at the top right, just left of **Comment**,
   the same number as the AddOns list and CurseForge. **Sim** beside the art dropdown is a little narrower (60 wide,

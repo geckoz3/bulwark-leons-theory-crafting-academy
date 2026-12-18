@@ -8872,6 +8872,34 @@ check("3.16.0 header: the version shows as v<TOC version>, 8 left of Comment", r
 check("3.16.0 header: the art dropdown and Sim end 12 short of the version", r["clear"] is True, str(r["clear"]))
 check("3.16.0 header: no errors", r["err"] == "nil", r["err"])
 
+# 3.16.1 the gold tracker and the dungeon run tracker: rounded theme cards, rounded header buttons, the theme's colour
+L, ns = boot()
+r = L.execute("""local NS = ...
+local C = NS.kit.C
+local out = {}
+local function fileOf(t) return t and tostring(rawget(t, "file") or "none"):match("[^\\\\]*$") or "none" end
+local function shape(f) return fileOf(rawget(f, "bg")) .. "+" .. fileOf(rawget(f, "edges") and f.edges[1]) end
+local function same(a, b) return a and b and a[1] == b[1] and a[2] == b[2] and a[3] == b[3] end
+local gt = NS.extras.gtrack.build()
+local rt = NS.runs.build()
+local pop = NS.runs.lootPop()
+out.gold = shape(gt); out.run = shape(rt); out.pop = shape(pop)
+out.goldBtn = shape(gt.x) .. "," .. shape(gt.reset); out.runBtn = shape(rt.x) .. "," .. shape(rt.fold)
+out.titles = tostring(same(rawget(gt.title, "color"), C.line)) .. "/" .. tostring(same(rawget(rt.title, "color"), C.line))
+out.gold_labels = tostring(same(rawget(gt.bigL, "color"), C.gold)) .. "/" .. tostring(same(rawget(gt.phL, "color"), C.gold))
+NS.extras.gtrack.armed = GetTime(); local okD = pcall(NS.extras.gtrack.draw); NS.extras.gtrack.armed = nil
+out.armedDraw = okD
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+check("3.16.1 trackers: the gold tracker and run tracker are 12px rounded cards, the run loot popup 8px, with the soft outline",
+      r["gold"] == "r12+r12e" and r["run"] == "r12+r12e" and r["pop"] == "r8+r8e", "%s / %s / %s" % (r["gold"], r["run"], r["pop"]))
+check("3.16.1 trackers: their header buttons are rounded (4px)",
+      r["goldBtn"] == "r4+r4e,r4+r4e" and r["runBtn"] == "r4+r4e,r4+r4e", "%s / %s" % (r["goldBtn"], r["runBtn"]))
+check("3.16.1 trackers: titles in the theme's colour; Session total and Gold an hour no longer gold",
+      r["titles"] == "true/true" and r["gold_labels"] == "false/false", "%s, %s" % (r["titles"], r["gold_labels"]))
+check("3.16.1 trackers: drawing with New session armed works; no errors", r["armedDraw"] is True and r["err"] == "nil", "%s %s" % (r["armedDraw"], r["err"]))
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

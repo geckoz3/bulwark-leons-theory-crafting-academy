@@ -2276,8 +2276,9 @@ function R.build()
   f:SetSize(W, 160)
   f:SetFrameStrata("MEDIUM")
   f:SetClampedToScreen(true)
-  f.bg = tex(f, "BACKGROUND", C.bg); f.bg:SetAllPoints(); f.bg:SetAlpha(0.92)
-  K.border(f, C.line, 0.6)
+  -- (3.16.1) a rounded card in the theme's colour with the soft outline, like the window's (it was a square panel with
+  -- a line in the theme's colour and a gold header)
+  K.dress(f, C.card, 0.94, C.edge, 1, 12)
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
   local function dragStart() if not NS.DB().cfg.runLocked and not R.locked() then f:StartMoving() end end
   local function dragStop() savePos(f) end
@@ -2288,19 +2289,21 @@ function R.build()
   if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -240) end
   -- header (2.12.0): the instance's picture behind the name where the game has one, and four framed buttons:
   -- fold (+/-), lock, settings (Dungeon runs) and hide
-  f.head = tex(f, "BORDER", C.head2 or C.card2); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(R.HEAD)
-  f.art = f:CreateTexture(nil, "ARTWORK", nil, -2); f.art:SetPoint("TOPLEFT", 1, -1); f.art:SetPoint("TOPRIGHT", -1, -1); f.art:SetHeight(R.HEAD)
+  -- (3.16.1) the header is the card itself (f.head stays as the anchor, drawn clear); the instance's picture sits 5 in
+  -- from the card's edges so the rounded corners stay clean
+  f.head = tex(f, "BORDER", C.card, 0); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(R.HEAD)
+  f.art = f:CreateTexture(nil, "ARTWORK", nil, -2); f.art:SetPoint("TOPLEFT", 5, -5); f.art:SetPoint("TOPRIGHT", -5, -5); f.art:SetHeight(R.HEAD - 6)
   f.art:SetAlpha(0.55); f.art:Hide()
   f.shade = tex(f, "ARTWORK", {0, 0, 0}, 0.35); f.shade:SetPoint("BOTTOMLEFT", f.art, "BOTTOMLEFT"); f.shade:SetPoint("BOTTOMRIGHT", f.art, "BOTTOMRIGHT"); f.shade:SetHeight(18)
-  f.hline = tex(f, "BORDER", C.gold, 0.45); f.hline:SetPoint("TOPLEFT", 1, -(R.HEAD + 1)); f.hline:SetPoint("TOPRIGHT", -1, -(R.HEAD + 1)); f.hline:SetHeight(1)
-  f.title = text(f, 14, C.gold, "", K.TITLEFONT); f.title:SetPoint("BOTTOMLEFT", f.head, "BOTTOMLEFT", 8, 5); f.title:SetWidth(W - 100); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
+  f.hline = tex(f, "BORDER", C.line, 0.35); f.hline:SetPoint("TOPLEFT", 8, -(R.HEAD + 1)); f.hline:SetPoint("TOPRIGHT", -8, -(R.HEAD + 1)); f.hline:SetHeight(1)
+  f.title = text(f, 14, C.line, "", K.TITLEFONT); f.title:SetPoint("BOTTOMLEFT", f.head, "BOTTOMLEFT", 8, 5); f.title:SetWidth(W - 100); f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
   local function hbtn(x, tip, body)
     local b = CreateFrame("Button", nil, f); b:SetSize(18, 18); b:SetPoint("BOTTOMRIGHT", f.head, "BOTTOMRIGHT", x, 4)
-    b.bg = tex(b, "BACKGROUND", {0.12, 0.09, 0.05}, 0.9); b.bg:SetAllPoints()
-    K.border(b, C.gold, 0.8)
+    -- (3.16.1) rounded, the theme's slate and outline (they were square, gold-edged on brown)
+    K.dress(b, C.card2, 1, C.edge, 1, 4)
     b.i = b:CreateTexture(nil, "ARTWORK"); b.i:SetPoint("TOPLEFT", 2, -2); b.i:SetPoint("BOTTOMRIGHT", -2, 2)
-    b.t = text(b, 12, C.gold); b.t:SetPoint("CENTER", 0, 1)
-    local hl = tex(b, "HIGHLIGHT", {1, 0.85, 0.3}, 0.18); hl:SetAllPoints()
+    b.t = text(b, 12, C.line); b.t:SetPoint("CENTER", 0, 1)
+    K.shape(b, "HIGHLIGHT", {1, 1, 1}, 0.1, 4)
     b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip(self)); GameTooltip:AddLine(body(self), 1, 1, 1, true); GameTooltip:Show() end)
     b:SetScript("OnLeave", K.hideTip)
     return b
@@ -2326,7 +2329,7 @@ function R.build()
   f.subB = CreateFrame("Button", nil, f); f.subB:SetPoint("TOPLEFT", 4, top); f.subB:SetSize(W - 60, 18)
   f.subB:SetScript("OnClick", function() local c = NS.DB().cfg; c.runMini = not c.runMini or nil; pcall(R.draw) end)
   f.subB:RegisterForDrag("LeftButton"); f.subB:SetScript("OnDragStart", dragStart); f.subB:SetScript("OnDragStop", dragStop)
-  f.arrow = text(f, 9, C.gold); f.arrow:SetPoint("TOPLEFT", 9, top - 5)
+  f.arrow = text(f, 9, C.line); f.arrow:SetPoint("TOPLEFT", 9, top - 5)
   f.sub = text(f, 10, C.mute); f.sub:SetPoint("TOPLEFT", 22, top - 4); f.sub:SetWidth(W - 76); f.sub:SetJustifyH("LEFT"); f.sub:SetWordWrap(false)
   f.fight = text(f, 11, C.green or {0.31, 0.88, 0.63}); f.fight:SetPoint("TOPRIGHT", -9, top - 3); f.fight:SetJustifyH("RIGHT")
   f.barBg = tex(f, "ARTWORK", C.line, 0.25); f.barBg:SetPoint("TOPLEFT", 9, top - 18); f.barBg:SetSize(W - 18, 2)
@@ -2341,7 +2344,7 @@ function R.build()
   f.cells = {}
   for i, lab in ipairs({"Time", "Mobs XP", "Gold"}) do
     local c = CreateFrame("Frame", nil, f); c:SetSize((W - 16) / 3, 32)
-    c.l = text(c, 10, C.gold); c.l:SetPoint("TOPLEFT", 0, 0); c.l:SetText(lab)
+    c.l = text(c, 10, C.mute); c.l:SetPoint("TOPLEFT", 0, 0); c.l:SetText(lab)
     c.v = text(c, 14, C.text); c.v:SetPoint("TOPLEFT", 0, -12); c.v:SetWidth((W - 16) / 3 - 4); c.v:SetJustifyH("LEFT"); c.v:SetWordWrap(false)
     if i > 1 then local sep = tex(c, "BORDER", C.line, 0.5); sep:SetPoint("TOPLEFT", -6, 2); sep:SetSize(1, 30) end
     f.cells[i] = c
@@ -2501,9 +2504,8 @@ function R.lootPop()
   local C = K.C
   local p = CreateFrame("Frame", "LeonsAcademyRunLoot", UIParent)
   p:SetFrameStrata("HIGH"); p:SetClampedToScreen(true); p:EnableMouse(true)
-  p.bg = K.tex(p, "BACKGROUND", C.bg); p.bg:SetAllPoints(); p.bg:SetAlpha(0.96)
-  K.border(p, C.gold, 0.6)
-  p.title = K.text(p, 10, C.gold); p.title:SetPoint("TOPLEFT", 7, -5); p.title:SetWidth(R.W - 30); p.title:SetJustifyH("LEFT")
+  K.dress(p, C.card, 0.97, C.edge, 1, 8) -- (3.16.1) rounded, like the tracker
+  p.title = K.text(p, 10, C.line); p.title:SetPoint("TOPLEFT", 7, -5); p.title:SetWidth(R.W - 30); p.title:SetJustifyH("LEFT")
   p.icons = {}
   local acc = 0
   p:SetScript("OnUpdate", function(self, e)
