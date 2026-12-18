@@ -3003,8 +3003,8 @@ check("3.3.0 background: your picture goes behind the window; one this client la
 check("3.3.0 Settings > Look: the picture dropdown lists the theme's pictures this client has", "Stratholme" in r["pics"] and "Scholomance" in r["pics"] and "Naxxramas" not in r["pics"], r["pics"])
 check("3.3.0 Settings > Look: picking a picture saves it, draws it and names it", r["chose"] == "scholo/scholo/Scholomance", r["chose"])
 check("3.3.0 Settings > Look: Strong saves the level and says so; the theme dropdown lists all 20", r["lvBtn"] == "3/true" and r["themeRows"] == 20, str((r["lvBtn"], r["themeRows"])))
-check("3.11.0 picture menu: the mouse on a picture shows it large (360 wide, whole), named, beside the menu",
-      r["prev"] == "true/376x308/Stratholme/trueTOPRIGHT/360x270", r["prev"])
+check("3.11.0 picture menu: the mouse on a picture shows it large (360 wide; 3.14.6: an old screen without its frame and logo), named, beside the menu",
+      r["prev"] == "true/376x195/Stratholme/trueTOPRIGHT/360x157", r["prev"])
 check("3.11.0 picture menu: the large copy goes when the mouse leaves", r["prevOff"] == "false", r["prevOff"])
 check("3.11.0 theme menu: a theme shows its picture large too; closing the menu takes it away",
       r["prevTheme"] == "true/Stratholme" and r["prevHide"] == "false", str((r["prevTheme"], r["prevHide"])))
@@ -8747,6 +8747,36 @@ check("3.13.0 item tooltip: ranks reach #15", r["tipn"] == 15, str(r["tipn"]))
 check("3.13.0 item tooltip: an item ranked #11 to #15 names its rank on the Leon's Academy line", r["found"] and r["rankLine"], str(r))
 check("3.13.0 item tooltip: the BiS section lists your spec's 11th to 15th BiS", r["found"] and r["bisMine"], str(r))
 check("3.13.0 item tooltip: an unranked item says it's not in your goals' top 15", r["found"] and r["noRank"], str(r))
+
+# 3.14.6 theme art: the old 4:3 loading screens lose their frame and logo; the 16:9 and Forever ones show whole
+L, ns = boot()
+r = L.execute("""local NS = ...
+local A = NS.themeArt
+local function pic(key, k) for _, p in ipairs(A.pictures(key)) do if p.key == k then return p end end end
+local sfk, lor, dmf2 = pic("scourge", "sfk"), pic("scourge", "flordaeron"), pic("darkmoon", "dmf2")
+local coords = {}
+local t = {SetTexCoord = function(_, a, b, c, d) coords = {a, b, c, d} end, SetSize = function() end, ClearAllPoints = function() end, SetPoint = function() end}
+-- the window (1060 x 650) with Shadowfang Keep: never above 24% (the logo) or below 85% (the bottom band)
+A.fit(t, sfk, 1060, 650, true)
+local win = coords
+-- the preview's box is the picture's own shape: all of the art between the bands
+local _, _, v0, v1, sa = A.box(sfk)
+A.fit(t, sfk, 400, 400 / sa, true)
+local prev = coords
+local framed, bare = {}, {}
+for k, s in pairs(A.screens) do
+  local p = {key = k, wide = s[4] and true or false, frame = not s[4] and not A.noFrame[k]}
+  if p.frame then table.insert(framed, k) end
+  if s[4] and p.frame then table.insert(bare, k) end
+end
+return sfk.frame, lor.frame, dmf2.frame, win[3], win[4], prev[3], prev[4], sa, #framed, #bare, select(5, A.box(lor))
+""", ns)
+check("3.14.6 theme art: old 4:3 screens are marked framed; Forever, 16:9 and the later Darkmoon one aren't",
+      r[0] is True and r[1] is False and r[2] is False and r[8] > 20 and r[9] == 0, str(r))
+check("3.14.6 theme art: the window never shows the logo (top 24%) or the bottom band (from 85%)",
+      r[3] >= 0.25 and r[4] <= 0.845 and r[3] < r[4], str(r[3:5]))
+check("3.14.6 theme art: the preview shows all of the art between the bands, at its own shape",
+      abs(r[5] - 0.26) < 1e-6 and abs(r[6] - 0.84) < 1e-6 and abs(r[7] - (4 / 3) / 0.58) < 1e-6 and abs(r[10] - 16 / 9) < 1e-6, str(r[5:]))
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
