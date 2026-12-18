@@ -1805,8 +1805,9 @@ function GK.build()
   f:SetSize(W, 120)
   f:SetFrameStrata("MEDIUM")
   f:SetClampedToScreen(true)
-  f.bg = tex(f, "BACKGROUND", C.bg); f.bg:SetAllPoints(); f.bg:SetAlpha(0.92)
-  K.border(f, C.line, 0.6)
+  -- (3.16.1) a rounded card in the theme's colour with the soft outline, like the window's (it was a square panel with
+  -- a line in the theme's colour and a gold header)
+  K.dress(f, C.card, 0.94, C.edge, 1, 12)
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
   local function dragStart() if not cfg().gtLocked then f:StartMoving() end end
   local function dragStop() savePos(f) end
@@ -1816,19 +1817,20 @@ function GK.build()
   local pos = cfg().gtPos
   if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -260, -240) end
   -- header: the title and six framed buttons, right to left: hide, Gold page, lock, new session, pause, fold
-  f.head = tex(f, "BORDER", C.head2 or C.card2); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(GK.HEAD)
-  f.hline = tex(f, "BORDER", C.gold, 0.45); f.hline:SetPoint("TOPLEFT", 1, -(GK.HEAD + 1)); f.hline:SetPoint("TOPRIGHT", -1, -(GK.HEAD + 1)); f.hline:SetHeight(1)
+  -- (3.16.1) the header is the card itself (f.head stays as the anchor, drawn clear), with a divider in the theme's colour
+  f.head = tex(f, "BORDER", C.card, 0); f.head:SetPoint("TOPLEFT", 1, -1); f.head:SetPoint("TOPRIGHT", -1, -1); f.head:SetHeight(GK.HEAD)
+  f.hline = tex(f, "BORDER", C.line, 0.35); f.hline:SetPoint("TOPLEFT", 8, -(GK.HEAD + 1)); f.hline:SetPoint("TOPRIGHT", -8, -(GK.HEAD + 1)); f.hline:SetHeight(1)
   f.icon = f:CreateTexture(nil, "ARTWORK"); f.icon:SetSize(18, 18); f.icon:SetPoint("LEFT", f.head, "LEFT", 6, 0)
   f.icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02"); f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  f.title = text(f, 14, C.gold, "", K.TITLEFONT); f.title:SetPoint("LEFT", f.icon, "RIGHT", 6, 0); f.title:SetWidth(W - 160)
+  f.title = text(f, 14, C.line, "", K.TITLEFONT); f.title:SetPoint("LEFT", f.icon, "RIGHT", 6, 0); f.title:SetWidth(W - 160)
   f.title:SetText("Gold tracker")
   local function hbtn(i, tip, body)
     local b = CreateFrame("Button", nil, f); b:SetSize(18, 18); b:SetPoint("RIGHT", f.head, "RIGHT", -5 - (i - 1) * 21, 0)
-    b.bg = tex(b, "BACKGROUND", {0.12, 0.09, 0.05}, 0.9); b.bg:SetAllPoints()
-    K.border(b, C.gold, 0.8)
+    -- (3.16.1) rounded, the theme's slate and outline (they were square, gold-edged on brown)
+    K.dress(b, C.card2, 1, C.edge, 1, 4)
     b.i = b:CreateTexture(nil, "ARTWORK"); b.i:SetPoint("TOPLEFT", 2, -2); b.i:SetPoint("BOTTOMRIGHT", -2, 2)
-    b.t = text(b, 11, C.gold); b.t:SetPoint("CENTER", 0, 1)
-    local hl = tex(b, "HIGHLIGHT", {1, 0.85, 0.3}, 0.18); hl:SetAllPoints()
+    b.t = text(b, 11, C.line); b.t:SetPoint("CENTER", 0, 1)
+    K.shape(b, "HIGHLIGHT", {1, 1, 1}, 0.1, 4)
     b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(tip(self)); GameTooltip:AddLine(body(self), 1, 1, 1, true); GameTooltip:Show() end)
     b:SetScript("OnLeave", K.hideTip)
     return b
@@ -1863,9 +1865,9 @@ function GK.build()
   f.clock = text(f, 12, C.green or {0.31, 0.88, 0.63}); f.clock:SetPoint("TOPRIGHT", -9, top + 1); f.clock:SetJustifyH("RIGHT")
   -- (3.10.1) the total in the body font: the title font's fallback draws a lowercase s like an 8 ("378 54C")
   f.big = text(f, 20, C.text); f.big:SetPoint("TOPLEFT", 9, top - 16); f.big:SetWidth(W - 110)
-  f.bigL = text(f, 9, C.gold); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
+  f.bigL = text(f, 9, C.mute); f.bigL:SetPoint("TOPLEFT", 9, top - 40); f.bigL:SetText("SESSION TOTAL")
   f.ph = text(f, 14, C.text); f.ph:SetPoint("TOPRIGHT", -9, top - 19); f.ph:SetJustifyH("RIGHT")
-  f.phL = text(f, 9, C.gold); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
+  f.phL = text(f, 9, C.mute); f.phL:SetPoint("TOPRIGHT", -9, top - 40); f.phL:SetJustifyH("RIGHT"); f.phL:SetText("GOLD AN HOUR")
   -- (3.1.0) Start: shown until the session's clock runs, in gold an hour's place
   f.start = K.button(f, "Start", 72, 22, true)
   f.start.t:SetFont(K.FONT, 11, "")
@@ -2026,7 +2028,9 @@ function GK.draw()
   f.lock.i:SetTexture(cfg().gtLocked and "Interface\\Buttons\\LockButton-Locked-Up" or "Interface\\Buttons\\LockButton-Unlocked-Up")
   f.pause.t:SetText(c.paused and ">" or "II")
   f.fold.t:SetText(cfg().gtMini and "+" or "-")
-  f.reset.bg:SetColorTexture(GK.armed and 0.45 or 0.12, GK.armed and 0.12 or 0.09, 0.05, 0.9)
+  -- (3.16.1) armed for a second click: red; otherwise the button's slate
+  local rc = GK.armed and (C.red or {1, 0.42, 0.5}) or C.card2
+  f.reset.bg:SetColorTexture(rc[1] * (GK.armed and 0.55 or 1), rc[2] * (GK.armed and 0.55 or 1), rc[3] * (GK.armed and 0.55 or 1), 1)
   f.zone:SetText((zone() or c.zone or "") .. ((c.zone and zone() and c.zone ~= zone()) and ("|cffaaaaaa  ·  started in " .. c.zone .. "|r") or ""))
   local waiting = not c.started and not c.paused
   if c.paused then f.clock:SetText("|cffaaaaaapaused " .. clock(t.secs) .. "|r")
