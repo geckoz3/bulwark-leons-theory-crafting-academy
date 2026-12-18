@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.18.0 (2026-12-18)
+- **Edges** in Settings > Look: **Rounded** (as before) or **Square** corners for the whole window: every card,
+  button, list, menu and the window itself. Square draws sharp corners with a thin outline. Like the theme, it applies
+  after a reload: the Reload to apply button shows until then. Leon's Loot Goblin has the same setting.
+
 ## 3.17.0 (2026-12-18)
 - **Prices from Leon's Loot Goblin:** with Loot Goblin on, every auction price here is its **Goblin value** (the
   price an item really sells around, from 14 days of scans): the gold tracker's and dungeon tracker's loot, the

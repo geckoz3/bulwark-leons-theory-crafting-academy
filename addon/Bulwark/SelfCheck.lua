@@ -721,6 +721,13 @@ add("skillkeep", "Professions: Skill-Up kept route and left-out recipes", functi
   return "pass", #out > 0 and table.concat(out, "; ") or "no crafting skill read yet"
 end)
 
+-- (3.18.0) the window's edges: what's saved and what's drawn
+add("edges", "Look: rounded or square edges", function()
+  need(NS.skin and NS.skin.lines, "this build has rounded edges only")
+  local want = (NS.DB().cfg.edges == "square")
+  if want ~= (NS.skin.square and true or false) then return "warn", "Edges changed: reload to apply" end
+  return "pass", want and "square" or "rounded"
+end)
 -- (3.17.0) where auction prices come from: Leon's Loot Goblin first, then the other auction addon
 add("pricesource", "Auction prices: Leon's Loot Goblin first", function()
   need(NS.priceSource, "this build reads one auction addon")
