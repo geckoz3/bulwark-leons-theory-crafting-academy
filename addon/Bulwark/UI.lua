@@ -341,9 +341,26 @@ local function mul(c, f, a) return {math.min(1, c[1] * f), math.min(1, c[2] * f)
 -- (3.0.0) Soft Slate: slate surfaces for every theme; the theme gives the accent (line) and the art behind the window.
 -- edge is the cards' neutral outline, deep the inset wells, ink the text on an accent fill (dark on a light accent)
 local S = SK.slate
+-- (3.15.1) the slate takes on the theme's colour: each surface is mixed SK.TINT of the way toward the accent, with the
+-- accent first brought down to that surface's brightness. Text sits on the same brightness as before, so it reads as
+-- well; only the hue moves (green slate for Forsaken, blue for Mage; Priest's white accent leaves it grey). Text and
+-- muted text stay neutral.
+SK.TINT = 0.35
+local function lum(c) return c[1] * 0.299 + c[2] * 0.587 + c[3] * 0.114 end
+function SK.themed(c, acc, k)
+  acc, k = acc or A, k or SK.TINT
+  local la = lum(acc)
+  if la <= 0 then return {c[1], c[2], c[3], 1} end
+  local f = lum(c) / la
+  local out = {}
+  for i = 1, 3 do out[i] = math.max(0, math.min(1, c[i] * (1 - k) + acc[i] * f * k)) end
+  out[4] = 1
+  return out
+end
+local th = SK.themed
 local C = {
-  bg = mul(S.bg, 1), head = mul(S.card, 1), head2 = mul(S.card, 1),
-  card = mul(S.card, 1), card2 = mul(S.raised, 1), deep = mul(S.inset, 1), edge = mul(S.edge, 1), line = {A[1], A[2], A[3]},
+  bg = th(S.bg), head = th(S.card), head2 = th(S.card),
+  card = th(S.card), card2 = th(S.raised), deep = th(S.inset), edge = th(S.edge), line = {A[1], A[2], A[3]},
   ink = (A[1] * 0.299 + A[2] * 0.587 + A[3] * 0.114) > 0.5 and {0.063, 0.086, 0.102} or {1, 1, 1},
   gold = {1, 0.83, 0.35}, text = mul(S.text, 1), mute = mul(S.mute, 1), red = {1, 0.42, 0.5}, green = {0.31, 0.88, 0.63},
 }

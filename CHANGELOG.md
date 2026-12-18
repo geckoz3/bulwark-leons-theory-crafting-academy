@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.15.1 (2026-12-18)
+- **Cards in your theme's colour:** the slate behind the text (cards, the sidebar, the header, buttons, menus and the
+  window itself) now takes on your theme's colour, so Forsaken's cards lean green, Mage's blue and Scarlet Crusade's red.
+  They keep the same brightness as before, so text reads just as well; only the colour changes. Priest's white accent
+  leaves them close to grey. Text and muted text stay neutral. A new theme shows after Reload UI, like the accent.
+
 ## 3.15.0 (2026-12-18)
 - **WoWSims data** now has the same look as the other pages: a rounded slate card with the soft outline and a divider
   under the title. Before, it was a square panel with a line in the theme's colour round it. The page lets the theme's

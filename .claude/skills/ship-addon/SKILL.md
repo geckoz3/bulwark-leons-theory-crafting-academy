@@ -12,7 +12,9 @@ Never push to main directly. `tools/ship.py` does the mechanics; you write the d
 The player's rule (2026-12-14), from 2.10.0 on: **MAJOR.MINOR.PATCH**.
 - **MAJOR** (first number up by one, the other two back to 0): something new, a big change to what the addon is or does.
 - **MINOR** (second number, 2.10.0 -> 2.11.0): a new or updated feature, a page, a tab, a new option.
-- **PATCH** (third number, 2.10.0 -> 2.10.1): a minor fix or a bug fix, and small wording or layout fixes.
+- **PATCH** (third number, 2.10.0 -> 2.10.1): a minor fix or a bug fix, small wording or layout fixes, and look
+  changes to something that's already there (colours, corners, art, restyling a page). The run from 3.14.1 to 3.14.5
+  shows the pattern; 3.15.0 (a restyle) should have been a patch.
 - A doc-only pull request (README, docs, skills, guides, no addon or data change) doesn't bump the version.
 - A bump resets the numbers after it (2.11.2 -> 2.12.0). One pull request, one bump: when a change has
   both a feature and fixes, the feature decides (minor).
