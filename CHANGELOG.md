@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.14.6 (2026-12-18)
+- **Theme art without the logo:** the older loading screens (Shadowfang Keep, Stratholme, Scholomance and the rest from
+  the original game) came with the game's brown bands across the top and bottom and the World of Warcraft logo hanging
+  over the top of the art. The bands and the logo clashed with the theme's colours behind the header. Now only the art
+  between the bands shows, behind the window, in the art dropdown, in Settings > Look and in the large preview when
+  you rest the mouse on a picture. The newer wide pictures, WoW: Forever's own (like Ruins of Lordaeron) and the
+  later Darkmoon Island one have no bands or logo, so they show as before.
+  - The cut was measured on Shadowfang Keep's screen: the top band and logo end about a quarter of the way down, and
+    the bottom band starts at 85%. The original game's screens share that frame. If one still shows a bit of logo or
+    band, send a screenshot and it gets its own cut.
+
 ## 3.14.5 (2026-12-18)
 **Fixed:**
 - **Gear Hunter, Dungeons and Raids lists now have their card behind them in game.** 3.9.0 added a card behind each of

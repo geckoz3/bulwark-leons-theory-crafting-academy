@@ -153,7 +153,8 @@ function ART.pictures(key)
     if ej then table.insert(out, {key = k, name = ej .. " (Encounter Journal)", ej = ej})
     else
       local s = ART.screens[k]
-      if s then table.insert(out, {key = k, id = s[1], path = s[2], name = s[3], wide = s[4] and true or false}) end
+      if s then table.insert(out, {key = k, id = s[1], path = s[2], name = s[3], wide = s[4] and true or false,
+        frame = not s[4] and not ART.noFrame[k]}) end
     end
   end
   return out
@@ -202,17 +203,32 @@ function ART.usable(key, tex)
   end
   return out
 end
+-- (3.14.6) The old 4:3 loading screens carry the game's frame: a brown band across the top with the World of Warcraft
+-- logo hanging below it, and a brown band across the bottom. Only the art between them is used: from 26% down (the
+-- logo ends at about 24%) to 84% (the bottom band starts at about 85%), measured on Shadowfang Keep's screen. The 16:9
+-- ones, the Forever ones and the Encounter Journal pictures have no frame. ART.noFrame lists 4:3 ones without it.
+ART.FRAME = {0.26, 0.84}
+ART.noFrame = {dmf2 = true}
+-- the part of a picture that's shown: left, right, top, bottom (texture coordinates) and its width over its height
+function ART.box(p)
+  local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
+  if p.frame then
+    local v0, v1 = ART.FRAME[1], ART.FRAME[2]
+    return 0, 1, v0, v1, sa / (v1 - v0)
+  end
+  return 0, 1, 0, 1, sa
+end
 -- (3.0.0) fit a picture to a w x h box: fill crops it, otherwise all of it shows with bars at the sides
 function ART.fit(t, p, w, h, fill)
   t:ClearAllPoints(); t:SetPoint("CENTER")
-  local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
+  local u0, u1, v0, v1, sa = ART.box(p)
   local pa = w / h
   if fill then
     t:SetSize(w, h)
-    if sa > pa then local f = pa / sa; t:SetTexCoord((1 - f) / 2, 1 - (1 - f) / 2, 0, 1)
-    else local f = sa / pa; t:SetTexCoord(0, 1, (1 - f) / 2, 1 - (1 - f) / 2) end
+    if sa > pa then local f, du = pa / sa, u1 - u0; t:SetTexCoord(u0 + du * (1 - f) / 2, u1 - du * (1 - f) / 2, v0, v1)
+    else local f, dv = sa / pa, v1 - v0; t:SetTexCoord(u0, u1, v0 + dv * (1 - f) / 2, v1 - dv * (1 - f) / 2) end
   else
-    t:SetTexCoord(0, 1, 0, 1)
+    t:SetTexCoord(u0, u1, v0, v1)
     if sa > pa then t:SetSize(w, w / sa) else t:SetSize(h * sa, h) end
   end
 end

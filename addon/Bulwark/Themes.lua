@@ -216,7 +216,7 @@ function SK.preview(M, row)
     V.name:SetJustifyH("LEFT"); V.name:SetWordWrap(false)
     SK.prev = V
   end
-  local sa = p.ej and 2 or (p.wide and 16 / 9 or 4 / 3)
+  local sa = select(5, NS.themeArt.box(p))
   local ph = math.floor(PW / sa + 0.5)
   NS.themeArt.probe(p, V.pic)
   NS.themeArt.fit(V.pic, p, PW, ph, true)
