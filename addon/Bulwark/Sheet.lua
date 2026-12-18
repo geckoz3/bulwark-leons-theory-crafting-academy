@@ -560,11 +560,16 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   f:EnableMouse(true)
   f:Hide()
   o.frame = f
-  local bg = K.tex(f, "BACKGROUND", C.bg); bg:SetAllPoints()
-  f.solid = true -- a solid panel: the art never shows through it
-  K.border(f, C.line, 0.55, "OVERLAY")
-  local top = K.tex(f, "BACKGROUND", C.head, 1)
-  top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(58)
+  -- (3.15.0) a Soft Slate card like every other page: rounded, the neutral outline, a divider under the title. It was a
+  -- square panel with a line in the theme's colour round it. On a page (WoWSims data) it lets the art through like the
+  -- other cards; the flyouts and the character screen's sheet stay solid, since they sit outside the window.
+  local skin = NS.skin
+  f.solid = not opts.raw
+  K.dress(f, C.card, f.solid and 1 or (skin and skin.cardA) or 1, C.edge, 1, 12)
+  if not f.solid and skin and skin.cards and f.bg then skin.cards[#skin.cards + 1] = {f, f.bg, C.card} end
+  local top = K.tex(f, "ARTWORK", C.edge, 1)
+  top:SetPoint("TOPLEFT", 12, -58); top:SetPoint("TOPRIGHT", -12, -58); top:SetHeight(1)
+  o.divider = top
   local tt = K.text(f, 22, C.text, "", K.TITLEFONT); tt:SetPoint("TOPLEFT", 16, -10); tt:SetText(opts.title or "Stat sheet")
   local st = K.text(f, 10, C.mute); st:SetPoint("TOPLEFT", tt, "BOTTOMLEFT", 1, -2)
   st:SetPoint("RIGHT", f, "RIGHT", -16, 0); st:SetJustifyH("LEFT"); st:SetWordWrap(false)
@@ -752,8 +757,9 @@ function NS.makeSheet(K, parent, W0, H0, opts)
   -- a group header inside a table (the WoWSims data page's Attributes, Attack...), and a picker row's label
   function MAKE.cat()
     local h = CreateFrame("Frame", nil, body); h:SetSize(SR, 20)
-    h.t = K.text(h, 10, C.gold); h.t:SetPoint("BOTTOMLEFT", 4, 3)
-    h.ln = K.tex(h, "ARTWORK", C.gold, 0.25); h.ln:SetPoint("BOTTOMLEFT", 4, 0); h.ln:SetPoint("BOTTOMRIGHT", -4, 0); h.ln:SetHeight(1)
+    -- (3.15.0) in the theme's colour, like the other pages' headings (it was gold whatever the theme)
+    h.t = K.text(h, 10, C.line); h.t:SetPoint("BOTTOMLEFT", 4, 3)
+    h.ln = K.tex(h, "ARTWORK", C.line, 0.3); h.ln:SetPoint("BOTTOMLEFT", 4, 0); h.ln:SetPoint("BOTTOMRIGHT", -4, 0); h.ln:SetHeight(1)
     return h
   end
   function MAKE.pickl()

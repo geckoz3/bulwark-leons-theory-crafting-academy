@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.15.0 (2026-12-18)
+- **WoWSims data** now has the same look as the other pages: a rounded slate card with the soft outline and a divider
+  under the title. Before, it was a square panel with a line in the theme's colour round it. The page lets the theme's
+  picture through like the other cards, and follows **Game art** in Settings.
+- **Group headings on WoWSims data and the stat sheet** (Attributes, Attack and the rest) are in your theme's colour,
+  like the other pages' headings. They were gold whatever the theme.
+- **The stat sheet and WoWSims flyouts** beside the window get the same rounded card. They stay solid, since they sit
+  outside the window.
+- **The STATS and SIMS tabs** on the window's right edge are rounded, with the soft outline and their letters in your
+  theme's colour. They were square with gold letters.
+
 ## 3.14.6 (2026-12-18)
 - **Theme art without the logo:** the older loading screens (Shadowfang Keep, Stratholme, Scholomance and the rest from
   the original game) came with the game's brown bands across the top and bottom and the World of Warcraft logo hanging
