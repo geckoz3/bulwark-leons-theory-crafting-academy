@@ -61,7 +61,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 
 **Track it all**
 - Gold on every character: today, 7 and 30 days and all time, by source.
-- Gold tracker: cash and your own loot apart, gold an hour, and your best loot. The clock starts at your first kill or loot.
+- Gold tracker: cash and your own loot apart, gold an hour, and your best loot. Quest gold and the items quests give you count too. The clock starts at your first kill or loot.
 - Dungeon runs: a live tracker with boss portraits, then times, bosses, gold and loot for every run.
 - A Defense panel with your Defense and boss crit chance on screen.
 - Search anything, and browse every feature in the guide that opens after each update.
@@ -78,7 +78,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 ## Good to know
 - Made for WoW: Forever (client 1.60.x).
 - Addons can't go online, so the data ships with each release. New items are learned from the game.
-- Auction prices come from your auction house scans; without them, vendor prices are used.
+- Items count at their vendor price, or at your auction house scan's price when that's higher. Hover a Best loot item to see which one counted.
 - Data from WoWSims Forever (MIT) and wow-classic-items (MIT). Forever gear weights from Geared Forever 1.4 by fistedwaffles05 (GPL-3.0). Drop chances from Wowhead. Full credits in THIRD_PARTY.md.
 - Free and open source under GPL-3.0: https://github.com/geckoz3/bulwark-leons-theory-crafting-academy
 
