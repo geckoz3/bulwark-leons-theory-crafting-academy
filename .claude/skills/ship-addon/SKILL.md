@@ -118,7 +118,10 @@ Claude's sessions can't push tags, so a release is a pull request too:
    and that the version isn't released yet, runs both suites, tags the merge `vX.Y.Z` and packages it. CurseForge gets
    the zip with that version's changelog section; GitHub Releases gets the same.
 4. Check the run: `gh api 'repos/geckoz3/bulwark-leons-theory-crafting-academy/actions/runs?per_page=5'` (name
-   "Release"). A failed run names its reason in the log (no CF_API_KEY secret, versions that don't match).
+   "Release"). A failed run names its reason in the log (no CF_API_KEY secret, versions that don't match, a version
+   already tagged). A good run's log ends with "Uploading ... to https://wow.curseforge.com/projects/1866211" and
+   "Success!", and a GitHub release vX.Y.Z appears. Release a new version each time: a version that's already tagged
+   is refused, since it may already be on CurseForge (3.15.3 is, without a GitHub release).
 5. The player can still release by hand: `git tag vX.Y.Z && git push --tags` from `D:\git\bulwark`.
 The CurseForge description isn't part of the upload: it lives in `docs/curseforge-description.md` and is pasted on the
 project's Description tab, after the player has read the text.
