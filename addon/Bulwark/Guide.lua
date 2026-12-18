@@ -16,6 +16,7 @@ NS.GUIDE = {
     {"Look (3.0)", "Rounded slate cards in your theme's colour, and the Inter font. Your theme's loading screen sits behind the window; Settings > Look sets how strongly it shows."},
     {"Reload UI", "One click reloads the interface. It reads Reload to apply after a theme change."},
     {"Comment and Report issue", "Under the close button. Each shows a web address to copy with Ctrl+C: Comment for the CurseForge page, Report issue for the GitHub page where bugs and ideas go."},
+    {"Version", "The version you're running, left of Comment, the same number as the AddOns list and CurseForge."},
     {"Move it", "Drag the header. /lab reset puts it back in the middle."},
     {"Guide and What's new", "After an update this guide opens first, then What's new. Each has its own Don't show again box. /lab guide and /lab news open them."},
     {"Sets", "All seven set checklists in one place: Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted and World."},

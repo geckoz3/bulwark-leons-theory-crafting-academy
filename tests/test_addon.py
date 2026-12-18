@@ -8840,6 +8840,38 @@ check("3.15.3 theme cards: Paladin's cards are rose and Scarlet Crusade's red, a
       "%s / %s" % (pa["card"], sc["card"]))
 check("3.15.1 theme cards: no errors", all(p["err"] == "nil" for p in (fz, pr, mg)), str([p["err"] for p in (fz, pr, mg)]))
 
+# 3.16.0 header: the version you're running, left of Comment; row 2 still ends short of it
+L, ns = boot()
+r = L.execute("""local NS = ...
+local SK, HB = NS.skin, NS.__headBar
+local out = {}
+HB.title.GetStringWidth = function() return 203 end
+local function per(fs, k) fs.GetStringWidth = function(self) return #(self:GetText() or "") * k end end
+per(HB.who[1], 7.5); per(HB.who[2], 5.8); per(HB.name.t, 6); per(HB.art.t, 6); per(HB.ver, 5.5)
+HB.who[1]:SetText("Armageddon")
+local keep = HB.art.PickArt
+HB.art.PickArt = function(self) self.t:SetText("Ruins of Lordaeron (Forever)") end
+HB.show()
+HB.art.PickArt = keep
+local R = HB.room
+local e2 = R.x0 + HB.art:GetWidth() + 8 + HB.sim:GetWidth()
+local p, rel, rp, x = HB.ver:GetPoint(1)
+out.text = HB.ver:GetText()
+out.at = p .. "/" .. tostring(rel == HB.comment) .. "/" .. rp .. "/" .. x
+-- the version's left edge, counted from the window's left: Comment's left edge minus 8 and the text's width
+local W = 1060
+local verLeft = W - 10 - HB.issue:GetWidth() - 6 - HB.comment:GetWidth() - 8 - HB.ver:GetStringWidth()
+out.clear = e2 <= verLeft - 12
+out.version = NS.VERSION
+out.err = tostring(NS.uiError)
+return out""", ns)
+r = dict(r.items())
+toc = re.search(r"^## Version: *(\S+)", open(os.path.join(ADDON, "Bulwark.toc")).read(), re.M).group(1)
+check("3.16.0 header: the version shows as v<TOC version>, 8 left of Comment", r["text"] == "v" + toc and r["at"] == "RIGHT/true/LEFT/-8",
+      "%s / %s (toc %s)" % (r["text"], r["at"], toc))
+check("3.16.0 header: the art dropdown and Sim end 12 short of the version", r["clear"] is True, str(r["clear"]))
+check("3.16.0 header: no errors", r["err"] == "nil", r["err"])
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
