@@ -3004,7 +3004,7 @@ check("3.3.0 Settings > Look: the picture dropdown lists the theme's pictures th
 check("3.3.0 Settings > Look: picking a picture saves it, draws it and names it", r["chose"] == "scholo/scholo/Scholomance", r["chose"])
 check("3.3.0 Settings > Look: Strong saves the level and says so; the theme dropdown lists all 20", r["lvBtn"] == "3/true" and r["themeRows"] == 20, str((r["lvBtn"], r["themeRows"])))
 check("3.11.0 picture menu: the mouse on a picture shows it large (360 wide; 3.14.6: an old screen without its frame and logo), named, beside the menu",
-      r["prev"] == "true/376x195/Stratholme/trueTOPRIGHT/360x157", r["prev"])
+      r["prev"] == "true/376x184/Stratholme/trueTOPRIGHT/360x146", r["prev"])
 check("3.11.0 picture menu: the large copy goes when the mouse leaves", r["prevOff"] == "false", r["prevOff"])
 check("3.11.0 theme menu: a theme shows its picture large too; closing the menu takes it away",
       r["prevTheme"] == "true/Stratholme" and r["prevHide"] == "false", str((r["prevTheme"], r["prevHide"])))
@@ -8773,10 +8773,10 @@ return sfk.frame, lor.frame, dmf2.frame, win[3], win[4], prev[3], prev[4], sa, #
 """, ns)
 check("3.14.6 theme art: old 4:3 screens are marked framed; Forever, 16:9 and the later Darkmoon one aren't",
       r[0] is True and r[1] is False and r[2] is False and r[8] > 20 and r[9] == 0, str(r))
-check("3.14.6 theme art: the window never shows the logo (top 24%) or the bottom band (from 85%)",
-      r[3] >= 0.25 and r[4] <= 0.845 and r[3] < r[4], str(r[3:5]))
+check("3.14.6 theme art: the window never shows the logo (top 24%) or the bottom band (3.15.2: from 81%)",
+      r[3] >= 0.25 and r[4] <= 0.805 and r[3] < r[4], str(r[3:5]))
 check("3.14.6 theme art: the preview shows all of the art between the bands, at its own shape",
-      abs(r[5] - 0.26) < 1e-6 and abs(r[6] - 0.84) < 1e-6 and abs(r[7] - (4 / 3) / 0.58) < 1e-6 and abs(r[10] - 16 / 9) < 1e-6, str(r[5:]))
+      abs(r[5] - 0.26) < 1e-6 and abs(r[6] - 0.80) < 1e-6 and abs(r[7] - (4 / 3) / 0.54) < 1e-6 and abs(r[10] - 16 / 9) < 1e-6, str(r[5:]))
 
 # 3.15.0 WoWSims data and the stat sheets: Soft Slate cards like the other pages, headings in the theme's colour
 L, ns = boot()
