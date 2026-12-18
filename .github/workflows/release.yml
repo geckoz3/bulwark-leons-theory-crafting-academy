@@ -1,9 +1,10 @@
 # Packages the addon and uploads it to CurseForge and GitHub Releases. Two ways to start it:
 # - Merge a pull request that changes docs/release.txt to the version in addon/Bulwark/Bulwark.toc (how Claude
 #   releases: its sessions can't push tags). The job checks the version, tags the merge vX.Y.Z and packages that tag.
-#   A change to this file also runs it, so a fix here finishes a release that stopped part way.
 # - Push a tag like v3.14.6 yourself.
-# A version that already has a GitHub release is skipped, so a run never uploads the same version twice.
+# A version that already has a GitHub release is skipped. A merge asking for a version whose tag already exists stops
+# with an error: that version may already be on CurseForge (3.15.3 went up without its GitHub release), so a person
+# checks CurseForge's Files tab first. Uploading it anyway means pushing the tag yourself.
 # Needs the repo secret CF_API_KEY (CurseForge > My API Tokens); GITHUB_TOKEN is provided by GitHub.
 # Needs the CurseForge project ID in addon/Bulwark/Bulwark.toc as "## X-Curse-Project-ID: 123456".
 name: Release
@@ -11,7 +12,7 @@ on:
   push:
     tags: ["v*"]
     branches: [main]
-    paths: ["docs/release.txt", ".github/workflows/release.yml"]
+    paths: ["docs/release.txt"]
 permissions:
   contents: write
 jobs:
@@ -30,8 +31,7 @@ jobs:
           git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO"
           git fetch -q --tags origin "+refs/heads/*:refs/remotes/origin/*"
           if [ "$REF" = "refs/heads/main" ]; then git checkout -q --detach origin/main; else git checkout -q --detach "$REF"; fi
-      # VERSION: the version to release. TAGGED: its tag already exists (then that commit is packaged). SKIP: it already
-      # has a GitHub release, so there's nothing to do.
+      # VERSION: the version to release. SKIP: it already has a GitHub release, so there's nothing to do.
       - name: Version
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,10 +46,9 @@ jobs:
             echo "v$want is already released: nothing to do."
             echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
           fi
-          if git rev-parse -q --verify "refs/tags/v$want" >/dev/null; then
-            echo "v$want is tagged but not released yet: packaging the tagged commit."
-            git checkout -q --detach "v$want"
-            echo "TAGGED=1" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = "branch" ] && git rev-parse -q --verify "refs/tags/v$want" >/dev/null; then
+            echo "::error::v$want is already tagged but has no GitHub release: it may already be on CurseForge. Check its Files tab; to upload anyway, push the tag v$want yourself."
+            exit 1
           fi
           toc=$(sed -n 's/^## Version: *//p' addon/Bulwark/Bulwark.toc | tr -d '\r ')
           echo "TOC version: $toc"
@@ -74,7 +73,7 @@ jobs:
           cp /tmp/notes.md CHANGELOG.md
           cat CHANGELOG.md
       - name: Tag
-        if: env.SKIP != '1' && github.ref_type == 'branch' && env.TAGGED != '1'
+        if: env.SKIP != '1' && github.ref_type == 'branch'
         run: |
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" tag "v$VERSION"
           git push -q origin "v$VERSION"
@@ -86,5 +85,7 @@ jobs:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # the packager makes the GitHub release only for a plain https://github.com/owner/repo remote (no token in it)
+          git remote set-url origin "https://github.com/$GITHUB_REPOSITORY"
           curl -sSfL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o /tmp/release.sh
           GITHUB_REF="refs/tags/v$VERSION" GITHUB_REF_NAME="v$VERSION" GITHUB_REF_TYPE=tag bash /tmp/release.sh
