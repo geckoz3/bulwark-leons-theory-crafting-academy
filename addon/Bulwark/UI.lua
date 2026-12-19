@@ -3341,34 +3341,10 @@ function DK.layer(f)
   if f:GetFrameLevel() ~= lvl then f:SetFrameLevel(lvl) end
 end
 DK.TABCOL = 70 -- room for Forever's column of tabs right of the window
--- false only while the character screen is open on another tab than Character (PvP, Reputation...)
-function DK.onPaperDoll()
-  local pd, cf = frameNamed("PaperDollFrame"), CharacterFrame
-  if not (pd and pd.IsVisible and cf and cf.IsShown and cf:IsShown()) then return true end
-  return pd:IsVisible() and true or false
-end
 local function setWidths(extra, force)
   local cf = CharacterFrame
   local host = cf and cf.RightPaneHost
   if not (host and host.SetWidth and cf.SetWidth) then return end
-  local full0, folded0 = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
-  -- (3.22.1) only on the Character tab: the other tabs (PvP, Reputation...) keep the sizes Forever gives them. Setting
-  -- the window's width there left the PvP tab without the tab row under the window. Put ours back when it returns.
-  -- (3.22.4) leaving it with ours on, Forever sizes the window for the new tab again (its UpdateSize): the pane we widened
-  -- kept our width, which left the tab column in the middle of the Reputation tab, under its text
-  if not DK.onPaperDoll() then
-    local was = DK.applied
-    DK.applied = -1
-    if was and was > 0 then
-      host:SetWidth(full0 - folded0)
-      for _, r in ipairs({host:GetRegions()}) do
-        local atlas = r.GetAtlas and r:GetAtlas()
-        if atlas and PANE_ART[atlas] then r:SetWidth(full0 - folded0) end
-      end
-      if type(cf.UpdateSize) == "function" then pcall(cf.UpdateSize, cf) end
-    end
-    return
-  end
   local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
   if collapsed then extra = 0 end
   if extra == DK.applied and not force then return end
@@ -3417,7 +3393,6 @@ function DK.drifted()
   local host = cf and cf.RightPaneHost
   if not (host and cf.GetWidth) then return false end
   if cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed() then return false end
-  if not DK.onPaperDoll() then return false end
   local full, folded = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
   local w, hw = cf:GetWidth() or 0, host:GetWidth() or 0
   return math.abs(w - (full + DK.want)) > 1 or math.abs(hw - (full - folded + DK.want)) > 1

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.22.5 (2026-12-19)
+- **Fixed:** after 3.22.4, coming back to the Character tab could leave the window too wide with an empty stats column
+  and no Leon's Academy stat sheet. The window sizing is back to how it worked up to 3.22.0: wider for the sheet on the
+  Character tab, the game's own width on the others. The fixes that matter stay: the sheet hides off the Character tab
+  (3.22.2) and sits in the character screen's layer (3.22.3). (`setWidths` in `UI.lua`: the tab check and its call to
+  the game's `UpdateSize` are gone.)
+
 ## 3.22.4 (2026-12-19)
 - **Fixed:** on the character screen's Reputation and PvP tabs, the column of tab buttons sat in the middle of the window,
   under the tab's own text, where it couldn't be clicked. Leon's Academy widens the right pane for its stat sheet on the
