@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.22.2 (2026-12-19)
+- **Fixed:** on the character screen's other tabs (Reputation, PvP...), the Leon's Academy stat sheet sat beside the window
+  over the game's column of tabs, so there was no way back to Character. The sheet now shows only on the Character tab,
+  over the game's stats; with **Replace the game's stats** off it sits past the tab column (`placeDock` in `UI.lua`).
+
 ## 3.22.1 (2026-12-19)
 - **Fixed:** after clicking the character screen's PvP tab (or another tab than Character), the tab row under the window
   could disappear, leaving no way back to Character or Reputation. Leon's Academy widened the window for its stat sheet

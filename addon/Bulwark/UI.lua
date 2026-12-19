@@ -3331,6 +3331,7 @@ end
 local SHEETW = 360
 local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
 DK.want, DK.applied, DK.sizeHooked = 0, 0, {}
+DK.TABCOL = 70 -- room for Forever's column of tabs right of the window
 -- false only while the character screen is open on another tab than Character (PvP, Reputation...)
 function DK.onPaperDoll()
   local pd, cf = frameNamed("PaperDollFrame"), CharacterFrame
@@ -3441,7 +3442,11 @@ local function placeDock()
     DK.hidden = pane; DK.setting = true; pane:SetAlpha(0); DK.setting = false
   else
     unhide()
-    f:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
+    -- (3.22.2) Forever's tabs (Character, Reputation, PvP...) are a column of buttons just right of the window, and a
+    -- sheet beside it covered them. Away from the Character tab's stats it hides; with Replace the game's stats off it
+    -- sits past that column.
+    if not (pane and pane:IsVisible()) then f:Hide() return end
+    f:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", DK.TABCOL, 0)
     f:SetHeight(600)
   end
   f:Show()

@@ -953,7 +953,7 @@ NS.ui.dock()
 local s = _G.BulwarkCharacterSheet
 local over = box.alpha == 0 and s:IsShown()
 vis = false; box.hooks.OnHide(box)
-local beside = box.alpha == 1 and s:IsShown()
+local beside = box.alpha == 1 and not s:IsShown()  -- 3.22.2: hidden there, off Forever's tab column
 local btn = NS.charButton ~= nil
 _G.BulwarkWindow:Hide()
 if btn then NS.charButton.scripts.OnClick(NS.charButton) end
@@ -962,7 +962,7 @@ CharacterFrame:Hide(); NS.ui.dock()
 return over and true or false, beside and true or false, btn, opened and true or false, s:IsShown() and true or false
 """, ns)
 check("Forever: stat sheet covers the stats list on the Character tab", r[0], str(r))
-check("Forever: beside the window on Equipment and Titles, game's list back", r[1], str(r))
+check("3.22.2 Forever: hidden on Equipment and Titles (it covered the tabs beside the window), game's list back", r[1], str(r))
 check("Leon's Academy button on the character screen opens the window", r[2] and r[3], str(r))
 check("stat sheet hides with the character screen", not r[4], str(r))
 # Forever: a hidden pane named CharacterStatsPane must not stop the sheet covering the visible list, and when the
