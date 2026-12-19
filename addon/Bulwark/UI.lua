@@ -2969,9 +2969,10 @@ end
 -- (2.9.88) the sidebar, top down: My Character, Simulate, Bulwark, Tools (Settings is the cog in the header)
 do
   local order = {
-    {"My Character", {"char", "talents", "talentsSub", "enchanting", "arcanums", "professions", "weights"}},
+    {"My Character", {"char", "talents", "talentsSub", "enchanting", "arcanums", "weights"}},
     {"Simulate", {"simclasses", "profiles"}},
-    {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets"}},
+    -- (3.20.0) Professions sits at the end of Bulwark, after Sets (it was under My Character)
+    {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets", "professions"}},
     {"Tools", {"druns", "gold", "sims"}},
   }
   local placed, list = {}, {}

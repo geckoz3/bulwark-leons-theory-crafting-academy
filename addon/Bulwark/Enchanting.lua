@@ -648,7 +648,7 @@ do
 end
 
 -- ================================================================ Professions (2.9.89)
--- Leon's Academy: the Professions page (My Character). Every profession with its recipes, built from the recipe data
+-- Leon's Academy: the Professions page (Bulwark, since 3.20.0). Every profession with its recipes, built from the recipe data
 -- in Data.lua (tools/build_professions.py), and what you know, read from the game: your skill from the skill list, and
 -- each recipe you know (with its difficulty and reagents) from your profession window whenever you open it. Recipes
 -- Forever added that the data doesn't have show up once you've opened the window that knows them. Tabs: All recipes,
