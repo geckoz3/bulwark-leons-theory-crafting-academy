@@ -2640,6 +2640,7 @@ do
     local _, _, k, missing = SU.keptRoute(prof, from, to)
     k.prof = prof
     plan.kept, plan.missing, plan.sig = k, missing, SU.choiceSig(prof)
+    plan.prof, plan.from, plan.to = prof, from, to -- (3.19.0) for the shopping list's name in Leon's Loot Goblin
     plan.changed = k.sig ~= plan.sig
     plan.out, plan.need = 0, 0
     for _, st in ipairs(plan.steps) do
@@ -2653,12 +2654,15 @@ do
   -- Materials, so it follows the kept route, its crafts (with the extra crafts for misses when that's on), what your
   -- bags and bank cover and each buy-or-craft choice (a crafted material sends its own reagents instead). Reagents a
   -- vendor sells for less are left out, and so are items with no name to search for.
-  -- Returns {items = {id, n, buy, each, how}, names, cost, vendor = {id, n, buy, each}, covered, unnamed}.
+  -- Returns {items = {id, n, buy, each, how}, names, cost, vendor = {id, n, buy, each}, covered, unnamed, ids}.
+  -- (3.19.0) ids: every material to buy at the auction house as {id, n}, named or not yet, for Leon's Loot Goblin's
+  -- shopping list (it goes by item, not by name).
   function SU.shopList(plan)
-    local L = {items = {}, names = {}, cost = 0, vendor = {}, covered = 0, unnamed = 0}
+    local L = {items = {}, names = {}, cost = 0, vendor = {}, covered = 0, unnamed = 0, ids = {}}
     for _, m in ipairs(plan and plan.mats or {}) do
       local n = PROF.matName(m.id)
       if (m.buy or 0) > 0 then
+        if m.how ~= "vendor" then table.insert(L.ids, {id = m.id, n = m.buy}) end
         if m.how == "vendor" then
           table.insert(L.vendor, {id = m.id, n = n, buy = m.buy, each = m.each})
         elseif not tostring(n):find("^item %d+$") then -- PROF.matName's stand-in when the game has no name yet
@@ -2684,9 +2688,25 @@ do
     L.cost = math.floor(L.cost + 0.5)
     return L
   end
+  -- (3.19.0) the list's name in Leon's Loot Goblin: "Skill-Up: Tailoring 75-150"
+  function SU.listName(plan)
+    local prof = plan and (plan.prof or (plan.kept and plan.kept.prof)) or "Profession"
+    if plan and plan.from and plan.to then return string.format("Skill-Up: %s %d-%d", prof, plan.from, plan.to) end
+    return "Skill-Up: " .. prof
+  end
   -- send a plan's shopping list to an auction house search. Returns ok and a line for the chat.
+  -- (3.19.0) With Leon's Loot Goblin loaded (2.17.0 or later), the list goes to its Shopping lists instead, by item and
+  -- how many, and Loot Goblin opens on it; sending it again replaces that list there. The search is the fallback.
   function SU.shopSearch(plan)
     local L = SU.shopList(plan)
+    if #L.ids > 0 and NS.goblinCanShop and NS.goblinCanShop() then
+      local ok, res = NS.goblinShop(SU.listName(plan), L.ids)
+      local k = #L.ids
+      if ok then
+        return true, "Sent the " .. k .. " material" .. (k == 1 and "" or "s") .. " the route still needs to Leon's Loot Goblin's shopping list \"" .. tostring(res) .. "\"."
+      end
+      if NS.say then pcall(NS.say, "Leon's Loot Goblin didn't take the shopping list: " .. tostring(res)) end
+    end
     local n = #L.names
     if n == 0 then return false, "Nothing on this route to buy at the auction house." end
     if not NS.ahSearch then return false, "The auction house search isn't in this build." end
@@ -3171,15 +3191,19 @@ do
       sr.icon:SetItem("Interface\\Icons\\INV_Misc_Coin_02", nil)
       sr.name:SetText(GOLD2 .. "Shopping list|r" .. GREY2 .. "   what the route still needs from the auction house|r")
       local nS = #shop.names
+      -- (3.19.0) with Leon's Loot Goblin loaded, the list goes to its Shopping lists (by item, so unnamed ones go too)
+      local gob = NS.goblinCanShop and NS.goblinCanShop()
       local skip = {}
       if #shop.vendor > 0 then table.insert(skip, #shop.vendor .. " cheaper from a vendor") end
       if shop.covered > 0 then table.insert(skip, shop.covered .. " your bags and bank cover") end
-      if shop.unnamed > 0 then table.insert(skip, shop.unnamed .. " with no name yet (hover it in Materials once)") end
-      if nS > 0 then
+      if shop.unnamed > 0 and not gob then table.insert(skip, shop.unnamed .. " with no name yet (hover it in Materials once)") end
+      if nS > 0 or (gob and #shop.ids > 0) then
         local shown = {}
         for k = 1, math.min(4, nS) do shown[k] = shop.names[k] end
-        sr.l2:SetText(nS .. " material" .. (nS == 1 and "" or "s") .. " to buy: " .. table.concat(shown, ", ") .. (nS > 4 and (" and " .. (nS - 4) .. " more") or ""))
-        sr.l3:SetText(GREY2 .. (#skip > 0 and ("Left out: " .. table.concat(skip, ", ") .. ".") or "Click Search with the auction house open.") .. "|r")
+        local nAll = gob and #shop.ids or nS
+        sr.l2:SetText(nAll .. " material" .. (nAll == 1 and "" or "s") .. " to buy: " .. table.concat(shown, ", ") .. (nAll > #shown and (" and " .. (nAll - #shown) .. " more") or ""))
+        sr.l3:SetText(GREY2 .. (#skip > 0 and ("Left out: " .. table.concat(skip, ", ") .. ".")
+          or (gob and "Click To list: it goes to Leon's Loot Goblin's Shopping lists." or "Click Search with the auction house open.")) .. "|r")
         sr.l3:SetPoint("RIGHT", -76, 0)
         sr.st:SetText(shop.cost > 0 and (GOLD2 .. NS.money(shop.cost) .. "|r") or "")
         sr.st2:SetText(shop.cost > 0 and "to buy" or "")
@@ -3188,14 +3212,15 @@ do
           if NS.say then pcall(NS.say, msg) end
           return ok
         end
-        sr.sw:SetLabel("Search")
+        sr.sw:SetLabel(gob and "To list" or "Search")
         sr.sw:SetScript("OnClick", search)
         sr.sw:Show()
         sr:SetScript("OnClick", search)
         sr.tip = function(self)
           GameTooltip:SetOwner(self, "ANCHOR_LEFT")
           GameTooltip:SetText("Shopping list", 1, 0.83, 0.35)
-          GameTooltip:AddLine("Click, or press Search, with the auction house open: it searches for every material below.", 0.85, 0.85, 0.85, true)
+          GameTooltip:AddLine(gob and "Click, or press To list: every material below goes to Leon's Loot Goblin as the shopping list \"" .. SU.listName(plan) .. "\", and Loot Goblin opens on it. Sending it again replaces that list."
+            or "Click, or press Search, with the auction house open: it searches for every material below.", 0.85, 0.85, 0.85, true)
           for _, it in ipairs(shop.items) do
             GameTooltip:AddDoubleLine(it.buy .. "  " .. it.n, it.each > 0 and (NS.money(it.buy * it.each) .. ((it.how == "ah") and "" or " (not scanned)")) or "no price",
               1, 1, 1, 0.85, 0.85, 0.85)
