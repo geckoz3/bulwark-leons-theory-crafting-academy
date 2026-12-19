@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.4 (2026-12-19)
+- **Fixed:** on the character screen's Reputation and PvP tabs, the column of tab buttons sat in the middle of the window,
+  under the tab's own text, where it couldn't be clicked. Leon's Academy widens the right pane for its stat sheet on the
+  Character tab and left it wide on the others. Leaving Character, it now puts the pane back to the game's width and
+  lets the game size the window for the new tab (`setWidths` in `UI.lua`).
+
 ## 3.22.3 (2026-12-19)
 - **Fixed:** the Leon's Academy stat sheet in the character screen drew over every other window (another addon's
   settings, bags), even when the character screen itself was behind them. It now sits at the character screen's own
