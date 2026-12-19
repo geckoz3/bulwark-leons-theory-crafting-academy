@@ -210,6 +210,9 @@ add("charscreen", "Stat sheet in the character screen", function()
       local btn = NS.charButton and "Leon's Academy button there" or "no Leon's Academy button"
       if cfg().charSheet == false then return NS.charButton and "pass" or "fail", btn .. "; the sheet is turned off in settings" end
       local f = _G.BulwarkCharacterSheet
+      -- (3.22.2) it shows only over a stats list (beside the window it covered Forever's tabs)
+      local list = NS.statsPane and NS.statsPane()
+      if f and not f:IsShown() and not (list and list:IsVisible()) then return "warn", "no stats list showing, so the sheet stays hidden; " .. btn end
       if not (f and f:IsShown()) then return "fail", "the sheet didn't show; " .. btn end
       local _, rel = f:GetPoint(1)
       local beside = rel == nil or rel == CharacterFrame
