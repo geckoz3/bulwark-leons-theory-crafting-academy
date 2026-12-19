@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.6 (2026-12-19)
+- **Fixed:** the Character tab's stats column was empty: the game's stats were hidden under the stat sheet, but the
+  sheet itself was drawn under the right pane's dark backdrop, so neither showed. Since 3.22.3 the sheet took the
+  window's own level, and Forever's right pane sits far above it. It now sits above the stats pane and its host too,
+  still in the character screen's layer, so other windows still cover it. (`DK.layer` in `UI.lua`.)
+
 ## 3.22.5 (2026-12-19)
 - **Fixed:** after 3.22.4, coming back to the Character tab could leave the window too wide with an empty stats column
   and no Leon's Academy stat sheet. The window sizing is back to how it worked up to 3.22.0: wider for the sheet on the

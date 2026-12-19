@@ -9265,6 +9265,30 @@ s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks
 return tostring(st) .. "/" .. tostring(lv)""", ns)
 check("3.22.3 the stat sheet takes the character screen's strata (MEDIUM), just above it, not HIGH", r == "MEDIUM/50", r)
 
+# 3.22.6 the sheet sits over the stats pane and its host, which can be far above the window's own level
+r = L.execute("""local NS = ...
+local cf = CharacterFrame
+local box = _G.CharacterStatsPaneScrollBox or CreateFrame("Frame", "CharacterStatsPaneScrollBox", cf)
+box.IsVisible = function() return true end; box.GetWidth = function() return 233 end
+box.SetAlpha = function(self, a) self.alpha = a end
+local kb = {box.GetFrameStrata, box.GetFrameLevel}
+box.GetFrameStrata = function() return "MEDIUM" end; box.GetFrameLevel = function() return 300 end
+local keep = {cf.GetFrameStrata, cf.GetFrameLevel}
+cf.GetFrameStrata = function() return "MEDIUM" end; cf.GetFrameLevel = function() return 10 end
+local s = _G.BulwarkCharacterSheet
+local st, lv
+local ks = {s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel}
+s.SetFrameStrata = function(self, v) st = v end; s.SetFrameLevel = function(self, v) lv = v end
+s.GetFrameStrata = function() return st end; s.GetFrameLevel = function() return lv end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+CharacterFrame:Hide(); NS.ui.dock()
+cf.GetFrameStrata, cf.GetFrameLevel = keep[1], keep[2]
+box.GetFrameStrata, box.GetFrameLevel = kb[1], kb[2]
+s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks[2], ks[3], ks[4]
+return tostring(st) .. "/" .. tostring(lv)""", ns)
+check("3.22.6 the stat sheet sits above the game's stats pane (level 300), not under it", r == "MEDIUM/340", r)
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
