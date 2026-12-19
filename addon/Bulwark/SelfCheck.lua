@@ -762,6 +762,8 @@ add("skillshop", "Professions: Skill-Up shopping list for the auction house", fu
   local can, why = false, "no search in this build"
   if NS.ahCanSearch then can, why = NS.ahCanSearch() end
   local now = can and "search ready" or ((tostring(why):find("open the auction house")) and "search ready once the auction house is open" or "no auction house shopping search loaded")
+  -- (3.19.0) Leon's Loot Goblin's shopping lists come first when it's loaded
+  if NS.goblinCanShop and NS.goblinCanShop() then now = "lists go to Leon's Loot Goblin's Shopping lists" end
   return "pass", (#out > 0 and table.concat(out, "; ") or "no crafting skill read yet") .. "; " .. now
 end)
 

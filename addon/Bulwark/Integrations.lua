@@ -47,6 +47,22 @@ function NS.goblinPrice(item)
   end
   return price, age
 end
+-- (3.19.0) Leon's Loot Goblin's shopping lists: whether its API takes them (Loot Goblin 2.17.0 and later)
+function NS.goblinCanShop()
+  local api = goblin()
+  return api ~= nil and type(api.SetShoppingList) == "function"
+end
+-- send a shopping list to Loot Goblin (items = {{id = itemID, n = how many to buy}}) and open it there. A list of the
+-- same name sent before is replaced. Returns true and the list's name in Loot Goblin, or false and why.
+function NS.goblinShop(name, items)
+  local api = goblin()
+  if not (api and type(api.SetShoppingList) == "function") then return false, "Leon's Loot Goblin with shopping lists isn't loaded" end
+  local ok, done, res = pcall(api.SetShoppingList, AH_CALLER, name, items)
+  if not ok then return false, tostring(done) end
+  if not done then return false, tostring(res or "Leon's Loot Goblin didn't take the list") end
+  if type(api.OpenShoppingList) == "function" then pcall(api.OpenShoppingList, AH_CALLER, res) end
+  return true, res
+end
 -- which addon prices come from now: "goblin", "auctionator" or nil
 function NS.priceSource()
   if goblin() then return "goblin" end

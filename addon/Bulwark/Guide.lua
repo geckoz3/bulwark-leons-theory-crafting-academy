@@ -76,7 +76,7 @@ NS.GUIDE = {
     {"Skill-Up costs", "Totals for the auction house, vendors, patterns, training and resale, plus each step's cost. Each reagent counts at the cheaper of vendor and auction house."},
     {"Skill-Up buffer", "Extra crafts for misses plans enough crafts and materials for a run of misses 9 times in 10. Each step shows the expected count too."},
     {"Skill-Up leave out", "x or right-click on a route step leaves its recipe out; + in the Left out list brings it back. The route stays until you press Recalculate."},
-    {"Skill-Up shopping list", "One click with the auction house open searches for every material the route still needs, after your bags, bank, vendor items and buy or craft choices."},
+    {"Skill-Up shopping list", "What the route still needs to buy. With Leon's Loot Goblin, To list sends it to Loot Goblin's Shopping lists; without it, Search searches the auction house."},
     {"Skill-Up guide", "Open guide walks the route: what to buy, materials left and steps that tick off. Craft all stops at the step's end. /lab skillup, or a key in Key Bindings."},
     {"Skill-Up tools", "Steps show the rod, hammer or spanner they need. A missing rod gets a one-craft step first; a tool you can buy is in Materials."},
     {"Skill-Up can't learn yet", "Recipes you can't learn or craft yet stay out of the route; hover one for why. Include anyway lets them back in."},

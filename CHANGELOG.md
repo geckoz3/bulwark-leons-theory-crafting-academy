@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.19.0 (2026-12-19)
+- **Skill-Up shopping list goes to Leon's Loot Goblin.** With Loot Goblin 2.17.0 or later loaded, the Skill-Up Helper's
+  Shopping list row has a **To list** button (in place of Search). It sends every material the route still needs to
+  buy, by item and how many, to Loot Goblin's new **Shopping lists** page as a list named after the profession and
+  skill range ("Skill-Up: Tailoring 75-150"), and Loot Goblin opens on it.
+  - No need to have the auction house open: send it anywhere, shop when you get there.
+  - In Loot Goblin the list counts down as you buy (bags and bank), **Buy next** opens each material on its Browse page
+    with How many filled in, and it adds up what's left to spend.
+  - It follows the route exactly as the row did: after your bags and bank, without vendor reagents, with each buy or
+    craft choice. Materials the game hasn't named yet go too (Loot Goblin goes by item).
+  - Sending it again (after Recalculate, or after buying some) replaces that list in Loot Goblin with the new numbers.
+  - Without Loot Goblin, or with an older one, the row searches the auction house as before. If Loot Goblin ever
+    refuses a list, it says why in chat and searches instead.
+- **Self-check:** the Skill-Up shopping list line says when lists go to Loot Goblin.
+
 ## 3.18.1 (2026-12-18)
 **Fixed:**
 - **Gear Hunter's Goal picks turns back on.** Once you set **Goal picks: off**, clicking it again left it off, so the page

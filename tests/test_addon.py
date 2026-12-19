@@ -7799,6 +7799,88 @@ check("2.22.0 Shopping list: it follows the kept route until Recalculate", r["ke
 check("2.22.0 Shopping list: with everything in your bags and bank it says nothing to buy, with no Search", r["none"] == "true,false", r["none"])
 check("2.22.0 Shopping list: the self-check line", str(r["sc"]).startswith("true|pass|") and "to search" in str(r["sc"]), r["sc"])
 check("2.22.0 Shopping list: the feature guide has an entry", r["gd"] == "true", r["gd"])
+# 3.19.0: with Leon's Loot Goblin loaded, the Skill-Up shopping list goes to its Shopping lists
+r = L.execute("""local NS = ...
+local PROF = NS.prof
+local SU = PROF.skillup
+local out = {}
+local scan, searched, got, opened = {}, nil, nil, nil
+local answer = true
+Auctionator = {API = {v1 = {
+  GetAuctionPriceByItemID = function(c, id) return scan[id] end,
+  MultiSearchExact = function(c, terms) searched = terms end,
+}}}
+LootGoblin = {API = {v1 = {
+  GetPrice = function(c, id) return nil end,
+  SetShoppingList = function(c, name, items) got = {caller = c, name = name, items = items}; if answer then return true, name end; return false, "full" end,
+  OpenShoppingList = function(c, name) opened = name; return true end,
+}}}
+local S = PROF.stock()
+for k in pairs(S) do S[k] = nil end
+local cf = SU.cfg()
+local keep = {own = cf.own, known = cf.known, make = cf.make, buffer = cf.buffer, kept = cf.kept, skip = cf.skip, tgt = cf.targets.Tailoring,
+  tail = PROF.store().skills.Tailoring}
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = true, false, {}, false, {}, {}
+cf.targets.Tailoring = 75
+PROF.store().skills.Tailoring = {r = 1, m = 75}
+scan[2589], scan[2996] = 100, 500
+local pg = NS.profPage
+pg.select("Tailoring"); pg.tab = "skillup"; pg.draw()
+local row
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Shopping list") then row = rr end
+end
+out.label = tostring(row and rawget(row.sw.t, "text")) .. "," .. tostring(row and tostring(rawget(row.l3, "text")):find("cheaper from a vendor") ~= nil)
+local L1 = SU.shopList(pg.plan)
+-- no auction house open: it still goes to Loot Goblin, by item and how many, under the profession and skill range
+row.sw.scripts.OnClick(row.sw)
+local linen = 0
+for _, e in ipairs(got and got.items or {}) do if e.id == 2589 then linen = e.n end end
+local buy2589 = 0
+for _, it in ipairs(L1.items) do if it.id == 2589 then buy2589 = it.buy end end
+out.sent = tostring(got and got.caller) .. "|" .. tostring(got and got.name) .. "|" .. tostring(got and #got.items == #L1.ids) .. "|" .. tostring(linen > 0 and linen == buy2589) .. "|" .. tostring(opened) .. "|" .. tostring(searched == nil)
+local ok1, m1 = SU.shopSearch(pg.plan)
+out.msg = tostring(ok1) .. "|" .. tostring(m1:find("Leon's Loot Goblin's shopping list", 1, true) ~= nil)
+-- the vendor thread isn't sent
+local thread = false
+for _, e in ipairs(got.items) do if e.id == 2320 then thread = true end end
+out.vendor = tostring(thread)
+-- Loot Goblin refuses: the search is the fallback
+answer = false
+AuctionHouseFrame = CreateFrame("Frame"); AuctionHouseFrame:Show()
+local ok2 = SU.shopSearch(pg.plan)
+out.fallback = tostring(ok2) .. "," .. tostring(searched ~= nil)
+answer = true
+local okTip = pcall(row.tip, row)
+out.tip = tostring(okTip)
+for _, ch in ipairs(NS.selfCheck.checks) do
+  if ch.id == "skillshop" then local okc, a, b = pcall(ch.fn); out.sc = tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+-- an older Loot Goblin (no shopping lists): the search, as before
+LootGoblin = {API = {v1 = {GetPrice = function() return nil end}}}
+pg.draw()
+for _, rr in ipairs(pg.rows) do
+  if rr:IsShown() and tostring(rawget(rr.name, "text")):find("Shopping list") then row = rr end
+end
+out.old = tostring(rawget(row.sw.t, "text"))
+cf.own, cf.known, cf.make, cf.buffer, cf.kept, cf.skip = keep.own, keep.known, keep.make, keep.buffer, keep.kept, keep.skip
+cf.targets.Tailoring = keep.tgt
+PROF.store().skills.Tailoring = keep.tail
+pg.tab = "all"; pg.select("overview")
+Auctionator, AuctionHouseFrame, LootGoblin = nil, nil, nil
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.19.0 Skill-Up shopping list with Leon's Loot Goblin: the button says To list", r["label"] == "To list,true", r["label"])
+check("3.19.0 Skill-Up shopping list: To list sends every material to buy, by item and count, as Skill-Up: Tailoring 1-75, and opens it in Loot Goblin, with no auction house needed",
+      r["sent"] == "Leon's Academy|Skill-Up: Tailoring 1-75|true|true|Skill-Up: Tailoring 1-75|true", r["sent"])
+check("3.19.0 Skill-Up shopping list: the chat line says where it went", r["msg"] == "true|true", r["msg"])
+check("3.19.0 Skill-Up shopping list: vendor reagents aren't sent", r["vendor"] == "false", r["vendor"])
+check("3.19.0 Skill-Up shopping list: when Loot Goblin refuses the list, the search still works", r["fallback"] == "true,true", r["fallback"])
+check("3.19.0 Skill-Up shopping list: the tooltip draws", r["tip"] == "true", r["tip"])
+check("3.19.0 Skill-Up shopping list: the self-check says lists go to Loot Goblin", "lists go to Leon's Loot Goblin" in str(r["sc"]), r["sc"])
+check("3.19.0 Skill-Up shopping list: an older Loot Goblin without lists keeps Search", r["old"] == "Search", r["old"])
 
 # 2.23.0: tools in the Skill-Up route (rods, Blacksmith Hammer, Arclight Spanner): a one-craft step for a tool this
 # profession makes and you can't buy, a tool to buy in the materials, the tool shown on each step; and the guide's buy
