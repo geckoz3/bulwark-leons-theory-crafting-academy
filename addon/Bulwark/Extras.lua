@@ -614,6 +614,84 @@ marks:SetScript("OnEvent", function(_, event)
   end
 end)
 
+-- ---------------------------------------------------------------- short stat lines (3.22.0)
+-- With "Short stat lines in tooltips" on (off by default), an item tooltip's long Equip: lines read as short stat lines:
+-- "Equip: Increases healing done by spells and effects by up to 22." becomes "+22 Healing". Only the shown text
+-- changes: scoring reads the game's own tooltip data (Live.itemStats), never these lines. A line with a condition
+-- ("when fighting Undead") or anything we don't know is left as the game wrote it.
+do
+local SCHOOL = {holy = "Holy", fire = "Fire", frost = "Frost", nature = "Nature", shadow = "Shadow", arcane = "Arcane"}
+local N = "([%d%.]+)"
+X.SHORT = {
+  {"^increases healing done by up to " .. N .. " and damage done by up to " .. N .. " for all magical spells and effects$", "+%s Healing, +%s Spell Damage"},
+  {"^increases damage and healing done by magical spells and effects by up to " .. N .. "$", "+%s Spell Damage and Healing"},
+  {"^increases healing done by spells and effects by up to " .. N .. "$", "+%s Healing"},
+  {"^increases healing done by magical spells and effects by up to " .. N .. "$", "+%s Healing"},
+  {"^increases damage done by (%a+) spells and effects by up to " .. N .. "$", "school"},
+  {"^increases spell power by " .. N .. "$", "+%s Spell Power"},
+  {"^improves your chance to hit with spells by " .. N .. "%%$", "+%s%% Spell Hit"},
+  {"^improves your chance to get a critical strike with spells by " .. N .. "%%$", "+%s%% Spell Crit"},
+  {"^improves your chance to hit by " .. N .. "%%$", "+%s%% Hit"},
+  {"^improves your chance to get a critical strike by " .. N .. "%%$", "+%s%% Crit"},
+  {"^increases your chance to dodge an attack by " .. N .. "%%$", "+%s%% Dodge"},
+  {"^increases your chance to parry an attack by " .. N .. "%%$", "+%s%% Parry"},
+  {"^increases your chance to block attacks with a shield by " .. N .. "%%$", "+%s%% Block"},
+  {"^increases the block value of your shield by " .. N .. "$", "+%s Block Value"},
+  {"^increased defense %+" .. N .. "$", "+%s Defense"},
+  {"^increases defense by " .. N .. "$", "+%s Defense"},
+  {"^%+" .. N .. " ranged attack power$", "+%s Ranged Attack Power"},
+  {"^%+" .. N .. " attack power in cat, bear, and dire bear forms only$", "+%s Feral Attack Power"},
+  {"^%+" .. N .. " attack power in cat, bear, dire bear, and moonkin forms only$", "+%s Feral Attack Power"},
+  {"^%+" .. N .. " attack power$", "+%s Attack Power"},
+  {"^increases attack power by " .. N .. "$", "+%s Attack Power"},
+  {"^restores " .. N .. " mana per 5 sec$", "+%s Mana per 5 sec"},
+  {"^restores " .. N .. " mana every 5 sec$", "+%s Mana per 5 sec"},
+  {"^restores " .. N .. " health per 5 sec$", "+%s Health per 5 sec"},
+  {"^restores " .. N .. " health every 5 sec$", "+%s Health per 5 sec"},
+  {"^decreases the magical resistances of your spell targets by " .. N .. "$", "+%s Spell Penetration"},
+  {"^increases your attack speed by " .. N .. "%%$", "+%s%% Attack Speed"},
+  {"^increases your spell casting speed by " .. N .. "%%$", "+%s%% Casting Speed"},
+  -- weapon skills: "Increased Daggers +3" (defense is above)
+  {"^increased ([%a][%a%- ]-) %+" .. N .. "$", "skill"},
+}
+-- The short form of one tooltip line, or nil to leave it alone.
+function X.shortLine(s)
+  if type(s) ~= "string" or issecret(s) then return nil end
+  local plain = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  local body = plain:match("^[Ee]quip: (.+)$")
+  if not body then return nil end
+  local low = body:lower():gsub("%s+$", ""):gsub("%.$", "")
+  for _, r in ipairs(X.SHORT) do
+    local a, b = low:match(r[1])
+    if a then
+      if r[2] == "school" then
+        return SCHOOL[a] and b and string.format("+%s %s Spell Damage", b, SCHOOL[a]) or nil
+      elseif r[2] == "skill" then
+        local name = body:match("^[Ii]ncreased (.-) %+[%d%.]+%.?%s*$")
+        return name and b and string.format("+%s %s Skill", b, name) or nil
+      end
+      return string.format(r[2], a, b)
+    end
+  end
+  return nil
+end
+-- Rewrites the Equip: lines of a shown item tooltip; true when any line changed.
+function X.shortTips(tt)
+  local DB = NS.DB and NS.DB()
+  if not (DB and DB.cfg.shortTips) or not (tt and tt.GetName and tt.NumLines) then return false end
+  local name = tt:GetName()
+  if not name then return false end
+  local changed = false
+  for i = 2, tt:NumLines() do
+    local fs = _G[name .. "TextLeft" .. i]
+    local s = fs and fs.GetText and fs:GetText()
+    local short = X.shortLine(s)
+    if short then fs:SetText(short); changed = true end
+  end
+  return changed
+end
+end
+
 -- ---------------------------------------------------------------- My sets
 -- Gear sets you build yourself from items you own (Gear page): start from what you wear or from nothing, click a slot
 -- for the items you own for it (best for your goal first; right-click empties it), pick an icon, then Equip (or

@@ -9192,6 +9192,58 @@ end
 return "missing" """, ns)
 check("3.21.0 self-check: the vendors check passes and names the Sold by line", r.startswith("true|pass|") and "Pix Xizzix, Booty Bay" in r, r)
 
+# 3.22.0 short stat lines in tooltips: Equip: lines read as "+22 Healing", only with the setting on
+r = L.execute("""local NS = ...
+local X = NS.extras
+local cases = {
+  {"Equip: Increases damage and healing done by magical spells and effects by up to 12.", "+12 Spell Damage and Healing"},
+  {"Equip: Increases healing done by spells and effects by up to 22.", "+22 Healing"},
+  {"Equip: Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects.", "+33 Healing, +11 Spell Damage"},
+  {"Equip: Increases damage done by Shadow spells and effects by up to 20.", "+20 Shadow Spell Damage"},
+  {"Equip: Increases your chance to dodge an attack by 1%.", "+1% Dodge"},
+  {"Equip: Increases your chance to parry an attack by 2%.", "+2% Parry"},
+  {"Equip: Increases your chance to block attacks with a shield by 3%.", "+3% Block"},
+  {"Equip: Increases the block value of your shield by 15.", "+15 Block Value"},
+  {"Equip: Improves your chance to hit by 1%.", "+1% Hit"},
+  {"Equip: Improves your chance to get a critical strike with spells by 1%.", "+1% Spell Crit"},
+  {"Equip: Improves your chance to hit with spells by 2%.", "+2% Spell Hit"},
+  {"Equip: Increased Defense +7.", "+7 Defense"},
+  {"Equip: +28 Attack Power.", "+28 Attack Power"},
+  {"Equip: +24 ranged Attack Power.", "+24 Ranged Attack Power"},
+  {"Equip: Restores 4 mana per 5 sec.", "+4 Mana per 5 sec"},
+  {"Equip: Decreases the magical resistances of your spell targets by 10.", "+10 Spell Penetration"},
+  {"Equip: Increased Daggers +3.", "+3 Daggers Skill"},
+  {"|cff00ff00Equip: Increases your chance to dodge an attack by 1%.|r", "+1% Dodge"},
+  {"Equip: +45 Attack Power when fighting Undead.", nil},
+  {"Use: Increases your chance to dodge an attack by 1%.", nil},
+  {"Increases your chance to dodge an attack by 1%.", nil},
+  {"Equip: Chance on hit to steal 30 life from the target.", nil},
+}
+local bad = {}
+for _, c in ipairs(cases) do
+  local got = X.shortLine(c[1])
+  if got ~= c[2] then table.insert(bad, c[1] .. " -> " .. tostring(got)) end
+end
+-- a tooltip: rewritten only with the setting on, the item's name line left alone
+local function fs(t) return {t = t, GetText = function(self) return self.t end, SetText = function(self, v) self.t = v end} end
+local tip = {GetName = function() return "ShortTT" end, NumLines = function() return 3 end}
+ShortTTTextLeft1 = fs("Equip: Increases healing done by spells and effects by up to 22.")
+ShortTTTextLeft2 = fs("+10 Stamina")
+ShortTTTextLeft3 = fs("Equip: Increases healing done by spells and effects by up to 22.")
+local cfg = NS.DB().cfg
+local off = cfg.shortTips
+local offChanged = X.shortTips(tip)
+cfg.shortTips = true
+local onChanged = X.shortTips(tip)
+cfg.shortTips = off
+return table.concat(bad, "; ") .. "|" .. tostring(off) .. "|" .. tostring(offChanged) .. "|" .. tostring(onChanged) .. "|" ..
+  ShortTTTextLeft1.t .. "|" .. ShortTTTextLeft2.t .. "|" .. ShortTTTextLeft3.t""", ns)
+parts = r.split("|")
+check("3.22.0 short stat lines: every known Equip: line gets its short form, conditions and other lines stay", parts[0] == "", parts[0])
+check("3.22.0 short stat lines: off by default, nothing changes while off", parts[1] == "false" and parts[2] == "false", r)
+check("3.22.0 short stat lines: on, the Equip: lines are rewritten and the item's name and stats aren't",
+      parts[3] == "true" and parts[4].startswith("Equip:") and parts[5] == "+10 Stamina" and parts[6] == "+22 Healing", r)
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

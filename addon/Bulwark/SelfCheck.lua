@@ -1513,6 +1513,14 @@ add("hunter", "Gear Hunter hunts dungeons and your goal's picks", function()
   return "pass", txt
 end)
 
+-- (3.22.0) short stat lines in tooltips: the rewriter knows the game's own Equip: wording on this client
+add("shorttips", "Short stat lines in tooltips", function()
+  need(NS.extras and NS.extras.shortLine, "no short stat lines in this build")
+  local got = NS.extras.shortLine("Equip: Increases your chance to dodge an attack by 1%.")
+  if got ~= "+1% Dodge" then return "fail", "a dodge line reads " .. tostring(got) end
+  return "pass", NS.DB().cfg.shortTips and "on" or "off (Settings, Show)"
+end)
+
 add("saved", "Saved data", function()
   local d = NS.DB and NS.DB()
   if type(d) ~= "table" or type(d.plan) ~= "table" or type(d.cfg) ~= "table" then return "fail", "BulwarkDB isn't set up" end
