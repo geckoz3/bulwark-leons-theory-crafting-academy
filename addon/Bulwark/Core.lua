@@ -400,7 +400,13 @@ local function onTooltip(tt)
     if NS.tipVerdict then local okV, eV = pcall(NS.tipVerdict, tt, key, it, cmp); if not okV and NS.report then NS.report("tooltip", eV) end end
     local src = it.src
     if it.k then src = src .. string.format(" (%s kills)", it.k) end
-    tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
+    -- (3.21.0) who sells it on your side, and for what: "Sold by  Pix Xizzix, Booty Bay · 100 reals". The Source line
+    -- goes when it only names the same vendor.
+    local sold = NS.vendorsOf and NS.vendorsOf(it.id) or {}
+    if not (#sold > 0 and src:find("^Vendor: " .. (sold[1].v.n:gsub("%p", "%%%0")))) then
+      tt:AddLine(GREY .. "Source  |r" .. src, 0.85, 0.85, 0.85, true)
+    end
+    for i = 1, math.min(2, #sold) do tt:AddLine(GREY .. "Sold by  |r" .. NS.vendorTip(sold[i]), 0.85, 0.85, 0.85, true) end
     -- (2.9.84) numbers the game gives differently from the item data: scored with the game's
     if it.fixed then
       local names = {}

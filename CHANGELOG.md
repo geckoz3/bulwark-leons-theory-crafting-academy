@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.21.0 (2026-12-19)
+- **Vendors** is a new page under **Bulwark**, after Raids: gear you buy, with every price. `/lab vendors` opens it.
+  - **Booty Bay:** Pix Xizzix's level 60 belts (100 Tarnished Undermine Reals), cloaks and rings (75), trinkets (125)
+    and relics (50), and how to earn reals.
+  - **PvP quartermasters:** your faction's Premier gear in Stormwind or Orgrimmar. The blue set for Honor and Marks of
+    Honor (no rank), each epic piece as its blue piece plus a Seal (rank 8 to 13), weapons (rank 14), cloaks (rank 3)
+    and necklaces (rank 4).
+  - **Battleground supply:** the reputation vendors for Warsong Gulch, Arathi Basin, Alterac Valley and Darkspear
+    Islands, with the standing each item needs.
+  - Items are marked BiS, ranked, Plan or Have like Dungeons, with **Hunt**, **Usable by me**, **Horde side** or
+    **Alliance side**, and **Mark on map** for a pin on the vendor.
+- **Gear Hunter** lists vendor gear your goal wants in a group per vendor, with its price ("Buy: 100 reals"), and a
+  **Vendor** button opens it on the Vendors page. PvP quartermasters' gear counts only with **Rank PvP gear** on.
+- **Item tooltips** say who sells an item on your side and for what: "Sold by Pix Xizzix, Booty Bay · 100 reals".
+- **Pix Xizzix's prices** are now on every item he sells (some showed none), and the currency has its full name.
+
 ## 3.20.0 (2026-12-19)
 - **Professions moved to the Bulwark section of the sidebar.** It now sits at the end of **Bulwark**, after Sets, instead
   of under My Character. The page itself is the same: Overview, recipes, Skill-Up Helper, Profit, Trainers and

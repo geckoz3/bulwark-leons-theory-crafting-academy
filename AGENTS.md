@@ -36,6 +36,10 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   name (from raid logs), what isn't confirmed and the sources. `build_items.py` gives each named item its raid and boss
   as a drop source and the raid flag; `build_addon_data.py` writes it into `Data.lua` as `raids`. Sources and open
   questions: `docs/research/raids.md`. Update both when a source confirms something.
+- `tools/vendors.json` is the Vendors page: Pix Xizzix's prices (by slot), the PvP quartermasters' Premier prices (blue
+  set, Seals, weapons, accessories, by rank) and the battleground supply officers. `build_addon_data.py` matches items to
+  vendors and writes `vendors` and `vendorInfo`; the page lives in `Raids.lua` (`NS.makeVendorsPage`, `NS.vendorsOf`).
+  Sources and open questions: `docs/research/vendors.md`.
 - `tools/classes.json` (from `tools/build_classes.py`, WoWSims Forever's class rules) says what each class can wear and wield.
   Items carry their class list (`c`), weapon type and hands (`wt`, `h`) and ranged type (`rt`); `NS.canUse` in `Core.lua`
   filters by your class and `build_addon_data.py`'s `can_use` mirrors it for the built ranks.

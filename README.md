@@ -37,6 +37,7 @@ Ever wondered how strong your tank really is when your procs go off? How much Cr
 - Gear Hunter: what to farm and where, by priority. The best dungeon per clear and the ten items most worth farming.
 - Every dungeon: bosses, loot with drop chances, quests and keys. Hunt adds any drop to your list.
 - Raids: Hyjal Summit, The Barrow Deeps and Onyxia's Lair. How to get in, every boss, every drop.
+- Vendors: Booty Bay's Pix Xizzix, the PvP quartermasters and the battleground supply officers, with every price.
 - Search every item by slot, source and score.
 - Seven set checklists that tick themselves: Tiered, Pre-Raid .5, Dungeon, Raid, PvP, Crafted and World.
 - Tier 0 to Tier 0.5, step by step, with shopping lists.
@@ -217,7 +218,7 @@ in either picture list, or on a theme in the theme list, for a large copy of it 
 doesn't have is left out, and the next one that loads is used.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
 **My Character** (Character, Talents, Enchanting, Librams and Arcanums, Stat weights), **Simulate** (Sim, Profiles),
-**Bulwark** (Gear Hunter, Item database, Dungeons, Raids, Sets, Professions) and **Tools** (Dungeon runs, Gold, WoWSims
+**Bulwark** (Gear Hunter, Item database, Dungeons, Raids, Vendors, Sets, Professions) and **Tools** (Dungeon runs, Gold, WoWSims
 data); Settings is the cog by Reload UI. At the bottom: what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
@@ -419,6 +420,24 @@ Deeps** (10 players, 8 bosses) and **Onyxia's Lair** (40 players). Each has a we
 
 The raids' loot and bosses come from `tools/raids.json` (sources and open questions in
 [`docs/research/raids.md`](docs/research/raids.md)). Drop chances aren't known yet. `/lab raids` opens the page.
+
+### Vendors
+
+Gear you buy, under Bulwark after Raids. Pick a vendor on the left; **Horde side** or **Alliance side** shows the other
+faction's, and **Mark on map** puts a pin on the vendor.
+
+- **Booty Bay:** Pix Xizzix sells level 60 belts (100), cloaks and rings (75), trinkets (125) and relics (50) for
+  Tarnished Undermine Reals, which drop from dungeon bosses (once a day each) and his weekly quest. You can hold 165.
+- **PvP quartermasters** (Stormwind's Champion's Hall, Orgrimmar's Hall of Legends): your faction's Premier gear. The
+  blue set costs Honor and Marks of Honor with no rank; each epic piece is its blue piece plus a Seal (rank 8 to 13);
+  weapons need rank 14; cloaks rank 3 and necklaces rank 4.
+- **Battleground supply:** each battleground's reputation vendor, with the standing each item needs.
+- Each item shows its price and the same marks as Dungeons (BiS, rank, Plan, Have); **Hunt** adds it to Gear Hunter.
+
+Gear Hunter lists vendor gear your goal wants in a group per vendor, with its price ("Buy: 100 reals"), and the item
+tooltip says who sells it ("Sold by Pix Xizzix, Booty Bay · 100 reals"). PvP gear counts only with **Rank PvP gear** on.
+Data: `tools/vendors.json` (sources and open questions in [`docs/research/vendors.md`](docs/research/vendors.md)).
+`/lab vendors` opens the page.
 
 
 ### Gear
@@ -659,6 +678,7 @@ The full chart (each stat's rating per 1%, cap, the game call that reads it, and
 | `/lab farm` | Open Farm |
 | `/lab dungeons` (or `loot`) | Open Dungeons |
 | `/lab raids` (or `raid`) | Open Raids |
+| `/lab vendors` (or `vendor`, `pix`, `honor`) | Open Vendors |
 | `/lab gearsets` | Open Gear sets |
 | `/lab items` | Open the Item database |
 | `/lab weights` | Open Stat weights |

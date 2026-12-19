@@ -1058,6 +1058,34 @@ add("raids", "Raids page", function()
   return "pass", string.format("%d raids, %d bosses, %d items", #R, bosses, items)
 end)
 
+-- (3.21.0) Vendors: Booty Bay, the PvP quartermasters and the battleground supply officers; every item in the item
+-- data, the page draws, Gear Hunter and the tooltip can read who sells what
+add("vendors", "Vendors page, Gear Hunter vendor groups and the Sold by line", function()
+  need(NS.makeVendorsPage and NS.vendorsOf, "no Vendors page in this build")
+  local V = NS.D.vendors or {}
+  need(#V >= 3, "no vendor data in Data.lua")
+  local items, missing = 0, 0
+  for _, v in ipairs(V) do
+    for _, e in ipairs(v.i or {}) do
+      items = items + 1
+      if not NS.I[tostring(e[1])] then missing = missing + 1 end
+    end
+  end
+  if missing > 0 then return "fail", missing .. " vendor items aren't in the item data" end
+  local pix = NS.vendorsOf(272404)
+  if #pix == 0 then return "fail", "Vindicator's Belt has no Sold by line" end
+  local P = NS.ui and NS.ui.page and NS.ui.page("vendors")
+  if P and P.Refresh then
+    local ok, err = pcall(P.Refresh, P)
+    if not ok then return "fail", "the page: " .. tostring(err) end
+  end
+  local groups = NS.hunt and NS.hunt.groups and NS.hunt.groups(true) or {}
+  local vg = 0
+  for _, g in ipairs(groups) do if g.v then vg = vg + 1 end end
+  return "pass", string.format("%d vendors on your side of %d, %d items; Gear Hunter vendor groups: %d; Pix Xizzix: %s",
+    #NS.vendorList(), #V, items, vg, NS.vendorTip(pix[1]))
+end)
+
 -- (2.14.0) Theme art: which loading screens this client has (3.11.0: read straight from the list; the page is gone)
 add("themeart", "Theme art pictures", function()
   local ART = need(NS.themeArt, "not in this build")
