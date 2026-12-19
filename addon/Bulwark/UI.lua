@@ -3351,9 +3351,24 @@ local function setWidths(extra, force)
   local cf = CharacterFrame
   local host = cf and cf.RightPaneHost
   if not (host and host.SetWidth and cf.SetWidth) then return end
+  local full0, folded0 = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
   -- (3.22.1) only on the Character tab: the other tabs (PvP, Reputation...) keep the sizes Forever gives them. Setting
   -- the window's width there left the PvP tab without the tab row under the window. Put ours back when it returns.
-  if not DK.onPaperDoll() then DK.applied = -1 return end
+  -- (3.22.4) leaving it with ours on, Forever sizes the window for the new tab again (its UpdateSize): the pane we widened
+  -- kept our width, which left the tab column in the middle of the Reputation tab, under its text
+  if not DK.onPaperDoll() then
+    local was = DK.applied
+    DK.applied = -1
+    if was and was > 0 then
+      host:SetWidth(full0 - folded0)
+      for _, r in ipairs({host:GetRegions()}) do
+        local atlas = r.GetAtlas and r:GetAtlas()
+        if atlas and PANE_ART[atlas] then r:SetWidth(full0 - folded0) end
+      end
+      if type(cf.UpdateSize) == "function" then pcall(cf.UpdateSize, cf) end
+    end
+    return
+  end
   local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
   if collapsed then extra = 0 end
   if extra == DK.applied and not force then return end

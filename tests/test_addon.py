@@ -1060,6 +1060,12 @@ local inset, fit = cf.w, NS.__dockScale()
 cf.GetLeft, cf.GetRight, host.GetLeft, host.GetRight, box.GetLeft = nil, nil, nil, nil, nil
 -- 3.22.1: on another tab (PvP) Forever's own sizes stay; back on Character ours go back on
 local pd = CreateFrame("Frame", "PaperDollFrame"); local pdOn = false; pd.IsVisible = function() return pdOn end
+local sizes = 0; local us = cf.UpdateSize; cf.UpdateSize = function(self) sizes = sizes + 1; return us(self) end
+box.IsVisible = function() return false end
+wt.scripts.OnUpdate(wt, 0.3) -- 3.22.4: leaving Character, the pane goes back to Forever's width and Forever resizes
+local paneBack = host.w == 233 and art.w == 233 and sizes >= 1
+cf.UpdateSize = us
+box.IsVisible = function() return true end
 cf.w, host.w = 640, 233; cf:UpdateSize(); cf.w = 640; wt.scripts.OnUpdate(wt, 0.3)
 local otherTab = cf.w
 pdOn = true; wt.scripts.OnUpdate(wt, 0.3)
@@ -1069,8 +1075,9 @@ CharacterFrame:Hide(); NS.ui.dock()
 local closed = cf.w
 cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
 hooksecurefunc = oldHook
-return wide, again, back, wide2, closed, healed, shrunk, inset, fit, otherTab, backOn
+return wide, again, back, wide2, closed, healed, shrunk, inset, fit, otherTab, backOn, paneBack
 """, ns)
+check("3.22.4 Forever: leaving the Character tab, the pane goes back to Forever's width and Forever sizes the window", r[11], str(r))
 check("3.22.1 Forever: on another tab (PvP) the window keeps Forever's width; back on Character ours goes back on", r[9] == 640 and r[10] == 768, str(r))
 check("Forever: the window widens to fit the sheet and its border (631/233 -> 762/364), and again after Forever resizes it", r[0] == "762/364/364" and r[1] == "762/364" and r[3] == 762, str(r))
 check("Forever: back to exactly Forever's widths when ours stops covering the list or the screen closes", r[2] == "631/233/233" and r[4] == 631, str(r))
