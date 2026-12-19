@@ -1459,7 +1459,7 @@ NS.__headBar.cog.scripts.OnClick(NS.__headBar.cog)
 local cog = NS.DB().cfg.tab == "settings"
 NS.ui.open("char")
 return list, opened, table.concat(tabs, ","), switched, stripOff, slash, cog""", ns)
-check("2.9.88 sidebar (3.20.0 Professions under Bulwark): My Character, Simulate, Bulwark (with Sets and Professions), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Librams and Arcanums,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Sets,Professions,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
+check("2.9.88 sidebar (3.20.0 Professions under Bulwark, 3.21.0 Vendors after Raids): My Character, Simulate, Bulwark (with Sets and Professions), Tools; no set pages or Settings of their own", r[0] == "# My Character,Character,Talents,Enchanting,Librams and Arcanums,Stat weights,# Simulate,Sim,Profiles,# Bulwark,Gear Hunter,Item database,Dungeons,Raids,Vendors,Sets,Professions,# Tools,Dungeon runs,Gold,WoWSims data", r[0])
 check("2.9.88 Sets: opens the last set page with its tabs; a tab switches; other pages hide the tabs", r[1] and r[2] == "Tiered,Pre-Raid .5,Dungeon,Raid,PvP,Crafted,World" and r[3] and r[4], str(r))
 check("2.9.88 /lab crafted still opens its set page (with the tabs); the cog opens Settings", r[5] and r[6], str(r))
 r = L.execute("""local NS = ...
@@ -9065,6 +9065,132 @@ SlashCmdList.BULWARK("gt show"); out[#out + 1] = tostring(c.goldTracker)
 SlashCmdList.BULWARK("gt hide"); out[#out + 1] = tostring(c.goldTracker)
 return table.concat(out, ",")""", ns)
 check("3.18.1 /lab gt: bare switches on then off; show and hide do what they say", r == "true,nil,true,nil", r)
+
+# 3.21.0 Vendors: Booty Bay (Pix Xizzix, reals), the PvP quartermasters (Premier gear) and the battleground supply
+# officers; the page, Gear Hunter's vendor groups and the tooltip's Sold by line
+L, ns = boot()
+r = L.execute("""local NS = ...
+local V, out, missing, pixNo, pixN = Bulwark_Data.vendors, {}, 0, {}, 0
+for _, v in ipairs(V) do
+  out[v.key] = #v.i
+  for _, e in ipairs(v.i) do
+    if not Bulwark_Data.items[tostring(e[1])] then missing = missing + 1 end
+    if v.key == "pix" then pixN = pixN + 1; if not e[2]:find("^%d+ reals$") then table.insert(pixNo, e[1]) end end
+  end
+end
+local function find(key, id) for _, v in ipairs(V) do if v.key == key then for _, e in ipairs(v.i) do if e[1] == id then return e end end end end end
+local vb, blue, epicA, epicH, gm, hw = find("pix", 272404), find("aArmor", 272457), find("aArmor", 272750), find("hArmor", 272750), find("aWeapons", 272848), find("aWeapons", 272593)
+return missing, table.concat(pixNo, ","), pixN, vb and vb[2] or "", (blue and find("hArmor", 272457)) and blue[2] or "",
+  epicA and (epicA[2] .. "/" .. tostring(epicA[3])) or "", epicH and 1 or 0, gm and (gm[2] .. "/" .. tostring(gm[3])) or "", hw and 1 or 0,
+  out.hAcc or 0, out.abA or 0, #V""", ns)
+check("3.21.0 vendor data: every vendor item is in the item data", r[0] == 0, str(r))
+check("3.21.0 vendor data: Pix Xizzix prices every item in reals but Totem of Thunder (no source)", r[1] == "228176" and r[2] >= 37 and r[3] == "100 reals", str(r))
+check("3.21.0 vendor data: a blue Premier piece is at both armor quartermasters, for honor and marks",
+      r[4] == "9,000 honor · 15 AV marks", str(r))
+check("3.21.0 vendor data: an epic Premier piece is its blue piece plus a Seal (rank 13 for a head), at its own side only",
+      r[5] == "Blue piece + Head Seal (2,650 honor)/13" and r[6] == 0, str(r))
+check("3.21.0 vendor data: Grand Marshal's two-hander at rank 14 from the Alliance, no High Warlord's there",
+      r[7] == "22,500 honor · 20 AV marks/14" and r[8] == 0, str(r))
+check("3.21.0 vendor data: cloaks and necklaces at officer accessories, battleground supply items, 14 vendors",
+      r[9] >= 3 and r[10] > 20 and r[11] == 14, str(r))
+
+r = L.execute("""local NS = ...
+local errs = {}
+NS.report = function(w, e) table.insert(errs, tostring(e)) end
+NS.ui.open("vendors")
+local P = NS.ui.page("vendors")
+local out, keys = {}, {}
+for _, all in ipairs({false, true}) do
+  NS.DB().cfg.vdAll = all or nil
+  P:Refresh()
+  for _, b in ipairs(P.navs) do
+    if b:IsShown() then
+      local ok, e = pcall(b.scripts.OnClick, b)
+      if not ok then table.insert(errs, b.v.n .. ": " .. tostring(e)) end
+      out[b.v.key .. (all and "+all" or "")] = P.state().shown or 0
+      if not all then table.insert(keys, b.v.key) end
+    end
+  end
+end
+NS.DB().cfg.vdAll = nil
+local mine = table.concat(keys, ",")
+P.sideButton.scripts.OnClick(P.sideButton)
+local other = {}
+for _, b in ipairs(P.navs) do if b:IsShown() then table.insert(other, b.v.key) end end
+P.sideButton.scripts.OnClick(P.sideButton)
+P.select("pix")
+local pixRows = {}
+for _, r in ipairs(P.rows) do if r:IsShown() then table.insert(pixRows, (r.n:GetText() or "") .. "=" .. (r.c:GetText() or "")) end end
+local okPin, ePin = pcall(P.pinButton.scripts.OnClick, P.pinButton)
+SlashCmdList.BULWARK("vendors")
+return table.concat(errs, "; "), mine, table.concat(other, ","), out.pix or 0, out["pix+all"] or 0, out.aArmor or 0, out["aArmor+all"] or 0,
+  table.concat(pixRows, " | "), okPin and "" or tostring(ePin), NS.DB().cfg.tab or "", tostring(NS.uiError)""", ns)
+check("3.21.0 Vendors page: every vendor draws with both filters, no errors", r[0] == "" and r[10] in ("None", "nil"), str(r))
+check("3.21.0 Vendors page: Booty Bay first, then your side's quartermasters and supply officers",
+      r[1].split(",")[0] == "pix" and "aArmor" in r[1] and "hArmor" not in r[1] and "abA" in r[1], r[1])
+check("3.21.0 Vendors page: the side button shows the Horde's vendors, Booty Bay for both",
+      "hArmor" in r[2] and "aArmor" not in r[2] and r[2].startswith("pix"), r[2])
+check("3.21.0 Vendors page: a paladin sees Pix's paladin belts with prices, every class's with Usable by me off",
+      0 < r[3] < r[4] and 0 < r[5] < r[6] and "Vindicator's Belt" in r[7] and "100 reals" in r[7], str(r[3:8]))
+check("3.21.0 Vendors page: Mark on map and /lab vendors work", r[8] == "" and r[9] == "vendors", str(r[8:10]))
+
+r = L.execute("""local NS = ...
+local function grp(on)
+  NS.DB().cfg.rankPvp = on or nil
+  local gs = NS.hunt.groups(true)
+  local vg, pvp, buy = {}, 0, ""
+  for _, g in ipairs(gs) do
+    if g.v then
+      table.insert(vg, g.n .. ":" .. #g.items .. ":" .. tostring(g.inst))
+      if g.v.group == "PvP quartermasters" then pvp = pvp + #g.items end
+      for _, e in ipairs(g.items) do if buy == "" and e.buy then buy = e.buy .. "@" .. e.why end end
+    end
+  end
+  return table.concat(vg, ","), pvp, buy
+end
+local a, ap, ab = grp(false)
+local b, bp = grp(true)
+NS.DB().cfg.rankPvp = nil
+-- your plan pulls in a vendor item with Goal picks off
+NS.DB().plan = NS.DB().plan or {}
+NS.DB().plan.waist = "272404"
+local gs = NS.hunt.groups(false)
+local planned = ""
+for _, g in ipairs(gs) do if g.v then for _, e in ipairs(g.items) do if e.it.id == 272404 then planned = g.n .. "/" .. e.why .. "/" .. e.buy end end end end
+NS.DB().plan.waist = nil
+NS.ui.open("runs")
+local P = NS.ui.page("runs")
+P:Refresh()
+local where = ""
+for _, r in ipairs(P.rows) do if r:IsShown() and (r.w:GetText() or ""):find("^Buy: ") then where = r.w:GetText() break end end
+return a, ap, ab, b, bp, planned, where""", ns)
+check("3.21.0 Gear Hunter: vendor gear your goal wants gets a group per vendor, after the dungeons, priced",
+      "Booty Bay: Pix Xizzix" in r[0] and ":false" in r[0] and "reals" in r[2], str(r))
+check("3.21.0 Gear Hunter: PvP quartermasters' gear only with Rank PvP gear on", r[1] == 0 and r[4] > 0, str(r))
+check("3.21.0 Gear Hunter: a planned vendor item shows with Goal picks off, with its price", r[5] == "Booty Bay: Pix Xizzix/Plan/100 reals", r[5])
+check("3.21.0 Gear Hunter: the row says Buy: and the price", r[6].startswith("Buy: "), r[6])
+
+L.execute("local ns = ...; ns.DB().cfg.tips = true", ns)
+fn = L.eval("GameTooltip.hooks and GameTooltip.hooks.OnTooltipSetItem")
+L.execute('TT.n = 0; TT.lines = {}; __tiplink = "|cffa335ee|Hitem:272404::::::::60:::::|h[Vindicator\'s Belt]|h|r"')
+fn(L.eval("TT"))
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+txt = " ".join(lines)
+check("3.21.0 tooltip: Sold by Pix Xizzix, Booty Bay and the price, no Source line that repeats it",
+      "Sold by  |rPix Xizzix, Booty Bay  ·  100 reals" in txt and "Source  |rVendor: Pix" not in txt, txt[-500:])
+L.execute('TT.n = 0; TT.lines = {}; __tiplink = "|cff0070dd|Hitem:272457::::::::60:::::|h[Premier Magus Hood]|h|r"')
+fn(L.eval("TT"))
+lines = list((L.eval("TT.lines") or {}).values()) if L.eval("TT.lines") else []
+txt = " ".join(lines)
+check("3.21.0 tooltip: a Premier piece keeps its Source and names your quartermaster and its price",
+      "Source  |rPvP reward" in txt and "Sold by  |rCaptain Dirgehammer, Champion's Hall  ·  9,000 honor · 15 AV marks" in txt and "Lady Palanseer" not in txt, txt[-500:])
+
+r = L.execute("""local NS = ...
+for _, c in ipairs(NS.selfCheck.checks) do
+  if c.id == "vendors" then local okc, a, b = pcall(c.fn); return tostring(okc) .. "|" .. tostring(a) .. "|" .. tostring(b) end
+end
+return "missing" """, ns)
+check("3.21.0 self-check: the vendors check passes and names the Sold by line", r.startswith("true|pass|") and "Pix Xizzix, Booty Bay" in r, r)
 
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")

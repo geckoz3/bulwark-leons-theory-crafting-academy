@@ -107,6 +107,18 @@ def goal(g, s, slot=None, iid=None):
     return v + W0["hi"] * s.get("hi", 0) + 1.2 * s.get("df", 0) + W0["ar"] * s.get("ba", 0)
 
 
+# (3.21.0) the Vendors page's data: Pix Xizzix's prices, the PvP quartermasters' and the battleground supply officers'
+VJ = json.load(open(os.path.join(HERE, "vendors.json"), encoding="utf-8"))
+
+
+def pix_price(r):
+    """Pix Xizzix's price in Tarnished Undermine Reals (vendors.json): by item id, else by slot; 0 when no source says."""
+    px = VJ["pix"]
+    if r["i"] in px["unknown"]:
+        return 0
+    return px["byId"].get(str(r["i"])) or px["bySlot"].get(r["s"], 0)
+
+
 ORDER = {"drop": 0, "quest": 1, "craft": 2, "vendor": 3, "rep": 4, "pvp": 5}
 
 
@@ -132,7 +144,8 @@ def src_text(r):
     if t == "craft":
         return f"Crafted: {p[1]}", None
     if t == "vendor":
-        return f"Vendor: {p[1]}" + (f" ({p[2]})" if p[2] else "") + (f" · {p[3]} Undermine Reals" if p[3] else ""), None
+        c = p[3] or (pix_price(r) if p[1] == "Pix Xizzix" else 0)
+        return f"Vendor: {p[1]}" + (f" ({p[2]})" if p[2] else "") + (f" · {c} Tarnished Undermine Reals" if c else ""), None
     if t == "rep":
         return f"Reputation: {p[1]} {p[2]}", None
     return "PvP reward", None
@@ -441,6 +454,90 @@ for rd in RJ:
         ro["rep"] = {"faction": fac, "notes": rd["rep"]["notes"], "i": [[i, lv] for _, i, lv in ring]}
     raids.append(ro)
 lines.append("Bulwark_Data.raids = " + lua_val(raids))
+
+# (3.21.0) Vendors: each vendor in tools/vendors.json with the items it sells and what each costs. Pix Xizzix and the
+# battleground supply officers by the item data's "sold by" names; the PvP quartermasters by Forever's Premier gear
+# (armor, weapons, accessories), each faction's own. Classic rank gear under the old quartermasters is left off.
+PVP_SIDE = [("Knight-Captain's ", "Alliance"), ("Knight-Champion's ", "Alliance"), ("Knight-Lieutenant's ", "Alliance"),
+            ("Lieutenant Commander's ", "Alliance"), ("Field Marshal's ", "Alliance"), ("Grand Marshal's ", "Alliance"),
+            ("Marshal's ", "Alliance"), ("Master Sergeant's ", "Alliance"), ("Sergeant's Cape", "Alliance"),
+            ("High Warlord's ", "Horde"), ("Warlord's ", "Horde"), ("General's ", "Horde"), ("Legionnaire's ", "Horde"),
+            ("Centurion's ", "Horde"), ("Champion's ", "Horde"), ("Senior Sergeant's ", "Horde"), ("Sergeant's Cloak", "Horde")]
+
+
+def pvp_side(name):
+    n = name[len("Premier "):] if name.startswith("Premier ") else name
+    for pre, side in PVP_SIDE:
+        if n.startswith(pre):
+            return side
+    return None
+
+
+def fmt(n):
+    return f"{n:,}"
+
+
+PM = VJ["premier"]
+
+
+def premier(r):
+    """A Premier item's quartermaster kind, faction (None: both) and price: (kind, side, text, rank)."""
+    if not r["n"].startswith("Premier ") or not r["s"]:
+        return None
+    s, side = r["s"], pvp_side(r["n"])
+    if s in ARMOR:
+        if r["q"] <= 3:
+            h, m, bg = PM["blue"][s]
+            return "armor", side, f"{fmt(h)} honor · {m} {bg} marks", None
+        rk, h, nm = PM["seal"][s]
+        return "armor", side, f"Blue piece + {nm} Seal ({fmt(h)} honor)", rk
+    if s in ("back", "neck"):
+        rk, h, m, bg = PM[s]
+        return "accessories", side, f"{fmt(h)} honor · {m} {bg} marks", rk
+    if s in ("mh", "oh", "relic"):
+        k = "twoHand" if r.get("h") == 4 else ("offHand" if s == "oh" and r.get("wt") in (5, 7) else "oneHand")
+        rk, h, m, bg = PM[k]
+        return "weapons", side, f"{fmt(h)} honor · {m} {bg} marks", rk
+    return None
+
+
+SLOTORDER = ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger", "trinket",
+             "mh", "oh", "relic"]
+LABEL = {"Booty Bay": "Booty Bay", "PvP quartermasters": "PvP"}
+vendors = []
+for v in VJ["vendors"]:
+    mt = v["match"]
+    rows, seen = [], set()
+    for r in R:
+        if r["i"] in seen or r.get("xs"):
+            continue
+        if "npc" in mt:
+            if not any(s[0] == "vendor" and s[1] in mt["npc"] for s in (r.get("src") or [])):
+                continue
+            if v["pay"] == "reals":
+                c = pix_price(r)
+                rows.append([r["i"], f"{c} reals" if c else "price not confirmed", None])
+            else:
+                rep = next((s for s in (r.get("src") or []) if s[0] == "rep"), None)
+                rows.append([r["i"], f"{rep[2]} with {rep[1]}" if rep else f"{v['role'].split(': ')[-1]} reputation", None])
+        else:
+            pm = premier(r)
+            if not pm or pm[0] != mt["premier"] or (pm[1] and pm[1] != mt["side"]):
+                continue
+            rows.append([r["i"], pm[2], pm[3]])
+        seen.add(r["i"])
+    BYID = {r["i"]: r for r in R}
+    rows.sort(key=lambda e: (BYID[e[0]]["q"], SLOTORDER.index(BYID[e[0]]["s"]) if BYID[e[0]]["s"] in SLOTORDER else 99,
+                             -BYID[e[0]].get("l", 0), BYID[e[0]]["n"]))
+    vo = {k: v[k] for k in ("key", "n", "group", "role", "where", "xy", "map", "mapId", "pay", "notes", "side") if k in v}
+    grp = LABEL.get(v["group"]) or v["role"].split(":")[0]
+    vo["label"] = f"{grp}: {v['n']}"
+    vo["i"] = [[e[0], e[1], e[2]] if e[2] else [e[0], e[1]] for e in rows]
+    vendors.append(vo)
+lines.append("Bulwark_Data.vendors = " + lua_val(vendors))
+lines.append("Bulwark_Data.vendorInfo = " + lua_val({"unconfirmed": VJ["unconfirmed"],
+                                                       "sources": [{"n": n, "u": u} for n, u in VJ["sources"]],
+                                                       "currencies": VJ["currencies"]}))
 lines.append(f'Bulwark_Data.version = "{__import__("datetime").date.today().isoformat()}"')
 GJ = json.load(open(os.path.join(HERE, "goals.json")))
 lines.append("Bulwark_Data.goals = " + lua_val({k: {kk: vv for kk, vv in v.items() if kk != "desc"} | {"desc": v["desc"]} for k, v in GJ["goals"].items()}))

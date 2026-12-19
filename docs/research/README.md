@@ -10,6 +10,7 @@ recheck it. Start with [`stat-weights.md`](../../../references/forever/stat-weig
 | Path | What it is |
 |---|---|
 | `../../../references/forever/stat-weights.md` (workspace) | The summary: verdicts, sources and licences, why weights differ, expertise units, **corrections log** |
+| `vendors.md` | The Vendors page: Pix Xizzix's and the PvP quartermasters' prices, sources and open questions |
 | `professions-trainers.md` | The Trainers and Merchant's Favor tabs: ranks, Artisan trainers, the camps, sources and open questions |
 | `../../../references/forever/references.md` (workspace) | Every source, what we take from it, and whether it's default, cross-check, live or reference only |
 | `sources.json` | The same sources with URL, licence and date last checked (the recheck script reads it) |

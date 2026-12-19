@@ -1,0 +1,128 @@
+{
+  "note": "The Vendors page: Pix Xizzix in Booty Bay (Tarnished Undermine Reals), the PvP quartermasters in Stormwind and Orgrimmar (Forever's Premier gear: Honor, Marks of Honor and PvP rank) and the battleground supply officers (reputation). tools/build_addon_data.py matches items to vendors and writes Bulwark_Data.vendors. Checked 2026-12-19. Sources and open questions: docs/research/vendors.md.",
+  "currencies": {
+    "reals": {"n": "Tarnished Undermine Reals", "short": "reals", "cap": 165},
+    "honor": {"n": "Honor", "short": "honor", "cap": 25000}
+  },
+  "marks": {"AV": "Alterac Valley", "AB": "Arathi Basin", "WSG": "Warsong Gulch", "DI": "Darkspear Islands"},
+  "pix": {
+    "bySlot": {"waist": 100, "back": 75, "finger": 75, "trinket": 125, "relic": 50},
+    "byId": {"228175": 15},
+    "unknown": [228176]
+  },
+  "premier": {
+    "blue": {
+      "head": [9000, 15, "AV"], "shoulder": [6350, 10, "AB"], "chest": [9350, 15, "AB"], "wrist": [4500, 10, "WSG"],
+      "hands": [7500, 10, "WSG"], "waist": [6000, 10, "AB"], "legs": [9000, 15, "WSG"], "feet": [7500, 10, "DI"]
+    },
+    "seal": {
+      "wrist": [8, 1200, "Wrist"], "waist": [8, 1500, "Belt"], "feet": [9, 1500, "Feet"], "hands": [10, 2250, "Hands"],
+      "shoulder": [12, 2250, "Shoulder"], "legs": [12, 2650, "Legs"], "head": [13, 2650, "Head"], "chest": [13, 2650, "Chest"]
+    },
+    "back": [3, 4500, 10, "AB"],
+    "neck": [4, 7500, 10, "DI"],
+    "twoHand": [14, 22500, 20, "AV"],
+    "oneHand": [14, 12000, 10, "DI"],
+    "offHand": [14, 10500, 10, "DI"]
+  },
+  "vendors": [
+    {
+      "key": "pix", "n": "Pix Xizzix", "group": "Booty Bay", "role": "Goblin trader",
+      "where": "Booty Bay, Stranglethorn Vale", "xy": "28.4, 75.8", "map": "Stranglethorn Vale", "mapId": 1434, "pay": "reals",
+      "match": {"npc": ["Pix Xizzix"]},
+      "notes": [
+        "Sells level 60 belts (100 reals), cloaks and rings (75), trinkets (125) and relics (50) for Tarnished Undermine Reals.",
+        "Reals drop from dungeon bosses, mostly level 55 and up: usually 1 a boss, each boss once a day.",
+        "Also from his weekly quest In Demand: Ancient Elven Curiosities, and from the Undermine Satchel.",
+        "You can hold at most 165 reals."
+      ]
+    },
+    {
+      "key": "hArmor", "n": "Lady Palanseer", "group": "PvP quartermasters", "side": "Horde", "role": "Armor quartermaster",
+      "where": "Hall of Legends, Orgrimmar", "xy": "40.6, 68.5", "map": "Orgrimmar", "mapId": 1454, "pay": "honor",
+      "match": {"premier": "armor", "side": "Horde"},
+      "notes": ["Sells the blue Premier set (level 55, no rank) and the Seals that turn each piece into its epic version (rank 8 to 13)."]
+    },
+    {
+      "key": "aArmor", "n": "Captain Dirgehammer", "group": "PvP quartermasters", "side": "Alliance", "role": "Armor quartermaster",
+      "where": "Champion's Hall, Old Town, Stormwind", "xy": "76.0, 66.2", "map": "Stormwind City", "mapId": 1453, "pay": "honor",
+      "match": {"premier": "armor", "side": "Alliance"},
+      "notes": ["Sells the blue Premier set (level 55, no rank) and the Seals that turn each piece into its epic version (rank 8 to 13)."]
+    },
+    {
+      "key": "hWeapons", "n": "Sergeant Thunderhorn", "group": "PvP quartermasters", "side": "Horde", "role": "Weapons quartermaster",
+      "where": "Hall of Legends, Orgrimmar", "xy": "40.6, 68.5", "map": "Orgrimmar", "mapId": 1454, "pay": "honor",
+      "match": {"premier": "weapons", "side": "Horde"},
+      "notes": ["High Warlord's weapons, shields and off hands: rank 14."]
+    },
+    {
+      "key": "aWeapons", "n": "Captain O'Neal", "group": "PvP quartermasters", "side": "Alliance", "role": "Weapons quartermaster",
+      "where": "Champion's Hall, Old Town, Stormwind", "xy": "76.0, 66.2", "map": "Stormwind City", "mapId": 1453, "pay": "honor",
+      "match": {"premier": "weapons", "side": "Alliance"},
+      "notes": ["Grand Marshal's weapons, shields and off hands: rank 14."]
+    },
+    {
+      "key": "hAcc", "n": "Brave Stonehide", "group": "PvP quartermasters", "side": "Horde", "role": "Officer accessories",
+      "where": "Hall of Legends, Orgrimmar", "xy": "40.6, 68.5", "map": "Orgrimmar", "mapId": 1454, "pay": "honor",
+      "match": {"premier": "accessories", "side": "Horde"},
+      "notes": ["Cloaks (rank 3) and necklaces (rank 4). The PvP trinket (rank 2) isn't in the item data yet."]
+    },
+    {
+      "key": "aAcc", "n": "Master Sergeant Biggins", "group": "PvP quartermasters", "side": "Alliance", "role": "Officer accessories",
+      "where": "Champion's Hall, Old Town, Stormwind", "xy": "76.0, 66.2", "map": "Stormwind City", "mapId": 1453, "pay": "honor",
+      "match": {"premier": "accessories", "side": "Alliance"},
+      "notes": ["Cloaks (rank 3) and necklaces (rank 4). The PvP trinket (rank 2) isn't in the item data yet."]
+    },
+    {
+      "key": "wsgA", "n": "Illiyana Moonblaze", "group": "Battleground supply", "side": "Alliance", "role": "Warsong Gulch: Silverwing Sentinels",
+      "where": "Silverwing Grove, Ashenvale", "xy": "61.6, 83.8", "map": "Ashenvale", "mapId": 1440, "pay": "rep",
+      "match": {"npc": ["Illiyana Moonblaze"]}
+    },
+    {
+      "key": "abA", "n": "Samuel Hawke", "group": "Battleground supply", "side": "Alliance", "role": "Arathi Basin: The League of Arathor",
+      "where": "Refuge Pointe, Arathi Highlands", "xy": "46.0, 45.6", "map": "Arathi Highlands", "mapId": 1417, "pay": "rep",
+      "match": {"npc": ["Samuel Hawke"]}
+    },
+    {
+      "key": "avA", "n": "Thanthaldis Snowgleam", "group": "Battleground supply", "side": "Alliance", "role": "Alterac Valley: Stormpike Guard",
+      "where": "The Headland, Alterac Mountains", "xy": "39.6, 81.6", "map": "Alterac Mountains", "mapId": 1416, "pay": "rep",
+      "match": {"npc": ["Thanthaldis Snowgleam", "Gaelden Hammersmith"]},
+      "notes": ["Gaelden Hammersmith sells the same inside Alterac Valley."]
+    },
+    {
+      "key": "wsgH", "n": "Kelm Hargunth", "group": "Battleground supply", "side": "Horde", "role": "Warsong Gulch: Warsong Outriders",
+      "where": "Mor'shan Base Camp, The Barrens", "xy": "46.7, 8.4", "map": "The Barrens", "mapId": 1413, "pay": "rep",
+      "match": {"npc": ["Kelm Hargunth"]}
+    },
+    {
+      "key": "abH", "n": "Rutherford Twing", "group": "Battleground supply", "side": "Horde", "role": "Arathi Basin: The Defilers",
+      "where": "Hammerfall, Arathi Highlands", "xy": "73.6, 29.8", "map": "Arathi Highlands", "mapId": 1417, "pay": "rep",
+      "match": {"npc": ["Rutherford Twing"]}
+    },
+    {
+      "key": "diH", "n": "Creeg Bothunk", "group": "Battleground supply", "side": "Horde", "role": "Darkspear Islands: Darkspear Raiders",
+      "where": "The Merchant Coast, The Barrens", "xy": "65.1, 34.5", "map": "The Barrens", "mapId": 1413, "pay": "rep",
+      "match": {"npc": ["Creeg Bothunk"]}
+    },
+    {
+      "key": "avH", "n": "Jekyll Flandring", "group": "Battleground supply", "side": "Horde", "role": "Alterac Valley: Frostwolf Clan",
+      "where": "South of Strahnbrad, Alterac Mountains", "xy": "62.8, 59.6", "map": "Alterac Mountains", "mapId": 1416, "pay": "rep",
+      "match": {"npc": ["Jekyll Flandring", "Grunnda Wolfheart"]},
+      "notes": ["Grunnda Wolfheart sells the same inside Alterac Valley."]
+    }
+  ],
+  "unconfirmed": [
+    "Battleground supply officers take Marks of Honor and Honor; their prices aren't in any source yet, so only the reputation each item needs is shown.",
+    "The item data names classic rank gear (Marshal's, Warlord's and the rest without Premier) under the old quartermasters. Forever's quartermasters sell the Premier gear instead, so those are left off.",
+    "Totem of Thunder is in the item data under Pix Xizzix, but no source gives its price.",
+    "Sentinel's Libram is sold by Pix Xizzix for 50 reals, but the item data also calls it PvP gear, so it only ranks with Rank PvP gear on.",
+    "One guide puts the Horde quartermasters in the Valley of Strength; the others say the Hall of Legends."
+  ],
+  "sources": [
+    ["Method.gg: Tarnished Undermine Reals in WoW Forever (Pix Xizzix's items and prices)", "https://www.method.gg/wow-forever/tarnished-undermine-reals-in-wow-forever-how-to-farm-them-and-all-items"],
+    ["RankedBoost: WoW Forever honor vendor (Premier prices, marks, ranks)", "https://rankedboost.com/world-of-warcraft/forever/honor-vendor/"],
+    ["Skill Capped: WoW Forever PvP gear (Seals turn blue pieces epic)", "https://www.skill-capped.com/wowarticles/forever/general/how-to-get-bis-pvp-gear/"],
+    ["Warcraft Tavern: WoW Forever PvP vendor locations", "https://www.warcrafttavern.com/forever/guides/pvp-vendors/"],
+    ["Warcraft Tavern: WoW Forever PvP ranks and honor", "https://www.warcrafttavern.com/forever/guides/pvp-ranks-honor/"]
+  ]
+}

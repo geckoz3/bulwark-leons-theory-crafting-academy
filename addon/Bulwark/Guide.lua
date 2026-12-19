@@ -113,6 +113,7 @@ NS.GUIDE = {
     {"Goal picks", "The button says on or off. On: your goal's BiS and its ranks #1 to #15 count. Off: your plan, Hunt and other specs only."},
     {"By dungeon", "Best first, the top 5 each. + more shows the rest, Dungeon opens its loot."},
     {"Owned items", "Gear you wear, carry in your bags or bank, or have had before leaves every list and count by itself."},
+    {"Vendors", "Vendor gear your goal wants gets a group per vendor, with what it costs. Vendor opens it on the Vendors page."},
   }},
   {"Item database", "Every item Leon's Academy knows, searchable.", {
     {"Search", "Part of a name, or where it comes from: a dungeon, a vendor, Crafting."},
@@ -159,6 +160,14 @@ NS.GUIDE = {
     {"Bosses and loot", "Every boss by wing with loot from raid logs, marked Have and Plan. Hunt adds it to Gear Hunter."},
     {"The Watchers", "How to earn The Barrow Deeps reputation, and the sixteen rings it sells."},
     {"Not confirmed yet", "What no source has settled, kept apart. Sources lists where each fact came from."},
+  }},
+  {"Vendors", "Gear you buy: Booty Bay, the PvP quartermasters and the battleground supply officers. /lab vendors", {
+    {"Booty Bay", "Pix Xizzix sells level 60 belts, cloaks, rings, trinkets and relics for Tarnished Undermine Reals, from dungeon bosses and his weekly quest."},
+    {"PvP quartermasters", "Your faction's Premier gear: the blue set for Honor and Marks of Honor, the Seals that make each piece epic (rank 8 to 13), weapons (rank 14), cloaks and necklaces."},
+    {"Battleground supply", "Each battleground's reputation vendor, with the standing each item needs."},
+    {"Items", "Each item's price, marked BiS, its rank in your goal, Plan or Have. Hunt adds it to Gear Hunter. Usable by me hides what you can't use."},
+    {"Mark on map", "Puts a pin on the vendor. Horde side or Alliance side shows the other faction's vendors."},
+    {"Gear Hunter and tooltips", "Vendor gear your goal wants shows in Gear Hunter with its price, and an item's tooltip says who sells it."},
   }},
   {"WoWSims data", "The raw sim numbers and the math behind each goal.", {
     {"Per goal", "Each stat's raw sim value, how its weight is worked out, and whether the shipped goal matches."},

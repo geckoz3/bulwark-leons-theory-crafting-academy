@@ -204,6 +204,24 @@ function H.groups(picks)
       end
     end
   end
+  -- (3.21.0) vendor gear: each vendor on your side (Booty Bay, the PvP quartermasters, the battleground supply officers)
+  -- is a group of its own, with each item's price (e.buy). Your goal's picks come in as from a dungeon: BiS and the top
+  -- 15, so PvP gear only with Rank PvP gear on. Items a dungeon already lists stay there.
+  for _, v in ipairs(NS.vendorList and NS.vendorList() or {}) do
+    for _, e in ipairs(v.i or {}) do
+      local x = NS.dungeonItem(e[1], cx)
+      if x and not x.have and not seenKey[x.key] then
+        local score, why = reason(x, cx, w, DB, picks)
+        for _, k in ipairs(x.keys) do seenKey[k] = true end
+        if why and (picks ~= false or why == "Plan" or why == "Hunted" or why == "Other spec") then
+          local g = group(v.label or v.n, false)
+          g.v = v
+          table.insert(g.items, {key = x.key, it = x.it, x = x, score = score, why = why, g = g.n, vendor = v,
+            buy = NS.vendorCost and NS.vendorCost({v = v, cost = e[2], rank = e[3]}) or e[2]})
+        end
+      end
+    end
+  end
   -- what you want from elsewhere: quests, crafting, vendors, world drops (grouped as the item data groups them)
   for key, p in pairs(w) do
     local it = NS.I[key]
@@ -339,7 +357,12 @@ function NS.makeHunterPage(K, P, W0, H0)
     r.n = text(r, 14, C.text); r.n:SetPoint("LEFT", 12, 0)
     r.info = text(r, 11, C.mute); r.info:SetPoint("LEFT", r.n, "RIGHT", 12, 0)
     r.go = button(r, "Dungeon", 64, 20); r.go.t:SetFont(K.FONT, 10, ""); r.go:SetPoint("RIGHT", -8, 0)
-    r.go:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Open on the Dungeons page"); GameTooltip:AddLine("Every boss, its loot and drop chances.", 1, 1, 1, true); GameTooltip:Show() end)
+    r.go:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      if self.vendor then GameTooltip:SetText("Open on the Vendors page"); GameTooltip:AddLine("Where the vendor stands and everything it sells, with prices.", 1, 1, 1, true)
+      else GameTooltip:SetText("Open on the Dungeons page"); GameTooltip:AddLine("Every boss, its loot and drop chances.", 1, 1, 1, true) end
+      GameTooltip:Show()
+    end)
     r.go:SetScript("OnLeave", K.hideTip)
     gPool[i] = r
     return r
@@ -465,14 +488,21 @@ function NS.makeHunterPage(K, P, W0, H0)
       if g.high > 0 then table.insert(bits, GREEN .. g.high .. " high|r") end
       if g.inst and g.exp > 0 then table.insert(bits, "~" .. NS.f1(g.exp) .. " wanted drops a clear") end
       h.info:SetText(table.concat(bits, GREY .. "  ·  |r"))
-      h.go:SetShown(g.d ~= nil)
-      h.go:SetScript("OnClick", function() if NS.ui then NS.ui.open("dungeons"); local pd = NS.ui.page("dungeons"); if pd and pd.select then pd.select(g.n) end end end)
+      h.go:SetShown(g.d ~= nil or g.v ~= nil)
+      if h.go.SetLabel then h.go:SetLabel(g.v and "Vendor" or "Dungeon") else h.go.t:SetText(g.v and "Vendor" or "Dungeon") end
+      h.go.vendor = g.v ~= nil
+      h.go:SetScript("OnClick", function()
+        if not NS.ui then return end
+        if g.v then NS.ui.open("vendors"); local pv = NS.ui.page("vendors"); if pv and pv.select then pv.select(g.v.key) end; return end
+        NS.ui.open("dungeons"); local pd = NS.ui.page("dungeons"); if pd and pd.select then pd.select(g.n) end
+      end)
       y = y + 32
       do
         local cap = open[g.n] and #g.items or math.min(5, #g.items)
         for i = 1, cap do
           local e = g.items[i]
-          item(e, (e.boss or (e.it.src or "")):gsub("^" .. g.n:gsub("%p", "%%%0") .. " · ", "") .. "  " .. GREY .. NS.itemKind(e.it) .. "|r")
+          local where = e.buy and ("Buy: " .. e.buy) or (e.boss or (e.it.src or "")):gsub("^" .. g.n:gsub("%p", "%%%0") .. " · ", "")
+          item(e, where .. "  " .. GREY .. NS.itemKind(e.it) .. "|r")
         end
         if #g.items > 5 then
           nm = nm + 1

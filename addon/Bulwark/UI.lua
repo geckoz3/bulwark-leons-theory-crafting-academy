@@ -2902,6 +2902,12 @@ if NS.makeRaidsPage then
   local pr = addPage("raids", "Raids", "Interface\\Icons\\INV_Misc_Head_Dragon_Black")
   NS.makeRaidsPage(kit, pr, MW, MH)
 end
+-- (3.21.0) Vendors: Booty Bay, the PvP quartermasters and the battleground supply officers (Raids.lua builds it)
+if NS.makeVendorsPage then
+  local pv = addPage("vendors", "Vendors", "Interface\\Icons\\INV_Misc_Coin_17")
+  local okV, eV = pcall(NS.makeVendorsPage, kit, pv, MW, MH)
+  if not okV and NS.report then NS.report("vendors page", eV) end
+end
 
 -- ---------------------------------------------------------------- Gear & settings
 -- WoWSims data: the raw sim numbers and the math to each goal's weights (Sheet.lua's TAB.raw)
@@ -2971,8 +2977,8 @@ do
   local order = {
     {"My Character", {"char", "talents", "talentsSub", "enchanting", "arcanums", "weights"}},
     {"Simulate", {"simclasses", "profiles"}},
-    -- (3.20.0) Professions sits at the end of Bulwark, after Sets (it was under My Character)
-    {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "sets", "professions"}},
+    -- (3.20.0) Professions sits at the end of Bulwark, after Sets (it was under My Character); (3.21.0) Vendors after Raids
+    {"Bulwark", {"runs", "itemdb", "dungeons", "raids", "vendors", "sets", "professions"}},
     {"Tools", {"druns", "gold", "sims"}},
   }
   local placed, list = {}, {}
@@ -3506,7 +3512,7 @@ refresh = function()
 end
 
 -- ---------------------------------------------------------------- public
-local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "settings", themes = "settings", loadscreens = "settings"}
+local ALIAS = {wowsims = "sims", raw = "sims", loadout = "char", suggest = "char", character = "char", farm = "runs", hunt = "runs", hunter = "runs", dungeon = "dungeons", loot = "dungeons", options = "settings", weight = "weights", ep = "weights", talent = "talents", sync = "char", gear = "char", quests = "chain", t05 = "chain", upgrade = "chain", raid = "raids", hyjal = "raids", vendor = "vendors", pix = "vendors", booty = "vendors", reals = "vendors", honor = "vendors", quartermaster = "vendors", onyxia = "raids", barrow = "raids", gearset = "profiles", gearsets = "profiles", sets = "profiles", customs = "profiles", items = "itemdb", item = "itemdb", database = "itemdb", db = "itemdb", tiered = "dsets", tier = "dsets", enchant = "enchanting", enchants = "enchanting", ench = "enchanting", arcanum = "arcanums", libram = "arcanums", librams = "arcanums", profession = "professions", prof = "professions", profs = "professions", trades = "professions", tradeskills = "professions", recipes = "professions", recipe = "professions", classes = "simclasses", class = "simclasses", raidsets = "raidsets", pvp = "pvpsets", crafted = "craftsets", craft = "craftsets", world = "worldsets", money = "gold", coins = "gold", history = "druns", tracker = "druns", run = "druns", timer = "druns", art = "settings", themes = "settings", loadscreens = "settings"}
 -- (2.9.85) Ctrl+C: a key of our own, as an override binding (not saved into your key bindings, and never in combat).
 -- It opens Leon's Academy, or closes it when it's open. (3.4.1) It opens on the page you last had open (kept across
 -- /reload and logins in cfg.tab, see the window's OnShow), like /lab and the minimap button, not always on
