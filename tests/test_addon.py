@@ -1058,12 +1058,20 @@ box.GetLeft = function() return 100 + 631 - 233 + 6 end
 cf.w, host.w = 631, 233; wt.scripts.OnUpdate(wt, 0.3)
 local inset, fit = cf.w, NS.__dockScale()
 cf.GetLeft, cf.GetRight, host.GetLeft, host.GetRight, box.GetLeft = nil, nil, nil, nil, nil
+-- 3.22.1: on another tab (PvP) Forever's own sizes stay; back on Character ours go back on
+local pd = CreateFrame("Frame", "PaperDollFrame"); local pdOn = false; pd.IsVisible = function() return pdOn end
+cf.w, host.w = 640, 233; cf:UpdateSize(); cf.w = 640; wt.scripts.OnUpdate(wt, 0.3)
+local otherTab = cf.w
+pdOn = true; wt.scripts.OnUpdate(wt, 0.3)
+local backOn = cf.w
+_G.PaperDollFrame = nil
 CharacterFrame:Hide(); NS.ui.dock()
 local closed = cf.w
 cf.RightPaneHost, cf.UpdateSize, cf.SetWidth, cf.GetWidth = nil, nil, nil, nil
 hooksecurefunc = oldHook
-return wide, again, back, wide2, closed, healed, shrunk, inset, fit
+return wide, again, back, wide2, closed, healed, shrunk, inset, fit, otherTab, backOn
 """, ns)
+check("3.22.1 Forever: on another tab (PvP) the window keeps Forever's width; back on Character ours goes back on", r[9] == 640 and r[10] == 768, str(r))
 check("Forever: the window widens to fit the sheet and its border (631/233 -> 762/364), and again after Forever resizes it", r[0] == "762/364/364" and r[1] == "762/364" and r[3] == 762, str(r))
 check("Forever: back to exactly Forever's widths when ours stops covering the list or the screen closes", r[2] == "631/233/233" and r[4] == 631, str(r))
 check("Forever: when something else sets the window back to its own width, ours goes back on", r[5] == "762/364", str(r[5]))

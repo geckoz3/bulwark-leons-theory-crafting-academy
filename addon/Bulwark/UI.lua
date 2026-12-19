@@ -3331,10 +3331,19 @@ end
 local SHEETW = 360
 local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
 DK.want, DK.applied, DK.sizeHooked = 0, 0, {}
+-- false only while the character screen is open on another tab than Character (PvP, Reputation...)
+function DK.onPaperDoll()
+  local pd, cf = frameNamed("PaperDollFrame"), CharacterFrame
+  if not (pd and pd.IsVisible and cf and cf.IsShown and cf:IsShown()) then return true end
+  return pd:IsVisible() and true or false
+end
 local function setWidths(extra, force)
   local cf = CharacterFrame
   local host = cf and cf.RightPaneHost
   if not (host and host.SetWidth and cf.SetWidth) then return end
+  -- (3.22.1) only on the Character tab: the other tabs (PvP, Reputation...) keep the sizes Forever gives them. Setting
+  -- the window's width there left the PvP tab without the tab row under the window. Put ours back when it returns.
+  if not DK.onPaperDoll() then DK.applied = -1 return end
   local collapsed = cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed()
   if collapsed then extra = 0 end
   if extra == DK.applied and not force then return end
@@ -3383,6 +3392,7 @@ function DK.drifted()
   local host = cf and cf.RightPaneHost
   if not (host and cf.GetWidth) then return false end
   if cf.IsRightPaneCollapsed and cf:IsRightPaneCollapsed() then return false end
+  if not DK.onPaperDoll() then return false end
   local full, folded = CHARACTER_FRAME_WIDTH or 631, CHARACTER_FRAME_COLLAPSED_WIDTH or 398
   local w, hw = cf:GetWidth() or 0, host:GetWidth() or 0
   return math.abs(w - (full + DK.want)) > 1 or math.abs(hw - (full - folded + DK.want)) > 1

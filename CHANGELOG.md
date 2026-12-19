@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.1 (2026-12-19)
+- **Fixed:** after clicking the character screen's PvP tab (or another tab than Character), the tab row under the window
+  could disappear, leaving no way back to Character or Reputation. Leon's Academy widened the window for its stat sheet
+  on every tab and fought the game's own size for the others (`setWidths` in `UI.lua`). It now changes the width only
+  on the Character tab, and the other tabs keep the game's sizes.
+
 ## 3.22.0 (2026-12-19)
 - **Short stat lines in tooltips** is a new switch in **Settings**, under **Show** (off by default). On, an item's long
   Equip: lines read as short stat lines: "+22 Healing", "+12 Spell Damage and Healing", "+20 Shadow Spell Damage",
