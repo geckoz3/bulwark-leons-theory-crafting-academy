@@ -3333,10 +3333,21 @@ local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat
 DK.want, DK.applied, DK.sizeHooked = 0, 0, {}
 -- (3.22.3) the sheet sits in the character screen's own strata, just above it, so windows over the character screen
 -- (other addons' settings, bags) are over the sheet too; it was HIGH, over everything but Leon's Academy's window
+-- (3.22.6) above the stats pane and its host too, not just the window: Forever's right pane sits far above the
+-- window's own level, so in 3.22.3-3.22.5 the sheet was drawn under the pane's dark backdrop and the column looked empty
+DK.STRATA = {BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8}
 function DK.layer(f)
   local cf = CharacterFrame
   local strata = cf.GetFrameStrata and cf:GetFrameStrata() or "MEDIUM"
-  local lvl = (cf:GetFrameLevel() or 1) + 40
+  local top = cf:GetFrameLevel() or 1
+  for _, x in ipairs({cf.RightPaneHost, statsPane()}) do
+    if type(x) == "table" and x.GetFrameLevel then
+      local xs = x.GetFrameStrata and x:GetFrameStrata()
+      if xs and (DK.STRATA[xs] or 0) > (DK.STRATA[strata] or 0) then strata = xs; top = x:GetFrameLevel() or top
+      elseif xs == strata or not xs then top = math.max(top, x:GetFrameLevel() or 0) end
+    end
+  end
+  local lvl = top + 40
   if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
   if f:GetFrameLevel() ~= lvl then f:SetFrameLevel(lvl) end
 end
