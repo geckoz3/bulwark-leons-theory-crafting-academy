@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.0 (2026-12-19)
+- **Short stat lines in tooltips** is a new switch in **Settings**, under **Show** (off by default). On, an item's long
+  Equip: lines read as short stat lines: "+22 Healing", "+12 Spell Damage and Healing", "+20 Shadow Spell Damage",
+  "+1% Dodge", "+7 Defense", "+28 Attack Power", "+4 Mana per 5 sec" and the like. Lines with a condition ("when
+  fighting Undead") and procs stay as the game writes them, and the addon's scores don't change.
+
 ## 3.21.0 (2026-12-19)
 - **Vendors** is a new page under **Bulwark**, after Raids: gear you buy, with every price. `/lab vendors` opens it.
   - **Booty Bay:** Pix Xizzix's level 60 belts (100 Tarnished Undermine Reals), cloaks and rings (75), trinkets (125)

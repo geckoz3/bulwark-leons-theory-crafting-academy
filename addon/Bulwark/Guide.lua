@@ -198,7 +198,7 @@ NS.GUIDE = {
   }},
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},
-    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C."},
+    {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C, short stat lines."},
     {"Items", "Rank greens, raid loot and PvP gear (all off by default), upgrade arrows, upgrade % and learning items from the game."},
     {"Look", "Your theme (reload to apply), the picture behind the window, and how strongly the art shows: Off, Soft, Medium or Strong."},
     {"Guide and What's new", "Opens this guide, and turns this guide or What's new back on after updates."},
@@ -215,6 +215,7 @@ NS.GUIDE = {
   }},
   {"Everywhere else", "Outside the window.", {
     {"Item tooltips", "BiS places down to 15th and your goals' ranks down to #15, then UPGRADE or DOWNGRADE: what it adds to your gear for your goal, then your other specs."},
+    {"Short stat lines", "Off by default. On, an item's long Equip: lines read short: +22 Healing, +12 Spell Damage and Healing, +1% Dodge."},
     {"Rings and trinkets", "Compared against both of yours, in two columns."},
     {"Upgrade marks", "A gold star on planned items and a green arrow on upgrades: bags, loot rolls, quest rewards."},
     {"Learned from the game", "Hotfixed items score as the game has them; items missing from the data are added."},

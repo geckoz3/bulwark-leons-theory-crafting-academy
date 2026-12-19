@@ -3080,6 +3080,8 @@ local tg = {
   toggle(c3, -280, "Replace the game's stats", function() return cfg().charReplace ~= false end, function(v) cfg().charReplace = v; if NS.ui.dock then NS.ui.dock() end end),
   -- (2.9.85) Ctrl+C opens Leon's Academy, on the last page you had open (only when Ctrl+C isn't bound to anything else)
   toggle(c3, -308, "Ctrl+C opens Leon's Academy", function() return cfg().ctrlC ~= false end, function(v) cfg().ctrlC = v; NS.ui.bindKey(true) end),
+  -- (3.22.0) "Equip: Increases healing done by spells and effects by up to 22." reads "+22 Healing" (Extras.lua)
+  toggle(c3, -336, "Short stat lines in tooltips", function() return cfg().shortTips end, function(v) cfg().shortTips = v end),
 }
 -- (3.0.0) the "Game art behind the window" toggle moved to the Look card (3.3.0), as Off, Soft, Medium or Strong
 -- a second Settings card: what the rankings and marks consider

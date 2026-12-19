@@ -95,6 +95,7 @@ local function initDB()
   if c.panel == nil then c.panel = false end
   if c.tips == nil then c.tips = true end
   if c.cmp == nil then c.cmp = true end
+  if c.shortTips == nil then c.shortTips = false end
   if c.charSheet == nil then c.charSheet = true end
   -- the character-screen sheet looked for a stats pane Forever doesn't have, and its x turned it off for good: on again once
   if not c.charSheet2 then c.charSheet2 = true; c.charSheet = true end
@@ -368,10 +369,12 @@ local function onTooltip(tt)
   if not link then return end
   -- (2.9.84) what the game says about it first: a hotfixed item's numbers, or an item Data.lua doesn't have yet
   if NS.Live and NS.Live.learn then pcall(NS.Live.learn, link) end
+  -- (3.22.0) short stat lines: "+22 Healing" for the long Equip: lines, when that's turned on (Extras.lua)
+  local short = NS.extras and NS.extras.shortTips and NS.extras.shortTips(tt)
   local key = keyFromLink(link)
   local it = key and I[key]
   local cmp = DB.cfg.cmp and NS.Live and NS.Live.compare(link, DB.cfg.boss)
-  if not (DB.cfg.tips and it) and not (cmp and cmp.d) then return end
+  if not (DB.cfg.tips and it) and not (cmp and cmp.d) then if short then tt:Show() end return end
   divider(tt)
   if DB.cfg.tips and it then
     local ranked = {}
