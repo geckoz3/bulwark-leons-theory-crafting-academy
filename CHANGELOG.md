@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.20.0 (2026-12-19)
+- **Professions moved to the Bulwark section of the sidebar.** It now sits at the end of **Bulwark**, after Sets, instead
+  of under My Character. The page itself is the same: Overview, recipes, Skill-Up Helper, Profit, Trainers and
+  Merchant's Favor, and `/lab professions` still opens it.
+  - **Enchanting** and **Librams and Arcanums** stay under My Character.
+- **Feature guide** and README say where Professions is now. The README's sidebar list is brought up to date too.
+
 ## 3.19.0 (2026-12-19)
 - **Skill-Up shopping list goes to Leon's Loot Goblin.** With Loot Goblin 2.17.0 or later loaded, the Skill-Up Helper's
   Shopping list row has a **To list** button (in place of Search). It sends every material the route still needs to

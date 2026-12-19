@@ -216,8 +216,9 @@ behind the header. Settings > **Look** picks the picture for your theme and how 
 in either picture list, or on a theme in the theme list, for a large copy of it beside the list. A picture your client
 doesn't have is left out, and the next one that loads is used.
 `/lab` opens and closes it; drag the header to move it (`/lab reset` puts it back in the middle). The sidebar:
-**Theory Crafter** (Character, Talents, Gear sets, Stat weights, Farm), **Bulwark** (Item database, Dungeons, Tiered sets, Pre-Raid .5, Dungeon sets, Raids) and
-**Tools** (WoWSims data, Gear, Settings), each header in the title font with a gold line, and at the bottom what you wear and
+**My Character** (Character, Talents, Enchanting, Librams and Arcanums, Stat weights), **Simulate** (Sim, Profiles),
+**Bulwark** (Gear Hunter, Item database, Dungeons, Raids, Sets, Professions) and **Tools** (Dungeon runs, Gold, WoWSims
+data); Settings is the cog by Reload UI. At the bottom: what you wear and
 your plan, for your goal: Defense against the crit-immune target for tank goals, hit (and expertise) for damage goals,
 spell hit for Shockadin, healing and mana for Healing.
 
@@ -295,7 +296,7 @@ ConquestCapped's guide, in our own words (see THIRD_PARTY.md).
 
 ### Professions
 
-A page under My Character (`/lab professions`): every profession and its recipes, with what you know.
+A page under Bulwark in the sidebar (`/lab professions`): every profession and its recipes, with what you know.
 
 - **Overview**: each profession with your skill and rank, how many recipes you know and your favorites.
 - **All recipes**: every recipe by skill, with what it makes, where you learn it, its reagents (and how many you have),

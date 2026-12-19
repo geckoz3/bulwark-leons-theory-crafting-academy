@@ -62,7 +62,7 @@ NS.GUIDE = {
     {"Your materials", "How many of each material you have, bags and bank, green once you have enough."},
     {"Getting started", "The Elven Legends quest that opens Lorekeeper Lydros, and why Zanza's Savage Guard can't be had yet."},
   }},
-  {"Professions", "Every profession and recipe, and what you know. /lab professions", {
+  {"Professions", "Every profession and recipe, and what you know. Under Bulwark in the sidebar. /lab professions", {
     {"Overview", "Each profession with your skill, rank, recipes known and favorites. Click one to open it."},
     {"Profession list", "Crafting, secondary and gathering on the left, with your skill beside each one you have."},
     {"All recipes", "Every recipe by skill: what it makes, where to learn it, reagents (green when you have enough), and whether you can learn it now or what it still needs."},
