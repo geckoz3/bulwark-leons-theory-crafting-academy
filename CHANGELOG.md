@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.3 (2026-12-19)
+- **Fixed:** the Leon's Academy stat sheet in the character screen drew over every other window (another addon's
+  settings, bags), even when the character screen itself was behind them. It now sits at the character screen's own
+  layer, just above it, so windows in front of the character screen are in front of the sheet too (`placeDock` in
+  `UI.lua` set it to the HIGH strata).
+
 ## 3.22.2 (2026-12-19)
 - **Fixed:** on the character screen's other tabs (Reputation, PvP...), the Leon's Academy stat sheet sat beside the window
   over the game's column of tabs, so there was no way back to Character. The sheet now shows only on the Character tab,

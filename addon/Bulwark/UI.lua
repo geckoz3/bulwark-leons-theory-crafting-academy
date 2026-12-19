@@ -3331,6 +3331,15 @@ end
 local SHEETW = 360
 local PANE_ART = {["UI-Character-Info-Stat-BG"] = true, ["UI-Character-Info-Stat-StoneBG"] = true}
 DK.want, DK.applied, DK.sizeHooked = 0, 0, {}
+-- (3.22.3) the sheet sits in the character screen's own strata, just above it, so windows over the character screen
+-- (other addons' settings, bags) are over the sheet too; it was HIGH, over everything but Leon's Academy's window
+function DK.layer(f)
+  local cf = CharacterFrame
+  local strata = cf.GetFrameStrata and cf:GetFrameStrata() or "MEDIUM"
+  local lvl = (cf:GetFrameLevel() or 1) + 40
+  if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
+  if f:GetFrameLevel() ~= lvl then f:SetFrameLevel(lvl) end
+end
 DK.TABCOL = 70 -- room for Forever's column of tabs right of the window
 -- false only while the character screen is open on another tab than Character (PvP, Reputation...)
 function DK.onPaperDoll()
@@ -3420,8 +3429,7 @@ local function placeDock()
   local pane = statsPane()
   local f = dock.frame
   f:ClearAllPoints()
-  f:SetFrameStrata("HIGH")
-  f:SetFrameLevel((CharacterFrame:GetFrameLevel() or 1) + 40)
+  DK.layer(f)
   local covering = cfg.charReplace ~= false and pane and pane:IsVisible() and (pane:GetWidth() or 0) > 50
   pcall(widen, covering and pane == frameNamed("CharacterStatsPaneScrollBox"))
   local okS, sc = pcall(fitScale, pane or CharacterFrame)
@@ -3487,6 +3495,7 @@ local function dockSheet()
       DK.tick = (DK.tick or 0) + (el or 0)
       if DK.tick < 0.25 then return end
       DK.tick = 0
+      if dock and dock.frame:IsShown() then pcall(DK.layer, dock.frame) end
       local cfg, p = NS.DB().cfg, statsPane()
       local sig = tostring(p) .. tostring(p and p:IsVisible()) .. tostring(cfg.charSheet) .. tostring(cfg.charReplace)
       -- self-heal: something (the game, another addon) can set the window back to its own width without going
