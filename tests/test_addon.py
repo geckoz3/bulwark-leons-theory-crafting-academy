@@ -9252,6 +9252,27 @@ check("3.22.0 short stat lines: off by default, nothing changes while off", part
 check("3.22.0 short stat lines: on, the Equip: lines are rewritten and the item's name and stats aren't",
       parts[3] == "true" and parts[4].startswith("Equip:") and parts[5] == "+10 Stamina" and parts[6] == "+22 Healing", r)
 
+# 3.22.3 the character screen's stat sheet sits in the character screen's strata, not HIGH over every window
+r = L.execute("""local NS = ...
+local cf = CharacterFrame
+local box = _G.CharacterStatsPaneScrollBox or CreateFrame("Frame", "CharacterStatsPaneScrollBox", cf)
+box.IsVisible = function() return true end; box.GetWidth = function() return 233 end
+box.SetAlpha = function(self, a) self.alpha = a end
+local keep = {cf.GetFrameStrata, cf.GetFrameLevel}
+cf.GetFrameStrata = function() return "MEDIUM" end; cf.GetFrameLevel = function() return 10 end
+local s = _G.BulwarkCharacterSheet
+local st, lv
+local ks = {s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel}
+s.SetFrameStrata = function(self, v) st = v end; s.SetFrameLevel = function(self, v) lv = v end
+s.GetFrameStrata = function() return st end; s.GetFrameLevel = function() return lv end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+CharacterFrame:Hide(); NS.ui.dock()
+cf.GetFrameStrata, cf.GetFrameLevel = keep[1], keep[2]
+s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks[2], ks[3], ks[4]
+return tostring(st) .. "/" .. tostring(lv)""", ns)
+check("3.22.3 the stat sheet takes the character screen's strata (MEDIUM), just above it, not HIGH", r == "MEDIUM/50", r)
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)
