@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.22.7 (2026-12-20)
+- **Self-check:** "Stat sheet in the character screen" now also says how the sheet is drawn (its layer, transparency,
+  size and place, and the same for the window and the game's stats pane). The sheet reported "shown" while the stats
+  column looked empty, and this tells which frame covers it.
+
 ## 3.22.6 (2026-12-19)
 - **Fixed:** the Character tab's stats column was empty: the game's stats were hidden under the stat sheet, but the
   sheet itself was drawn under the right pane's dark backdrop, so neither showed. Since 3.22.3 the sheet took the

@@ -229,7 +229,15 @@ add("charscreen", "Stat sheet in the character screen", function()
         return "warn", "shown " .. where .. string.format(" but shrunk to %.2f (widened by %d, drifted: %s);", sc, wid,
           tostring(NS.__dockDrifted and NS.__dockDrifted())) .. sizes .. "; " .. btn
       end
-      return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", inside the window (widened by %d, scale %.2f);", wid, sc) .. sizes) .. "; " .. btn
+      -- (3.22.7) how it's drawn, to tell "shown" from "seen": the sheet's alpha, layer, size and place, and the pane's
+      local function lay(x)
+        if type(x) ~= "table" or not x.GetFrameLevel then return "none" end
+        return string.format("%s/%d a%.2f%s", tostring(x.GetFrameStrata and x:GetFrameStrata()), x:GetFrameLevel() or 0,
+          x.GetEffectiveAlpha and x:GetEffectiveAlpha() or -1, x.IsVisible and (x:IsVisible() and "" or " hidden") or "")
+      end
+      local diag = string.format("; drawn: sheet %s %dx%d at %d,%d; window %s; host %s; list %s", lay(f), f:GetWidth() or 0,
+        f:GetHeight() or 0, f:GetLeft() or -1, f:GetTop() or -1, lay(CharacterFrame), lay(CharacterFrame.RightPaneHost), lay(list))
+      return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", inside the window (widened by %d, scale %.2f);", wid, sc) .. sizes) .. "; " .. btn .. diag
     end)
     if not was and CharacterFrame:IsShown() then pcall(close) end
     if not ok then error(st, 0) end
