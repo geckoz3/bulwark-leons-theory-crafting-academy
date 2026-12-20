@@ -237,6 +237,13 @@ add("charscreen", "Stat sheet in the character screen", function()
       end
       local diag = string.format("; drawn: sheet %s %dx%d at %d,%d; window %s; host %s; list %s", lay(f), f:GetWidth() or 0,
         f:GetHeight() or 0, f:GetLeft() or -1, f:GetTop() or -1, lay(CharacterFrame), lay(CharacterFrame.RightPaneHost), lay(list))
+      -- (3.22.8) the highest frame of the character screen under the sheet's box, which the sheet now sits above
+      local o = NS.__dockOver and NS.__dockOver()
+      if o then
+        local nm = o.name
+        if not nm and o.frame.GetParent then local par = o.frame:GetParent(); nm = "child of " .. tostring(par and par.GetName and par:GetName()) end
+        diag = diag .. string.format("; highest under it: %s %s/%d", tostring(nm), o.strata, o.level)
+      end
       return NS.charButton and "pass" or "fail", "shown " .. where .. (beside and "" or string.format(", inside the window (widened by %d, scale %.2f);", wid, sc) .. sizes) .. "; " .. btn .. diag
     end)
     if not was and CharacterFrame:IsShown() then pcall(close) end

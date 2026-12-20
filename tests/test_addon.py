@@ -9289,6 +9289,39 @@ s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks
 return tostring(st) .. "/" .. tostring(lv)""", ns)
 check("3.22.6 the stat sheet sits above the game's stats pane (level 300), not under it", r == "MEDIUM/340", r)
 
+# 3.22.8 the sheet also sits above any other frame of the character screen under its box (in game the list and its host
+# were at level 2 and the sheet at 42, yet the column looked empty), and a strata up when levels would pass 10000
+for lvl_over, want, label in ((500, "MEDIUM/540", "a frame of the window at level 500 under it"),
+                              (9980, "HIGH/40", "levels near the 10000 cap: one strata up")):
+    r = L.execute("""local NS, LV = ...
+local cf = CharacterFrame
+local box = _G.CharacterStatsPaneScrollBox or CreateFrame("Frame", "CharacterStatsPaneScrollBox", cf)
+box.IsVisible = function() return true end; box.GetWidth = function() return 233 end
+box.SetAlpha = function(self, a) self.alpha = a end
+local kb = {box.GetFrameStrata, box.GetFrameLevel}
+box.GetFrameStrata = function() return "MEDIUM" end; box.GetFrameLevel = function() return 2 end
+local keep = {cf.GetFrameStrata, cf.GetFrameLevel, cf.GetChildren}
+cf.GetFrameStrata = function() return "MEDIUM" end; cf.GetFrameLevel = function() return 1 end
+local art = {IsVisible = function() return true end, GetFrameLevel = function() return LV end,
+  GetFrameStrata = function() return "MEDIUM" end, GetRect = function() return 0, 0, 800, 600 end,
+  GetEffectiveScale = function() return 1 end, GetChildren = function() end, GetName = function() return "Art" end}
+cf.GetChildren = function() return art end
+local s = _G.BulwarkCharacterSheet
+local st, lv
+local ks = {s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel, s.GetRect, s.GetEffectiveScale}
+s.SetFrameStrata = function(self, v) st = v end; s.SetFrameLevel = function(self, v) lv = v end
+s.GetFrameStrata = function() return st end; s.GetFrameLevel = function() return lv end
+s.GetRect = function() return 400, 100, 360, 400 end; s.GetEffectiveScale = function() return 1 end
+NS.DB().cfg.charSheet = true; NS.DB().cfg.charReplace = true
+CharacterFrame:Show(); NS.ui.dock()
+local res = tostring(st) .. "/" .. tostring(lv)
+CharacterFrame:Hide(); NS.ui.dock()
+cf.GetFrameStrata, cf.GetFrameLevel, cf.GetChildren = keep[1], keep[2], keep[3]
+box.GetFrameStrata, box.GetFrameLevel = kb[1], kb[2]
+s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel, s.GetRect, s.GetEffectiveScale = ks[1], ks[2], ks[3], ks[4], ks[5], ks[6]
+return res""", ns, lvl_over)
+    check("3.22.8 the stat sheet sits above " + label, r == want, r)
+
 print()
 print("%d failed" % len(FAILS) if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

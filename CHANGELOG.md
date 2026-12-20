@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.8 (2026-12-20)
+- **Fixed:** the Character tab's stats column was still empty. Your self-check showed the sheet shown, fully opaque and
+  above the game's stats list, so another part of the character window was drawn over it. The sheet now finds the
+  highest frame of the character window under its box and sits above that one, and moves up a layer if the game's
+  levels run out. The self-check names that frame. (`DK.layer` and the new `DK.over` in `UI.lua`.)
+
 ## 3.22.7 (2026-12-20)
 - **Self-check:** "Stat sheet in the character screen" now also says how the sheet is drawn (its layer, transparency,
   size and place, and the same for the window and the game's stats pane). The sheet reported "shown" while the stats
