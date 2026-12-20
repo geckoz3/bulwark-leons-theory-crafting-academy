@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.22.10 (2026-12-20)
+- **Fixed:** Ranking raid loot and PvP gear now skips items marked for a later phase, including the Blessed Qiraji Bulwark. Released rewards still follow your settings.
+
 ## 3.22.9 (2026-12-20)
 - **Fixed:** the Character tab's stats column was still empty: the game's stats were hidden and Leon's Academy's stat
   sheet didn't show in their place. Your test showed the sheet there, in place and listed on top, yet drawn under the

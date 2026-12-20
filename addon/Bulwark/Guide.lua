@@ -199,7 +199,7 @@ NS.GUIDE = {
   {"Settings", "How your numbers are worked out and what shows. The cog by Reload UI.", {
     {"Numbers", "Boss level 62 or 63, for every number against a boss."},
     {"Show", "Tooltip lines, item comparison, the Defense panel, minimap button, character screen stats, Ctrl+C, short stat lines."},
-    {"Items", "Rank greens, raid loot and PvP gear (all off by default), upgrade arrows, upgrade % and learning items from the game."},
+    {"Items", "Rank greens, raid loot and PvP gear (all off by default). Future rewards stay out of rankings. Set upgrade arrows, upgrade % and item learning here."},
     {"Look", "Your theme (reload to apply), the picture behind the window, and how strongly the art shows: Off, Soft, Medium or Strong."},
     {"Guide and What's new", "Opens this guide, and turns this guide or What's new back on after updates."},
   }},

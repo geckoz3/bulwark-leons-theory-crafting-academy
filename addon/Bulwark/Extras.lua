@@ -440,9 +440,9 @@ function NS.tipVerdict(tt, key, it, cmp)
   if #bis > 0 then
     tt:AddLine(V_GOLD .. "BiS|r" .. V_GREY .. "  ·  pre-raid, its place for the slot|r")
     for i = 1, math.min(8, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
-  elseif it.later and not DB.cfg.rankRaid then
+  elseif it.later then
     -- (2.9.81) WoWSims Forever's phase data: nothing can get it yet (Amulet of the Dawn: the Scourge Invasion's insignias)
-    tt:AddLine(V_GREY .. "Not obtainable in WoW: Forever yet, so it isn't ranked. Settings, Rank raid loot counts it anyway.|r", 1, 1, 1, true)
+    tt:AddLine(V_GREY .. "Not obtainable in WoW: Forever yet, so it isn't ranked.|r", 1, 1, 1, true)
   elseif it.raid and not DB.cfg.rankRaid then
     tt:AddLine(V_GREY .. "Raid loot isn't ranked: Settings, Rank raid loot.|r", 1, 1, 1, true)
   elseif it.g == "PvP" and not DB.cfg.rankPvp then

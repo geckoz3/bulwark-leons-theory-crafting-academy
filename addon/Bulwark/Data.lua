@@ -14868,7 +14868,7 @@ I["17061"]={id=17061,n="Juno's Shadow",q=3,s="back",l=58,st={st=8,["in"]=5,ar=41
 I["17064"]={id=17064,n="Shard of the Scale",q=4,s="trinket",l=65,st={mp=10},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1,set="Scale of the Gods"}
 I["17067"]={id=17067,n="Ancient Cornerstone Grimoire",q=4,s="oh",l=65,st={st=8,["in"]=14,hl=20,sp=20,sv=7},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1,wt=5,h=3}
 I["17068"]={id=17068,n="Deathbringer",q=4,s="mh",l=65,st={dps=47.2},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1,wt=1,h=2}
-I["17073"]={id=17073,n="Earthshaker",q=4,s="mh",l=66,st={ap=22,dps=62.6},src="Molten Core · Magmadar",g="Molten Core",raid=1,wt=4,h=4}
+I["17073"]={id=17073,n="Earthshaker",q=4,s="mh",l=66,st={ap=22,dps=62.6},src="Molten Core · Magmadar",g="Molten Core",raid=1,later=1,wt=4,h=4}
 I["17075"]={id=17075,n="Vis'kag the Bloodletter",q=4,s="mh",l=65,st={dps=47.3},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1,wt=9,h=2}
 I["17078"]={id=17078,n="Sapphiron Drape",q=4,s="back",l=65,st={st=9,["in"]=11,hl=16,sp=16,cr=0.5,ar=50,rA=6,rR=6},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1}
 I["17111"]={id=17111,n="Blazefury Medallion",q=4,s="neck",l=68,st={ag=13,st=14,rF=12},src="World drop or unconfirmed source",g="World drops",raid=1,later=1}
@@ -15012,7 +15012,7 @@ I["18103"]={id=18103,n="Band of Rumination",q=3,s="finger",l=63,st={cr=1.0,mp=5}
 I["18104"]={id=18104,n="Feralsurge Girdle",q=3,s="waist",l=63,st={sr=9,["in"]=11,ar=208,mp=8},src="Upper Blackrock Spire · Warchief Rend Blackhand · 15.3%",g="Upper Blackrock Spire",p=15.3,k=10189,a=3}
 I["18168"]={id=18168,n="Force Reactive Disk",q=4,s="oh",l=65,st={st=11,bv=44,ar=2468,ba=80},src="Crafted: Engineering",g="Crafting",raid=1,later=1,wt=7,h=3}
 I["18202"]={id=18202,n="Eskhandar's Left Claw",q=4,s="oh",l=65,st={sr=7,ag=8,dps=47.0},src="Hyjal Summit · Bandalar, Summit Guardian",g="Hyjal Summit",raid=1,set="Spirit of Eskhandar",wt=3,h=3}
-I["18203"]={id=18203,n="Eskhandar's Right Claw",q=4,s="mh",l=65,st={dps=47.0},src="Hyjal Summit · Sylvestris Dusksong",g="Hyjal Summit",raid=1,set="Spirit of Eskhandar",wt=3,h=1}
+I["18203"]={id=18203,n="Eskhandar's Right Claw",q=4,s="mh",l=65,st={dps=47.0},src="Hyjal Summit · Sylvestris Dusksong",g="Hyjal Summit",raid=1,later=1,set="Spirit of Eskhandar",wt=3,h=1}
 I["18204"]={id=18204,n="Eskhandar's Pelt",q=4,s="back",l=65,st={st=15,hi=1.0,cr=1.0,ar=50},src="The Barrow Deeps · Chillhowl",g="The Barrow Deeps",raid=1,set="Spirit of Eskhandar"}
 I["18205"]={id=18205,n="Eskhandar's Collar",q=4,s="neck",l=65,st={st=14,cr=1.0,dg=1.0},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1,set="Spirit of Eskhandar"}
 I["18238"]={id=18238,n="Shadowskin Gloves",q=3,s="hands",l=40,st={st=6,cr=1.0,ar=76},src="Crafted: Leatherworking",g="Crafting",nr=1,a=2}
@@ -15236,7 +15236,7 @@ I["18634"]={id=18634,n="Gyrofreeze Ice Reflector",q=3,s="trinket",l=52,st={rR=15
 I["18637"]={id=18637,n="Major Recombobulator",q=2,s="trinket",l=55,st={},src="Crafted: Engineering",g="Crafting"}
 I["18638"]={id=18638,n="Hyper-Radiant Flame Reflector",q=3,s="trinket",l=58,st={rF=18},src="Crafted: Engineering",g="Crafting"}
 I["18639"]={id=18639,n="Ultra-Flash Shadow Reflector",q=3,s="trinket",l=60,st={rS=20},src="Crafted: Engineering",g="Crafting"}
-I["18646"]={id=18646,n="The Eye of Divinity",q=4,s="trinket",l=71,st={},src="Molten Core · Majordomo Executus",g="Molten Core",raid=1,c={"PRIEST"}}
+I["18646"]={id=18646,n="The Eye of Divinity",q=4,s="trinket",l=71,st={},src="Molten Core · Majordomo Executus",g="Molten Core",raid=1,later=1,c={"PRIEST"}}
 I["18665"]={id=18665,n="The Eye of Shadow",q=4,s="trinket",l=71,st={},src="World drop: World Drop (Unknown zone)",g="World drops",raid=1,later=1}
 I["18671"]={id=18671,n="Baron Charr's Sceptre",q=3,s="mh",l=60,st={sr=5,dps=39.4},src="World drop: Baron Charr (Un'Goro Crater)",g="World drops",wt=4,h=1}
 I["18672"]={id=18672,n="Elemental Ember",q=2,s="oh",l=60,st={st=11,fd=14},src="World drop: Baron Charr (Un'Goro Crater)",g="World drops",nr=1,wt=5,h=3}
@@ -15313,10 +15313,10 @@ I["18761"]={id=18761,n="Oblivion's Touch",q=3,s="relic",l=62,st={["in"]=7,hl=9,s
 I["18762"]={id=18762,n="Shard of the Green Flame",q=3,s="oh",l=54,st={st=12,fd=16},src="Quest: Kroshius' Infernal Core",g="Quests",nr=1,c={"WARLOCK"},wt=5,h=3}
 I["18807"]={id=18807,n="Helm of Latent Power",q=3,s="head",l=62,st={st=12,["in"]=14,hl=14,sp=14,sv=12,cr=1.0,ar=297},src="World drop or unconfirmed source",g="World drops",a=3,r={retshock=13,shock=8,huntturret=13,ele=9,enh=15,fgshamanelemental=9,fgshamanenhancement=12,fgshamanrestoration=11}}
 I["18813"]={id=18813,n="Ring of Binding",q=4,s="finger",l=65,st={df=4,ba=50,rA=8,rF=8,rR=8,rN=8,rS=8},src="Onyxia's Lair · Onyxia",g="Onyxia's Lair",raid=1}
-I["18814"]={id=18814,n="Choker of the Fire Lord",q=4,s="neck",l=78,st={st=7,["in"]=7,hl=34,sp=34},src="Molten Core · Ragnaros · 17.6%",g="Molten Core",p=17.6,k=119,raid=1}
-I["18815"]={id=18815,n="Essence of the Pure Flame",q=4,s="trinket",l=75,st={},src="Molten Core · Ragnaros · 24.4%",g="Molten Core",p=24.4,k=119,raid=1}
-I["18820"]={id=18820,n="Talisman of Ephemeral Power",q=4,s="trinket",l=66,st={},src="Molten Core · Magmadar · 6.6%",g="Molten Core",p=6.6,k=33384,raid=1}
-I["18821"]={id=18821,n="Quick Strike Ring",q=4,s="finger",l=67,st={sr=5,st=8,ap=30,cr=1.0},src="Molten Core · Magmadar · 6.7%",g="Molten Core",p=6.7,k=33384,raid=1}
+I["18814"]={id=18814,n="Choker of the Fire Lord",q=4,s="neck",l=78,st={st=7,["in"]=7,hl=34,sp=34},src="Molten Core · Ragnaros · 17.6%",g="Molten Core",p=17.6,k=119,raid=1,later=1}
+I["18815"]={id=18815,n="Essence of the Pure Flame",q=4,s="trinket",l=75,st={},src="Molten Core · Ragnaros · 24.4%",g="Molten Core",p=24.4,k=119,raid=1,later=1}
+I["18820"]={id=18820,n="Talisman of Ephemeral Power",q=4,s="trinket",l=66,st={},src="Molten Core · Magmadar · 6.6%",g="Molten Core",p=6.6,k=33384,raid=1,later=1}
+I["18821"]={id=18821,n="Quick Strike Ring",q=4,s="finger",l=67,st={sr=5,st=8,ap=30,cr=1.0},src="Molten Core · Magmadar · 6.7%",g="Molten Core",p=6.7,k=33384,raid=1,later=1}
 I["18825"]={id=18825,n="Grand Marshal's Aegis",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,later=1,pvp=1,wt=7,h=3}
 I["18826"]={id=18826,n="High Warlord's Shield Wall",q=4,s="oh",l=78,st={sr=10,st=23,bv=55,ar=2929},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,later=1,pvp=1,wt=7,h=3}
 I["18827"]={id=18827,n="Grand Marshal's Handaxe",q=4,s="mh",l=78,st={st=7,ap=28,cr=1.0,dps=59.5},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,later=1,pvp=1,wt=1,h=2}
@@ -15361,7 +15361,7 @@ I["18873"]={id=18873,n="Grand Marshal's Stave",q=4,s="mh",l=78,st={st=41,["in"]=
 I["18874"]={id=18874,n="High Warlord's War Staff",q=4,s="mh",l=78,st={st=41,["in"]=23,hl=106,sp=106,sv=17,dps=57.5},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,later=1,pvp=1,wt=8,h=4}
 I["18876"]={id=18876,n="Grand Marshal's Claymore",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0,dps=77.4},src="Vendor: Lieutenant Jackspring",g="PvP",raid=1,later=1,pvp=1,wt=9,h=4}
 I["18877"]={id=18877,n="High Warlord's Greatsword",q=4,s="mh",l=78,st={sr=26,st=41,cr=1.0,dps=77.4},src="Vendor: Sergeant Thunderhorn",g="PvP",raid=1,later=1,pvp=1,wt=9,h=4}
-I["18879"]={id=18879,n="Heavy Dark Iron Ring",q=4,s="finger",l=66,st={st=20,df=5,ba=110},src="Molten Core · Lucifron · 3.2%",g="Molten Core",p=3.2,k=58647,raid=1}
+I["18879"]={id=18879,n="Heavy Dark Iron Ring",q=4,s="finger",l=66,st={st=20,df=5,ba=110},src="Molten Core · Lucifron · 3.2%",g="Molten Core",p=3.2,k=58647,raid=1,later=1}
 I["18948"]={id=18948,n="Barbaric Bracers",q=3,s="wrist",l=32,st={sr=4,ag=4,st=6,ar=47},src="Crafted: Leatherworking",g="Crafting",nr=1,a=2}
 I["18951"]={id=18951,n="Evonice's Landin' Pilla",q=2,s="trinket",l=50,st={sv=10},src="Quest: Look at the Size of It! (Searing Gorge)",g="Quests",nr=1}
 I["19019"]={id=19019,n="Thunderfury, Blessed Blade of the Windseeker",q=5,s="mh",l=80,st={ag=5,st=8,rF=8,rN=9,dps=41.8},src="Quest: Rise, Thunderfury!",g="Quests",raid=1,later=1,wt=9,h=2}
@@ -15426,10 +15426,10 @@ I["19126"]={id=19126,n="Slagplate Gauntlets",q=2,s="hands",l=49,st={sr=12,st=7,a
 I["19127"]={id=19127,n="Charred Leather Tunic",q=2,s="chest",l=50,st={ag=18,st=8,ar=132},src="Quest: WANTED: Overseer Maltorius (Searing Gorge)",g="Quests",nr=1,a=2}
 I["19128"]={id=19128,n="Seared Mail Vest",q=2,s="chest",l=50,st={ag=11,st=11,["in"]=11,ar=273},src="Quest: WANTED: Overseer Maltorius (Searing Gorge)",g="Quests",nr=1,a=3}
 I["19129"]={id=19129,n="Everglowing Robe",q=2,s="chest",l=49,st={["in"]=11,hl=13,sp=13,sv=11,ar=64},src="World drop or unconfirmed source",g="World drops",nr=1,a=1}
-I["19138"]={id=19138,n="Band of Sulfuras",q=4,s="finger",l=78,st={st=13,["in"]=23,sv=10},src="Molten Core · Ragnaros · 15.1%",g="Molten Core",p=15.1,k=119,raid=1}
-I["19140"]={id=19140,n="Cauterizing Band",q=4,s="finger",l=71,st={st=9,["in"]=12,hl=46,sp=15},src="Molten Core · Majordomo Executus · 21.6%",g="Molten Core",p=21.6,k=0,raid=1}
+I["19138"]={id=19138,n="Band of Sulfuras",q=4,s="finger",l=78,st={st=13,["in"]=23,sv=10},src="Molten Core · Ragnaros · 15.1%",g="Molten Core",p=15.1,k=119,raid=1,later=1}
+I["19140"]={id=19140,n="Cauterizing Band",q=4,s="finger",l=71,st={st=9,["in"]=12,hl=46,sp=15},src="Molten Core · Majordomo Executus · 21.6%",g="Molten Core",p=21.6,k=0,raid=1,later=1}
 I["19141"]={id=19141,n="Luffa",q=2,s="trinket",l=50,st={},src="Quest: Incendosaurs? Whateverosaur is More Like It (Searing Gorge)",g="Quests",nr=1}
-I["19147"]={id=19147,n="Ring of Spell Power",q=4,s="finger",l=66,st={hl=33,sp=33},src="Molten Core · Lucifron · 3.1%",g="Molten Core",p=3.1,k=58647,raid=1}
+I["19147"]={id=19147,n="Ring of Spell Power",q=4,s="finger",l=66,st={hl=33,sp=33},src="Molten Core · Lucifron · 3.1%",g="Molten Core",p=3.1,k=58647,raid=1,later=1}
 I["19148"]={id=19148,n="Dark Iron Helm",q=4,s="head",l=66,st={st=20,ar=608,ba=150,rF=35},src="Crafted: Blacksmithing",g="Crafting",raid=1,later=1,a=4}
 I["19149"]={id=19149,n="Lava Belt",q=4,s="waist",l=66,st={st=15,ar=113,ba=110,rF=26},src="Crafted: Leatherworking",g="Crafting",raid=1,later=1,a=2}
 I["19156"]={id=19156,n="Flarecore Robe",q=4,s="chest",l=66,st={st=35,hl=23,sp=23,ar=102,rF=15},src="Crafted: Tailoring",g="Crafting",raid=1,later=1,a=1}
@@ -15460,32 +15460,32 @@ I["19321"]={id=19321,n="The Immovable Object",q=4,s="oh",l=60,st={st=14,bv=66,ar
 I["19323"]={id=19323,n="The Unstoppable Force",q=4,s="mh",l=60,st={sr=18,st=17,cr=2.0,dps=56.5},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=4,h=4,r={ret=5,retshock=4,warfury=2,warfury2h=2,wararms=3,enh=4,cat=1,bear=4,feralhybrid=2,fgwarriorarms=3,fgwarriorfury=3,fgpaladinretribution=3,fgshamanenhancement=3,fgdruidferalcombatcat=1,fgdruidferalcombatbear=4}}
 I["19324"]={id=19324,n="The Lobotomizer",q=4,s="mh",l=60,st={dps=43.3},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",wt=2,h=2}
 I["19325"]={id=19325,n="Don Julio's Band",q=4,s="finger",l=60,st={st=10,ap=14,hi=1.0,cr=1.0},src="Vendor: Gaelden Hammersmith (Alterac Valley)",g="Vendors",r={threat=5,ret=1,retshock=1,shock=15,warfury=2,warfury2h=1,wararms=1,roguecombat=1,roguedagger=1,rogueassn=1,roguesub=1,huntweave=1,huntturret=1,huntmelee=1,shadow=4,ele=7,enh=1,boomkin=5,cat=2,feralhybrid=5,arcane=13,fire=4,frost=6,demo=7,destro=10,fgwarriorarms=1,fgwarriorfury=1,fgwarriorprotection=7,fgpaladinprotection=1,fgpaladinretribution=1,fghunterbeastmastery=1,fghuntermarksmanship=1,fghuntersurvival=1,fgrogueassassination=1,fgroguecombat=1,fgroguesubtlety=1,fgpriestshadow=13,fgshamanelemental=9,fgshamanenhancement=1,fgmagearcane=13,fgmagefire=14,fgmagefrost=11,fgwarlockaffliction=9,fgwarlockdemonology=13,fgwarlockdestruction=12,fgdruidbalance=5,fgdruidferalcombatcat=2,fgdruidferalcombatbear=13}}
-I["19336"]={id=19336,n="Arcane Infused Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,c={"HUNTER"}}
-I["19337"]={id=19337,n="The Black Book",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,c={"WARLOCK"}}
-I["19339"]={id=19339,n="Mind Quickening Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,c={"MAGE"}}
-I["19340"]={id=19340,n="Rune of Metamorphosis",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,c={"DRUID"}}
-I["19341"]={id=19341,n="Lifegiving Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,c={"WARRIOR"}}
-I["19342"]={id=19342,n="Venomous Totem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,c={"ROGUE"}}
-I["19343"]={id=19343,n="Scrolls of Blinding Light",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw · 8.9%",g="Blackwing Lair",p=8.9,k=28242,raid=1,c={"PALADIN"}}
-I["19344"]={id=19344,n="Natural Alignment Crystal",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw",g="Blackwing Lair",raid=1,c={"SHAMAN"}}
-I["19345"]={id=19345,n="Aegis of Preservation",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Ebonroc",g="Blackwing Lair",raid=1,c={"PRIEST"}}
+I["19336"]={id=19336,n="Arcane Infused Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,later=1,c={"HUNTER"}}
+I["19337"]={id=19337,n="The Black Book",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Razorgore the Untamed",g="Blackwing Lair",raid=1,later=1,c={"WARLOCK"}}
+I["19339"]={id=19339,n="Mind Quickening Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,later=1,c={"MAGE"}}
+I["19340"]={id=19340,n="Rune of Metamorphosis",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Vaelastrasz the Corrupt",g="Blackwing Lair",raid=1,later=1,c={"DRUID"}}
+I["19341"]={id=19341,n="Lifegiving Gem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,later=1,c={"WARRIOR"}}
+I["19342"]={id=19342,n="Venomous Totem",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Broodlord Lashlayer",g="Blackwing Lair",raid=1,later=1,c={"ROGUE"}}
+I["19343"]={id=19343,n="Scrolls of Blinding Light",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw · 8.9%",g="Blackwing Lair",p=8.9,k=28242,raid=1,later=1,c={"PALADIN"}}
+I["19344"]={id=19344,n="Natural Alignment Crystal",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Firemaw",g="Blackwing Lair",raid=1,later=1,c={"SHAMAN"}}
+I["19345"]={id=19345,n="Aegis of Preservation",q=4,s="trinket",l=76,st={},src="Blackwing Lair · Ebonroc",g="Blackwing Lair",raid=1,later=1,c={"PRIEST"}}
 I["19366"]={id=19366,n="Master Dragonslayer's Orb",q=4,s="oh",l=83,st={st=10,["in"]=14,hl=28,sp=28},src="Quest: The Lord of Blackrock (Stormwind City)",g="Quests",raid=1,later=1,wt=5,h=3}
-I["19371"]={id=19371,n="Pendant of the Fallen Dragon",q=4,s="neck",l=74,st={st=9,["in"]=12,mp=9},src="Blackwing Lair · Vaelastrasz the Corrupt · 20%",g="Blackwing Lair",p=20,k=15057,raid=1}
-I["19376"]={id=19376,n="Archimtiros' Ring of Reckoning",q=4,s="finger",l=83,st={ag=14,st=28},src="Blackwing Lair · Nefarian · 18.5%",g="Blackwing Lair",p=18.5,k=0,raid=1}
-I["19377"]={id=19377,n="Prestor's Talisman of Connivery",q=4,s="neck",l=83,st={ag=30,hi=1.0},src="Blackwing Lair · Nefarian · 18.7%",g="Blackwing Lair",p=18.7,k=0,raid=1}
-I["19379"]={id=19379,n="Neltharion's Tear",q=4,s="trinket",l=83,st={hl=44,sp=44,hi=2.0},src="Blackwing Lair · Nefarian · 18.8%",g="Blackwing Lair",p=18.8,k=0,raid=1}
-I["19382"]={id=19382,n="Pure Elementium Band",q=4,s="finger",l=83,st={st=9,["in"]=10,hl=53,sv=10},src="Blackwing Lair · Nefarian · 18.4%",g="Blackwing Lair",p=18.4,k=0,raid=1}
+I["19371"]={id=19371,n="Pendant of the Fallen Dragon",q=4,s="neck",l=74,st={st=9,["in"]=12,mp=9},src="Blackwing Lair · Vaelastrasz the Corrupt · 20%",g="Blackwing Lair",p=20,k=15057,raid=1,later=1}
+I["19376"]={id=19376,n="Archimtiros' Ring of Reckoning",q=4,s="finger",l=83,st={ag=14,st=28},src="Blackwing Lair · Nefarian · 18.5%",g="Blackwing Lair",p=18.5,k=0,raid=1,later=1}
+I["19377"]={id=19377,n="Prestor's Talisman of Connivery",q=4,s="neck",l=83,st={ag=30,hi=1.0},src="Blackwing Lair · Nefarian · 18.7%",g="Blackwing Lair",p=18.7,k=0,raid=1,later=1}
+I["19379"]={id=19379,n="Neltharion's Tear",q=4,s="trinket",l=83,st={hl=44,sp=44,hi=2.0},src="Blackwing Lair · Nefarian · 18.8%",g="Blackwing Lair",p=18.8,k=0,raid=1,later=1}
+I["19382"]={id=19382,n="Pure Elementium Band",q=4,s="finger",l=83,st={st=9,["in"]=10,hl=53,sv=10},src="Blackwing Lair · Nefarian · 18.4%",g="Blackwing Lair",p=18.4,k=0,raid=1,later=1}
 I["19383"]={id=19383,n="Master Dragonslayer's Medallion",q=4,s="neck",l=83,st={ag=14,st=24,df=7},src="Quest: The Lord of Blackrock (Stormwind City)",g="Quests",raid=1,later=1}
 I["19384"]={id=19384,n="Master Dragonslayer's Ring",q=4,s="finger",l=83,st={st=14,ap=48,hi=1.0},src="Quest: The Lord of Blackrock (Stormwind City)",g="Quests",raid=1,later=1}
-I["19392"]={id=19392,n="Girdle of the Fallen Crusader",q=4,s="waist",l=77,st={sr=20,ag=10,st=15,["in"]=17,sv=13,ar=488},src="Blackwing Lair · Chromaggus · 10.6%",g="Blackwing Lair",p=10.6,k=27993,raid=1,a=4}
-I["19395"]={id=19395,n="Rejuvenating Gem",q=4,s="trinket",l=75,st={hl=66,mp=9},src="Blackwing Lair · Firemaw · 6.6%",g="Blackwing Lair",p=6.6,k=28242,raid=1}
-I["19397"]={id=19397,n="Ring of Blackrock",q=4,s="finger",l=75,st={hl=19,sp=19,mp=9},src="Blackwing Lair · Firemaw · 6.6%",g="Blackwing Lair",p=6.6,k=28242,raid=1}
-I["19403"]={id=19403,n="Band of Forced Concentration",q=4,s="finger",l=75,st={st=9,["in"]=12,hl=21,sp=21,hi=1.0},src="Blackwing Lair · Ebonroc · 17.1%",g="Blackwing Lair",p=17.1,k=25338,raid=1}
-I["19406"]={id=19406,n="Drake Fang Talisman",q=4,s="trinket",l=75,st={ap=56,hi=2.0,dg=1.0},src="Blackwing Lair · Ebonroc · 18.1%",g="Blackwing Lair",p=18.1,k=25338,raid=1}
+I["19392"]={id=19392,n="Girdle of the Fallen Crusader",q=4,s="waist",l=77,st={sr=20,ag=10,st=15,["in"]=17,sv=13,ar=488},src="Blackwing Lair · Chromaggus · 10.6%",g="Blackwing Lair",p=10.6,k=27993,raid=1,later=1,a=4}
+I["19395"]={id=19395,n="Rejuvenating Gem",q=4,s="trinket",l=75,st={hl=66,mp=9},src="Blackwing Lair · Firemaw · 6.6%",g="Blackwing Lair",p=6.6,k=28242,raid=1,later=1}
+I["19397"]={id=19397,n="Ring of Blackrock",q=4,s="finger",l=75,st={hl=19,sp=19,mp=9},src="Blackwing Lair · Firemaw · 6.6%",g="Blackwing Lair",p=6.6,k=28242,raid=1,later=1}
+I["19403"]={id=19403,n="Band of Forced Concentration",q=4,s="finger",l=75,st={st=9,["in"]=12,hl=21,sp=21,hi=1.0},src="Blackwing Lair · Ebonroc · 17.1%",g="Blackwing Lair",p=17.1,k=25338,raid=1,later=1}
+I["19406"]={id=19406,n="Drake Fang Talisman",q=4,s="trinket",l=75,st={ap=56,hi=2.0,dg=1.0},src="Blackwing Lair · Ebonroc · 18.1%",g="Blackwing Lair",p=18.1,k=25338,raid=1,later=1}
 I["19426"]={id=19426,n="Orb of the Darkmoon",q=4,s="neck",l=65,st={st=11,hl=22,sp=22,sv=8},src="Quest: 1200 Tickets - Orb of the Darkmoon",g="Quests",r={dungeon=1,ehp=12,threat=7,custom=15,ret=14,retshock=13,holy=5,shock=1,discraid=3,discst=3,holyraid=4,holyst=4,smite=1,shadow=4,ele=2,boomkin=2,rdruid=4,rsham=4,arcane=6,fire=4,frost=4,affli=2,demo=2,destro=1,fgpaladinholy=1,fgpaladinprotection=6,fgpaladinretribution=13,fgpriestdiscipline=1,fgpriestholy=1,fgpriestshadow=1,fgshamanelemental=2,fgshamanrestoration=1,fgmagearcane=3,fgmagefire=1,fgmagefrost=1,fgwarlockaffliction=1,fgwarlockdemonology=1,fgwarlockdestruction=1,fgdruidbalance=1,fgdruidrestoration=1}}
-I["19431"]={id=19431,n="Styleen's Impeding Scarab",q=4,s="trinket",l=75,st={df=13,bl=5.0,bv=24},src="Blackwing Lair · Flamegor · 19.4%",g="Blackwing Lair",p=19.4,k=28822,raid=1}
-I["19432"]={id=19432,n="Circle of Applied Force",q=4,s="finger",l=75,st={sr=12,ag=22,st=9},src="Blackwing Lair · Flamegor · 19.8%",g="Blackwing Lair",p=19.8,k=28822,raid=1}
-I["19434"]={id=19434,n="Band of Dark Dominion",q=4,s="finger",l=70,st={st=12,["in"]=6,shd=33},src="Blackwing Lair · Trash",g="Blackwing Lair",raid=1}
+I["19431"]={id=19431,n="Styleen's Impeding Scarab",q=4,s="trinket",l=75,st={df=13,bl=5.0,bv=24},src="Blackwing Lair · Flamegor · 19.4%",g="Blackwing Lair",p=19.4,k=28822,raid=1,later=1}
+I["19432"]={id=19432,n="Circle of Applied Force",q=4,s="finger",l=75,st={sr=12,ag=22,st=9},src="Blackwing Lair · Flamegor · 19.8%",g="Blackwing Lair",p=19.8,k=28822,raid=1,later=1}
+I["19434"]={id=19434,n="Band of Dark Dominion",q=4,s="finger",l=70,st={st=12,["in"]=6,shd=33},src="Blackwing Lair · Trash",g="Blackwing Lair",raid=1,later=1}
 I["19491"]={id=19491,n="Amulet of the Darkmoon",q=4,s="neck",l=65,st={sr=10,ag=19,st=10},src="Quest: 1200 Tickets - Amulet of the Darkmoon",g="Quests",r={ehp=9,threat=11,custom=11,ret=9,retshock=10,warfury=3,warfury2h=7,wararms=7,warprot=1,warprotoff=1,roguecombat=3,roguedagger=3,rogueassn=4,roguesub=3,huntweave=6,huntturret=7,huntmelee=9,enh=11,cat=1,bear=4,feralhybrid=2,fgwarriorarms=3,fgwarriorfury=3,fgwarriorprotection=4,fgpaladinprotection=10,fgpaladinretribution=9,fghunterbeastmastery=8,fghuntermarksmanship=8,fghuntersurvival=3,fgrogueassassination=4,fgroguecombat=4,fgroguesubtlety=4,fgshamanenhancement=6,fgdruidferalcombatcat=1,fgdruidferalcombatbear=3,avoid=5}}
 I["19507"]={id=19507,n="Inquisitor's Shawl",q=3,s="shoulder",l=42,st={["in"]=13,hl=22,sp=7,ar=46},src="Scarlet Monastery · High Inquisitor Fairbanks",g="Scarlet Monastery",nr=1,a=1}
 I["19508"]={id=19508,n="Branded Leather Bracers",q=3,s="wrist",l=42,st={st=6,ap=20,ar=55},src="Scarlet Monastery · High Inquisitor Fairbanks",g="Scarlet Monastery",nr=1,a=2}
@@ -15643,7 +15643,7 @@ I["19845"]={id=19845,n="Zandalar Illusionist's Mantle",q=4,s="shoulder",l=61,st=
 I["19846"]={id=19846,n="Zandalar Illusionist's Wraps",q=4,s="wrist",l=61,st={st=11,["in"]=11,hl=14,sp=14,sv=9,ar=41},src="Quest: Paragons of Power: The Illusionist's Wraps (Zul'Gurub)",g="Quests",raid=1,later=1,a=1,set="Illusionist's Attire",c={"MAGE"}}
 I["19848"]={id=19848,n="Zandalar Demoniac's Wraps",q=4,s="wrist",l=61,st={st=15,["in"]=8,hl=16,sp=16,ar=41},src="Quest: Paragons of Power: The Demoniac's Wraps (Zul'Gurub)",g="Quests",raid=1,later=1,a=1,set="Demoniac's Threads",c={"WARLOCK"}}
 I["19849"]={id=19849,n="Zandalar Demoniac's Mantle",q=4,s="shoulder",l=61,st={st=23,["in"]=19,hl=12,sp=12,ar=71},src="Quest: Paragons of Power: The Demoniac's Mantle (Zul'Gurub)",g="Quests",raid=1,later=1,a=1,set="Demoniac's Threads",c={"WARLOCK"}}
-I["19884"]={id=19884,n="Jin'do's Judgement",q=4,s="mh",l=66,st={st=10,["in"]=10,hl=94,sp=94,hi=2.0,mp=14,dps=46.4},src="Zul'Gurub · Jin'do the Hexxer",g="Zul'Gurub",raid=1,wt=8,h=4}
+I["19884"]={id=19884,n="Jin'do's Judgement",q=4,s="mh",l=66,st={st=10,["in"]=10,hl=94,sp=94,hi=2.0,mp=14,dps=46.4},src="Zul'Gurub · Jin'do the Hexxer",g="Zul'Gurub",raid=1,later=1,wt=8,h=4}
 I["19948"]={id=19948,n="Zandalarian Hero Badge",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1,later=1}
 I["19949"]={id=19949,n="Zandalarian Hero Medallion",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1,later=1}
 I["19950"]={id=19950,n="Zandalarian Hero Charm",q=4,s="trinket",l=68,st={},src="Quest: The Heart of Hakkar (Zul'Gurub)",g="Quests",raid=1,later=1}
@@ -16069,10 +16069,10 @@ I["21415"]={id=21415,n="Drape of Vaulted Secrets",q=4,s="back",l=67,st={st=14,["
 I["21416"]={id=21416,n="Kris of Unspoken Names",q=4,s="mh",l=70,st={st=9,["in"]=7,hl=59,sp=59,dps=41.7},src="Quest: Kris of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,later=1,set="Implements of Unspoken Names",c={"WARLOCK"},wt=2,h=2}
 I["21417"]={id=21417,n="Ring of Unspoken Names",q=4,s="finger",l=65,st={st=12,hl=14,sp=14,hi=1.0,cr=1.0},src="Quest: Ring of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,later=1,set="Implements of Unspoken Names",c={"WARLOCK"}}
 I["21418"]={id=21418,n="Shroud of Unspoken Names",q=4,s="back",l=67,st={st=16,["in"]=9,hl=18,sp=18,ar=52},src="Quest: Shroud of Unspoken Names (Ahn'Qiraj)",g="Quests",raid=1,later=1,set="Implements of Unspoken Names",c={"WARLOCK"}}
-I["21473"]={id=21473,n="Eye of Moam",q=3,s="trinket",l=74,st={},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
-I["21477"]={id=21477,n="Ring of Fury",q=3,s="finger",l=74,st={st=9,ap=30,hi=1.0},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
-I["21483"]={id=21483,n="Ring of the Desert Winds",q=3,s="finger",l=73,st={["in"]=9,hl=9,sp=9,cr=1.0,mp=3},src="World drop: Ayamiss the Hunter (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
-I["21488"]={id=21488,n="Fetish of Chitinous Spikes",q=3,s="trinket",l=73,st={},src="World drop: Buru the Gorger (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
+I["21473"]={id=21473,n="Eye of Moam",q=3,s="trinket",l=74,st={},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1,later=1}
+I["21477"]={id=21477,n="Ring of Fury",q=3,s="finger",l=74,st={st=9,ap=30,hi=1.0},src="World drop: Moam (Ruins of Ahn'Qiraj)",g="World drops",raid=1,later=1}
+I["21483"]={id=21483,n="Ring of the Desert Winds",q=3,s="finger",l=73,st={["in"]=9,hl=9,sp=9,cr=1.0,mp=3},src="World drop: Ayamiss the Hunter (Ruins of Ahn'Qiraj)",g="World drops",raid=1,later=1}
+I["21488"]={id=21488,n="Fetish of Chitinous Spikes",q=3,s="trinket",l=73,st={},src="World drop: Buru the Gorger (Ruins of Ahn'Qiraj)",g="World drops",raid=1,later=1}
 I["21504"]={id=21504,n="Charm of the Shifting Sands",q=4,s="neck",l=70,st={st=9,["in"]=12,hl=25,sp=25},src="Quest: The Fall of Ossirian (Ruins of Ahn'Qiraj)",g="Quests",raid=1,later=1}
 I["21505"]={id=21505,n="Choker of the Shifting Sands",q=4,s="neck",l=70,st={st=16,ap=42},src="Quest: The Fall of Ossirian (Ruins of Ahn'Qiraj)",g="Quests",raid=1,later=1}
 I["21506"]={id=21506,n="Pendant of the Shifting Sands",q=4,s="neck",l=70,st={sr=14,st=21,df=4},src="Quest: The Fall of Ossirian (Ruins of Ahn'Qiraj)",g="Quests",raid=1,later=1}
@@ -16157,7 +16157,7 @@ I["21707"]={id=21707,n="Ring of Swarming Thought",q=4,s="finger",l=73,st={hl=26,
 I["21709"]={id=21709,n="Ring of the Fallen God",q=4,s="finger",l=88,st={st=5,["in"]=6,hl=37,sp=37,hi=1.0},src="Quest: The Savior of Kalimdor (Ahn'Qiraj)",g="Quests",raid=1,later=1}
 I["21710"]={id=21710,n="Cloak of the Fallen God",q=4,s="back",l=88,st={sr=11,ag=26,st=15,ar=66},src="Quest: The Savior of Kalimdor (Ahn'Qiraj)",g="Quests",raid=1,later=1}
 I["21712"]={id=21712,n="Amulet of the Fallen God",q=4,s="neck",l=88,st={st=11,hl=57,mp=6},src="Quest: The Savior of Kalimdor (Ahn'Qiraj)",g="Quests",raid=1,later=1}
-I["21809"]={id=21809,n="Fury of the Forgotten Swarm",q=3,s="neck",l=71,st={sr=8,hi=1.0,cr=1.0},src="World drop: General Rajaxx (Ruins of Ahn'Qiraj)",g="World drops",raid=1}
+I["21809"]={id=21809,n="Fury of the Forgotten Swarm",q=3,s="neck",l=71,st={sr=8,hi=1.0,cr=1.0},src="World drop: General Rajaxx (Ruins of Ahn'Qiraj)",g="World drops",raid=1,later=1}
 I["21836"]={id=21836,n="Ritssyn's Ring of Chaos",q=4,s="finger",l=71,st={st=6,hl=25,sp=25,cr=1.0},src="World drop: Trash (Ahn'Qiraj)",g="World drops",raid=1,later=1}
 I["21839"]={id=21839,n="Scepter of the False Prophet",q=4,s="mh",l=84,st={st=10,["in"]=19,hl=210,sp=70,mp=3,dps=44.2},src="World drop: C'Thun (Ahn'Qiraj)",g="World drops",raid=1,later=1,wt=4,h=1}
 I["21888"]={id=21888,n="Gloves of the Immortal",q=4,s="hands",l=71,st={st=28,["in"]=16,ar=68,ba=120},src="World drop: Trash (Ahn'Qiraj)",g="World drops",raid=1,later=1,a=1}
@@ -16424,51 +16424,51 @@ I["22883"]={id=22883,n="Legionnaire's Silk Legguards",q=3,s="legs",l=68,st={st=1
 I["22884"]={id=22884,n="Legionnaire's Dreadweave Tunic",q=3,s="chest",l=68,st={st=20,["in"]=20,hl=25,sp=25,ar=96},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=1,set="Champion's Dreadgear",c={"WARLOCK"}}
 I["22886"]={id=22886,n="Legionnaire's Silk Tunic",q=3,s="chest",l=68,st={st=18,["in"]=17,hl=21,sp=21,sv=5,cr=1.0,ar=96,ba=60},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=1,set="Champion's Arcanum",c={"MAGE"}}
 I["22887"]={id=22887,n="Legionnaire's Mail Legguards",q=3,s="legs",l=68,st={st=18,["in"]=17,hl=21,sp=21,cr=1.0,ar=348},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=3,set="Champion's Stormcaller",c={"SHAMAN"}}
-I["22935"]={id=22935,n="Touch of Frost",q=4,s="neck",l=83,st={st=20,rR=24},src="Naxxramas · Anub'Rekhan · 19.3%",g="Naxxramas",p=19.3,k=4519,raid=1}
-I["22939"]={id=22939,n="Band of Unanswered Prayers",q=4,s="finger",l=83,st={st=11,["in"]=11,hl=51,sv=12},src="Naxxramas · Anub'Rekhan · 19.1%",g="Naxxramas",p=19.1,k=4519,raid=1}
-I["22940"]={id=22940,n="Icebane Pauldrons",q=4,s="shoulder",l=83,st={sr=9,st=18,df=7,ar=698,rR=33},src="Naxxramas · Grand Widow Faerlina · 20%",g="Naxxramas",p=20,k=4061,raid=1,a=4}
-I["22941"]={id=22941,n="Polar Shoulder Pads",q=4,s="shoulder",l=83,st={st=25,ar=181,rR=33},src="Naxxramas · Grand Widow Faerlina · 19%",g="Naxxramas",p=19,k=4061,raid=1,a=2}
-I["22943"]={id=22943,n="Malice Stone Pendant",q=4,s="neck",l=83,st={st=9,["in"]=8,hl=28,sp=28,spn=13},src="Naxxramas · Grand Widow Faerlina · 20%",g="Naxxramas",p=20,k=4061,raid=1}
-I["22947"]={id=22947,n="Pendant of Forgotten Names",q=4,s="neck",l=85,st={["in"]=18,sv=18,mp=7},src="Naxxramas · Maexxna · 17.9%",g="Naxxramas",p=17.9,k=1710,raid=1}
-I["22954"]={id=22954,n="Kiss of the Spider",q=4,s="trinket",l=85,st={hi=1.0,cr=1.0},src="Naxxramas · Maexxna · 18.7%",g="Naxxramas",p=18.7,k=1710,raid=1}
-I["22961"]={id=22961,n="Band of Reanimation",q=4,s="finger",l=83,st={ag=34},src="Naxxramas · Patchwerk · 18.7%",g="Naxxramas",p=18.7,k=3649,raid=1}
-I["22967"]={id=22967,n="Icy Scale Spaulders",q=4,s="shoulder",l=83,st={st=25,ar=393,rR=33},src="Naxxramas · Grobbulus",g="Naxxramas",raid=1,a=3}
-I["22968"]={id=22968,n="Glacial Mantle",q=4,s="shoulder",l=83,st={st=18,hl=16,sp=16,ar=94,rR=33},src="Naxxramas · Grobbulus",g="Naxxramas",raid=1,a=1}
-I["22981"]={id=22981,n="Gluth's Missing Collar",q=4,s="neck",l=83,st={st=24,bl=3.0,bv=15},src="Naxxramas · Gluth",g="Naxxramas",raid=1}
-I["23001"]={id=23001,n="Eye of Diminution",q=4,s="trinket",l=85,st={cr=2.0},src="Naxxramas · Thaddius · 19.7%",g="Naxxramas",p=19.7,k=1659,raid=1}
-I["23004"]={id=23004,n="Idol of Longevity",q=4,s="relic",l=83,st={},src="Naxxramas · Instructor Razuvious",g="Naxxramas",raid=1,rt=6}
-I["23005"]={id=23005,n="Totem of Flowing Water",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer",g="Naxxramas",raid=1,rt=8}
-I["23006"]={id=23006,n="Libram of Light",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer · 10%",g="Naxxramas",p=10,k=4028,raid=1,rt=7}
-I["23018"]={id=23018,n="Signet of the Fallen Defender",q=4,s="finger",l=83,st={st=24,hi=1.0,ba=140},src="Naxxramas · Instructor Razuvious · 15.7%",g="Naxxramas",p=15.7,k=3116,raid=1}
-I["23019"]={id=23019,n="Icebane Helmet",q=4,s="head",l=83,st={sr=12,st=24,df=8,ar=757,rR=44},src="Naxxramas · Heigan the Unclean · 20%",g="Naxxramas",p=20,k=3154,raid=1,a=4}
-I["23020"]={id=23020,n="Polar Helmet",q=4,s="head",l=83,st={ag=18,st=24,ar=196,rR=44},src="Naxxramas · Gothik the Harvester · 20.2%",g="Naxxramas",p=20.2,k=2263,raid=1,a=2}
-I["23023"]={id=23023,n="Sadist's Collar",q=4,s="neck",l=83,st={st=24,ap=20,cr=1.0},src="Naxxramas · Gothik the Harvester · 20.2%",g="Naxxramas",p=20.2,k=2263,raid=1}
-I["23025"]={id=23025,n="Seal of the Damned",q=4,s="finger",l=85,st={st=17,hl=21,sp=21,hi=1.0,cr=1.0},src="Naxxramas · The Four Horsemen · 12.8%",g="Naxxramas",p=12.8,k=39,raid=1}
-I["23027"]={id=23027,n="Warmth of Forgiveness",q=4,s="trinket",l=85,st={mp=10},src="Naxxramas · The Four Horsemen · 12.8%",g="Naxxramas",p=12.8,k=39,raid=1}
-I["23028"]={id=23028,n="Hailstone Band",q=4,s="finger",l=83,st={st=18,dg=1.0,rR=20},src="Naxxramas · Noth the Plaguebringer · 15.6%",g="Naxxramas",p=15.6,k=4028,raid=1}
-I["23031"]={id=23031,n="Band of the Inevitable",q=4,s="finger",l=83,st={hl=36,sp=36,hi=1.0},src="Naxxramas · Noth the Plaguebringer · 15.8%",g="Naxxramas",p=15.8,k=4028,raid=1}
-I["23032"]={id=23032,n="Glacial Headdress",q=4,s="head",l=83,st={st=20,["in"]=21,hl=18,sp=18,ar=102,rR=40},src="Naxxramas · Gothik the Harvester · 18.4%",g="Naxxramas",p=18.4,k=2263,raid=1,a=1}
-I["23033"]={id=23033,n="Icy Scale Coif",q=4,s="head",l=83,st={ag=18,st=24,ar=425,rR=44},src="Naxxramas · Heigan the Unclean · 18.7%",g="Naxxramas",p=18.7,k=3154,raid=1,a=3}
-I["23036"]={id=23036,n="Necklace of Necropsy",q=4,s="neck",l=83,st={st=10,["in"]=11,hl=53,sv=10},src="Naxxramas · Heigan the Unclean · 18.4%",g="Naxxramas",p=18.4,k=3154,raid=1}
-I["23037"]={id=23037,n="Ring of Spiritual Fervor",q=4,s="finger",l=85,st={st=11,["in"]=14,mp=10},src="Naxxramas · Loatheb · 20.3%",g="Naxxramas",p=20.3,k=2460,raid=1}
-I["23038"]={id=23038,n="Band of Unnatural Forces",q=4,s="finger",l=85,st={ap=52,hi=1.0,cr=1.0},src="Naxxramas · Loatheb · 18.7%",g="Naxxramas",p=18.7,k=2460,raid=1}
-I["23040"]={id=23040,n="Glyph of Deflection",q=4,s="trinket",l=90,st={bl=3.0,bv=23},src="Naxxramas · Sapphiron · 21.5%",g="Naxxramas",p=21.5,k=177,raid=1}
-I["23041"]={id=23041,n="Slayer's Crest",q=4,s="trinket",l=90,st={ap=64},src="Naxxramas · Sapphiron · 21.5%",g="Naxxramas",p=21.5,k=177,raid=1}
-I["23042"]={id=23042,n="Loatheb's Reflection",q=4,s="trinket",l=85,st={rA=13,rF=13,rR=13,rN=13,rS=13},src="Naxxramas · Loatheb · 18%",g="Naxxramas",p=18,k=2460,raid=1}
-I["23046"]={id=23046,n="The Restrained Essence of Sapphiron",q=4,s="trinket",l=90,st={hl=40,sp=40},src="Naxxramas · Sapphiron · 15.8%",g="Naxxramas",p=15.8,k=177,raid=1}
-I["23047"]={id=23047,n="Eye of the Dead",q=4,s="trinket",l=90,st={hl=70},src="Naxxramas · Sapphiron · 22%",g="Naxxramas",p=22,k=177,raid=1}
-I["23053"]={id=23053,n="Stormrage's Talisman of Seething",q=4,s="neck",l=92,st={st=12,ap=26,cr=2.0},src="Naxxramas · Kel'Thuzad · 13.6%",g="Naxxramas",p=13.6,k=1683,raid=1}
-I["23057"]={id=23057,n="Gem of Trapped Innocents",q=4,s="neck",l=92,st={st=9,["in"]=7,hl=15,sp=15,cr=2.0},src="Naxxramas · Kel'Thuzad · 12.1%",g="Naxxramas",p=12.1,k=1683,raid=1}
+I["22935"]={id=22935,n="Touch of Frost",q=4,s="neck",l=83,st={st=20,rR=24},src="Naxxramas · Anub'Rekhan · 19.3%",g="Naxxramas",p=19.3,k=4519,raid=1,later=1}
+I["22939"]={id=22939,n="Band of Unanswered Prayers",q=4,s="finger",l=83,st={st=11,["in"]=11,hl=51,sv=12},src="Naxxramas · Anub'Rekhan · 19.1%",g="Naxxramas",p=19.1,k=4519,raid=1,later=1}
+I["22940"]={id=22940,n="Icebane Pauldrons",q=4,s="shoulder",l=83,st={sr=9,st=18,df=7,ar=698,rR=33},src="Naxxramas · Grand Widow Faerlina · 20%",g="Naxxramas",p=20,k=4061,raid=1,later=1,a=4}
+I["22941"]={id=22941,n="Polar Shoulder Pads",q=4,s="shoulder",l=83,st={st=25,ar=181,rR=33},src="Naxxramas · Grand Widow Faerlina · 19%",g="Naxxramas",p=19,k=4061,raid=1,later=1,a=2}
+I["22943"]={id=22943,n="Malice Stone Pendant",q=4,s="neck",l=83,st={st=9,["in"]=8,hl=28,sp=28,spn=13},src="Naxxramas · Grand Widow Faerlina · 20%",g="Naxxramas",p=20,k=4061,raid=1,later=1}
+I["22947"]={id=22947,n="Pendant of Forgotten Names",q=4,s="neck",l=85,st={["in"]=18,sv=18,mp=7},src="Naxxramas · Maexxna · 17.9%",g="Naxxramas",p=17.9,k=1710,raid=1,later=1}
+I["22954"]={id=22954,n="Kiss of the Spider",q=4,s="trinket",l=85,st={hi=1.0,cr=1.0},src="Naxxramas · Maexxna · 18.7%",g="Naxxramas",p=18.7,k=1710,raid=1,later=1}
+I["22961"]={id=22961,n="Band of Reanimation",q=4,s="finger",l=83,st={ag=34},src="Naxxramas · Patchwerk · 18.7%",g="Naxxramas",p=18.7,k=3649,raid=1,later=1}
+I["22967"]={id=22967,n="Icy Scale Spaulders",q=4,s="shoulder",l=83,st={st=25,ar=393,rR=33},src="Naxxramas · Grobbulus",g="Naxxramas",raid=1,later=1,a=3}
+I["22968"]={id=22968,n="Glacial Mantle",q=4,s="shoulder",l=83,st={st=18,hl=16,sp=16,ar=94,rR=33},src="Naxxramas · Grobbulus",g="Naxxramas",raid=1,later=1,a=1}
+I["22981"]={id=22981,n="Gluth's Missing Collar",q=4,s="neck",l=83,st={st=24,bl=3.0,bv=15},src="Naxxramas · Gluth",g="Naxxramas",raid=1,later=1}
+I["23001"]={id=23001,n="Eye of Diminution",q=4,s="trinket",l=85,st={cr=2.0},src="Naxxramas · Thaddius · 19.7%",g="Naxxramas",p=19.7,k=1659,raid=1,later=1}
+I["23004"]={id=23004,n="Idol of Longevity",q=4,s="relic",l=83,st={},src="Naxxramas · Instructor Razuvious",g="Naxxramas",raid=1,later=1,rt=6}
+I["23005"]={id=23005,n="Totem of Flowing Water",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer",g="Naxxramas",raid=1,later=1,rt=8}
+I["23006"]={id=23006,n="Libram of Light",q=4,s="relic",l=83,st={},src="Naxxramas · Noth the Plaguebringer · 10%",g="Naxxramas",p=10,k=4028,raid=1,later=1,rt=7}
+I["23018"]={id=23018,n="Signet of the Fallen Defender",q=4,s="finger",l=83,st={st=24,hi=1.0,ba=140},src="Naxxramas · Instructor Razuvious · 15.7%",g="Naxxramas",p=15.7,k=3116,raid=1,later=1}
+I["23019"]={id=23019,n="Icebane Helmet",q=4,s="head",l=83,st={sr=12,st=24,df=8,ar=757,rR=44},src="Naxxramas · Heigan the Unclean · 20%",g="Naxxramas",p=20,k=3154,raid=1,later=1,a=4}
+I["23020"]={id=23020,n="Polar Helmet",q=4,s="head",l=83,st={ag=18,st=24,ar=196,rR=44},src="Naxxramas · Gothik the Harvester · 20.2%",g="Naxxramas",p=20.2,k=2263,raid=1,later=1,a=2}
+I["23023"]={id=23023,n="Sadist's Collar",q=4,s="neck",l=83,st={st=24,ap=20,cr=1.0},src="Naxxramas · Gothik the Harvester · 20.2%",g="Naxxramas",p=20.2,k=2263,raid=1,later=1}
+I["23025"]={id=23025,n="Seal of the Damned",q=4,s="finger",l=85,st={st=17,hl=21,sp=21,hi=1.0,cr=1.0},src="Naxxramas · The Four Horsemen · 12.8%",g="Naxxramas",p=12.8,k=39,raid=1,later=1}
+I["23027"]={id=23027,n="Warmth of Forgiveness",q=4,s="trinket",l=85,st={mp=10},src="Naxxramas · The Four Horsemen · 12.8%",g="Naxxramas",p=12.8,k=39,raid=1,later=1}
+I["23028"]={id=23028,n="Hailstone Band",q=4,s="finger",l=83,st={st=18,dg=1.0,rR=20},src="Naxxramas · Noth the Plaguebringer · 15.6%",g="Naxxramas",p=15.6,k=4028,raid=1,later=1}
+I["23031"]={id=23031,n="Band of the Inevitable",q=4,s="finger",l=83,st={hl=36,sp=36,hi=1.0},src="Naxxramas · Noth the Plaguebringer · 15.8%",g="Naxxramas",p=15.8,k=4028,raid=1,later=1}
+I["23032"]={id=23032,n="Glacial Headdress",q=4,s="head",l=83,st={st=20,["in"]=21,hl=18,sp=18,ar=102,rR=40},src="Naxxramas · Gothik the Harvester · 18.4%",g="Naxxramas",p=18.4,k=2263,raid=1,later=1,a=1}
+I["23033"]={id=23033,n="Icy Scale Coif",q=4,s="head",l=83,st={ag=18,st=24,ar=425,rR=44},src="Naxxramas · Heigan the Unclean · 18.7%",g="Naxxramas",p=18.7,k=3154,raid=1,later=1,a=3}
+I["23036"]={id=23036,n="Necklace of Necropsy",q=4,s="neck",l=83,st={st=10,["in"]=11,hl=53,sv=10},src="Naxxramas · Heigan the Unclean · 18.4%",g="Naxxramas",p=18.4,k=3154,raid=1,later=1}
+I["23037"]={id=23037,n="Ring of Spiritual Fervor",q=4,s="finger",l=85,st={st=11,["in"]=14,mp=10},src="Naxxramas · Loatheb · 20.3%",g="Naxxramas",p=20.3,k=2460,raid=1,later=1}
+I["23038"]={id=23038,n="Band of Unnatural Forces",q=4,s="finger",l=85,st={ap=52,hi=1.0,cr=1.0},src="Naxxramas · Loatheb · 18.7%",g="Naxxramas",p=18.7,k=2460,raid=1,later=1}
+I["23040"]={id=23040,n="Glyph of Deflection",q=4,s="trinket",l=90,st={bl=3.0,bv=23},src="Naxxramas · Sapphiron · 21.5%",g="Naxxramas",p=21.5,k=177,raid=1,later=1}
+I["23041"]={id=23041,n="Slayer's Crest",q=4,s="trinket",l=90,st={ap=64},src="Naxxramas · Sapphiron · 21.5%",g="Naxxramas",p=21.5,k=177,raid=1,later=1}
+I["23042"]={id=23042,n="Loatheb's Reflection",q=4,s="trinket",l=85,st={rA=13,rF=13,rR=13,rN=13,rS=13},src="Naxxramas · Loatheb · 18%",g="Naxxramas",p=18,k=2460,raid=1,later=1}
+I["23046"]={id=23046,n="The Restrained Essence of Sapphiron",q=4,s="trinket",l=90,st={hl=40,sp=40},src="Naxxramas · Sapphiron · 15.8%",g="Naxxramas",p=15.8,k=177,raid=1,later=1}
+I["23047"]={id=23047,n="Eye of the Dead",q=4,s="trinket",l=90,st={hl=70},src="Naxxramas · Sapphiron · 22%",g="Naxxramas",p=22,k=177,raid=1,later=1}
+I["23053"]={id=23053,n="Stormrage's Talisman of Seething",q=4,s="neck",l=92,st={st=12,ap=26,cr=2.0},src="Naxxramas · Kel'Thuzad · 13.6%",g="Naxxramas",p=13.6,k=1683,raid=1,later=1}
+I["23057"]={id=23057,n="Gem of Trapped Innocents",q=4,s="neck",l=92,st={st=9,["in"]=7,hl=15,sp=15,cr=2.0},src="Naxxramas · Kel'Thuzad · 12.1%",g="Naxxramas",p=12.1,k=1683,raid=1,later=1}
 I["23058"]={id=23058,n="Life Channeling Necklace",q=4,s="neck",l=92,st={hl=70,mp=6},src="World drop or unconfirmed source",g="World drops",raid=1,later=1}
-I["23059"]={id=23059,n="Ring of the Dreadnaught",q=4,s="finger",l=92,st={st=27,df=10,dg=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
-I["23060"]={id=23060,n="Bonescythe Ring",q=4,s="finger",l=92,st={sr=20,ag=20,st=10,hi=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Bonescythe Armor",c={"ROGUE"}}
-I["23061"]={id=23061,n="Ring of Faith",q=4,s="finger",l=92,st={["in"]=16,hl=55,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Vestments of Faith",c={"PRIEST"}}
-I["23062"]={id=23062,n="Frostfire Ring",q=4,s="finger",l=92,st={st=10,["in"]=10,hl=30,sp=30,cr=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Frostfire Regalia",c={"MAGE"}}
-I["23063"]={id=23063,n="Plagueheart Ring",q=4,s="finger",l=92,st={st=24,hl=29,sp=29},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Plagueheart Raiment",c={"WARLOCK"}}
-I["23064"]={id=23064,n="Ring of the Dreamwalker",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Dreamwalker Raiment",c={"DRUID"}}
-I["23065"]={id=23065,n="Ring of the Earthshatterer",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="The Earthshatterer",c={"SHAMAN"}}
-I["23066"]={id=23066,n="Ring of Redemption",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad · 15.1%",g="Naxxramas",p=15.1,k=1683,raid=1,set="Redemption Armor",c={"PALADIN"}}
-I["23067"]={id=23067,n="Ring of the Cryptstalker",q=4,s="finger",l=92,st={ag=30,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,set="Cryptstalker Armor",c={"HUNTER"}}
+I["23059"]={id=23059,n="Ring of the Dreadnaught",q=4,s="finger",l=92,st={st=27,df=10,dg=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Dreadnaught's Battlegear",c={"WARRIOR"}}
+I["23060"]={id=23060,n="Bonescythe Ring",q=4,s="finger",l=92,st={sr=20,ag=20,st=10,hi=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Bonescythe Armor",c={"ROGUE"}}
+I["23061"]={id=23061,n="Ring of Faith",q=4,s="finger",l=92,st={["in"]=16,hl=55,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Vestments of Faith",c={"PRIEST"}}
+I["23062"]={id=23062,n="Frostfire Ring",q=4,s="finger",l=92,st={st=10,["in"]=10,hl=30,sp=30,cr=1.0},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Frostfire Regalia",c={"MAGE"}}
+I["23063"]={id=23063,n="Plagueheart Ring",q=4,s="finger",l=92,st={st=24,hl=29,sp=29},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Plagueheart Raiment",c={"WARLOCK"}}
+I["23064"]={id=23064,n="Ring of the Dreamwalker",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,sv=16},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Dreamwalker Raiment",c={"DRUID"}}
+I["23065"]={id=23065,n="Ring of the Earthshatterer",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="The Earthshatterer",c={"SHAMAN"}}
+I["23066"]={id=23066,n="Ring of Redemption",q=4,s="finger",l=92,st={st=16,["in"]=16,hl=37,mp=6},src="Naxxramas · Kel'Thuzad · 15.1%",g="Naxxramas",p=15.1,k=1683,raid=1,later=1,set="Redemption Armor",c={"PALADIN"}}
+I["23067"]={id=23067,n="Ring of the Cryptstalker",q=4,s="finger",l=92,st={ag=30,mp=6},src="Naxxramas · Kel'Thuzad",g="Naxxramas",raid=1,later=1,set="Cryptstalker Armor",c={"HUNTER"}}
 I["23078"]={id=23078,n="Gauntlets of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=410},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,later=1,a=4,set="Battlegear of Undead Slaying"}
 I["23081"]={id=23081,n="Handwraps of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=110},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,later=1,a=2,set="Undead Slayer's Armor"}
 I["23082"]={id=23082,n="Handguards of Undead Slaying",q=3,s="hands",l=63,st={st=15,ap=30,ar=231},src="Quest: Argent Dawn Gloves",g="Quests",raid=1,later=1,a=3,set="Garb of the Undead Slayer"}
@@ -16483,7 +16483,7 @@ I["23201"]={id=23201,n="Libram of Divinity",q=3,s="relic",l=65,st={},src="Scholo
 I["23203"]={id=23203,n="Libram of Fervor",q=3,s="relic",l=65,st={},src="World drop or unconfirmed source",g="World drops",rt=7,r={dungeon=1,ehp=2,threat=1,custom=4,ret=1,retshock=1,holy=7,shock=5,fgpaladinholy=7,fgpaladinprotection=1,fgpaladinretribution=1,avoid=4}}
 I["23206"]={id=23206,n="Mark of the Champion",q=4,s="trinket",l=90,st={},src="Quest: The Fall of Kel'Thuzad (Naxxramas)",g="Quests",raid=1,later=1}
 I["23207"]={id=23207,n="Mark of the Champion",q=4,s="trinket",l=90,st={},src="Quest: The Fall of Kel'Thuzad (Naxxramas)",g="Quests",raid=1,later=1}
-I["23237"]={id=23237,n="Ring of the Eternal Flame",q=4,s="finger",l=83,st={["in"]=10,fd=34,cr=1.0},src="Naxxramas · Trash",g="Naxxramas",raid=1}
+I["23237"]={id=23237,n="Ring of the Eternal Flame",q=4,s="finger",l=83,st={["in"]=10,fd=34,cr=1.0},src="Naxxramas · Trash",g="Naxxramas",raid=1,later=1}
 I["23243"]={id=23243,n="Champion's Plate Shoulders",q=3,s="shoulder",l=71,st={sr=17,st=18,cr=1.0,ar=552},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
 I["23244"]={id=23244,n="Champion's Plate Helm",q=3,s="head",l=71,st={sr=21,st=24,hi=1.0,cr=1.0,ar=598},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=4,set="Champion's Battlearmor",c={"WARRIOR"}}
 I["23251"]={id=23251,n="Champion's Chain Helm",q=3,s="head",l=71,st={ag=18,st=14,["in"]=9,cr=2.0,ar=337},src="Vendor: Lady Palanseer",g="PvP",raid=1,later=1,pvp=1,a=3,set="Champion's Pursuance",c={"HUNTER"}}
@@ -18677,14 +18677,14 @@ I["278480"]={id=278480,n="Foreststalker Treads",q=4,s="feet",l=65,st={ag=18,st=2
 I["278481"]={id=278481,n="Final Bloom Spaulders",q=4,s="shoulder",l=65,st={st=19,hl=53,sp=18,ar=312,mp=4},src="World drop or unconfirmed source",g="World drops",raid=1,a=3}
 I["278486"]={id=278486,n="Mortal King Legguards",q=4,s="legs",l=65,st={sr=25,ag=14,st=24,cr=1.0,ar=646},src="World drop or unconfirmed source",g="World drops",raid=1,a=4}
 I["278487"]={id=278487,n="Wild God's Favor",q=4,s="trinket",l=65,st={rN=20},src="World drop or unconfirmed source",g="World drops",raid=1}
-I["278496"]={id=278496,n="Starbreaker Gauntlets",q=4,s="hands",l=75,st={sr=23,st=19,nd=19,cr=1.0,ar=298},src="Hyjal Summit · Bandalar, Summit Guardian",g="Hyjal Summit",raid=1,a=3}
+I["278496"]={id=278496,n="Starbreaker Gauntlets",q=4,s="hands",l=75,st={sr=23,st=19,nd=19,cr=1.0,ar=298},src="Hyjal Summit · Bandalar, Summit Guardian",g="Hyjal Summit",raid=1,later=1,a=3}
 I["278497"]={id=278497,n="Cord of Ancient Burden",q=4,s="waist",l=75,st={sr=7,ag=15,st=26,df=12,ar=125},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=2}
 I["278498"]={id=278498,n="Astraea's Promise",q=4,s="finger",l=75,st={st=10,hl=40,sp=13,sv=19},src="World drop or unconfirmed source",g="World drops",raid=1,later=1}
 I["278499"]={id=278499,n="Kindred Bands",q=4,s="wrist",l=75,st={ag=19,st=12,["in"]=16,ar=208},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=3}
 I["278500"]={id=278500,n="Convergence Plate",q=4,s="chest",l=75,st={sr=26,ag=12,st=23,["in"]=16,hd=24,ar=846},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=4}
 I["278501"]={id=278501,n="Blackthorne Boots",q=4,s="feet",l=75,st={st=12,["in"]=12,hl=37,sp=12,sv=11,ar=79},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=1}
-I["278503"]={id=278503,n="Boots of Hidden Tracks",q=4,s="feet",l=75,st={ag=20,st=26,ar=153},src="Hyjal Summit · Old Gloomlurker",g="Hyjal Summit",raid=1,a=2}
-I["278504"]={id=278504,n="Gharalis' Nightmare",q=4,s="neck",l=75,st={},src="Hyjal Summit · Gharalis the Abyssal",g="Hyjal Summit",raid=1}
+I["278503"]={id=278503,n="Boots of Hidden Tracks",q=4,s="feet",l=75,st={ag=20,st=26,ar=153},src="Hyjal Summit · Old Gloomlurker",g="Hyjal Summit",raid=1,later=1,a=2}
+I["278504"]={id=278504,n="Gharalis' Nightmare",q=4,s="neck",l=75,st={},src="Hyjal Summit · Gharalis the Abyssal",g="Hyjal Summit",raid=1,later=1}
 I["278505"]={id=278505,n="Shackles of Lost Sisters",q=4,s="wrist",l=75,st={st=15,hl=42,sp=14,sv=13,ar=50},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=1}
 I["278506"]={id=278506,n="Ring of Root and Star",q=4,s="finger",l=75,st={sr=11,ag=7,st=15,df=4},src="World drop or unconfirmed source",g="World drops",raid=1,later=1}
 I["278507"]={id=278507,n="Dream Prison Shackles",q=4,s="wrist",l=75,st={st=17,hl=20,sp=20,hi=0.9,df=5,ar=370},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=4}
@@ -18803,11 +18803,11 @@ I["279489"]={id=279489,n="Starcaller Cord",q=4,s="waist",l=65,st={st=17,["in"]=2
 I["279490"]={id=279490,n="Vanguard Greathelm",q=4,s="head",l=65,st={st=32,["in"]=10,hl=28,sp=28,df=7,ar=599},src="World drop or unconfirmed source",g="World drops",raid=1,a=4}
 I["279491"]={id=279491,n="Stagspeaker Sash",q=4,s="waist",l=65,st={st=15,["in"]=12,hl=29,sp=10,sv=21,ar=56},src="Hyjal Summit · Gharalis the Abyssal",g="Hyjal Summit",raid=1,a=1}
 I["279492"]={id=279492,n="Boots of Gentle Rain",q=4,s="feet",l=65,st={st=15,["in"]=16,hl=33,sp=11,ar=286,mp=6},src="Hyjal Summit · Gharalis the Abyssal",g="Hyjal Summit",raid=1,a=3}
-I["279493"]={id=279493,n="Chillhowl's Dominion",q=4,s="hands",l=75,st={sr=24,st=12,df=6,ar=529},src="The Barrow Deeps · Chillhowl",g="The Barrow Deeps",raid=1,a=4}
-I["279494"]={id=279494,n="Vambraces of Echoing Stone",q=4,s="wrist",l=75,st={st=11,["in"]=12,hl=16,sp=16,cr=1.0,ar=208},src="The Barrow Deeps · Amethrax",g="The Barrow Deeps",raid=1,a=3}
+I["279493"]={id=279493,n="Chillhowl's Dominion",q=4,s="hands",l=75,st={sr=24,st=12,df=6,ar=529},src="The Barrow Deeps · Chillhowl",g="The Barrow Deeps",raid=1,later=1,a=4}
+I["279494"]={id=279494,n="Vambraces of Echoing Stone",q=4,s="wrist",l=75,st={st=11,["in"]=12,hl=16,sp=16,cr=1.0,ar=208},src="The Barrow Deeps · Amethrax",g="The Barrow Deeps",raid=1,later=1,a=3}
 I["279495"]={id=279495,n="Leggings of Overwhelming Power",q=4,s="legs",l=75,st={st=15,["in"]=18,shd=54,ar=100},src="World drop or unconfirmed source",g="World drops",raid=1,later=1,a=1}
-I["279496"]={id=279496,n="Broodweaver's Sabatons",q=4,s="feet",l=75,st={st=15,["in"]=14,hl=66,sp=22,ar=581},src="The Barrow Deeps · Khalith the Dreadspinner",g="The Barrow Deeps",raid=1,a=4}
-I["279497"]={id=279497,n="Warbelt of the Wildlord",q=4,s="waist",l=75,st={sr=26,ag=12,st=18,["in"]=8,hl=9,sp=9,ar=268},src="The Barrow Deeps · Elder Tangleclaw",g="The Barrow Deeps",raid=1,a=3}
+I["279496"]={id=279496,n="Broodweaver's Sabatons",q=4,s="feet",l=75,st={st=15,["in"]=14,hl=66,sp=22,ar=581},src="The Barrow Deeps · Khalith the Dreadspinner",g="The Barrow Deeps",raid=1,later=1,a=4}
+I["279497"]={id=279497,n="Warbelt of the Wildlord",q=4,s="waist",l=75,st={sr=26,ag=12,st=18,["in"]=8,hl=9,sp=9,ar=268},src="The Barrow Deeps · Elder Tangleclaw",g="The Barrow Deeps",raid=1,later=1,a=3}
 I["279511"]={id=279511,n="Rootsilk Cuffs",q=4,s="wrist",l=65,st={st=13,["in"]=12,hl=22,sp=7,ar=44,ba=110},src="The Barrow Deeps · Boss not confirmed",g="The Barrow Deeps",raid=1,a=1}
 I["279512"]={id=279512,n="Ring of Feral Hunger",q=4,s="finger",l=65,st={sr=13,st=12,["in"]=10,hl=13,sp=13},src="The Barrow Deeps · Boss not confirmed",g="The Barrow Deeps",raid=1}
 I["279513"]={id=279513,n="Dream's Divide",q=4,s="mh",l=62,st={st=11,["in"]=7,hl=90,sp=90,hi=1.0,dps=29.7},src="World drop or unconfirmed source",g="World drops",wt=2,h=1,r={smite=6,shadow=4,ele=4,boomkin=3,rsham=12,arcane=5,fire=6,frost=6,affli=5,demo=5,destro=5,fgpriestdiscipline=11,fgpriestholy=11,fgpriestshadow=4,fgshamanelemental=4,fgshamanrestoration=5,fgmagearcane=5,fgmagefire=6,fgmagefrost=6,fgwarlockaffliction=5,fgwarlockdemonology=5,fgwarlockdestruction=5,fgdruidbalance=4,fgdruidrestoration=14}}
@@ -19607,7 +19607,7 @@ E[8726]={n="Arcanum of Binding",s={"mh","oh"},q=2,p=2,i=282707,sp=1314330,st={}}
 E[8734]={n="Enchant Bracer - Lesser Intellect",s={"wrist"},q=1,i=273496,sp=13622,st={["in"]=3}}
 E[8737]={n="Enchant Boots - Speed",s={"feet"},q=1,i=289559,sp=1328947,st={},src="Vendor: Beneris, Vendor: Alynsia"}
 Bulwark_Data.librams = {source="ConquestCapped, WoW Forever Librams and Arcanums guide (2 Dec 2026)",sourceUrl="https://conquestcapped.com/guides/wow-forever/librams-and-arcanums/",npc={n="Lorekeeper Lydros",where="Dire Maul West: the Athenaeum, past Prince Tortheldrin (the Crescent Key opens the way)"},unlock={quest="Elven Legends",how="Find the Skeletal Remains of Telmius Dreamseeker on the floor beside Lydros, then hand the quest in outside the dungeon. Until then Lydros offers no libram quest.",horde="Sage Korolusk, Camp Mojache (Feralas)",alliance="Scholar Runethorn, Feathermoon Stronghold (Feralas)"},rules={"An arcanum goes on a head or a legs item and takes that item's enchant spot, so it replaces an armor kit too. One on each: two per character.","Arcanums are soulbound but not unique: a spare can wait in the bank for your next helm or legs.","Every libram quest is repeatable and gives 200 reputation with the Shen'dralar.","Librams don't bind (trade or buy them), are unique (one of each at a time) and need level 50 to loot.","Pristine Black Diamond and Large Brilliant Shard don't bind. Blood of Heroes, Skin of Shadow and Frayed Abomination Stitching bind when picked up: loot them yourself."},arcanums={{e=2543,n="Arcanum of Rapidity",effect="+1% attack speed (not spell casts)",["for"]="melee and Hunters",libram="Libram of Rapidity",drops="Dire Maul East (Warpwood Quarter): Fel Lash, Phase Lasher, Wildspawn Hellcaller, Wildspawn Shadowstalker and Warpwood Treant, about 4-6%",mats={{"Pristine Black Diamond",1},{"Large Brilliant Shard",2,14344},{"Blood of Heroes",2}},reagent="Blood of Heroes",farm="Not a drop: a small object on the ground at random spots in Western and Eastern Plaguelands (a few rare ones in Tirisfal Glades near the Bulwark). One per loot."},{e=2544,n="Arcanum of Focus",effect="+8 spell damage and healing",["for"]="casters and healers",libram="Libram of Focus",drops="Dire Maul West: Arcane Aberration, Eldreth Apparition, Eldreth Spectre and Mana Remnant, about 2.5-4%",mats={{"Pristine Black Diamond",1},{"Large Brilliant Shard",4,14344},{"Skin of Shadow",2,12753}},reagent="Skin of Shadow",farm="Scholomance: Risen Bonewarder and Risen Construct (about 1 kill in 3); Lady Illucia Barov, Instructor Malicia, The Ravenian and Lorekeeper Polkelt (about 1 in 6). Plan on two or three clears per arcanum."},{e=2545,n="Arcanum of Protection",effect="+1% dodge",["for"]="tanks (the cheapest: one rare reagent)",libram="Libram of Protection",drops="Dire Maul North: Gordok Mage-Lord, Gordok Reaver and Gordok Brute, about 3%",mats={{"Pristine Black Diamond",1},{"Large Brilliant Shard",2,14344},{"Frayed Abomination Stitching",1}},reagent="Frayed Abomination Stitching",farm="Stratholme, Undead side: Patchwork Horror, Bile Spewer and Venom Belcher (about 1 kill in 3); Ramstein the Gorger in Slaughter Square drops it in most kills."},{e=8726,n="Arcanum of Binding",effect="No stats: it binds ancient spirits to an unfinished masterwork that hasn't been revealed yet",["for"]="collectors, for now",libram="Libram of Binding",drops="Dire Maul West, near Immol'thar's prison: Arcane Feedback, Residual Monstrosity, Arcane Aberration, Mana Remnant and Arcane Torrent (far more often than the other librams), and Immol'thar himself",mats={{"Pristine Black Diamond",1},{"Large Brilliant Shard",2,14344},{"Arcane Crystal",1,12363}},new=true}},lesser={npc={n="Mathredis Firestar",where="Burning Steppes, near Flame Crest (65, 23)"},how="Each turn-in costs 30 gold and a Black Diamond, plus the materials below. Mathredis offers a quest only while you carry its libram. The lesser librams are rare world drops from level 50+ creatures (in Blackrock Depths and the Plaguelands, for example). Lesser arcanums don't bind.",list={{libram="Libram of Voracity",n="Lesser Arcanum of Voracity",effect="+8 Strength, Agility, Stamina, Intellect or Spirit (your pick)",e={1506,1507,1508,1509,1510},mats={{"Black Diamond",1,11754},{"Whipper Root Tuber",4},{"Crystal Force",4}}},{libram="Libram of Constitution",n="Lesser Arcanum of Constitution",effect="+100 health",e={1503},mats={{"Black Diamond",1,11754},{"Night Dragon's Breath",4},{"Lung Juice Cocktail",1}}},{libram="Libram of Rumination",n="Lesser Arcanum of Rumination",effect="+150 mana",e={1483},mats={{"Black Diamond",1,11754},{"Black Blood of the Tormented",1},{"Gizzard Gum",1}}},{libram="Libram of Tenacity",n="Lesser Arcanum of Tenacity",effect="+125 armor",e={1504},mats={{"Black Diamond",1,11754},{"Crystal Ward",4},{"Eye of Kajal",1}}},{libram="Libram of Resilience",n="Lesser Arcanum of Resilience",effect="+20 Fire Resistance",e={1505},mats={{"Black Diamond",1,11754},{"Crystal Spire",4},{"Burning Essence",1}}}}},gloves={how="Two Enchanting formulas use the same soulbound reagents, so the enchanter has to loot them on their own character. Both formulas cost 240 Merchant's Favor at Honored with the supply factions and need a Runed Arcanite Rod.",list={{e=7647,n="Enchant Gloves - Arcane Power",effect="+20 arcane damage",mats={{"Nexus Crystal",2,20725},{"Large Brilliant Shard",5,14344},{"Skin of Shadow",2,12753}}},{e=7646,n="Enchant Gloves - Holy Power",effect="+20 holy damage",mats={{"Nexus Crystal",2,20725},{"Large Brilliant Shard",5,14344},{"Stratholme Holy Water",5},{"Frayed Abomination Stitching",2}}}}},zanza="Zanza the Restless in Zul'Gurub trades any of the three classic arcanums for a Savage Guard (+10 Nature Resistance, head or legs). Zul'Gurub isn't open in WoW: Forever, so for now every arcanum goes on your own gear."}
-Bulwark_Data.news = {version="3.22.9",title="3.22.9 (2026-12-20)",items={"Fixed: the Character tab's stats column was still empty: the game's stats were hidden and Leon's Academy's stat sheet didn't show in their place. Your test showed the sheet there, in place and listed on top, yet drawn under the character window; moved off the window it showed at once. A higher level inside the window's layer isn't enough on Forever, so the sheet now sits one layer above the character window, as it did before 3.22.3. (DK.layer in UI.lua.)"}}
+Bulwark_Data.news = {version="3.22.10",title="3.22.10 (2026-12-20)",items={"Fixed: Ranking raid loot and PvP gear now skips items marked for a later phase, including the Blessed Qiraji Bulwark. Released rewards still follow your settings."}}
 Bulwark_Data.preset = {head="226989",neck="275736",shoulder="14552",back="18495",chest="226992",wrist="226985",hands="250553",waist="250573",legs="22328",feet="226991",finger1="272409",finger2="22331",trinket1="272440",trinket2="14557",mh="22383",oh="12602",relic="272435"}
 local DG = {}
 Bulwark_Data.dungeons = DG
