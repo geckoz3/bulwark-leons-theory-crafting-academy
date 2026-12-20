@@ -3347,10 +3347,58 @@ function DK.layer(f)
       elseif xs == strata or not xs then top = math.max(top, x:GetFrameLevel() or 0) end
     end
   end
+  -- (3.22.8) and above every frame of the character screen that overlaps the sheet: the stats list and its host were
+  -- low (MEDIUM/2 in game) with the sheet at 42, yet the column still looked empty, so something else in the window is
+  -- drawn there. DK.over finds the highest one; the self-check names it.
+  local o = DK.over(f)
+  if o then
+    if (DK.STRATA[o.strata] or 0) > (DK.STRATA[strata] or 0) then strata, top = o.strata, o.level
+    elseif o.strata == strata then top = math.max(top, o.level) end
+  end
   local lvl = top + 40
+  -- frame levels stop at 10000: past that, one strata up instead
+  if lvl > 9990 then
+    local up = {"BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP"}
+    strata, lvl = up[math.min(8, (DK.STRATA[strata] or 3) + 1)], 40
+  end
   if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
   if f:GetFrameLevel() ~= lvl then f:SetFrameLevel(lvl) end
 end
+-- the highest shown frame in the character screen (four generations deep) whose box overlaps the sheet's, in screen
+-- pixels; nil when there's none or the client can't list children. {frame, strata, level, name}
+local function rectOf(x)
+  local l, b, w, h = x:GetRect()
+  if not (l and b and w and h) then return end
+  local s = x:GetEffectiveScale() or 1
+  return l * s, b * s, (l + w) * s, (b + h) * s
+end
+function DK.over(f)
+  local cf = CharacterFrame
+  if not (cf and type(cf.GetChildren) == "function" and f.GetRect) then return end
+  local okR, fl, fb, fr, ft = pcall(rectOf, f)
+  if not (okR and fl) then return end
+  local best
+  local function walk(x, depth)
+    local kids = {pcall(x.GetChildren, x)}
+    if not table.remove(kids, 1) then return end
+    for _, k in ipairs(kids) do
+      if type(k) == "table" and k ~= f and k.IsVisible and k:IsVisible() and k.GetFrameLevel then
+        local ok, l, b, r, t = pcall(rectOf, k)
+        if ok and l and l < fr - 2 and r > fl + 2 and b < ft - 2 and t > fb + 2 then
+          local st, lv = k.GetFrameStrata and k:GetFrameStrata() or "MEDIUM", k:GetFrameLevel() or 0
+          local rank, brank = DK.STRATA[st] or 0, best and (DK.STRATA[best.strata] or 0) or -1
+          if rank > brank or (rank == brank and lv > best.level) then
+            best = {frame = k, strata = st, level = lv, name = k.GetName and k:GetName()}
+          end
+        end
+        if depth < 4 then walk(k, depth + 1) end
+      end
+    end
+  end
+  walk(cf, 1)
+  return best
+end
+NS.__dockOver = function() return dock and DK.over(dock.frame) end
 DK.TABCOL = 70 -- room for Forever's column of tabs right of the window
 local function setWidths(extra, force)
   local cf = CharacterFrame
@@ -3458,6 +3506,8 @@ local function placeDock()
     f:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", DK.TABCOL, 0)
     f:SetHeight(600)
   end
+  -- again now that it has a place, so DK.over sees what it overlaps
+  pcall(DK.layer, f)
   f:Show()
 end
 local function hookShowHide(fr)
