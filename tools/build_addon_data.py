@@ -211,10 +211,9 @@ for r in R:
         rec["k"] = p[5]
     if r.get("raid"):
         rec["raid"] = 1
-        # (2.9.81) raid-flagged only because WoWSims Forever's phase data says it can't be had yet (no raid drops it):
-        # the tooltip says so instead of calling it raid loot. Amulet of the Dawn needs the Scourge Invasion's insignias.
-        if r.get("p") == 2 and not any(sc[0] == "drop" and any(z in sc[1] for z in RAID_ZONES) for sc in r.get("src", [])):
-            rec["later"] = 1
+    # Availability applies equally to boss drops, turn-ins and PvP rewards.
+    if r.get("p") == 2:
+        rec["later"] = 1
     if not rankable(r):
         rec["nr"] = 1
     if is_pvp(r):

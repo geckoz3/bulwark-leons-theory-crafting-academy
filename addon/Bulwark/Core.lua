@@ -1015,7 +1015,7 @@ end
 -- take only the best armor your class wears; a class that carries a shield keeps its off hand for it when tanking or
 -- healing, so its tank and healing goals skip two-handers, and its tank goals rank only shields in the off hand
 local function eligible(it, g)
-  -- (2.9.46) raid loot ranks only when Settings says so (Rank raid loot); PvP gear never
+  if it.later then return false end
   if it.raid and not DB.cfg.rankRaid then return false end
   -- (2.9.73) PvP gear only when Settings says so (Rank PvP gear), and only your faction's
   if it.g == "PvP" then

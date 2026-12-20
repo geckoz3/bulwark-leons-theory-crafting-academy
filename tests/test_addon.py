@@ -4562,6 +4562,17 @@ local back = raidIn()
 return off, on, back""", ns)
 check("2.9.46 Rank raid loot: off leaves raid drops out; on ranks them", r[0] == 0 and r[1] > 0 and r[2] == 0, str(r))
 
+r = L.execute("""local NS = ...
+local cfg = NS.DB().cfg
+local raid, pvp, faction = cfg.rankRaid, cfg.rankPvp, UnitFactionGroup
+cfg.rankRaid, cfg.rankPvp = true, true
+UnitFactionGroup = function() return "Horde" end
+local seen = {}
+for _, e in ipairs(NS.W.top("threat", "oh")) do seen[NS.I[e.key].id] = true end
+cfg.rankRaid, cfg.rankPvp, UnitFactionGroup = raid, pvp, faction
+return seen[21269], seen[21610], seen[18826], seen[272591]""", ns)
+check("Future shields stay out with both rankings on, while the Premier shield ranks", r == (None, None, None, True), str(r))
+
 # 2.9.73: Rank PvP gear (off by default) ranks your faction's PvP gear, never the other faction's
 r = L.execute("""local NS = ...
 local W, I = NS.W, NS.I
