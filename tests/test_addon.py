@@ -9263,7 +9263,7 @@ CharacterFrame:Hide(); NS.ui.dock()
 cf.GetFrameStrata, cf.GetFrameLevel = keep[1], keep[2]
 s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks[2], ks[3], ks[4]
 return tostring(st) .. "/" .. tostring(lv)""", ns)
-check("3.22.3 the stat sheet takes the character screen's strata (MEDIUM), just above it, not HIGH", r == "MEDIUM/50", r)
+check("3.22.9 the stat sheet sits one strata above the character screen (HIGH over MEDIUM), at a low level", r == "HIGH/40", r)
 
 # 3.22.6 the sheet sits over the stats pane and its host, which can be far above the window's own level
 r = L.execute("""local NS = ...
@@ -9287,11 +9287,11 @@ cf.GetFrameStrata, cf.GetFrameLevel = keep[1], keep[2]
 box.GetFrameStrata, box.GetFrameLevel = kb[1], kb[2]
 s.SetFrameStrata, s.SetFrameLevel, s.GetFrameStrata, s.GetFrameLevel = ks[1], ks[2], ks[3], ks[4]
 return tostring(st) .. "/" .. tostring(lv)""", ns)
-check("3.22.6 the stat sheet sits above the game's stats pane (level 300), not under it", r == "MEDIUM/340", r)
+check("3.22.9 the stat sheet sits above the game's stats pane (level 300) by strata, not by level", r == "HIGH/40", r)
 
 # 3.22.8 the sheet also sits above any other frame of the character screen under its box (in game the list and its host
 # were at level 2 and the sheet at 42, yet the column looked empty), and a strata up when levels would pass 10000
-for lvl_over, want, label in ((500, "MEDIUM/540", "a frame of the window at level 500 under it"),
+for lvl_over, want, label in ((500, "HIGH/40", "a frame of the window at level 500 under it"),
                               (9980, "HIGH/40", "levels near the 10000 cap: one strata up")):
     r = L.execute("""local NS, LV = ...
 local cf = CharacterFrame
