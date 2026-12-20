@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.9 (2026-12-20)
+- **Fixed:** the Character tab's stats column was still empty: the game's stats were hidden and Leon's Academy's stat
+  sheet didn't show in their place. Your test showed the sheet there, in place and listed on top, yet drawn under the
+  character window; moved off the window it showed at once. A higher level inside the window's layer isn't enough on
+  Forever, so the sheet now sits one layer above the character window, as it did before 3.22.3. (`DK.layer` in `UI.lua`.)
+
 ## 3.22.8 (2026-12-20)
 - **Fixed:** the Character tab's stats column was still empty. Your self-check showed the sheet shown, fully opaque and
   above the game's stats list, so another part of the character window was drawn over it. The sheet now finds the

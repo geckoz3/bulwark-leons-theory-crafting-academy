@@ -3355,12 +3355,13 @@ function DK.layer(f)
     if (DK.STRATA[o.strata] or 0) > (DK.STRATA[strata] or 0) then strata, top = o.strata, o.level
     elseif o.strata == strata then top = math.max(top, o.level) end
   end
-  local lvl = top + 40
-  -- frame levels stop at 10000: past that, one strata up instead
-  if lvl > 9990 then
-    local up = {"BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP"}
-    strata, lvl = up[math.min(8, (DK.STRATA[strata] or 3) + 1)], 40
-  end
+  -- (3.22.9) one strata above the character screen, at a low level. In game (2026-12-20) the sheet was shown, opaque,
+  -- in place and listed top of MEDIUM at level 545, and still drawn under the window: moved off the window it showed
+  -- at once. A higher level in the window's own strata isn't enough on Forever, so 3.22.3's move down from HIGH is
+  -- what emptied the column. Windows in the strata above (most addons' settings, Leon's Academy's) still cover it.
+  local up = {"BACKGROUND", "LOW", "MEDIUM", "HIGH", "DIALOG", "FULLSCREEN", "FULLSCREEN_DIALOG", "TOOLTIP"}
+  strata = up[math.min(8, (DK.STRATA[strata] or 3) + 1)]
+  local lvl = 40
   if f:GetFrameStrata() ~= strata then f:SetFrameStrata(strata) end
   if f:GetFrameLevel() ~= lvl then f:SetFrameLevel(lvl) end
 end
