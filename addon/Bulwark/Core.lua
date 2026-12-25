@@ -447,7 +447,7 @@ local function onTooltip(tt)
     row("Health", signed(d.hp)); row("Armor", signed(d.armor))
     row("Effective health", signed(d.ehp), d.ehpPct and string.format("(%+.0f%%)", d.ehpPct) or nil)
     row("Block value", signed(d.bv), d.noShield and "no shield" or nil); row("Spell power", signed(d.sp))
-    row("Hit", signed(d.hit, true, true)); row("Expertise", signed(d.ex, true, true))
+    row("Hit", signed(d.hit, true, true)); row("Enemy dodge/parry reduction", signed(d.ex, true, true))
     if #rows == 0 then tt:AddLine(GREY .. "  no change to your tank numbers|r") end
     for _, r in ipairs(rows) do tt:AddDoubleLine("  " .. r[1], r[2], 0.72, 0.68, 0.70) end
   end
