@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.23.0 (2026-12-24)
+- **Item tooltips** show other classes' top 15 slot ranks with raid loot enabled. Each qualifying class gets a row first on crowded items.
+- **Gear comparisons** say Enemy dodge/parry reduction for attacks that are harder to dodge or parry.
+
 ## 3.22.10 (2026-12-20)
 - **Fixed:** Ranking raid loot and PvP gear now skips items marked for a later phase, including the Blessed Qiraji Bulwark. Released rewards still follow your settings.
 

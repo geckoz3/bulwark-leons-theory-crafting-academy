@@ -114,6 +114,19 @@ check("2.9.31 tooltip: a big verdict, the percent for your goal and UPGRADE, DOW
       any("%" in l and ("UPGRADE" in l or "DOWNGRADE" in l or "SIDEGRADE" in l) for l in lines), _tip[:400])
 check("2.9.54 tooltip: names the goal, and no sentences under the verdict", "for " in _tip and "score overall" not in _tip and "instead of" not in _tip, _tip[:400])
 check("2.9.54 tooltip: BiS lines first, every class in its colour (Protection Warrior too), before the verdict", "BiS|r" in _tip and "Warrior" in _tip and _tip.find("BiS|r") < _tip.find("GRADE"), _tip[:600])
+r = L.execute("""local NS = ...
+local cfg, key = NS.DB().cfg, "278614"
+local old = cfg.rankRaid
+cfg.rankRaid = true
+local seen = {}
+for i,row in ipairs(NS.extras.bisLines(key, NS.I[key])) do
+  if i <= 9 then seen[row.class] = true end
+end
+cfg.rankRaid = false
+local hidden = #NS.extras.bisLines(key, NS.I[key]) == 0
+cfg.rankRaid = old
+return seen.WARRIOR,seen.HUNTER,seen.PALADIN,hidden""", ns)
+check("Strataspike shows multiple classes only with raid gear enabled", r == (True,True,True,True), r)
 check("2.9.47 tooltip: one If you wear it list (tank numbers and stats, each once)", "If you wear it" in _tip and _tip.count("Defense  ||") <= 1, _tip[:800])
 check("2.9.47 tooltip: no second tank-numbers block and no theory line", "Your tank numbers with it" not in _tip and "Against your theory" not in _tip and "Against your plan" not in _tip, _tip[-600:])
 check("2.9.31 tooltip: every stat gained or lost, by its full name", ("Stamina" in _tip or "Health" in _tip) and ("Defense" in _tip or "Block value" in _tip or "Armor" in _tip), _tip[:600])

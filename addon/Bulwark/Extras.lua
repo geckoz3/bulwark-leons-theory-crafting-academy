@@ -201,7 +201,7 @@ end
 -- of the spec you're looking at when you aren't wearing it), as a percent of your goal's score, then every stat you'd
 -- gain or lose. Then the same percent for your class's other specs, each against its own set (or what you wear).
 X.STAT = {st = "Stamina", sr = "Strength", ag = "Agility", ["in"] = "Intellect", sv = "Spirit", ar = "Armor", ba = "Bonus armor",
-  df = "Defense", dg = "Dodge", pa = "Parry", bl = "Block", bv = "Block value", hi = "Hit", cr = "Crit", ex = "Expertise",
+  df = "Defense", dg = "Dodge", pa = "Parry", bl = "Block", bv = "Block value", hi = "Hit", cr = "Crit", ex = "Enemy dodge/parry reduction",
   hs = "Haste", ap = "Attack power", rap = "Ranged attack power", fap = "Feral attack power", dps = "Weapon DPS",
   rdps = "Ranged DPS", sp = "Spell damage", hl = "Healing", hd = "Holy damage", ad = "Arcane damage", fd = "Fire damage",
   frd = "Frost damage", nd = "Nature damage", shd = "Shadow damage", spn = "Spell penetration", mp = "Mana per 5",
@@ -223,7 +223,7 @@ X.STATHEX = {st = C_TANK, ar = C_TANK, ba = C_TANK, df = C_TANK, dg = C_TANK, pa
   rS = "|cffb07dff", shd = "|cffb07dff", rA = "|cffe6c8ff"}
 -- the tank numbers' rows, by the stat they stand for
 X.ROWHEX = {Defense = C_TANK, ["Avoidance vs a boss"] = C_TANK, Health = C_TANK, ["Effective health"] = C_TANK, Armor = C_TANK,
-  ["Block value"] = C_TANK, ["Spell power"] = C_SPELL, Hit = C_PHYS, Expertise = C_PHYS}
+  ["Block value"] = C_TANK, ["Spell power"] = C_SPELL, Hit = C_PHYS, ["Enemy dodge/parry reduction"] = C_PHYS}
 local V_GREEN, V_RED, V_GREY, V_GOLD, V_WHITE = "|cff4fe0a0", "|cffff6b7f", "|cffaaaaaa", "|cffffd35a", "|cffffffff"
 -- the goal a spec (its id: "paladin_holy") is set to, as W.current does for the spec on screen
 function X.goalFor(id)
@@ -356,7 +356,7 @@ function X.wearRows(it, olds, cmp)
     row("Block value", sgn(d.bv), d.noShield and "no shield" or nil, {"bv"})
     row("Spell power", sgn(d.sp), nil, {"sp"})
     row("Hit", sgn(d.hit, true, true), nil, {"hi"})
-    row("Expertise", sgn(d.ex, true, true), nil, {"ex"})
+    row("Enemy dodge/parry reduction", sgn(d.ex, true, true), nil, {"ex"})
     -- a stat the tank numbers read but that didn't move them (a capped hit) is still covered
     for _, k in ipairs({"df", "st", "ar", "bv", "sp", "hi", "ex"}) do if d[({df = "def", st = "hp", ar = "armor", bv = "bv", sp = "sp", hi = "hit", ex = "ex"})[k]] ~= nil then covered[k] = true end end
   end
@@ -418,18 +418,31 @@ function X.bisLines(key, it)
     if (per[g.spec] or 0) > 1 then txt = txt .. " · " .. (g.short or g.name or gid) end
     return "|cff" .. (X.CLASSHEX[cls] or "ffffff") .. txt .. "|r", cls
   end
-  for gid, n in pairs(it.r or {}) do
+  local ranks = it.r
+  if NS.DB().cfg.rankRaid then ranks = it.raidRanks end
+  for gid, n in pairs(ranks or {}) do
     local lab, cls = label(gid)
-    if lab and cls ~= mineCls and n <= W.TIPN then table.insert(out, {n = n, label = lab}) end
+    if lab and cls ~= mineCls and n <= W.TIPN then table.insert(out, {n = n, class = cls, label = lab}) end
   end
   for gid, g in pairs(G) do
     local lab, cls = label(gid)
     if lab and cls == mineCls then
       local n = W.rank(key, gid)
-      if n and n <= W.TIPN then table.insert(out, {n = n, label = lab, mine = true}) end
+      if n and n <= W.TIPN then table.insert(out, {n = n, class = cls, label = lab, mine = true}) end
     end
   end
   table.sort(out, function(a, b) if a.n ~= b.n then return a.n < b.n end if a.mine ~= b.mine then return a.mine and true or false end return a.label < b.label end)
+  -- Reserve a row per qualifying class before filling spare rows with other goals.
+  if #out > 8 then
+    local seen, extra, first = {}, {}, {}
+    for _, row in ipairs(out) do
+      local list = seen[row.class] and extra or first
+      list[#list + 1] = row
+      seen[row.class] = true
+    end
+    for _, row in ipairs(extra) do first[#first + 1] = row end
+    return first
+  end
   return out
 end
 function NS.tipVerdict(tt, key, it, cmp)
@@ -438,8 +451,8 @@ function NS.tipVerdict(tt, key, it, cmp)
   -- best in slot first, for every class (like OneForAll's BiS lines)
   local bis = X.bisLines(key, it)
   if #bis > 0 then
-    tt:AddLine(V_GOLD .. "BiS|r" .. V_GREY .. "  ·  pre-raid, its place for the slot|r")
-    for i = 1, math.min(8, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
+    tt:AddLine(V_GOLD .. "BiS|r" .. V_GREY .. (DB.cfg.rankRaid and "  ·  including raids, by slot|r" or "  ·  pre-raid, by slot|r"))
+    for i = 1, math.min(9, #bis) do tt:AddDoubleLine(bis[i].label, V_GOLD .. ordBiS(bis[i].n) .. "|r") end
   elseif it.later then
     -- (2.9.81) WoWSims Forever's phase data: nothing can get it yet (Amulet of the Dawn: the Scourge Invasion's insignias)
     tt:AddLine(V_GREY .. "Not obtainable in WoW: Forever yet, so it isn't ranked.|r", 1, 1, 1, true)

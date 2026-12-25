@@ -53,9 +53,9 @@ def rankable(r):
     return lvl_ok and q_ok
 
 
-def ok(r, cls="PALADIN", tank=True, role=None, armor=None):
+def ok(r, cls="PALADIN", tank=True, role=None, armor=None, raids=False):
     """Core.lua's eligible(): what a goal ranks for a class. armor: the goal's own armor type (goals.json "armor")."""
-    if r.get("raid") or is_pvp(r) or not can_use(r, cls) or not rankable(r):
+    if r.get("p") == 2 or (r.get("raid") and not raids) or is_pvp(r) or not can_use(r, cls) or not rankable(r):
         return False
     # tank goals rank one armor type: the goal's own, else the best the class can wear (plate for paladins and warriors)
     if tank and r["s"] in ARMOR and r.get("a") and r["a"] != (armor or best_armor(cls)):
@@ -163,19 +163,25 @@ def group(r):
 
 
 # ranks per slot and goal, among items that pass the default filters
-ranks = {}
-for g in tuple(GOALS) + ("avoid",):
-    by = {}
-    role = "tank" if g == "avoid" else GOALS[g]["role"]
-    armor = GOALS[g].get("armor") if g in GOALS else None
-    for r in R:
-        if ok(r, goal_class(g), role == "tank", role, armor):
-            by.setdefault(r["s"], []).append(r)
-    for slot, lst in by.items():
-        lst.sort(key=lambda r: (-goal(g, r["st"], r["s"], r["i"]), -r["st"].get("df", 0)))
-        for n, r in enumerate(lst[:15], 1):
-            ranks.setdefault(key(r), {})[g] = n
+def slot_ranks(raids):
+    ranks = {}
+    for g in tuple(GOALS) + ("avoid",):
+        by = {}
+        role = "tank" if g == "avoid" else GOALS[g]["role"]
+        armor = GOALS[g].get("armor") if g in GOALS else None
+        for r in R:
+            if ok(r, goal_class(g), role == "tank", role, armor, raids):
+                by.setdefault(r["s"], []).append(r)
+        for slot, lst in by.items():
+            lst.sort(key=lambda r: (-goal(g, r["st"], r["s"], r["i"]), -r["st"].get("df", 0)))
+            for n, r in enumerate(lst[:15], 1):
+                ranks.setdefault(key(r), {})[g] = n
 
+
+    return ranks
+
+ranks = slot_ranks(False)
+raid_ranks = slot_ranks(True)
 
 def lua_str(s):
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
@@ -231,6 +237,9 @@ for r in R:
     for k in ("wt", "h", "rt"):
         if r.get(k):
             rec[k] = r[k]
+    raid_rank = raid_ranks.get(key(r))
+    if raid_rank:
+        rec["raidRanks"] = raid_rank
     rk = ranks.get(key(r))
     if rk:
         rec["r"] = rk
