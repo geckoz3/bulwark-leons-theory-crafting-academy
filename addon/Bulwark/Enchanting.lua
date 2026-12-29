@@ -148,6 +148,17 @@ local function enchIcon(e)
   return t or 136244
 end
 NS.enchIcon = enchIcon
+-- a wrapped text's height: the game's when it knows it, else from its lines and length
+function NS.textHeight(fs, s, size, width)
+  local h = fs.GetStringHeight and fs:GetStringHeight()
+  if type(h) == "number" and h > 0 then return h end
+  local n = 0
+  for line in (tostring(s) .. "\n"):gmatch("(.-)\n") do
+    local plain = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    n = n + math.max(1, math.ceil(#plain * size * 0.5 / width))
+  end
+  return n * (size + 3)
+end
 function NS.makeEnchantPage(K, P, W0, H0)
   local C = K.C
   -- (2.9.58) the page shows your planned enchants (no Equipped / Theory): each slot's icon is its planned enchant,
@@ -538,17 +549,7 @@ do
       o.heads[i] = h
       return h
     end
-    -- a wrapped text's height: the game's when it knows it, else from its lines and length
-    local function textH(fs, s, size, width)
-      local h = fs.GetStringHeight and fs:GetStringHeight()
-      if type(h) == "number" and h > 0 then return h end
-      local n = 0
-      for line in (tostring(s) .. "\n"):gmatch("(.-)\n") do
-        local plain = line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-        n = n + math.max(1, math.ceil(#plain * size * 0.5 / width))
-      end
-      return n * (size + 3)
-    end
+    local textH = NS.textHeight
     o.textH = textH
     function o.draw()
       local D = LD()
@@ -687,7 +688,10 @@ do
     s.skills, s.known, s.fav = s.skills or {}, s.known or {}, s.fav or {}
     return s
   end
-  function PROF.skill(name) return PROF.store().skills[name] end
+  function PROF.skill(name)
+    if name == "Lockpicking" then return PROF.store().lock end -- (3.24.0) not a profession: kept apart from their count
+    return PROF.store().skills[name]
+  end
 
   -- a recipe's key: its product, else its spell, else its name
   local function keyOf(i, sp, n)
@@ -888,14 +892,16 @@ do
   -- your professions and skill, from the skill list (classic) or the profession list (modern clients)
   function PROF.readSkills()
     if not (NS.DB and NS.DB()) then return end
-    local found, n = {}, 0
+    local found, n, lock = {}, 0, nil
     if type(GetNumSkillLines) == "function" and type(GetSkillLineInfo) == "function" then
       local ok, cnt = pcall(GetNumSkillLines)
       for i = 1, (ok and tonumber(cnt) or 0) do
         local ok2, name, header, _, rank, _, _, max = pcall(GetSkillLineInfo, i)
         if ok2 and name and not header and PROF.info(name) then found[name] = {r = rank or 0, m = max or 0, t = stamp()}; n = n + 1 end
+        if ok2 and name == "Lockpicking" and not header then lock = {r = rank or 0, m = max or 0, t = stamp()} end
       end
     end
+    if lock then PROF.store().lock = lock end
     if n == 0 and type(GetProfessions) == "function" and type(GetProfessionInfo) == "function" then
       local ok, a, b, c, d, e, f = pcall(GetProfessions)
       for _, idx in ipairs(ok and {a, b, c, d, e, f} or {}) do
@@ -1235,10 +1241,11 @@ do
   end
   -- a tab beside All recipes and Favorites: draw(page, prof) draws into page.body and returns the content height;
   -- or give filter(row, prof) to show the recipe rows it keeps. hide(page) hides what a tab drew of its own (every
-  -- tab's runs before each draw); after = "key" puts the tab right after that one.
+  -- tab's runs before each draw); after = "key" puts the tab right after that one. (3.24.0) only(prof) shows the tab
+  -- just for the professions it's true for; short is the button's label once the tabs get narrow.
   function PROF.addTab(key, name, spec)
-    for _, t in ipairs(PROF.tabs) do if t.key == key then t.name = name; t.draw, t.filter, t.hide = spec.draw, spec.filter, spec.hide; return t end end
-    local t = {key = key, name = name, draw = spec.draw, filter = spec.filter, hide = spec.hide}
+    for _, t in ipairs(PROF.tabs) do if t.key == key then t.name = name; t.draw, t.filter, t.hide, t.only, t.short = spec.draw, spec.filter, spec.hide, spec.only, spec.short; return t end end
+    local t = {key = key, name = name, draw = spec.draw, filter = spec.filter, hide = spec.hide, only = spec.only, short = spec.short}
     local at = #PROF.tabs + 1
     for i, x in ipairs(PROF.tabs) do if spec.after and x.key == spec.after then at = i + 1 end end
     table.insert(PROF.tabs, at, t)
@@ -1362,6 +1369,8 @@ do
       end
       y = y - 6
     end
+    -- (3.24.0) Lockpicking: a rogue's skill, not a profession, so it's only its guide
+    if PROF.guide and PROF.guide.has("Lockpicking") then nav("Lockpicking", "Lockpicking", PROF.guide.of("Lockpicking").icon, y + 6) end
     local foot = K.text(left, 10, C.mute); foot:SetPoint("BOTTOMLEFT", 14, 12); foot:SetWidth(LW - 28)
     foot:SetWordWrap(true); foot:SetText("Open a profession window in game to update the recipes you know.")
 
@@ -1378,8 +1387,11 @@ do
     o.tabB = {}
     function o.tabsChanged()
       for _, b in pairs(o.tabB) do b:Hide() end
-      local tw, step = PROF.tabLayout(#PROF.tabs, RW - 32)
-      for i, t in ipairs(PROF.tabs) do
+      local tabs = {}
+      for _, t in ipairs(PROF.tabs) do if not t.only or t.only(o.sel) then table.insert(tabs, t) end end
+      o.tabsOn = tabs
+      local tw, step = PROF.tabLayout(#tabs, RW - 32)
+      for i, t in ipairs(tabs) do
         local b = o.tabB[t.key]
         if not b then
           b = K.button(right, t.name, 112, 22)
@@ -1387,7 +1399,7 @@ do
           b:SetScript("OnClick", function(self) o.tab = self.key; o.list:Top(); o.draw() end)
           o.tabB[t.key] = b
         end
-        b:SetLabel(t.name)
+        b:SetLabel((tw < 90 and t.short) or t.name)
         b:SetSize(tw, 22)
         if b.t.SetFont and K.FONT then b.t:SetFont(K.FONT, tw < 104 and 11 or 12, "") end
         b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16 + (i - 1) * step, -68)
@@ -1428,6 +1440,7 @@ do
     local rows = {}
     o.rows = rows
     local RWID = RW - 40
+    o.rowW = RWID
     local function row(i)
       local r = rows[i]
       if not r then
@@ -1723,7 +1736,9 @@ do
         sbar:Hide()
       end
       o.tabsChanged()
-      for _, b in pairs(o.tabB) do b:Show() end
+      local has
+      for _, t in ipairs(o.tabsOn) do o.tabB[t.key]:Show(); has = has or t.key == o.tab end
+      if not has then o.tab = "all" end -- (3.24.0) the Guide tab, on a profession without one
       for k, b in pairs(o.tabB) do b:SetOn(k == o.tab) end
       for _, f in ipairs(o.filters) do f:Show() end
       for _, sh in ipairs(SHOWS) do if sh[1] == o.show then bShow:SetLabel(sh[2]) end end
@@ -1762,18 +1777,37 @@ do
       return yy, i
     end
 
+    -- (3.24.0) Lockpicking: no recipes or tabs, just its guide
+    local function drawLock()
+      local g, s = PROF.guide.of("Lockpicking"), PROF.skill("Lockpicking")
+      hic:SetTexture("Interface\\Icons\\" .. g.icon)
+      rt:SetText("Lockpicking")
+      local cap = math.min(300, (g.perLevel or 5) * ((UnitLevel and UnitLevel("player")) or 60))
+      if s then
+        rs:SetText(string.format("Your skill: %d/%d  ·  your level allows up to %d", s.r, s.m, cap))
+        sbar:Show(); sbar:Set(s.r / math.max(1, s.m > 0 and s.m or 300), C.green)
+      else
+        rs:SetText("A rogue's skill: this character doesn't have it (or it's not read yet)")
+        sbar:Hide()
+      end
+      for _, b in pairs(o.tabB) do b:Hide() end
+      sf:ClearAllPoints(); sf:SetPoint("TOPLEFT", 12, -LT)
+      return PROF.guide.draw(o, "Lockpicking"), 0
+    end
+
     function o.draw()
       for k, b in pairs(o.navB) do
         local on = (k == o.sel)
         b.bg:SetColorTexture(0.62, 0.25, 0.45, on and 0.55 or 0)
         local s = k ~= "overview" and PROF.skill(k)
-        b.v:SetText(s and tostring(s.r) or "")
+        b.v:SetText(s and tostring(s.r) or (k == "Lockpicking" and "Rogue" or ""))
       end
       for _, r in ipairs(rows) do r:Hide() end
       for _, t in ipairs(PROF.tabs) do if t.hide then pcall(t.hide, o) end end
       o.used = 0
       local h, used
-      if o.sel == "overview" or not PROF.info(o.sel) then o.sel = "overview"; h, used = drawOverview()
+      if o.sel == "Lockpicking" and o.navB.Lockpicking then h, used = drawLock()
+      elseif o.sel == "overview" or not PROF.info(o.sel) then o.sel = "overview"; h, used = drawOverview()
       else h, used = drawProf(o.sel) end
       for k = (used or 0) + 1, #rows do rows[k]:Hide() end
       sf:SetContentHeight(h or 0)
@@ -2996,12 +3030,15 @@ do
       for k, t in ipairs(W.tiles) do t.v:SetText(v[k] or "-"); t.tipText = tips and tips[k] or nil end
     end
     yy = 224
-    if p.kind == "gather" and prof ~= "Mining" then
+    if (p.kind == "gather" and prof ~= "Mining") or prof == "Fishing" then
       tiles({})
       W.note:SetText("")
       W.prices:SetText("")
       i = i + 1
-      o.noteRow(i, GREY2 .. prof .. " levels by gathering, not crafting, so there's no route to plan. All recipes lists what it brings in.|r", yy, 40)
+      -- (3.24.0) the Guide tab has where to go; clicking the note opens it
+      local nr = o.noteRow(i, prof .. " levels by " .. (prof == "Fishing" and "fishing" or "gathering") .. ", so there's no route to plan here.", yy, 40)
+      nr.l2:SetText(GOLD2 .. "The Guide tab shows where to go at your skill: click to open it.|r")
+      nr:SetScript("OnClick", function() o.tab = "guide"; o.list:Top(); o.draw() end)
       o.used = i
       return yy + 44
     end
@@ -3305,7 +3342,7 @@ do
     return yy
   end
 
-  PROF.addTab("skillup", "Skill-Up Helper", {draw = draw, hide = hideAll, after = "fav"})
+  PROF.addTab("skillup", "Skill-Up Helper", {draw = draw, hide = hideAll, after = "fav", short = "Skill-Up"})
 end
 
 -- ================================================================ Skill-Up guide (2.17.0)
@@ -4270,6 +4307,13 @@ do
   -- where to train a rank, in words
   function TR.whereText(prof, rk)
     local p = PROF.info(prof) or {}
+    -- (3.24.0) Expert Cooking and Fishing come from a book, not a trainer
+    local bk = rk.n == "Expert" and TD().expert and TD().expert[prof]
+    if bk then
+      local f = UnitFactionGroup and call(UnitFactionGroup, "player")
+      local t = bk[f or ""] or bk.Both or bk.Alliance
+      return "the book " .. t[1] .. ": " .. t[2]
+    end
     if rk.n ~= "Artisan" or p.kind == "gather" then return "any " .. prof .. " trainer" end
     local a = TD().artisan[prof]
     if not a then return "an Artisan " .. prof .. " trainer" end
@@ -5278,7 +5322,7 @@ do
     return yy
   end
 
-  PROF.addTab("favor", "Merchant's Favor", {draw = draw, hide = hideAll, after = "profit"})
+  PROF.addTab("favor", "Merchant's Favor", {short = "Favor", draw = draw, hide = hideAll, after = "profit"})
 
   -- read a vendor's window when it opens, and redraw when your balance or standing changes
   local ev = CreateFrame("Frame")
@@ -5297,4 +5341,200 @@ do
     end
     if C_Timer and C_Timer.After then C_Timer.After(0.3, run) else run() end
   end)
+end
+
+-- ================================================================ Guide (3.24.0)
+-- Leon's Academy: the Professions page's Guide tab: where to level Herbalism, Mining, Skinning, Fishing and Cooking, and
+-- Lockpicking for rogues (its own entry in the list, with no recipes and so no other tabs). The steps come from
+-- tools/guides.json (sources in docs/research/gathering-guides.md); your skill, your faction and what you have in bags
+-- and bank come from the game, and mark the step you're on.
+do
+  local PROF = NS.prof
+  local GREEN2, GOLD2, GREY2 = "|cff4fe0a0", "|cffffd35a", "|cffaaaaaa"
+  local GD = {}
+  PROF.guide = GD
+  local COMBO = "Fishing and Cooking"
+  local function DD() return (Bulwark_Data and Bulwark_Data.guides) or {list = {}} end
+  function GD.of(prof) return prof and DD().list and DD().list[prof] or nil end
+  function GD.has(prof) return GD.of(prof) ~= nil end
+  -- the guide a profession's tab shows: its own, or the combined one for Fishing and Cooking once picked
+  function GD.current(prof)
+    if (prof == "Fishing" or prof == "Cooking") and GD.combo and GD.has(COMBO) then return COMBO end
+    return prof
+  end
+  function GD.faction()
+    if GD.fac then return GD.fac end
+    local ok, f = pcall(UnitFactionGroup or function() end, "player")
+    return (ok and f == "Horde") and "Horde" or "Alliance"
+  end
+  -- where you are in a step: "done", "here", "ahead", or nil when the skill isn't learned
+  function GD.state(step, prof)
+    local s = PROF.skill(step.k or prof)
+    if not s then return nil end
+    local r = math.max(1, s.r or 0)
+    if r >= step.r[2] then return "done" end
+    return r >= step.r[1] and "here" or "ahead"
+  end
+  local function mine(f) return f == nil or f == GD.faction() end
+  -- a guide's lines for your faction: a string, or {faction, string}
+  local function linesOf(list, out)
+    for _, d in ipairs(list or {}) do
+      if type(d) == "string" then table.insert(out, d) elseif mine(d[1]) then table.insert(out, d[2]) end
+    end
+    return out
+  end
+  local function placesOf(list, out)
+    for _, z in ipairs(list or {}) do
+      if mine(z[3]) then table.insert(out, GOLD2 .. z[1] .. "|r" .. ((z[2] or "") ~= "" and (": " .. z[2]) or "")) end
+    end
+    return out
+  end
+  -- materials in a line, each with how many you have once you have any (green when that's enough)
+  local function matsOf(list)
+    local t = {}
+    for j = 1, #list, 2 do
+      local id, n = list[j], list[j + 1]
+      local have = PROF.have(id)
+      table.insert(t, n .. " " .. (PROF.matName(id)) .. (have > 0 and ((have >= n and GREEN2 or GREY2) .. " (have " .. have .. ")|r") or ""))
+    end
+    return table.concat(t, ", ")
+  end
+  -- what a step gathers, with the skill each needs; the ones above your skill are grey
+  local function gathersOf(step, prof)
+    local s = PROF.skill(step.k or prof)
+    local t = {}
+    for _, g in ipairs(step.g or {}) do
+      local n = PROF.matName(g[1])
+      local txt = n .. ((g[2] or 1) > 1 and (" " .. g[2]) or "")
+      table.insert(t, (s and g[2] and s.r < g[2]) and (GREY2 .. txt .. "|r") or txt)
+    end
+    return table.concat(t, ", ")
+  end
+  function GD.stepLines(step, prof)
+    local out = {}
+    if step.train then table.insert(out, GREEN2 .. "Train first:|r " .. step.train) end
+    if step.g then table.insert(out, GREY2 .. (step.gl or "Gather") .. ":|r " .. gathersOf(step, prof)) end
+    if step.buy then table.insert(out, GREY2 .. "Needs:|r " .. matsOf(step.buy) .. (step["or"] and (GREY2 .. "  or  |r" .. matsOf(step["or"])) or "")) end
+    linesOf(step.d, out)
+    placesOf(step.z, out)
+    return out
+  end
+
+  -- ---------------------------------------------------------------- the tab
+  local W = {blocks = {}}
+  GD.W = W
+  local function hideAll()
+    if W.top then W.top:Hide() end
+    for _, b in ipairs(W.blocks) do b:Hide() end
+  end
+  local function block(o, i)
+    local b = W.blocks[i]
+    if b then return b end
+    local K = NS.kit
+    local C, w = K.C, o.rowW
+    b = CreateFrame("Frame", nil, o.body)
+    b:SetWidth(w)
+    b.bg = K.tex(b, "BACKGROUND", {1, 1, 1}, 0.03); b.bg:SetAllPoints()
+    b.mark = K.tex(b, "ARTWORK", C.line); b.mark:SetPoint("TOPLEFT"); b.mark:SetPoint("BOTTOMLEFT"); b.mark:SetWidth(3)
+    b.icon = K.itemIcon(b, 28); b.icon:SetPoint("TOPLEFT", 10, -8)
+    b.n = K.text(b, 12, C.text)
+    b.v = K.text(b, 11, C.text); b.v:SetPoint("TOPRIGHT", -10, -8); b.v:SetWidth(110); b.v:SetJustifyH("RIGHT")
+    b.d = K.text(b, 11, C.text); b.d:SetWordWrap(true)
+    if b.d.SetSpacing then b.d:SetSpacing(2) end
+    W.blocks[i] = b
+    return b
+  end
+  local function build(o)
+    local K = NS.kit
+    local top = CreateFrame("Frame", nil, o.box:GetParent())
+    top:SetSize(586, 22); top:SetPoint("TOPLEFT", 16, -98)
+    W.top = top
+    W.fac = K.button(top, "Alliance", 120, 22); W.fac:SetPoint("LEFT", 0, 0)
+    W.fac:SetScript("OnClick", function() GD.fac = GD.faction() == "Horde" and "Alliance" or "Horde"; o.list:Top(); o.draw() end)
+    W.solo = K.button(top, "Fishing only", 130, 22); W.solo:SetPoint("LEFT", 240, 0)
+    W.solo:SetScript("OnClick", function() GD.combo = false; o.list:Top(); o.draw() end)
+    W.both = K.button(top, "Fishing and Cooking together", 208, 22); W.both:SetPoint("LEFT", 374, 0)
+    W.both:SetScript("OnClick", function() GD.combo = true; o.list:Top(); o.draw() end)
+  end
+
+  function GD.draw(o, prof)
+    if not W.top then build(o) end
+    for _, f in ipairs(o.filters) do f:Hide() end
+    local cur = GD.current(prof)
+    local g = GD.of(cur)
+    W.top:Show()
+    W.fac:SetLabel("Faction: " .. GD.faction())
+    local two = (prof == "Fishing" or prof == "Cooking") and GD.has(COMBO)
+    W.solo:SetShown(two and true or false); W.both:SetShown(two and true or false)
+    W.solo:SetLabel(prof .. " only"); W.solo:SetOn(cur ~= COMBO); W.both:SetOn(cur == COMBO)
+    local yy, i, w = 0, 0, o.rowW
+    GD.shown = {}
+    -- a block: a title (with a value on the right) over wrapped lines, as tall as its text. Not body: a heading.
+    local function B(title, value, body, icon, state)
+      i = i + 1
+      local b = block(o, i)
+      local x = icon and 48 or 10
+      b.n:ClearAllPoints(); b.n:SetPoint("TOPLEFT", x, -8); b.n:SetWidth(w - x - (value and 124 or 10)); b.n:SetText(title)
+      b.v:SetText(value or "")
+      b.d:ClearAllPoints(); b.d:SetPoint("TOPLEFT", x, -25); b.d:SetWidth(w - x - 10)
+      local txt = body and table.concat(body, "\n") or ""
+      b.d:SetText(txt)
+      b.icon:SetShown(icon and true or false)
+      if icon then b.icon:SetItem(icon, 1) end
+      b.mark:SetShown(state == "here")
+      b.bg:SetAlpha(body and 1 or 0)
+      b:SetAlpha(state == "done" and 0.55 or 1)
+      local h = 26
+      if txt ~= "" then h = 25 + NS.textHeight(b.d, txt, 11, w - x - 10) + 9 end
+      if icon then h = math.max(h, 44) end
+      b:SetHeight(h)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 0, -yy)
+      b:Show()
+      table.insert(GD.shown, {n = title, v = value or "", d = txt, top = yy, h = h, state = state})
+      yy = yy + h + (body and 4 or 2)
+    end
+    local function H(t) B(GOLD2 .. t .. "|r") end
+    local function steps(list)
+      for _, s in ipairs(list or {}) do
+        if mine(s.f) then
+          local st = GD.state(s, cur)
+          local word = st == "here" and (GREEN2 .. "You're here|r") or st == "done" and (GREY2 .. "Done|r") or ""
+          local icon = s.i and NS.kit.iconOf(s.i) or ("Interface\\Icons\\" .. (g.icon or "INV_Misc_QuestionMark"))
+          B(GOLD2 .. s.r[1] .. "-" .. s.r[2] .. "|r  " .. (s.k and (GREY2 .. s.k .. ":|r ") or "") .. s.t, word, GD.stepLines(s, cur), icon, st)
+        end
+      end
+    end
+    B("Before you start", nil, linesOf(g.start, {}))
+    H("Where to level")
+    steps(g.steps)
+    local q = g.quest or (g.questFrom and (GD.of(g.questFrom) or {}).quest)
+    if q then
+      local t = {}
+      if q.buy then table.insert(t, matsOf(q.buy)) end
+      linesOf(q.d, t); placesOf(q.z, t)
+      B(q.t, nil, t)
+    end
+    if g.alt then
+      H(g.alt.t)
+      B("Shopping list", nil, {matsOf(g.alt.buy), GREY2 .. g.alt.sub .. "|r"})
+      steps(g.alt.steps)
+    end
+    if g.bonus then
+      local t = {}
+      for _, x in ipairs(g.bonus) do table.insert(t, (x[2] ~= "" and (GREEN2 .. x[2] .. "|r  ") or "") .. x[1] .. GREY2 .. ": " .. x[3] .. "|r") end
+      B("Gear that helps", nil, t)
+    end
+    local tr = g.trainers and g.trainers[GD.faction()]
+    if tr then
+      local t = placesOf(tr, {})
+      if g.isle then table.insert(t, g.isle) end
+      B("Trainers", nil, t)
+    end
+    B(GREY2 .. "Facts from " .. tostring(DD().source) .. "'s WoW: Forever guide, in our own words.|r")
+    for k = i + 1, #W.blocks do W.blocks[k]:Hide() end
+    o.used = 0
+    return yy
+  end
+
+  PROF.addTab("guide", "Guide", {draw = GD.draw, hide = hideAll, after = "skillup", only = GD.has})
 end

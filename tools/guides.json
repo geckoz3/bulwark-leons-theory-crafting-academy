@@ -1,0 +1,228 @@
+{
+  "_about": "The Professions page's Guide tab: where to level the gathering professions, Fishing, Cooking and Lockpicking. Facts (zones, skill needs, trainers, amounts) from wow-professions.com's WoW: Forever guides, written in our own words; sources and open questions in docs/research/gathering-guides.md. build_addon_data.py writes this into Data.lua as Bulwark_Data.guides. A text line is a string, or [faction, string] for one faction. steps: r = skill range, t = title, k = which skill in the combined guide, train = a rank to learn first, g = what you gather as [name, skill it needs], gl = the word before that list, d = lines, z = places as [zone, note, faction or nothing], buy = materials as [name, count], i = the icon (a material's name).",
+  "source": "wow-professions.com",
+  "ids": {"Hot Spices": 2692, "Alterac Swiss": 8932},
+  "guides": {
+    "Herbalism": {
+      "url": "https://www.wow-professions.com/forever/herbalism-leveling-guide",
+      "start": [
+        "Turn on Find Herbs from the Professions window: it's off at first, and off again each time you die. You can't track herbs and ore together.",
+        "Junior trainers in the starting areas stop at 75. Every other Herbalism trainer teaches all four ranks."
+      ],
+      "steps": [
+        {"r": [1, 70], "t": "Any starting zone", "i": "Peacebloom", "gl": "Herbs", "g": [["Peacebloom", 1], ["Silverleaf", 1], ["Earthroot", 15]],
+         "d": ["Herbs come back fast here, so circle the zone and pick what you see."],
+         "z": [["Durotar", "", "Horde"], ["Mulgore", "", "Horde"], ["Tirisfal Glades", "", "Horde"], ["Elwynn Forest", "", "Alliance"], ["Dun Morogh", "", "Alliance"], ["Teldrassil", "", "Alliance"], ["Zephras Isle", ""]]},
+        {"r": [70, 115], "t": "First roads out", "i": "Mageroyal", "train": "Journeyman (skill 50): without it you stop at 75.", "gl": "Herbs", "g": [["Mageroyal"], ["Briarthorn"], ["Stranglekelp", 85]],
+         "z": [["Silverpine Forest", "Small circles in the south are enough on foot."], ["Loch Modan", "Easy loop. Kali Healtouch in Thelsamar trains Journeyman."], ["Darkshore", "Herbs all over, with quick respawns."]]},
+        {"r": [115, 170], "t": "Kingsblood country", "i": "Bruiseweed", "train": "Expert (skill 125): without it you stop at 150.", "gl": "Herbs", "g": [["Bruiseweed"], ["Wild Steelbloom"], ["Stranglekelp", 85], ["Kingsblood", 125], ["Liferoot", 150]],
+         "z": [["Hillsbrad Foothills", "One big loop gives herbs time to come back."], ["Stonetalon Mountains", "The safest at low level: some areas have mobs around 14-15."]],
+         "d": [["Horde", "Aranae Venomblood in Tarren Mill trains Expert."]]},
+        {"r": [170, 205], "t": "Stranglethorn or Arathi", "i": "Goldthorn", "train": "Artisan (skill 200): get it before you move on, the next zones have no trainer.", "gl": "Herbs", "g": [["Kingsblood", 125], ["Liferoot", 150], ["Fadeleaf"], ["Goldthorn"], ["Khadgar's Whisker", 185]],
+         "z": [["Stranglethorn Vale", "Flora Silverwind in Booty Bay trains Artisan."], ["Arathi Highlands", "Low-level Alliance: pass south of Hammerfall."]],
+         "d": [["Horde", "Angrun in Grom'gol Base Camp trains Artisan too."]]},
+        {"r": [205, 230], "t": "Desert and gorge", "i": "Purple Lotus", "gl": "Herbs", "g": [["Purple Lotus"], ["Firebloom"]],
+         "z": [["Tanaris", ""], ["Searing Gorge", ""]]},
+        {"r": [230, 270], "t": "The Hinterlands", "i": "Sungrass", "gl": "Herbs", "g": [["Sungrass"], ["Purple Lotus"], ["Ghost Mushroom", 245], ["Golden Sansam", 260]],
+         "z": [["The Hinterlands", "One cave is full of Ghost Mushrooms, from 245. At level 60, Jintha'Alor has plenty of Purple Lotus among its elite trolls."]]},
+        {"r": [270, 300], "t": "Felwood", "i": "Dreamfoil", "gl": "Herbs", "g": [["Sungrass"], ["Gromsblood"], ["Golden Sansam", 260], ["Dreamfoil"], ["Mountain Silversage", 280], ["Plaguebloom", 285]],
+         "z": [["Felwood", ""]]}
+      ],
+      "bonus": [["Enchant Gloves - Herbalism", "+2", "an enchanter"], ["Enchant Gloves - Advanced Herbalism", "+5", "an enchanter"], ["Herbalist's Gloves", "+5", "a world drop: check the auction house"], ["Apothecary Gloves", "+2", "the Horde quest Serpentbloom, from Apothecary Zamah in Thunder Bluff"], ["Grimm's Packing Gloves", "+4", "Ezra Grimm in Stratholme, level 54"], ["Goldthorn Tea", "+15", "a drink: Henry Stern in Razorfen Downs teaches it at Cooking 175"]],
+      "trainers": {
+        "Horde": [["Orgrimmar", "Jandi"], ["Undercity", "Martha Alliestar"], ["Thunder Bluff", "Komin Winterhoof"], ["Durotar", "Zor'la, Valley of Trials (to 75); Mishiki, Sen'jin Village"], ["Mulgore", "Garan Sunstrider, Camp Narache (to 75)"], ["Tirisfal Glades", "Florence Nightshade, Deathknell (to 75); Faruza, Brill"], ["Zephras Isle", "Syriel Nightrain, Valanaar; Halassa Fernbreeze, Shen'dar Village"]],
+        "Alliance": [["Stormwind City", "Tannysa"], ["Ironforge", "Reyna Stonebranch"], ["Darnassus", "Firodren Mooncaller"], ["Elwynn Forest", "Nancy Songflower (to 75); Herbalist Pomeroy"], ["Dun Morogh", "Emrys Flintbeard (to 75)"], ["Teldrassil", "Eleyna Duskbreeze, Aldrassil (to 75); Malorne Bladeleaf, Dolanaar"], ["Zephras Isle", "Syriel Nightrain, Valanaar; Halassa Fernbreeze, Shen'dar Village"]]
+      },
+      "isle": "Zephras Isle: the early quest Harvesting Windstones in Thendal Village can teach you Herbalism. Pick Wild Harvest as the reward."
+    },
+    "Mining": {
+      "url": "https://www.wow-professions.com/forever/mining-leveling-guide",
+      "start": [
+        "Carry a Mining Pick in your bags; it needn't be equipped. Trainers and mining suppliers sell it.",
+        "Turn on Find Minerals from the Professions window: it's off at first, and off again each time you die.",
+        "Two ways up: mine the steps below, or buy ore and smelt most of the way to 175 (further down)."
+      ],
+      "steps": [
+        {"r": [1, 65], "t": "Copper in a starting zone", "i": "Copper Ore", "gl": "Ore", "g": [["Copper Ore", 1]],
+         "d": ["A lap or two gives enough ore to reach 65 once you smelt it."],
+         "z": [["Durotar", "The pick for Horde. Smelt at Razor Hill.", "Horde"], ["Mulgore", "A cave with 5 veins and quick respawns. The forge is at Bael'dun Digsite, among hostile dwarves.", "Horde"], ["Tirisfal Glades", "The east side is quieter. Smelt at Brill.", "Horde"], ["Elwynn Forest", "The pick for Alliance. Smelt at Goldshire.", "Alliance"], ["Dun Morogh", "Skip the cave if you like. Smelt at Kharanos.", "Alliance"], ["Teldrassil", "Two caves with very quick respawns. The nearest forge is in Darnassus.", "Alliance"], ["Zephras Isle", "Smelt at Shen'dar Village."]]},
+        {"r": [65, 125], "t": "Tin", "i": "Tin Ore", "train": "Journeyman (skill 50): without it you stop at 75.", "gl": "Ore", "g": [["Tin Ore", 65], ["Copper Ore", 1], ["Silver Ore", 75]],
+         "d": ["Smelt spare copper and tin into bronze first: bronze stops giving points around 105.", "Cave mobs come back fast in Forever, so go in several levels above them."],
+         "z": [["Wetlands", "The best for Alliance: a cave full of tin, mobs around 20."], ["Silverpine Forest", "The best cave for Horde: 3 veins, back in about 2 minutes, mobs 21-22."], ["Hillsbrad Foothills", "The best open-air route, and a busy one. It passes a Horde town."], ["Westfall", "A cave with quick tin, mobs 13-15."], ["The Barrens", "Mobs 22-26."], ["Ashenvale", "Simple open route, often busy."], ["Stonetalon Mountains", "Quiet, but some veins turn up as iron you can't mine yet."]]},
+        {"r": [125, 175], "t": "Iron and gold", "i": "Iron Ore", "train": "Expert (skill 125): without it you stop at 150.", "gl": "Ore", "g": [["Iron Ore", 125], ["Tin Ore", 65], ["Gold Ore", 155]],
+         "z": [["Riverglades", "Full of iron: the pick at a higher level or with a mount."], ["Thousand Needles", "The safest around level 30."], ["Arathi Highlands", "Four caves; low levels skip them, and low-level Alliance pass south of Hammerfall."], ["Desolace", ""]]},
+        {"r": [175, 245], "t": "Mithril", "i": "Mithril Ore", "train": "Artisan (skill 200): without it you stop at 225.", "gl": "Ore", "g": [["Mithril Ore", 175], ["Truesilver Ore", 230]],
+         "z": [["The Hinterlands", "Part of the zone is held by level 62 elites: go round it."], ["Tanaris", "Below 60, skip the four caves."]]},
+        {"r": [245, 275], "t": "First thorium", "i": "Thorium Ore", "gl": "Ore", "g": [["Mithril Ore", 175], ["Truesilver Ore", 230], ["Thorium Ore", 245]],
+         "d": ["Small Thorium Veins open at 245."],
+         "z": [["Un'Goro Crater", "Two caves hold 2-3 veins each; the south one is the harder."], ["Felwood", "Take the small cave, skip the two at Jaedenar."], ["Blasted Lands", "Crowded caves: for a well-geared 60, or stealth. Alliance can't mine in the Garrison Armory."]]},
+        {"r": [275, 300], "t": "Rich thorium", "i": "Thorium Ore", "gl": "Ore", "g": [["Thorium Ore", 245], ["Mithril Ore", 175]],
+         "d": ["Rich Thorium Veins open at 275."],
+         "z": [["Un'Goro Crater", "The same loop, now with the rich veins."], ["Eastern Plaguelands", "One stretch has level 57-58 elites."], ["Winterspring", "The cave is manageable. Darkwhisper Gorge is all elites: the Everlook quest Shroud of the Winter Wilds gives potions that help you slip by."], ["Burning Steppes", "Two caves of level 50 mobs."]]}
+      ],
+      "alt": {
+        "t": "Or smelt to 175",
+        "sub": "Faster if you have the gold. Compare ore and bar prices first: bars often sell for about what the ore cost.",
+        "buy": [["Copper Ore", 140], ["Tin Ore", 70], ["Silver Ore", 43], ["Iron Ore", 20], ["Gold Ore", 25]],
+        "steps": [
+          {"r": [1, 65], "t": "Smelt Copper, 140 times", "i": "Copper Ore", "d": ["Keep 70 bars for bronze."]},
+          {"r": [65, 75], "t": "Smelt Tin, 70 times", "i": "Tin Ore", "d": ["No points past 75, but bronze needs all 70 bars."]},
+          {"r": [75, 105], "t": "Smelt Bronze, 70 times", "i": "Tin Ore", "d": ["Ends somewhere between 100 and 110."]},
+          {"r": [105, 120], "t": "Smelt Silver, 43 times", "i": "Silver Ore", "d": ["Can get expensive: check prices first."]},
+          {"r": [120, 125], "t": "Mine tin", "i": "Tin Ore", "d": ["Silver rarely gives a point here. With +5 Mining you can go straight to iron."]},
+          {"r": [125, 138], "t": "Smelt Iron, 20 times", "i": "Iron Ore"},
+          {"r": [138, 155], "t": "Mine iron", "i": "Iron Ore", "d": ["Nothing you can smelt gives points from 140 to 155."]},
+          {"r": [155, 175], "t": "Smelt Gold, 25 times", "i": "Gold Ore", "d": ["Learn Smelt Gold from your trainer. It should carry you to mithril."]}
+        ]
+      },
+      "bonus": [["Enchant Gloves - Mining", "+2", "an enchanter"], ["Enchant Gloves - Advanced Mining", "+5", "an enchanter"], ["Goblin Mining Helmet", "+5", "made by engineers; needs Engineering 205 to wear"], ["Twilight Mine Light", "+4", "the quest A Miner Problem in the Riverglades"], ["Miner's Cape", "+2", "Miner Johnson in The Deadmines"], ["Smelting Pants", "", "Gilnid in The Deadmines: copper, tin, bronze and silver smelt 25% faster"]],
+      "trainers": {
+        "Horde": [["Orgrimmar", "Makaru"], ["Undercity", "Brom Killian"], ["Thunder Bluff", "Brek Stonehoof"], ["Durotar", "Norzsh, Valley of Trials (to 75); Krunn, Razor Hill"], ["Mulgore", "Vartha Rockmane, Camp Narache (to 75)"], ["Tirisfal Glades", "Walter Mason, Deathknell (to 75)"], ["Zephras Isle", "Halavuul Cragwind, Valanaar; Messana Crestwind, Shen'dar Village"]],
+        "Alliance": [["Stormwind City", "Gelman Stonehand"], ["Ironforge", "Geofram Bouldertoe"], ["Darkshore", "Kurdram Stonehammer, Auberdine (the nearest to Darnassus)"], ["Elwynn Forest", "Kelsey Fargo (to 75)"], ["Dun Morogh", "Sally Swiftwrench (to 75); Yarr Hammerstone, Steelgrill's Depot; Dank Drizzlecut, Gol'Bolar Quarry"], ["Teldrassil", "Fanorran Stilloak, Aldrassil (to 75)"], ["Zephras Isle", "Halavuul Cragwind, Valanaar; Messana Crestwind, Shen'dar Village"]]
+      },
+      "isle": "Zephras Isle: the early quest Harvesting Windstones in Thendal Village can teach you Mining. Pick Mining for Dummies as the reward."
+    },
+    "Skinning": {
+      "url": "https://www.wow-professions.com/forever/skinning-leveling-guide",
+      "start": [
+        "Carry a Skinning Knife in your bags. Leatherworking suppliers and most general goods vendors sell it.",
+        "Skill a corpse needs: 1 up to level 10, then 10 more for each level from 11 to 19 (level 15 needs 50), then 5 times its level from 20 (level 30 needs 150)."
+      ],
+      "steps": [
+        {"r": [1, 75], "t": "Your starting zone", "i": "Light Leather",
+         "d": ["Starting-zone animals give points all the way to 75 in Forever."],
+         "z": [["Durotar", "Mottled Boars in the Valley of Trials, level 1-2.", "Horde"], ["Elwynn Forest", "Young Wolves and Timber Wolves in Northshire Valley, level 1-2.", "Alliance"]]},
+        {"r": [75, 150], "t": "Northwatch raptors", "f": "Horde", "i": "Medium Leather", "train": "Journeyman (skill 50): without it you stop at 75.",
+         "z": [["The Barrens", "The raptor camp west of Northwatch Hold: Sunscale Scytheclaws, with Zhevra Chargers and Ornery Plainstriders, level 16-18. Skin the level 18 ones from 80."]]},
+        {"r": [75, 130], "t": "Loch Modan", "f": "Alliance", "i": "Light Leather", "train": "Journeyman (skill 50): without it you stop at 75.",
+         "z": [["Loch Modan", "Elder Mountain Boars and Black Bear Patriarchs, level 16-17. Pull Loch Crocolisks to the shore."]]},
+        {"r": [130, 150], "t": "Wetlands raptors", "f": "Alliance", "i": "Medium Leather",
+         "z": [["Wetlands", "Mottled Scytheclaws and Razormaws at Whelgar's Excavation Site, level 25-27."]]},
+        {"r": [150, 225], "t": "Yetis, worgen or wyverns", "i": "Heavy Leather", "train": "Expert (skill 125): without it you stop at 150.",
+         "z": [["Hillsbrad Foothills", "To 160, bears and mountain lions outside the yeti cave (22-24). Then the Cave Yetis and Ferocious Yetis inside (30-32): they come back so fast you never have to leave."], ["Duskwood", "Nightbane worgen at Roland's Doom and the Rotting Orchard, level 26-29."], ["Thousand Needles", "Highperch wyverns in the west, level 28-31. The level 31 ones need 155."]]},
+        {"r": [225, 250], "t": "Feralas", "i": "Thick Leather", "train": "Artisan (skill 200): without it you stop at 225.",
+         "z": [["Feralas", "The yeti cave at Feral Scar Vale, level 43-46. While it's empty, the hippogryphs south of it, 43-47. Level 46 needs 230, level 47 needs 235."]]},
+        {"r": [250, 300], "t": "Un'Goro raptors", "i": "Rugged Leather",
+         "z": [["Un'Goro Crater", "Ravasaurs in the east, level 48-51. Venomhide Ravasaurs at 51 need 255."]]},
+        {"r": [280, 300], "t": "Un'Goro dinosaurs, too", "i": "Rugged Leather",
+         "z": [["Un'Goro Crater", "Elder Diemetradons and Frenzied Pterrordaxes in the northwest, level 52-55."]]}
+      ],
+      "bonus": [["Enchant Gloves - Skinning", "+5", "an enchanter: skin mobs one level higher"], ["Keen Skinning Knife", "+3", "the Horde quest Unwelcome Guests in The Barrens"]],
+      "trainers": {
+        "Horde": [["Orgrimmar", "Thuwd"], ["Undercity", "Killian Hagey"], ["Thunder Bluff", "Mooranta"], ["Durotar", "Kagil, Valley of Trials (to 75)"], ["Mulgore", "Nawka Wildsong, Camp Narache (to 75); Yonn Deepcut, Bloodhoof Village"], ["Tirisfal Glades", "Margaret Weaver, Deathknell (to 75); Rand Rhobart"], ["Zephras Isle", "Ishlee Breezewhisper, Valanaar; Mendalass Tattermend, Shen'dar Village"], ["The Barrens", "Dranh, Camp Taurajo"], ["Desolace", "Malux, Shadowprey Village"], ["Feralas", "Kulleg Stonehorn, Camp Mojache"]],
+        "Alliance": [["Stormwind City", "Maris Granger"], ["Ironforge", "Balthus Stoneflayer"], ["Darnassus", "Eladriel"], ["Elwynn Forest", "Riley Peltskinner, Northshire Valley (to 75); Helene Peltskinner, Goldshire"], ["Dun Morogh", "Brighid Stormflayer (to 75)"], ["Teldrassil", "Terunne Bearshaper, Aldrassil (to 75); Radnaal Maneweaver"], ["Zephras Isle", "Ishlee Breezewhisper, Valanaar; Mendalass Tattermend, Shen'dar Village"], ["Ashenvale", "Jayla, Silverwind Refuge"], ["Redridge Mountains", "Wilma Ranthal"]]
+      },
+      "isle": "Zephras Isle: the early quest Harvesting Windstones in Thendal Village can teach you Skinning. Pick Pelt Collecting for Beginners as the reward."
+    },
+    "Fishing": {
+      "url": "https://www.wow-professions.com/forever/fishing-leveling-guide",
+      "start": [
+        "You need a Fishing Pole and a few lures, from a fishing or trade supplier near your trainer. Fishing has no level requirement to learn in Forever.",
+        "Leveling Cooking as well? The combined guide (button above) cooks what you catch."
+      ],
+      "steps": [
+        {"r": [1, 75], "t": "Any starting zone", "i": "Raw Brilliant Smallfish",
+         "d": ["Put a Shiny Bauble on your pole and fish any lake, pond or river in a starting zone. Capital cities don't count as one."]},
+        {"r": [75, 150], "t": "A capital city", "i": "Raw Longjaw Mud Snapper", "train": "Journeyman (skill 50, level 10): without it you stop at 75.",
+         "d": ["Fish getting away? Use Nightcrawlers."],
+         "z": [["Orgrimmar", "", "Horde"], ["Undercity", "", "Horde"], ["Thunder Bluff", "", "Horde"], ["Stormwind City", "", "Alliance"], ["Ironforge", "", "Alliance"], ["Darnassus", "", "Alliance"], ["Also good", "The Barrens, Darkshore, Loch Modan, Silverpine Forest, Westfall."]]},
+        {"r": [150, 225], "t": "Dustwallow Marsh", "i": "Raw Bristle Whisker Catfish", "train": "Expert (skill 125, level 20): the book Expert Fishing - The Bass and You, from Old Man Heming in Booty Bay or the auction house.",
+         "d": ["Buy Bright Baubles from Old Man Heming while you're there and keep one on your pole."],
+         "z": [["Dustwallow Marsh", "The next quest starts here."], ["Also good", "Alterac Mountains, Arathi Highlands, Desolace, Stranglethorn Vale, Swamp of Sorrows, Thousand Needles."]]},
+        {"r": [225, 300], "t": "Artisan, then higher waters", "i": "Raw Redgill", "train": "Artisan (skill 225, level 35): Nat Pagle's quest Nat Pagle, Angler Extreme, in Dustwallow Marsh. The four fish are listed below.",
+         "d": ["Use Bright Baubles, or the fish get away."],
+         "z": [["Any of these", "Felwood, Feralas, The Hinterlands, Tanaris, Un'Goro Crater, Western Plaguelands."]]}
+      ],
+      "quest": {
+        "t": "Nat Pagle's four fish",
+        "z": [["Stranglethorn Vale", "Savage Coast Blue Sailfin, anywhere on the west coast. Only trout and catfish? Try another spot, away from Grom'gol."], ["Desolace", "Sar'theris Striker, on the coast at Shadowprey Village, or by the tower on the north coast (better for Alliance)."], ["Swamp of Sorrows", "Misty Reed Mahi Mahi, on the east coast (Misty Reed Strand). The small islands keep you off the murlocs."], ["Feralas", "Feralas Ahi, in the Verdantis River just west of the main road's bridge. Use a strong lure."]]
+      },
+      "trainers": {
+        "Horde": [["Orgrimmar", "Lumak"], ["Undercity", "Armand Cromwell"], ["Thunder Bluff", "Kah Mistrunner"], ["Durotar", "Lau'Tiki, the coast at Sen'jin Village"], ["Mulgore", "Uthan Stillwater, Stonebull Lake"], ["Tirisfal Glades", "Clyde Kellen, Brightwater Lake"], ["Zephras Isle", "Baelann Swiftcurrent, Valanaar; Fenn Fairweather, Shen'dar Village"]],
+        "Alliance": [["Stormwind City", "Arnold Leland"], ["Ironforge", "Grimnur Stonebrand"], ["Darnassus", "Astaia"], ["Elwynn Forest", "Lee Brown, Crystal Lake"], ["Dun Morogh", "Paxton Ganter, Iceflow Lake"], ["Teldrassil", "Androl Oakhand, Rut'theran Village"], ["Zephras Isle", "Baelann Swiftcurrent, Valanaar; Fenn Fairweather, Shen'dar Village"]]
+      }
+    },
+    "Cooking": {
+      "url": "https://www.wow-professions.com/forever/cooking-leveling-guide",
+      "start": [
+        "Cooking takes no profession slot. You can buy all the fish below on the auction house; where a step gives two foods, take the cheaper.",
+        "You need a fire. Trainers often have one, or craft a Basic Campfire Kit from Simple Wood with a Flint and Tinder.",
+        "The Skill-Up Helper tab plans a route from your own prices. This is a fixed one with few recipes."
+      ],
+      "steps": [
+        {"r": [1, 50], "t": "Brilliant Smallfish or Slitherskin Mackerel, about 55", "i": "Raw Brilliant Smallfish", "buy": [["Raw Brilliant Smallfish", 55]], "or": [["Raw Slitherskin Mackerel", 55]],
+         "d": [["Horde", "Smallfish recipe: Sewa Mistrunner in Thunder Bluff, Lizbeth Cromwell in Undercity, Harn Longcast in Mulgore. Mackerel: Zansoa in Durotar."], ["Alliance", "Smallfish recipe: Catherine Leland in Stormwind, Tharynn Bouden in Elwynn Forest, Gretta Ganter in Dun Morogh, Nyoma in Teldrassil. Mackerel: Tansy Puddlefizz in Ironforge."]]},
+        {"r": [50, 100], "t": "Longjaw Mud Snapper or Rainbow Fin Albacore, about 55", "i": "Raw Longjaw Mud Snapper", "train": "Journeyman (skill 50): without it you stop at 75.", "buy": [["Raw Longjaw Mud Snapper", 55]], "or": [["Raw Rainbow Fin Albacore", 55]],
+         "d": [["Horde", "Snapper recipe: Naal Mistrunner in Thunder Bluff, Lizbeth Cromwell in Undercity. Albacore: Shankys in Orgrimmar, Ronald Burch in Undercity."], ["Alliance", "Snapper recipe: Tharynn Bouden in Elwynn Forest, Tansy Puddlefizz in Ironforge, Nyoma in Teldrassil. Albacore: Catherine Leland in Stormwind."]]},
+        {"r": [100, 150], "t": "Bristle Whisker Catfish, about 53", "i": "Raw Bristle Whisker Catfish", "buy": [["Raw Bristle Whisker Catfish", 53]],
+         "d": [["Horde", "Recipe: Naal Mistrunner in Thunder Bluff, Ronald Burch in Undercity, Derak Nightfall in Hillsbrad Foothills."], ["Alliance", "Recipe: Catherine Leland in Stormwind, Lindea Rabonne in Hillsbrad Foothills."], "Kilxx in The Barrens sells it too."]},
+        {"r": [150, 175], "t": "Goblin Deviled Clams, about 28", "i": "Tangy Clam Meat", "train": "Expert (skill 125): the Expert Cookbook. Check the auction house before you travel for it.", "buy": [["Tangy Clam Meat", 28], ["Hot Spices", 28]],
+         "d": [["Horde", "Cookbook: Wulan in Shadowprey Village, Desolace."], ["Alliance", "Cookbook: Shandrina at Mystral Lake, Ashenvale."], "Your trainer teaches the clams. Buy the spices from a cooking supplier."]},
+        {"r": [175, 225], "t": "Roast Raptor or Mithril Headed Trout, about 55", "i": "Raptor Flesh", "buy": [["Raptor Flesh", 55], ["Hot Spices", 55]], "or": [["Raw Mithril Head Trout", 55]],
+         "d": ["Roast Raptor is usually the cheaper.", ["Horde", "Raptor recipe: Keena in Arathi Highlands, Ogg'marr in Dustwallow Marsh, Nerrist in Stranglethorn Vale. Trout: Shankys in Orgrimmar, Lizbeth Cromwell in Undercity."], ["Alliance", "Raptor recipe: Hammon Karwn in Arathi Highlands, Helenia Olden in Dustwallow Marsh. Trout: Tansy Puddlefizz in Ironforge, Kelsey Yance in Booty Bay."]]},
+        {"r": [225, 285], "t": "Spotted Yellowtail or Filet of Redgill, about 72", "i": "Raw Spotted Yellowtail", "train": "Artisan (skill 225, level 35): the quest Clamlette Surprise from Dirge Quikcleave in Gadgetzan. Bring what's listed below.", "buy": [["Raw Spotted Yellowtail", 72]], "or": [["Raw Redgill", 72]],
+         "d": ["Yellowtail recipe: Gikkix in Steamwheedle Port, Tanaris. Buy Nightfin Soup from him on the same trip. Redgill: Kelsey Yance in Booty Bay."]},
+        {"r": [285, 300], "t": "Nightfin Soup, about 18", "i": "Raw Nightfin Snapper", "buy": [["Raw Nightfin Snapper", 18], ["Refreshing Spring Water", 18]],
+         "d": ["Or go on with Filet of Redgill: about 69 more."]}
+      ],
+      "quest": {
+        "t": "For Clamlette Surprise",
+        "buy": [["Giant Egg", 12], ["Zesty Clam Meat", 10], ["Alterac Swiss", 20]],
+        "d": ["Have all three before you go to Gadgetzan: its neutral auction house usually costs more.", ["Horde", "Alterac Swiss: Innkeeper Abeqwa in Freewind Post."], ["Alliance", "Alterac Swiss: Ben Trias in Stormwind, Dwane Wertle in Dustwallow Marsh."], "At a high level Dirge shows no mark unless you track low-level quests."]
+      },
+      "trainers": {
+        "Horde": [["Orgrimmar", "Zamja"], ["Undercity", "Eunice Burch"], ["Thunder Bluff", "Aska Mistrunner"], ["Durotar", "Cook Torka, Razor Hill"], ["Mulgore", "Pyall Silentstride, Bloodhoof Village"], ["Tirisfal Glades", "William Pickman, Brill"], ["Zephras Isle", "Nyalah Brightfire, Valanaar; Zerril Softbreeze, Shen'dar Village"]],
+        "Alliance": [["Stormwind City", "Stephen Ryback"], ["Ironforge", "Daryl Riknussun"], ["Darnassus", "Alegorn"], ["Elwynn Forest", "Tomas, Goldshire"], ["Dun Morogh", "Gremlock Pilsnor, Kharanos"], ["Teldrassil", "Zarrin, Dolanaar"], ["Zephras Isle", "Nyalah Brightfire, Valanaar; Zerril Softbreeze, Shen'dar Village"]]
+      }
+    },
+    "Fishing and Cooking": {
+      "url": "https://www.wow-professions.com/forever/fishing-and-cooking-leveling-guide",
+      "start": [
+        "Level both at once: the fish you catch is what you cook. Keep every fish, and any Aquadynamic Fish Attractor you come across.",
+        "The amounts are about what you'll have caught by then."
+      ],
+      "steps": [
+        {"k": "Fishing", "r": [1, 75], "t": "Fish your starting zone", "i": "Raw Brilliant Smallfish",
+         "d": ["Buy a Fishing Pole, a Shiny Bauble and the fish recipes there. You'll catch about 45 Raw Brilliant Smallfish and 30 Raw Longjaw Mud Snapper in most zones."],
+         "z": [["Mulgore", "The easiest for Horde: Stonebull Lake. Harn Longcast in Bloodhoof Village sells the pole and both recipes.", "Horde"], ["Durotar", "The coast by Sen'jin Village: about 70 Raw Slitherskin Mackerel instead. Zansoa sells that recipe and the pole.", "Horde"], ["Tirisfal Glades", "Brightwater Lake, fewer fish. Martine Tramblay southeast of Brill sells the Smallfish recipe and the pole.", "Horde"], ["Elwynn Forest", "The easiest for Alliance: Crystal Lake. Tharynn Bouden in Goldshire sells the pole and both recipes.", "Alliance"], ["Dun Morogh", "Iceflow Lake. Gretta Ganter sells the Smallfish recipe and the pole.", "Alliance"], ["Teldrassil", "Lake Al'Ameth. Nyoma in Dolanaar sells both recipes, Narret Shadowgrove the pole.", "Alliance"], ["Zephras Isle", "Beside the Fishing trainer in Shen'dar Village or Valanaar. Buy the recipes in your capital later."]]},
+        {"k": "Fishing", "r": [75, 130], "t": "Fish your capital", "i": "Raw Longjaw Mud Snapper", "train": "Journeyman Fishing (skill 50, level 10).",
+         "d": ["About 20 Raw Brilliant Smallfish, 60 Raw Longjaw Mud Snapper and 30 Raw Bristle Whisker Catfish.", ["Horde", "Buy the Bristle Whisker Catfish recipe: Naal Mistrunner in Thunder Bluff or Ronald Burch in Undercity. Nobody in Orgrimmar sells it."], ["Alliance", "Buy the Bristle Whisker Catfish recipe from Catherine Leland, and 20 Alterac Swiss from Ben Trias for later."]],
+         "z": [["Thunder Bluff", "The pond near the auction house.", "Horde"], ["Orgrimmar", "The pond in the Valley of Honor.", "Horde"], ["Undercity", "The canals, with a lot of junk.", "Horde"], ["Stormwind City", "The canals.", "Alliance"]]},
+        {"k": "Cooking", "r": [1, 50], "t": "Cook the Brilliant Smallfish", "i": "Raw Brilliant Smallfish", "d": ["Or your Slitherskin Mackerel, if you fished in Durotar."]},
+        {"k": "Cooking", "r": [50, 100], "t": "Cook the Longjaw Mud Snapper", "i": "Raw Longjaw Mud Snapper", "train": "Journeyman Cooking (skill 50).", "d": ["Short of 100? You'll catch more on the next stop."]},
+        {"k": "Fishing", "r": [130, 205], "t": "Expert books, then one quiet lake", "i": "Raw Bristle Whisker Catfish", "train": "Expert Fishing (skill 125, level 20): The Bass and You, from Old Man Heming in Booty Bay.",
+         "d": ["Kelsey Yance in Booty Bay sells the Mithril Head Trout and Filet of Redgill recipes. Check the auction house first: it can save the trip.", "Buy 7 Nightcrawlers: 2 to reach 150, 5 for later. You'll catch about 95 Raw Longjaw Mud Snapper and 145 Raw Bristle Whisker Catfish."],
+         "z": [["Stonetalon Mountains", "The pond in Sun Rock Retreat. Kulwia sells the Nightcrawlers. Then fly to Shadowprey Village in Desolace: the Expert Cookbook from Wulan, 20 Alterac Swiss from Innkeeper Sikewa.", "Horde"], ["Ashenvale", "Mystral Lake. Shandrina there sells the Nightcrawlers and the Expert Cookbook.", "Alliance"]]},
+        {"k": "Cooking", "r": [100, 175], "t": "Cook the Bristle Whisker Catfish", "i": "Raw Bristle Whisker Catfish", "train": "Expert Cooking (skill 125): read the Expert Cookbook as soon as you can, or you stop at 150.", "d": ["Short of 175? More catfish comes from Dustwallow Marsh."]},
+        {"k": "Fishing", "r": [205, 225], "t": "Dustwallow Marsh", "i": "Raw Mithril Head Trout", "d": ["Fish the swamp, not the sea, with a Nightcrawler on. Kilxx in The Barrens and Helenia Olden in Dustwallow sell more."]},
+        {"k": "Fishing", "r": [225, 255], "t": "Nat Pagle, then back to the marsh", "i": "Raw Mithril Head Trout", "train": "Artisan Fishing (skill 225, level 35): Nat Pagle's quest here. The four fish are listed below.", "d": ["Stay out of the sea again: the swamp has the trout you cook next."]},
+        {"k": "Cooking", "r": [175, 225], "t": "Cook the Mithril Head Trout", "i": "Raw Mithril Head Trout", "d": [["Horde", "Brackenwall Village is the nearest place to cook."], ["Alliance", "Theramore Isle is the nearest place to cook."], "Keep what's left for after the quest."]},
+        {"k": "Fishing", "r": [255, 300], "t": "Feralas", "i": "Raw Redgill",
+         "d": [["Horde", "Buy 12 Bright Baubles from Sheendra Tallgrass at Camp Mojache."], ["Alliance", "Buy 12 Bright Baubles from Vivianna at Feathermoon Stronghold."], "Any lake or river works except Jademir Lake. Put on a new bauble every 10 minutes."]},
+        {"k": "Cooking", "r": [225, 250], "t": "Cook the last trout", "i": "Raw Mithril Head Trout", "train": "Artisan Cooking (skill 225, level 35): Clamlette Surprise from Dirge Quikcleave in Gadgetzan.", "d": ["He wants 12 Giant Egg (rocs in Tanaris), 10 Zesty Clam Meat (Big-mouth Clams from Steeljaw Snappers and Surf Gliders in Tanaris) and your 20 Alterac Swiss."]},
+        {"k": "Cooking", "r": [250, 300], "t": "Cook the Redgill", "i": "Raw Redgill", "d": ["Run out before 300? Fish a little more in Feralas."]}
+      ],
+      "questFrom": "Fishing"
+    },
+    "Lockpicking": {
+      "url": "https://www.wow-professions.com/forever/lockpicking-leveling-guide",
+      "icon": "INV_Misc_Key_03",
+      "perLevel": 5,
+      "start": [
+        "For rogues. Your skill can't pass 5 times your level: 100 at 20, 150 at 30, 225 at 45, 300 at 60.",
+        "Many boxes are under water. A Draught of Water Breathing lasts 30 minutes.",
+        "Boxes with the same name can need different skill. If one won't open, try the next. Pickpocketed boxes are too low to help."
+      ],
+      "steps": [
+        {"r": [1, 100], "t": "Practice boxes",
+         "z": [["The Barrens", "Buccaneer's Strongboxes on the ship near Ratchet, back within seconds. Leave The Jewel of the Southsea at the bottom alone: it calls a mob that kills low levels.", "Horde"], ["Redridge Mountains", "Practice Lockboxes north of Lake Everstill, with quick respawns.", "Alliance"]]},
+        {"r": [100, 150], "t": "First footlockers",
+         "z": [["Ashenvale", "The pick: Waterlogged Footlockers along the shore of Zoram Strand. The ones under water open at 110."], ["Hillsbrad Foothills", "Battered Footlockers in Durnholde Keep, humans 20-22. Some need 110."], ["Wetlands", "Battered Footlockers in the murloc camps north of Menethil Harbor, 20-25. Some need 110."]]},
+        {"r": [150, 225], "t": "Badlands, Desolace or Sunken Temple",
+         "z": [["Badlands", "Angor Fortress: Battered Footlockers upstairs, then Dented ones downstairs from 175. Those give a point each time until 215."], ["Desolace", "Under water off the northwest coast: Waterlogged Footlockers, then Mossy ones to the north from 175. Naga 32-36."], ["Swamp of Sorrows", "Mossy Footlockers in the lake around the Sunken Temple, from 175."]]},
+        {"r": [225, 300], "t": "The Slag Pit or the pirates",
+         "z": [["Searing Gorge", "The pick: Dented Footlockers in The Slag Pit. The lower ones open at 200, the upper ones at 225 and give points to 300 (slower from 290)."], ["Tanaris", "Dented Footlockers in Lost Rigger Cove on the east coast, the same as the upper ones."]]}
+      ]
+    }
+  }
+}

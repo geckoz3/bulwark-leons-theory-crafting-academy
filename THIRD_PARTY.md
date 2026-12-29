@@ -45,6 +45,10 @@ Everything below is compatible with it.
   (https://www.wow-professions.com/forever/merchants-favor-durotar-supply-azeroth-commerce), Wowhead, Zockify, MetaMMO,
   MetaForge and Timesaver, with thanks. Only facts (names, numbers) are kept, written into our own JSON; no text is
   copied. Sources per fact are in `docs/research/professions-trainers.md`.
+- **Leveling guides** (`tools/guides.json`, the Professions page's Guide tab): facts gathered from wow-professions.com's
+  WoW: Forever guides for Herbalism, Mining, Skinning, Fishing, Cooking, Fishing and Cooking, and Lockpicking, with
+  thanks. Only facts (zones, skill needs, trainers, vendors, amounts) are kept, written in our own words; no text or
+  maps are copied. The pages are listed in `docs/research/gathering-guides.md`.
 - **Librams and arcanums** (`tools/librams.json`, the Enchanting page's Librams and Arcanums): facts gathered from
   ConquestCapped's WoW: Forever Librams and Arcanums guide by Dmitro (updated 2 December 2026,
   https://conquestcapped.com/guides/wow-forever/librams-and-arcanums/), with thanks: each arcanum's effect, libram,

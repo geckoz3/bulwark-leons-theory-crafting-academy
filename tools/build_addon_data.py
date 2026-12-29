@@ -673,6 +673,36 @@ if os.path.exists(prof_p):
     for tid, t in RT["tools"].items():
         if tid not in PJ["mats"]:
             PJ["mats"][tid] = {k: v for k, v in t.items() if k in ("n", "q", "sv")}
+    # (3.24.0) the Guide tab's data (tools/guides.json): names become item ids, so icons and "how many you have" work.
+    # A name the materials list doesn't know needs an id under "ids"; a misspelt one stops the build.
+    GJ = json.load(open(os.path.join(HERE, "guides.json"), encoding="utf-8"))
+    for gname, gid in GJ.get("ids", {}).items():
+        PJ["mats"].setdefault(str(gid), {"n": gname, "q": 1})
+    by_name = {}
+    for mid, m in PJ["mats"].items():
+        by_name.setdefault(m["n"], int(mid))
+
+    def guide_id(name):
+        if name not in by_name:
+            sys.exit(f"tools/guides.json: no material named {name!r} (add it under ids)")
+        return by_name[name]
+
+    def guide_block(b):
+        if b.get("i"):
+            b["i"] = guide_id(b["i"])
+        if b.get("g"):
+            b["g"] = [[guide_id(x[0])] + x[1:] for x in b["g"]]
+        for key in ("buy", "or"):
+            if b.get(key):
+                b[key] = [v for x in b[key] for v in (guide_id(x[0]), x[1])]
+        for s in b.get("steps", []):
+            guide_block(s)
+
+    for gd in GJ["guides"].values():
+        for b in (gd, gd.get("alt"), gd.get("quest")):
+            if b:
+                guide_block(b)
+    lines.append("Bulwark_Data.guides = {source = " + lua_str(GJ["source"]) + ", list = " + lua_val(GJ["guides"]) + "}")
     lines.append("Bulwark_Data.professions = {list = " + lua_val(PJ["professions"]) + ", recipes = {}, mats = {}, gather = "
                  + lua_val(PJ["gather"]) + ", source = " + lua_str(PJ["source"])
                  + ", tools = {" + ",".join(f"[{int(k)}]=" + lua_val(v) for k, v in RT["tools"].items()) + "}"

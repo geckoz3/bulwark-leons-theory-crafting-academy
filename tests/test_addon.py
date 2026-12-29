@@ -5557,7 +5557,7 @@ return out
 """, ns)
 r = dict(r.items()) if hasattr(r, "items") else r
 check("2.9.89 Professions: 12 professions and over 1,000 recipes in the data", r["data"].split(",")[0] == "12" and int(r["data"].split(",")[1]) > 1000, r["data"])
-check("2.9.89 Professions: /lab professions opens the page on the Overview, with every profession in the list", r["opened"] and r["nav"] == 13 and r["overview"] == "Overview", str((r["opened"], r["nav"], r["overview"])))
+check("2.9.89 Professions: /lab professions opens the page on the Overview, with every profession and Lockpicking in the list", r["opened"] and r["nav"] == 14 and r["overview"] == "Overview", str((r["opened"], r["nav"], r["overview"])))
 check("2.9.89 Professions: skills read from the skill list (weapon skills left out) and saved per character", r["skills"] == "250,225,nil" and r["saved"], str((r["skills"], r["saved"])))
 check("2.9.89 Professions: the profession window's recipes are read and matched; a recipe the data lacks is an extra row", r["scanned"] == 2 and r["known"] == 2 and r["skill2"] == 251 and r["extra"] == "Forever Test Blade,Learned in game,999001", str((r["scanned"], r["known"], r["extra"])))
 check("2.9.89 Professions: a known recipe reads Known, and Can make counts your bags and bank", r["bracers"] == "known,1" and "Known" in r["row"] and "Can make 1" in r["row"] and "Copper Bar (3)" in r["row"], str((r["bracers"], r["row"])))
@@ -5835,7 +5835,7 @@ check("2.9.91 Skill-Up Helper: the totals add up (total = auction house + vendor
 check("2.9.91 Skill-Up Helper: seven total tiles fit the panel", int(r["tilesFit"]) <= 594, str(r["tilesFit"]))
 check("2.9.91 Skill-Up Helper: route rows give the step's cost", "for the step" in r["step"] and " each)" in r["step"], r["step"])
 check("2.9.91 Skill-Up Helper: materials say how many are in your bags and bank", "2 in bags" in r["mat"] and "5 in bank" in r["mat"], r["mat"])
-check("2.9.91 Profit: the tab sits after the Skill-Up Helper", r["order"].startswith("all,fav,skillup,profit"), r["order"])
+check("2.9.91 Profit: the tab sits after the Skill-Up Helper (3.24.0: and the Guide)", r["order"].startswith("all,fav,skillup,guide,profit"), r["order"])
 check("2.9.91 Profit: recipes that make an item, priced ones first, best profit first", int(r["profitTab"].split(",")[0]) > 50 and r["profitTab"].split(",")[1] == "true" and r["profitTab"].split(",")[2] == "Copper Bracers", r["profitTab"])
 check("2.9.91 Profit: a header with the counts, and a row with its profit, margin and costs", "Profit a craft" in r["hdr"] and "priced" in r["hdr"] and r["brRow"].startswith("|cff4fe0a0+13s|r|217% margin") and "Costs 6s" in r["brRow"] and "sells for 19s (auction house)" in r["brRow"], str((r["hdr"], r["brRow"])))
 check("2.9.91 Profit: enchants (no item) aren't listed, and Enchanting says why", r["noEnch"] == "true" and r["ench"] == "true", str((r["noEnch"], r["ench"])))
@@ -6034,7 +6034,7 @@ NS.ui.open("char")
 return out
 """, ns)
 r = dict(r.items()) if hasattr(r, "items") else r
-check("2.9.93 Professions: Merchant's Favor and Trainers come after Profit, as in the note", r["order"] == "all,fav,skillup,profit,favor,trainers", r["order"])
+check("2.9.93 Professions: Merchant's Favor and Trainers come after Profit, as in the note", r["order"] == "all,fav,skillup,guide,profit,favor,trainers", r["order"])
 check("2.9.93 Trainers: a trainer's window is read: the profession, the rank's price, the trainer and where they stand", r["scan"] == str(r["nTrainer"] + 1) + ",Blacksmithing,500,50.0,25.0,Journeyman,The Drag", r["scan"])
 check("2.9.93 Trainers: a recipe's and a rank's price once seen, none for anything else", r["price"] == "100,500,nil", r["price"])
 check("2.9.93 Trainers: a rank's name tells its profession and rank", r["rankOf"] == "Leatherworking,Expert,nil", r["rankOf"])
@@ -6463,6 +6463,100 @@ check("2.9.98 Calculator view: the answer, crates to fill, a shopping list and e
 check("2.9.98 Calculator view: its controls show and the search hides", r["calcUI"] == "true,false,false,20", r["calcUI"])
 check("2.9.98 Overview: a tile per profession, crate rewards, quests, the bonus and your camp", r["ov"].startswith("Alchemy,28,true|") and "a5|r / " in r["ov"] and "gathered / crafted" in r["ov"] and r["ov"].endswith("|true,true,true"), r["ov"])
 check("2.9.98 Merchant's Favor: other tabs hide its controls and bring the search back", r["away"] == "false,false,false,true", r["away"])
+
+# 3.24.0: Professions: the Guide tab (Herbalism, Mining, Skinning, Fishing, Cooking, the combined guide) and Lockpicking
+r = L.execute("""local NS = ...
+local PROF, GD, pg = NS.prof, NS.prof.guide, NS.profPage
+local out = {}
+local keep = {fac = UnitFactionGroup, skills = PROF.store().skills, lock = PROF.store().lock, num = GetNumSkillLines, info = GetSkillLineInfo}
+NS.ui.open("professions")
+UnitFactionGroup = function() return "Horde", "Horde" end
+PROF.store().skills = {Herbalism = {r = 120, m = 150}, Fishing = {r = 140, m = 150}, Cooking = {r = 60, m = 150}}
+local function all(field) local t = {} for _, b in ipairs(GD.shown) do table.insert(t, b[field]) end return table.concat(t, "@") end
+local function states() local t = {} for _, b in ipairs(GD.shown) do if b.state then table.insert(t, b.state) end end return table.concat(t, ",") end
+local function open(p) pg.select(p); pg.tab = "guide"; pg.draw() end
+-- every guide draws, for both factions, with no material left without a name and no two blocks over each other
+local bad = {}
+for _, f in ipairs({"Horde", "Alliance"}) do
+  GD.fac = f
+  for _, p in ipairs({"Herbalism", "Mining", "Skinning", "Fishing", "Cooking", "combo", "Lockpicking"}) do
+    GD.combo = p == "combo"
+    GD.shown = nil
+    open(p == "combo" and "Fishing" or p)
+    if not GD.shown or #GD.shown < 6 then table.insert(bad, f .. " " .. p .. " didn't draw") else
+      local at = 0
+      for _, b in ipairs(GD.shown) do if b.top < at then table.insert(bad, p .. " overlap: " .. b.n) end; at = b.top + b.h end
+      if (all("d") .. all("n")):find("item:") or (all("d") .. all("n")):find("Item %d") or (all("d")):find("nil") then table.insert(bad, p .. " has an unnamed material") end
+    end
+  end
+end
+out.bad = table.concat(bad, "; ")
+GD.fac, GD.combo = nil, false
+-- Herbalism at 120, Horde: steps done, here and ahead; Horde places only
+open("Herbalism")
+out.herb = states()
+out.herbTxt = tostring(all("d"):find("Durotar") ~= nil) .. "," .. tostring(all("d"):find("Elwynn Forest") ~= nil) .. "," .. tostring(all("d"):find("Aranae Venomblood") ~= nil)
+out.need = tostring(all("d"):find("Kingsblood 125") ~= nil)
+-- the faction button turns it over
+GD.W.fac:GetScript("OnClick")(GD.W.fac)
+out.flip = GD.faction() .. "," .. tostring(all("d"):find("Durotar") ~= nil) .. "," .. tostring(all("d"):find("Elwynn Forest") ~= nil)
+GD.fac = nil
+-- Fishing: its own guide, then the combined one with a skill for each step; the buttons show only there
+open("Fishing")
+out.solo = states() .. "|" .. tostring(GD.W.both:IsShown())
+GD.W.both:GetScript("OnClick")(GD.W.both)
+out.combo = GD.current("Cooking") .. "|" .. states()
+GD.W.solo:GetScript("OnClick")(GD.W.solo)
+open("Herbalism")
+out.noCombo = tostring(GD.W.both:IsShown())
+-- tabs: Guide only where there is one; it falls back to All recipes elsewhere; seven tabs still fit
+open("Mining")
+local maxX = 0
+for _, t in ipairs(pg.tabsOn) do local b = pg.tabB[t.key]; local _, _, _, x = b:GetPoint(1); maxX = math.max(maxX, x + b:GetWidth()) end
+out.fit = maxX .. "," .. #pg.tabsOn
+pg.select("Blacksmithing")
+out.none = pg.tab .. "," .. tostring(pg.tabB.guide:IsShown()) .. "," .. tostring(GD.W.top:IsShown()) .. "," .. #pg.tabsOn
+-- what you have counts: Copper Ore in your bags
+local h0 = PROF.have
+PROF.have = function(id) return id == 2770 and 200 or 0 end
+open("Mining"); out.have = tostring(all("d"):find("140 Copper Ore|cff4fe0a0 %(have 200%)") ~= nil)
+PROF.have = h0
+-- the Skill-Up Helper's note opens the Guide
+pg.select("Herbalism"); pg.tab = "skillup"; pg.draw()
+pg.rows[1]:GetScript("OnClick")(pg.rows[1]); out.jump = pg.tab
+-- Lockpicking: read from the skill list, kept out of your professions, no tabs
+GetNumSkillLines = function() return 2 end
+GetSkillLineInfo = function(i) local t = ({{"Herbalism", false, false, 120, 0, 0, 150}, {"Lockpicking", false, false, 160, 0, 0, 300}})[i]; return unpack(t) end
+PROF.readSkills()
+out.lock = tostring(PROF.store().skills.Lockpicking) .. "," .. PROF.skill("Lockpicking").r
+pg.select("Lockpicking")
+out.lockPage = states() .. "|" .. tostring(rawget(pg.sub, "text")) .. "|" .. tostring(pg.tabB.all:IsShown())
+pg.select("overview")
+out.over = tostring(GD.W.top:IsShown())
+-- Expert Cooking and Fishing are books
+out.book = PROF.trainers.whereText("Cooking", {n = "Expert"}) .. "|" .. PROF.trainers.whereText("Fishing", {n = "Expert"}) .. "|" .. PROF.trainers.whereText("Mining", {n = "Expert"})
+UnitFactionGroup, GetNumSkillLines, GetSkillLineInfo = keep.fac, keep.num, keep.info
+PROF.store().skills, PROF.store().lock = keep.skills, keep.lock
+pg.tab = "all"; pg.select("overview")
+NS.ui.open("char")
+return out
+""", ns)
+r = dict(r.items()) if hasattr(r, "items") else r
+check("3.24.0 Guide: all seven guides draw for both factions, every material named, no blocks overlap", r["bad"] == "", r["bad"])
+check("3.24.0 Guide: steps read done, here and ahead from your skill", r["herb"] == "done,done,here,ahead,ahead,ahead,ahead", r["herb"])
+check("3.24.0 Guide: your faction's places and trainers only, and the skill a herb needs", r["herbTxt"] == "true,false,true" and r["need"] == "true", str((r["herbTxt"], r["need"])))
+check("3.24.0 Guide: the faction button shows the other side's", r["flip"] == "Alliance,false,true", r["flip"])
+check("3.24.0 Guide: Fishing shows its own guide with a button for the combined one", r["solo"] == "done,here,ahead,ahead|true", r["solo"])
+check("3.24.0 Guide: the combined guide follows Fishing and Cooking skill step by step", r["combo"] == "Fishing and Cooking|done,done,done,here,here,ahead,ahead,ahead,ahead,ahead,ahead,ahead", r["combo"])
+check("3.24.0 Guide: the combined button is only on Fishing and Cooking", r["noCombo"] == "false", r["noCombo"])
+check("3.24.0 Professions: seven tabs fit in the card", int(r["fit"].split(",")[0]) <= 602 and r["fit"].endswith(",7"), r["fit"])
+check("3.24.0 Professions: no Guide tab on a crafting profession; it opens All recipes", r["none"] == "all,false,false,6", r["none"])
+check("3.24.0 Guide: a shopping list says what you have", r["have"] == "true", r["have"])
+check("3.24.0 Skill-Up Helper: Herbalism's note opens the Guide", r["jump"] == "guide", r["jump"])
+check("3.24.0 Lockpicking: read from the skill list, not counted as a profession", r["lock"] == "nil,160", r["lock"])
+check("3.24.0 Lockpicking: its page shows the steps, your skill and level cap, and no tabs", r["lockPage"].startswith("done,done,here,ahead|Your skill: 160/300") and r["lockPage"].endswith("up to 300|false"), r["lockPage"])
+check("3.24.0 Guide: its buttons hide on the Overview", r["over"] == "false", r["over"])
+check("3.24.0 Trainers: Expert Cooking and Fishing name their book; Mining still says any trainer", "Expert Cookbook: Wulan" in r["book"] and "Bass and You: Old Man Heming" in r["book"] and r["book"].endswith("any Mining trainer"), r["book"])
 
 # 2.10.0: Professions: known recipes (window events in a burst, a late-filling window, linked windows, Forever's own
 # profession ids, the spellbook), every Show and Sort, what an empty list says, Merchant's Favor slot counts

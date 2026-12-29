@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.24.0 (2026-12-29)
+- **Guide** is a new tab on Herbalism, Mining, Skinning, Fishing and Cooking: where to go at each skill, what you
+  gather there, when to train the next rank, gear that helps and your faction's trainers. The step you're on is marked
+  from your skill, and shopping lists show what you already have. The Faction button shows the other side's places.
+- **Fishing and Cooking together** is a button on both their Guide tabs: one route that cooks what you catch.
+- **Mining** also has a smelting route to 175, with its shopping list.
+- **Lockpicking** is a new entry in the Professions list, with its own guide for rogues.
+- **Skill-Up Helper** on Herbalism, Skinning and Fishing now sends you to the Guide tab, since there's nothing to craft.
+- **Fixed:** the Trainers tab said any trainer teaches Expert Cooking and Expert Fishing. They come from a book, and it
+  now names the book and who sells it. (`TR.whereText` in `Enchanting.lua`.)
+
 ## 3.23.0 (2026-12-24)
 - **Item tooltips** show other classes' top 15 slot ranks with raid loot enabled. Each qualifying class gets a row first on crowded items.
 - **Gear comparisons** say Enemy dodge/parry reduction for attacks that are harder to dodge or parry.

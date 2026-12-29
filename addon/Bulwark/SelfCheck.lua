@@ -990,6 +990,23 @@ add("trainers", "Professions: Trainers and Merchant's Favor", function()
     profs, prices, items, tostring(MF.balance() or "not read"), st and st.label or "not read", #api > 0 and table.concat(api, ", ") or "none")
 end)
 
+-- (3.24.0) the Guide tab: its data, the step you're on in each guide, and whether Lockpicking was read
+add("guides", "Professions: leveling guides", function()
+  local PROF = NS.prof
+  local GD = need(PROF and PROF.guide, "not in this build")
+  local n, where = 0, {}
+  for _, p in ipairs({"Herbalism", "Mining", "Skinning", "Fishing", "Cooking", "Fishing and Cooking", "Lockpicking"}) do
+    local g = GD.of(p)
+    if not (g and g.steps and #g.steps > 0) then return "fail", "no " .. p .. " guide in this build" end
+    n = n + #g.steps
+    for _, s in ipairs(g.steps) do
+      if not s.k and (not s.f or s.f == GD.faction()) and GD.state(s, p) == "here" then table.insert(where, p .. " " .. s.r[1] .. "-" .. s.r[2]) end
+    end
+  end
+  return "pass", string.format("7 guides, %d steps for %s; you're at %s; Lockpicking %s", n, GD.faction(),
+    #where > 0 and table.concat(where, ", ") or "none of them", PROF.skill("Lockpicking") and "read" or "not on this character")
+end)
+
 -- (2.9.98) the Merchant's Favor tab's guide data, its calculator and the map waypoint it sets
 add("favor", "Professions: Merchant's Favor recipes, crates and calculator", function()
   local PROF = NS.prof

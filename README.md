@@ -308,6 +308,9 @@ A page under Bulwark in the sidebar (`/lab professions`): every profession and i
 - **Skill-Up Helper**: the cheapest route from your skill to a target, step by step, with training, the materials still
   to get (and how many are in your bags and bank) and totals: auction house, vendors, patterns, training, crafts and
   what the crafts sell for.
+- **Guide** (Herbalism, Mining, Skinning, Fishing and Cooking): where to go at each skill, what you gather there, when
+  to train, gear that helps and your faction's trainers, with your step marked. Fishing and Cooking also have a guide
+  that levels both together, and Mining a smelting route. **Lockpicking**, for rogues, has its own entry in the list.
 - **Profit**: every recipe that makes an item, with what it costs to craft, what it sells for and the profit, best
   first (sort by profit or margin). Prices come from vendors and your last auction house scan.
 - **Merchant's Favor**: your currency, your standing with your camp and crates in your bags, in three views.

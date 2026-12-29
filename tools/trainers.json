@@ -17,6 +17,10 @@
     "First Aid": {"Alliance": ["Doctor Gustaf VanHowzen", "Theramore Isle, Dustwallow Marsh", 67.8, 49.0], "Horde": ["Doctor Gregory Victor", "Hammerfall, Arathi Highlands", 73.4, 36.9], "quest": true},
     "Fishing": {"Both": ["Nat Pagle", "the coast of Dustwallow Marsh", 58.6, 60.1], "quest": true}
   },
+  "expert": {
+    "Cooking": {"Alliance": ["Expert Cookbook", "Shandrina, Mystral Lake, Ashenvale"], "Horde": ["Expert Cookbook", "Wulan, Shadowprey Village, Desolace"]},
+    "Fishing": {"Both": ["Expert Fishing - The Bass and You", "Old Man Heming, Booty Bay"]}
+  },
   "currency": 3402,
   "camps": {
     "Alliance": {

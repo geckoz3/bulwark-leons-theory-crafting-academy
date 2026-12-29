@@ -32,6 +32,9 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   trainers, the Merchant's Favor currency id and both camps (NPCs, rewards). `build_addon_data.py` writes it as
   `trainers`. Training prices and the camp's recipe lists are read from the game, not stored here. Sources and open
   questions: `docs/research/professions-trainers.md`.
+- `tools/guides.json` is the Professions page's Guide tab (Herbalism, Mining, Skinning, Fishing, Cooking, Fishing and
+  Cooking together, Lockpicking), facts in our own words. `build_addon_data.py` turns material names into item ids and
+  writes `guides`; the tab is at the end of `Enchanting.lua` (`NS.prof.guide`). Sources: `docs/research/gathering-guides.md`.
 - `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by
   name (from raid logs), what isn't confirmed and the sources. `build_items.py` gives each named item its raid and boss
   as a drop source and the raid flag; `build_addon_data.py` writes it into `Data.lua` as `raids`. Sources and open
