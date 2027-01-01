@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.24.0 (2026-12-31)
+- **Raids:** every boss in Hyjal Summit, The Barrow Deeps and Onyxia's Lair now lists its full loot and tier tokens,
+  checked against Wowhead, timesaver.gg and WoWSims. Trash drops have their own section.
+- **The Barrow Deeps:** loot for Del'lynar Songwood, Ravus and Darlissa, and Sonya Darkhallow (her name was misspelled),
+  the optional boss Umbrinoth, and how to make the Brooch of the Wardens (Honored with The Watchers).
+- **Item tooltips and BiS lists** know the new raid items, such as Parallax: BiS for Balance, Elemental and Smite with
+  Rank raid loot on. The very rare item level 75 drops now rank too.
+- **Tier pieces** say which boss drops their token.
+- **Item stats** are up to date with the game's latest item changes, for raid, PvP and other gear. Rankings move with them.
+- **Fixed:** six raid drops (Deceit, Dragonslayer's Javelin, Key to the Kingdom, Valiant's Waistguard, Ancient Verdict,
+  Dream's Divide) ranked with Rank raid loot off, because the item data didn't say they drop in raids.
+
 ## 3.23.0 (2026-12-24)
 - **Item tooltips** show other classes' top 15 slot ranks with raid loot enabled. Each qualifying class gets a row first on crowded items.
 - **Gear comparisons** say Enemy dodge/parry reduction for attacks that are harder to dodge or parry.

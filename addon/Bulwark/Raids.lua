@@ -282,7 +282,7 @@ function NS.makeRaidsPage(K, P, W0, H0)
         local nIt = #(g.boss.i or {})
         headRow(g.boss.n, nIt > 0 and (nIt .. " item" .. (nIt == 1 and "" or "s")) or "no loot seen yet", true)
         if g.boss.wh and #g.boss.wh > 0 then
-          textRow(GREEN .. "Wowhead:|r " .. table.concat(g.boss.wh, ", ") .. (nIt > #g.boss.wh and (GREY .. "  ·  timesaver.gg: the rest, seen in raid logs|r") or ""), 0, 10)
+          textRow(GREEN .. "Wowhead:|r " .. table.concat(g.boss.wh, ", ") .. (nIt > #g.boss.wh and (GREY .. "  ·  its other drops are below|r") or ""), 0, 10)
         end
         for _, x in ipairs(g.rows) do itemRow(x, cx) end
         if g.other and #g.other > 0 then
@@ -293,6 +293,15 @@ function NS.makeRaidsPage(K, P, W0, H0)
         elseif #g.rows == 0 and nIt > 0 then
           textRow(GREY .. "Nothing here your class can use. Turn off Usable by me to see all of it.|r", 0, 10)
         end
+        y = y + 4
+      end
+      if cur.trash and #cur.trash > 0 then
+        headRow("Trash drops", #cur.trash .. " item" .. (#cur.trash == 1 and "" or "s"), true)
+        for _, id in ipairs(cur.trash) do
+          local x = NS.dungeonItem(id, cx)
+          if x and (all or x.use) then itemRow(x, cx) end
+        end
+        if cur.trashOther then textRow(GREY .. "Also drops: " .. table.concat(cur.trashOther, ", ") .. "|r", 0, 10) end
         y = y + 4
       end
       if cur.loose and #cur.loose > 0 then

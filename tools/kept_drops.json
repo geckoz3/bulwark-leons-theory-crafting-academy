@@ -1,0 +1,151 @@
+{
+ "17073": [
+  [
+   "Molten Core",
+   "Magmadar"
+  ]
+ ],
+ "18646": [
+  [
+   "Molten Core",
+   "Majordomo Executus"
+  ]
+ ],
+ "18814": [
+  [
+   "Molten Core",
+   "Ragnaros",
+   17.6,
+   119
+  ]
+ ],
+ "18815": [
+  [
+   "Molten Core",
+   "Ragnaros",
+   24.4,
+   119
+  ]
+ ],
+ "18820": [
+  [
+   "Molten Core",
+   "Magmadar",
+   6.6,
+   33384
+  ],
+  [
+   "Molten Core",
+   "Garr",
+   6.5,
+   52911
+  ],
+  [
+   "Molten Core",
+   "Baron Geddon",
+   3.7,
+   55383
+  ],
+  [
+   "Molten Core",
+   "Golemagg the Incinerator",
+   2.7,
+   56053
+  ]
+ ],
+ "18821": [
+  [
+   "Molten Core",
+   "Magmadar",
+   6.7,
+   33384
+  ],
+  [
+   "Molten Core",
+   "Garr",
+   6.5,
+   52911
+  ],
+  [
+   "Molten Core",
+   "Baron Geddon",
+   3.6,
+   55383
+  ],
+  [
+   "Molten Core",
+   "Golemagg the Incinerator",
+   2.7,
+   56053
+  ]
+ ],
+ "18879": [
+  [
+   "Molten Core",
+   "Lucifron",
+   3.2,
+   58647
+  ],
+  [
+   "Molten Core",
+   "Gehennas",
+   5,
+   53744
+  ],
+  [
+   "Molten Core",
+   "Shazzrah",
+   2.6,
+   49534
+  ],
+  [
+   "Molten Core",
+   "Sulfuron Harbinger",
+   3.5,
+   56215
+  ]
+ ],
+ "19138": [
+  [
+   "Molten Core",
+   "Ragnaros",
+   15.1,
+   119
+  ]
+ ],
+ "19140": [
+  [
+   "Molten Core",
+   "Majordomo Executus",
+   21.6,
+   0
+  ]
+ ],
+ "19147": [
+  [
+   "Molten Core",
+   "Lucifron",
+   3.1,
+   58647
+  ],
+  [
+   "Molten Core",
+   "Gehennas",
+   5.2,
+   53744
+  ],
+  [
+   "Molten Core",
+   "Shazzrah",
+   2.5,
+   49534
+  ],
+  [
+   "Molten Core",
+   "Sulfuron Harbinger",
+   3.5,
+   56215
+  ]
+ ],
+ "_note": "Molten Core drops WoWSims Forever listed until December 2026 and then left out (the raid isn't open yet). build_items.py uses them for an item the database gives no source for: item id -> [[zone, boss, drop %, kills in the loot data], ...]."
+}

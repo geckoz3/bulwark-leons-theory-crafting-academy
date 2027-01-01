@@ -9,7 +9,12 @@ PROF = {1:'Alchemy',2:'Blacksmithing',3:'Enchanting',4:'Engineering',8:'Leatherw
 REP = {5:'Friendly',6:'Honored',7:'Revered',8:'Exalted'}
 REALS = {272403:100,272404:100,272405:100,272406:75,272407:75,272409:75,272411:75,272415:75,272434:50,272435:50,272436:50,272437:125,272438:125,272439:125,272440:125,228175:15}
 CLASSIC_INST = {209,491,717,718,721,722,796,1176,1337,1477,1581,1583,1584,1977,2017,2057,2100,2159,2437,2557,2677,2717,3456}
-RAIDS = {2159,2717,2677,1977,3456,16871}
+RAIDS = {2159,2717,2677,1977,3456,16597,16871}
+# WoWSims names some raid bosses by one of their NPCs or by their chest: the Raids page's name for each
+RAIDBOSS = {16597: {'Kathris': 'Kathris the Haunted', 'Vaelorian': 'Time-Lost Battalion', 'Valdrus Blackthorne': 'The Wild King'},
+            16871: {"Del'lynar's Effects": "Del'lynar Songwood", 'Ravus': 'Ravus and Darlissa', 'Darlissa': 'Ravus and Darlissa',
+                    'Cache of the Warden': 'Sonya Darkhallow'}}
+OPENWORLD = {16593}  # Zephras Isle: a zone, not an instance
 WING = {
  'Stratholme': {'Living': ["Timmy the Cruel","Malor the Zealous","Cannon Master Willey","Archivist Galford","Balnazzar","Hearthsinger Forresten","The Unforgiven","Skul","Postmaster Malown","Fras Siabi","Crimson Hammersmith","Sothos and Jarien's Heirlooms","Jarien","Sothos","Stratholme Courier"],
                 'Dead': ["Baron Rivendare","Ramstein the Gorger","Baroness Anastari","Nerub'enkan","Maleki the Pallid","Magistrate Barthilas","Black Guard Swordsmith","Stonespine"]},
@@ -76,6 +81,7 @@ def pseudo_of(ps):
     return s
 dropzones = collections.Counter()
 DROPS = json.load(open(os.path.join(HERE, 'drops.json')))
+KEPT = json.load(open(os.path.join(HERE, 'kept_drops.json')))
 recs = []
 def add(x, name, stats, suffix=None):
     t = x['type']
@@ -103,10 +109,13 @@ def add(x, name, stats, suffix=None):
     for sc in x.get('sources', []):
         k, v = next(iter(sc.items()))
         if k == 'drop':
+            # "World Drop" with no zone says nothing about where: left out, so the item reads as a world drop
+            if v.get('zoneId') is None and v.get('otherName') == 'World Drop': continue
             zid = v.get('zoneId'); zn = Z.get(zid, 'Unknown zone')
             who = NPC.get(v.get('npcId')) or v.get('otherName') or 'Trash'
             if zid in RAIDS: raid = True
-            inst = zid in CLASSIC_INST or (zid or 0) >= 16000
+            who = RAIDBOSS.get(zid, {}).get(who, who)
+            inst = zid in CLASSIC_INST or ((zid or 0) >= 16000 and zid not in OPENWORLD)
             ent=['drop', wing(zn, who) if inst else zn, who, 1 if inst else 0]
             dr=DROPS.get(str(v.get('npcId')))
             if dr:
@@ -124,11 +133,17 @@ def add(x, name, stats, suffix=None):
             srcs.append(['rep', FAC.get(v.get('repFactionId'), 'Reputation'), REP.get(v.get('repLevel'), '')])
         elif k == 'pvp':
             srcs.append(['pvp'])
+    # drops the database no longer lists (tools/kept_drops.json), with their drop chances
+    if not srcs:
+        for zn, who, *chance in KEPT.get(str(x['id']), []): srcs.append(['drop', zn, who, 1] + chance)
     # de-duplicate
     seen = []; [seen.append(s) for s in srcs if s not in seen]
     if raid or x.get('phase', 1) == 2: r['raid'] = 1
     r['src'] = seen[:4]
     recs.append(r)
+def raw_stats(x, k='stats'):
+    """A record's stat (or pseudo stat) list: WoWSims moved it into "unitStats" in December 2026; older data has it flat."""
+    return x.get(k) or (x.get('unitStats') or {}).get(k) or []
 SUF = {s['id']: s for s in d['randomSuffixes']}
 USERS = {}
 for x in d['items']:
@@ -151,7 +166,7 @@ for x in d['items']:
         for sid in x['randomSuffixOptions']:
             sf = SUF.get(sid)
             if not sf: continue
-            add_s = {i: v / 10000 * rp for i, v in enumerate(sf['stats']) if v}
+            add_s = {i: v / 10000 * rp for i, v in enumerate(raw_stats(sf)) if v}
             st = dict(base); st.update({k: st.get(k, 0) + v for k, v in stats_of(add_s).items()})
             add(x, f"{x['name']} {sf['name']}", st, (sf['name'], sid))
     else:
@@ -165,20 +180,27 @@ for rd in RJ:
     for wg in rd.get('wings', []):
         for b in wg['b']:
             for nm in b.get('loot') or []: RAIDLOOT.setdefault(nm, (rd['n'], b['n']))
+    for nm in rd.get('trash') or []: RAIDLOOT.setdefault(nm, (rd['n'], 'Trash'))
     for nm in rd.get('unplaced') or []: RAIDLOOT.setdefault(nm, (rd['n'], 'Boss not confirmed'))
 placed = set()
+TOKENRAIDS = {rd['n'] for rd in RJ}
+NEWRAIDS = TOKENRAIDS - {"Onyxia's Lair"}
 for r in recs:
     hit = RAIDLOOT.get(r['n'])
     if hit:
         if not r['src']: r['raid'] = 1
-        r['src'] = [['drop', hit[0], hit[1], 1]] + r['src'][:3]
+        r['src'] = ([['drop', hit[0], hit[1], 1]] + [s for s in r['src'] if s[:3] != ['drop', hit[0], hit[1]]])[:4]
         placed.add(r['n'])
-# Forever's own new level 60 epics (item ids from 278000, item level 65) that have no source anywhere yet: the tier
-# sets traded from the raids' Corrupted tokens and raid loot that hasn't shown up in logs. They're raid gear too, so they
+    elif r.get('set') and r.get('c') and any(s[0] == 'drop' and s[1] in TOKENRAIDS for s in r['src']):
+        r['tok'] = 1  # a tier piece: the boss drops its class token, not the piece
+    elif any(s[0] == 'drop' and s[1] in NEWRAIDS for s in r['src']):
+        print('raid drop missing from raids.json', r['n'], r['src'])
+# Forever's own new level 60 epics and legendaries (item ids from 266000, item level 65 and up) that have no source anywhere yet: the tier
+# legendary's stages and raid loot that hasn't shown up in logs. They're raid gear too, so they
 # stay out of the goal rankings like the rest of it.
 unplaced = 0
 for r in recs:
-    if not r['src'] and r['i'] >= 278000 and r.get('q') == 4 and r.get('l') == 65 and r.get('r') == 60 and not r.get('raid'):
+    if not r['src'] and r['i'] >= 266000 and r.get('q', 0) >= 4 and r.get('l', 0) >= 65 and r.get('r') == 60 and not r.get('set') and not r.get('raid'):
         r['raid'] = 1; unplaced += 1
 print('new raid-level epics with no source yet', unplaced)
 print('raid loot placed', len(placed), 'of', len(RAIDLOOT), 'missing', sorted(set(RAIDLOOT) - placed))
@@ -215,8 +237,8 @@ for e in d['enchants']:
         elif t == 'ranged': slots.append('relic')
         else: slots.append(t)
     if not slots: continue
-    st = stats_of({i: v for i, v in enumerate(e.get('stats', [])) if v})
-    for k, v in pseudo_of(e.get('pseudoStats')).items(): st[k] = round(st.get(k, 0) + v, 2)
+    st = stats_of({i: v for i, v in enumerate(raw_stats(e)) if v})
+    for k, v in pseudo_of(raw_stats(e, 'pseudoStats')).items(): st[k] = round(st.get(k, 0) + v, 2)
     if e.get('weaponDamage'): st['wd'] = e['weaponDamage']
     rec = {'e': e['effectId'], 'n': e['name'], 's': sorted(set(slots)), 'st': st, 'q': e.get('quality', 1)}
     if e.get('enchantType') == 1: rec['h2'] = 1
@@ -224,7 +246,8 @@ for e in d['enchants']:
     if e.get('enchantType') == 5: rec['ho'] = 1
     if e.get('classAllowlist'): rec['c'] = sorted(e['classAllowlist'])
     if e.get('phase', 1) != 1: rec['p'] = e['phase']
-    if e.get('itemId'): rec['i'] = e['itemId']
+    iid = e.get('itemId') or (e.get('recipeItemIds') or [0])[0]  # the recipe's id has its own list since December 2026
+    if iid: rec['i'] = iid
     if e.get('spellId'): rec['sp'] = e['spellId']
     src = ench_source(e)
     if src: rec['src'] = src
