@@ -157,7 +157,7 @@ NS.GUIDE = {
   }},
   {"Raids", "Hyjal Summit, The Barrow Deeps and Onyxia's Lair.", {
     {"How to get in", "Where each raid is and what opens it: level 60, the Brooch of the Wardens or Onyxia's attunement."},
-    {"Bosses and loot", "Every boss by wing with loot from raid logs, marked Have and Plan. Hunt adds it to Gear Hunter."},
+    {"Bosses and loot", "Every boss by wing with its drops and tier tokens, then trash drops, marked Have and Plan. Hunt adds it to Gear Hunter."},
     {"The Watchers", "How to earn The Barrow Deeps reputation, and the sixteen rings it sells."},
     {"Not confirmed yet", "What no source has settled, kept apart. Sources lists where each fact came from."},
   }},

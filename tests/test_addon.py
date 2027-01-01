@@ -3341,15 +3341,43 @@ return #R, R[1].n .. "|" .. R[2].n .. "|" .. R[3].n, hb, hi, bb, bi, ob, oi, mis
   #NS.raidSteps(ony, "Alliance"), #NS.raidSteps(ony, "Horde"), #NS.raidSteps(bd), hy.unlock.kind, each and 1 or 0, ranked, #(hy.loose or {})
 """, ns)
 check("raid data: Hyjal Summit, The Barrow Deeps and Onyxia's Lair, in that order", r[0] == 3 and r[1] == "Hyjal Summit|The Barrow Deeps|Onyxia's Lair", str(r[:2]))
-check("raid data: Hyjal has 13 bosses and 100+ items, Barrow Deeps 8 bosses, Onyxia 1 with her loot", r[2] == 13 and r[3] >= 100 and r[4] == 8 and r[5] >= 30 and r[6] == 1 and r[7] >= 5, str(r[2:8]))
+check("raid data: Hyjal has 13 bosses and 100+ items, Barrow Deeps 9 with Umbrinoth, Onyxia 1 with her loot", r[2] == 13 and r[3] >= 200 and r[4] == 9 and r[5] >= 100 and r[6] == 1 and r[7] >= 16, str(r[2:8]))
 check("raid data: every loot item is in Data.lua", r[8] == 0, str(r[8]))
 check("raid data: tier tokens stay as names (Kathris)", "Corrupted Pauldrons of the Warden" in r[9], r[9])
-check("raid data: the three bosses behind the Vord'anaar door have no loot seen yet", r[10] == 3, str(r[10]))
+check("raid data: every boss behind the Vord'anaar door has its loot", r[10] == 0, str(r[10]))
 check("raid data: sixteen Watchers rings, Friendly to Exalted", r[11] == 16 and r[12] == 1, str(r[11:13]))
 check("raid data: Onyxia's chain for each faction, the Barrow Deeps brooch steps, Hyjal open", r[13] >= 5 and r[14] >= 8 and r[15] == 4 and r[16] == "open", str(r[13:17]))
 check("raid data: each raid has its sources and what isn't confirmed", r[17] == 1)
 check("raid loot is raid gear: none of it ranks in a goal", r[18] == 0, str(r[18]))
-check("raid data: Bulwark of Lost Seasons waits for a confirmed boss", r[19] >= 1, str(r[19]))
+check("raid data: no item is left without a boss", r[19] == 0, str(r[19]))
+# 3.24.0: drops, tokens and trash by boss, and raid loot in the BiS lines
+r = L.execute("""local NS = ...
+local function raid(n) for _, rd in ipairs(Bulwark_Data.raids) do if rd.n == n then return rd end end end
+local function boss(rd, n) for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do if b.n == n then return b end end end end
+local function has(b, id) for _, e in ipairs(b.i) do if e[1] == id then return true end end return false end
+local hy, bd, ony = raid("Hyjal Summit"), raid("The Barrow Deeps"), raid("Onyxia's Lair")
+local tier, leak = 0, {}
+for _, rd in ipairs(Bulwark_Data.raids) do for _, w in ipairs(rd.wings) do for _, b in ipairs(w.b) do for _, e in ipairs(b.i) do
+  if (NS.I[tostring(e[1])].src or ""):find("tier token", 1, true) then tier = tier + 1 end
+end end end end
+for k, x in pairs(NS.I) do if x.raid and x.r then table.insert(leak, x.n) end end
+local P = NS.I["278671"]
+local cfg = NS.DB().cfg
+local old = cfg.rankRaid
+cfg.rankRaid = true
+local seen = {}
+for _, row in ipairs(NS.extras.bisLines("278671", P)) do if row.n == 1 then seen[row.class] = true end end
+cfg.rankRaid = old
+return has(boss(bd, "Del'lynar Songwood"), 278671), has(boss(hy, "Ancient of Decay"), 278216), #hy.trash, #bd.trash,
+  table.concat(boss(bd, "Ravus and Darlissa").o, ","), table.concat(boss(bd, "Sonya Darkhallow").o, ","), table.concat(boss(ony, "Onyxia").o, ","),
+  tier, table.concat(leak, ","), P.raidRanks.boomkin == 1 and P.raidRanks.ele == 1 and P.raidRanks.smite == 1, seen.DRUID and seen.SHAMAN and seen.PRIEST and true, NS.I["280453"].src
+""", ns)
+check("3.24.0 raid data: Parallax drops from Del'lynar Songwood, Bulwark of Lost Seasons from Ancient of Decay", r[0] and r[1], str(r[:2]))
+check("3.24.0 raid data: trash drops for both new raids", r[2] == 6 and r[3] == 4, str(r[2:4]))
+check("3.24.0 raid data: gloves, leggings and helm tokens under their bosses", "Corrupted Gloves of the Warden" in r[4] and "Corrupted Leggings of the Warden" in r[5] and "Corrupted Helm of the Warden" in r[6], str(r[4:7]))
+check("3.24.0 raid data: tier pieces aren't listed as drops and say they come from a token", r[7] == 0 and "tier token" in r[11], str((r[7], r[11])))
+check("3.24.0 raid data: no raid item ranks with raid loot off", r[8] == "", r[8][:300])
+check("3.24.0 tooltip: Parallax is BiS for Balance, Elemental and Smite with raid loot on", r[9] and r[10], str(r[9:11]))
 # 2.9.35: loot is credited Wowhead first: every raid's first source is Wowhead; Hyjal's bosses name Wowhead's drops
 r = L.execute("""local NS = ...
 local firstWH, whBosses, credit = 0, 0, 0
@@ -3366,7 +3394,7 @@ for _, t in ipairs(P.textPool) do if t:IsShown() and (rawget(t, "text") or ""):f
 return firstWH, #Bulwark_Data.raids, whBosses, credit, shown
 """, ns)
 check("2.9.35 raids: every raid lists Wowhead first in its sources and credits", r[0] == r[1] and r[3] == r[1], str(r))
-check("2.9.35 raids: all 13 Hyjal Summit bosses name Wowhead's drops, shown on the page", r[2] == 13 and r[4] >= 13, str(r))
+check("2.9.35 raids: all 13 Hyjal Summit bosses name Wowhead's drops, shown on the page (and six Barrow Deeps bosses)", r[2] == 19 and r[4] >= 13, str(r))
 r = L.execute("""local NS = ...
 local errs = {}
 NS.report = function(w, e) table.insert(errs, tostring(e)) end
@@ -5317,7 +5345,7 @@ NS.ui.open("raidsets"); local o = NS.__kindSets.raid; o.draw(); local shown = o.
 NS.ui.open("char")
 return cr and #cr.ids or 0, rd and #rd.ids or 0, cr and lv(cr) or 0, rd and lv(rd) or 0, rd and rd.group or "nil", inPvp, #K.raid, shown
 """, ns)
-check("2.9.51 Raid sets: Justice's crafted pieces (4, item level 60) stay on Crafted sets; its raid pieces (6, item level 65) go to Raid sets", r[0] == 4 and r[1] == 6 and r[2] == 60 and r[3] == 65, str(r))
+check("2.9.51 Raid sets: Justice's crafted pieces (4, item level 60) stay on Crafted sets; its raid pieces (6, up to item level 72) go to Raid sets", r[0] == 4 and r[1] == 6 and r[2] == 60 and r[3] == 72, str(r))
 check("2.9.51 Raid sets: grouped by class, never on PvP sets, and the page draws your class's", r[4] == "Paladin" and not r[5] and r[6] > 30 and r[7] > 0, str(r))
 
 # 2.9.52: "usable by me" lists show what your class wears: its best armor only (plate for a Paladin), not cloth or leather

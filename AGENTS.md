@@ -32,6 +32,8 @@ one folder up (`D:\git`, see its `CLAUDE.md`); open sessions there. If a shared 
   trainers, the Merchant's Favor currency id and both camps (NPCs, rewards). `build_addon_data.py` writes it as
   `trainers`. Training prices and the camp's recipe lists are read from the game, not stored here. Sources and open
   questions: `docs/research/professions-trainers.md`.
+- `tools/kept_drops.json` keeps Molten Core drop sources that WoWSims Forever stopped listing; `build_items.py` uses them
+  only for items the database gives no source.
 - `tools/raids.json` is the Raids page: the three WoW: Forever raids, how each unlocks, bosses by wing and their loot by
   name (from raid logs), what isn't confirmed and the sources. `build_items.py` gives each named item its raid and boss
   as a drop source and the raid flag; `build_addon_data.py` writes it into `Data.lua` as `raids`. Sources and open

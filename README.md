@@ -405,14 +405,14 @@ only Plan and Have. Some loot has no boss in the data and sits under Trash, or u
 ### Raids
 
 The three WoW: Forever raids that opened December 9, 2026: **Hyjal Summit** (20 players, 13 bosses), **The Barrow
-Deeps** (10 players, 8 bosses) and **Onyxia's Lair** (40 players). Each has a weekly lockout. Pick one on the left.
+Deeps** (10 players, 9 bosses) and **Onyxia's Lair** (40 players). Each has a weekly lockout. Pick one on the left.
 
 - **How to get in:** where the raid is and what unlocks it. Hyjal Summit is open to every level 60. The Barrow Deeps
-  opens its first five bosses to everyone; the last three sit behind the Vord'anaar Prison door, which needs the Brooch
-  of the Wardens (five Corrupted Shards and Watchers reputation). Onyxia's Lair needs the Drakefire Amulet; the page
+  opens its first five bosses to everyone; the last four sit behind the Vord'anaar Prison door, which needs the Brooch
+  of the Wardens (five Corrupted Shards and Honored with The Watchers). Onyxia's Lair needs the Drakefire Amulet; the page
   shows your faction's quest chain, and **Horde chain** or **Alliance chain** shows the other.
-- **Bosses and loot:** every boss by wing, with the loot seen in raid logs, marked **Plan** and **Have** like the
-  Dungeons page (raid items aren't ranked for goals). Tier tokens are listed by name. **Usable by me** hides what your
+- **Bosses and loot:** every boss by wing, with its drops and tier tokens, then trash drops, marked **Plan** and **Have** like the
+  Dungeons page (raid items rank for goals only with Rank raid loot on). Tier tokens are listed by name. **Usable by me** hides what your
   class can't use; **Gear Hunter** (was Farm) adds an item to your farm list.
 - **The Watchers reputation** (The Barrow Deeps): how it's earned and the sixteen rings its quartermaster sells.
 - **Notes**, **Not confirmed yet** and **Sources**: what no source has settled is kept apart, and a click on a source

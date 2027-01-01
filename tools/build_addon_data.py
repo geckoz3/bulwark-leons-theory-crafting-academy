@@ -137,7 +137,7 @@ def src_text(r):
             ch = ""
             if len(p) > 4:
                 ch = f" · {p[4]:g}%" if p[4] > 0 else " · under 0.1%"
-            return f"{p[1]} · {p[2]}{ch}", p
+            return f"{p[1]} · {p[2]}{' (tier token)' if r.get('tok') else ''}{ch}", p
         return f"World drop: {p[2]} ({p[1]})", None
     if t == "quest":
         return f"Quest: {p[2]}" + (f" ({p[1]})" if p[1] else ""), None
@@ -308,7 +308,7 @@ FINAL = {"Baron Rivendare": "Stratholme Dead", "Balnazzar": "Stratholme Living",
 zones = {}
 for r in R:
     for s in r.get("src") or []:
-        if s[0] != "drop" or not s[3]:
+        if s[0] != "drop" or not s[3] or r.get("tok"):  # tier pieces: the boss drops a token, listed by name
             continue
         zone, boss = s[1].strip(), s[2].strip()
         b = zones.setdefault(zone, {}).setdefault(boss, {"k": 0, "i": {}})
@@ -452,6 +452,12 @@ for rd in RJ:
             w["note"] = wg["note"]
         wings.append(w)
     ro["wings"] = wings
+    trash = z.get("Trash", {"i": {}})["i"]
+    if trash:
+        ro["trash"] = sorted(trash)
+    other = [nm for nm in rd.get("trash") or [] if nm not in BYNAME]
+    if other:
+        ro["trashOther"] = other
     loose = z.get("Boss not confirmed", {"i": {}})["i"]
     if loose:
         ro["loose"] = sorted(loose)
